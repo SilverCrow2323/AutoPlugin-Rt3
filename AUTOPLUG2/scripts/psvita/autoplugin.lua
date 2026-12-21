@@ -411,7 +411,7 @@ function autoplugin()
 			for i=1,#words do if s:find(words[i],1,true) then return true end end
 			return false
 		end
-		if has({"quickmenu","quick menu","quicklauncher","quick_menu","vitaflux","vitashade"}) then return "QUICKMENU" end
+		if has({"quickmenu","quick menu","quicklauncher","quick_menu","vitaflux","vitashade","vitaqmbluetooth"}) then return "QUICKMENU" end
 		if has({"coldboot","autoboot","bootsound","boot_splash","boot splash","bootlogo","boot logo","bootsequence","boot sequence"}) then return "BOOT" end
 		if has({"yamt","storagemgr","usbmc","memio","storageturbo","storage turbo","vmass","sd2vita","sd2vita"}) then return "STORAGE" end
 		if has({"henkaku","enso","ensō","taihen","itls"}) then return "HENKAKU" end
