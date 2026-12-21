@@ -36,8 +36,7 @@ function plugin_uninstall_record(obj)
 				local addon_file = other.configpath..other.config
 				local addon_kernel = other.path2 and other.section2 and tai.find(other.section2,other.path2) != nil
 				if files.exists(addon_file) or addon_kernel then
-					os.message("Prima disinstalla le estensioni QuickMenuReborn presenti nel portale.")
-					return false
+					return false, "Prima disinstalla le estensioni QuickMenuReborn presenti nel portale."
 				end
 			end
 		end
@@ -50,6 +49,7 @@ function plugin_uninstall_record(obj)
 	if qmr_addon then targets[1].path = nil end
 	local removed = false
 	local kernel_or_main = false
+	local shared_dependency_blocked = false
 
 	local function required_by_another_plugin(path,section)
 		if type(plugins) != "table" then return false end
@@ -73,7 +73,9 @@ function plugin_uninstall_record(obj)
 		if item.section and item.path then
 			local section = string.upper(item.section)
 			local shared_dependency = required_by_another_plugin(item.path,item.section)
-			if not shared_dependency then
+			if shared_dependency then
+				shared_dependency_blocked = true
+			else
 				local idx = tai.find(item.section, item.path)
 				if idx != nil then
 					tai.del(item.section, item.path)
@@ -117,6 +119,8 @@ function plugin_uninstall_record(obj)
 		files.write("ur0:tai/boot_config.txt", table.concat(cont, "\n"))
 		removed = true
 	end
+
+	if not removed and shared_dependency_blocked then return false, "Dipendenza non rimossa: un altro plugin installato la sta ancora utilizzando." end
 
 	if removed then
 		ReloadConfig = true
