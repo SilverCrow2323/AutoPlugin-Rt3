@@ -655,3 +655,5 @@ PORTUGUESE_BR["INSTALLP_DESC_VITACAM"] = "Streams the Vita screen to a PC as a 6
 PORTUGUESE_BR["INSTALLP_DESC_VITADOCK"] = "Keeps the Vita screen off while using the VitaDock++ Raspberry Pi 5 USB dock."
 PORTUGUESE_BR["INSTALLP_DESC_REPAD"] = "Bluetooth controller support for DualShock 4, DualSense and Switch Pro controllers, with separate player ports."
 PORTUGUESE_BR["INSTALLP_DESC_COMBOPEEL"] = "Unlocks the lock screen with Left Stick Down + Cross and plays the peel animation. Also offers its optional companion VPK."
+
+PORTUGUESE_BR["INSTALLP_WARNING_BLUETOOTHTURBO_YAMT"] = "With YAMT installed, check *NPXS10015 after installation: bluetoothturbo_settings.suprx must appear before YAMT. Keep the YAMT line last in that section or it can replace Bluetooth Turbo's Settings page."
