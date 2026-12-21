@@ -413,7 +413,7 @@ function autoplugin()
 			return false
 		end
 		if has({"quickmenu","quick menu","quicklauncher","quick_menu","vitaflux","vitashade","vitaqmbluetooth"}) then return "QUICKMENU" end
-		if has({"coldboot","autoboot","bootsound","boot_splash","boot splash","bootlogo","boot logo","bootsequence","boot sequence"}) then return "BOOT" end
+		if has({"coldboot","autoboot","bootsound","boot_splash","boot splash","bootlogo","boot logo","bootsequence","boot sequence","bootmenu","nolockscreen"}) then return "BOOT" end
 		if has({"yamt","storagemgr","usbmc","memio","storageturbo","storage turbo","vmass","sd2vita","sd2vita"}) then return "STORAGE" end
 		if has({"henkaku","enso","ensō","taihen","itls"}) then return "HENKAKU" end
 		if has({"0syscall6","nonpdrm","nonpdrm","repatch","ioplus","iostaging","kubridge","fd_fix","nopspemudrm","no psp emu drm"}) then return "CFW" end
