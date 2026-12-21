@@ -168,8 +168,8 @@ Online_Plugins = {
   crc = 0xe869fae2, v = "v1.2", crc2 = 0xa398acb7, version = "0001", link = "https://raw.githubusercontent.com/OperationNT414C/DSMotion/master/README.md", },
 { name = "MiniVitaTV by TheOfficialFloW", id = "MINIVITATV.png", path = "minivitatv.skprx", section = "KERNEL", path2 = "ds3.skprx", section2 = "KERNEL", desc = LANGUAGE["INSTALLP_DESC_MINIVITATV"], KEY = "INSTALLP_DESC_MINIVITATV",
   crc = 0xa7cca609, v = "beta 0.5", crc2 = 0x981077fd, version = "0002", link = "https://raw.githubusercontent.com/TheOfficialFloW/MiniVitaTV/master/README.md", },
-{ name = "reVita by MERLev", id = "REVITA.png", path = "reVita.skprx", section = "KERNEL", path2 = "ioplus.skprx", section2 = "KERNEL", desc = LANGUAGE["INSTALLP_DESC_REVITA"], KEY = "INSTALLP_DESC_REVITA",
-  crc = 0xc359f44b, v = "v1.0.8", crc2 = 0x6e690008, version = "0003", dl = "reVitaMotion.suprx", link = "https://raw.githubusercontent.com/MERLev/reVita/master/README.md", },
+{ name = "reVita Extended by JSilva6 (fork of MERLev)", id = "REVITA.png", path = "reVita.skprx", section = "KERNEL", path2 = "ioplus.skprx", section2 = "KERNEL", path3 = "reVitaMotion.suprx", section3 = "main", desc = LANGUAGE["INSTALLP_DESC_REVITA"], KEY = "INSTALLP_DESC_REVITA",
+  v = "v1.1", version = "0004", path_url = "https://store.brewology.com/dl/27380/reVita.skprx", path2_url = "https://store.brewology.com/dl/27379/ioplus.skprx", path3_url = "https://store.brewology.com/dl/27381/reVitaMotion.suprx", link = "https://store.brewology.com/vita/revita-extended/", },
 
 --with config&configpath&2 prxs
 { name = "PSVshellPlus by GrapheneCt", id = "PSVSHELLPLUS.png", path = "PSVshellPlus_Kernel.skprx", section = "KERNEL", path2 = "PSVshellPlus_Shell.suprx", section2 = "main", config = "PSVshell.zip", configpath = "ur0:data/", tai_del1 = "PSVshell.skprx", section_del1 = "KERNEL",
@@ -427,5 +427,36 @@ Online_Plugins = {
 { name = "Turbo Storage by juanjsebgarcia", path = "storageturbo_kernel.skprx", section = "KERNEL", path2 = "storageturbo.suprx", section2 = "main", path3 = "storageturbo_settings.suprx", section3 = "NPXS10015", qm = "storageturbo_qm.suprx",
   desc = LANGUAGE["INSTALLP_DESC_TURBOSTORAGE"], KEY = "INSTALLP_DESC_TURBOSTORAGE", v = "v0.4.0", version = "0001",
   path_url = "https://store.brewology.com/dl/27111/storageturbo_kernel.skprx", path2_url = "https://store.brewology.com/dl/27110/storageturbo.suprx", path3_url = "https://store.brewology.com/dl/27113/storageturbo_settings.suprx", qm_url = "https://store.brewology.com/dl/27112/storageturbo_qm.suprx", link = "https://store.brewology.com/vita/turbo-storage/", },
+
+
+-- Brewology page 2 imports
+{ name = "Quick Menu Minus by arcomipiaceilseno", path = "quickmenuminus.suprx", section = "main", desc = LANGUAGE["INSTALLP_DESC_QUICKMENUMINUS"], KEY = "INSTALLP_DESC_QUICKMENUMINUS",
+  v = "v1.0.0", version = "0001", path_url = "https://store.brewology.com/dl/27118/quickmenuminus.suprx", link = "https://store.brewology.com/vita/quick-menu-minus/", },
+{ name = "Screenshot NoShard by devnoname120", path = "screenshot_noshard.suprx", section = "NPXS10036", desc = LANGUAGE["INSTALLP_DESC_SCREENSHOTNOSHARD"], KEY = "INSTALLP_DESC_SCREENSHOTNOSHARD",
+  v = "v1.2.0", version = "0001", path_url = "https://store.brewology.com/dl/27403/screenshot_noshard.suprx", link = "https://store.brewology.com/vita/screenshot-noshard/", },
+{ name = "randomize-mac by shoui520", path = "randomize_mac.skprx", section = "KERNEL", desc = LANGUAGE["INSTALLP_DESC_RANDOMIZEMAC"], KEY = "INSTALLP_DESC_RANDOMIZEMAC",
+  v = "v0.1", version = "0001", path_url = "https://store.brewology.com/dl/27585/randomize_mac.skprx", link = "https://store.brewology.com/vita/randomize-mac/", },
+{ name = "Vita2TV USB Fix by agourdon", path = "vita2tv_usb_fix.skprx", section = "KERNEL", desc = LANGUAGE["INSTALLP_DESC_VITA2TVUSBFIX"], KEY = "INSTALLP_DESC_VITA2TVUSBFIX",
+  v = "v0.1.0", version = "0001", path_url = "https://store.brewology.com/dl/27411/vita2tv_usb_fix.skprx", link = "https://store.brewology.com/vita/vita2tv-usb-fix/", },
+{ name = "ds4vita Japanese Layout Edition by chrisspyris", path = "ds4vita.skprx", section = "KERNEL", desc = LANGUAGE["INSTALLP_DESC_DS4VITAJAPANESE"], KEY = "INSTALLP_DESC_DS4VITAJAPANESE",
+  v = "v1.0", version = "0001", path_url = "https://store.brewology.com/dl/27131/ds4vita.skprx", link = "https://store.brewology.com/vita/ds4vita-japanese-layout-edition/", },
+{ name = "uac-pstv by SJK132", hw = "PlayStation TV", path = "uac_pstv.skprx", section = "KERNEL", desc = LANGUAGE["INSTALLP_DESC_UACPSTV"], KEY = "INSTALLP_DESC_UACPSTV",
+  v = "v1.4", version = "0001", path_url = "https://store.brewology.com/dl/25843/uac_pstv.skprx", link = "https://store.brewology.com/vita/uac-pstv/", },
+{ name = "psvita-usb-audio-midi by intermynd-instruments", path = "psvita_usb_audio_midi.skprx", section = "KERNEL", desc = LANGUAGE["INSTALLP_DESC_USBAUDIOMIDI"], KEY = "INSTALLP_DESC_USBAUDIOMIDI",
+  v = "v0.2", version = "0001", path_url = "https://store.brewology.com/dl/27335/psvita_usb_audio_midi.skprx", link = "https://store.brewology.com/vita/psvita-usb-audio-midi/", },
+{ name = "PasteUnlockFix by alirezazd", path = "PasteUnlockFix.suprx", section = "main", desc = LANGUAGE["INSTALLP_DESC_PASTEUNLOCKFIX"], KEY = "INSTALLP_DESC_PASTEUNLOCKFIX",
+  v = "v1.0-hencore1", version = "0001", path_url = "https://store.brewology.com/dl/27644/PasteUnlockFix.suprx", link = "https://store.brewology.com/vita/pasteunlockfix/", },
+{ name = "ps-vita-mqtt by hudsonbrendon", path = "ps-vita-mqtt.suprx", section = "main", desc = LANGUAGE["INSTALLP_DESC_PSVITAMQTT"], KEY = "INSTALLP_DESC_PSVITAMQTT",
+  v = "v0.1.3", version = "0001", path_url = "https://store.brewology.com/dl/27434/ps-vita-mqtt.suprx", link = "https://store.brewology.com/vita/ps-vita-mqtt/", },
+{ name = "pngshot-ssu by OctoNezd", path = "pngshot-ssu.suprx", section = "main", path2 = "pngshot-ssu.suprx", section2 = "NPXS10004",
+  desc = LANGUAGE["INSTALLP_DESC_PNGSHOTSSU"], KEY = "INSTALLP_DESC_PNGSHOTSSU", v = "v1.0.0", version = "0001",
+  path_url = "https://store.brewology.com/dl/27238/pngshot-ssu.suprx", path2_url = "https://store.brewology.com/dl/27238/pngshot-ssu.suprx", link = "https://store.brewology.com/vita/pngshot-ssu/", },
+{ name = "Vita MP4 Recorder by Rinnegatamante", path = "kVitaMP4Recorder.skprx", section = "KERNEL", path2 = "VitaMP4Recorder.suprx", section2 = "main",
+  desc = LANGUAGE["INSTALLP_DESC_VITAMP4RECORDER"], KEY = "INSTALLP_DESC_VITAMP4RECORDER", v = "v0.5", version = "0001",
+  path_url = "https://store.brewology.com/dl/25520/kVitaMP4Recorder.skprx", path2_url = "https://store.brewology.com/dl/25521/VitaMP4Recorder.suprx", link = "https://store.brewology.com/vita/vita-mp4-recorder/", },
+{ name = "GR544P by junminlee2004", path = "GR544P.suprx", section = "ALL", desc = LANGUAGE["INSTALLP_DESC_GR544P"], KEY = "INSTALLP_DESC_GR544P",
+  v = "v4.0", version = "0001", path_url = "https://store.brewology.com/dl/25473/GR544P.suprx", link = "https://store.brewology.com/vita/gr544p/", },
+{ name = "novsync by junminlee2004", path = "novsync.suprx", section = "ALL", desc = LANGUAGE["INSTALLP_DESC_NOVSYNC"], KEY = "INSTALLP_DESC_NOVSYNC",
+  v = "v1.0", version = "0001", path_url = "https://store.brewology.com/dl/25490/novsync.suprx", link = "https://store.brewology.com/vita/novsync/", },
 
 }
