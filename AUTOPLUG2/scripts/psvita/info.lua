@@ -63,7 +63,7 @@ local function plugin_installed(obj)
     end
     if obj.path == "QuickMenuReborn.suprx" and obj.config and obj.configpath then
         count += 1
-        if files.exists(obj.configpath..obj.config) then installed += 1 end
+        if files.exists(quickmenu_reborn_data_path()..obj.config) then installed += 1 end
     end
     if count == 0 then return "NON VERIFICATO", color.gray end
     if installed == count then return "INSTALLATO", color.new(65,190,115) end
@@ -494,7 +494,7 @@ local function make_plugin_rows(obj, screenshot, companion)
         local exists = target_installed(targets[i].section,targets[i].path)
         add_wrapped(rows,"["..(exists and "INSTALLATO" or "NON INSTALLATO").."]  *"..targets[i].section.."  →  "..targets[i].path,"text",0.68,850)
     end
-    if obj.config then add_wrapped(rows,"File di configurazione: "..obj.config.."  →  "..(obj.configpath or "directory risorse"),"text",0.66,850) end
+    if obj.config then add_wrapped(rows,"File di configurazione: "..obj.config.."  →  "..(obj.path == "QuickMenuReborn.suprx" and quickmenu_reborn_data_path() or (obj.configpath or "directory risorse")),"text",0.66,850) end
     if obj.config2 then add_wrapped(rows,"File aggiuntivo: "..obj.config2.."  →  "..(obj.configpath2 or "directory risorse"),"text",0.66,850) end
     if obj.qm or obj.qm2 or obj.dl then
         add_wrapped(rows,"CONTENUTI E DIPENDENZE","heading",0.82,850)
