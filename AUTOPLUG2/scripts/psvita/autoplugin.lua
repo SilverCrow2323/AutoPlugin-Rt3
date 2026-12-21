@@ -417,7 +417,7 @@ function autoplugin()
 		["0syscall6.skprx"] = true, ["nonpdrm.skprx"] = true,
 		["repatch.skprx"] = true, ["yamt.skprx"] = true,
 		["quickmenuplus.suprx"] = true, ["quickmenureborn.suprx"] = true,
-		["NoPowerLimits.skprx"] = true, ["vitabright.skprx"] = true
+		["nopowerlimits.skprx"] = true, ["vitabright.skprx"] = true
 	}
 	local function __PLUGIN_CATEGORIES(obj)
 		local s = string.lower((obj.name or "").." "..(obj.path or "").." "..(obj.path2 or "").." "..(obj.path3 or "").." "..(obj.qm or "").." "..(obj.qm2 or ""))
@@ -458,7 +458,7 @@ function autoplugin()
 		add(obj.section)
 		add(obj.section2)
 		add(obj.section3)
-		if obj.qm or obj.qm2 then add("QUICKMENU") end
+		if obj.path2 or obj.path3 or obj.qm or obj.qm2 then return "MULTI" end
 		if #sections == 0 then return "UR0:TAI" end
 		if #sections > 1 then return "MULTI" end
 		return sections[1]
@@ -617,20 +617,20 @@ function autoplugin()
 				screen.print(950, 435, "*"..tb_cop[scr.sel].section,1,color.yellow, 0x0,__ARIGHT)
 			end
 			if tb_cop[scr.sel].path then
-				screen.print(950, 457, tb_cop[scr.sel].path,1,color.yellow, 0x0,__ARIGHT)
+				screen.print(950, 457, path_tai..tb_cop[scr.sel].path,1,color.yellow, 0x0,__ARIGHT)
 			end
 			if tb_cop[scr.sel].section2 then
 				local sections2 = tb_cop[scr.sel].section2
 				if tb_cop[scr.sel].section3 then
-					screen.print(950, 482, sections2.." + "..tb_cop[scr.sel].section3,1,color.yellow, 0x0,__ARIGHT)
+					screen.print(950, 482, "*"..sections2.."  "..path_tai..(tb_cop[scr.sel].path2 or ""),1,color.yellow, 0x0,__ARIGHT)
 				else
-					screen.print(950, 482, sections2,1,color.yellow, 0x0,__ARIGHT)
+					screen.print(950, 482, "*"..sections2.."  "..path_tai..(tb_cop[scr.sel].path2 or ""),1,color.yellow, 0x0,__ARIGHT)
 				end
 			end
 			if tb_cop[scr.sel].path3 then
-				screen.print(950, 502, tb_cop[scr.sel].path2.. " + "..tb_cop[scr.sel].path3,1,color.yellow, 0x0,__ARIGHT)
+				screen.print(950, 502, path_tai..tb_cop[scr.sel].path3,1,color.yellow, 0x0,__ARIGHT)
 			elseif tb_cop[scr.sel].path2 then
-				screen.print(950, 502, tb_cop[scr.sel].path2,1,color.yellow, 0x0,__ARIGHT)
+				screen.print(950, 502, path_tai..tb_cop[scr.sel].path2,1,color.yellow, 0x0,__ARIGHT)
 			end
 		end
 
