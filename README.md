@@ -582,3 +582,42 @@ Added to the separate Adrenaline catalogue: GE Patch 0.2 and RemasteredControls 
 | gamecard-microsd | 1.6U | `*KERNEL`; legacy storage driver, blocked when YAMT/StorageMgr/PSVita-StorageMgr/Memio/Turbo Storage is active. |
 
 SharedFb-PSV is a developer sample rather than a user-facing feature, so it is not in the installer. MusicNonStop is intentionally manual-only because its author recommends a per-game title-ID section and warns it can break audio in some games. The VitaTweaks bundle is not duplicated because its individual features are already represented in the catalogue.
+
+## Plugin Store: categories, load targets and icons
+
+The Vita installer list now supports category browsing with LEFT/RIGHT, text search with L, and clearing the search with R. Categories are inferred from plugin name/path metadata, so existing and newly synced entries are classified without requiring a hand-maintained category field on every single row.
+
+Categories:
+- All plugins
+- Quick Menu
+- Boot Sequence
+- CFW Essentials
+- HENkaku / Ensō
+- SD2Vita & Storage
+- Display & Screen
+- Performance
+- Bluetooth & Controllers
+- Network & USB
+- Game-specific
+- PSP / Adrenaline
+- System & Utilities
+
+Each row has a generated compact icon. Its glyph identifies the functional category; its background colour identifies the taiHEN load destination:
+- Red: `*KERNEL`
+- Blue: `*main`
+- Green: `*ALL`
+- Orange: Settings modules such as `*NPXS10015` / `*NPXS10036`
+- Cyan: multi-part installs (two or more sections/files)
+- Purple: title-specific or other sections
+
+The list also shows the target section beside the plugin name and retains the installed/missing indicator. Existing catalogue `id` artwork is not yet bundled in the app, so the current implementation uses generated icons rather than silently showing broken image placeholders.
+
+### CFW category policy
+
+"CFW Essentials" is a curated discovery category, not an instruction to install every item in it. The correct baseline depends on firmware, model, storage layout and the features actually needed. In particular:
+- Choose one SD2Vita/storage manager (for example YAMT or StorageMgr); never stack storage drivers.
+- `ioplus` is a dependency for plugins that explicitly require it, not a universal prerequisite.
+- `0syscall6`, NoNpDrm, rePatch and iTLS serve different purposes; they are not all mandatory for taiHEN/Ensō to boot.
+- Ensō is the persistent CFW boot exploit/installer path, not an ordinary taiHEN plugin entry. The store must not present it as a harmless one-click plugin.
+
+A future guided setup screen should ask for firmware, model and storage choice before proposing a minimal profile, and should check conflicts before installing anything.
