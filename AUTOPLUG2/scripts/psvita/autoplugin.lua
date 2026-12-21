@@ -437,12 +437,24 @@ function autoplugin()
 	end
 
 	local function __DRAW_PLUGIN_ICON(obj,x,y)
+		if obj.store_icon then
+			obj.store_icon:blit(x,y-2)
+			return
+		end
 		local marks = {ALL="*", QUICKMENU="QM", BOOT="BT", CFW="CF", HENKAKU="HE", STORAGE="SD", DISPLAY="DS", PERFORMANCE="PF", CONTROLLERS="CT", NETWORK="NW", GAMES="GM", ADRENALINE="PS", SYSTEM="SY"}
 		draw.fillrect(x,y-2,23,23,__ICON_COLOR(obj))
 		screen.print(x+11,y+3,marks[obj.category] or "PL",0.55,color.white,0x0,__ACENTER)
 	end
 
-	for i=1,#tb_cop_all do tb_cop_all[i].category = __PLUGIN_CATEGORY(tb_cop_all[i]) end
+	for i=1,#tb_cop_all do
+		tb_cop_all[i].category = __PLUGIN_CATEGORY(tb_cop_all[i])
+		local icon_id = tb_cop_all[i].id
+		if icon_id then
+			local icon_path = "imgs/plugins/"..icon_id
+			if not files.exists(icon_path) then icon_path = "imgs/"..icon_id end
+			if files.exists(icon_path) then tb_cop_all[i].store_icon = image.load(icon_path) end
+		end
+	end
 
 	local __REBUILD_LIST = function()
 		local filtered = {}
