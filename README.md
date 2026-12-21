@@ -531,3 +531,16 @@ reVita was updated to the Extended 1.1 fork, including `reVitaMotion.suprx` unde
 - UMD Driver Probe 0.1.0 (`umd_driver_probe.prx`, `game.txt`; SELECT + L + R writes a diagnostic log).
 
 These are stored in the separate PSP plugin catalogue and installed under `ux0:pspemu/seplugins/`, not taiHEN.
+
+### Brewology page 3 imports
+
+| Plugin | Version | Layout / special handling |
+| --- | --- | --- |
+| VitaScrob Public | 1.1 | `*NPXS10009` (Music app). |
+| Vitc | 0.0.1 | `*KERNEL`; low-resolution Wi-Fi streamer, conflicts with VitaStream/VitaCam/UDCD UVC. |
+| ViBeS | 1.0 | `*ALL`; commercial games need ioplus or rePatch reLoaded. |
+| ds3ext | 1.0 | `*KERNEL`; blocked unless `ds3.skprx` is already active. |
+| FakeCamera | 1.2.1 | `*KERNEL` + `*main`; PlayStation TV only. |
+| AnalogsEnhancer MOD | 1.0 | `*KERNEL`; alternative build that replaces the original AnalogsEnhancer binary. |
+
+Not imported from this page: CheatDevice Remastered is VPK-only; VitaShellBat IRS-1001 is pre-release; https_checks_disable is intentionally excluded from automatic installation because it disables HTTPS certificate validation and should be manually scoped to a specific game title ID. Existing entries already cover ViXEn, rePatch reLoaded, kubridge, NoTrpDrm, NoPsmDrm, Tvikey, Adrenaline USB Enabler, VitaKeyboard and MAFU-I.
