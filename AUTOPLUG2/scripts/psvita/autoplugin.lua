@@ -700,7 +700,8 @@ function autoplugin()
 			screen.print(105,y-1,display_name,0.92,color.white,color.blue,__ALEFT,620)
 			if obj.v then screen.print(738,y+1,obj.v,0.68,color.gray,0x0,__ARIGHT) end
 			screen.print(105,y+22,category_text.."  ·  "..author,0.65,color.gray,0x0,__ALEFT,720)
-			if installed_app then screen.print(825,y+1,"APP",0.62,color.new(225,175,75),0x0,__ARIGHT) end
+			if installed_app then screen.print(808,y+1,"APP",0.62,color.new(225,175,75),0x0,__ARIGHT) end
+			if has_guide then screen.print(875,y+1,"GUIDA △",0.58,color.new(120,190,235),0x0,__ARIGHT) end
 			screen.print(938,y+20,status,0.62,status_color,0x0,__ARIGHT)
 			y += row_height
 		end
