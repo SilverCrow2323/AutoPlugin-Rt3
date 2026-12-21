@@ -679,3 +679,7 @@ ITALIAN["INSTALLP_DESC_GR544P"] = "Patch di risoluzione a 544p e ottimizzazioni 
 ITALIAN["INSTALLP_DESC_NOVSYNC"] = "Disabilita il vertical sync per singolo gioco. Usalo solo con giochi compatibili: può causare tearing."
 ITALIAN["INSTALLP_WARNING_QUICKMENUMINUS_CONFLICT"] = "Quick Menu Minus è un'alternativa a Quick Menu Plus e QuickMenuReborn. Rimuovi il plugin quick-menu attivo prima di installarlo."
 ITALIAN["INSTALLP_WARNING_DS4VITA_VARIANT"] = "Questa variante con layout giapponese sostituisce ds4vita.skprx. Disinstalla il plugin ds4vita standard prima di installarla."
+
+-- Brewology PSP plugin additions
+ITALIAN["ADRENALINE_DISC_SWAP_DESC"] = "Plugin PSP per Adrenaline che permette di cambiare immagine UMD nei giochi PSP multi-disco senza chiudere il gioco. Installare in seplugins e abilitarlo per i giochi PSP."
+ITALIAN["UMD_DRIVER_PROBE_DESC"] = "Plugin diagnostico per Adrenaline. Premi SELECT + L + R per salvare in umd_driver_probe.txt il driver UMD effettivamente usato dal gioco in esecuzione."
