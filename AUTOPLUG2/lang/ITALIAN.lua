@@ -683,3 +683,13 @@ ITALIAN["INSTALLP_WARNING_DS4VITA_VARIANT"] = "Questa variante con layout giappo
 -- Brewology PSP plugin additions
 ITALIAN["ADRENALINE_DISC_SWAP_DESC"] = "Plugin PSP per Adrenaline che permette di cambiare immagine UMD nei giochi PSP multi-disco senza chiudere il gioco. Installare in seplugins e abilitarlo per i giochi PSP."
 ITALIAN["UMD_DRIVER_PROBE_DESC"] = "Plugin diagnostico per Adrenaline. Premi SELECT + L + R per salvare in umd_driver_probe.txt il driver UMD effettivamente usato dal gioco in esecuzione."
+
+-- Brewology page 3 imports
+ITALIAN["INSTALLP_DESC_VITASCROB"] = "Plugin per l'app Musica che registra ogni traccia in ux0:data/Vitascrob/scrobbler.log, da importare poi in QTScrobbler e Last.fm. Si carica sotto il title ID dell'app Musica NPXS10009."
+ITALIAN["INSTALLP_DESC_VITC"] = "Streamer Wi-Fi sperimentale a bassa risoluzione (480x272, senza audio) con viewer Python per PC. Usa lo stack video USB/UVC: non caricarlo insieme a VitaStream o VitaCam."
+ITALIAN["INSTALLP_DESC_VIBES"] = "Overlay benchmark per frame rate e frame time, con grafici e valori minimi/massimi. Nei giochi commerciali richiede ioplus o rePatch reLoaded; per homebrew non servono dipendenze."
+ITALIAN["INSTALLP_DESC_DS3EXT"] = "Helper kernel per usare il modulo ufficiale di connessione DualShock 3 sui modelli non PS TV. Richiede che ds3.skprx venga caricato prima."
+ITALIAN["INSTALLP_DESC_FAKECAMERA"] = "Plugin di compatibilità per PlayStation TV che simula le risposte delle API camera per i giochi che si bloccano su PSTV. I moduli opzionali per usare immagini BMP non sono inclusi."
+ITALIAN["INSTALLP_DESC_ANALOGSENHANCER_MOD"] = "Fork di AnalogsEnhancer che aggiunge deadzone esterna e scaling a entrambe le levette analogiche. Sostituisce il binario AnalogsEnhancer originale."
+ITALIAN["INSTALLP_WARNING_DS3EXT_DEP"] = "ds3ext richiede il modulo kernel ufficiale ds3.skprx, che deve essere installato e caricato prima di ds3ext. Installa prima quel driver."
+ITALIAN["INSTALLP_WARNING_VITC_CONFLICT"] = "Vitc, VitaStream e VitaCam usano tutti lo stack video USB/UVC della Vita. Rimuovi l'altro plugin di streaming prima di installare Vitc."
