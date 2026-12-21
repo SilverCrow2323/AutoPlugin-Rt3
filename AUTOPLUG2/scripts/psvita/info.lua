@@ -72,8 +72,14 @@ files.mkdir("ux0:data/AUTOPLUGIN2/guides/")
 files.mkdir("ux0:data/AUTOPLUGIN2/guides/images/")
 
 function plugin_guide_path(obj)
-    if not obj or not obj.guide or obj.guide == "" then return nil end
-    local filename = files.nopath(obj.guide)
+    if not obj then return nil end
+    local guide_name = obj.guide
+    if not guide_name or guide_name == "" then
+        local plugin_name = files.nopath(obj.path or obj.name or "plugin"):lower()
+        plugin_name = plugin_name:gsub("%.[%w]+$","")
+        guide_name = plugin_name..".md"
+    end
+    local filename = files.nopath(guide_name)
     local user_path = "ux0:data/AUTOPLUGIN2/guides/"..filename
     local bundled_path = "guides/"..filename
     if files.exists(user_path) then return user_path end
