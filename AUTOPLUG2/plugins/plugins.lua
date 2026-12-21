@@ -5,7 +5,7 @@ plugins = {
 
 --{ name = "IOStaging Vita by bythos14", id = "IOSTAGING.png", path = "iostaging.skprx", section = "KERNEL", desc = LANGUAGE["INSTALLP_DESC_IOSTAGING"], KEY = "INSTALLP_DESC_IOSTAGING",
 --  crc = 0x219fef7d, v = "v1.0",  version = "0001", link = "https://raw.githubusercontent.com/bythos14/IOStaging/main/README.md", },
-{ name = "0syscall6 by SKGleba", id = "REFOOD_SYSCALL.png", path = "0syscall6.skprx", section = "KERNEL", desc = LANGUAGE["INSTALLP_DESC_SYSCALL6"], KEY = "INSTALLP_DESC_SYSCALL6",
+{ name = "0syscall6 by SKGleba", guide = "0syscall6.md", id = "REFOOD_SYSCALL.png", path = "0syscall6.skprx", section = "KERNEL", desc = LANGUAGE["INSTALLP_DESC_SYSCALL6"], KEY = "INSTALLP_DESC_SYSCALL6",
   crc = 0xda05f49b, v = "v1.3",  version = "0002", link = "https://raw.githubusercontent.com/SKGleba/0syscall6/master/README.md", },
 { name = "8BitVita by Ibrahim778", id = "EBITVITA.png", path = "8BitVita.skprx", section = "KERNEL", desc = LANGUAGE["INSTALLP_DESC_8BIVITA"], KEY = "INSTALLP_DESC_8BIVITA",
   crc = 0x0bb96537, v = "v1.2",  version = "0001", link = "https://raw.githubusercontent.com/Ibrahim778/8BitVita/master/README.md", },
@@ -43,7 +43,7 @@ plugins = {
   crc = 0xdcbae19b, v = "v0.01", version = "0001", link = "https://silica.codes/Li/noavls/raw/branch/master/README.md", },
 { name = "Repatch reLoaded by SonicMastr", id = "REPATCHEX.png", path = "repatch_ex.skprx", section = "KERNEL", desc = LANGUAGE["INSTALLP_DESC_REPATCHEX"], KEY = "INSTALLP_DESC_REPATCHEX",
   crc = 0x98203458, v = "v2.1", version = "0004", link = "https://raw.githubusercontent.com/SonicMastr/rePatch-reLoaded/master/README.md", },
-{ name = "Repatch by dots-tb",	id = "REPATCH.png", path = "repatch.skprx", section = "KERNEL", desc = LANGUAGE["INSTALLP_DESC_REPATCH"], KEY = "INSTALLP_DESC_REPATCH",
+{ name = "Repatch by dots-tb",	guide = "repatch.md", id = "REPATCH.png", path = "repatch.skprx", section = "KERNEL", desc = LANGUAGE["INSTALLP_DESC_REPATCH"], KEY = "INSTALLP_DESC_REPATCH",
   crc = 0x56d22ee4, v = "v3.0", version = "0001", link = "https://raw.githubusercontent.com/dots-tb/rePatch-reDux0/master/README.md", },
 { name = "Repatch by dots-tb", id = "REPATCH.png", path = "repatch_4.skprx", section = "KERNEL", desc = LANGUAGE["INSTALLP_DESC_REPATCH271"], KEY = "INSTALLP_DESC_REPATCH271",
   crc = 0xd5d2f0ee, v = "2.71", version = "0001", link = "https://raw.githubusercontent.com/dots-tb/rePatch-reDux0/master/README.md", },
@@ -71,7 +71,7 @@ plugins = {
   crc = 0x48177849, v = "v1.1", version = "0001", link = "https://raw.githubusercontent.com/NamelessGhoul0/nosleep/master/README.md", },
 { name = "VideoDebug by Li", id = "VIDEODEBUG.png", path = "videoDebug.skprx", section = "KERNEL", desc = LANGUAGE["INSTALLP_DESC_VIDEODBG"], KEY = "INSTALLP_DESC_VIDEODBG",
   crc = 0x055fa8e6, v = "v1.0", version = "0001", link = "https://silica.codes/Li/videodebug/raw/branch/master/README.md", },
-{ name = "NoPowerLimits by Electry", id = "NOPOWERLIMITS.png", path = "NoPowerLimits.skprx", section = "KERNEL", desc = LANGUAGE["INSTALLP_DESC_NOPOWERL"], KEY = "INSTALLP_DESC_NOPOWERL",
+{ name = "NoPowerLimits by Electry", guide = "nopowerlimits.md", id = "NOPOWERLIMITS.png", path = "NoPowerLimits.skprx", section = "KERNEL", desc = LANGUAGE["INSTALLP_DESC_NOPOWERL"], KEY = "INSTALLP_DESC_NOPOWERL",
   crc = 0x506c9852, v = "v1.1", version = "0001", link = "https://raw.githubusercontent.com/Electry/NoPowerLimitsVita/master/README.md", },
 { name = "lolita500 by teakhanirons", id = "LOLITA.png", path = "lolita500.skprx", section = "KERNEL", desc = LANGUAGE["INSTALLP_DESC_LOLITA"], KEY = "INSTALLP_DESC_LOLITA",
   crc = 0x17bbd4a8, v = "v1.0", version = "0001", link = "https://raw.githubusercontent.com/teakhanirons/lolita500/master/README.md", },
@@ -150,7 +150,7 @@ plugins = {
 --with config
 { name = "reF00D by FAPS Team", id = "REFOOD_SYSCALL.png", path = "reF00D.skprx", section = "KERNEL", config = "keys.bin", desc = LANGUAGE["INSTALLP_DESC_REFOOD"], KEY = "INSTALLP_DESC_REFOOD",
   crc = 0x031b1a1d, v = "v1.1", version = "0002", link = "https://raw.githubusercontent.com/dots-tb/reF00D/master/README.md", },
-{ name = "Vitabright by devnoname120",	id = "VITABRIGHT.png", path = "vitabright.skprx", section = "KERNEL", config = "vitabright_lut.txt", desc = LANGUAGE["INSTALLP_DESC_VITABRIGHT"], KEY = "INSTALLP_DESC_VITABRIGHT",
+{ name = "Vitabright by devnoname120",	guide = "vitabright.md", id = "VITABRIGHT.png", path = "vitabright.skprx", section = "KERNEL", config = "vitabright_lut.txt", desc = LANGUAGE["INSTALLP_DESC_VITABRIGHT"], KEY = "INSTALLP_DESC_VITABRIGHT",
   crc = 0x022a964a, v = "v2.0", version = "0003", link = "https://raw.githubusercontent.com/devnoname120/vitabright/master/README.md", },
 { name = "AnalogsEnhancer by Rinnegatamante/Yoti", id = "ANALOGSENHANCER.png", path = "AnalogsEnhancer.skprx", section = "KERNEL", config = "AnaEnCfg.txt", desc = LANGUAGE["INSTALLP_DESC_ANALOGSENHANCER"], KEY = "INSTALLP_DESC_ANALOGSENHANCER",
   crc = 0xf4df04d1, v = "v1.1-ur0", version = "0002", link = "https://raw.githubusercontent.com/Yoti/AnalogsEnhancer/master/README.md", },
@@ -172,7 +172,7 @@ plugins = {
   crc = 0xc359f44b, v = "v1.0.8", crc2 = 0x6e690008, version = "0003", dl = "reVitaMotion.suprx", link = "https://raw.githubusercontent.com/MERLev/reVita/master/README.md", },
 
 --with config&configpath&2 prxs
-{ name = "PSVshellPlus by GrapheneCt", id = "PSVSHELLPLUS.png", path = "PSVshellPlus_Kernel.skprx", section = "KERNEL", path2 = "PSVshellPlus_Shell.suprx", section2 = "main", config = "PSVshell.zip", configpath = "ur0:data/", tai_del1 = "PSVshell.skprx", section_del1 = "KERNEL",
+{ name = "PSVshellPlus by GrapheneCt", guide = "psvshellplus.md", id = "PSVSHELLPLUS.png", path = "PSVshellPlus_Kernel.skprx", section = "KERNEL", path2 = "PSVshellPlus_Shell.suprx", section2 = "main", config = "PSVshell.zip", configpath = "ur0:data/", tai_del1 = "PSVshell.skprx", section_del1 = "KERNEL",
   crc = 0xfd3be8e7, v = "v1.4", crc2 = 0x7E5B79BC, version = "0003", dl = "PSVshell.zip", desc = LANGUAGE["INSTALLP_DESC_PSVSHELLPLUS"], KEY = "INSTALLP_DESC_PSVSHELLPLUS", link = "https://raw.githubusercontent.com/GrapheneCt/PSVshellPlus/main/README.md", },
 
 
@@ -223,7 +223,7 @@ plugins = {
   crc = 0xc96daf46, v = "v1.1.1.1", version = "0003", link = "https://raw.githubusercontent.com/FMudanyali/TrophyShot/master/README.md", },
 { name = "BootSound by teakhanirons", id = "BOOTSOUND.png", path = "bootsound.suprx", section = "main", desc = LANGUAGE["INSTALLP_DESC_BOOTSOUND"], KEY = "INSTALLP_DESC_BOOTSOUND",
   crc = 0x4dfd2466, v = "v1.0", version = "0002", },
-{ name = "Quick Menu Plus by GrayJack (Original by cuevavirus)", id = "QUICKMENU.png", path = "quickmenuplus.suprx", section = "main", desc = LANGUAGE["INSTALLP_DESC_QUICKMENU"], KEY = "INSTALLP_DESC_QUICKMENU",
+{ name = "Quick Menu Plus by GrayJack (Original by cuevavirus)", guide = "quickmenuplus.md", id = "QUICKMENU.png", path = "quickmenuplus.suprx", section = "main", desc = LANGUAGE["INSTALLP_DESC_QUICKMENU"], KEY = "INSTALLP_DESC_QUICKMENU",
   crc = 0x2F39AF64, v = "v3.0.0", version = "0001", link = "https://raw.githubusercontent.com/VitaArchive/QuickMenuPlus/refs/heads/main/README.md", },
 { name = "dt2s-vita by joel16", id = "DT2SBAR.png", path = "dt2s_statusbar.suprx", section = "main", tai_del1 = "dt2s.suprx", section_del1 = "ALL", desc = LANGUAGE["INSTALLP_DESC_DT2S_STATUSBAR"], KEY = "INSTALLP_DESC_DT2S_STATUSBAR",
   crc = 0x51fadce9, v = "v1.1 DoubleTap2Sleep (StatusBar)", version = "0002", link = "https://raw.githubusercontent.com/joel16/dt2s-vita/main/README.md", },
@@ -233,7 +233,7 @@ plugins = {
   crc = 0x23330361, v = "v3.03", version = "0004", link = "https://raw.githubusercontent.com/Ibrahim778/USBDisable/master/README.md", },
 { name = "ftpeverywhere by teakhanirons", id = "FTPEVERYWHERE.png", path = "ftpeverywhere.suprx", section = "main", desc = LANGUAGE["INSTALLP_DESC_FTPEVERYWHERE"], KEY = "INSTALLP_DESC_FTPEVERYWHERE",
   crc = 0x2b650ebd, v = "v1.0", version = "0001", link = "https://raw.githubusercontent.com/teakhanirons/ftpeverywhere/master/README.md", },
-{ name = "(QuickMenuReborn) by Ibrahim778", id = "QUICKMENUREBORN.png", path = "QuickMenuReborn.suprx", section = "main", desc = LANGUAGE["INSTALLP_DESC_QUICKMENUREBORN"], KEY = "INSTALLP_DESC_QUICKMENUREBORN",
+{ name = "(QuickMenuReborn) by Ibrahim778", guide = "quickmenureborn.md", id = "QUICKMENUREBORN.png", path = "QuickMenuReborn.suprx", section = "main", desc = LANGUAGE["INSTALLP_DESC_QUICKMENUREBORN"], KEY = "INSTALLP_DESC_QUICKMENUREBORN",
   crc = 0xfa9d8919, v = "v2.5", version = "0001", dl = "qmr_plugin.rco", link = "https://raw.githubusercontent.com/Ibrahim778/QuickMenuReborn/vdsuite/README.md", },
 
 --{ name = "Quick Power by cuevavirus v1.1.0", id = "QUICKPOWER.png", path = "quick_power.suprx", section = "main", version = "0001", desc = LANGUAGE["INSTALLP_DESC_QUICKPOWER"], KEY = "INSTALLP_DESC_QUICKPOWER", link = "https://raw.githubusercontent.com/cuevavirus/QuickPower/master/README.md", },
@@ -302,7 +302,7 @@ plugins = {
   crc = 0xf8e5d2f9, v = "v1.06", version = "0006", link = "https://silica.codes/Li/restorepsmdev/raw/branch/main/README.md", },
 { name = "PSV-VSH MENU by joel16", id = "VSHMENU.png", path = "vsh.suprx", section = "ALL", path2 = "kuio.skprx", section2 = "KERNEL", desc = LANGUAGE["INSTALLP_DESC_VSHMENU"], KEY = "INSTALLP_DESC_VSHMENU",
   crc = 0x20db832d, v = "v3.4", crc2 = 0xd26b25f8, version = "0002", link = "https://raw.githubusercontent.com/joel16/PSV-VSH-Menu/master/README.md", },-- Need kuio.skprx
-{ name = "VitaGrafix by Electry", id = "VITAGRAFIX.png", path = "VitaGrafix.suprx", section = "ALL", path2 = "ioplus.skprx", section2 = "KERNEL", desc = LANGUAGE["INSTALLP_DESC_VITAGRAFIX"], KEY = "INSTALLP_DESC_VITAGRAFIX",
+{ name = "VitaGrafix by Electry", guide = "vitagrafix.md", id = "VITAGRAFIX.png", path = "VitaGrafix.suprx", section = "ALL", path2 = "ioplus.skprx", section2 = "KERNEL", desc = LANGUAGE["INSTALLP_DESC_VITAGRAFIX"], KEY = "INSTALLP_DESC_VITAGRAFIX",
   crc = 0x87bdc6f8, v = "v5.0.2", crc2 = 0x6e690008, version = "0001", link = "https://raw.githubusercontent.com/Electry/VitaGrafix/master/README.md", },
 { name = "TurboPad Mod by Yoti", id = "TURBOPAD.png", path = "TurboPad.suprx", section = "ALL", path2 = "ioplus.skprx", section2 = "KERNEL", desc = LANGUAGE["INSTALLP_DESC_TURBOPAD"], KEY = "INSTALLP_DESC_TURBOPAD",
   crc = 0x26bf7c11, v = "v0.3", crc2 = 0x6e690008, version = "0002", },
