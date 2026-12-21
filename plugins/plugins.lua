@@ -191,8 +191,7 @@ Online_Plugins = {
   crc = 0x854c33de, v = "v1.0", version = "0001", link = "https://raw.githubusercontent.com/GrapheneCt/PasteUnlock/main/README.md", },
 { name = "Download Enabler by TheOfficialFloW (VitaTweaks)", id = "DOWNLOADENABLER.png", path = "download_enabler.suprx", section = "main", desc = LANGUAGE["INSTALLP_DESC_DENABLER"], KEY = "INSTALLP_DESC_DENABLER",
   crc = 0x0a53e557, v = "v5", version = "0001",  link = "https://raw.githubusercontent.com/TheOfficialFloW/VitaTweaks/master/README.md", },
-{ name = "NoLockScreen by TheOfficialFloW (VitaTweaks)", id = "NOLOCKSCREEN.png", path = "nolockscreen.suprx", section = "main", desc = LANGUAGE["INSTALLP_DESC_NOLOCKSCREEN"], KEY = "INSTALLP_DESC_NOLOCKSCREEN",
-  crc = 0x084c2cdd, v = "v2.0", version = "0001", link = "https://raw.githubusercontent.com/TheOfficialFloW/VitaTweaks/master/README.md", },
+-- Superseded by the standalone cross-firmware NoLockScreen release below.
 { name = "NoTrophyMsg by TheOfficialFloW (VitaTweaks)", id = "NOTROPHYMSG.png", path = "notrophymsg.suprx", section = "main", desc = LANGUAGE["INSTALLP_DESC_NOTROPHYMSG"], KEY = "INSTALLP_DESC_NOTROPHYMSG",
   crc = 0x235bdde4, v = "v1.0", version = "0001", link = "https://raw.githubusercontent.com/TheOfficialFloW/VitaTweaks/master/README.md", },
 { name = "Shellbat by nowrep", path = "shellbat.suprx", id = "SHELLBAT.png", section = "main", desc = LANGUAGE["INSTALLP_DESC_SHELLBAT"], KEY = "INSTALLP_DESC_SHELLBAT",
@@ -321,8 +320,7 @@ Online_Plugins = {
 { name = "ARK-4's ef2xmc plugin", id = "EF2XMC.png", path = "ef2xmc.suprx", section = "NPUZ01234", path2 = "ef2xmc.suprx", section2 = "SCPS10084", desc = LANGUAGE["INSTALLP_DESC_EF2XMC"], KEY = "INSTALLP_DESC_EF2XMC",
   crc = 0x58616A19, v = "v1.0", version = "0001", },
 
-{ name = "Gravity Rush 544p by junminlee2004", id = "GR544P.png", path = "GR544P.suprx", section = "PCSA00011", desc = LANGUAGE["INSTALLP_DESC_GR544P"], KEY = "INSTALLP_DESC_GR544P", REMOVE = true,
-  crc = 0x3124150A, v = "v4.0", version = "0001", link = "https://raw.githubusercontent.com/junminlee2004/GR544P/refs/heads/main/README.md", },
+-- Superseded by the current Brewology GR544P entry below.
 --*PCSE00445 USA or *PCSB00561 Europe
 { name = "Alien Shooter DLC unlocker by isage", id = "ALIENDLC.png", path = "alienhook.suprx", section = "PCSE00445", desc = LANGUAGE["INSTALLP_DESC_ALIENDLC"], KEY = "INSTALLP_DESC_ALIENDLC", REMOVE = true,
   crc = 0x8F62F5B8, v = "v2.0", version = "0002", link = "https://raw.githubusercontent.com/isage/alienhook/master/README.md", },
@@ -455,7 +453,7 @@ Online_Plugins = {
   desc = LANGUAGE["INSTALLP_DESC_VITAMP4RECORDER"], KEY = "INSTALLP_DESC_VITAMP4RECORDER", v = "v0.5", version = "0001",
   path_url = "https://store.brewology.com/dl/25520/kVitaMP4Recorder.skprx", path2_url = "https://store.brewology.com/dl/25521/VitaMP4Recorder.suprx", link = "https://store.brewology.com/vita/vita-mp4-recorder/", },
 { name = "GR544P by junminlee2004", path = "GR544P.suprx", section = "ALL", desc = LANGUAGE["INSTALLP_DESC_GR544P"], KEY = "INSTALLP_DESC_GR544P",
-  v = "v4.0", version = "0001", path_url = "https://store.brewology.com/dl/25473/GR544P.suprx", link = "https://store.brewology.com/vita/gr544p/", },
+  v = "v4.0", version = "0002", path_url = "https://store.brewology.com/dl/25473/GR544P.suprx", link = "https://store.brewology.com/vita/gr544p/", },
 { name = "novsync by junminlee2004", path = "novsync.suprx", section = "ALL", desc = LANGUAGE["INSTALLP_DESC_NOVSYNC"], KEY = "INSTALLP_DESC_NOVSYNC",
   v = "v1.0", version = "0001", path_url = "https://store.brewology.com/dl/25490/novsync.suprx", link = "https://store.brewology.com/vita/novsync/", },
 
@@ -522,7 +520,7 @@ Online_Plugins = {
   v = "v1.6U", version = "0001", path_url = "https://store.brewology.com/dl/22241/gamesd.skprx", link = "https://store.brewology.com/vita/gamecard-microsd/", },
 
 { name = "NoLockScreen by devnoname120", path = "nolockscreen.suprx", section = "main", desc = LANGUAGE["INSTALLP_DESC_NOLOCKSCREEN"], KEY = "INSTALLP_DESC_NOLOCKSCREEN",
-  v = "v1.0.0", version = "0001", path_url = "https://store.brewology.com/dl/26828/nolockscreen.suprx", link = "https://store.brewology.com/vita/nolockscreen/", },
+  v = "v1.0.0", version = "0002", path_url = "https://store.brewology.com/dl/26828/nolockscreen.suprx", link = "https://store.brewology.com/vita/nolockscreen/", },
 
 
 -- Brewology page 7 imports
