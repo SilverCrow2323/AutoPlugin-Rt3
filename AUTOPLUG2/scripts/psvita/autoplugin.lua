@@ -630,15 +630,12 @@ function autoplugin()
 				screen.print(950, 457, path_tai..tb_cop[scr.sel].path,1,color.yellow, 0x0,__ARIGHT)
 			end
 			if tb_cop[scr.sel].section2 then
-				local sections2 = tb_cop[scr.sel].section2
-				if tb_cop[scr.sel].section3 then
-					screen.print(950, 482, "*"..sections2.."  "..path_tai..(tb_cop[scr.sel].path2 or ""),1,color.yellow, 0x0,__ARIGHT)
-				else
-					screen.print(950, 482, "*"..sections2.."  "..path_tai..(tb_cop[scr.sel].path2 or ""),1,color.yellow, 0x0,__ARIGHT)
-				end
+				local sections2 = "*" .. tb_cop[scr.sel].section2
+				if tb_cop[scr.sel].section3 then sections2 = sections2 .. " + *" .. tb_cop[scr.sel].section3 end
+				screen.print(950, 482, sections2,1,color.yellow, 0x0,__ARIGHT)
 			end
 			if tb_cop[scr.sel].path3 then
-				screen.print(950, 502, path_tai..tb_cop[scr.sel].path3,1,color.yellow, 0x0,__ARIGHT)
+				screen.print(950, 502, path_tai..(tb_cop[scr.sel].path2 or "").." + "..path_tai..tb_cop[scr.sel].path3,1,color.yellow, 0x0,__ARIGHT)
 			elseif tb_cop[scr.sel].path2 then
 				screen.print(950, 502, path_tai..tb_cop[scr.sel].path2,1,color.yellow, 0x0,__ARIGHT)
 			end
