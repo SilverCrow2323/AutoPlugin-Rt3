@@ -634,3 +634,17 @@ A future guided setup screen should ask for firmware, model and storage choice b
 | noPsLock | 1.0 | `*main` only; author explicitly warns against `*ALL`. |
 
 Already present: NoNpDrm, pngshot, FreePSM, Vita-Shellbat, VGi, reRescaler, TurboPad, reSkype, AnalogStickDisable, cidSpoofer, PSMPatch, rePatch, FuckPSSE, Custom Boot Splash, LOLIcon, vita-ps4linkcontrols, Framecounter and Download Enabler.
+
+### Brewology page 8 imports
+
+| Plugin | Version | Layout / special handling |
+| --- | --- | --- |
+| SoundPlayDisable | 1.0 | `*main`; disables camera shutter sound. |
+| Mac-Address-Hidden | 1.0 | `*main`; hides the MAC in system UI but does not change it. |
+| HENkaku Settings Mod | 1.0 | `*NPXS10015`. |
+| Vita-FPS | 1.0 | `*ALL`; simple FPS overlay. |
+| Uclockvita | 1.0 | `*main`; blocked alongside CPU Tweaks, DynClockVita, PSV VSH Menu and PSVshell clock control. |
+| AdrBubbleBooter | 0.5 | `*main`; boots PSP/PS1 content directly from Adrenaline bubbles. |
+| LastSeconds Fork | 1.1 | `*main`; adds seconds to the LiveArea clock. |
+
+SavedataPlus is excluded from automatic installation because its author warns about crashes with retail cartridges and NoNpDrm. VITA2PC is manual-only because it requires a game-specific title-ID section and has clock/streaming side effects. imc0-mount is hardware-specific to models with the internal memory partition; unmount is omitted because it can detach active storage.
