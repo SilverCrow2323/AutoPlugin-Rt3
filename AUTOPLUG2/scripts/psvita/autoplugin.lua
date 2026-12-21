@@ -270,12 +270,17 @@ function plugins_installation(obj, install_companion)
         --path_tai = "ur0:tai/"
 
 		--Copy Especial Config for the plugin
-		if obj.config and not obj.configpath then files.copy(path_plugins..obj.config, path_tai) end
-		if obj.config and obj.configpath then
+		local plugin_config_path = obj.configpath
+		if obj.path == "QuickMenuReborn.suprx" and obj.config then
+			plugin_config_path = quickmenu_reborn_data_path()
+			files.mkdir(plugin_config_path)
+		end
+		if obj.config and not plugin_config_path then files.copy(path_plugins..obj.config, path_tai) end
+		if obj.config and plugin_config_path then
 			if files.ext(obj.config):upper() == "ZIP" then
-				files.extract(path_plugins..obj.config,obj.configpath)
+				files.extract(path_plugins..obj.config,plugin_config_path)
 			else
-				files.copy(path_plugins..obj.config, obj.configpath)
+				files.copy(path_plugins..obj.config, plugin_config_path)
 			end
 		end
 		if obj.config2 and obj.configpath2 then files.copy(path_plugins..obj.config2, obj.configpath2) end
