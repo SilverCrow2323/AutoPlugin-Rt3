@@ -582,7 +582,10 @@ function autoplugin()
 	end
 
 	local function selection_key(obj)
-		return tostring(obj.path or obj.name or "").."|"..tostring(obj.section or "")
+		return tostring(obj.path or "").."|"..tostring(obj.section or "").."|"..
+			tostring(obj.path2 or "").."|"..tostring(obj.section2 or "").."|"..
+			tostring(obj.configpath or "").."|"..tostring(obj.config or "").."|"..
+			tostring(obj.name or "")
 	end
 
 	local function draw_action_overlay()
