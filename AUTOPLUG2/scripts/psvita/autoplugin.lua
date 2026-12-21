@@ -158,17 +158,17 @@ function plugins_installation(obj)
 		end
 
 		--Aqui vamos a hacer que los vpks se descarguen y se instalen
-		if obj.down then
+		if obj.down and obj.__install_companion then
 			download_install(obj.down,obj.name_vpk)
 		end
 
-		if obj.vpk then
+		if obj.vpk and obj.__install_companion then
 			__file = files.nopath(obj.vpk)
 			os.message(__file.." "..LANGUAGE["INSTALLP_QUESTION_VPK"],0)
 			local path2vpk = "ux0:data/AUTOPLUGIN2/vpks/"..__file
 			--os.message(obj.vpk)--autoplugin2/raw/master/vpks/...vpk
 			local res = http.download(obj.vpk, path2vpk)
-			if res.headers and res.headers.status_code == 200 and files.exists(path2vpk) then
+			if res and res.headers and res.headers.status_code == 200 and files.exists(path2vpk) then
 				game.install("ux0:data/AUTOPLUGIN2/vpks/"..__file,false)
 			else
 				os.message(LANGUAGE["INSTALLP_NO_VPK"])
@@ -180,19 +180,19 @@ function plugins_installation(obj)
 			if game.exists("PCSE00445") then obj.section = "PCSE00445"
 			elseif game.exists("PCSB00561") then obj.section = "PCSB00561"
 			end
-		elseif obj.path == "vitastick.skprx" then
+		elseif obj.path == "vitastick.skprx" and obj.__install_companion then
 			__file = "vitastick.vpk"
 			game.install("resources/plugins/vitastick.vpk",false)
-		elseif obj.path == "ModalVol.suprx" then
+		elseif obj.path == "ModalVol.suprx" and obj.__install_companion then
 			__file = "VolumeControl.vpk"
 			game.install("resources/plugins/VolumeControl.vpk",false)
-		elseif obj.path == "monaural.skprx" then
+		elseif obj.path == "monaural.skprx" and obj.__install_companion then
 			__file = "MonauralConfig.vpk"
 			game.install("resources/plugins/MonauralConfig.vpk",false)
-		elseif obj.path == "pspemu-colour-crunch.skprx" then
+		elseif obj.path == "pspemu-colour-crunch.skprx" and obj.__install_companion then
 			__file = "lcd-colour-crunch.vpk"
 			game.install("resources/plugins/lcd-colour-crunch.vpk",false)
-		elseif obj.path == "vitabright.skprx" then
+		elseif obj.path == "vitabright.skprx" and obj.__install_companion then
 			files.delete("tmp")
 			if back2 then back2:blit(0,0) end
 				message_wait()
@@ -244,7 +244,7 @@ function plugins_installation(obj)
 				http.download("https://raw.githubusercontent.com/Electry/VitaGrafixPatchlist/master/patchlist.txt", "ux0:data/VitaGrafix/patchlist.txt")
 			onNetGetFile = onNetGetFileOld
 			
-			download_install("https://github.com/Kirezar/VitaGrafixConfigurator/releases/latest/","VitaGrafixConfigurator.vpk")
+			if obj.__install_companion then download_install("https://github.com/Kirezar/VitaGrafixConfigurator/releases/latest/","VitaGrafixConfigurator.vpk") end
 
 		end
 
