@@ -657,3 +657,8 @@ ITALIAN["INSTALLP_DESC_REPAD"] = "Supporto Bluetooth per DualShock 4, DualSense 
 ITALIAN["INSTALLP_DESC_COMBOPEEL"] = "Sblocca la schermata di blocco con levetta sinistra verso il basso + Croce, riproducendo l'animazione di apertura. Include anche una VPK companion opzionale."
 
 ITALIAN["INSTALLP_WARNING_BLUETOOTHTURBO_YAMT"] = "Con YAMT installato, dopo l'installazione controlla *NPXS10015: la riga di bluetoothturbo_settings.suprx deve precedere quella di YAMT. La riga YAMT deve rimanere l'ultima della sezione, altrimenti può sostituire la pagina Impostazioni di Bluetooth Turbo."
+
+-- Additional Brewology entries
+ITALIAN["INSTALLP_DESC_LIVEAREANOCONFIRMATION"] = "Salta la richiesta di chiudere l'app in esecuzione quando ne avvii un'altra dalla LiveArea. L'app precedente viene comunque chiusa normalmente. Firmware 3.60–3.74."
+ITALIAN["INSTALLP_DESC_TURBOSTORAGE"] = "Accelera letture e scritture su SD2Vita e memory card Sony. Richiede moduli kernel, Home e Impostazioni; il modulo QuickMenuReborn è opzionale. Esegui prima un backup. Testato su una sola PCH-1000 a 3.60; non combinarlo con vita-memio."
+ITALIAN["INSTALLP_WARNING_TURBOSTORAGE_MEMIO"] = "Turbo Storage e vita-memio sono plugin alternativi che modificano lo stesso driver di archiviazione. Rimuovi l'altro plugin prima di installare questo."
