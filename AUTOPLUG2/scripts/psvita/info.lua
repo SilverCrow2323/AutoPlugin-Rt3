@@ -38,7 +38,8 @@ local function plugin_targets(obj)
         end
         targets[#targets+1] = {section=section,path=path}
     end
-    add(obj.section,obj.path)
+    local qmr_addon = obj.path == "QuickMenuReborn.suprx" and obj.config != nil
+    if not qmr_addon then add(obj.section,obj.path) end
     add(obj.section2,obj.path2)
     if obj.path3 then add(obj.section3,obj.path3)
     elseif obj.section3 and obj.path2 then add(obj.section3,obj.path2) end
@@ -59,6 +60,10 @@ local function plugin_installed(obj)
     for i=1,#targets do
         count += 1
         if target_installed(targets[i].section,targets[i].path) then installed += 1 end
+    end
+    if obj.path == "QuickMenuReborn.suprx" and obj.config and obj.configpath then
+        count += 1
+        if files.exists(obj.configpath..obj.config) then installed += 1 end
     end
     if count == 0 then return "NON VERIFICATO", color.gray end
     if installed == count then return "INSTALLATO", color.new(65,190,115) end
