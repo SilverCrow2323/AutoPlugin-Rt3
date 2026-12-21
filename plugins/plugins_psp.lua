@@ -16,6 +16,9 @@ Online_pluginsP = {
 
 { nameR = "Adrenaline Disc Swap v0.2.0", name = "adrenaline_disc_swap.prx", path = "seplugins/", txt = "game.txt", version = "0001", desc = LANGUAGE["ADRENALINE_DISC_SWAP_DESC"], KEY = "ADRENALINE_DISC_SWAP_DESC", url = "https://store.brewology.com/dl/25669/adrenaline_disc_swap.prx", link = "https://store.brewology.com/vita/adrenaline-disc-swap/", },
 { nameR = "UMD Driver Probe v0.1.0", name = "umd_driver_probe.prx", path = "seplugins/", txt = "game.txt", version = "0001", desc = LANGUAGE["UMD_DRIVER_PROBE_DESC"], KEY = "UMD_DRIVER_PROBE_DESC", url = "https://store.brewology.com/dl/25671/umd_driver_probe.prx", link = "https://store.brewology.com/vita/umd-driver-probe/", },
+
+{ nameR = "GE Patch v0.2 (Adrenaline)", name = "ge_patch.prx", path = "seplugins/", txt = "game.txt", version = "0001", desc = LANGUAGE["GE_PATCH_DESC"], KEY = "GE_PATCH_DESC", url = "https://store.brewology.com/dl/23662/ge_patch.prx", link = "https://store.brewology.com/vita/ge-patch/", },
+{ nameR = "RemasteredControls TonyHawkRemastered", name = "tonyhawk_remastered.prx", path = "seplugins/", txt = "game.txt", version = "0001", desc = LANGUAGE["REMASTEREDCONTROLS_DESC"], KEY = "REMASTEREDCONTROLS_DESC", url = "https://store.brewology.com/dl/22321/tonyhawk_remastered.prx", link = "https://store.brewology.com/vita/remasteredcontrols/", },
 }
 
 Online_psp_plugins = {
