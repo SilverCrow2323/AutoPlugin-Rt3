@@ -99,7 +99,6 @@ function plugins_installation(obj, install_companion)
 		elseif obj.path == "QuickMenuReborn.suprx" then
 			local qm_path = quickmenu_reborn_data_path()
 			files.mkdir(qm_path)
-			obj.configpath = qm_path
 			files.copy(path_plugins.."qmr_plugin.rco", qm_path)
 
 		--Checking plugin Batt (only 1 of them)
