@@ -468,7 +468,7 @@ local function install_from_detail(obj, install_companion)
         if not files.exists("ux0:data/AUTOPLUGIN2/font365.zip") then
             __file = "Vitacheat (Font)"
             local res = http.download(string.format("https://raw.githubusercontent.com/%s/%s/master/%s/resources/plugins/font365.zip",APP_REPO,APP_PROJECT,APP_FOLDER),"ux0:data/AUTOPLUGIN2/font365.zip")
-            if res.headers and res.headers.status_code == 200 and files.exists("ux0:data/AUTOPLUGIN2/font365.zip") then
+            if res and res.headers and res.headers.status_code == 200 and files.exists("ux0:data/AUTOPLUGIN2/font365.zip") then
                 plugins_installation(obj,install_companion)
             else
                 files.delete("ux0:data/AUTOPLUGIN2/font365.zip")
@@ -480,6 +480,24 @@ local function install_from_detail(obj, install_companion)
     else
         plugins_installation(obj,install_companion)
     end
+end
+
+function plugin_execute_install(obj)
+    if not obj then return false end
+    local companion = plugin_companion_details(obj)
+    if companion then
+        local choice = companion_overlay(companion)
+        if choice == "both" then
+            install_from_detail(obj,true)
+            return true
+        elseif choice == "plugin_only" then
+            install_from_detail(obj,false)
+            return true
+        end
+        return false
+    end
+    install_from_detail(obj,true)
+    return true
 end
 
 function plugin_info(obj)
