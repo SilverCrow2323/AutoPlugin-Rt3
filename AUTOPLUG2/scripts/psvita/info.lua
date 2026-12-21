@@ -20,6 +20,14 @@ local function plugin_category_label(obj)
     return LANGUAGE["PLUGIN_CATEGORY_"..category] or category
 end
 
+local function accept_button_label()
+    return buttons.assign() == 0 and "O" or "X"
+end
+
+local function cancel_button_label()
+    return buttons.assign() == 0 and "X" or "O"
+end
+
 local function plugin_targets(obj)
     local targets = {}
     local function add(section, path)
@@ -152,7 +160,7 @@ local function add_wrapped(rows, value, kind, size, max_width)
             local current = ""
             for word in raw_line:gmatch("%S+") do
                 local candidate = current == "" and word or current.." "..word
-                if current != "" and screen.textwidth(candidate,size or 0.72) > (max_width or 880) then
+                if current != "" and screen.textwidth(candidate) > (max_width or 880) then
                     rows[#rows+1] = {kind=kind or "text",text=current,height=20}
                     current = word
                 else
@@ -330,7 +338,7 @@ local function open_guide_overlay(obj)
     buttons.interval(10,6)
     while true do
         buttons.read()
-        local max_scroll = draw_document_frame("[Guide] "..plugin_title(obj),rows,scroll_y,"STICK / ↑↓: SCORRI   ·   O: CHIUDI",true)
+        local max_scroll = draw_document_frame("[Guide] "..plugin_title(obj),rows,scroll_y,"STICK / ↑↓: SCORRI   ·   "..cancel_button_label()..": CHIUDI",true)
         scroll_y = update_document_scroll(scroll_y,max_scroll)
         if buttons.cancel then os.delay(100) return end
         if buttons.start then exit_bye_bye() end
@@ -368,8 +376,8 @@ local function companion_overlay(companion)
         for i=1,#desc_rows do
             screen.print(x+24,y+106+(i-1)*21,desc_rows[i].text,0.72,color.white,0x0,__ALEFT,w-48)
         end
-        screen.print(480,y+205,"X  INSTALLA PLUGIN + APP",0.78,color.white,color.blue,__ACENTER)
-        screen.print(480,y+235,"△  SOLO PLUGIN      O  ANNULLA TUTTO",0.75,color.white,color.blue,__ACENTER)
+        screen.print(480,y+205,accept_button_label().."  INSTALLA PLUGIN + APP",0.78,color.white,color.blue,__ACENTER)
+        screen.print(480,y+235,"△  SOLO PLUGIN      "..cancel_button_label().."  ANNULLA",0.75,color.white,color.blue,__ACENTER)
         screen.flip()
         if buttons.accept then return "both" end
         if buttons.triangle then return "plugin_only" end
@@ -405,7 +413,7 @@ local function uninstall_overlay(obj)
         screen.print(480,y+73,plugin_title(obj),0.84,color.yellow,0x0,__ACENTER)
         screen.print(480,y+115,"Verranno rimosse le voci taiHEN del plugin.",0.72,color.white,0x0,__ACENTER)
         screen.print(480,y+145,"I file binari e i dati utente resteranno sul dispositivo.",0.66,color.gray,0x0,__ACENTER)
-        screen.print(480,y+190,"X  CONFERMA       O  ANNULLA",0.76,color.white,color.blue,__ACENTER)
+        screen.print(480,y+190,accept_button_label().."  CONFERMA       "..cancel_button_label().."  ANNULLA",0.76,color.white,color.blue,__ACENTER)
         screen.flip()
         if buttons.accept then return true end
         if buttons.cancel then return false end
@@ -485,7 +493,7 @@ function plugin_info(obj)
         screenshot = image.load(screenshots..obj.id)
         if not screenshot then
             local res = http.download(screenshot_url,screenshots..obj.id)
-            if res.headers and res.headers.status_code == 200 and files.exists(screenshots..obj.id) then
+            if res and res.headers and res.headers.status_code == 200 and files.exists(screenshots..obj.id) then
                 screenshot = image.load(screenshots..obj.id)
             else
                 files.delete(screenshots..obj.id)
@@ -501,7 +509,7 @@ function plugin_info(obj)
         obj.readme = http.get(obj.link)
         if not obj.readme then
             local res = http.download(obj.link,"ux0:data/AUTOPLUGIN2/tmp.txt")
-            if res.headers and res.headers.status_code == 200 and files.exists("ux0:data/AUTOPLUGIN2/tmp.txt") then
+            if res and res.headers and res.headers.status_code == 200 and files.exists("ux0:data/AUTOPLUGIN2/tmp.txt") then
                 obj.readme = files.read("ux0:data/AUTOPLUGIN2/tmp.txt")
             end
             files.delete("ux0:data/AUTOPLUGIN2/tmp.txt")
@@ -511,7 +519,7 @@ function plugin_info(obj)
 
     local companion = plugin_companion_details(obj)
     local rows = make_plugin_rows(obj,screenshot,companion)
-    local footer = "STICK / ↑↓: SCORRI   ·   X: INSTALLA / REINSTALLA   ·   □: DISINSTALLA   ·   O: INDIETRO"
+    local footer = "STICK / ↑↓: SCORRI   ·   "..accept_button_label()..": INSTALLA / REINSTALLA   ·   □: DISINSTALLA   ·   "..cancel_button_label()..": INDIETRO"
     if plugin_has_guide(obj) then footer = footer.."   ·   △: GUIDA" end
 
     local scroll_y = 0
@@ -546,7 +554,7 @@ function plugin_info(obj)
             end
         end
 
-        if buttons.square then
+        if buttons.released.square then
             local status = plugin_installed(obj)
             if status == "NON INSTALLATO" then
                 os.message("Questo plugin non risulta installato.")
@@ -560,7 +568,7 @@ function plugin_info(obj)
             end
         end
 
-        if buttons.triangle and plugin_has_guide(obj) then
+        if buttons.released.triangle and plugin_has_guide(obj) then
             open_guide_overlay(obj)
         end
         vol_mp3()
