@@ -13,6 +13,9 @@ Online_pluginsP = {
 {	nameR = "Allefresher v1.0.0 by Beyley", name = "Allefresher.prx", path = "seplugins/", txt = "game.txt", config = "Allefresher_domain.txt", config2 = "Allefresher_format.txt", path2 = "seplugins/", version = "0001", desc = LANGUAGE["LBP_ALLEFRESHER_DESC"], KEY = "LBP_ALLEFRESHER_DESC", link = "https://raw.githubusercontent.com/LittleBigRefresh/Allefresher/master/README.md", },
 {	nameR = "Leda v1.0.0 by Dark Alex (Update Neur0n)", name = "leda.prx", path = "seplugins/", txt = "game.txt", version = "0001", desc = LANGUAGE["LEDA_DESC"], KEY = "LEDA_DESC", },
 
+
+{ nameR = "Adrenaline Disc Swap v0.2.0", name = "adrenaline_disc_swap.prx", path = "seplugins/", txt = "game.txt", version = "0001", desc = LANGUAGE["ADRENALINE_DISC_SWAP_DESC"], KEY = "ADRENALINE_DISC_SWAP_DESC", url = "https://store.brewology.com/dl/25669/adrenaline_disc_swap.prx", link = "https://store.brewology.com/vita/adrenaline-disc-swap/", },
+{ nameR = "UMD Driver Probe v0.1.0", name = "umd_driver_probe.prx", path = "seplugins/", txt = "game.txt", version = "0001", desc = LANGUAGE["UMD_DRIVER_PROBE_DESC"], KEY = "UMD_DRIVER_PROBE_DESC", url = "https://store.brewology.com/dl/25671/umd_driver_probe.prx", link = "https://store.brewology.com/vita/umd-driver-probe/", },
 }
 
 Online_psp_plugins = {
