@@ -291,9 +291,12 @@ function psvita_plugins_online()
 								--Copy Extra Plugin files
 								if tb_cop[i].path2 then files.copy(path_plugins..tb_cop[i].path2, path_tai) end
 								if tb_cop[i].path3 then files.copy(path_plugins..tb_cop[i].path3, path_tai) end
-								if tb_cop[i].qm then
+								if tb_cop[i].qm or tb_cop[i].qm2 then
 									local qm_path = files.exists("ux0:QuickMenuReborn/") and "ux0:QuickMenuReborn/" or "ur0:QuickMenuReborn/"
-									if files.exists(qm_path) then files.copy(path_plugins..tb_cop[i].qm, qm_path) end
+									if files.exists(qm_path) then
+										if tb_cop[i].qm then files.copy(path_plugins..tb_cop[i].qm, qm_path) end
+										if tb_cop[i].qm2 then files.copy(path_plugins..tb_cop[i].qm2, qm_path) end
+									end
 								end
 
 								if tb_cop[i].path == "sysident.suprx" then files.copy(path_plugins.."sysident.skprx", path_tai)
