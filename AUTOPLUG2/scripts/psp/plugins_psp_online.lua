@@ -46,12 +46,13 @@ function psp_plugins_online()
 
 						--os.message("Plugin\n"..Online_pluginsP[j].name)
 
-						local res = http.download(string.format("https://raw.githubusercontent.com/%s/%s/master/%s/resources/plugins_psp/%s", APP_REPO, APP_PROJECT, APP_FOLDER, Online_pluginsP[j].name), tmpdir..Online_pluginsP[j].name)
+						local plugin_url = Online_pluginsP[j].url or string.format("https://raw.githubusercontent.com/%s/%s/master/%s/resources/plugins_psp/%s", APP_REPO, APP_PROJECT, APP_FOLDER, Online_pluginsP[j].name)
+						local res = http.download(plugin_url, tmpdir..Online_pluginsP[j].name)
 						if res.headers and res.headers.status_code == 200 and files.exists(tmpdir..Online_pluginsP[j].name) then
 							files.move(tmpdir..Online_pluginsP[j].name,"resources/plugins_psp/")
 
 							if Online_pluginsP[j].config then
-								http.download(string.format("https://raw.githubusercontent.com/%s/%s/master/%s/resources/plugins_psp/%s", APP_REPO, APP_PROJECT, APP_FOLDER, Online_pluginsP[j].config), tmpdir..Online_pluginsP[j].config)
+								http.download(Online_pluginsP[j].config_url or string.format("https://raw.githubusercontent.com/%s/%s/master/%s/resources/plugins_psp/%s", APP_REPO, APP_PROJECT, APP_FOLDER, Online_pluginsP[j].config), tmpdir..Online_pluginsP[j].config)
 								files.move(tmpdir..Online_pluginsP[j].config,"resources/plugins_psp/")
 							end
 
@@ -59,7 +60,7 @@ function psp_plugins_online()
 								message_wait(LANGUAGE["UPDATE_PLUGIN"].."\n\n"..Online_pluginsP[j].nameR)
 							os.delay(1500)
 
-							table.insert(tmp_plugins,pluginsP[i])
+							table.insert(tmp_plugins,Online_pluginsP[j])
 							__flag = true
 						end
 
@@ -123,12 +124,13 @@ function psp_plugins_online()
 
 			--os.message("1 Try New Plugin\n"..Online_pluginsP[i].nameR)
 
-			local res = http.download(string.format("https://raw.githubusercontent.com/%s/%s/master/%s/resources/plugins_psp/%s", APP_REPO, APP_PROJECT, APP_FOLDER, Online_pluginsP[i].name), tmpdir..Online_pluginsP[i].name)
+			local plugin_url = Online_pluginsP[i].url or string.format("https://raw.githubusercontent.com/%s/%s/master/%s/resources/plugins_psp/%s", APP_REPO, APP_PROJECT, APP_FOLDER, Online_pluginsP[i].name)
+			local res = http.download(plugin_url, tmpdir..Online_pluginsP[i].name)
 			if res.headers and res.headers.status_code == 200 and files.exists(tmpdir..Online_pluginsP[i].name) then
 				files.move(tmpdir..Online_pluginsP[i].name,"resources/plugins_psp/")
 
 				if Online_pluginsP[i].config then
-					http.download(string.format("https://raw.githubusercontent.com/%s/%s/master/%s/resources/plugins_psp/%s", APP_REPO, APP_PROJECT, APP_FOLDER, Online_pluginsP[i].config), tmpdir..Online_pluginsP[i].config)
+					http.download(Online_pluginsP[i].config_url or string.format("https://raw.githubusercontent.com/%s/%s/master/%s/resources/plugins_psp/%s", APP_REPO, APP_PROJECT, APP_FOLDER, Online_pluginsP[i].config), tmpdir..Online_pluginsP[i].config)
 					files.move(tmpdir..Online_pluginsP[i].config,"resources/plugins_psp/")
 				end
 
@@ -136,7 +138,7 @@ function psp_plugins_online()
 					message_wait(LANGUAGE["UPDATE_PLUGIN"].."\n\n"..Online_pluginsP[i].nameR)
 				os.delay(1500)
 
-				table.insert(tmp_plugins,Online_PluginsP[i])
+				table.insert(tmp_plugins,Online_pluginsP[i])
 				tmp_plugins[#tmp_plugins].new = true
 				__flag = true
 			end
@@ -162,7 +164,7 @@ function psp_plugins_online()
 				files.move(tmpdir..Online_psp_plugins[i].path,"resources/plugins_psp/controls_psp/")
 				
 				if Online_psp_plugins[i].config then
-					http.download(string.format("https://raw.githubusercontent.com/%s/%s/master/%s/resources/plugins_psp/controls_psp/%s", APP_REPO, APP_PROJECT, APP_FOLDER, Online_psp_plugins[i].config), tmp..Online_psp_plugins[i].config)
+					http.download(string.format("https://raw.githubusercontent.com/%s/%s/master/%s/resources/plugins_psp/controls_psp/%s", APP_REPO, APP_PROJECT, APP_FOLDER, Online_psp_plugins[i].config), tmpdir..Online_psp_plugins[i].config)
 					files.move(tmpdir..Online_psp_plugins[i].config,"resources/plugins_psp/controls_psp/")
 				end
 
