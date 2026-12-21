@@ -421,4 +421,11 @@ Online_Plugins = {
   desc = LANGUAGE["INSTALLP_DESC_COMBOPEEL"], KEY = "INSTALLP_DESC_COMBOPEEL", v = "v1.1", version = "0001",
   path_url = "https://store.brewology.com/dl/27632/combo_peel.skprx", link = "https://store.brewology.com/vita/combopeel/", },
 
+
+{ name = "LiveArea No Confirmation by devnoname120", path = "livearea_no_confirmation.suprx", section = "main", desc = LANGUAGE["INSTALLP_DESC_LIVEAREANOCONFIRMATION"], KEY = "INSTALLP_DESC_LIVEAREANOCONFIRMATION",
+  v = "v1.1.0", version = "0001", path_url = "https://store.brewology.com/dl/27610/livearea_no_confirmation.suprx", link = "https://store.brewology.com/vita/livearea-no-confirmation/", },
+{ name = "Turbo Storage by juanjsebgarcia", path = "storageturbo_kernel.skprx", section = "KERNEL", path2 = "storageturbo.suprx", section2 = "main", path3 = "storageturbo_settings.suprx", section3 = "NPXS10015", qm = "storageturbo_qm.suprx",
+  desc = LANGUAGE["INSTALLP_DESC_TURBOSTORAGE"], KEY = "INSTALLP_DESC_TURBOSTORAGE", v = "v0.4.0", version = "0001",
+  path_url = "https://store.brewology.com/dl/27111/storageturbo_kernel.skprx", path2_url = "https://store.brewology.com/dl/27110/storageturbo.suprx", path3_url = "https://store.brewology.com/dl/27113/storageturbo_settings.suprx", qm_url = "https://store.brewology.com/dl/27112/storageturbo_qm.suprx", link = "https://store.brewology.com/vita/turbo-storage/", },
+
 }
