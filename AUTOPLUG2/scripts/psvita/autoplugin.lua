@@ -666,13 +666,23 @@ function autoplugin()
 
 			--Install selected plugins
 			if buttons.accept then
-
-				if back2 then back2:blit(0,0) end
+				local selected_plugin = tb_cop[scr.sel]
+				if selected_plugin.qm_required then
+					local required_qm_path = files.exists("ux0:QuickMenuReborn/") and "ux0:QuickMenuReborn/" or "ur0:QuickMenuReborn/"
+					if not files.exists(required_qm_path) then
+						os.message(LANGUAGE["INSTALLP_WARNING_QMR_REQUIRED"])
+					else
+						if back2 then back2:blit(0,0) end
+						message_wait()
+						os.delay(300)
+						plugin_info(selected_plugin)
+					end
+				else
+					if back2 then back2:blit(0,0) end
 					message_wait()
-				os.delay(300)
-
-				plugin_info(tb_cop[scr.sel])
-
+					os.delay(300)
+					plugin_info(selected_plugin)
+				end
 			end
 
 		end
