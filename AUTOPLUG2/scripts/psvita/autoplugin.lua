@@ -163,7 +163,7 @@ function plugins_installation(obj, install_companion)
 			download_install(obj.down,obj.name_vpk)
 		end
 
-		if obj.vpk and obj.__install_companion then
+		if obj.vpk and install_companion then
 			__file = files.nopath(obj.vpk)
 			os.message(__file.." "..LANGUAGE["INSTALLP_QUESTION_VPK"],0)
 			local path2vpk = "ux0:data/AUTOPLUGIN2/vpks/"..__file
@@ -181,19 +181,19 @@ function plugins_installation(obj, install_companion)
 			if game.exists("PCSE00445") then obj.section = "PCSE00445"
 			elseif game.exists("PCSB00561") then obj.section = "PCSB00561"
 			end
-		elseif obj.path == "vitastick.skprx" and obj.__install_companion then
+		elseif obj.path == "vitastick.skprx" and install_companion then
 			__file = "vitastick.vpk"
 			game.install("resources/plugins/vitastick.vpk",false)
-		elseif obj.path == "ModalVol.suprx" and obj.__install_companion then
+		elseif obj.path == "ModalVol.suprx" and install_companion then
 			__file = "VolumeControl.vpk"
 			game.install("resources/plugins/VolumeControl.vpk",false)
-		elseif obj.path == "monaural.skprx" and obj.__install_companion then
+		elseif obj.path == "monaural.skprx" and install_companion then
 			__file = "MonauralConfig.vpk"
 			game.install("resources/plugins/MonauralConfig.vpk",false)
-		elseif obj.path == "pspemu-colour-crunch.skprx" and obj.__install_companion then
+		elseif obj.path == "pspemu-colour-crunch.skprx" and install_companion then
 			__file = "lcd-colour-crunch.vpk"
 			game.install("resources/plugins/lcd-colour-crunch.vpk",false)
-		elseif obj.path == "vitabright.skprx" and obj.__install_companion then
+		elseif obj.path == "vitabright.skprx" and install_companion then
 			files.delete("tmp")
 			if back2 then back2:blit(0,0) end
 				message_wait()
@@ -233,7 +233,7 @@ function plugins_installation(obj, install_companion)
 				os.message(LANGUAGE["UPDATE_WIFI_IS_ON"])
 			end
 
-		elseif obj.path == "VitaGrafix.suprx" and obj.__install_companion then
+		elseif obj.path == "VitaGrafix.suprx" and install_companion then
 			if back2 then back2:blit(0,0) end
 			message_wait()
 			os.delay(250)
