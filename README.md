@@ -544,3 +544,19 @@ These are stored in the separate PSP plugin catalogue and installed under `ux0:p
 | AnalogsEnhancer MOD | 1.0 | `*KERNEL`; alternative build that replaces the original AnalogsEnhancer binary. |
 
 Not imported from this page: CheatDevice Remastered is VPK-only; VitaShellBat IRS-1001 is pre-release; https_checks_disable is intentionally excluded from automatic installation because it disables HTTPS certificate validation and should be manually scoped to a specific game title ID. Existing entries already cover ViXEn, rePatch reLoaded, kubridge, NoTrpDrm, NoPsmDrm, Tvikey, Adrenaline USB Enabler, VitaKeyboard and MAFU-I.
+
+### Brewology page 4 imports
+
+| Plugin | Version | Layout / special handling |
+| --- | --- | --- |
+| VitaBilinear | 1.0 | `*ALL`; mutually exclusive with Vita Nearest Neighbour. |
+| MK9HookVita | 0.1 | `*PCSB00106` only (European Mortal Kombat Vita release). |
+| VITABatteryPlus | 1.8 | `*ALL`; battery percentage, temperature and time estimates. |
+| Walk | 1.0 | `*ALL`; requires ioplus and a per-title `walk.txt` file. |
+| Mac address spoofer | 1.0 | `*KERNEL`; mutually exclusive with randomize-mac. |
+| DS4Ambi | 1.0 | `*KERNEL` + `*ALL`; requires a connected DS4 controller. |
+| hbRedirect | 1.0 | `*main`; redirects homebrew ux0 file access to secondary partitions. |
+| Vita Nearest Neighbour | 1.0 | `*ALL`; mutually exclusive with VitaBilinear. |
+| Virtual mass storage | 1.40 | `*KERNEL`; mounts a temporary RAM disk as uma0; blocked when YAMT/StorageMgr is active. |
+
+Vita Recorder is deliberately not auto-installed: its author warns that `*ALL` can crash some apps, and it should be scoped to an individual game's title ID. Moonshine is VPK-only and belongs in the separate homebrew-app catalogue.
