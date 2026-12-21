@@ -441,9 +441,9 @@ function autoplugin()
 			obj.store_icon:blit(x,y-2)
 			return
 		end
-		local marks = {ALL="*", QUICKMENU="QM", BOOT="BT", CFW="CF", HENKAKU="HE", STORAGE="SD", DISPLAY="DS", PERFORMANCE="PF", CONTROLLERS="CT", NETWORK="NW", GAMES="GM", ADRENALINE="PS", SYSTEM="SY"}
+		local glyph = string.upper(string.sub(obj.path or "PL",1,2))
 		draw.fillrect(x,y-2,23,23,__ICON_COLOR(obj))
-		screen.print(x+11,y+3,marks[obj.category] or "PL",0.55,color.white,0x0,__ACENTER)
+		screen.print(x+11,y+3,glyph,0.55,color.white,0x0,__ACENTER)
 	end
 
 	for i=1,#tb_cop_all do
