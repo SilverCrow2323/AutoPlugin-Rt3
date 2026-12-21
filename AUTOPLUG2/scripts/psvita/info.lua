@@ -236,8 +236,8 @@ local function markdown_rows(markdown, base_dir)
                     end
                     local guide_image = image.load(image_path)
                     if guide_image then
-                        guide_image:resize(700,205)
-                        rows[#rows+1] = {kind="image",image=guide_image,alt=alt,height=218}
+                        guide_image:resize(700,394)
+                        rows[#rows+1] = {kind="image",image=guide_image,alt=alt,height=408}
                     else
                         add_wrapped(rows,"[Immagine non disponibile: "..(alt or source).."]","muted",0.62,850)
                     end
@@ -301,8 +301,16 @@ local function draw_document_frame(title, rows, scroll_y, footer, modal)
                 draw.fillrect(body_x+7,current_y-2,body_w-14,24,color.shine:a(45))
                 screen.print(body_x+16,current_y+2,row.text,0.78,color.white,color.blue,__ALEFT,body_w-32)
             elseif row.kind == "table" then
-                draw.fillrect(body_x+7,current_y-2,body_w-14,26,color.new(35,55,75):a(170))
-                screen.print(body_x+15,current_y+4,table.concat(row.cells,"  |  "),0.62,color.white,0x0,__ALEFT,body_w-30)
+                local table_x = body_x+7
+                local table_w = body_w-14
+                local column_count = #row.cells
+                local column_w = table_w/math.max(1,column_count)
+                draw.fillrect(table_x,current_y-2,table_w,row_h-2,color.new(35,55,75):a(170))
+                for cell_index=1,column_count do
+                    local cell_x = table_x+(cell_index-1)*column_w
+                    if cell_index > 1 then draw.fillrect(cell_x,current_y,1,row_h-4,color.shine:a(70)) end
+                    screen.print(cell_x+8,current_y+4,row.cells[cell_index],0.62,color.white,0x0,__ALEFT,column_w-16)
+                end
             elseif row.kind == "chart" then
                 local chart = row.chart or {}
                 local values = chart.values or {}
@@ -506,7 +514,7 @@ local function make_plugin_rows(obj, screenshot, companion)
     add_wrapped(rows,obj.desc or "Descrizione non disponibile nel catalogo.","text",0.70,850)
     if screenshot then
         add_wrapped(rows,"SCREENSHOT","heading",0.82,850)
-        rows[#rows+1] = {kind="image",image=screenshot,height=218}
+        rows[#rows+1] = {kind="image",image=screenshot,height=408}
     end
     if companion then
         add_wrapped(rows,"APP COMPLEMENTARE","heading",0.82,850)
@@ -578,7 +586,7 @@ function plugin_info(obj)
             end
         end
         if screenshot then
-            screenshot:resize(700,205)
+            screenshot:resize(700,394)
             screenshot:setfilter(__IMG_FILTER_LINEAR,__IMG_FILTER_LINEAR)
             local card_icon = image.load(screenshots..obj.id)
             if card_icon then
