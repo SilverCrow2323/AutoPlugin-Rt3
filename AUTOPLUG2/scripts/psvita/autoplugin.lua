@@ -660,10 +660,28 @@ function autoplugin()
 		elseif action == "uninstall" then
 			if os.dialog("Rimuovere dalla configurazione taiHEN "..#batch.." plugin selezionati? I file e i dati utente non verranno cancellati.", "Vita Plugin Center", __DIALOG_MODE_OK_CANCEL) != true then return end
 			local removed = 0
-			for i=1,#batch do
-				if plugin_uninstall_record and plugin_uninstall_record(batch[i]) then removed += 1 end
+			local pending = {}
+			local last_reason = nil
+			for i=1,#batch do pending[i] = true end
+			for pass=1,2 do
+				for i=1,#batch do
+					if pending[i] and plugin_uninstall_record then
+						local ok, reason = plugin_uninstall_record(batch[i])
+						if ok then
+							pending[i] = false
+							removed += 1
+						elseif reason then
+							last_reason = reason
+						end
+					end
+				end
 			end
-			os.message("Voci taiHEN rimosse: "..removed.." / "..#batch)
+			local unresolved = 0
+			for i=1,#batch do if pending[i] then unresolved += 1 end end
+			local result_text = "Voci taiHEN rimosse: "..removed.." / "..#batch
+			if unresolved > 0 then result_text = result_text.."\nNon rimosse: "..unresolved end
+			if last_reason then result_text = result_text.."\n"..last_reason end
+			os.message(result_text)
 		end
 		batch_selected = {}
 		count_selected()
