@@ -693,3 +693,17 @@ ITALIAN["INSTALLP_DESC_FAKECAMERA"] = "Plugin di compatibilità per PlayStation 
 ITALIAN["INSTALLP_DESC_ANALOGSENHANCER_MOD"] = "Fork di AnalogsEnhancer che aggiunge deadzone esterna e scaling a entrambe le levette analogiche. Sostituisce il binario AnalogsEnhancer originale."
 ITALIAN["INSTALLP_WARNING_DS3EXT_DEP"] = "ds3ext richiede il modulo kernel ufficiale ds3.skprx, che deve essere installato e caricato prima di ds3ext. Installa prima quel driver."
 ITALIAN["INSTALLP_WARNING_VITC_CONFLICT"] = "Vitc, VitaStream e VitaCam usano tutti lo stack video USB/UVC della Vita. Rimuovi l'altro plugin di streaming prima di installare Vitc."
+
+-- Brewology page 4 plugin descriptions and storage warnings
+ITALIAN["INSTALLP_DESC_VITABILINEAR"] = "Override del campionamento texture con filtro bilineare. Fork di Vita Nearest Neighbour pensato per correggere texture non filtrate in Chaos Rings e Chaos Rings Omega."
+ITALIAN["INSTALLP_DESC_MK9HOOK"] = "Plugin hook per l'edizione europea di Mortal Kombat su PS Vita, esclusivamente title ID PCSB00106."
+ITALIAN["INSTALLP_DESC_VITABATTERYPLUS"] = "Mostra informazioni batteria: percentuale, temperatura e autonomia stimata. Le scorciatoie usano START insieme a croce direzionale e trigger."
+ITALIAN["INSTALLP_DESC_WALK"] = "Lettore di walkthrough testuali in gioco. Inserisci walk.txt in ux0:data/walks/TITLEID/ e aprilo con SELECT + R. Richiede ioplus."
+ITALIAN["INSTALLP_DESC_MACSPOOFER"] = "Plugin kernel per falsificare l'indirizzo MAC della Vita. Non combinarlo con randomize-mac e considera le conseguenze su rete e router."
+ITALIAN["INSTALLP_DESC_DS4AMBI"] = "Cambia il colore della lightbar del DualShock 4 in base al colore dominante sullo schermo. Richiede un controller DS4 connesso."
+ITALIAN["INSTALLP_DESC_HBREDIRECT"] = "Reindirizza l'accesso ux0 delle applicazioni homebrew verso altre partizioni montate, come uma0 o imc0, per spostare i dati su memoria secondaria."
+ITALIAN["INSTALLP_DESC_VITANEAREST"] = "Override del campionamento texture che forza il filtro nearest-neighbour al posto del bilineare. Alternativa a VitaBilinear: non caricarli entrambi."
+ITALIAN["INSTALLP_DESC_VMASSS"] = "Crea un RAM disk temporaneo da 32 MiB montato come uma0. I dati si perdono al riavvio e il plugin è in conflitto con altri che montano uma0, inclusi i normali setup di archiviazione."
+ITALIAN["INSTALLP_WARNING_VITA_FILTER_CONFLICT"] = "VitaBilinear e Vita Nearest Neighbour modificano entrambi il campionamento texture. Rimuovi l'altro filtro prima di installare questo."
+ITALIAN["INSTALLP_WARNING_MAC_SPOOFER_CONFLICT"] = "Mac address spoofer e randomize-mac modificano entrambi il MAC della Vita. Rimuovi l'altro plugin MAC prima di installare questo."
+ITALIAN["INSTALLP_WARNING_VMASSS_CONFLICT"] = "Virtual mass storage prende il controllo di uma0 come RAM disk temporaneo. È in conflitto con YAMT, StorageMgr e altri plugin che montano o usano uma0: non installarlo con il tuo setup attuale."
