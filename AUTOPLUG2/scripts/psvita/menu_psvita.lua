@@ -50,7 +50,8 @@ function menu_ps()
 	end
 
 	local menu = {
-		{ text = "Vita Plugin Center", desc = "Portale unico per consultare, installare, reinstallare e disinstallare i plugin Vita.", funct = installp_callback },
+		-- Uninstall is integrated in Vita Plugin Hub (Square in the detail view / batch actions).
+		{ text = "Vita Plugin Hub", desc = "Portale gestionale unico: catalogo, schede dettagliate, guide, installazione, reinstallazione e disinstallazione singola o multipla.", funct = installp_callback },
 		{ text = LANGUAGE["MENU_PSVITA_INSTALL_SD2VITA"],	desc = LANGUAGE["MENU_PSVITA_INSTALL_SD2VITA_DESC"],	funct = sd2vita_callback },
 		{ text = LANGUAGE["MENU_PSVITA_MISCELLANEOUS"],     desc = LANGUAGE["MENU_PSVITA_MISCELLANEOUS_DESC"],      funct = miscellaneous_callback },
 		{ text = LANGUAGE["MENU_PSVITA_CUSTOMIZE"],         desc = LANGUAGE["MENU_PSVITA_CUSTOMIZE_DESC"],	        funct = menu_personalize },
