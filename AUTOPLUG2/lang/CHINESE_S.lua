@@ -624,3 +624,10 @@ CHINESE_S["INSTALLP_DESC_LIVESKY"] =                "将 LiveTweet 的 api.twitt
 CHINESE_S["MENU_INFO_README"] = "显示说明"
 CHINESE_S["AUTOBOOT_CURRENT"] = "当前:"
 CHINESE_S["INSTALLP_DESC_LIVEAREANOLIMITS"] = "提升LiveArea限制（50页、500图标、4000应用）"
+
+-- Brewology 2026 plugin additions
+CHINESE_S["INSTALLP_DESC_CPU_TWEAKS"] = "Enables the Cortex-A9/PL310 hardware prefetchers to improve memory reads. Includes cpu_tweaks.ini; start with enable = once on untested hardware."
+CHINESE_S["INSTALLP_DESC_COLDBOOT"] = "Performs one automatic reset after a full power-on to work around cold-start instability on some consoles. Hold Select or R at startup to skip it once."
+CHINESE_S["INSTALLP_DESC_VITASAVER"] = "Animated screensaver after 30 seconds of inactivity on the LiveArea. While visible, it consumes input until the screen is touched."
+CHINESE_S["INSTALLP_DESC_VITAMEMIO"] = "Experimental storage I/O optimization for SD2Vita and Sony memory cards. Install all three modules together, back up your cards, and never combine it with Vita Turbo Storage."
+CHINESE_S["INSTALLP_DESC_VITASHADE"] = "Pull-down quick settings panel for handheld PS Vita systems. Installs a kernel module and an audio module; not intended for PS TV."
