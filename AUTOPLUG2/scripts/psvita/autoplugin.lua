@@ -642,10 +642,19 @@ function autoplugin()
 				draw.fillrect(0,470,960,48,color.black:a(150))
 				screen.print(480,480,"INSTALLAZIONE "..i.." / "..#batch,0.9,color.white,color.blue,__ACENTER)
 				screen.flip()
-				if plugin_execute_install then plugin_execute_install(batch[i]) else plugin_info(batch[i]) end
+				if plugin_install_selected then
+					if not plugin_install_selected(batch[i]) then
+						os.message("Operazione annullata: i plugin successivi non verranno installati.")
+						break
+					end
+				elseif plugin_execute_install then
+					plugin_execute_install(batch[i])
+				else
+					plugin_info(batch[i])
+				end
 			end
 		elseif action == "uninstall" then
-			if os.dialog("Rimuovere dalla configurazione taiHEN "..#batch.." plugin selezionati? I file e i dati utente non verranno cancellati.", "Vita Plugin Hub", __DIALOG_MODE_OK_CANCEL) != true then return end
+			if os.dialog("Rimuovere dalla configurazione taiHEN "..#batch.." plugin selezionati? I file e i dati utente non verranno cancellati.", "Vita Plugin Center", __DIALOG_MODE_OK_CANCEL) != true then return end
 			local removed = 0
 			for i=1,#batch do
 				if plugin_uninstall_record and plugin_uninstall_record(batch[i]) then removed += 1 end
