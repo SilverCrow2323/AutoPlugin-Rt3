@@ -10,6 +10,10 @@
 ]]
 
 function quickmenu_reborn_data_path()
+	-- Prefer the folder that already contains the host resource. This also
+	-- handles older installs that left an empty folder on the other storage.
+	if files.exists("ux0:QuickMenuReborn/qmr_plugin.rco") then return "ux0:QuickMenuReborn/" end
+	if files.exists("ur0:QuickMenuReborn/qmr_plugin.rco") then return "ur0:QuickMenuReborn/" end
 	if files.exists("ux0:QuickMenuReborn/") then return "ux0:QuickMenuReborn/" end
 	if files.exists("ur0:QuickMenuReborn/") then return "ur0:QuickMenuReborn/" end
 	return "ur0:QuickMenuReborn/"
