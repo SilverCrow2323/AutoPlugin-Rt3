@@ -762,3 +762,5 @@ ITALIAN["INSTALLP_WARNING_UCLOCK_CONFLICT"] = "Uclockvita modifica i clock CPU/G
 -- Quick Menu and LiveArea store entries
 ITALIAN["INSTALLP_DESC_VITAQMBLUETOOTH"] = "Riconnette i dispositivi Bluetooth direttamente da QuickMenuReborn, senza aprire Impostazioni. Richiede QuickMenuReborn già installato; installa un modulo kernel e due file aggiuntivi nella cartella QuickMenuReborn."
 ITALIAN["INSTALLP_WARNING_QMR_REQUIRED"] = "Questo plugin richiede QuickMenuReborn e la relativa cartella. Installa prima QuickMenuReborn, poi riprova."
+
+ITALIAN["INSTALLP_DESC_CPUTWEAKS"] = "Attiva i prefetcher hardware Cortex-A9/PL310 della Vita. Include cpu_tweaks.ini in profilo prudente enable=once: verificare la stabilità prima di passare a enable=on. Richiede firmware 3.60–3.74."

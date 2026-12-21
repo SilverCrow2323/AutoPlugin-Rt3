@@ -405,34 +405,40 @@ function autoplugin()
 		end
 	end
 
-	-- Vita Plugin Hub taxonomy. A plugin can belong to more than one view.
-	local categories = {"ALL", "FEATURED", "QUICKMENU", "SD2VITA", "HENKAKU", "BOOT", "CFW_MUST_HAVE", "DISPLAY", "PERFORMANCE", "CONTROLLERS", "NETWORK", "GAMES", "ADRENALINE", "SYSTEM"}
+	local categories = {"ALL", "FEATURED", "OVERLAY", "SD2VITA", "HENKAKU", "BOOT", "CFW_MUST_HAVE", "DISPLAY", "PERFORMANCE", "CONTROLLERS", "NETWORK", "GAMES", "ADRENALINE", "SYSTEM"}
 	local category_index = 1
 	local search_query = ""
 	local batch_selected = {}
 	local batch_count = 0
 
 	local category_labels = {
-		ALL = "TUTTI I PLUGIN", FEATURED = "SELEZIONE", QUICKMENU = "QUICK MENU",
-		SD2VITA = "SD2VITA / STORAGE", HENKAKU = "HENKAKU / ENSO",
-		BOOT = "BOOT SEQUENCE", CFW_MUST_HAVE = "CFW MUST-HAVES",
+		ALL = "TUTTI", FEATURED = "SELEZIONE", OVERLAY = "OVERLAY MENU",
+		SD2VITA = "STORAGE / SD2VITA", HENKAKU = "HENKAKU / ENSO",
+		BOOT = "BOOT", CFW_MUST_HAVE = "CFW ESSENZIALI",
 		DISPLAY = "DISPLAY", PERFORMANCE = "PERFORMANCE", CONTROLLERS = "CONTROLLER",
-		NETWORK = "RETE / USB", GAMES = "GIOCHI / TITLE ID",
-		ADRENALINE = "ADRENALINE / PSP", SYSTEM = "SISTEMA"
+		NETWORK = "RETE / USB", GAMES = "GIOCHI", ADRENALINE = "PSP / ADRENALINE",
+		SYSTEM = "SISTEMA"
+	}
+	local palette = {
+		ALL = color.new(50,175,205), FEATURED = color.new(225,175,55),
+		OVERLAY = color.new(160,105,230), SD2VITA = color.new(60,140,225),
+		HENKAKU = color.new(60,185,135), BOOT = color.new(235,125,55),
+		CFW_MUST_HAVE = color.new(215,75,90), DISPLAY = color.new(80,175,195),
+		PERFORMANCE = color.new(225,100,75), CONTROLLERS = color.new(80,175,145),
+		NETWORK = color.new(65,145,205), GAMES = color.new(205,95,160),
+		ADRENALINE = color.new(130,105,210), SYSTEM = color.new(135,145,155)
 	}
 	local featured_paths = {
-		["0syscall6.skprx"] = true, ["nonpdrm.skprx"] = true,
-		["repatch.skprx"] = true, ["yamt.skprx"] = true,
-		["quickmenuplus.suprx"] = true, ["quickmenureborn.suprx"] = true,
-		["nopowerlimits.skprx"] = true, ["vitabright.skprx"] = true
+		["0syscall6.skprx"] = true, ["nonpdrm.skprx"] = true, ["repatch.skprx"] = true,
+		["yamt.suprx"] = true, ["quickmenuplus.suprx"] = true, ["quickmenureborn.suprx"] = true,
+		["nopowerlimits.skprx"] = true, ["vitabright.skprx"] = true, ["cpu_tweaks.skprx"] = true
 	}
 	local core_paths = {
-		["0syscall6.skprx"] = true, ["nonpdrm.skprx"] = true,
-		["nonpdrm_un.skprx"] = true, ["repatch.skprx"] = true,
-		["repatch_ex.skprx"] = true, ["ref00d.skprx"] = true
+		["0syscall6.skprx"] = true, ["nonpdrm.skprx"] = true, ["nonpdrm_un.skprx"] = true,
+		["repatch.skprx"] = true, ["repatch_ex.skprx"] = true, ["ref00d.skprx"] = true
 	}
 
-	local function add_unique(list, value)
+	local function add_unique(list,value)
 		for i=1,#list do if list[i] == value then return end end
 		list[#list+1] = value
 	end
@@ -446,11 +452,15 @@ function autoplugin()
 		end
 		local path = string.lower(obj.path or "")
 		if featured_paths[path] then add_unique(list,"FEATURED") end
-		if has({"quickmenu","quick menu","quicklauncher","quick_menu","vitaflux","vitashade","vitaqmbluetooth"}) then add_unique(list,"QUICKMENU") end
+		if has({"coldboot","autoboot","bootsound","boot_splash","boot splash","bootlogo","boot logo","bootsequence","boot sequence","bootmenu"}) then
+			add_unique(list,"BOOT")
+		end
+		if has({"quickmenu","quick menu","quicklauncher","quick_menu","vitashade","vitaflux","revita","psvshell","vitacheat","vitagrafix","vitamemio","memio_hud","vsh menu","vshmenu","quick settings"}) then
+			add_unique(list,"OVERLAY")
+		end
 		if has({"yamt","storagemgr","gamesd","usbmc","memio","storageturbo","storage turbo","vmass","sd2vita","vitastorage"}) then add_unique(list,"SD2VITA") end
 		if has({"henkaku","enso","ensō","taihen","0syscall6","itls","nonpdrm","ref00d","repatch"}) then add_unique(list,"HENKAKU") end
 		if core_paths[path] then add_unique(list,"CFW_MUST_HAVE") end
-		if has({"coldboot","autoboot","bootsound","boot_splash","boot splash","bootlogo","boot logo","bootsequence","boot sequence","bootmenu"}) then add_unique(list,"BOOT") end
 		if has({"vitacheat","vitagrafix","gr544p","project diva","ratchet","title id","game patch","unitytweaks","unity tweaks"}) then add_unique(list,"GAMES") end
 		if has({"adrenaline","pspemu","psp2xmb","psp2 xmb"}) then add_unique(list,"ADRENALINE") end
 		if has({"bluetooth","ds3vita","ds4vita","ds34vita","repad","dualshock","dualsense","viimote","vitastick","controller"}) then add_unique(list,"CONTROLLERS") end
@@ -461,35 +471,9 @@ function autoplugin()
 		return list
 	end
 
-	local function destination_label(obj)
-		local sections = {}
-		local function add(section)
-			if not section then return end
-			local label = string.upper(section)
-			add_unique(sections,label)
-		end
-		add(obj.section)
-		add(obj.section2)
-		add(obj.section3)
-		if obj.path2 or obj.path3 or obj.qm or obj.qm2 then return "MULTI" end
-		if #sections == 0 then return "UR0:TAI" end
-		if #sections > 1 then return "MULTI" end
-		return sections[1]
-	end
-
-	local function icon_color(obj)
-		local destination = destination_label(obj)
-		if destination == "MULTI" then return color.new(220,135,45) end
-		if destination == "KERNEL" then return color.new(45,115,205) end
-		if destination == "MAIN" then return color.new(40,155,105) end
-		if destination == "ALL" then return color.new(115,125,140) end
-		if destination == "NPXS10015" or destination == "NPXS10036" then return color.new(150,85,195) end
-		return color.new(125,130,140)
-	end
-
 	local function plugin_author(obj)
 		if obj.author and obj.author != "" then return obj.author end
-		local _, author = (obj.name or ""):match("^(.-)%s+by%s+(.+)$")
+		local _,author = (obj.name or ""):match("^(.-)%s+by%s+(.+)$")
 		return author or "autore non indicato"
 	end
 
@@ -505,43 +489,82 @@ function autoplugin()
 		return (obj.categories and obj.categories[1]) or "SYSTEM"
 	end
 
+	local function component_installed(section,path,copy_only)
+		if not path then return false end
+		if copy_only then return files.exists(path_tai..path) end
+		section = section or "ALL"
+		local idx = tai.find(section,path)
+		if idx != nil and tai.gameid[section] and tai.gameid[section].prx[idx] then
+			return files.exists(tai.gameid[section].prx[idx].path)
+		end
+		return false
+	end
+
 	local function plugin_installed_state(obj)
 		local checks = {}
-		local function check(section,path)
-			if not path then return end
-			if not section then section = "ALL" end
-			local idx = tai.find(section,path)
-			local present = false
-			if idx != nil and tai.gameid[section] and tai.gameid[section].prx[idx] then
-				present = files.exists(tai.gameid[section].prx[idx].path)
-			end
-			checks[#checks+1] = present
+		local function check(section,path,copy_only)
+			if path then checks[#checks+1] = component_installed(section,path,copy_only) end
 		end
 		local qmr_addon = obj.path == "QuickMenuReborn.suprx" and obj.config != nil
 		if not qmr_addon then check(obj.section,obj.path) end
-		check(obj.section2,obj.path2)
+		if obj.path2_copy_only then check(nil,obj.path2,true) else check(obj.section2,obj.path2) end
 		if obj.path3 then check(obj.section3,obj.path3) end
 		if qmr_addon and obj.configpath and obj.config then checks[#checks+1] = files.exists(quickmenu_reborn_data_path()..obj.config) end
-		if #checks == 0 then return "NON VERIFICATO", color.gray end
+		if #checks == 0 then return "NON VERIFICATO",color.gray end
 		local present = 0
 		for i=1,#checks do if checks[i] then present += 1 end end
-		if present == #checks then return "INSTALLATO", color.new(65,190,115) end
-		if present > 0 then return "PARZIALE", color.new(230,165,65) end
-		return "NON INSTALLATO", color.new(190,190,190)
+		if present == #checks then return "INSTALLATO",color.new(65,190,115) end
+		if present > 0 then return "PARZIALE",color.new(230,165,65) end
+		return "NON INSTALLATO",color.new(190,190,190)
 	end
 
-	local function plugin_icon(obj,x,y)
-		local tint = icon_color(obj)
-		draw.fillrect(x-4,y-2,3,31,tint)
-		if obj.store_icon then
-			obj.store_icon:blit(x,y-2)
-			return
+	local function category_color(category)
+		return palette[category] or palette.SYSTEM
+	end
+
+	local function category_index_of(category)
+		for i=1,#categories do if categories[i] == category then return i end end
+		return #categories
+	end
+
+	local function component_label(path,fallback)
+		if not path then return fallback or "" end
+		local name = files.nopath(path):gsub("%.[%w]+$",""):gsub("_"," ")
+		return string.upper(name)
+	end
+
+	local function draw_puzzle_icon(obj,x,y,category)
+		local tint = category_color(category)
+		local bg = color.new(12,19,30)
+		local variant = (category_index_of(category)-1)%4
+		draw.fillrect(x+3,y+3,24,24,tint)
+		if variant == 0 then
+			draw.fillrect(x+11,y-2,9,6,tint)
+			draw.fillrect(x+11,y+3,9,2,bg)
+			draw.fillrect(x+25,y+11,5,8,tint)
+		elseif variant == 1 then
+			draw.fillrect(x+25,y+10,6,9,tint)
+			draw.fillrect(x+25,y+11,2,7,bg)
+			draw.fillrect(x+9,y+25,9,5,tint)
+		elseif variant == 2 then
+			draw.fillrect(x+10,y+25,9,6,tint)
+			draw.fillrect(x+11,y+25,7,2,bg)
+			draw.fillrect(x-1,y+10,6,9,tint)
+		else
+			draw.fillrect(x-1,y+10,6,9,tint)
+			draw.fillrect(x+3,y+11,2,7,bg)
+			draw.fillrect(x+10,y-1,9,6,tint)
 		end
-		local glyph_name = plugin_title(obj)
-		local first, second = glyph_name:match("^(%S+)%s+(%S+)")
-		local glyph = string.upper(first and (first:sub(1,1)..second:sub(1,1)) or glyph_name:sub(1,2))
-		draw.fillrect(x,y-2,29,29,tint)
-		screen.print(x+14,y+5,glyph,0.65,color.white,0x0,__ACENTER)
+		draw.rect(x+3,y+3,24,24,tint)
+		if obj.store_icon then
+			obj.store_icon:resize(18,18)
+			obj.store_icon:blit(x+6,y+6)
+		else
+			local title = plugin_title(obj)
+			local first,second = title:match("^(%S+)%s+(%S+)")
+			local glyph = string.upper(first and (first:sub(1,1)..second:sub(1,1)) or title:sub(1,2))
+			screen.print(x+15,y+9,glyph,0.67,color.white,0x0,__ACENTER)
+		end
 	end
 
 	for i=1,#tb_cop_all do
@@ -554,10 +577,7 @@ function autoplugin()
 			if not files.exists(icon_path) then icon_path = "screenshots/"..obj.id end
 			if not files.exists(icon_path) then icon_path = "../screenshots/"..obj.id end
 			if not files.exists(icon_path) then icon_path = "ux0:data/AUTOPLUGIN2/screenshots/"..obj.id end
-			if files.exists(icon_path) then
-				obj.store_icon = image.load(icon_path)
-				if obj.store_icon then obj.store_icon:resize(29,29) end
-			end
+			if files.exists(icon_path) then obj.store_icon = image.load(icon_path) end
 		end
 	end
 
@@ -573,7 +593,7 @@ function autoplugin()
 					if obj.categories[c] == selected_category then category_match = true break end
 				end
 			end
-			local searchable = string.lower((obj.name or "").." "..(obj.path or "").." "..(obj.path2 or "").." "..(obj.path3 or "").." "..(obj.desc or "").." "..(obj.v or "").." "..(obj.section or ""))
+			local searchable = string.lower((obj.name or "").." "..(obj.path or "").." "..(obj.path2 or "").." "..(obj.path3 or "").." "..(obj.desc or "").." "..(obj.v or "").." "..(obj.section or "").." "..plugin_author(obj))
 			local search_match = q == "" or searchable:find(q,1,true)
 			if category_match and search_match then filtered[#filtered+1] = obj end
 		end
@@ -581,11 +601,17 @@ function autoplugin()
 	end
 
 	local list = rebuild_list()
-	local limit = 6
+	local limit = 4
 	local scr = newScroll(list,limit)
-	local row_y = 68
-	local row_height = 55
-	local action_overlay = false
+	local row_y = 87
+	local row_height = 78
+
+	local function selection_key(obj)
+		return tostring(obj.path or "").."|"..tostring(obj.section or "").."|"..
+			tostring(obj.path2 or "").."|"..tostring(obj.section2 or "").."|"..
+			tostring(obj.path3 or "").."|"..tostring(obj.section3 or "").."|"..
+			tostring(obj.configpath or "").."|"..tostring(obj.config or "").."|"..tostring(obj.name or "")
+	end
 
 	local function count_selected()
 		local n = 0
@@ -593,44 +619,33 @@ function autoplugin()
 		batch_count = n
 	end
 
-	local function selection_key(obj)
-		return tostring(obj.path or "").."|"..tostring(obj.section or "").."|"..
-			tostring(obj.path2 or "").."|"..tostring(obj.section2 or "").."|"..
-			tostring(obj.configpath or "").."|"..tostring(obj.config or "").."|"..
-			tostring(obj.name or "")
+	local function draw_component_status(x,y,label,installed,partial)
+		local tint = installed and color.new(70,190,125) or (partial and color.new(230,165,65) or color.new(115,125,140))
+		draw.rect(x,y+1,12,12,tint)
+		if installed then draw.fillrect(x+3,y+4,6,6,tint)
+		elseif partial then draw.fillrect(x+3,y+4,3,6,tint) end
+		local status_text = installed and "INSTALLATO" or (partial and "PARZIALE" or "NON INSTALLATO")
+		screen.print(x+18,y,label.." · "..status_text,0.63,tint,0x0,__ALEFT,190)
 	end
 
 	local function draw_action_overlay()
 		local accept_button = buttons.assign() == 0 and "O" or "X"
 		local cancel_button = buttons.assign() == 0 and "X" or "O"
-		local w,h = 600,250
-		local x,y = 180,145
-		local frame_w,frame_h = 0,0
-		for step=1,12 do
-			buttons.read()
-			if back2 then back2:blit(0,0) end
-			if snow then stars.render() end
-			wave:blit(0.7,50)
-			frame_w = math.floor(w*step/12)
-			frame_h = math.floor(h*step/12)
-			draw.fillrect(480-frame_w/2,272-frame_h/2,frame_w,frame_h,color.black:a(225))
-			draw.rect(480-frame_w/2,272-frame_h/2,frame_w,frame_h,color.white)
-			screen.flip()
-			os.delay(10)
-		end
+		local w,h = 610,258
+		local x,y = 175,143
 		while true do
 			buttons.read()
 			if back2 then back2:blit(0,0) end
 			if snow then stars.render() end
 			wave:blit(0.7,50)
-			draw.fillrect(x,y,w,h,color.black:a(220))
+			draw.fillrect(x,y,w,h,color.black:a(225))
 			draw.rect(x,y,w,h,color.white)
-			draw.fillrect(x,y,w,42,color.shine:a(95))
-			screen.print(480,y+12,"GESTIONE SELEZIONE",1.0,color.white,color.blue,__ACENTER)
-			screen.print(480,y+68,"PLUGIN SELEZIONATI: "..batch_count,0.9,color.yellow,0x0,__ACENTER)
-			screen.print(480,y+112,accept_button.."  INSTALLA / REINSTALLA",0.85,color.white,0x0,__ACENTER)
-			screen.print(480,y+147,"□  DISINSTALLA",0.85,color.white,0x0,__ACENTER)
-			screen.print(480,y+190,cancel_button.."  ANNULLA",0.8,color.gray,0x0,__ACENTER)
+			draw.fillrect(x,y,w,44,color.shine:a(100))
+			screen.print(480,y+12,"AZIONI MULTIPLE",1.08,color.white,color.blue,__ACENTER)
+			screen.print(480,y+69,"PLUGIN SELEZIONATI: "..batch_count,0.93,color.yellow,0x0,__ACENTER)
+			screen.print(480,y+117,accept_button.."  INSTALLA / REINSTALLA TUTTI",0.86,color.white,0x0,__ACENTER)
+			screen.print(480,y+158,"□  DISINSTALLA TUTTI",0.86,color.white,0x0,__ACENTER)
+			screen.print(480,y+207,cancel_button.."  ANNULLA",0.82,color.gray,0x0,__ACENTER)
 			screen.flip()
 			if buttons.accept then return "install" end
 			if buttons.square then return "uninstall" end
@@ -651,15 +666,15 @@ function autoplugin()
 		local batch = selected_batch()
 		if #batch == 0 then return end
 		if action == "install" then
-			if os.dialog("Installare o reinstallare "..#batch.." plugin selezionati?", "Vita Plugin Hub", __DIALOG_MODE_OK_CANCEL) != true then return end
+			if os.dialog("Installare o reinstallare "..#batch.." plugin selezionati?","Vita Plugin Hub",__DIALOG_MODE_OK_CANCEL) != true then return end
 			for i=1,#batch do
 				if back2 then back2:blit(0,0) end
-				draw.fillrect(0,470,960,48,color.black:a(150))
-				screen.print(480,480,"INSTALLAZIONE "..i.." / "..#batch,0.9,color.white,color.blue,__ACENTER)
+				draw.fillrect(0,470,960,48,color.black:a(160))
+				screen.print(480,480,"INSTALLAZIONE "..i.." / "..#batch,0.92,color.white,color.blue,__ACENTER)
 				screen.flip()
 				if plugin_execute_install then
 					if not plugin_execute_install(batch[i]) then
-						os.message("Operazione annullata: i plugin successivi non verranno installati.")
+						os.message("Operazione interrotta: i plugin successivi non verranno installati.")
 						break
 					end
 				else
@@ -667,7 +682,7 @@ function autoplugin()
 				end
 			end
 		elseif action == "uninstall" then
-			if os.dialog("Rimuovere dalla configurazione taiHEN "..#batch.." plugin selezionati? I file e i dati utente non verranno cancellati.", "Vita Plugin Hub", __DIALOG_MODE_OK_CANCEL) != true then return end
+			if os.dialog("Rimuovere dalla configurazione taiHEN "..#batch.." plugin selezionati? I file e i dati utente non verranno cancellati.","Vita Plugin Hub",__DIALOG_MODE_OK_CANCEL) != true then return end
 			local removed = 0
 			local pending = {}
 			local last_reason = nil
@@ -675,13 +690,9 @@ function autoplugin()
 			for pass=1,2 do
 				for i=1,#batch do
 					if pending[i] and plugin_uninstall_record then
-						local ok, reason = plugin_uninstall_record(batch[i])
-						if ok then
-							pending[i] = false
-							removed += 1
-						elseif reason then
-							last_reason = reason
-						end
+						local ok,reason = plugin_uninstall_record(batch[i])
+						if ok then pending[i] = false; removed += 1
+						elseif reason then last_reason = reason end
 					end
 				end
 			end
@@ -698,128 +709,151 @@ function autoplugin()
 		scr = newScroll(list,limit)
 	end
 
+	local function reset_scroll()
+		list = rebuild_list()
+		scr = newScroll(list,limit)
+		scr.ini,scr.sel = 1,1
+	end
+
+	local function change_category(delta)
+		category_index += delta
+		if category_index < 1 then category_index = #categories end
+		if category_index > #categories then category_index = 1 end
+		reset_scroll()
+	end
+
 	buttons.interval(10,6)
+	local start_was_down = false
+
 	while true do
 		buttons.read()
 		if change or ReloadConfig then buttons.homepopup(0) else buttons.homepopup(1) end
-
 		if back2 then back2:blit(0,0) end
 		if snow then stars.render() end
 		wave:blit(0.7,50)
-		draw.fillrect(0,0,960,55,color.shine:a(18))
-		local category = categories[category_index]
-		local category_label = LANGUAGE["PLUGIN_CATEGORY_"..category] or category_labels[category] or category
-		screen.print(14,13,"VITA PLUGIN HUB",1.05,color.white,color.blue,__ALEFT)
-		screen.print(945,13,#list.." PLUGIN  |  "..category_label,0.78,color.white,color.blue,__ARIGHT)
-		if search_query != "" then screen.print(14,34,"RICERCA: "..search_query,0.7,color.yellow,0x0) end
-		if category == "CFW_MUST_HAVE" then
-			screen.print(480,39,"PROFILO SUGGERITO: NON TUTTI I COMPONENTI SONO OBBLIGATORI",0.62,color.yellow,0x0,__ACENTER)
+
+		draw.fillrect(0,0,960,34,color.shine:a(22))
+		screen.print(14,7,"VITA PLUGIN HUB",1.13,color.white,color.blue,__ALEFT)
+		screen.print(945,8,#list.." PLUGIN  ·  SELEZIONATI "..batch_count,0.73,color.white,color.blue,__ARIGHT)
+		if search_query != "" then screen.print(14,22,"RICERCA: "..search_query,0.67,color.yellow,0x0,__ALEFT,700) end
+
+		for i=1,#categories do
+			local tab_row = i <= 7 and 0 or 1
+			local tab_col = (i-1)%7
+			local tx = 8 + tab_col*136
+			local ty = 35 + tab_row*23
+			local tw,th = 132,20
+			local key = categories[i]
+			local tint = category_color(key)
+			if i == category_index then
+				draw.fillrect(tx,ty,tw,th,tint:a(205))
+				draw.rect(tx,ty,tw,th,color.white)
+			else
+				draw.fillrect(tx,ty,tw,th,tint:a(72))
+				draw.rect(tx,ty,tw,th,tint:a(125))
+			end
+			screen.print(tx+tw/2,ty+4,category_labels[key] or key,0.69,color.white,0x0,__ACENTER,tw-8)
 		end
 
-		local y = row_y
 		for i=scr.ini,scr.lim do
 			local obj = list[i]
-			local status,status_color = plugin_installed_state(obj)
-			local author = plugin_author(obj)
-			local primary_category = plugin_primary_category(obj)
-			local category_text = LANGUAGE["PLUGIN_CATEGORY_"..primary_category] or category_labels[primary_category] or primary_category
-			local installed_app = plugin_companion_details and plugin_companion_details(obj) != nil
-			local has_guide = plugin_has_guide and plugin_has_guide(obj)
-			local selected = batch_selected[selection_key(obj)] == true
+			if obj then
+				local y = row_y + (i-scr.ini)*row_height
+				local status = plugin_installed_state(obj)
+				local author = plugin_author(obj)
+				local primary_category = plugin_primary_category(obj)
+				local category_text = category_labels[primary_category] or primary_category
+				local selected = batch_selected[selection_key(obj)] == true
+				local companion = plugin_companion_details and plugin_companion_details(obj) or nil
 
-			if i == scr.sel then
-				draw.offsetgradrect(8,y-7,944,48,color.shine:a(85),color.shine:a(42),0x0,color.shine:a(12),14)
-			else
-				draw.fillrect(8,y-7,944,48,color.black:a(65))
+				if i == scr.sel then
+					draw.offsetgradrect(8,y-2,944,73,color.shine:a(82),color.shine:a(38),0x0,color.shine:a(12),16)
+					draw.rect(8,y-2,944,73,color.shine:a(145))
+				else
+					draw.fillrect(8,y-2,944,73,color.black:a(95))
+					draw.rect(8,y-2,944,73,color.shine:a(48))
+				end
+				if selected then draw.rect(8,y-2,944,73,color.new(65,200,135)) end
+
+				screen.print(17,y+10,string.format("%03d",i),0.73,color.gray,0x0,__ALEFT)
+				draw_puzzle_icon(obj,57,y+19,primary_category)
+				screen.print(103,y+4,plugin_title(obj),1.12,color.white,color.blue,__ALEFT,540)
+				screen.print(663,y+9,obj.v or "VERSIONE N/D",0.68,color.gray,0x0,__ALEFT,115)
+				draw_component_status(786,y+7,"PLUGIN",status == "INSTALLATO",status == "PARZIALE")
+
+				draw.fillrect(104,y+34,8,8,category_color(primary_category))
+				screen.print(119,y+31,category_text.."  ·  "..author,0.76,color.new(190,198,210),0x0,__ALEFT,600)
+				if obj.path2 then
+					local second_ok = component_installed(obj.section2,obj.path2,obj.path2_copy_only)
+					draw_component_status(735,y+32,component_label(obj.path2,"COMPONENTE 2"),second_ok,false)
+				elseif companion then
+					draw.rect(735,y+33,12,12,color.new(220,175,75))
+					screen.print(753,y+31,"APP · "..(companion.name or "COMPLEMENTARE"),0.64,color.new(220,175,75),0x0,__ALEFT,190)
+				elseif plugin_has_guide and plugin_has_guide(obj) then
+					screen.print(920,y+32,"GUIDA △",0.68,color.new(120,190,235),0x0,__ARIGHT)
+				end
+
+				screen.print(104,y+53,obj.desc or "Nessuna descrizione disponibile.",0.78,color.new(205,211,220),0x0,__ALEFT,obj.path3 and 600 or 820)
+				if obj.path3 then
+					local third_ok = component_installed(obj.section3,obj.path3,false)
+					draw_component_status(735,y+53,component_label(obj.path3,"COMPONENTE 3"),third_ok,false)
+				end
 			end
-			if selected then draw.rect(8,y-7,944,48,color.new(45,180,120)) end
-
-			screen.print(20,y+3,string.format("%03d",i),0.72,color.gray,0x0,__ALEFT)
-			plugin_icon(obj,61,y)
-			local display_name = plugin_title(obj)
-			screen.print(105,y-1,display_name,0.92,color.white,color.blue,__ALEFT,620)
-			local version_label = obj.v or "VERSIONE N/D"
-			screen.print(738,y+1,version_label,0.62,color.gray,0x0,__ARIGHT)
-			screen.print(105,y+22,category_text.."  ·  "..author,0.65,color.gray,0x0,__ALEFT,720)
-			if installed_app then screen.print(808,y+1,"APP",0.62,color.new(225,175,75),0x0,__ARIGHT) end
-			if has_guide then screen.print(875,y+1,"GUIDA △",0.58,color.new(120,190,235),0x0,__ARIGHT) end
-			screen.print(938,y+20,status,0.62,status_color,0x0,__ARIGHT)
-			y += row_height
 		end
 
-		local ybar,hbar = row_y-5,(limit*row_height)-7
+		local ybar,hbar = row_y-1,(limit*row_height)-8
 		if scr.maxim >= limit then
-			draw.fillrect(950,ybar,5,hbar,color.shine:a(75))
+			draw.fillrect(950,ybar,4,hbar,color.shine:a(75))
 			local pos_height = math.max(hbar/scr.maxim,limit)
-			draw.fillrect(950,ybar+((hbar-pos_height)/(scr.maxim-1))*(scr.sel-1),5,pos_height,color.new(0,220,110))
+			draw.fillrect(950,ybar+((hbar-pos_height)/(scr.maxim-1))*(scr.sel-1),4,pos_height,color.new(0,220,110))
 		end
 
+		draw.fillrect(0,407,960,137,color.black:a(172))
 		if list[scr.sel] then
 			local target = list[scr.sel]
-			local path_text
-			if target.path == "QuickMenuReborn.suprx" and target.config then
-				path_text = quickmenu_reborn_data_path()..tostring(target.config)
-			else
-				path_text = tostring(target.section or "ALL")..":"..tostring(target.path or "")
-			end
-			if target.path2 then path_text = path_text.."  +  "..tostring(target.section2 or "ALL")..":"..target.path2 end
+			local path_text = tostring(target.section or "ALL")..":"..tostring(target.path or "")
+			if target.path2 then path_text = path_text.."  +  "..tostring(target.section2 or (target.path2_copy_only and "COPIA" or "ALL"))..":"..target.path2 end
 			if target.path3 then path_text = path_text.."  +  "..tostring(target.section3 or "ALL")..":"..target.path3 end
-			screen.print(14,432,path_text,0.58,color.gray,0x0,__ALEFT,920)
+			screen.print(14,416,path_text,0.67,color.gray,0x0,__ALEFT,920)
 		end
-		draw.fillrect(0,455,960,89,color.black:a(155))
-		screen.print(14,466,"DESTINAZIONE: "..(list[scr.sel] and destination_label(list[scr.sel]) or "—"),0.7,color.yellow,0x0)
-		screen.print(945,466,"SELEZIONATI: "..batch_count,0.7,color.white,0x0,__ARIGHT)
-		screen.print(480,488,(buttons.assign() == 0 and "O" or "X")..": SCHEDA  ·  SELECT: SELEZIONA  ·  START: AZIONI MULTIPLE",0.72,color.white,color.blue,__ACENTER)
-		screen.print(480,510,"L: CERCA  ·  R: AZZERA  ·  SINISTRA/DESTRA: CATEGORIE  ·  "..(buttons.assign() == 0 and "X" or "O")..": INDIETRO",0.65,color.gray,0x0,__ACENTER)
+		screen.print(14,439,"□: SELEZIONA  ·  START: AZIONI MULTIPLE  ·  "..(buttons.assign() == 0 and "O" or "X")..": SCHEDA",0.77,color.white,color.blue,__ALEFT)
+		screen.print(14,463,"L / R: CATEGORIE  ·  SELECT: CERCA  ·  △: GUIDA  ·  "..(buttons.assign() == 0 and "X" or "O")..": INDIETRO",0.72,color.new(185,192,205),0x0,__ALEFT)
+		screen.print(14,493,"START apre INSTALLA / REINSTALLA oppure DISINSTALLA per tutti i selezionati.",0.72,color.new(145,160,180),0x0,__ALEFT)
 		screen.flip()
 
-		if buttons.cancel then
-			os.delay(100)
-			return
-		end
+		if buttons.cancel then os.delay(100); return end
 		vol_mp3()
 
-		if buttons.released.l then
+		if buttons.released.select then
 			local query = osk.init(LANGUAGE["SEARCH_PLUGIN_OSK_TITLE"] or "Search plugins",search_query)
-			if query then search_query = query end
-			list = rebuild_list()
-			scr = newScroll(list,limit)
-			scr.ini,scr.sel = 1,1
+			if query != nil then search_query = query end
+			reset_scroll()
 		end
-		if buttons.released.r and (search_query != "" or category_index != 1) then
-			search_query = ""
-			category_index = 1
-			list = rebuild_list()
-			scr = newScroll(list,limit)
-			scr.ini,scr.sel = 1,1
-		end
-		if buttons.released.select and scr.maxim > 0 and list[scr.sel] then
+		if buttons.released.l then change_category(-1) end
+		if buttons.released.r then change_category(1) end
+
+		if buttons.released.square and scr.maxim > 0 and list[scr.sel] then
 			local key = selection_key(list[scr.sel])
 			if batch_selected[key] then batch_selected[key] = nil else batch_selected[key] = true end
 			count_selected()
 		end
-		if buttons.released.start and batch_count > 0 then
-			local action = draw_action_overlay()
-			if action then execute_batch(action) end
+
+		local start_pressed = (buttons.start and not start_was_down) or buttons.released.start
+		start_was_down = buttons.start == true
+		if start_pressed then
+			if batch_count > 0 then
+				local action = draw_action_overlay()
+				if action then execute_batch(action) end
+			else
+				os.message("Nessun plugin selezionato.\n\nUsa □ sulla scheda di un plugin, poi premi START per aprire le azioni multiple.")
+			end
 		end
 
-		if buttons.released.left then
-			category_index -= 1
-			if category_index < 1 then category_index = #categories end
-			list = rebuild_list()
-			scr = newScroll(list,limit)
-			scr.ini,scr.sel = 1,1
-		elseif buttons.released.right then
-			category_index += 1
-			if category_index > #categories then category_index = 1 end
-			list = rebuild_list()
-			scr = newScroll(list,limit)
-			scr.ini,scr.sel = 1,1
+		if buttons.released.triangle and scr.maxim > 0 and list[scr.sel] and plugin_has_guide and plugin_has_guide(list[scr.sel]) then
+			open_guide_overlay(list[scr.sel])
 		end
-
 		if buttons.up or buttons.analogly < -60 then if scr:up() then end end
 		if buttons.down or buttons.analogly > 60 then if scr:down() then end end
-
 		if buttons.accept and scr.maxim > 0 and list[scr.sel] then
 			if back2 then back2:blit(0,0) end
 			message_wait()

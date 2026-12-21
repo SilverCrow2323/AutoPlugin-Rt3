@@ -367,4 +367,17 @@ plugins = {
 { name = "ReHomeArcade by technicaljicama", id = "REHOMEARCADE.png", path = "ReHomeArcade.suprx", section = "PCSF00228", desc = LANGUAGE["INSTALLP_DESC_REHOMEARCADE"], KEY = "INSTALLP_DESC_REHOMEARCADE",
   crc = 0x7EB3109C, v = "v1.0", version = "0001", link = "https://raw.githubusercontent.com/technicaljicama/ReHomeArcade/refs/heads/main/README.md", },
 
+
+-- New Brewology catalogue entries (December 2026).
+{ name = "CPU Tweaks by devnoname120", id = "CPUTWEAKS.png", path = "cpu_tweaks.skprx", section = "KERNEL", config = "cpu_tweaks.ini", desc = LANGUAGE["INSTALLP_DESC_CPUTWEAKS"], KEY = "INSTALLP_DESC_CPUTWEAKS",
+  v = "v2.0.1", version = "0001", path_url = "https://store.brewology.com/dl/28862/cpu_tweaks.skprx", config_url = "https://raw.githubusercontent.com/SilverCrow2323/Rt-AutoPlugin2/master/AUTOPLUG2/resources/plugins/cpu_tweaks.ini", },
+{ name = "coldboot by Gcmilanez", id = "COLDBOOT.png", path = "coldboot_reset.skprx", section = "KERNEL", desc = LANGUAGE["INSTALLP_DESC_COLDBOOT"], KEY = "INSTALLP_DESC_COLDBOOT",
+  v = "v1.0.0", version = "0001", path_url = "https://store.brewology.com/dl/27490/coldboot_reset.skprx", },
+{ name = "VitaSaver by Tobic-99", id = "VITASAVER.png", path = "vitasaver.skprx", section = "KERNEL", desc = LANGUAGE["INSTALLP_DESC_VITASAVER"], KEY = "INSTALLP_DESC_VITASAVER",
+  v = "v1.0", version = "0001", path_url = "https://store.brewology.com/dl/29981/vitasaver.skprx", },
+{ name = "VitaShade by ToastedFrog2", id = "VITASHADE.png", path = "VitaShade.skprx", section = "KERNEL", path2 = "VitaShadeAudio.suprx", section2 = "main", desc = LANGUAGE["INSTALLP_DESC_VITASHADE"], KEY = "INSTALLP_DESC_VITASHADE",
+  v = "v0.4.2", version = "0001", archive = "VitaShade-v0.4.2.zip", archive_url = "https://github.com/ToastedFrog2/VitaShade/releases/download/v0.4.2/VitaShade-v0.4.2.zip", },
+{ name = "vita-memio by Osaul4ik", id = "VITAMEMIO.png", path = "vitamemio_kernel.skprx", section = "KERNEL", path2 = "vitamemio_hud.skprx", path2_copy_only = true, path3 = "vitamemio.suprx", section3 = "NPXS10015", desc = LANGUAGE["INSTALLP_DESC_VITAMEMIO"], KEY = "INSTALLP_DESC_VITAMEMIO",
+  v = "v1.6.0", version = "0001", archive = "vita-memio-1.6.0.zip", archive_url = "https://store.brewology.com/dl/28348/vita-memio-1.6.0.zip", },
+
 }

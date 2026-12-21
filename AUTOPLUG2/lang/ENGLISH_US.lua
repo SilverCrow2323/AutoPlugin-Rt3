@@ -763,3 +763,5 @@ ENGLISH_US["INSTALLP_WARNING_UCLOCK_CONFLICT"] = "Uclockvita changes CPU/GPU/BUS
 
 -- Quick Menu and LiveArea store entries
 ENGLISH_US["INSTALLP_WARNING_QMR_REQUIRED"] = "This plugin requires QuickMenuReborn and its QuickMenuReborn folder. Install QuickMenuReborn first, then retry."
+
+ENGLISH_US["INSTALLP_DESC_CPUTWEAKS"] = "Enables the Vita Cortex-A9/PL310 hardware prefetchers. Includes cpu_tweaks.ini in cautious enable=once mode; verify stability before switching to enable=on. Requires firmware 3.60–3.74."
