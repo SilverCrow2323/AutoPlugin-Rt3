@@ -497,4 +497,21 @@ Online_Plugins = {
 { name = "Virtual mass storage by Princess of Sleeping", path = "vmass.skprx", section = "KERNEL", desc = LANGUAGE["INSTALLP_DESC_VMASSS"], KEY = "INSTALLP_DESC_VMASSS",
   v = "v1.40", version = "0001", path_url = "https://store.brewology.com/dl/23576/vmass.skprx", link = "https://store.brewology.com/vita/virtual-mass-storage/", },
 
+
+-- Brewology page 5 imports
+{ name = "Vita-SysDualTouch by Voxel9", path = "SysDualTouch.skprx", section = "KERNEL", desc = LANGUAGE["INSTALLP_DESC_SYSDUALTOUCH"], KEY = "INSTALLP_DESC_SYSDUALTOUCH",
+  v = "v0.1", version = "0001", path_url = "https://store.brewology.com/dl/23923/SysDualTouch.skprx", link = "https://store.brewology.com/vita/vita-sysdualtouch/", },
+{ name = "BootMenu by CreepNT", path = "BootMenu.skprx", section = "KERNEL", desc = LANGUAGE["INSTALLP_DESC_BOOTMENU"], KEY = "INSTALLP_DESC_BOOTMENU",
+  v = "v0.2", version = "0001", path_url = "https://store.brewology.com/dl/23687/BootMenu.skprx", link = "https://store.brewology.com/vita/bootmenu/", },
+{ name = "PSV VSH Menu by joel16", path = "kuio.skprx", section = "KERNEL", path2 = "vsh.suprx", section2 = "ALL",
+  desc = LANGUAGE["INSTALLP_DESC_PSVSHMENU"], KEY = "INSTALLP_DESC_PSVSHMENU", v = "v3.50", version = "0001",
+  path_url = "https://store.brewology.com/dl/21613/kuio.skprx", path2_url = "https://store.brewology.com/dl/21614/vsh.suprx", link = "https://store.brewology.com/vita/psv-vsh-menu/", },
+{ name = "Trigger Remap by Emiougus", path = "TriggerRemap.suprx", section = "ALL", vpk = "https://store.brewology.com/dl/23625/TriggerRemap_brewology_com.vpk",
+  desc = LANGUAGE["INSTALLP_DESC_TRIGGERREMAP"], KEY = "INSTALLP_DESC_TRIGGERREMAP", v = "v1.0", version = "0001",
+  path_url = "https://store.brewology.com/dl/23626/TriggerRemap.suprx", link = "https://store.brewology.com/vita/trigger-remap/", },
+{ name = "Vita-BootSound by teakhanirons", path = "bootsound.suprx", section = "main", desc = LANGUAGE["INSTALLP_DESC_VITABOOTSOUND"], KEY = "INSTALLP_DESC_VITABOOTSOUND",
+  v = "v1.0", version = "0001", path_url = "https://store.brewology.com/dl/23560/bootsound.suprx", link = "https://store.brewology.com/vita/vita-bootsound/", },
+{ name = "MakePsmGreatAgain by SilicaAndPina", path = "MakePsmGreatAgain-v1.5.suprx", section = "main", desc = LANGUAGE["INSTALLP_DESC_MAKEPSMGREATAGAIN"], KEY = "INSTALLP_DESC_MAKEPSMGREATAGAIN",
+  v = "v1.5", version = "0001", path_url = "https://store.brewology.com/dl/22558/MakePsmGreatAgain-v1.5.suprx", link = "https://store.brewology.com/vita/makepsmgreatagain/", },
+
 }
