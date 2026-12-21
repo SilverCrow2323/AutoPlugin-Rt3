@@ -28,8 +28,8 @@ function plugins_installation(obj)
 	elseif obj.path == "vitamemio_kernel.skprx" and (tai.find("KERNEL","storageturbo_kernel.skprx") or tai.find("main","storageturbo.suprx")) then os.message(LANGUAGE["INSTALLP_WARNING_VITAMEMIO_TURBOSTORAGE"])
 	elseif obj.path == "vitaflux.skprx" and not (files.exists("ux0:QuickMenuReborn/") or files.exists("ur0:QuickMenuReborn/")) then os.message(LANGUAGE["INSTALLP_WARNING_VITAFLUX_QMR"])
 	elseif obj.path == "vitaflux.skprx" and tai.find("KERNEL","vitabright.skprx") then os.message(LANGUAGE["INSTALLP_WARNING_VITAFLUX_COLOR"])
-	elseif obj.path == "vitastream.skprx" and tai.find("KERNEL","vitacam.skprx") then os.message(LANGUAGE["INSTALLP_WARNING_VITASTREAM_CONFLICT"])
-	elseif obj.path == "vitacam.skprx" and tai.find("KERNEL","vitastream.skprx") then os.message(LANGUAGE["INSTALLP_WARNING_VITACAM_CONFLICT"])
+	elseif obj.path == "vitastream.skprx" and (tai.find("KERNEL","vitacam.skprx") or tai.find("KERNEL","udcd_uvc.skprx") or tai.find("KERNEL","udcd_uvc_oled_off.skprx") or tai.find("KERNEL","udcd_uvc_lcd_off.skprx")) then os.message(LANGUAGE["INSTALLP_WARNING_VITASTREAM_CONFLICT"])
+	elseif obj.path == "vitacam.skprx" and (tai.find("KERNEL","vitastream.skprx") or tai.find("KERNEL","udcd_uvc.skprx") or tai.find("KERNEL","udcd_uvc_oled_off.skprx") or tai.find("KERNEL","udcd_uvc_lcd_off.skprx")) then os.message(LANGUAGE["INSTALLP_WARNING_VITACAM_CONFLICT"])
 	elseif obj.hw and hw.model() != obj.hw then os.message(LANGUAGE["INSTALLP_WARNING_VITATV"])
 	else
 
