@@ -1,3 +1,14 @@
+#v2.21.0-beta.1
+++ Introduced Vita Plugin Center as the unified Vita plugin management portal.
+++ Added numbered plugin cards with icons, category, author, version, install status, companion-app and guide indicators.
+++ Added multi-selection for install/reinstall and uninstall.
+++ Added detailed plugin sheets with destinations, descriptions, README and screenshots.
+++ Added animated Markdown guide overlays and eight initial plugin guides.
+++ Added optional companion-app confirmation and plugin-only installation.
+++ Improved QuickMenuReborn add-on path and uninstall safety.
+++ Added fork-aware update sources and disabled the upstream ONElua app updater for this fork.
+++ Added reproducible VPK packaging and GitHub prerelease automation.
+
 #v2.19
 ++ NoNpDrm Unofficial: `v1.4` → `v1.5` — now credited to SuleMareVientu (current maintainer of the fork).
 ++ noled: `v1.1` → `v2.2` — now credited to falkenhawk (current maintainer of the fork)..
