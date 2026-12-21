@@ -771,7 +771,6 @@ function autoplugin()
 			os.delay(100)
 			return
 		end
-		if buttons.start and batch_count == 0 then exit_bye_bye() end
 		vol_mp3()
 
 		if buttons.released.l then
