@@ -631,3 +631,5 @@ FRENCH["INSTALLP_DESC_COLDBOOT"] = "Performs one automatic reset after a full po
 FRENCH["INSTALLP_DESC_VITASAVER"] = "Animated screensaver after 30 seconds of inactivity on the LiveArea. While visible, it consumes input until the screen is touched."
 FRENCH["INSTALLP_DESC_VITAMEMIO"] = "Experimental storage I/O optimization for SD2Vita and Sony memory cards. Install all three modules together, back up your cards, and never combine it with Vita Turbo Storage."
 FRENCH["INSTALLP_DESC_VITASHADE"] = "Pull-down quick settings panel for handheld PS Vita systems. Installs a kernel module and an audio module; not intended for PS TV."
+
+FRENCH["INSTALLP_WARNING_VITAMEMIO_TURBOSTORAGE"] = "vita-memio cannot be installed while Vita Turbo Storage is active. Uninstall or disable Turbo Storage first; the two plugins must not be used together."
