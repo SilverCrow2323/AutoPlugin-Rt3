@@ -573,3 +573,12 @@ Vita Recorder is deliberately not auto-installed: its author warns that `*ALL` c
 | MakePsmGreatAgain | 1.5 | `*main`; only useful with PlayStation Mobile Developer tools. |
 
 Added to the separate Adrenaline catalogue: GE Patch 0.2 and RemasteredControls TonyHawkRemastered. Both are PSP PRX plugins installed under `ux0:pspemu/seplugins/`, not taiHEN.
+
+### Brewology page 6 imports
+
+| Plugin | Version | Layout / special handling |
+| --- | --- | --- |
+| Addcont ID Dumper | 1.0.0 | `*KERNEL`; logs IDs seen by `sceAppMgrDrmOpen`. |
+| gamecard-microsd | 1.6U | `*KERNEL`; legacy storage driver, blocked when YAMT/StorageMgr/PSVita-StorageMgr/Memio/Turbo Storage is active. |
+
+SharedFb-PSV is a developer sample rather than a user-facing feature, so it is not in the installer. MusicNonStop is intentionally manual-only because its author recommends a per-game title-ID section and warns it can break audio in some games. The VitaTweaks bundle is not duplicated because its individual features are already represented in the catalogue.
