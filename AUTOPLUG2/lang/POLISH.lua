@@ -738,3 +738,13 @@ POLISH["PLUGIN_CATEGORY_HINT"] = "LEFT/RIGHT: category  |  L: search  |  R: clea
 POLISH["INSTALLP_DESC_ADCONTID"] = "Kernel diagnostic plugin that logs the addcont/content ID when a game calls sceAppMgrDrmOpen. It cannot dump IDs obtained through sceIoDopen/sceIoDread."
 POLISH["INSTALLP_DESC_GAMECARDMICROSD"] = "Legacy gamecard-to-microSD adapter driver (gamesd). It replaces the storage driver and must not be used together with YAMT, StorageMgr, vita-memio or Turbo Storage."
 POLISH["INSTALLP_WARNING_GAMECARDMICROSD_CONFLICT"] = "gamecard-microsd is an alternative storage driver. Remove YAMT, StorageMgr, vita-memio and Turbo Storage before installing it."
+
+-- Brewology page 7 imports
+POLISH["INSTALLP_DESC_PSVGAMESD"] = "Kernel component for dumping physical Vita game cards and launching the resulting dumps. Requires the matching psvgamesd user application from the upstream project."
+POLISH["INSTALLP_DESC_NOPSMWHITELIST"] = "Disables the PlayStation TV whitelist for PlayStation Mobile games. PlayStation TV hardware only."
+POLISH["INSTALLP_DESC_SHIPLOG"] = "Kernel logging backend for homebrew, user and kernel plugins. Includes the optional ShipLog companion VPK; supports file or network logging."
+POLISH["INSTALLP_DESC_DYNCLOCKVITA"] = "Dynamic automatic overclock/underclock control. Opens with SELECT + UP and closes with SELECT + DOWN. Do not combine with other clock-control plugins."
+POLISH["INSTALLP_DESC_VITASTORAGE"] = "Legacy StorageMgr fork for mounting and redirecting storage devices. Configuration is compatible with StorageMgr, but it is an alternative storage driver and must not run with YAMT/StorageMgr/Memio/Turbo Storage."
+POLISH["INSTALLP_DESC_NOPSLOCK"] = "Prevents official apps and homebrew from locking the PS button. Keep it under *main only; the author warns that *ALL can crash the shell."
+POLISH["INSTALLP_WARNING_STORAGE_DRIVER_CONFLICT"] = "VitaStorage is an alternative storage manager. Remove YAMT, StorageMgr, gamecard-microsd, vita-memio and Turbo Storage before installing it."
+POLISH["INSTALLP_WARNING_DYNCLOCK_CONFLICT"] = "DynClockVita changes CPU/GPU clocks and conflicts with other clock-control tools such as CPU Tweaks and PSV VSH/PSVshell menus."
