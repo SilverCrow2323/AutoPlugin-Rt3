@@ -633,3 +633,9 @@ ITALIAN["INSTALLP_DESC_VITAMEMIO"] = "Ottimizzazione sperimentale I/O per SD2Vit
 ITALIAN["INSTALLP_DESC_VITASHADE"] = "Pannello rapido a discesa per PS Vita portatile. Installa un modulo kernel e uno audio; non è pensato per PS TV."
 
 ITALIAN["INSTALLP_WARNING_VITAMEMIO_TURBOSTORAGE"] = "vita-memio non può essere installato mentre Vita Turbo Storage è attivo. Disinstalla o disattiva prima Turbo Storage: i due plugin non devono essere usati insieme."
+
+-- Brewology plugin compatibility warnings
+ITALIAN["INSTALLP_WARNING_VITAFLUX_QMR"] = "VitaFlux richiede QuickMenuReborn 2.5 o superiore. Installa o aggiorna QuickMenuReborn prima di VitaFlux."
+ITALIAN["INSTALLP_WARNING_VITAFLUX_COLOR"] = "VitaFlux modifica la matrice dei colori del display ed è in conflitto con il filtro colore di VitaBright. Disattiva o rimuovi prima il filtro."
+ITALIAN["INSTALLP_WARNING_VITASTREAM_CONFLICT"] = "VitaStream e VitaCam usano entrambi il percorso video USB della Vita. Rimuovi VitaCam prima di installare VitaStream."
+ITALIAN["INSTALLP_WARNING_VITACAM_CONFLICT"] = "VitaCam e VitaStream usano entrambi il percorso video USB della Vita. Rimuovi VitaStream prima di installare VitaCam."
