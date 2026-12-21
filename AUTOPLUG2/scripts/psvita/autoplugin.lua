@@ -17,7 +17,8 @@ if (month == 12 and (day >= 20 and day <= 25)) then snow = true end
 screenshots = "ux0:data/AUTOPLUGIN2/screenshots/"
 files.mkdir(screenshots)
 
-function plugins_installation(obj)
+function plugins_installation(obj, install_companion)
+	install_companion = install_companion != false
 
 	if obj.qm_required then
 		local required_qm_path = files.exists("ux0:QuickMenuReborn/") and "ux0:QuickMenuReborn/" or "ur0:QuickMenuReborn/"
@@ -158,7 +159,7 @@ function plugins_installation(obj)
 		end
 
 		--Aqui vamos a hacer que los vpks se descarguen y se instalen
-		if obj.down and obj.__install_companion then
+		if obj.down and install_companion then
 			download_install(obj.down,obj.name_vpk)
 		end
 
@@ -635,7 +636,7 @@ function autoplugin()
 		local batch = selected_batch()
 		if #batch == 0 then return end
 		if action == "install" then
-			if os.dialog("Installare o reinstallare "..#batch.." plugin selezionati?", "Vita Plugin Hub", __DIALOG_MODE_OK_CANCEL) != true then return end
+			if os.dialog("Installare o reinstallare "..#batch.." plugin selezionati?", "Vita Plugin Center", __DIALOG_MODE_OK_CANCEL) != true then return end
 			for i=1,#batch do
 				if back2 then back2:blit(0,0) end
 				draw.fillrect(0,470,960,48,color.black:a(150))
@@ -668,7 +669,7 @@ function autoplugin()
 		draw.fillrect(0,0,960,55,color.shine:a(18))
 		local category = categories[category_index]
 		local category_label = LANGUAGE["PLUGIN_CATEGORY_"..category] or category_labels[category] or category
-		screen.print(14,13,"VITA PLUGIN HUB",1.05,color.white,color.blue,__ALEFT)
+		screen.print(14,13,"VITA PLUGIN CENTER",1.05,color.white,color.blue,__ALEFT)
 		screen.print(945,13,#list.." PLUGIN  |  "..category_label,0.78,color.white,color.blue,__ARIGHT)
 		if search_query != "" then screen.print(14,34,"RICERCA: "..search_query,0.7,color.yellow,0x0) end
 		if category == "CFW_MUST_HAVE" then
@@ -682,7 +683,8 @@ function autoplugin()
 			local author = plugin_author(obj)
 			local primary_category = plugin_primary_category(obj)
 			local category_text = LANGUAGE["PLUGIN_CATEGORY_"..primary_category] or category_labels[primary_category] or primary_category
-			local installed_app = (plugin_companion_details and plugin_companion_details(obj) != nil) or obj.down or obj.vpk
+			local installed_app = plugin_companion_details and plugin_companion_details(obj) != nil
+			local has_guide = plugin_has_guide and plugin_has_guide(obj)
 			local selected = batch_selected[selection_key(obj)] == true
 
 			if i == scr.sel then
