@@ -110,7 +110,6 @@ def main() -> None:
             relative = source.relative_to(APP_DIR).as_posix()
             info = zipfile.ZipInfo.from_file(source, relative)
             info.compress_type = zipfile.ZIP_DEFLATED
-            info.compress_level = 9
             mode = stat.S_IMODE(source.stat().st_mode)
             info.external_attr = (stat.S_IFREG | mode) << 16
             archive.writestr(info, source.read_bytes(), compress_type=zipfile.ZIP_DEFLATED, compresslevel=9)
