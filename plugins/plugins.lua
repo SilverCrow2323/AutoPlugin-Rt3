@@ -459,4 +459,20 @@ Online_Plugins = {
 { name = "novsync by junminlee2004", path = "novsync.suprx", section = "ALL", desc = LANGUAGE["INSTALLP_DESC_NOVSYNC"], KEY = "INSTALLP_DESC_NOVSYNC",
   v = "v1.0", version = "0001", path_url = "https://store.brewology.com/dl/25490/novsync.suprx", link = "https://store.brewology.com/vita/novsync/", },
 
+
+-- Brewology page 3 imports (2026 audit)
+{ name = "VitaScrob Public by Slaapeling", path = "vitascrob.suprx", section = "NPXS10009", desc = LANGUAGE["INSTALLP_DESC_VITASCROB"], KEY = "INSTALLP_DESC_VITASCROB",
+  v = "Public 1.1", version = "0001", path_url = "https://store.brewology.com/dl/27529/vitascrob.suprx", link = "https://store.brewology.com/vita/vitascrob/", },
+{ name = "Vitc by MainSilent", path = "vitc.skprx", section = "KERNEL", desc = LANGUAGE["INSTALLP_DESC_VITC"], KEY = "INSTALLP_DESC_VITC",
+  v = "v0.0.1", version = "0001", path_url = "https://store.brewology.com/dl/27128/vitc.skprx", link = "https://store.brewology.com/vita/vitc/", },
+{ name = "ViBeS by Rinnegatamante", path = "ViBeS.suprx", section = "ALL", desc = LANGUAGE["INSTALLP_DESC_VIBES"], KEY = "INSTALLP_DESC_VIBES",
+  v = "v1.0", version = "0001", path_url = "https://store.brewology.com/dl/24752/ViBeS.suprx", link = "https://store.brewology.com/vita/vibes/", },
+{ name = "ds3ext by Princess-of-Sleeping", path = "ds3ext.skprx", section = "KERNEL", desc = LANGUAGE["INSTALLP_DESC_DS3EXT"], KEY = "INSTALLP_DESC_DS3EXT",
+  v = "v1.0", version = "0001", path_url = "https://store.brewology.com/dl/24751/ds3ext.skprx", link = "https://store.brewology.com/vita/ds3ext/", },
+{ name = "FakeCamera (PSTV) by OperationNT", hw = "PlayStation TV", path = "dsmotion.skprx", section = "KERNEL", path2 = "kuio.skprx", section2 = "KERNEL", path3 = "fakecamera.suprx", section3 = "main",
+  desc = LANGUAGE["INSTALLP_DESC_FAKECAMERA"], KEY = "INSTALLP_DESC_FAKECAMERA", v = "v1.2.1", version = "0001",
+  path_url = "https://store.brewology.com/dl/20964/dsmotion.skprx", path2_url = "https://store.brewology.com/dl/20968/kuio.skprx", path3_url = "https://store.brewology.com/dl/20965/fakecamera.suprx", link = "https://store.brewology.com/vita/fakecamera-plugin/", },
+{ name = "AnalogsEnhancer MOD by Haasman0", path = "AnalogsEnhancer.skprx", section = "KERNEL", desc = LANGUAGE["INSTALLP_DESC_ANALOGSENHANCER_MOD"], KEY = "INSTALLP_DESC_ANALOGSENHANCER_MOD",
+  v = "v1.0", version = "0001", path_url = "https://store.brewology.com/dl/27286/AnalogsEnhancer.skprx", link = "https://store.brewology.com/vita/analogsenhancer-mod/", },
+
 }
