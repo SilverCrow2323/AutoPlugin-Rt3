@@ -734,7 +734,7 @@ ENGLISH_US["PLUGIN_CATEGORY_NETWORK"] = "Network & USB"
 ENGLISH_US["PLUGIN_CATEGORY_GAMES"] = "Game-specific"
 ENGLISH_US["PLUGIN_CATEGORY_ADRENALINE"] = "PSP / Adrenaline"
 ENGLISH_US["PLUGIN_CATEGORY_SYSTEM"] = "System & Utilities"
-ENGLISH_US["PLUGIN_CATEGORY_HINT"] = "LEFT/RIGHT: category  |  L: search  |  R: clear"
+ENGLISH_US["PLUGIN_CATEGORY_HINT"] = "LEFT/RIGHT: category  |  L: search  |  R: reset filters"
 
 -- Brewology page 6 imports
 ENGLISH_US["INSTALLP_DESC_ADCONTID"] = "Kernel diagnostic plugin that logs the addcont/content ID when a game calls sceAppMgrDrmOpen. It cannot dump IDs obtained through sceIoDopen/sceIoDread."
