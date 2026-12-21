@@ -570,6 +570,10 @@ local function make_plugin_rows(obj, screenshot, companion)
 end
 
 local function install_from_detail(obj, install_companion)
+    if ensure_plugin_assets and not ensure_plugin_assets(obj) then
+        os.message("Non riesco a scaricare tutti i file necessari per "..(obj.name or obj.path or "questo plugin")..".\\nControlla la connessione e riprova.")
+        return false
+    end
     if obj.path and obj.path:lower() == "vitacheat.skprx" then
         if not files.exists("ux0:data/AUTOPLUGIN2/font365.zip") then
             __file = "Vitacheat (Font)"

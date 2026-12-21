@@ -297,7 +297,7 @@ plugins = {
 
 --2 prxs
 { name = "Vitacompanion by devnoname120", id = "VITACOMPANION.png", path = "vitacompanion.suprx", section = "main", path2 = "vitacompanion_kernel.skprx", section2 = "KERNEL", desc = LANGUAGE["INSTALLP_DESC_VITACOMPA"], KEY = "INSTALLP_DESC_VITACOMPA",
-  crc = 0x6cdc96b1, v = "v1.06", crc2 = 0x58d0e4ca, version = "0002", link = "https://raw.githubusercontent.com/devnoname120/vitacompanion/master/README.md", },
+  v = "v1.13", version = "0003", path_url = "https://store.brewology.com/dl/31142/vitacompanion.suprx", path2_url = "https://store.brewology.com/dl/31143/vitacompanion_kernel.skprx", force_download = true, link = "https://raw.githubusercontent.com/devnoname120/vitacompanion/master/README.md", },
 { name = "restorepsmdev by Li", id = "MAKEPSM.png", path = "restorepsmdev.suprx", section = "PCSI00007", path2 = "restorepsmdev.suprx", section2 = "PCSI00009", desc = LANGUAGE["INSTALLP_DESC_MAKEPSM"], KEY = "INSTALLP_DESC_MAKEPSM",
   crc = 0xf8e5d2f9, v = "v1.06", version = "0006", link = "https://silica.codes/Li/restorepsmdev/raw/branch/main/README.md", },
 { name = "PSV-VSH MENU by joel16", id = "VSHMENU.png", path = "vsh.suprx", section = "ALL", path2 = "kuio.skprx", section2 = "KERNEL", desc = LANGUAGE["INSTALLP_DESC_VSHMENU"], KEY = "INSTALLP_DESC_VSHMENU",
@@ -376,7 +376,7 @@ plugins = {
 { name = "VitaSaver by Tobic-99", id = "VITASAVER.png", path = "vitasaver.skprx", section = "KERNEL", desc = LANGUAGE["INSTALLP_DESC_VITASAVER"], KEY = "INSTALLP_DESC_VITASAVER",
   v = "v1.0", version = "0001", path_url = "https://store.brewology.com/dl/29981/vitasaver.skprx", },
 { name = "VitaShade by ToastedFrog2", id = "VITASHADE.png", path = "VitaShade.skprx", section = "KERNEL", path2 = "VitaShadeAudio.suprx", section2 = "main", desc = LANGUAGE["INSTALLP_DESC_VITASHADE"], KEY = "INSTALLP_DESC_VITASHADE",
-  v = "v0.4.2", version = "0001", archive = "VitaShade-v0.4.2.zip", archive_url = "https://github.com/ToastedFrog2/VitaShade/releases/download/v0.4.2/VitaShade-v0.4.2.zip", },
+  v = "v0.5.1", version = "0002", archive = "VitaShade-v0.5.1.zip", archive_url = "https://github.com/ToastedFrog2/VitaShade/releases/download/v0.5.1/VitaShade-v0.5.1.zip", },
 { name = "vita-memio by Osaul4ik", id = "VITAMEMIO.png", path = "vitamemio_kernel.skprx", section = "KERNEL", path2 = "vitamemio_hud.skprx", path2_copy_only = true, path3 = "vitamemio.suprx", section3 = "NPXS10015", desc = LANGUAGE["INSTALLP_DESC_VITAMEMIO"], KEY = "INSTALLP_DESC_VITAMEMIO",
   v = "v1.6.0", version = "0001", archive = "vita-memio-1.6.0.zip", archive_url = "https://store.brewology.com/dl/28348/vita-memio-1.6.0.zip", },
 

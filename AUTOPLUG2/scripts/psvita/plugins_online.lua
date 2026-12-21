@@ -21,6 +21,7 @@ local function download_plugin_assets(obj, tmpdir)
 		local target = tmpdir..filename
 		local res = http.download(url, target)
 		if not (res and res.headers and res.headers.status_code == 200 and files.exists(target)) then return false end
+		files.delete(path_plugins..filename)
 		files.move(target, path_plugins)
 		return true
 	end
@@ -44,7 +45,10 @@ local function download_plugin_assets(obj, tmpdir)
 		end
 		for i=1,#fields do
 			local filename = obj[fields[i]]
-			if filename then files.move(extract_path..filename, path_plugins) end
+			if filename then
+				files.delete(path_plugins..filename)
+				files.move(extract_path..filename, path_plugins)
+			end
 		end
 		files.delete(extract_path)
 		return true
@@ -399,4 +403,33 @@ function psvita_plugins_online()
 	
 	end--while
 
+end
+
+
+-- Ensure binary/config assets exist before a catalogue item is installed from
+-- the Vita Plugin Hub. New Brewology records can use direct URLs or ZIP bundles.
+function ensure_plugin_assets(obj)
+	if not obj then return false end
+	local fields = {"path", "path2", "path3", "qm", "qm2", "config", "dl"}
+	local needs_download = obj.force_download == true
+	for i=1,#fields do
+		local filename = obj[fields[i]]
+		if filename and not files.exists(path_plugins..filename) then needs_download = true end
+	end
+	if not needs_download then return true end
+
+	local tmpdir = "ux0:data/AUTOPLUGIN2/plugin_download/"
+	files.mkdir(tmpdir)
+	local ok = download_plugin_assets(obj,tmpdir)
+	if ok then
+		for i=1,#fields do
+			local filename = obj[fields[i]]
+			if filename and not files.exists(path_plugins..filename) then
+				ok = false
+				break
+			end
+		end
+	end
+	files.delete(tmpdir)
+	return ok
 end

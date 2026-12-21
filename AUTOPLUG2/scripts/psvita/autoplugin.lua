@@ -38,6 +38,8 @@ function plugins_installation(obj, install_companion)
 	elseif obj.path == "VitaBilinear.suprx" and (tai.find("ALL","VitaNearestNeighbour.suprx") or tai.find("main","VitaNearestNeighbour.suprx")) then os.message(LANGUAGE["INSTALLP_WARNING_VITA_FILTER_CONFLICT"]); return false
 	elseif obj.path == "VitaNearestNeighbour.suprx" and (tai.find("ALL","VitaBilinear.suprx") or tai.find("main","VitaBilinear.suprx")) then os.message(LANGUAGE["INSTALLP_WARNING_VITA_FILTER_CONFLICT"]); return false
 	elseif obj.path == "mac_address_spoofer.skprx" and tai.find("KERNEL","randomize_mac.skprx") then os.message(LANGUAGE["INSTALLP_WARNING_MAC_SPOOFER_CONFLICT"]); return false
+		elseif obj.path == "vitacompanion.suprx" and (tai.find("main","ftpeverywhere.suprx") or tai.find("ALL","ftpeverywhere.suprx")) then os.message("VitaCompanion e FTP Everywhere usano entrambi la porta FTP 1337. Rimuovi prima FTP Everywhere, oppure continua a usare FTP Everywhere senza VitaCompanion FTP."); return false
+		elseif obj.path == "ftpeverywhere.suprx" and (tai.find("main","vitacompanion.suprx") or tai.find("ALL","vitacompanion.suprx")) then os.message("FTP Everywhere e VitaCompanion usano entrambi la porta FTP 1337. Disinstalla prima VitaCompanion."); return false
 	elseif obj.path == "randomize_mac.skprx" and tai.find("KERNEL","mac_address_spoofer.skprx") then os.message(LANGUAGE["INSTALLP_WARNING_MAC_SPOOFER_CONFLICT"]); return false
 	elseif obj.path == "vmass.skprx" and (tai.find("KERNEL","yamt_helper.skprx") or tai.find("KERNEL","yamt.skprx") or tai.find("KERNEL","storagemgr.skprx") or tai.find("KERNEL","vitastorage.skprx") or tai.find("KERNEL","gamesd.skprx") or tai.find("KERNEL","vitamemio_kernel.skprx") or tai.find("KERNEL","storageturbo_kernel.skprx")) then os.message(LANGUAGE["INSTALLP_WARNING_VMASSS_CONFLICT"]); return false
 	elseif obj.path == "gamesd.skprx" and (tai.find("KERNEL","yamt_helper.skprx") or tai.find("KERNEL","yamt.skprx") or tai.find("KERNEL","storagemgr.skprx") or tai.find("KERNEL","vitamemio_kernel.skprx") or tai.find("KERNEL","storageturbo_kernel.skprx")) then os.message(LANGUAGE["INSTALLP_WARNING_GAMECARDMICROSD_CONFLICT"]); return false
@@ -629,7 +631,7 @@ function autoplugin()
 		if installed then draw.fillrect(x+3,y+4,6,6,tint)
 		elseif partial then draw.fillrect(x+3,y+4,3,6,tint) end
 		local status_text = installed and "INSTALLATO" or (partial and "PARZIALE" or "NON INSTALLATO")
-		screen.print(x+18,y,label.." · "..status_text,0.63,tint,0x0,__ALEFT,190)
+		screen.print(x+18,y,label.." · "..status_text,0.70,tint,0x0,__ALEFT,190)
 	end
 
 	local function draw_action_overlay()
@@ -737,8 +739,8 @@ function autoplugin()
 		wave:blit(0.7,50)
 
 		draw.fillrect(0,0,960,34,color.shine:a(22))
-		screen.print(14,7,"VITA PLUGIN HUB",1.13,color.white,color.blue,__ALEFT)
-		screen.print(945,8,#list.." PLUGIN  ·  SELEZIONATI "..batch_count,0.73,color.white,color.blue,__ARIGHT)
+		screen.print(14,6,"VITA PLUGIN HUB",1.20,color.white,color.blue,__ALEFT)
+		screen.print(945,7,#list.." PLUGIN  ·  SELEZIONATI "..batch_count,0.78,color.white,color.blue,__ARIGHT)
 		if search_query != "" then screen.print(14,22,"RICERCA: "..search_query,0.67,color.yellow,0x0,__ALEFT,700) end
 
 		for i=1,#categories do
@@ -756,7 +758,7 @@ function autoplugin()
 				draw.fillrect(tx,ty,tw,th,tint:a(72))
 				draw.rect(tx,ty,tw,th,tint:a(125))
 			end
-			screen.print(tx+tw/2,ty+4,category_labels[key] or key,0.69,color.white,0x0,__ACENTER,tw-8)
+			screen.print(tx+tw/2,ty+3,category_labels[key] or key,0.76,color.white,0x0,__ACENTER,tw-8)
 		end
 
 		for i=scr.ini,scr.lim do
@@ -781,12 +783,12 @@ function autoplugin()
 
 				screen.print(17,y+10,string.format("%03d",i),0.73,color.gray,0x0,__ALEFT)
 				draw_puzzle_icon(obj,57,y+19,primary_category)
-				screen.print(103,y+4,plugin_title(obj),1.12,color.white,color.blue,__ALEFT,540)
-				screen.print(655,y+9,obj.v or "VERSIONE N/D",0.68,color.gray,0x0,__ALEFT,86)
+				screen.print(103,y+3,plugin_title(obj),1.18,color.white,color.blue,__ALEFT,540)
+				screen.print(655,y+8,obj.v or "VERSIONE N/D",0.74,color.gray,0x0,__ALEFT,86)
 				draw_component_status(750,y+7,"PLUGIN",status == "INSTALLATO",status == "PARZIALE")
 
 				draw.fillrect(104,y+34,8,8,category_color(primary_category))
-				screen.print(119,y+31,category_text.."  ·  "..author,0.76,color.new(190,198,210),0x0,__ALEFT,600)
+				screen.print(119,y+30,category_text.."  ·  "..author,0.80,color.new(190,198,210),0x0,__ALEFT,600)
 				if obj.path2 then
 					local second_ok = component_installed(obj.section2,obj.path2,obj.path2_copy_only)
 					draw_component_status(735,y+32,component_label(obj.path2,"COMPONENTE 2"),second_ok,false)
@@ -801,7 +803,7 @@ function autoplugin()
 
 				draw.fillrect(104,y+56,8,7,category_color(primary_category))
 				draw.rect(104,y+56,8,7,color.new(225,230,238))
-				screen.print(104,y+53,obj.desc or "Nessuna descrizione disponibile.",0.78,color.new(205,211,220),0x0,__ALEFT,obj.path3 and 600 or 820)
+				screen.print(104,y+52,obj.desc or "Nessuna descrizione disponibile.",0.82,color.new(205,211,220),0x0,__ALEFT,obj.path3 and 600 or 820)
 				if obj.path3 then
 					local third_ok = component_installed(obj.section3,obj.path3,false)
 					draw_component_status(735,y+53,component_label(obj.path3,"COMPONENTE 3"),third_ok,false)
@@ -824,9 +826,9 @@ function autoplugin()
 			if target.path3 then path_text = path_text.."  +  "..tostring(target.section3 or "ALL")..":"..target.path3 end
 			screen.print(14,416,path_text,0.67,color.gray,0x0,__ALEFT,920)
 		end
-		screen.print(14,439,"□: SELEZIONA  ·  START: AZIONI MULTIPLE  ·  "..(buttons.assign() == 0 and "O" or "X")..": SCHEDA",0.77,color.white,color.blue,__ALEFT)
-		screen.print(14,463,"L / R: CATEGORIE  ·  SELECT: CERCA  ·  △: GUIDA  ·  "..(buttons.assign() == 0 and "X" or "O")..": INDIETRO",0.72,color.new(185,192,205),0x0,__ALEFT)
-		screen.print(14,493,"START apre INSTALLA / REINSTALLA oppure DISINSTALLA per tutti i selezionati.",0.72,color.new(145,160,180),0x0,__ALEFT)
+		screen.print(14,439,"□: SELEZIONA  ·  START: AZIONI MULTIPLE  ·  "..(buttons.assign() == 0 and "O" or "X")..": SCHEDA",0.80,color.white,color.blue,__ALEFT)
+		screen.print(14,463,"L / R: CATEGORIE  ·  SELECT: CERCA  ·  △: GUIDA  ·  "..(buttons.assign() == 0 and "X" or "O")..": INDIETRO",0.76,color.new(185,192,205),0x0,__ALEFT)
+		screen.print(14,493,"START apre INSTALLA / REINSTALLA oppure DISINSTALLA per tutti i selezionati.",0.76,color.new(145,160,180),0x0,__ALEFT)
 		screen.flip()
 
 		if buttons.cancel then os.delay(100); return end
