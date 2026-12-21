@@ -53,8 +53,7 @@ function menu_ps()
 	end
 
 	local menu = {
-		{ text = LANGUAGE["MENU_PSVITA_INSTALL_PLUGINS"],	desc = LANGUAGE["MENU_PSVITA_INSTALL_PLUGINS_DESC"],	funct = installp_callback },
-		{ text = LANGUAGE["MENU_PSVITA_UNINSTALL_PLUGINS"],	desc = LANGUAGE["MENU_PSVITA_UNINSTALL_PLUGINS_DESC"],	funct = uinstallp_callback },
+		{ text = LANGUAGE["MENU_PSVITA_PLUGIN_PORTAL"] or "Vita Plugin Hub", desc = LANGUAGE["MENU_PSVITA_PLUGIN_PORTAL_DESC"] or "Catalogo, schede complete e gestione dei plugin Vita.", funct = installp_callback },
 		{ text = LANGUAGE["MENU_PSVITA_INSTALL_SD2VITA"],	desc = LANGUAGE["MENU_PSVITA_INSTALL_SD2VITA_DESC"],	funct = sd2vita_callback },
 		{ text = LANGUAGE["MENU_PSVITA_MISCELLANEOUS"],     desc = LANGUAGE["MENU_PSVITA_MISCELLANEOUS_DESC"],      funct = miscellaneous_callback },
 		{ text = LANGUAGE["MENU_PSVITA_CUSTOMIZE"],         desc = LANGUAGE["MENU_PSVITA_CUSTOMIZE_DESC"],	        funct = menu_personalize },
