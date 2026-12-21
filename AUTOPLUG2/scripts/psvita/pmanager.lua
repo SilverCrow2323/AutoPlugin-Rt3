@@ -30,10 +30,11 @@ function plugin_uninstall_record(obj)
 	-- add-on must not remove QuickMenuReborn itself.
 	local qmr_addon = obj.path == "QuickMenuReborn.suprx" and obj.config != nil
 	local targets = {
-		{ section = obj.section, path = qmr_addon and nil or obj.path },
+		{ section = obj.section, path = obj.path },
 		{ section = obj.section2, path = obj.path2 },
 		{ section = obj.section3, path = obj.path3 or (obj.section3 and obj.path2 or nil) },
 	}
+	if qmr_addon then targets[1].path = nil end
 	local removed = false
 	local kernel_or_main = false
 
