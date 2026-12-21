@@ -371,7 +371,7 @@ Online_Plugins = {
 -- Brewology 2026 additions (downloaded from verified upstream release assets)
 -- Kernel
 { name = "CPU Tweaks by devnoname120", path = "cpu_tweaks.skprx", section = "KERNEL", config = "cpu_tweaks.ini", desc = LANGUAGE["INSTALLP_DESC_CPU_TWEAKS"], KEY = "INSTALLP_DESC_CPU_TWEAKS",
-  v = "v2.0.1", version = "0001", path_url = "https://github.com/devnoname120/vita_cpu_tweaks/releases/download/v2.0.1/cpu_tweaks.skprx", config_url = "https://raw.githubusercontent.com/devnoname120/vita_cpu_tweaks/v2.0.1/cpu_tweaks.ini", link = "https://raw.githubusercontent.com/devnoname120/vita_cpu_tweaks/v2.0.1/README.md", },
+  v = "v2.0.1", version = "0001", path_url = "https://github.com/devnoname120/vita_cpu_tweaks/releases/download/v2.0.1/cpu_tweaks.skprx", config_url = "https://raw.githubusercontent.com/SilverCrow2323/Rt-AutoPlugin2/master/AUTOPLUG2/resources/plugins/cpu_tweaks.ini", link = "https://raw.githubusercontent.com/devnoname120/vita_cpu_tweaks/v2.0.1/README.md", },
 { name = "coldboot by Gcmilanez", path = "coldboot_reset.skprx", section = "KERNEL", desc = LANGUAGE["INSTALLP_DESC_COLDBOOT"], KEY = "INSTALLP_DESC_COLDBOOT",
   v = "v1.0.0", version = "0001", path_url = "https://store.brewology.com/dl/27490/coldboot_reset.skprx", link = "https://store.brewology.com/vita/coldboot/", },
 { name = "VitaSaver by Tobic-99", path = "vitasaver.skprx", section = "KERNEL", desc = LANGUAGE["INSTALLP_DESC_VITASAVER"], KEY = "INSTALLP_DESC_VITASAVER",
