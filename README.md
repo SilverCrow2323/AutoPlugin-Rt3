@@ -621,3 +621,16 @@ The list also shows the target section beside the plugin name and retains the in
 - Ensō is the persistent CFW boot exploit/installer path, not an ordinary taiHEN plugin entry. The store must not present it as a harmless one-click plugin.
 
 A future guided setup screen should ask for firmware, model and storage choice before proposing a minimal profile, and should check conflicts before installing anything.
+
+### Brewology page 7 imports
+
+| Plugin | Version | Layout / special handling |
+| --- | --- | --- |
+| psvgamesd | 2.0 | `*KERNEL`; game-card dump/run support; companion user app required. |
+| NoPsmWhitelist | 1.0 | `*KERNEL`; PlayStation TV only. |
+| ShipLog | 2.0 | `*KERNEL` + companion VPK; file/network logging. |
+| DynClockVita | 1.0 | `*main`; dynamic CPU/GPU clocks; blocked alongside CPU Tweaks or VSH clock menus. |
+| VitaStorage | 0.1 | `*KERNEL`; legacy StorageMgr fork, blocked with YAMT/StorageMgr/Memio/Turbo Storage. |
+| noPsLock | 1.0 | `*main` only; author explicitly warns against `*ALL`. |
+
+Already present: NoNpDrm, pngshot, FreePSM, Vita-Shellbat, VGi, reRescaler, TurboPad, reSkype, AnalogStickDisable, cidSpoofer, PSMPatch, rePatch, FuckPSSE, Custom Boot Splash, LOLIcon, vita-ps4linkcontrols, Framecounter and Download Enabler.
