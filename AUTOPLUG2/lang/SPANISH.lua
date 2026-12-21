@@ -678,3 +678,6 @@ SPANISH["INSTALLP_DESC_GR544P"] = "544p resolution and graphics optimizations fo
 SPANISH["INSTALLP_DESC_NOVSYNC"] = "Disables vertical sync on a per-game basis. Use only with compatible games; it can cause tearing."
 SPANISH["INSTALLP_WARNING_QUICKMENUMINUS_CONFLICT"] = "Quick Menu Minus is an alternative to Quick Menu Plus and QuickMenuReborn. Remove the active quick-menu plugin before installing it."
 SPANISH["INSTALLP_WARNING_DS4VITA_VARIANT"] = "This Japanese-layout edition replaces ds4vita.skprx. Uninstall the standard ds4vita plugin before installing this variant."
+
+SPANISH["ADRENALINE_DISC_SWAP_DESC"] = "Adrenaline PSP plugin for switching UMD images in multi-disc PSP games without closing the game. Install in the PSP seplugins folder and enable for PSP games."
+SPANISH["UMD_DRIVER_PROBE_DESC"] = "Diagnostic Adrenaline PSP plugin. Press SELECT + L + R to write the UMD driver actually used by the running game to umd_driver_probe.txt."
