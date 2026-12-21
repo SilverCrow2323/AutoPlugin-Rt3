@@ -655,3 +655,5 @@ ITALIAN["INSTALLP_DESC_VITACAM"] = "Trasmette lo schermo della Vita al PC come w
 ITALIAN["INSTALLP_DESC_VITADOCK"] = "Spegne lo schermo della Vita quando è collegata al dock USB VitaDock++ basato su Raspberry Pi 5."
 ITALIAN["INSTALLP_DESC_REPAD"] = "Supporto Bluetooth per DualShock 4, DualSense e Switch Pro, con porte separate per i giocatori."
 ITALIAN["INSTALLP_DESC_COMBOPEEL"] = "Sblocca la schermata di blocco con levetta sinistra verso il basso + Croce, riproducendo l'animazione di apertura. Include anche una VPK companion opzionale."
+
+ITALIAN["INSTALLP_WARNING_BLUETOOTHTURBO_YAMT"] = "Con YAMT installato, dopo l'installazione controlla *NPXS10015: la riga di bluetoothturbo_settings.suprx deve precedere quella di YAMT. La riga YAMT deve rimanere l'ultima della sezione, altrimenti può sostituire la pagina Impostazioni di Bluetooth Turbo."
