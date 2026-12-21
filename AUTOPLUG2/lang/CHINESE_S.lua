@@ -732,7 +732,7 @@ CHINESE_S["PLUGIN_CATEGORY_NETWORK"] = "Network & USB"
 CHINESE_S["PLUGIN_CATEGORY_GAMES"] = "Game-specific"
 CHINESE_S["PLUGIN_CATEGORY_ADRENALINE"] = "PSP / Adrenaline"
 CHINESE_S["PLUGIN_CATEGORY_SYSTEM"] = "System & Utilities"
-CHINESE_S["PLUGIN_CATEGORY_HINT"] = "LEFT/RIGHT: category  |  L: search  |  R: clear"
+CHINESE_S["PLUGIN_CATEGORY_HINT"] = "LEFT/RIGHT: category  |  L: search  |  R: reset filters"
 
 -- Brewology page 6 imports
 CHINESE_S["INSTALLP_DESC_ADCONTID"] = "Kernel diagnostic plugin that logs the addcont/content ID when a game calls sceAppMgrDrmOpen. It cannot dump IDs obtained through sceIoDopen/sceIoDread."
