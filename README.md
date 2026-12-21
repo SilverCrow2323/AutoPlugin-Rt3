@@ -465,3 +465,17 @@ Size must be less than 20MB
 In case you want to support the work of the team on the vita, you can always donate for some coffee. Any amount is highly appreciated:
 
 [![Donate](https://www.paypalobjects.com/en_US/i/btn/btn_donateCC_LG.gif)](https://ko-fi.com/R6R6XDBE)
+
+## New Brewology integrations (online catalog)
+
+The online Vita catalog adds these verified releases. The app downloads their assets from the upstream release or Brewology when the user checks for online plugins; the files are not copied into the bundled catalog until that update is run.
+
+| Plugin | Version | Install layout | Notes |
+| --- | --- | --- | --- |
+| [CPU Tweaks](https://github.com/devnoname120/vita_cpu_tweaks) | 2.0.1 | `*KERNEL` `cpu_tweaks.skprx` | Includes a conservative `cpu_tweaks.ini` profile set to `enable = once` for the first boot. Firmware 3.60–3.74. |
+| [coldboot](https://github.com/gcmilanez/vita-coldboot) | 1.0.0 | `*KERNEL` `coldboot_reset.skprx` | Performs one reset after a full power-on on systems affected by cold-start instability. |
+| [VitaSaver](https://github.com/Tobic-99/vitasaver) | 1.0 | `*KERNEL` `vitasaver.skprx` | Idle LiveArea screensaver; it consumes input while active. |
+| [vita-memio](https://github.com/Osaul4ik/vita-memio) | 1.6.0 | `*KERNEL` `vitamemio_kernel.skprx`; `*NPXS10015` `vitamemio.suprx`; `vitamemio_hud.skprx` | Install all three files together. Back up storage first. **Do not use with Vita Turbo Storage.** |
+| [VitaShade](https://github.com/ToastedFrog2/VitaShade) | 0.4.2 | `*KERNEL` `VitaShade.skprx`; `*main` `VitaShadeAudio.suprx` | Quick-settings panel for handheld Vita systems; not intended for PS TV. |
+
+FTP Everywhere is already present in the existing catalog and is not duplicated. vita-memio is blocked at install time if Turbo Storage is detected.
