@@ -69,6 +69,14 @@ local function plugin_installed(obj)
         count += 1
         if files.exists("ur0:tai/"..obj.config) then installed += 1 end
     end
+    if obj.qm then
+        count += 1
+        if files.exists(quickmenu_reborn_data_path()..obj.qm) then installed += 1 end
+    end
+    if obj.path == "psp2xmb.suprx" and obj.config and obj.configpath then
+        count += 1
+        if files.exists("ur0:data/psp2xmb/psp2xmb.rco") then installed += 1 end
+    end
     if obj.path == "QuickMenuReborn.suprx" and obj.config and obj.configpath then
         count += 1
         if files.exists(quickmenu_reborn_data_path()..obj.config) then installed += 1 end

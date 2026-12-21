@@ -39,6 +39,8 @@ function plugins_installation(obj, install_companion)
 	elseif obj.path == "VitaNearestNeighbour.suprx" and (tai.find("ALL","VitaBilinear.suprx") or tai.find("main","VitaBilinear.suprx")) then os.message(LANGUAGE["INSTALLP_WARNING_VITA_FILTER_CONFLICT"]); return false
 	elseif obj.path == "mac_address_spoofer.skprx" and tai.find("KERNEL","randomize_mac.skprx") then os.message(LANGUAGE["INSTALLP_WARNING_MAC_SPOOFER_CONFLICT"]); return false
 		elseif obj.path == "vitacompanion.suprx" and (tai.find("main","ftpeverywhere.suprx") or tai.find("ALL","ftpeverywhere.suprx")) then os.message("VitaCompanion e FTP Everywhere usano entrambi la porta FTP 1337. Rimuovi prima FTP Everywhere, oppure continua a usare FTP Everywhere senza VitaCompanion FTP."); return false
+		elseif (obj.path == "bluetoothturbo_aac.skprx" or obj.path == "bluetoothturbo_aptx.skprx" or obj.path == "bluetoothturbo_ldac.skprx") and not tai.find("KERNEL","bluetoothturbo_kernel.skprx") then os.message("Installa prima Bluetooth Turbo (modulo kernel, modulo main e pagina Impostazioni), poi aggiungi il codec opzionale."); return false
+		elseif obj.path == "vitaflux.skprx" and (tai.find("KERNEL","vitabright.skprx") or tai.find("main","VitaDisplayCalibration.suprx") or tai.find("ALL","VitaDisplayCalibration.suprx")) then os.message("VitaFlux modifica la matrice colore del display. Disattiva prima VitaBright o altri plugin di calibrazione/filtri colore."); return false
 		elseif obj.path == "ftpeverywhere.suprx" and (tai.find("main","vitacompanion.suprx") or tai.find("ALL","vitacompanion.suprx")) then os.message("FTP Everywhere e VitaCompanion usano entrambi la porta FTP 1337. Disinstalla prima VitaCompanion."); return false
 	elseif obj.path == "randomize_mac.skprx" and tai.find("KERNEL","mac_address_spoofer.skprx") then os.message(LANGUAGE["INSTALLP_WARNING_MAC_SPOOFER_CONFLICT"]); return false
 	elseif obj.path == "vmass.skprx" and (tai.find("KERNEL","yamt_helper.skprx") or tai.find("KERNEL","yamt.skprx") or tai.find("KERNEL","storagemgr.skprx") or tai.find("KERNEL","vitastorage.skprx") or tai.find("KERNEL","gamesd.skprx") or tai.find("KERNEL","vitamemio_kernel.skprx") or tai.find("KERNEL","storageturbo_kernel.skprx")) then os.message(LANGUAGE["INSTALLP_WARNING_VMASSS_CONFLICT"]); return false
@@ -454,17 +456,17 @@ function autoplugin()
 		end
 		local path = string.lower(obj.path or "")
 		if featured_paths[path] then add_unique(list,"FEATURED") end
-		if has({"coldboot","autoboot","bootsound","boot_splash","boot splash","bootlogo","boot logo","bootsequence","boot sequence","bootmenu"}) then
+		if has({"coldboot","autoboot","auto boot","bootsound","boot_sound","boot sound","boot_splash","boot splash","bootlogo","boot logo","bootsequence","boot sequence","bootmenu"}) then
 			add_unique(list,"BOOT")
 		end
-		if has({"quickmenu","quick menu","quicklauncher","quick_menu","vitashade","vitaflux","revita","psvshell","vitacheat","vitagrafix","vitamemio","memio_hud","vsh menu","vshmenu","quick settings"}) then
+		if has({"quickmenu","quick menu","quicklauncher","quick_menu","vitaqm","vitashade","vitaflux","revita","psvshell","vitacheat","vitagrafix","vitamemio","memio_hud","vsh menu","vshmenu","quick settings","psp2xmb","startscreenmusic","start screen music"}) then
 			add_unique(list,"OVERLAY")
 		end
 		if has({"yamt","storagemgr","gamesd","usbmc","memio","storageturbo","storage turbo","vmass","sd2vita","vitastorage"}) then add_unique(list,"SD2VITA") end
 		if has({"henkaku","enso","ensō","taihen","0syscall6","itls","nonpdrm","ref00d","repatch"}) then add_unique(list,"HENKAKU") end
 		if core_paths[path] then add_unique(list,"CFW_MUST_HAVE") end
 		if has({"vitacheat","vitagrafix","gr544p","project diva","ratchet","title id","game patch","unitytweaks","unity tweaks"}) then add_unique(list,"GAMES") end
-		if has({"adrenaline","pspemu","psp2xmb","psp2 xmb"}) then add_unique(list,"ADRENALINE") end
+		if has({"adrenaline","pspemu"}) then add_unique(list,"ADRENALINE") end
 		if has({"bluetooth","ds3vita","ds4vita","ds34vita","repad","dualshock","dualsense","viimote","vitastick","controller"}) then add_unique(list,"CONTROLLERS") end
 		if has({"udcd","vitastream","vitacam","vita cam","vitadock","usb","ftp","wifi","wi-fi","network","mqtt","connect everywhere","connecteverywhere","vitacompanion"}) then add_unique(list,"NETWORK") end
 		if has({"vitabright","vitasaver","staybright","noled","screen","display","colour","color","brightness","bilinear","nearest"}) then add_unique(list,"DISPLAY") end
@@ -511,7 +513,9 @@ function autoplugin()
 		if not qmr_addon then check(obj.section,obj.path) end
 		if obj.path2_copy_only then check(nil,obj.path2,true) else check(obj.section2,obj.path2) end
 		if obj.path3 then check(obj.section3,obj.path3) end
+		if obj.qm then checks[#checks+1] = files.exists(quickmenu_reborn_data_path()..obj.qm) end
 		if obj.path == "cpu_tweaks.skprx" and obj.config then checks[#checks+1] = files.exists(path_tai..obj.config) end
+		if obj.path == "psp2xmb.suprx" and obj.config and obj.configpath then checks[#checks+1] = files.exists("ur0:data/psp2xmb/psp2xmb.rco") end
 		if qmr_addon and obj.configpath and obj.config then checks[#checks+1] = files.exists(quickmenu_reborn_data_path()..obj.config) end
 		if #checks == 0 then return "NON VERIFICATO",color.gray end
 		local present = 0
@@ -615,7 +619,7 @@ function autoplugin()
 	local function selection_key(obj)
 		return tostring(obj.path or "").."|"..tostring(obj.section or "").."|"..
 			tostring(obj.path2 or "").."|"..tostring(obj.section2 or "").."|"..
-			tostring(obj.path3 or "").."|"..tostring(obj.section3 or "").."|"..
+			tostring(obj.path3 or "").."|"..tostring(obj.section3 or "").."|"..tostring(obj.qm or "").."|"..tostring(obj.qm2 or "").."|"..
 			tostring(obj.configpath or "").."|"..tostring(obj.config or "").."|"..tostring(obj.name or "")
 	end
 
@@ -794,6 +798,8 @@ function autoplugin()
 					draw_component_status(735,y+32,component_label(obj.path2,"COMPONENTE 2"),second_ok,false)
 				elseif obj.path == "cpu_tweaks.skprx" and obj.config then
 					draw_component_status(735,y+32,"INI / CONFIG",files.exists(path_tai..obj.config),false)
+				elseif obj.path == "psp2xmb.suprx" and obj.config and obj.configpath then
+					draw_component_status(735,y+32,"XMB DATA",files.exists("ur0:data/psp2xmb/psp2xmb.rco"),false)
 				elseif companion then
 					draw.rect(735,y+33,12,12,color.new(220,175,75))
 					screen.print(753,y+31,"APP · "..(companion.name or "COMPLEMENTARE"),0.64,color.new(220,175,75),0x0,__ALEFT,190)
@@ -803,10 +809,12 @@ function autoplugin()
 
 				draw.fillrect(104,y+56,8,7,category_color(primary_category))
 				draw.rect(104,y+56,8,7,color.new(225,230,238))
-				screen.print(104,y+52,obj.desc or "Nessuna descrizione disponibile.",0.82,color.new(205,211,220),0x0,__ALEFT,obj.path3 and 600 or 820)
+				screen.print(104,y+52,obj.desc or "Nessuna descrizione disponibile.",0.82,color.new(205,211,220),0x0,__ALEFT,((obj.path3 or obj.qm) and 600 or 820))
 				if obj.path3 then
 					local third_ok = component_installed(obj.section3,obj.path3,false)
 					draw_component_status(735,y+53,component_label(obj.path3,"COMPONENTE 3"),third_ok,false)
+				elseif obj.qm then
+					draw_component_status(735,y+53,"QUICKMENU",files.exists(quickmenu_reborn_data_path()..obj.qm),false)
 				end
 			end
 		end

@@ -764,3 +764,6 @@ ITALIAN["INSTALLP_DESC_VITAQMBLUETOOTH"] = "Riconnette i dispositivi Bluetooth d
 ITALIAN["INSTALLP_WARNING_QMR_REQUIRED"] = "Questo plugin richiede QuickMenuReborn e la relativa cartella. Installa prima QuickMenuReborn, poi riprova."
 
 ITALIAN["INSTALLP_DESC_CPUTWEAKS"] = "Attiva i prefetcher hardware Cortex-A9/PL310 della Vita. Include cpu_tweaks.ini in profilo prudente enable=once: verificare la stabilità prima di passare a enable=on. Richiede firmware 3.60–3.74."
+ITALIAN["INSTALLP_DESC_BLUETOOTHTURBO_AAC"] = "Modulo AAC opzionale per Bluetooth Turbo. Installa prima il pacchetto base. L'encoder è un port non ufficiale e non è garantito dal titolare del codec."
+ITALIAN["INSTALLP_DESC_BLUETOOTHTURBO_APTX"] = "Modulo aptX opzionale per Bluetooth Turbo. aptX HD è sperimentale. Installa prima il pacchetto base e verifica che le cuffie supportino il codec."
+ITALIAN["INSTALLP_DESC_BLUETOOTHTURBO_LDAC"] = "Modulo LDAC opzionale per Bluetooth Turbo. La modalità Adaptive è sperimentale. Installa prima il pacchetto base e verifica che le cuffie supportino LDAC."

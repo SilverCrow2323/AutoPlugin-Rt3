@@ -765,3 +765,6 @@ ENGLISH_US["INSTALLP_WARNING_UCLOCK_CONFLICT"] = "Uclockvita changes CPU/GPU/BUS
 ENGLISH_US["INSTALLP_WARNING_QMR_REQUIRED"] = "This plugin requires QuickMenuReborn and its QuickMenuReborn folder. Install QuickMenuReborn first, then retry."
 
 ENGLISH_US["INSTALLP_DESC_CPUTWEAKS"] = "Enables the Vita Cortex-A9/PL310 hardware prefetchers. Includes cpu_tweaks.ini in cautious enable=once mode; verify stability before switching to enable=on. Requires firmware 3.60–3.74."
+ENGLISH_US["INSTALLP_DESC_BLUETOOTHTURBO_AAC"] = "Optional AAC module for Bluetooth Turbo. Install the base package first. The encoder is an unofficial port and is not endorsed by the codec owner."
+ENGLISH_US["INSTALLP_DESC_BLUETOOTHTURBO_APTX"] = "Optional aptX module for Bluetooth Turbo. aptX HD is experimental. Install the base package first and verify that your headphones support the codec."
+ENGLISH_US["INSTALLP_DESC_BLUETOOTHTURBO_LDAC"] = "Optional LDAC module for Bluetooth Turbo. Adaptive mode is experimental. Install the base package first and verify that your headphones support LDAC."
