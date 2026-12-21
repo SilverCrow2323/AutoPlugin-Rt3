@@ -498,6 +498,9 @@ FTP Everywhere is already present in the existing catalog and is not duplicated.
 | VitaDock++ PS Fix | 1.5.2 | `*KERNEL`; intended for the Raspberry Pi 5 dock setup. |
 | RePad | 1.0 | `*KERNEL`. |
 | LiveArea No Confirmation | 1.1.0 | `*main`; skips the close-app confirmation when launching another app. |
+| LiveArea NoLimits | 2.1.0 | `*main`; validates SceShell patch sites and expands LiveArea library limits on supported builds. |
+| NoLockScreen | 1.0.0 | `*main`; bypasses lock screen at boot and after standby. |
+| vitaQmBluetooth | 1.0.0 | `*KERNEL` + two QuickMenuReborn folder companions; requires an existing QuickMenuReborn installation. |
 | Turbo Storage | 0.4.0 | `*KERNEL`, `*main`, `*NPXS10015`, optional QuickMenuReborn module; mutually exclusive with vita-memio. |
 | ComboPeel | 1.1 | `*KERNEL` plus optional companion VPK. |
 
