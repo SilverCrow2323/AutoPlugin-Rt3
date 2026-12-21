@@ -26,8 +26,11 @@ end
 function plugin_uninstall_record(obj)
 	if not obj or not obj.path then return false end
 
+	-- QuickMenuReborn add-ons reuse the host plugin entry. Uninstalling an
+	-- add-on must not remove QuickMenuReborn itself.
+	local qmr_addon = obj.path == "QuickMenuReborn.suprx" and obj.config != nil
 	local targets = {
-		{ section = obj.section, path = obj.path },
+		{ section = obj.section, path = qmr_addon and nil or obj.path },
 		{ section = obj.section2, path = obj.path2 },
 		{ section = obj.section3, path = obj.path3 or (obj.section3 and obj.path2 or nil) },
 	}
@@ -67,13 +70,22 @@ function plugin_uninstall_record(obj)
 		end
 	end
 
-	-- QuickMenuReborn's shipped companion asset is safe to remove with its plugin.
-	if obj.path == "QuickMenuReborn.suprx" then
+	-- Remove only the selected QuickMenuReborn add-on payload, not the shared
+	-- qmr_plugin.rco host resource.
+	if qmr_addon and obj.configpath and obj.config then
+		local addon_path = obj.configpath..obj.config
+		if files.exists(addon_path) then
+			files.delete(addon_path)
+			removed = true
+		end
+	end
+
+	-- The base QuickMenuReborn entry owns qmr_plugin.rco; add-ons do not.
+	if obj.path == "QuickMenuReborn.suprx" and not qmr_addon then
 		local qm_path = files.exists("ux0:QuickMenuReborn/") and "ux0:QuickMenuReborn/" or "ur0:QuickMenuReborn/"
 		if files.exists(qm_path.."qmr_plugin.rco") then files.delete(qm_path.."qmr_plugin.rco") end
 	end
-	-- Remove explicitly declared QuickMenu assets, but leave the folder and
-	-- unrelated/user-created files untouched.
+	-- Remove explicitly declared QuickMenu assets, but leave unrelated data untouched.
 	local qm_path = files.exists("ux0:QuickMenuReborn/") and "ux0:QuickMenuReborn/" or "ur0:QuickMenuReborn/"
 	if obj.qm and files.exists(qm_path..obj.qm) then files.delete(qm_path..obj.qm) end
 	if obj.qm2 and files.exists(qm_path..obj.qm2) then files.delete(qm_path..obj.qm2) end
@@ -89,6 +101,7 @@ function plugin_uninstall_record(obj)
 			end
 		end
 		files.write("ur0:tai/boot_config.txt", table.concat(cont, "\n"))
+		removed = true
 	end
 
 	if removed then
