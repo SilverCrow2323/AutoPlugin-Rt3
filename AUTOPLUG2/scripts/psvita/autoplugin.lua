@@ -545,6 +545,8 @@ function autoplugin()
 			local icon_path = "imgs/plugins/"..obj.id
 			if not files.exists(icon_path) then icon_path = "imgs/"..obj.id end
 			if not files.exists(icon_path) then icon_path = "screenshots/"..obj.id end
+			if not files.exists(icon_path) then icon_path = "../screenshots/"..obj.id end
+			if not files.exists(icon_path) then icon_path = "ux0:data/AUTOPLUGIN2/screenshots/"..obj.id end
 			if files.exists(icon_path) then
 				obj.store_icon = image.load(icon_path)
 				if obj.store_icon then obj.store_icon:resize(29,29) end
