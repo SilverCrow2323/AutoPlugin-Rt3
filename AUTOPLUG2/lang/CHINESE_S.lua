@@ -633,3 +633,9 @@ CHINESE_S["INSTALLP_DESC_VITAMEMIO"] = "Experimental storage I/O optimization fo
 CHINESE_S["INSTALLP_DESC_VITASHADE"] = "Pull-down quick settings panel for handheld PS Vita systems. Installs a kernel module and an audio module; not intended for PS TV."
 
 CHINESE_S["INSTALLP_WARNING_VITAMEMIO_TURBOSTORAGE"] = "vita-memio cannot be installed while Vita Turbo Storage is active. Uninstall or disable Turbo Storage first; the two plugins must not be used together."
+
+-- Brewology plugin compatibility warnings
+CHINESE_S["INSTALLP_WARNING_VITAFLUX_QMR"] = "VitaFlux requires QuickMenuReborn v2.5 or later. Install or update QuickMenuReborn before installing VitaFlux."
+CHINESE_S["INSTALLP_WARNING_VITAFLUX_COLOR"] = "VitaFlux changes the display colour matrix and conflicts with VitaBright's colour filter. Disable or uninstall the colour filter first."
+CHINESE_S["INSTALLP_WARNING_VITASTREAM_CONFLICT"] = "VitaStream and VitaCam both use the Vita USB video path. Remove VitaCam before installing VitaStream."
+CHINESE_S["INSTALLP_WARNING_VITACAM_CONFLICT"] = "VitaCam and VitaStream both use the Vita USB video path. Remove VitaStream before installing VitaCam."
