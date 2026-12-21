@@ -203,9 +203,19 @@ local function markdown_rows(markdown, base_dir)
             if source then
                 local image_path = source
                 if not source:match("^https?://") then
-                    if source:sub(1,3) == "../" then image_path = source:sub(4)
-                    elseif source:sub(1,11) == "screenshots/" then image_path = source
-                    else image_path = (base_dir or "guides/")..source end
+                    local screenshot_name = source:match("^%.%./screenshots/(.+)$")
+                    if screenshot_name then
+                        image_path = screenshots..screenshot_name
+                        if not files.exists(image_path) then image_path = "screenshots/"..screenshot_name end
+                    elseif source:sub(1,11) == "screenshots/" then
+                        local screenshot_file = source:sub(12)
+                        image_path = screenshots..screenshot_file
+                        if not files.exists(image_path) then image_path = source end
+                    elseif source:sub(1,3) == "../" then
+                        image_path = source:sub(4)
+                    else
+                        image_path = (base_dir or "guides/")..source
+                    end
                     local guide_image = image.load(image_path)
                     if guide_image then
                         guide_image:resize(700,205)
