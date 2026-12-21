@@ -269,6 +269,14 @@ function pluginsmanager()
 					local section3 = ""
 					local path3 = ""
 
+					-- Remove QuickMenuReborn companion assets when uninstalling their parent plugin.
+					local selected_bridge = plugs[sections[over]][scroll.sel].bridge
+					if selected_bridge and (selected_bridge.qm or selected_bridge.qm2) then
+						local qm_path = files.exists("ux0:QuickMenuReborn/") and "ux0:QuickMenuReborn/" or "ur0:QuickMenuReborn/"
+						if selected_bridge.qm then files.delete(qm_path..selected_bridge.qm) end
+						if selected_bridge.qm2 then files.delete(qm_path..selected_bridge.qm2) end
+					end
+
 					if plugs[sections[over]][scroll.sel].file:lower() == "vitanearestneighbour.suprx" then
 						local idx3 = searchPlugByPath(plugs, sections[over], "vitanearestneighbour.suprx")
 						if idx3 then
