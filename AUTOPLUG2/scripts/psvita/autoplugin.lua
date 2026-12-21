@@ -232,20 +232,19 @@ function plugins_installation(obj)
 				os.message(LANGUAGE["UPDATE_WIFI_IS_ON"])
 			end
 
-		elseif obj.path == "VitaGrafix.suprx" then
+		elseif obj.path == "VitaGrafix.suprx" and obj.__install_companion then
 			if back2 then back2:blit(0,0) end
-				message_wait()
+			message_wait()
 			os.delay(250)
 
 			files.copy(path_plugins.."vitagrafix/patch/", "ux0:data/VitaGrafix/")
 
 			local onNetGetFileOld = onNetGetFile
 			onNetGetFile = nil
-				http.download("https://raw.githubusercontent.com/Electry/VitaGrafixPatchlist/master/patchlist.txt", "ux0:data/VitaGrafix/patchlist.txt")
+			http.download("https://raw.githubusercontent.com/Electry/VitaGrafixPatchlist/master/patchlist.txt", "ux0:data/VitaGrafix/patchlist.txt")
 			onNetGetFile = onNetGetFileOld
-			
-			if obj.__install_companion then download_install("https://github.com/Kirezar/VitaGrafixConfigurator/releases/latest/","VitaGrafixConfigurator.vpk") end
 
+			download_install("https://github.com/Kirezar/VitaGrafixConfigurator/releases/latest/","VitaGrafixConfigurator.vpk")
 		end
 
 		--Clean
