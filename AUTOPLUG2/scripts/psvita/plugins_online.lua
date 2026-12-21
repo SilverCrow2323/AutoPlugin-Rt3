@@ -126,6 +126,7 @@ function psvita_plugins_online()
 						end
 
 						if download_plugin_assets(Online_Plugins[j], tmpdir) then
+							cont_global:set(tonumber(cont_global:get())-1)
 							if back2 then back2:blit(0,0) end
 							message_wait(LANGUAGE["UPDATE_PLUGIN"].."\n\n"..Online_Plugins[j].name)
 							os.delay(1000)
