@@ -24,35 +24,35 @@ function plugins_installation(obj, install_companion)
 		local required_qm_path = files.exists("ux0:QuickMenuReborn/") and "ux0:QuickMenuReborn/" or "ur0:QuickMenuReborn/"
 		if not files.exists(required_qm_path) or not (tai.find("main","QuickMenuReborn.suprx") or tai.find("ALL","QuickMenuReborn.suprx")) then
 			os.message(LANGUAGE["INSTALLP_WARNING_QMR_REQUIRED"])
-			return
+			return false
 		end
 	end
 
-	if obj.path:find(string.lower("udcd_uvc"),1,true) and hw.model() == "PlayStation TV" then os.message(LANGUAGE["INSTALLP_WARNING_UDCD"])
-	elseif obj.path == "custom_warning.suprx" and ( __VERSION == "3.67" or __VERSION == "3.68" or __VERSION == "3.73") then os.message(LANGUAGE["INSTALLP_CWARNING_360_365"])
-	elseif obj.path == "reVita.skprx" and ( __VERSION == "3.67" or __VERSION == "3.68" or __VERSION == "3.73") then os.message(LANGUAGE["INSTALLP_CWARNING_360_365"])
-	elseif obj.path == "pspemu-colour-crunch.skprx" and hw.model() != "Vita Slim" then os.message(LANGUAGE["INSTALLP_LCDCOLOURSPACECHANGE"])
-	elseif obj.path == "PSVshellPlus_Kernel.skprx" and ( __VERSION != "3.60" and __VERSION != "3.65") then os.message(LANGUAGE["INSTALLP_CWARNING_360_365"])
-	elseif obj.path == "AutoBoot.suprx" and tai.find("main","ux0:data/VITADB/vdb_daemon.suprx") then os.message(LANGUAGE["INSTALLP_WARNING_AUTOBOOT"])
-	elseif obj.path == "quickmenuminus.suprx" and (tai.find("main","quickmenuplus.suprx") or tai.find("main","QuickMenuReborn.suprx")) then os.message(LANGUAGE["INSTALLP_WARNING_QUICKMENUMINUS_CONFLICT"])
-	elseif obj.path == "VitaBilinear.suprx" and (tai.find("ALL","VitaNearestNeighbour.suprx") or tai.find("main","VitaNearestNeighbour.suprx")) then os.message(LANGUAGE["INSTALLP_WARNING_VITA_FILTER_CONFLICT"])
-	elseif obj.path == "VitaNearestNeighbour.suprx" and (tai.find("ALL","VitaBilinear.suprx") or tai.find("main","VitaBilinear.suprx")) then os.message(LANGUAGE["INSTALLP_WARNING_VITA_FILTER_CONFLICT"])
-	elseif obj.path == "mac_address_spoofer.skprx" and tai.find("KERNEL","randomize_mac.skprx") then os.message(LANGUAGE["INSTALLP_WARNING_MAC_SPOOFER_CONFLICT"])
-	elseif obj.path == "randomize_mac.skprx" and tai.find("KERNEL","mac_address_spoofer.skprx") then os.message(LANGUAGE["INSTALLP_WARNING_MAC_SPOOFER_CONFLICT"])
-	elseif obj.path == "vmass.skprx" and (tai.find("KERNEL","yamt_helper.skprx") or tai.find("KERNEL","yamt.skprx") or tai.find("KERNEL","storagemgr.skprx") or tai.find("KERNEL","vitastorage.skprx") or tai.find("KERNEL","gamesd.skprx") or tai.find("KERNEL","vitamemio_kernel.skprx") or tai.find("KERNEL","storageturbo_kernel.skprx")) then os.message(LANGUAGE["INSTALLP_WARNING_VMASSS_CONFLICT"])
-	elseif obj.path == "gamesd.skprx" and (tai.find("KERNEL","yamt_helper.skprx") or tai.find("KERNEL","yamt.skprx") or tai.find("KERNEL","storagemgr.skprx") or tai.find("KERNEL","vitamemio_kernel.skprx") or tai.find("KERNEL","storageturbo_kernel.skprx")) then os.message(LANGUAGE["INSTALLP_WARNING_GAMECARDMICROSD_CONFLICT"])
-	elseif obj.path == "vitastorage.skprx" and (tai.find("KERNEL","yamt_helper.skprx") or tai.find("KERNEL","yamt.skprx") or tai.find("KERNEL","storagemgr.skprx") or tai.find("KERNEL","gamesd.skprx") or tai.find("KERNEL","vitamemio_kernel.skprx") or tai.find("KERNEL","storageturbo_kernel.skprx")) then os.message(LANGUAGE["INSTALLP_WARNING_STORAGE_DRIVER_CONFLICT"])
-	elseif obj.path == "DynClockVita.suprx" and (tai.find("KERNEL","cpu_tweaks.skprx") or tai.find("main","uclockvita.suprx") or tai.find("main","vsh.suprx") or tai.find("ALL","vsh.suprx") or tai.find("main","psvshellplus.suprx")) then os.message(LANGUAGE["INSTALLP_WARNING_DYNCLOCK_CONFLICT"])
-	elseif obj.path == "uclockvita.suprx" and (tai.find("KERNEL","cpu_tweaks.skprx") or tai.find("main","DynClockVita.suprx") or tai.find("main","vsh.suprx") or tai.find("ALL","vsh.suprx") or tai.find("main","psvshellplus.suprx")) then os.message(LANGUAGE["INSTALLP_WARNING_UCLOCK_CONFLICT"])
-	elseif obj.path == "vitamemio_kernel.skprx" and (tai.find("KERNEL","storageturbo_kernel.skprx") or tai.find("main","storageturbo.suprx")) then os.message(LANGUAGE["INSTALLP_WARNING_VITAMEMIO_TURBOSTORAGE"])
-	elseif obj.path == "storageturbo_kernel.skprx" and tai.find("KERNEL","vitamemio_kernel.skprx") then os.message(LANGUAGE["INSTALLP_WARNING_TURBOSTORAGE_MEMIO"])
-	elseif obj.path == "vitc.skprx" and (tai.find("KERNEL","vitastream.skprx") or tai.find("KERNEL","vitacam.skprx") or tai.find("KERNEL","udcd_uvc.skprx") or tai.find("KERNEL","udcd_uvc_oled_off.skprx") or tai.find("KERNEL","udcd_uvc_lcd_off.skprx")) then os.message(LANGUAGE["INSTALLP_WARNING_VITC_CONFLICT"])
-	elseif obj.path == "ds3ext.skprx" and not tai.find("KERNEL","ds3.skprx") then os.message(LANGUAGE["INSTALLP_WARNING_DS3EXT_DEP"])
-	elseif obj.path == "vitaflux.skprx" and not (files.exists("ux0:QuickMenuReborn/") or files.exists("ur0:QuickMenuReborn/")) then os.message(LANGUAGE["INSTALLP_WARNING_VITAFLUX_QMR"])
-	elseif obj.path == "vitaflux.skprx" and tai.find("KERNEL","vitabright.skprx") then os.message(LANGUAGE["INSTALLP_WARNING_VITAFLUX_COLOR"])
-	elseif obj.path == "vitastream.skprx" and (tai.find("KERNEL","vitacam.skprx") or tai.find("KERNEL","vitc.skprx") or tai.find("KERNEL","udcd_uvc.skprx") or tai.find("KERNEL","udcd_uvc_oled_off.skprx") or tai.find("KERNEL","udcd_uvc_lcd_off.skprx")) then os.message(LANGUAGE["INSTALLP_WARNING_VITASTREAM_CONFLICT"])
-	elseif obj.path == "vitacam.skprx" and (tai.find("KERNEL","vitastream.skprx") or tai.find("KERNEL","vitc.skprx") or tai.find("KERNEL","udcd_uvc.skprx") or tai.find("KERNEL","udcd_uvc_oled_off.skprx") or tai.find("KERNEL","udcd_uvc_lcd_off.skprx")) then os.message(LANGUAGE["INSTALLP_WARNING_VITACAM_CONFLICT"])
-	elseif obj.hw and hw.model() != obj.hw then os.message(LANGUAGE["INSTALLP_WARNING_VITATV"])
+	if obj.path:find(string.lower("udcd_uvc"),1,true) and hw.model() == "PlayStation TV" then os.message(LANGUAGE["INSTALLP_WARNING_UDCD"]); return false
+	elseif obj.path == "custom_warning.suprx" and ( __VERSION == "3.67" or __VERSION == "3.68" or __VERSION == "3.73") then os.message(LANGUAGE["INSTALLP_CWARNING_360_365"]); return false
+	elseif obj.path == "reVita.skprx" and ( __VERSION == "3.67" or __VERSION == "3.68" or __VERSION == "3.73") then os.message(LANGUAGE["INSTALLP_CWARNING_360_365"]); return false
+	elseif obj.path == "pspemu-colour-crunch.skprx" and hw.model() != "Vita Slim" then os.message(LANGUAGE["INSTALLP_LCDCOLOURSPACECHANGE"]); return false
+	elseif obj.path == "PSVshellPlus_Kernel.skprx" and ( __VERSION != "3.60" and __VERSION != "3.65") then os.message(LANGUAGE["INSTALLP_CWARNING_360_365"]); return false
+	elseif obj.path == "AutoBoot.suprx" and tai.find("main","ux0:data/VITADB/vdb_daemon.suprx") then os.message(LANGUAGE["INSTALLP_WARNING_AUTOBOOT"]); return false
+	elseif obj.path == "quickmenuminus.suprx" and (tai.find("main","quickmenuplus.suprx") or tai.find("main","QuickMenuReborn.suprx")) then os.message(LANGUAGE["INSTALLP_WARNING_QUICKMENUMINUS_CONFLICT"]); return false
+	elseif obj.path == "VitaBilinear.suprx" and (tai.find("ALL","VitaNearestNeighbour.suprx") or tai.find("main","VitaNearestNeighbour.suprx")) then os.message(LANGUAGE["INSTALLP_WARNING_VITA_FILTER_CONFLICT"]); return false
+	elseif obj.path == "VitaNearestNeighbour.suprx" and (tai.find("ALL","VitaBilinear.suprx") or tai.find("main","VitaBilinear.suprx")) then os.message(LANGUAGE["INSTALLP_WARNING_VITA_FILTER_CONFLICT"]); return false
+	elseif obj.path == "mac_address_spoofer.skprx" and tai.find("KERNEL","randomize_mac.skprx") then os.message(LANGUAGE["INSTALLP_WARNING_MAC_SPOOFER_CONFLICT"]); return false
+	elseif obj.path == "randomize_mac.skprx" and tai.find("KERNEL","mac_address_spoofer.skprx") then os.message(LANGUAGE["INSTALLP_WARNING_MAC_SPOOFER_CONFLICT"]); return false
+	elseif obj.path == "vmass.skprx" and (tai.find("KERNEL","yamt_helper.skprx") or tai.find("KERNEL","yamt.skprx") or tai.find("KERNEL","storagemgr.skprx") or tai.find("KERNEL","vitastorage.skprx") or tai.find("KERNEL","gamesd.skprx") or tai.find("KERNEL","vitamemio_kernel.skprx") or tai.find("KERNEL","storageturbo_kernel.skprx")) then os.message(LANGUAGE["INSTALLP_WARNING_VMASSS_CONFLICT"]); return false
+	elseif obj.path == "gamesd.skprx" and (tai.find("KERNEL","yamt_helper.skprx") or tai.find("KERNEL","yamt.skprx") or tai.find("KERNEL","storagemgr.skprx") or tai.find("KERNEL","vitamemio_kernel.skprx") or tai.find("KERNEL","storageturbo_kernel.skprx")) then os.message(LANGUAGE["INSTALLP_WARNING_GAMECARDMICROSD_CONFLICT"]); return false
+	elseif obj.path == "vitastorage.skprx" and (tai.find("KERNEL","yamt_helper.skprx") or tai.find("KERNEL","yamt.skprx") or tai.find("KERNEL","storagemgr.skprx") or tai.find("KERNEL","gamesd.skprx") or tai.find("KERNEL","vitamemio_kernel.skprx") or tai.find("KERNEL","storageturbo_kernel.skprx")) then os.message(LANGUAGE["INSTALLP_WARNING_STORAGE_DRIVER_CONFLICT"]); return false
+	elseif obj.path == "DynClockVita.suprx" and (tai.find("KERNEL","cpu_tweaks.skprx") or tai.find("main","uclockvita.suprx") or tai.find("main","vsh.suprx") or tai.find("ALL","vsh.suprx") or tai.find("main","psvshellplus.suprx")) then os.message(LANGUAGE["INSTALLP_WARNING_DYNCLOCK_CONFLICT"]); return false
+	elseif obj.path == "uclockvita.suprx" and (tai.find("KERNEL","cpu_tweaks.skprx") or tai.find("main","DynClockVita.suprx") or tai.find("main","vsh.suprx") or tai.find("ALL","vsh.suprx") or tai.find("main","psvshellplus.suprx")) then os.message(LANGUAGE["INSTALLP_WARNING_UCLOCK_CONFLICT"]); return false
+	elseif obj.path == "vitamemio_kernel.skprx" and (tai.find("KERNEL","storageturbo_kernel.skprx") or tai.find("main","storageturbo.suprx")) then os.message(LANGUAGE["INSTALLP_WARNING_VITAMEMIO_TURBOSTORAGE"]); return false
+	elseif obj.path == "storageturbo_kernel.skprx" and tai.find("KERNEL","vitamemio_kernel.skprx") then os.message(LANGUAGE["INSTALLP_WARNING_TURBOSTORAGE_MEMIO"]); return false
+	elseif obj.path == "vitc.skprx" and (tai.find("KERNEL","vitastream.skprx") or tai.find("KERNEL","vitacam.skprx") or tai.find("KERNEL","udcd_uvc.skprx") or tai.find("KERNEL","udcd_uvc_oled_off.skprx") or tai.find("KERNEL","udcd_uvc_lcd_off.skprx")) then os.message(LANGUAGE["INSTALLP_WARNING_VITC_CONFLICT"]); return false
+	elseif obj.path == "ds3ext.skprx" and not tai.find("KERNEL","ds3.skprx") then os.message(LANGUAGE["INSTALLP_WARNING_DS3EXT_DEP"]); return false
+	elseif obj.path == "vitaflux.skprx" and not (files.exists("ux0:QuickMenuReborn/") or files.exists("ur0:QuickMenuReborn/")) then os.message(LANGUAGE["INSTALLP_WARNING_VITAFLUX_QMR"]); return false
+	elseif obj.path == "vitaflux.skprx" and tai.find("KERNEL","vitabright.skprx") then os.message(LANGUAGE["INSTALLP_WARNING_VITAFLUX_COLOR"]); return false
+	elseif obj.path == "vitastream.skprx" and (tai.find("KERNEL","vitacam.skprx") or tai.find("KERNEL","vitc.skprx") or tai.find("KERNEL","udcd_uvc.skprx") or tai.find("KERNEL","udcd_uvc_oled_off.skprx") or tai.find("KERNEL","udcd_uvc_lcd_off.skprx")) then os.message(LANGUAGE["INSTALLP_WARNING_VITASTREAM_CONFLICT"]); return false
+	elseif obj.path == "vitacam.skprx" and (tai.find("KERNEL","vitastream.skprx") or tai.find("KERNEL","vitc.skprx") or tai.find("KERNEL","udcd_uvc.skprx") or tai.find("KERNEL","udcd_uvc_oled_off.skprx") or tai.find("KERNEL","udcd_uvc_lcd_off.skprx")) then os.message(LANGUAGE["INSTALLP_WARNING_VITACAM_CONFLICT"]); return false
+	elseif obj.hw and hw.model() != obj.hw then os.message(LANGUAGE["INSTALLP_WARNING_VITATV"]); return false
 	else
 
 		if obj.path == "bluetoothturbo_kernel.skprx" and tai.find("NPXS10015","yamt.suprx") then
@@ -386,6 +386,7 @@ function plugins_installation(obj, install_companion)
 		if back2 then back2:blit(0,0) end
 			message_wait(plugin_name.."\n\n"..LANGUAGE["STRING_INSTALLED"])
 		os.delay(2000)
+		return true
 
 	end
 
@@ -650,7 +651,7 @@ function autoplugin()
 		local batch = selected_batch()
 		if #batch == 0 then return end
 		if action == "install" then
-			if os.dialog("Installare o reinstallare "..#batch.." plugin selezionati?", "Vita Plugin Center", __DIALOG_MODE_OK_CANCEL) != true then return end
+			if os.dialog("Installare o reinstallare "..#batch.." plugin selezionati?", "Vita Plugin Hub", __DIALOG_MODE_OK_CANCEL) != true then return end
 			for i=1,#batch do
 				if back2 then back2:blit(0,0) end
 				draw.fillrect(0,470,960,48,color.black:a(150))
@@ -666,7 +667,7 @@ function autoplugin()
 				end
 			end
 		elseif action == "uninstall" then
-			if os.dialog("Rimuovere dalla configurazione taiHEN "..#batch.." plugin selezionati? I file e i dati utente non verranno cancellati.", "Vita Plugin Center", __DIALOG_MODE_OK_CANCEL) != true then return end
+			if os.dialog("Rimuovere dalla configurazione taiHEN "..#batch.." plugin selezionati? I file e i dati utente non verranno cancellati.", "Vita Plugin Hub", __DIALOG_MODE_OK_CANCEL) != true then return end
 			local removed = 0
 			local pending = {}
 			local last_reason = nil
@@ -708,7 +709,7 @@ function autoplugin()
 		draw.fillrect(0,0,960,55,color.shine:a(18))
 		local category = categories[category_index]
 		local category_label = LANGUAGE["PLUGIN_CATEGORY_"..category] or category_labels[category] or category
-		screen.print(14,13,"VITA PLUGIN CENTER",1.05,color.white,color.blue,__ALEFT)
+		screen.print(14,13,"VITA PLUGIN HUB",1.05,color.white,color.blue,__ALEFT)
 		screen.print(945,13,#list.." PLUGIN  |  "..category_label,0.78,color.white,color.blue,__ARIGHT)
 		if search_query != "" then screen.print(14,34,"RICERCA: "..search_query,0.7,color.yellow,0x0) end
 		if category == "CFW_MUST_HAVE" then
@@ -737,7 +738,8 @@ function autoplugin()
 			plugin_icon(obj,61,y)
 			local display_name = plugin_title(obj)
 			screen.print(105,y-1,display_name,0.92,color.white,color.blue,__ALEFT,620)
-			if obj.v then screen.print(738,y+1,obj.v,0.68,color.gray,0x0,__ARIGHT) end
+			local version_label = obj.v or "VERSIONE N/D"
+			screen.print(738,y+1,version_label,0.62,color.gray,0x0,__ARIGHT)
 			screen.print(105,y+22,category_text.."  ·  "..author,0.65,color.gray,0x0,__ALEFT,720)
 			if installed_app then screen.print(808,y+1,"APP",0.62,color.new(225,175,75),0x0,__ARIGHT) end
 			if has_guide then screen.print(875,y+1,"GUIDA △",0.58,color.new(120,190,235),0x0,__ARIGHT) end
