@@ -758,3 +758,7 @@ ITALIAN["INSTALLP_DESC_UCLOCKVITA"] = "Riduce i clock CPU/GPU/BUS per risparmiar
 ITALIAN["INSTALLP_DESC_ADRBUBBLEBOOTER"] = "Avvia direttamente contenuti PSP, PS1 e altri supportati da una bolla Adrenaline mantenendo plugin, filtri e save state di Adrenaline."
 ITALIAN["INSTALLP_DESC_LASTSECONDS"] = "Aggiunge i secondi all'orologio della barra di stato della LiveArea."
 ITALIAN["INSTALLP_WARNING_UCLOCK_CONFLICT"] = "Uclockvita modifica i clock CPU/GPU/BUS ed è in conflitto con altri plugin di gestione clock come CPU Tweaks, DynClockVita e PSVshell."
+
+-- Quick Menu and LiveArea store entries
+ITALIAN["INSTALLP_DESC_VITAQMBLUETOOTH"] = "Riconnette i dispositivi Bluetooth direttamente da QuickMenuReborn, senza aprire Impostazioni. Richiede QuickMenuReborn già installato; installa un modulo kernel e due file aggiuntivi nella cartella QuickMenuReborn."
+ITALIAN["INSTALLP_WARNING_QMR_REQUIRED"] = "Questo plugin richiede QuickMenuReborn e la relativa cartella. Installa prima QuickMenuReborn, poi riprova."
