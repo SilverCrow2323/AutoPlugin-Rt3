@@ -631,3 +631,5 @@ ITALIAN["INSTALLP_DESC_COLDBOOT"] = "Esegue un solo riavvio automatico dopo un'a
 ITALIAN["INSTALLP_DESC_VITASAVER"] = "Screensaver animato dopo 30 secondi di inattività nella LiveArea. Mentre è visibile, gli input vengono assorbiti fino a quando si tocca lo schermo."
 ITALIAN["INSTALLP_DESC_VITAMEMIO"] = "Ottimizzazione sperimentale I/O per SD2Vita e memory card Sony. Installare insieme tutti e tre i moduli, fare un backup e non usarlo con Vita Turbo Storage."
 ITALIAN["INSTALLP_DESC_VITASHADE"] = "Pannello rapido a discesa per PS Vita portatile. Installa un modulo kernel e uno audio; non è pensato per PS TV."
+
+ITALIAN["INSTALLP_WARNING_VITAMEMIO_TURBOSTORAGE"] = "vita-memio non può essere installato mentre Vita Turbo Storage è attivo. Disinstalla o disattiva prima Turbo Storage: i due plugin non devono essere usati insieme."
