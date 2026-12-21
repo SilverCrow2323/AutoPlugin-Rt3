@@ -540,4 +540,21 @@ Online_Plugins = {
 { name = "noPsLock by SilicaAndPina", path = "noPsLock.suprx", section = "main", desc = LANGUAGE["INSTALLP_DESC_NOPSLOCK"], KEY = "INSTALLP_DESC_NOPSLOCK",
   v = "v1.0", version = "0001", path_url = "https://store.brewology.com/dl/22033/noPsLock.suprx", link = "https://store.brewology.com/vita/nopslock/", },
 
+
+-- Brewology page 8 imports
+{ name = "SoundPlayDisable by Princess of Sleeping", path = "sceShutterSoundPlayDisable.suprx", section = "main", desc = LANGUAGE["INSTALLP_DESC_SOUNDPLAYDISABLE"], KEY = "INSTALLP_DESC_SOUNDPLAYDISABLE",
+  v = "v1.0", version = "0001", path_url = "https://store.brewology.com/dl/22032/sceShutterSoundPlayDisable.suprx", link = "https://store.brewology.com/vita/soundplaydisable/", },
+{ name = "Mac-Address-Hidden by Princess of Sleeping", path = "Mac-Address-Hidden.suprx", section = "main", desc = LANGUAGE["INSTALLP_DESC_MACADDRESSHIDDEN"], KEY = "INSTALLP_DESC_MACADDRESSHIDDEN",
+  v = "v1.0", version = "0001", path_url = "https://store.brewology.com/dl/21884/Mac-Address-Hidden.suprx", link = "https://store.brewology.com/vita/mac-address-hidden/", },
+{ name = "HENkaku Settings Mod by Princess of Sleeping", path = "henkaku_sfc.suprx", section = "NPXS10015", desc = LANGUAGE["INSTALLP_DESC_HENKAKUSETTINGSMOD"], KEY = "INSTALLP_DESC_HENKAKUSETTINGSMOD",
+  v = "v1.0", version = "0001", path_url = "https://store.brewology.com/dl/21864/henkaku_sfc.suprx", link = "https://store.brewology.com/vita/henkaku-settings-mod/", },
+{ name = "Vita-FPS by Princess of Sleeping", path = "fps.suprx", section = "ALL", desc = LANGUAGE["INSTALLP_DESC_VITAFPS"], KEY = "INSTALLP_DESC_VITAFPS",
+  v = "v1.0", version = "0001", path_url = "https://store.brewology.com/dl/21860/fps.suprx", link = "https://store.brewology.com/vita/vita-fps/", },
+{ name = "Uclockvita by Rinnegatamante", path = "uclockvita.suprx", section = "main", desc = LANGUAGE["INSTALLP_DESC_UCLOCKVITA"], KEY = "INSTALLP_DESC_UCLOCKVITA",
+  v = "v1.0", version = "0001", path_url = "https://store.brewology.com/dl/21862/uclockvita.suprx", link = "https://store.brewology.com/vita/uclockvita/", },
+{ name = "AdrBubbleBooter by Leecherman", path = "adrbblbooter.suprx", section = "main", desc = LANGUAGE["INSTALLP_DESC_ADRBUBBLEBOOTER"], KEY = "INSTALLP_DESC_ADRBUBBLEBOOTER",
+  v = "v0.5", version = "0001", path_url = "https://store.brewology.com/dl/21419/adrbblbooter.suprx", link = "https://store.brewology.com/vita/adrbubblebooter/", },
+{ name = "LastSeconds Fork by theheroGAC", path = "lastseconds.suprx", section = "main", desc = LANGUAGE["INSTALLP_DESC_LASTSECONDS"], KEY = "INSTALLP_DESC_LASTSECONDS",
+  v = "v1.1", version = "0001", path_url = "https://store.brewology.com/dl/21387/lastseconds.suprx", link = "https://store.brewology.com/vita/lastseconds-fork/", },
+
 }
