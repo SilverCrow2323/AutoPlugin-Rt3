@@ -177,8 +177,7 @@ Online_Plugins = {
 
 
 --2 prxs + Settings page (path2 also loaded in section3)
---{ name = "vita-turbo-storage by juanjsebgarcia", id = "TURBOSTORAGE.png", path = "storageturbo_kernel.skprx", section = "KERNEL", path2 = "storageturbo.suprx", section2 = "main", section3 = "NPXS10015", desc = LANGUAGE["INSTALLP_DESC_TURBOSTORAGE"], KEY = "INSTALLP_DESC_TURBOSTORAGE",
---  crc = 0x669b6f9d, v = "v0.3.0", crc2 = 0x31b23a9b, version = "0001", link = "https://raw.githubusercontent.com/juanjsebgarcia/vita-turbo-storage/main/README.md", },
+-- Updated Brewology entry for Turbo Storage v0.4.0 is listed below.
 { name = "vita-turbo-wifi by juanjsebgarcia", id = "WIFITURBO.png", path = "wifiturbo_kernel.skprx", section = "KERNEL", path2 = "wifiturbo.suprx", section2 = "main", path3 = "wifiturbo_settings.suprx", section3 = "NPXS10015", qm = "wifiturbo_qm.suprx", desc = LANGUAGE["INSTALLP_DESC_WIFITURBO"], KEY = "INSTALLP_DESC_WIFITURBO",
   v = "v0.7.2", version = "0002", path_url = "https://store.brewology.com/dl/26642/wifiturbo_kernel.skprx", path2_url = "https://store.brewology.com/dl/26641/wifiturbo.suprx", path3_url = "https://store.brewology.com/dl/26644/wifiturbo_settings.suprx", qm_url = "https://store.brewology.com/dl/26643/wifiturbo_qm.suprx", link = "https://github.com/juanjsebgarcia/vita-turbo-wifi", },
 
