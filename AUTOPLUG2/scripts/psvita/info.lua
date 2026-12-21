@@ -1,5 +1,5 @@
 --[[
-    AutoPlugin2 - Vita Plugin Center
+    AutoPlugin2 - Vita Plugin Hub
     Extended plugin details, guide reader and companion-app confirmation.
     Original project license and credits retained in the repository.
 ]]
