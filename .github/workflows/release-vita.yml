@@ -1,0 +1,46 @@
+name: Build and publish PS Vita VPK
+
+on:
+  push:
+    branches:
+      - master
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: vita-vpk-release
+  cancel-in-progress: false
+
+jobs:
+  build-and-release:
+    if: github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.message, '[release]')
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout release commit
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Build and validate VPK
+        run: python3 scripts/release/build_vpk.py --version 2.21.0-beta.1 --output dist
+
+      - name: Publish GitHub prerelease
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v2.21.0-beta.1
+          name: AutoPlugin2 v2.21.0-beta.1 — Vita Plugin Center
+          target_commitish: ${{ github.sha }}
+          body_path: RELEASE_NOTES_v2.21.0-beta.1.md
+          files: |
+            dist/*.vpk
+            dist/*.vpk.sha256
+          fail_on_unmatched_files: true
+          prerelease: true
+          make_latest: false
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
