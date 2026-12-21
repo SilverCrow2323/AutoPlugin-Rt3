@@ -9,6 +9,12 @@
 	Collaborators: BaltazaR4 & Wzjk.
 ]]
 
+function quickmenu_reborn_data_path()
+	if files.exists("ux0:QuickMenuReborn/") then return "ux0:QuickMenuReborn/" end
+	if files.exists("ur0:QuickMenuReborn/") then return "ur0:QuickMenuReborn/" end
+	return "ur0:QuickMenuReborn/"
+end
+
 function searchPlugByPath(p, sect, path)
 	--print(string.format("SPP [%s]: %s|%d", (sect or "NOTHING"), (path or "unkpath"), (idx or 999)))
 	if not p or not sect or not p[sect] then return nil end
@@ -33,7 +39,7 @@ function plugin_uninstall_record(obj)
 		for i=1,#plugins do
 			local other = plugins[i]
 			if other.path == obj.path and other.config and other.configpath then
-				local addon_file = other.configpath..other.config
+				local addon_file = quickmenu_reborn_data_path()..other.config
 				local addon_kernel = other.path2 and other.section2 and tai.find(other.section2,other.path2) != nil
 				if files.exists(addon_file) or addon_kernel then
 					return false, "Prima disinstalla le estensioni QuickMenuReborn presenti nel portale."
@@ -89,7 +95,7 @@ function plugin_uninstall_record(obj)
 	-- Remove only the selected QuickMenuReborn add-on payload, not the shared
 	-- qmr_plugin.rco host resource.
 	if qmr_addon and obj.configpath and obj.config then
-		local addon_path = obj.configpath..obj.config
+		local addon_path = quickmenu_reborn_data_path()..obj.config
 		if files.exists(addon_path) then
 			files.delete(addon_path)
 			removed = true
@@ -98,7 +104,7 @@ function plugin_uninstall_record(obj)
 
 	-- The base QuickMenuReborn entry owns qmr_plugin.rco; add-ons do not.
 	if obj.path == "QuickMenuReborn.suprx" and not qmr_addon then
-		local qm_path = files.exists("ux0:QuickMenuReborn/") and "ux0:QuickMenuReborn/" or "ur0:QuickMenuReborn/"
+		local qm_path = quickmenu_reborn_data_path()
 		if files.exists(qm_path.."qmr_plugin.rco") then files.delete(qm_path.."qmr_plugin.rco") end
 	end
 	-- Remove explicitly declared QuickMenu assets, but leave unrelated data untouched.
