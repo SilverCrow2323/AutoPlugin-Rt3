@@ -637,8 +637,8 @@ ITALIAN["INSTALLP_WARNING_VITAMEMIO_TURBOSTORAGE"] = "vita-memio non può essere
 -- Brewology plugin compatibility warnings
 ITALIAN["INSTALLP_WARNING_VITAFLUX_QMR"] = "VitaFlux richiede QuickMenuReborn 2.5 o superiore. Installa o aggiorna QuickMenuReborn prima di VitaFlux."
 ITALIAN["INSTALLP_WARNING_VITAFLUX_COLOR"] = "VitaFlux modifica la matrice dei colori del display ed è in conflitto con il filtro colore di VitaBright. Disattiva o rimuovi prima il filtro."
-ITALIAN["INSTALLP_WARNING_VITASTREAM_CONFLICT"] = "VitaStream usa il percorso video USB della Vita e non può convivere con VitaCam o UDCD UVC. Rimuovi prima il plugin video USB già attivo."
-ITALIAN["INSTALLP_WARNING_VITACAM_CONFLICT"] = "VitaCam usa il percorso video USB della Vita e non può convivere con VitaStream o UDCD UVC. Rimuovi prima il plugin video USB già attivo."
+ITALIAN["INSTALLP_WARNING_VITASTREAM_CONFLICT"] = "VitaStream usa lo stack video USB/UVC e non può convivere con VitaCam, Vitc o UDCD UVC. Rimuovi prima il plugin video USB già attivo."
+ITALIAN["INSTALLP_WARNING_VITACAM_CONFLICT"] = "VitaCam usa lo stack video USB/UVC e non può convivere con VitaStream, Vitc o UDCD UVC. Rimuovi prima il plugin video USB già attivo."
 
 -- Brewology plugin catalog additions
 ITALIAN["INSTALLP_DESC_VITASTREAM"] = "Streaming USB UVC dalla Vita come webcam o scheda di acquisizione, con audio lossless. Non caricarlo insieme a un altro plugin di streaming video USB come VitaCam."
