@@ -475,4 +475,26 @@ Online_Plugins = {
 { name = "AnalogsEnhancer MOD by Haasman0", path = "AnalogsEnhancer.skprx", section = "KERNEL", desc = LANGUAGE["INSTALLP_DESC_ANALOGSENHANCER_MOD"], KEY = "INSTALLP_DESC_ANALOGSENHANCER_MOD",
   v = "v1.0", version = "0001", path_url = "https://store.brewology.com/dl/27286/AnalogsEnhancer.skprx", link = "https://store.brewology.com/vita/analogsenhancer-mod/", },
 
+
+-- Brewology page 4 imports
+{ name = "VitaBilinear by swosho", path = "VitaBilinear.suprx", section = "ALL", desc = LANGUAGE["INSTALLP_DESC_VITABILINEAR"], KEY = "INSTALLP_DESC_VITABILINEAR",
+  v = "v1.0", version = "0001", path_url = "https://store.brewology.com/dl/24096/VitaBilinear.suprx", link = "https://store.brewology.com/vita/vitabilinear/", },
+{ name = "MK9HookVita by ermaccer", path = "mk9hook_vita.suprx", section = "PCSB00106", desc = LANGUAGE["INSTALLP_DESC_MK9HOOK"], KEY = "INSTALLP_DESC_MK9HOOK",
+  v = "v0.1", version = "0001", path_url = "https://store.brewology.com/dl/24059/mk9hook_vita.suprx", link = "https://store.brewology.com/vita/mk9hookvita/", },
+{ name = "VITABatteryPlus by joel16/Electric1447", path = "vitabatteryplus.suprx", section = "ALL", desc = LANGUAGE["INSTALLP_DESC_VITABATTERYPLUS"], KEY = "INSTALLP_DESC_VITABATTERYPLUS",
+  v = "v1.8", version = "0001", path_url = "https://store.brewology.com/dl/23631/vitabatteryplus.suprx", link = "https://store.brewology.com/vita/vitabatteryplus/", },
+{ name = "Walk by pathway27", path = "walk.suprx", section = "ALL", desc = LANGUAGE["INSTALLP_DESC_WALK"], KEY = "INSTALLP_DESC_WALK",
+  v = "v1.0", version = "0001", path_url = "https://store.brewology.com/dl/24021/walk.suprx", link = "https://store.brewology.com/vita/walk/", },
+{ name = "Mac address spoofer by Princess of Sleeping", path = "mac_address_spoofer.skprx", section = "KERNEL", desc = LANGUAGE["INSTALLP_DESC_MACSPOOFER"], KEY = "INSTALLP_DESC_MACSPOOFER",
+  v = "v1.0", version = "0001", path_url = "https://store.brewology.com/dl/23972/mac_address_spoofer.skprx", link = "https://store.brewology.com/vita/mac-address-spoofer/", },
+{ name = "DS4Ambi by Sarcastic cat", path = "ds4ambi.skprx", section = "KERNEL", path2 = "ds4ambi.suprx", section2 = "ALL",
+  desc = LANGUAGE["INSTALLP_DESC_DS4AMBI"], KEY = "INSTALLP_DESC_DS4AMBI", v = "v1.0", version = "0001",
+  path_url = "https://store.brewology.com/dl/23975/ds4ambi.skprx", path2_url = "https://store.brewology.com/dl/23976/ds4ambi.suprx", link = "https://store.brewology.com/vita/ds4ambi/", },
+{ name = "hbRedirect by Rinnegatamante", path = "hbRedirect.suprx", section = "main", desc = LANGUAGE["INSTALLP_DESC_HBREDIRECT"], KEY = "INSTALLP_DESC_HBREDIRECT",
+  v = "v1.0", version = "0001", path_url = "https://store.brewology.com/dl/23960/hbRedirect.suprx", link = "https://store.brewology.com/vita/hbredirect/", },
+{ name = "Vita Nearest Neighbour by MuxaJlbl4", path = "VitaNearestNeighbour.suprx", section = "ALL", desc = LANGUAGE["INSTALLP_DESC_VITANEAREST"], KEY = "INSTALLP_DESC_VITANEAREST",
+  v = "v1.0", version = "0001", path_url = "https://store.brewology.com/dl/23889/VitaNearestNeighbour.suprx", link = "https://store.brewology.com/vita/vita-nearest-neighbour/", },
+{ name = "Virtual mass storage by Princess of Sleeping", path = "vmass.skprx", section = "KERNEL", desc = LANGUAGE["INSTALLP_DESC_VMASSS"], KEY = "INSTALLP_DESC_VMASSS",
+  v = "v1.40", version = "0001", path_url = "https://store.brewology.com/dl/23576/vmass.skprx", link = "https://store.brewology.com/vita/virtual-mass-storage/", },
+
 }
