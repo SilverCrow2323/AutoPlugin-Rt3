@@ -18,7 +18,7 @@ screenshots = "ux0:data/AUTOPLUGIN2/screenshots/"
 files.mkdir(screenshots)
 
 function plugins_installation(obj, install_companion)
-	install_companion = install_companion != false
+	install_companion = install_companion == true
 
 	if obj.qm_required then
 		local required_qm_path = files.exists("ux0:QuickMenuReborn/") and "ux0:QuickMenuReborn/" or "ur0:QuickMenuReborn/"
