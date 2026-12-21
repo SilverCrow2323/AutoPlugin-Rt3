@@ -733,3 +733,8 @@ CHINESE_S["PLUGIN_CATEGORY_GAMES"] = "Game-specific"
 CHINESE_S["PLUGIN_CATEGORY_ADRENALINE"] = "PSP / Adrenaline"
 CHINESE_S["PLUGIN_CATEGORY_SYSTEM"] = "System & Utilities"
 CHINESE_S["PLUGIN_CATEGORY_HINT"] = "LEFT/RIGHT: category  |  L: search  |  R: clear"
+
+-- Brewology page 6 imports
+CHINESE_S["INSTALLP_DESC_ADCONTID"] = "Kernel diagnostic plugin that logs the addcont/content ID when a game calls sceAppMgrDrmOpen. It cannot dump IDs obtained through sceIoDopen/sceIoDread."
+CHINESE_S["INSTALLP_DESC_GAMECARDMICROSD"] = "Legacy gamecard-to-microSD adapter driver (gamesd). It replaces the storage driver and must not be used together with YAMT, StorageMgr, vita-memio or Turbo Storage."
+CHINESE_S["INSTALLP_WARNING_GAMECARDMICROSD_CONFLICT"] = "gamecard-microsd is an alternative storage driver. Remove YAMT, StorageMgr, vita-memio and Turbo Storage before installing it."
