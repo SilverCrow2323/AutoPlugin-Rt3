@@ -683,3 +683,13 @@ PORTUGUESE_BR["INSTALLP_WARNING_DS4VITA_VARIANT"] = "This Japanese-layout editio
 -- Brewology PSP plugin additions
 PORTUGUESE_BR["ADRENALINE_DISC_SWAP_DESC"] = "Adrenaline PSP plugin for switching UMD images in multi-disc PSP games without closing the game. Install in the PSP seplugins folder and enable for PSP games."
 PORTUGUESE_BR["UMD_DRIVER_PROBE_DESC"] = "Diagnostic Adrenaline PSP plugin. Press SELECT + L + R to write the UMD driver actually used by the running game to umd_driver_probe.txt."
+
+-- Brewology page 3 imports
+PORTUGUESE_BR["INSTALLP_DESC_VITASCROB"] = "Music-app plugin that logs each track to ux0:data/Vitascrob/scrobbler.log for later import into QTScrobbler and Last.fm. Loads under the Music app title ID NPXS10009."
+PORTUGUESE_BR["INSTALLP_DESC_VITC"] = "Experimental low-resolution Wi-Fi screen streamer (480x272, no audio) with a Python viewer for PC. It uses the USB/UVC streaming stack; do not load with VitaStream or VitaCam."
+PORTUGUESE_BR["INSTALLP_DESC_VIBES"] = "Benchmark overlay for frame rate and frame time, with live charts and min/max tracking. For commercial games it needs ioplus or rePatch reLoaded; homebrew needs no extra dependency."
+PORTUGUESE_BR["INSTALLP_DESC_DS3EXT"] = "Kernel helper for using the official DualShock 3 connection module on non-PS TV models. Requires ds3.skprx to be loaded first."
+PORTUGUESE_BR["INSTALLP_DESC_FAKECAMERA"] = "PlayStation TV compatibility plugin that fakes camera API responses for titles that crash on PSTV. Optional BMP camera-source modules are not included."
+PORTUGUESE_BR["INSTALLP_DESC_ANALOGSENHANCER_MOD"] = "AnalogsEnhancer fork adding an outer deadzone and scaling to both analogue sticks. Replaces the original AnalogsEnhancer binary."
+PORTUGUESE_BR["INSTALLP_WARNING_DS3EXT_DEP"] = "ds3ext requires the official ds3.skprx kernel module to be installed and loaded before ds3ext. Install that driver first."
+PORTUGUESE_BR["INSTALLP_WARNING_VITC_CONFLICT"] = "Vitc, VitaStream and VitaCam all use the Vita USB/UVC video stack. Remove the other streaming plugin before installing Vitc."
