@@ -18,7 +18,7 @@ screenshots = "ux0:data/AUTOPLUGIN2/screenshots/"
 files.mkdir(screenshots)
 
 function plugins_installation(obj, install_companion)
-	install_companion = install_companion == true
+	install_companion = install_companion != false
 
 	if obj.qm_required then
 		local required_qm_path = files.exists("ux0:QuickMenuReborn/") and "ux0:QuickMenuReborn/" or "ur0:QuickMenuReborn/"
@@ -97,8 +97,10 @@ function plugins_installation(obj, install_companion)
 
 		-- QuickMenuReborn
 		elseif obj.path == "QuickMenuReborn.suprx" then
-			files.delete("ux0:QuickMenuReborn/")
-			files.copy(path_plugins.."qmr_plugin.rco", "ur0:QuickMenuReborn/")
+			local qm_path = quickmenu_reborn_data_path()
+			files.mkdir(qm_path)
+			obj.configpath = qm_path
+			files.copy(path_plugins.."qmr_plugin.rco", qm_path)
 
 		--Checking plugin Batt (only 1 of them)
 		elseif obj.path == "shellbat.suprx" then
@@ -321,7 +323,7 @@ function plugins_installation(obj, install_companion)
 			end
 		end
 		if obj.qm or obj.qm2 then
-			local qm_path = files.exists("ux0:QuickMenuReborn/") and "ux0:QuickMenuReborn/" or "ur0:QuickMenuReborn/"
+			local qm_path = quickmenu_reborn_data_path()
 			if files.exists(qm_path) then
 				if obj.qm then files.copy(path_plugins..obj.qm, qm_path) end
 				if obj.qm2 then files.copy(path_plugins..obj.qm2, qm_path) end
@@ -514,7 +516,7 @@ function autoplugin()
 		if not qmr_addon then check(obj.section,obj.path) end
 		check(obj.section2,obj.path2)
 		if obj.path3 then check(obj.section3,obj.path3) end
-		if qmr_addon and obj.configpath and obj.config then checks[#checks+1] = files.exists(obj.configpath..obj.config) end
+		if qmr_addon and obj.configpath and obj.config then checks[#checks+1] = files.exists(quickmenu_reborn_data_path()..obj.config) end
 		if #checks == 0 then return "NON VERIFICATO", color.gray end
 		local present = 0
 		for i=1,#checks do if checks[i] then present += 1 end end
@@ -750,7 +752,7 @@ function autoplugin()
 			local target = list[scr.sel]
 			local path_text
 			if target.path == "QuickMenuReborn.suprx" and target.config then
-				path_text = tostring(target.configpath or "QuickMenuReborn/")..tostring(target.config)
+				path_text = quickmenu_reborn_data_path()..tostring(target.config)
 			else
 				path_text = tostring(target.section or "ALL")..":"..tostring(target.path or "")
 			end
