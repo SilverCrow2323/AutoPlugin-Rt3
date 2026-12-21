@@ -18,6 +18,6 @@ Le immagini esterne via URL non vengono scaricate automaticamente dal lettore: p
 
 ## Aggiungere una guida a un plugin
 
-Aggiungere al record del plugin in plugins/plugins.lua il campo guide = "nomefile.md". Il triangolo viene mostrato solo quando il file esiste, prima nella cartella dati utente e poi nella cartella guides inclusa.
+È possibile aggiungere al record del plugin in plugins/plugins.lua il campo guide = "nomefile.md". Se il campo manca, il lettore cerca automaticamente un file Markdown con il nome del plugin (senza estensione) più .md, per esempio 0syscall6.md. Il triangolo viene mostrato solo quando il file esiste, prima nella cartella dati utente e poi nella cartella guides inclusa.
 
 Le guide devono distinguere tra file del plugin, dipendenze necessarie, configurazioni e applicazioni complementari opzionali. Non descrivere una dipendenza tecnica come app installabile.
