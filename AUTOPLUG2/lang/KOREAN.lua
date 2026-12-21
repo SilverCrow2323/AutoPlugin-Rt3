@@ -758,3 +758,7 @@ KOREAN["INSTALLP_DESC_UCLOCKVITA"] = "Underclocks CPU/GPU/BUS to reduce battery 
 KOREAN["INSTALLP_DESC_ADRBUBBLEBOOTER"] = "Launches PSP, PS1 and other supported content directly from an Adrenaline bubble while retaining Adrenaline plugins, filters and save states."
 KOREAN["INSTALLP_DESC_LASTSECONDS"] = "Adds seconds to the LiveArea status-bar clock."
 KOREAN["INSTALLP_WARNING_UCLOCK_CONFLICT"] = "Uclockvita changes CPU/GPU/BUS clocks and conflicts with other clock-control plugins such as CPU Tweaks, DynClockVita and PSVshell."
+
+-- Quick Menu and LiveArea store entries
+KOREAN["INSTALLP_DESC_VITAQMBLUETOOTH"] = "Reconnects Bluetooth devices from QuickMenuReborn without opening Settings. Requires an existing QuickMenuReborn installation; installs a kernel module and two companion files into the QuickMenuReborn folder."
+KOREAN["INSTALLP_WARNING_QMR_REQUIRED"] = "This plugin requires QuickMenuReborn and its QuickMenuReborn folder. Install QuickMenuReborn first, then retry."
