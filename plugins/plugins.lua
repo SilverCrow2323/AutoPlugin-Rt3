@@ -524,4 +524,20 @@ Online_Plugins = {
 { name = "NoLockScreen by devnoname120", path = "nolockscreen.suprx", section = "main", desc = LANGUAGE["INSTALLP_DESC_NOLOCKSCREEN"], KEY = "INSTALLP_DESC_NOLOCKSCREEN",
   v = "v1.0.0", version = "0001", path_url = "https://store.brewology.com/dl/26828/nolockscreen.suprx", link = "https://store.brewology.com/vita/nolockscreen/", },
 
+
+-- Brewology page 7 imports
+{ name = "psvgamesd by motoharu-gosuto", path = "psvgamesd.skprx", section = "KERNEL", desc = LANGUAGE["INSTALLP_DESC_PSVGAMESD"], KEY = "INSTALLP_DESC_PSVGAMESD",
+  v = "v2.0", version = "0001", path_url = "https://store.brewology.com/dl/21240/psvgamesd.skprx", link = "https://store.brewology.com/vita/psvgamesd/", },
+{ name = "NoPsmWhitelist by SilicaAndPina", hw = "PlayStation TV", path = "noPsmWhitelist.skprx", section = "KERNEL", desc = LANGUAGE["INSTALLP_DESC_NOPSMWHITELIST"], KEY = "INSTALLP_DESC_NOPSMWHITELIST",
+  v = "v1.0", version = "0001", path_url = "https://store.brewology.com/dl/22518/noPsmWhitelist.skprx", link = "https://store.brewology.com/vita/nopsmwhitelist/", },
+{ name = "ShipLog by dots-tb", path = "backdoor_exe.skprx", section = "KERNEL", vpk = "https://store.brewology.com/dl/22340/ShipLog_brewology_com.vpk",
+  desc = LANGUAGE["INSTALLP_DESC_SHIPLOG"], KEY = "INSTALLP_DESC_SHIPLOG", v = "v2.0", version = "0001",
+  path_url = "https://store.brewology.com/dl/22341/backdoor_exe.skprx", link = "https://store.brewology.com/vita/shiplog/", },
+{ name = "DynClockVita by Electry", path = "DynClockVita.suprx", section = "main", desc = LANGUAGE["INSTALLP_DESC_DYNCLOCKVITA"], KEY = "INSTALLP_DESC_DYNCLOCKVITA",
+  v = "v1.0", version = "0001", path_url = "https://store.brewology.com/dl/22299/DynClockVita.suprx", link = "https://store.brewology.com/vita/dynclockvita/", },
+{ name = "VitaStorage by Electry", path = "vitastorage.skprx", section = "KERNEL", desc = LANGUAGE["INSTALLP_DESC_VITASTORAGE"], KEY = "INSTALLP_DESC_VITASTORAGE",
+  v = "v0.1", version = "0001", path_url = "https://store.brewology.com/dl/22298/vitastorage.skprx", link = "https://store.brewology.com/vita/vitastorage/", },
+{ name = "noPsLock by SilicaAndPina", path = "noPsLock.suprx", section = "main", desc = LANGUAGE["INSTALLP_DESC_NOPSLOCK"], KEY = "INSTALLP_DESC_NOPSLOCK",
+  v = "v1.0", version = "0001", path_url = "https://store.brewology.com/dl/22033/noPsLock.suprx", link = "https://store.brewology.com/vita/nopslock/", },
+
 }
