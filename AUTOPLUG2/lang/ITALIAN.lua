@@ -624,3 +624,10 @@ ITALIAN["INSTALLP_DESC_LIVESKY"] =                     "Reindirizza le richieste
 ITALIAN["MENU_INFO_README"] = "Mostra README"
 ITALIAN["AUTOBOOT_CURRENT"] = "Attuale:"
 ITALIAN["INSTALLP_DESC_LIVEAREANOLIMITS"] = "Aumenta i limiti LiveArea (50 pagine, 500 icone, 4000 app)"
+
+-- Brewology 2026 plugin additions
+ITALIAN["INSTALLP_DESC_CPU_TWEAKS"] = "Attiva i prefetcher hardware Cortex-A9/PL310 per accelerare le letture. Include cpu_tweaks.ini: su hardware non testato, iniziare con enable = once."
+ITALIAN["INSTALLP_DESC_COLDBOOT"] = "Esegue un solo riavvio automatico dopo un'accensione completa per aggirare instabilità all'avvio a freddo. Tenere premuto Select o R all'accensione per saltarlo una volta."
+ITALIAN["INSTALLP_DESC_VITASAVER"] = "Screensaver animato dopo 30 secondi di inattività nella LiveArea. Mentre è visibile, gli input vengono assorbiti fino a quando si tocca lo schermo."
+ITALIAN["INSTALLP_DESC_VITAMEMIO"] = "Ottimizzazione sperimentale I/O per SD2Vita e memory card Sony. Installare insieme tutti e tre i moduli, fare un backup e non usarlo con Vita Turbo Storage."
+ITALIAN["INSTALLP_DESC_VITASHADE"] = "Pannello rapido a discesa per PS Vita portatile. Installa un modulo kernel e uno audio; non è pensato per PS TV."
