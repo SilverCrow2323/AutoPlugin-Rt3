@@ -405,6 +405,15 @@ function autoplugin()
 	local __CATEGORY_INDEX = 1
 	local __SEARCH_QUERY = ""
 	local __SHOWING_FILTERED = false
+	local __BATCH_SELECTED = {}
+	local __BATCH_COUNT = 0
+	local function __PLUGIN_KEY(obj) return tostring(obj.path or obj.name or "").."|"..tostring(obj.section or "") end
+	local function __COUNT_BATCH()
+		local n = 0
+		for _ in pairs(__BATCH_SELECTED) do n += 1 end
+		__BATCH_COUNT = n
+		return n
+	end
 	local __CATEGORY_LABELS = {
 		ALL = "TUTTI I PLUGIN", FEATURED = "SELEZIONE", QUICKMENU = "QUICK MENU",
 		SD2VITA = "SD2VITA / STORAGE", HENKAKU = "HENKAKU / ENSO",
@@ -561,6 +570,10 @@ function autoplugin()
 
 			__DRAW_PLUGIN_ICON(tb_cop[i],10,y)
 			tb_cop[i].len = screen.print(42,y, tb_cop[i].name, 1.0,color.white,color.blue:a(175),__ALEFT,650)
+			if __BATCH_SELECTED[__PLUGIN_KEY(tb_cop[i])] then
+				draw.fillrect(690,y-1,18,18,color.new(35,175,105))
+				screen.print(699,y,"+",0.7,color.white,0x0,__ACENTER)
+			end
 			local destination = __DESTINATION_LABEL(tb_cop[i])
 			local destination_color = __ICON_COLOR(tb_cop[i])
 			screen.print(825,y,destination,0.65,destination_color,0x0,__ARIGHT)
@@ -643,7 +656,8 @@ function autoplugin()
 
 		-- Store controls: L search, R clear, left/right change category.
 		screen.print(480, 460, LANGUAGE["SEARCH_PLUGIN_LABEL"], 1.0, color.white, color.blue, __ACENTER)
-		screen.print(480, 484, LANGUAGE["PLUGIN_CATEGORY_HINT"] or "LEFT/RIGHT: category  |  L: search  |  R: clear", 0.85, color.yellow, color.blue, __ACENTER)
+		screen.print(480, 484, "LEFT/RIGHT: category  |  L: search  |  SELECT: mark  |  START: install marked", 0.75, color.yellow, color.blue, __ACENTER)
+		screen.print(480, 503, "SELEZIONATI: "..__BATCH_COUNT.."  |  R: reset filters", 0.7, color.white, color.blue, __ACENTER)
 
 		if buttonskey then buttonskey:blitsprite(10,495,scancel) end
 		screen.print(45,498,LANGUAGE["STRING_BACK"],1,color.white,color.black, __ALEFT)
@@ -660,8 +674,8 @@ function autoplugin()
 			return
 		end
 
-		--Exit
-		if buttons.start then
+		-- START installs the marked set; with no marked plugins it keeps the original exit behavior.
+		if buttons.start and __BATCH_COUNT == 0 then
 			exit_bye_bye()
 		end
 
@@ -680,6 +694,13 @@ function autoplugin()
 			end
 		end
 
+		-- Mark/unmark the highlighted plugin for a batch installation.
+		if buttons.released.select and scr.maxim > 0 and tb_cop[scr.sel] then
+			local key = __PLUGIN_KEY(tb_cop[scr.sel])
+			if __BATCH_SELECTED[key] then __BATCH_SELECTED[key] = nil else __BATCH_SELECTED[key] = true end
+			__COUNT_BATCH()
+		end
+
 		-- Clear search: R
 		if buttons.released.r and (__SEARCH_QUERY ~= "" or __CATEGORY_INDEX ~= 1) then
 			__SEARCH_QUERY = ""
@@ -689,6 +710,32 @@ function autoplugin()
 			scr.ini, scr.sel = 1, 1
 			if #tb_cop < limit then scr.lim = #tb_cop end
 			xscr1 = 10
+		end
+
+		if buttons.released.start and __BATCH_COUNT > 0 then
+			local batch = {}
+			for i=1,#tb_cop_all do
+				local obj = tb_cop_all[i]
+				if __BATCH_SELECTED[__PLUGIN_KEY(obj)] then batch[#batch+1] = obj end
+			end
+			local proceed = os.message("Installare "..#batch.." plugin selezionati, uno alla volta?",1)
+			if proceed == 1 then
+				for i=1,#batch do
+					local obj = batch[i]
+					if obj.qm_required then
+						local required_qm_path = files.exists("ux0:QuickMenuReborn/") and "ux0:QuickMenuReborn/" or "ur0:QuickMenuReborn/"
+						if not files.exists(required_qm_path) then
+							os.message((obj.name or obj.path).."\n"..(LANGUAGE["INSTALLP_WARNING_QMR_REQUIRED"] or "QuickMenuReborn richiesto."))
+						else
+							plugin_info(obj)
+						end
+					else
+						plugin_info(obj)
+					end
+				end
+				__BATCH_SELECTED = {}
+				__COUNT_BATCH()
+			end
 		end
 
 		if scr.maxim > 0 then
