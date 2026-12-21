@@ -414,9 +414,9 @@ function autoplugin()
 		end
 		if has({"quickmenu","quick menu","quicklauncher","quick_menu","vitaflux","vitashade","vitaqmbluetooth"}) then return "QUICKMENU" end
 		if has({"coldboot","autoboot","bootsound","boot_splash","boot splash","bootlogo","boot logo","bootsequence","boot sequence","bootmenu","nolockscreen"}) then return "BOOT" end
-		if has({"yamt","storagemgr","usbmc","memio","storageturbo","storage turbo","vmass","sd2vita","sd2vita"}) then return "STORAGE" end
+		if has({"yamt","storagemgr","usbmc","memio","storageturbo","storage turbo","vmass","sd2vita"}) then return "STORAGE" end
 		if has({"henkaku","enso","ensō","taihen","itls"}) then return "HENKAKU" end
-		if has({"0syscall6","nonpdrm","nonpdrm","repatch","ioplus","iostaging","kubridge","fd_fix","nopspemudrm","no psp emu drm"}) then return "CFW" end
+		if has({"0syscall6","nonpdrm","repatch","ioplus","iostaging","kubridge","fd_fix","nopspemudrm","no psp emu drm"}) then return "CFW" end
 		if has({"vitacheat","vitagrafix","gr544p","project diva","ratchet","title id","game patch","unitytweaks","unity tweaks"}) then return "GAMES" end
 		if has({"adrenaline","pspemu","psp2xmb","psp2 xmb","vitacheat psp"}) then return "ADRENALINE" end
 		if has({"bluetooth","ds3vita","ds4vita","ds34vita","repad","dualshock","dualsense","viimote","vitastick","controller"}) then return "CONTROLLERS" end
@@ -626,8 +626,9 @@ function autoplugin()
 		end
 
 		-- Clear search: R
-		if buttons.released.r and __SHOWING_FILTERED then
+		if buttons.released.r and (__SEARCH_QUERY ~= "" or __CATEGORY_INDEX ~= 1) then
 			__SEARCH_QUERY = ""
+			__CATEGORY_INDEX = 1
 			tb_cop = __REBUILD_LIST()
 			scr = newScroll(tb_cop, limit)
 			scr.ini, scr.sel = 1, 1
