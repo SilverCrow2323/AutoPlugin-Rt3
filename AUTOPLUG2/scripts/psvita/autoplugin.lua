@@ -399,55 +399,97 @@ function autoplugin()
 		end
 	end
 
-	-- Store categories and destination-aware custom icons.
-	local __CATEGORIES = {"ALL", "QUICKMENU", "BOOT", "CFW", "HENKAKU", "STORAGE", "DISPLAY", "PERFORMANCE", "CONTROLLERS", "NETWORK", "GAMES", "ADRENALINE", "SYSTEM"}
+	-- Store taxonomy, featured selection and destination-aware icons.
+	-- Categories are intentionally independent: a plugin may appear in several views.
+	local __CATEGORIES = {"ALL", "FEATURED", "QUICKMENU", "SD2VITA", "HENKAKU", "BOOT", "CFW_MUST_HAVE", "DISPLAY", "PERFORMANCE", "CONTROLLERS", "NETWORK", "GAMES", "ADRENALINE", "SYSTEM"}
 	local __CATEGORY_INDEX = 1
 	local __SEARCH_QUERY = ""
 	local __SHOWING_FILTERED = false
-
-	local function __PLUGIN_CATEGORY(obj)
-		if obj.category then return obj.category end
-		local s = string.lower((obj.name or "").." "..(obj.path or "").." "..(obj.path2 or "").." "..(obj.path3 or ""))
+	local __CATEGORY_LABELS = {
+		ALL = "TUTTI I PLUGIN", FEATURED = "SELEZIONE", QUICKMENU = "QUICK MENU",
+		SD2VITA = "SD2VITA / STORAGE", HENKAKU = "HENKAKU / ENSO",
+		BOOT = "BOOT SEQUENCE", CFW_MUST_HAVE = "CFW MUST-HAVES",
+		DISPLAY = "DISPLAY", PERFORMANCE = "PERFORMANCE", CONTROLLERS = "CONTROLLER",
+		NETWORK = "RETE / USB", GAMES = "GIOCHI / TITLE ID",
+		ADRENALINE = "ADRENALINE / PSP", SYSTEM = "SISTEMA"
+	}
+	local __FEATURED_PATHS = {
+		["0syscall6.skprx"] = true, ["nonpdrm.skprx"] = true,
+		["repatch.skprx"] = true, ["yamt.skprx"] = true,
+		["quickmenuplus.suprx"] = true, ["quickmenureborn.suprx"] = true,
+		["NoPowerLimits.skprx"] = true, ["vitabright.skprx"] = true
+	}
+	local function __PLUGIN_CATEGORIES(obj)
+		local s = string.lower((obj.name or "").." "..(obj.path or "").." "..(obj.path2 or "").." "..(obj.path3 or "").." "..(obj.qm or "").." "..(obj.qm2 or ""))
+		local categories = {}
+		local function add(category)
+			for i=1,#categories do if categories[i] == category then return end end
+			categories[#categories+1] = category
+		end
 		local function has(words)
 			for i=1,#words do if s:find(words[i],1,true) then return true end end
 			return false
 		end
-		if has({"quickmenu","quick menu","quicklauncher","quick_menu","vitaflux","vitashade","vitaqmbluetooth"}) then return "QUICKMENU" end
-		if has({"coldboot","autoboot","bootsound","boot_splash","boot splash","bootlogo","boot logo","bootsequence","boot sequence","bootmenu","nolockscreen"}) then return "BOOT" end
-		if has({"yamt","storagemgr","usbmc","memio","storageturbo","storage turbo","vmass","sd2vita"}) then return "STORAGE" end
-		if has({"henkaku","enso","ensō","taihen","itls"}) then return "HENKAKU" end
-		if has({"0syscall6","nonpdrm","repatch","ioplus","iostaging","kubridge","fd_fix","nopspemudrm","no psp emu drm"}) then return "CFW" end
-		if has({"vitacheat","vitagrafix","gr544p","project diva","ratchet","title id","game patch","unitytweaks","unity tweaks"}) then return "GAMES" end
-		if has({"adrenaline","pspemu","psp2xmb","psp2 xmb","vitacheat psp"}) then return "ADRENALINE" end
-		if has({"bluetooth","ds3vita","ds4vita","ds34vita","repad","dualshock","dualsense","viimote","vitastick","controller"}) then return "CONTROLLERS" end
-		if has({"udcd","vitastream","vitacam","vita cam","vitadock","usb","ftp","wifi","wi-fi","network","mqtt","connect everywhere","connecteverywhere","vitacompanion"}) then return "NETWORK" end
-		if has({"vitabright","vitasaver","staybright","noled","screen","display","colour","color","brightness","bilinear","nearest"}) then return "DISPLAY" end
-		if has({"cpu","clock","power","lolita","psvshell","vitacontrol","affinity","tweaks","performance"}) then return "PERFORMANCE" end
-		return "SYSTEM"
+		local primary = string.lower(obj.path or "")
+		if __FEATURED_PATHS[primary] or __FEATURED_PATHS[string.lower(obj.path or "")] then add("FEATURED") end
+		if has({"quickmenu","quick menu","quicklauncher","quick_menu","vitaflux","vitashade","vitaqmbluetooth"}) then add("QUICKMENU") end
+		if has({"yamt","storagemgr","gamesd","usbmc","memio","storageturbo","storage turbo","vmass","sd2vita","vitastorage"}) then add("SD2VITA") end
+		if has({"henkaku","enso","ensō","taihen","0syscall6","itls","nonpdrm","ref00d","repatch"}) then add("HENKAKU") end
+		if has({"coldboot","autoboot","bootsound","boot_splash","boot splash","bootlogo","boot logo","bootsequence","boot sequence","bootmenu"}) then add("BOOT") end
+		if has({"0syscall6","nonpdrm","repatch","ioplus","iostaging","kubridge","fd_fix","nopspemudrm","no psp emu drm"}) then add("CFW_MUST_HAVE") end
+		if has({"vitacheat","vitagrafix","gr544p","project diva","ratchet","title id","game patch","unitytweaks","unity tweaks"}) then add("GAMES") end
+		if has({"adrenaline","pspemu","psp2xmb","psp2 xmb"}) then add("ADRENALINE") end
+		if has({"bluetooth","ds3vita","ds4vita","ds34vita","repad","dualshock","dualsense","viimote","vitastick","controller"}) then add("CONTROLLERS") end
+		if has({"udcd","vitastream","vitacam","vita cam","vitadock","usb","ftp","wifi","wi-fi","network","mqtt","connect everywhere","connecteverywhere","vitacompanion"}) then add("NETWORK") end
+		if has({"vitabright","vitasaver","staybright","noled","screen","display","colour","color","brightness","bilinear","nearest"}) then add("DISPLAY") end
+		if has({"cpu","clock","power","lolita","psvshell","vitacontrol","affinity","tweaks","performance"}) then add("PERFORMANCE") end
+		if #categories == 0 then add("SYSTEM") end
+		return categories
+	end
+
+	local function __DESTINATION_LABEL(obj)
+		local sections = {}
+		local function add(section)
+			if not section then return end
+			local label = string.upper(section)
+			for i=1,#sections do if sections[i] == label then return end end
+			sections[#sections+1] = label
+		end
+		add(obj.section)
+		add(obj.section2)
+		add(obj.section3)
+		if obj.qm or obj.qm2 then add("QUICKMENU") end
+		if #sections == 0 then return "UR0:TAI" end
+		if #sections > 1 then return "MULTI" end
+		return sections[1]
 	end
 
 	local function __ICON_COLOR(obj)
-		if obj.section2 or obj.section3 or obj.path2 or obj.path3 or obj.qm or obj.qm2 then return color.new(30,165,170) end
-		local section = string.upper(obj.section or "")
-		if section == "KERNEL" then return color.new(205,65,65) end
-		if section == "MAIN" then return color.new(55,125,220) end
-		if section == "ALL" then return color.new(55,160,95) end
-		if section == "NPXS10015" or section == "NPXS10036" then return color.new(220,145,45) end
-		return color.new(145,90,190)
+		local destination = __DESTINATION_LABEL(obj)
+		if destination == "MULTI" then return color.new(220,135,45) end
+		if destination == "KERNEL" then return color.new(45,115,205) end
+		if destination == "MAIN" then return color.new(40,155,105) end
+		if destination == "ALL" then return color.new(115,125,140) end
+		if destination == "NPXS10015" or destination == "NPXS10036" then return color.new(150,85,195) end
+		if destination == "QUICKMENU" then return color.new(35,155,165) end
+		return color.new(125,130,140)
 	end
 
 	local function __DRAW_PLUGIN_ICON(obj,x,y)
+		local tint = __ICON_COLOR(obj)
+		draw.fillrect(x-3,y-2,3,23,tint)
 		if obj.store_icon then
 			obj.store_icon:blit(x,y-2)
 			return
 		end
 		local glyph = string.upper(string.sub(obj.path or "PL",1,2))
-		draw.fillrect(x,y-2,23,23,__ICON_COLOR(obj))
+		draw.fillrect(x,y-2,23,23,tint)
 		screen.print(x+11,y+3,glyph,0.55,color.white,0x0,__ACENTER)
 	end
 
 	for i=1,#tb_cop_all do
-		tb_cop_all[i].category = __PLUGIN_CATEGORY(tb_cop_all[i])
+		tb_cop_all[i].categories = __PLUGIN_CATEGORIES(tb_cop_all[i])
+		tb_cop_all[i].category = tb_cop_all[i].categories[1]
 		local icon_id = tb_cop_all[i].id
 		if icon_id then
 			local icon_path = "imgs/plugins/"..icon_id
@@ -462,7 +504,10 @@ function autoplugin()
 		local selected_category = __CATEGORIES[__CATEGORY_INDEX]
 		for k=1,#tb_cop_all do
 			local obj = tb_cop_all[k]
-			local category_match = selected_category == "ALL" or obj.category == selected_category
+			local category_match = selected_category == "ALL"
+			if not category_match then
+				for c=1,#(obj.categories or {}) do if obj.categories[c] == selected_category then category_match = true break end end
+			end
 			local searchable = string.lower((obj.name or "").." "..(obj.path or "").." "..(obj.path2 or "").." "..(obj.path3 or "").." "..(obj.desc or "").." "..(obj.v or "").." "..(obj.section or ""))
 			local search_match = q == "" or searchable:find(q,1,true)
 			if category_match and search_match then filtered[#filtered+1] = obj end
@@ -486,7 +531,7 @@ function autoplugin()
 		if snow then stars.render() end
 		wave:blit(0.7,50)
 
-		local category_label = LANGUAGE["PLUGIN_CATEGORY_"..__CATEGORIES[__CATEGORY_INDEX]] or __CATEGORIES[__CATEGORY_INDEX]
+		local category_label = LANGUAGE["PLUGIN_CATEGORY_"..__CATEGORIES[__CATEGORY_INDEX]] or __CATEGORY_LABELS[__CATEGORIES[__CATEGORY_INDEX]] or __CATEGORIES[__CATEGORY_INDEX]
 		screen.print(10,15,LANGUAGE["LIST_PLUGINS"].." "..#tb_cop.."  |  "..category_label,1,color.white)
 		if __SEARCH_QUERY ~= "" then screen.print(10,38,"["..__SEARCH_QUERY.."]",0.75,color.yellow) end
 
@@ -494,18 +539,21 @@ function autoplugin()
 		draw.fillrect(860,0,100,47, color.green:a(90))
 		screen.print(930, 14, "ur0:", 1, color.white, color.blue, __ARIGHT)
 
+		-- Plugin table header
+		screen.print(42,43,"PLUGIN",0.65,color.gray)
+		screen.print(825,43,"INSTALL TARGET",0.65,color.gray,0x0,__ARIGHT)
+		screen.print(945,43,"STATUS",0.65,color.gray,0x0,__ARIGHT)
 		--List of Plugins
-		local y = 62
+		local y = 68
 		for i=scr.ini,scr.lim do
 
 			if i == scr.sel then draw.offsetgradrect(3,y-9,944,33,color.shine:a(75),color.shine:a(135),0x0,0x0,21) end
 
 			__DRAW_PLUGIN_ICON(tb_cop[i],10,y)
-			tb_cop[i].len = screen.print(42,y, tb_cop[i].name, 1.0,color.white,color.blue:a(175),__ALEFT)
-			local destination = string.upper(tb_cop[i].section or "?")
-			if tb_cop[i].section2 or tb_cop[i].section3 or tb_cop[i].path2 or tb_cop[i].path3 or tb_cop[i].qm or tb_cop[i].qm2 then destination = "MULTI" end
+			tb_cop[i].len = screen.print(42,y, tb_cop[i].name, 1.0,color.white,color.blue:a(175),__ALEFT,650)
+			local destination = __DESTINATION_LABEL(tb_cop[i])
 			local destination_color = __ICON_COLOR(tb_cop[i])
-			screen.print(890,y,destination,0.65,destination_color,0x0,__ARIGHT)
+			screen.print(825,y,destination,0.65,destination_color,0x0,__ARIGHT)
 
 			idx = tai.find(tb_cop[i].section,tb_cop[i].path)
 
@@ -544,11 +592,11 @@ function autoplugin()
 				screen.print(895,y, " ("..tb_cop[i].path2.." )", 1.0,color.yellow,color.blue,__ARIGHT)
 			end
 
-			y+=36
+			y+=34
 		end
 
 		---- Draw Scroll Bar
-		local ybar,hbar = 60, (limit*36)
+		local ybar,hbar = 66, (limit*34)
 		draw.fillrect(950,ybar-2,8,hbar,color.shine)
 		if scr.maxim > 1 then
 			local pos_height = math.max(hbar/scr.maxim, limit)
