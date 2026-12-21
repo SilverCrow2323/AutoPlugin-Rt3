@@ -179,8 +179,8 @@ Online_Plugins = {
 --2 prxs + Settings page (path2 also loaded in section3)
 --{ name = "vita-turbo-storage by juanjsebgarcia", id = "TURBOSTORAGE.png", path = "storageturbo_kernel.skprx", section = "KERNEL", path2 = "storageturbo.suprx", section2 = "main", section3 = "NPXS10015", desc = LANGUAGE["INSTALLP_DESC_TURBOSTORAGE"], KEY = "INSTALLP_DESC_TURBOSTORAGE",
 --  crc = 0x669b6f9d, v = "v0.3.0", crc2 = 0x31b23a9b, version = "0001", link = "https://raw.githubusercontent.com/juanjsebgarcia/vita-turbo-storage/main/README.md", },
-{ name = "vita-turbo-wifi by juanjsebgarcia", id = "WIFITURBO.png", path = "wifiturbo_kernel.skprx", section = "KERNEL", path2 = "wifiturbo.suprx", section2 = "main", path3 = "wifiturbo_settings.suprx", section3 = "NPXS10015", desc = LANGUAGE["INSTALLP_DESC_WIFITURBO"], KEY = "INSTALLP_DESC_WIFITURBO",
-  crc = 0xebdbe1b1, v = "v0.7.0", crc2 = 0xffdab0b4, crc3 = 0xe131f018, version = "0001", link = "https://raw.githubusercontent.com/juanjsebgarcia/vita-turbo-wifi/main/README.md", },
+{ name = "vita-turbo-wifi by juanjsebgarcia", id = "WIFITURBO.png", path = "wifiturbo_kernel.skprx", section = "KERNEL", path2 = "wifiturbo.suprx", section2 = "main", path3 = "wifiturbo_settings.suprx", section3 = "NPXS10015", qm = "wifiturbo_qm.suprx", desc = LANGUAGE["INSTALLP_DESC_WIFITURBO"], KEY = "INSTALLP_DESC_WIFITURBO",
+  v = "v0.7.2", version = "0002", path_url = "https://store.brewology.com/dl/26642/wifiturbo_kernel.skprx", path2_url = "https://store.brewology.com/dl/26641/wifiturbo.suprx", path3_url = "https://store.brewology.com/dl/26644/wifiturbo_settings.suprx", qm_url = "https://store.brewology.com/dl/26643/wifiturbo_qm.suprx", link = "https://github.com/juanjsebgarcia/vita-turbo-wifi", },
 
 --Main [SECTION]
 { name = "LiveArea NoLimits by devnoname120", id = "LIVEAREANOLIMITS.png", path = "livearea_nolimits.suprx", section = "main", desc = LANGUAGE["INSTALLP_DESC_LIVEAREANOLIMITS"], KEY = "INSTALLP_DESC_LIVEAREANOLIMITS",
@@ -297,7 +297,7 @@ Online_Plugins = {
 
 --2 prxs
 { name = "Vitacompanion by devnoname120", id = "VITACOMPANION.png", path = "vitacompanion.suprx", section = "main", path2 = "vitacompanion_kernel.skprx", section2 = "KERNEL", desc = LANGUAGE["INSTALLP_DESC_VITACOMPA"], KEY = "INSTALLP_DESC_VITACOMPA",
-  crc = 0x6cdc96b1, v = "v1.06", crc2 = 0x58d0e4ca, version = "0002", link = "https://raw.githubusercontent.com/devnoname120/vitacompanion/master/README.md", },
+  v = "v1.13", version = "0003", path_url = "https://store.brewology.com/dl/31142/vitacompanion.suprx", path2_url = "https://store.brewology.com/dl/31143/vitacompanion_kernel.skprx", link = "https://github.com/devnoname120/vitacompanion", },
 { name = "restorepsmdev by Li", id = "MAKEPSM.png", path = "restorepsmdev.suprx", section = "PCSI00007", path2 = "restorepsmdev.suprx", section2 = "PCSI00009", desc = LANGUAGE["INSTALLP_DESC_MAKEPSM"], KEY = "INSTALLP_DESC_MAKEPSM",
   crc = 0xf8e5d2f9, v = "v1.06", version = "0006", link = "https://silica.codes/Li/restorepsmdev/raw/branch/main/README.md", },
 { name = "PSV-VSH MENU by joel16", id = "VSHMENU.png", path = "vsh.suprx", section = "ALL", path2 = "kuio.skprx", section2 = "KERNEL", desc = LANGUAGE["INSTALLP_DESC_VSHMENU"], KEY = "INSTALLP_DESC_VSHMENU",
@@ -385,5 +385,40 @@ Online_Plugins = {
   desc = LANGUAGE["INSTALLP_DESC_VITASHADE"], KEY = "INSTALLP_DESC_VITASHADE", v = "v0.4.2", version = "0001",
   link = "https://github.com/ToastedFrog2/VitaShade", },
 
+
+
+-- Brewology 2026 plugin additions
+{ name = "vitastream by devnoname120 & xerpi", path = "vitastream.skprx", section = "KERNEL", desc = LANGUAGE["INSTALLP_DESC_VITASTREAM"], KEY = "INSTALLP_DESC_VITASTREAM",
+  v = "v2.5", version = "0001", path_url = "https://store.brewology.com/dl/31183/vitastream.skprx", link = "https://github.com/devnoname120/vita-udcd-uvc", },
+{ name = "psp2xmb by originalflava", path = "psp2xmb.suprx", section = "main", config = "psp2xmb-data-v0.3.4.zip", configpath = "ux0:", desc = LANGUAGE["INSTALLP_DESC_PSP2XMB"], KEY = "INSTALLP_DESC_PSP2XMB",
+  v = "v0.3.4", version = "0001", path_url = "https://store.brewology.com/dl/30984/psp2xmb.suprx", config_url = "https://store.brewology.com/dl/30985/psp2xmb-data-v0.3.4.zip", link = "https://github.com/originalflava/psp2xmb", },
+{ name = "vitaflux by originalflava", path = "vitaflux.skprx", section = "KERNEL", path2 = "vitaflux_settings.suprx", section2 = "NPXS10015", qm = "vitaflux.suprx", qm_required = true,
+  desc = LANGUAGE["INSTALLP_DESC_VITAFLUX"], KEY = "INSTALLP_DESC_VITAFLUX", v = "v0.0.5", version = "0001",
+  path_url = "https://store.brewology.com/dl/29631/vitaflux.skprx", path2_url = "https://store.brewology.com/dl/29633/vitaflux_settings.suprx", qm_url = "https://store.brewology.com/dl/29632/vitaflux.suprx", link = "https://github.com/originalflava/vitaflux", },
+{ name = "Ratchet & Clank Collection Vita Patches by zm2283145", path = "rc_collection_fixes.suprx", section = "ALL", desc = LANGUAGE["INSTALLP_DESC_RATCHETPATCHES"], KEY = "INSTALLP_DESC_RATCHETPATCHES",
+  v = "v1.3.0", version = "0001", path_url = "https://store.brewology.com/dl/29712/rc_collection_fixes.suprx", link = "https://github.com/zm2283145/ratchet-clank-collection-vita-patches", },
+{ name = "PadUnlock by irxd", path = "padunlock.skprx", section = "KERNEL", desc = LANGUAGE["INSTALLP_DESC_PADUNLOCK"], KEY = "INSTALLP_DESC_PADUNLOCK",
+  v = "v1.0.2", version = "0001", path_url = "https://store.brewology.com/dl/29240/padunlock.skprx", link = "https://github.com/irxd/PadUnlock", },
+{ name = "Start Screen Music by rodingley", path = "startscreenmusic.suprx", section = "main", desc = LANGUAGE["INSTALLP_DESC_STARTSCREENMUSIC"], KEY = "INSTALLP_DESC_STARTSCREENMUSIC",
+  v = "v1.1.5", version = "0001", path_url = "https://store.brewology.com/dl/29191/startscreenmusic.suprx", link = "https://github.com/rodingley/start-screen-music", },
+{ name = "UnityTweaks by Rinnegatamante", path = "UnityTweaks.suprx", section = "ALL", desc = LANGUAGE["INSTALLP_DESC_UNITYTWEAKS"], KEY = "INSTALLP_DESC_UNITYTWEAKS",
+  v = "v1.0", version = "0001", path_url = "https://store.brewology.com/dl/28861/UnityTweaks.suprx", link = "https://github.com/Rinnegatamante/UnityTweaks", },
+{ name = "Project Diva F2nd 60FPS by Pucas01", path = "f2nd60fps.suprx", section = "ALL", desc = LANGUAGE["INSTALLP_DESC_PROJECTDIVA60FPS"], KEY = "INSTALLP_DESC_PROJECTDIVA60FPS",
+  v = "v1.0.0", version = "0001", path_url = "https://store.brewology.com/dl/28208/f2nd60fps.suprx", link = "https://github.com/Pucas01/Project-Diva-F2nd-60FPS", },
+{ name = "Bluetooth Turbo by juanjsebgarcia", path = "bluetoothturbo_kernel.skprx", section = "KERNEL", path2 = "bluetoothturbo.suprx", section2 = "main", section3 = "NPXS10015",
+  desc = LANGUAGE["INSTALLP_DESC_BLUETOOTHTURBO"], KEY = "INSTALLP_DESC_BLUETOOTHTURBO", v = "v0.2.0", version = "0001",
+  path_url = "https://store.brewology.com/dl/28212/bluetoothturbo_kernel.skprx", path2_url = "https://store.brewology.com/dl/28209/bluetoothturbo.suprx", link = "https://github.com/juanjsebgarcia/vita-turbo-bluetooth", },
+{ name = "DMR by GrapheneCt", path = "DMR.skprx", section = "KERNEL", desc = LANGUAGE["INSTALLP_DESC_DMR"], KEY = "INSTALLP_DESC_DMR",
+  v = "v1.00", version = "0001", path_url = "https://store.brewology.com/dl/27301/DMR.skprx", link = "https://github.com/GrapheneCt/DMR", },
+{ name = "VitaCam by Divi-0", path = "vitacam.skprx", section = "KERNEL", path2 = "vitacam_settings.suprx", section2 = "main",
+  desc = LANGUAGE["INSTALLP_DESC_VITACAM"], KEY = "INSTALLP_DESC_VITACAM", v = "v0.1.0", version = "0001",
+  path_url = "https://store.brewology.com/dl/27641/vitacam.skprx", path2_url = "https://store.brewology.com/dl/27642/vitacam_settings.suprx", link = "https://github.com/Divi-0/VitaCam", },
+{ name = "VitaDock++ PS Fix by Streety-1", path = "vitadock_psfix.skprx", section = "KERNEL", desc = LANGUAGE["INSTALLP_DESC_VITADOCK"], KEY = "INSTALLP_DESC_VITADOCK",
+  v = "v1.5.2", version = "0001", path_url = "https://store.brewology.com/dl/27466/vitadock_psfix.skprx", link = "https://github.com/Streety-1/VitaDock", },
+{ name = "RePad by Reyanon", path = "repad.skprx", section = "KERNEL", desc = LANGUAGE["INSTALLP_DESC_REPAD"], KEY = "INSTALLP_DESC_REPAD",
+  v = "v1.0", version = "0001", path_url = "https://store.brewology.com/dl/27679/repad.skprx", link = "https://github.com/Reyanon/RePad", },
+{ name = "ComboPeel by Retroaria", path = "combo_peel.skprx", section = "KERNEL", vpk = "https://store.brewology.com/dl/27631/ComboPeel.vpk",
+  desc = LANGUAGE["INSTALLP_DESC_COMBOPEEL"], KEY = "INSTALLP_DESC_COMBOPEEL", v = "v1.1", version = "0001",
+  path_url = "https://store.brewology.com/dl/27632/combo_peel.skprx", link = "https://github.com/Retroaria/ComboPeel", },
 
 }
