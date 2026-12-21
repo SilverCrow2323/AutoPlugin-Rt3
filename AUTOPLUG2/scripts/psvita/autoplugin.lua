@@ -427,7 +427,7 @@ function autoplugin()
 	end
 
 	local function __ICON_COLOR(obj)
-		if obj.section2 or obj.section3 or obj.path2 or obj.path3 then return color.new(30,165,170) end
+		if obj.section2 or obj.section3 or obj.path2 or obj.path3 or obj.qm or obj.qm2 then return color.new(30,165,170) end
 		local section = string.upper(obj.section or "")
 		if section == "KERNEL" then return color.new(205,65,65) end
 		if section == "MAIN" then return color.new(55,125,220) end
@@ -503,7 +503,7 @@ function autoplugin()
 			__DRAW_PLUGIN_ICON(tb_cop[i],10,y)
 			tb_cop[i].len = screen.print(42,y, tb_cop[i].name, 1.0,color.white,color.blue:a(175),__ALEFT)
 			local destination = string.upper(tb_cop[i].section or "?")
-			if tb_cop[i].section2 or tb_cop[i].section3 or tb_cop[i].path2 or tb_cop[i].path3 then destination = "MULTI" end
+			if tb_cop[i].section2 or tb_cop[i].section3 or tb_cop[i].path2 or tb_cop[i].path3 or tb_cop[i].qm or tb_cop[i].qm2 then destination = "MULTI" end
 			local destination_color = __ICON_COLOR(tb_cop[i])
 			screen.print(890,y,destination,0.65,destination_color,0x0,__ARIGHT)
 
