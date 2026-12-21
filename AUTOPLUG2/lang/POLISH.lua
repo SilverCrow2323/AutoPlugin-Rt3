@@ -707,3 +707,13 @@ POLISH["INSTALLP_DESC_VMASSS"] = "Creates a temporary 32 MiB RAM disk mounted as
 POLISH["INSTALLP_WARNING_VITA_FILTER_CONFLICT"] = "VitaBilinear and Vita Nearest Neighbour both override texture sampling. Remove the other filter before installing this one."
 POLISH["INSTALLP_WARNING_MAC_SPOOFER_CONFLICT"] = "Mac address spoofer and randomize-mac both change the Vita's MAC address. Remove the other MAC plugin before installing this one."
 POLISH["INSTALLP_WARNING_VMASSS_CONFLICT"] = "Virtual mass storage takes over uma0 as a temporary RAM disk. It conflicts with YAMT, StorageMgr and other plugins that mount or use uma0; do not install it with your current storage setup."
+
+-- Brewology page 5 descriptions
+POLISH["INSTALLP_DESC_SYSDUALTOUCH"] = "Allows the rear touchpad to navigate system menus as well as the front touchscreen. Rear touches take priority over front touches."
+POLISH["INSTALLP_DESC_BOOTMENU"] = "GRUB-like boot menu for launching the VitaLinux Baremetal Loader. Intended for Ensō; with SD2Vita, load it after the storage plugin or place the payload on the Sony memory card. Hold Triangle/POWER after the PS logo to skip."
+POLISH["INSTALLP_DESC_PSVSHMENU"] = "In-game VSH menu for CPU/GPU clocks, battery display, settings and quick power actions. Requires kuio.skprx; open with L + R + START."
+POLISH["INSTALLP_DESC_TRIGGERREMAP"] = "Remaps R2/L2 to positions on the rear touchpad. Requires a manually created TriggerRemap.txt in ux0:data/ or its optional configurator VPK."
+POLISH["INSTALLP_DESC_VITABOOTSOUND"] = "Plays a custom WAV jingle at boot. Add ur0:tai/bootsound.wav yourself; WAV must be under 1 MiB, stereo or mono, and at most 48 kHz."
+POLISH["INSTALLP_DESC_MAKEPSMGREATAGAIN"] = "Modifies PlayStation Mobile Developer applications: restores publishing-license behaviour and USB serial access. Intended for PSM development setups only."
+POLISH["GE_PATCH_DESC"] = "Adrenaline PSP plugin that enables native-resolution rendering in a limited list of PSP games. Experimental; some titles may have broken cutscenes or colours."
+POLISH["REMASTEREDCONTROLS_DESC"] = "Adrenaline dual-analogue patch for Tony Hawk's Project 8 / Tony Hawk Remastered PSP build. Install in the PSP seplugins folder and enable for PSP games."
