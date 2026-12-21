@@ -728,3 +728,7 @@ SPANISH["PLUGIN_CATEGORY_GAMES"] = "Game-specific"
 SPANISH["PLUGIN_CATEGORY_ADRENALINE"] = "PSP / Adrenaline"
 SPANISH["PLUGIN_CATEGORY_SYSTEM"] = "System & Utilities"
 SPANISH["PLUGIN_CATEGORY_HINT"] = "LEFT/RIGHT: category  |  L: search  |  R: clear"
+
+SPANISH["INSTALLP_DESC_ADCONTID"] = "Kernel diagnostic plugin that logs the addcont/content ID when a game calls sceAppMgrDrmOpen. It cannot dump IDs obtained through sceIoDopen/sceIoDread."
+SPANISH["INSTALLP_DESC_GAMECARDMICROSD"] = "Legacy gamecard-to-microSD adapter driver (gamesd). It replaces the storage driver and must not be used together with YAMT, StorageMgr, vita-memio or Turbo Storage."
+SPANISH["INSTALLP_WARNING_GAMECARDMICROSD_CONFLICT"] = "gamecard-microsd is an alternative storage driver. Remove YAMT, StorageMgr, vita-memio and Turbo Storage before installing it."
