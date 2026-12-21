@@ -2,7 +2,6 @@
 
 QuickMenuReborn è una sostituzione del Quick Menu di sistema con risorse e schermate dedicate.
 
-![QuickMenuReborn](../screenshots/QUICKMENU.png)
 
 ## File e destinazioni
 
