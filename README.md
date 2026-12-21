@@ -1,3 +1,5 @@
+> **Current preview:** `v2.21.0-beta.1` introduces Vita Plugin Center. It is a prerelease and has not yet been validated on physical PS Vita / PlayStation TV hardware. Install the VPK from the [GitHub Releases](https://github.com/SilverCrow2323/Rt-AutoPlugin2/releases) page and back up your taiHEN configuration before testing.
+
 # Autoplugin 2
 Autoplugin for PS Vita and PlayStation TV.
 
