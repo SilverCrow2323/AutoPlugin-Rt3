@@ -637,9 +637,13 @@ function plugin_info(obj)
             if status == "NON INSTALLATO" then
                 os.message("Questo plugin non risulta installato.")
             elseif uninstall_overlay(obj) then
-                if plugin_uninstall_record and plugin_uninstall_record(obj) then
+                local removed, reason = false, nil
+                if plugin_uninstall_record then removed, reason = plugin_uninstall_record(obj) end
+                if removed then
                     os.message(plugin_title(obj).."\n\n"..(LANGUAGE["STRING_UNINSTALLED"] or "disinstallato"))
                     return
+                elseif reason then
+                    os.message(reason)
                 else
                     os.message("Nessuna voce taiHEN corrispondente trovata.")
                 end
