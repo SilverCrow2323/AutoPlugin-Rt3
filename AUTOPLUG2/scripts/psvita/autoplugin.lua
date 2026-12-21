@@ -19,6 +19,14 @@ files.mkdir(screenshots)
 
 function plugins_installation(obj)
 
+	if obj.qm_required then
+		local required_qm_path = files.exists("ux0:QuickMenuReborn/") and "ux0:QuickMenuReborn/" or "ur0:QuickMenuReborn/"
+		if not files.exists(required_qm_path) then
+			os.message(LANGUAGE["INSTALLP_WARNING_QMR_REQUIRED"])
+			return
+		end
+	end
+
 	if obj.path:find(string.lower("udcd_uvc"),1,true) and hw.model() == "PlayStation TV" then os.message(LANGUAGE["INSTALLP_WARNING_UDCD"])
 	elseif obj.path == "custom_warning.suprx" and ( __VERSION == "3.67" or __VERSION == "3.68" or __VERSION == "3.73") then os.message(LANGUAGE["INSTALLP_CWARNING_360_365"])
 	elseif obj.path == "reVita.skprx" and ( __VERSION == "3.67" or __VERSION == "3.68" or __VERSION == "3.73") then os.message(LANGUAGE["INSTALLP_CWARNING_360_365"])
@@ -311,9 +319,12 @@ function plugins_installation(obj)
 				tai.put(obj.section3, path_tai..obj.path2)
 			end
 		end
-		if obj.qm then
+		if obj.qm or obj.qm2 then
 			local qm_path = files.exists("ux0:QuickMenuReborn/") and "ux0:QuickMenuReborn/" or "ur0:QuickMenuReborn/"
-			if files.exists(qm_path) then files.copy(path_plugins..obj.qm, qm_path) end
+			if files.exists(qm_path) then
+				if obj.qm then files.copy(path_plugins..obj.qm, qm_path) end
+				if obj.qm2 then files.copy(path_plugins..obj.qm2, qm_path) end
+			end
 		end
 
 		--Extra
