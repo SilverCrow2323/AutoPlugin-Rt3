@@ -34,7 +34,7 @@ local function download_plugin_assets(obj, tmpdir)
 		files.mkdir(extract_path)
 		files.extract(archive_path, extract_path)
 		files.delete(archive_path)
-		local fields = {"path", "path2", "path3", "qm", "config", "dl"}
+		local fields = {"path", "path2", "path3", "qm", "qm2", "config", "dl"}
 		for i=1,#fields do
 			local filename = obj[fields[i]]
 			if filename and not files.exists(extract_path..filename) then
