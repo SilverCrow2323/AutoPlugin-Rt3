@@ -732,7 +732,7 @@ ITALIAN["PLUGIN_CATEGORY_NETWORK"] = "Rete e USB"
 ITALIAN["PLUGIN_CATEGORY_GAMES"] = "Specifici per gioco"
 ITALIAN["PLUGIN_CATEGORY_ADRENALINE"] = "PSP / Adrenaline"
 ITALIAN["PLUGIN_CATEGORY_SYSTEM"] = "Sistema e utilità"
-ITALIAN["PLUGIN_CATEGORY_HINT"] = "SINISTRA/DESTRA: categoria  |  L: cerca  |  R: azzera"
+ITALIAN["PLUGIN_CATEGORY_HINT"] = "SINISTRA/DESTRA: categoria  |  L: cerca  |  R: azzera filtri"
 
 -- Brewology page 6 imports
 ITALIAN["INSTALLP_DESC_ADCONTID"] = "Plugin diagnostico kernel che registra l'addcont/content ID quando un gioco chiama sceAppMgrDrmOpen. Non può estrarre ID ottenuti tramite sceIoDopen/sceIoDread."
