@@ -419,6 +419,12 @@ function autoplugin()
 		["quickmenuplus.suprx"] = true, ["quickmenureborn.suprx"] = true,
 		["nopowerlimits.skprx"] = true, ["vitabright.skprx"] = true
 	}
+	-- A curated compatibility shortlist, not a claim that every Vita needs every item.
+	local __CFW_CORE_PATHS = {
+		["0syscall6.skprx"] = true, ["nonpdrm.skprx"] = true,
+		["nonpdrm_un.skprx"] = true, ["repatch.skprx"] = true,
+		["repatch_ex.skprx"] = true, ["ref00d.skprx"] = true
+	}
 	local function __PLUGIN_CATEGORIES(obj)
 		local s = string.lower((obj.name or "").." "..(obj.path or "").." "..(obj.path2 or "").." "..(obj.path3 or "").." "..(obj.qm or "").." "..(obj.qm2 or ""))
 		local categories = {}
@@ -435,8 +441,9 @@ function autoplugin()
 		if has({"quickmenu","quick menu","quicklauncher","quick_menu","vitaflux","vitashade","vitaqmbluetooth"}) then add("QUICKMENU") end
 		if has({"yamt","storagemgr","gamesd","usbmc","memio","storageturbo","storage turbo","vmass","sd2vita","vitastorage"}) then add("SD2VITA") end
 		if has({"henkaku","enso","ensō","taihen","0syscall6","itls","nonpdrm","ref00d","repatch"}) then add("HENKAKU") end
+		if __CFW_CORE_PATHS[primary] then add("CFW_MUST_HAVE") end
 		if has({"coldboot","autoboot","bootsound","boot_splash","boot splash","bootlogo","boot logo","bootsequence","boot sequence","bootmenu"}) then add("BOOT") end
-		if has({"0syscall6","nonpdrm","repatch","ioplus","iostaging","kubridge","fd_fix","nopspemudrm","no psp emu drm"}) then add("CFW_MUST_HAVE") end
+		if has({"henkaku","enso","ensō","taihen"}) then add("HENKAKU") end
 		if has({"vitacheat","vitagrafix","gr544p","project diva","ratchet","title id","game patch","unitytweaks","unity tweaks"}) then add("GAMES") end
 		if has({"adrenaline","pspemu","psp2xmb","psp2 xmb"}) then add("ADRENALINE") end
 		if has({"bluetooth","ds3vita","ds4vita","ds34vita","repad","dualshock","dualsense","viimote","vitastick","controller"}) then add("CONTROLLERS") end
@@ -482,7 +489,9 @@ function autoplugin()
 			obj.store_icon:blit(x,y-2)
 			return
 		end
-		local glyph = string.upper(string.sub(obj.path or "PL",1,2))
+		local glyph_name = (obj.name or obj.path or "Plugin"):gsub("%s+by%s+.*$", "")
+		local first, second = glyph_name:match("^(%S+)%s+(%S+)")
+		local glyph = string.upper(first and (first:sub(1,1)..second:sub(1,1)) or glyph_name:sub(1,2))
 		draw.fillrect(x,y-2,23,23,tint)
 		screen.print(x+11,y+3,glyph,0.55,color.white,0x0,__ACENTER)
 	end
@@ -533,6 +542,7 @@ function autoplugin()
 
 		local category_label = LANGUAGE["PLUGIN_CATEGORY_"..__CATEGORIES[__CATEGORY_INDEX]] or __CATEGORY_LABELS[__CATEGORIES[__CATEGORY_INDEX]] or __CATEGORIES[__CATEGORY_INDEX]
 		screen.print(10,15,LANGUAGE["LIST_PLUGINS"].." "..#tb_cop.."  |  "..category_label,1,color.white)
+		if __CATEGORIES[__CATEGORY_INDEX] == "CFW_MUST_HAVE" then screen.print(10,32,"PROFILO SUGGERITO: NON TUTTI I COMPONENTI SONO OBBLIGATORI",0.6,color.yellow) end
 		if __SEARCH_QUERY ~= "" then screen.print(10,38,"["..__SEARCH_QUERY.."]",0.75,color.yellow) end
 
 		--Partition
