@@ -1,4 +1,4 @@
-> **Current preview:** `v2.21.0-beta.1` introduces Vita Plugin Center. It is a prerelease and has not yet been validated on physical PS Vita / PlayStation TV hardware. Install the VPK from the [GitHub Releases](https://github.com/SilverCrow2323/Rt-AutoPlugin2/releases) page and back up your taiHEN configuration before testing.
+> **Current preview:** `v2.22.0-beta.1` introduces Vita Plugin Center. It is a prerelease and has not yet been validated on physical PS Vita / PlayStation TV hardware. Install the VPK from the [GitHub Releases](https://github.com/SilverCrow2323/Rt-AutoPlugin2/releases) page and back up your taiHEN configuration before testing.
 
 # Autoplugin 2
 Autoplugin for PS Vita and PlayStation TV.
@@ -10,6 +10,15 @@ These lists reflect active entries in the [bundled Vita catalog](AUTOPLUG2/plugi
 The online-update catalogs are [Vita](plugins/plugins.lua) and [PSP/Adrenaline](plugins/plugins_psp.lua). Availability can differ with the installed app version and plugin updates. Being listed does not mean that a plugin works on every firmware or device, or that all plugins can be installed together. Check each plugin's requirements and the app's warnings before installing.
 
 Dependencies such as ioPlus and kuio may be installed alongside a plugin; they are not separate entries in these lists. Files bundled in the resources directory but commented out or absent from the active catalogs are not advertised as supported plugins here. iTLS-Enso and Battery Fixer are separate VPK downloads (see Optional settings), not plugin entries.
+
+### Vita Plugin Center — new catalogue additions
+
+The current Vita hub groups plugins by purpose and supports category navigation with **L/R**, multi-selection with **□**, and batch actions with **START**. Boot tools (including AutoBoot and BootSound) appear under **BOOT**; in-game and system overlays (QuickMenu, reVita, PSVshell, VitaCheat, VitaShade, VitaFlux, PSP2XMB and related tools) appear under **OVERLAY MENU**.
+
+Recent additions include CPU Tweaks, coldboot, VitaSaver, VitaShade 0.5.1, vita-memio 1.6.0, VitaCompanion 1.13, VitaStream 2.5, PSP2XMB 0.3.4, PadUnlock 1.0.2, Start Screen Music 1.1.5, UnityTweaks 1.0, VitaFlux 0.0.5 and Bluetooth Turbo 0.2.0 with optional AAC, aptX and LDAC modules.
+
+Each plugin entry lists its required components and has an installation guide where available. Firmware support and hardware validation vary by project; a catalog entry is not a guarantee of compatibility with every Vita model or firmware.
+
 
 ### Vita kernel plugins
 

@@ -1,3 +1,14 @@
+#v2.22.0-beta.1
+++ Redesigned Vita Plugin Center cards into compact three-line layouts with significantly larger, clearer text.
+++ Added coloured category tabs, category-specific puzzle-piece icon treatments, L/R navigation and Square selection.
+++ Fixed START batch actions and added clearer install, partial and not-installed component states.
+++ Grouped AutoBoot and BootSound in BOOT; grouped QuickMenu, reVita, PSVshell, VitaCheat and related overlays in OVERLAY MENU.
+++ Added VitaStream 2.5, PSP2XMB 0.3.4, PadUnlock 1.0.2, Start Screen Music 1.1.5, UnityTweaks 1.0, VitaFlux 0.0.5 and Bluetooth Turbo 0.2.0 with optional codecs.
+++ Added CPU Tweaks, coldboot, VitaSaver, VitaShade 0.5.1, vita-memio 1.6.0 and VitaCompanion 1.13 to the hub catalogue.
+++ Added download-on-demand and file verification for the new plugin packages, including multi-component archives and QuickMenu assets.
+++ Added guides and component status handling for new multi-file plugins, QuickMenu payloads and PSP2XMB data.
+++ Added dependency and conflict checks for Bluetooth Turbo codec modules, VitaFlux, VitaCompanion / FTP Everywhere and other relevant plugin pairs.
+
 #v2.21.0-beta.1
 ++ Prepared as GitHub prerelease `v2.21.0-beta.1` (package integrity checked by the release workflow; hardware validation pending).
 ++ Introduced Vita Plugin Center as the unified Vita plugin management portal.

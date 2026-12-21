@@ -27,15 +27,15 @@ jobs:
           python-version: '3.12'
 
       - name: Build and validate VPK
-        run: python3 scripts/release/build_vpk.py --version 2.21.0-beta.1 --output dist
+        run: python3 scripts/release/build_vpk.py --version 2.22.0-beta.1 --output dist
 
       - name: Publish GitHub prerelease
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: v2.21.0-beta.1
-          name: AutoPlugin2 v2.21.0-beta.1 — Vita Plugin Center
+          tag_name: v2.22.0-beta.1
+          name: AutoPlugin2 v2.22.0-beta.1 — Vita Plugin Center
           target_commitish: ${{ github.sha }}
-          body_path: RELEASE_NOTES_v2.21.0-beta.1.md
+          body_path: RELEASE_NOTES_v2.22.0-beta.1.md
           files: |
             dist/*.vpk
             dist/*.vpk.sha256
