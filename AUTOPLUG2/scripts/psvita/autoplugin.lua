@@ -33,6 +33,10 @@ function plugins_installation(obj)
 	elseif obj.hw and hw.model() != obj.hw then os.message(LANGUAGE["INSTALLP_WARNING_VITATV"])
 	else
 
+		if obj.path == "bluetoothturbo_kernel.skprx" and tai.find("NPXS10015","yamt.suprx") then
+			os.message(LANGUAGE["INSTALLP_WARNING_BLUETOOTHTURBO_YAMT"])
+		end
+
 		--Aqui checaremos posibles conflictos de plugins
 		if obj.path == "sharpscale.skprx" and not tai.check("!AKRK00005") then
 			tai.putBeforeSection("ALL","*!AKRK00005","")
