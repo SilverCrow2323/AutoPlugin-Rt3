@@ -514,4 +514,11 @@ Online_Plugins = {
 { name = "MakePsmGreatAgain by SilicaAndPina", path = "MakePsmGreatAgain-v1.5.suprx", section = "main", desc = LANGUAGE["INSTALLP_DESC_MAKEPSMGREATAGAIN"], KEY = "INSTALLP_DESC_MAKEPSMGREATAGAIN",
   v = "v1.5", version = "0001", path_url = "https://store.brewology.com/dl/22558/MakePsmGreatAgain-v1.5.suprx", link = "https://store.brewology.com/vita/makepsmgreatagain/", },
 
+
+-- Brewology page 6 imports
+{ name = "Addcont ID Dumper by cuevavirus", path = "acid_dumper.skprx", section = "KERNEL", desc = LANGUAGE["INSTALLP_DESC_ADCONTID"], KEY = "INSTALLP_DESC_ADCONTID",
+  v = "v1.0.0", version = "0001", path_url = "https://store.brewology.com/dl/23132/acid_dumper.skprx", link = "https://store.brewology.com/vita/addcont-id-dumper/", },
+{ name = "gamecard-microsd by xyzz", path = "gamesd.skprx", section = "KERNEL", desc = LANGUAGE["INSTALLP_DESC_GAMECARDMICROSD"], KEY = "INSTALLP_DESC_GAMECARDMICROSD",
+  v = "v1.6U", version = "0001", path_url = "https://store.brewology.com/dl/22241/gamesd.skprx", link = "https://store.brewology.com/vita/gamecard-microsd/", },
+
 }
