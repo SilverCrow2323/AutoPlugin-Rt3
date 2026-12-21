@@ -560,3 +560,16 @@ Not imported from this page: CheatDevice Remastered is VPK-only; VitaShellBat IR
 | Virtual mass storage | 1.40 | `*KERNEL`; mounts a temporary RAM disk as uma0; blocked when YAMT/StorageMgr is active. |
 
 Vita Recorder is deliberately not auto-installed: its author warns that `*ALL` can crash some apps, and it should be scoped to an individual game's title ID. Moonshine is VPK-only and belongs in the separate homebrew-app catalogue.
+
+### Brewology page 5 imports
+
+| Plugin | Version | Layout / special handling |
+| --- | --- | --- |
+| Vita-SysDualTouch | 0.1 | `*KERNEL`; rear touchpad navigation in system menus. |
+| BootMenu | 0.2 | `*KERNEL`; Ensō/VitaLinux boot menu. App adds it after existing kernel plugins; SD2Vita users must preserve that order. |
+| PSV VSH Menu | 3.50 | `kuio.skprx` under `*KERNEL` + `vsh.suprx` under `*ALL`; hotkey L + R + START. |
+| Trigger Remap | 1.0 | `*ALL` plus optional configurator VPK; remaps R2/L2 to rear touchpad. |
+| Vita-BootSound | 1.0 | `*main`; user must supply `ur0:tai/bootsound.wav`. |
+| MakePsmGreatAgain | 1.5 | `*main`; only useful with PlayStation Mobile Developer tools. |
+
+Added to the separate Adrenaline catalogue: GE Patch 0.2 and RemasteredControls TonyHawkRemastered. Both are PSP PRX plugins installed under `ux0:pspemu/seplugins/`, not taiHEN.
