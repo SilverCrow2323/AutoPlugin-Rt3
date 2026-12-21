@@ -375,7 +375,7 @@ Online_Plugins = {
 { name = "coldboot by Gcmilanez", path = "coldboot_reset.skprx", section = "KERNEL", desc = LANGUAGE["INSTALLP_DESC_COLDBOOT"], KEY = "INSTALLP_DESC_COLDBOOT",
   v = "v1.0.0", version = "0001", path_url = "https://store.brewology.com/dl/27490/coldboot_reset.skprx", link = "https://store.brewology.com/vita/coldboot/", },
 { name = "VitaSaver by Tobic-99", path = "vitasaver.skprx", section = "KERNEL", desc = LANGUAGE["INSTALLP_DESC_VITASAVER"], KEY = "INSTALLP_DESC_VITASAVER",
-  v = "v1.0", version = "0001", path_url = "https://github.com/Tobic-99/vitasaver/releases/download/v1.0/vitasaver.skprx", link = "https://store.brewology.com/vita/vitasaver/", },
+  v = "v1.0", version = "0001", path_url = "https://github.com/Tobic-99/vitasaver/releases/download/v1.0/vitasaver.skprx", link = "https://github.com/Tobic-99/vitasaver", },
 { name = "vita-memio by Osaul4ik", path = "vitamemio_kernel.skprx", section = "KERNEL", path2 = "vitamemio.suprx", section2 = "NPXS10015", path3 = "vitamemio_hud.skprx",
   archive = "vita-memio-1.6.0.zip", archive_url = "https://store.brewology.com/dl/28348/vita-memio-1.6.0.zip",
   desc = LANGUAGE["INSTALLP_DESC_VITAMEMIO"], KEY = "INSTALLP_DESC_VITAMEMIO", v = "v1.6.0", version = "0001",
@@ -383,7 +383,7 @@ Online_Plugins = {
 { name = "VitaShade by ToastedFrog2", path = "VitaShade.skprx", section = "KERNEL", path2 = "VitaShadeAudio.suprx", section2 = "main",
   archive = "VitaShade-v0.4.2.zip", archive_url = "https://github.com/ToastedFrog2/VitaShade/releases/download/v0.4.2/VitaShade-v0.4.2.zip",
   desc = LANGUAGE["INSTALLP_DESC_VITASHADE"], KEY = "INSTALLP_DESC_VITASHADE", v = "v0.4.2", version = "0001",
-  link = "https://store.brewology.com/vita/vitashade/", },
+  link = "https://github.com/ToastedFrog2/VitaShade", },
 
 
 
