@@ -1,4 +1,4 @@
-# Guide del Vita Plugin Center
+# Guide del Vita Plugin Hub
 
 Le guide integrate sono file Markdown versionati insieme all'applicazione.
 
@@ -37,3 +37,12 @@ Profilo C | 5
 
 I grafici sono adatti a confronti quantitativi semplici. Per configurazioni,
 percorsi e compatibilità preferire tabelle, che restano più precise.
+
+## Comandi dal portale
+
+- Nella scheda del plugin, **△** apre la guida in un riquadro sovrapposto; il comando appare soltanto se la guida esiste.
+- **X** avvia installazione o reinstallazione. Se è disponibile una companion app, il portale chiede prima se installare anche quella.
+- **□** apre la conferma di disinstallazione del plugin.
+- Nella lista, **SELECT** aggiunge o rimuove una voce dalla selezione; **START** apre le azioni batch.
+
+La scelta **solo plugin** salta la companion app opzionale. I file e le dipendenze tecniche richieste dal plugin vengono comunque installati: non sono contenuti facoltativi.
