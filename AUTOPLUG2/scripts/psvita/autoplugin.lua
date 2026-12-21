@@ -21,7 +21,7 @@ function plugins_installation(obj)
 
 	if obj.qm_required then
 		local required_qm_path = files.exists("ux0:QuickMenuReborn/") and "ux0:QuickMenuReborn/" or "ur0:QuickMenuReborn/"
-		if not files.exists(required_qm_path) then
+		if not files.exists(required_qm_path) or not (tai.find("main","QuickMenuReborn.suprx") or tai.find("ALL","QuickMenuReborn.suprx")) then
 			os.message(LANGUAGE["INSTALLP_WARNING_QMR_REQUIRED"])
 			return
 		end
