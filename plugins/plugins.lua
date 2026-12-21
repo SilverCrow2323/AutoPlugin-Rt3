@@ -521,4 +521,7 @@ Online_Plugins = {
 { name = "gamecard-microsd by xyzz", path = "gamesd.skprx", section = "KERNEL", desc = LANGUAGE["INSTALLP_DESC_GAMECARDMICROSD"], KEY = "INSTALLP_DESC_GAMECARDMICROSD",
   v = "v1.6U", version = "0001", path_url = "https://store.brewology.com/dl/22241/gamesd.skprx", link = "https://store.brewology.com/vita/gamecard-microsd/", },
 
+{ name = "NoLockScreen by devnoname120", path = "nolockscreen.suprx", section = "main", desc = LANGUAGE["INSTALLP_DESC_NOLOCKSCREEN"], KEY = "INSTALLP_DESC_NOLOCKSCREEN",
+  v = "v1.0.0", version = "0001", path_url = "https://store.brewology.com/dl/26828/nolockscreen.suprx", link = "https://store.brewology.com/vita/nolockscreen/", },
+
 }
