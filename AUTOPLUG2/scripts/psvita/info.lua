@@ -132,6 +132,26 @@ function plugin_companion_details(obj)
             name = "LCD Colour Space Changer",
             description = "Applicazione VPK complementare per configurare lo spazio colore dell'LCD.",
             kind = "bundled"
+        },
+        ["vitapad.skprx"] = {
+            name = "VitaPad",
+            description = "Applicazione VPK complementare al driver VitaPad. Viene installata separatamente e non è necessaria per registrare il plugin kernel.",
+            kind = "download"
+        },
+        ["hidkeyboard.skprx"] = {
+            name = "VitaKeyboard",
+            description = "Applicazione VPK complementare al driver VitaKeyboard, scaricata dalla release indicata nel catalogo.",
+            kind = "download"
+        },
+        ["sharpscale.skprx"] = {
+            name = "Sharpscale Configurator",
+            description = "Utility VPK per configurare Sharpscale.",
+            kind = "remote_vpk"
+        },
+        ["BetterTrackPlug.skprx"] = {
+            name = "BetterTrackPlug",
+            description = "Applicazione VPK complementare al plugin BetterTrackPlug.",
+            kind = "remote_vpk"
         }
     }
     if special[obj.path] then return special[obj.path] end
