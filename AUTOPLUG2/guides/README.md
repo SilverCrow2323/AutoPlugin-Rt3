@@ -1,0 +1,23 @@
+# Guide del Vita Plugin Center
+
+Le guide integrate sono file Markdown versionati insieme all'applicazione.
+
+## Dove salvarle
+
+- Guide distribuite con AutoPlugin2: AUTOPLUG2/guides/
+- Guide personalizzate o aggiornamenti locali: ux0:data/AUTOPLUGIN2/guides/
+- Immagini delle guide personalizzate: ux0:data/AUTOPLUGIN2/guides/images/
+
+Il file locale con lo stesso nome ha precedenza su quello integrato. Per esempio, quickmenuplus.md nella cartella dati sostituisce la guida inclusa.
+
+## Formattazione supportata
+
+Titoli Markdown, paragrafi, elenchi, testo in grassetto/corsivo, blocchi di codice e tabelle con righe delimitate da |. Le immagini locali si inseriscono con la sintassi Markdown standard; nei file inclusi è possibile riutilizzare gli screenshot del progetto con un percorso relativo come ../screenshots/QUICKMENU.png.
+
+Le immagini esterne via URL non vengono scaricate automaticamente dal lettore: per affidabilità conviene salvarle localmente nella cartella images e referenziarle con un percorso relativo.
+
+## Aggiungere una guida a un plugin
+
+Aggiungere al record del plugin in plugins/plugins.lua il campo guide = "nomefile.md". Il triangolo viene mostrato solo quando il file esiste, prima nella cartella dati utente e poi nella cartella guides inclusa.
+
+Le guide devono distinguere tra file del plugin, dipendenze necessarie, configurazioni e applicazioni complementari opzionali. Non descrivere una dipendenza tecnica come app installabile.
