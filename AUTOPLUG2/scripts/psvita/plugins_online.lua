@@ -34,7 +34,7 @@ local function download_plugin_assets(obj, tmpdir)
 		files.mkdir(extract_path)
 		files.extract(archive_path, extract_path)
 		files.delete(archive_path)
-		local fields = {"path", "path2", "path3", "config", "dl"}
+		local fields = {"path", "path2", "path3", "qm", "config", "dl"}
 		for i=1,#fields do
 			local filename = obj[fields[i]]
 			if filename and not files.exists(extract_path..filename) then
@@ -50,7 +50,7 @@ local function download_plugin_assets(obj, tmpdir)
 		return true
 	end
 
-	local fields = {"path", "path2", "path3", "config", "dl"}
+	local fields = {"path", "path2", "path3", "qm", "config", "dl"}
 	for i=1,#fields do
 		if not download_one(fields[i], obj[fields[i]]) then return false end
 	end
@@ -288,8 +288,13 @@ function psvita_plugins_online()
 								--Copy plugin to tai folder
 								files.copy(path_plugins..tb_cop[i].path, path_tai)
 
-								--Copy Extra Plugin (Path2)
+								--Copy Extra Plugin files
 								if tb_cop[i].path2 then files.copy(path_plugins..tb_cop[i].path2, path_tai) end
+								if tb_cop[i].path3 then files.copy(path_plugins..tb_cop[i].path3, path_tai) end
+								if tb_cop[i].qm then
+									local qm_path = files.exists("ux0:QuickMenuReborn/") and "ux0:QuickMenuReborn/" or "ur0:QuickMenuReborn/"
+									if files.exists(qm_path) then files.copy(path_plugins..tb_cop[i].qm, qm_path) end
+								end
 
 								if tb_cop[i].path == "sysident.suprx" then files.copy(path_plugins.."sysident.skprx", path_tai)
 								elseif tb_cop[i].path == "vitacheat.skprx" then files.copy("resources/plugins/vitacheat365/vitacheat.suprx","ux0:vitacheat/")
