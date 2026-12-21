@@ -9,6 +9,54 @@
 	Collaborators: BaltazaR4 & Wzjk.
 ]]
 
+-- Download a plugin bundle either from this repository (legacy entries) or
+-- from an explicit upstream release URL (new Brewology integrations).
+local function download_plugin_assets(obj, tmpdir)
+	local function download_one(field, filename)
+		if not filename then return true end
+		local url = obj[field.."_url"]
+		if not url then
+			url = string.format("https://raw.githubusercontent.com/%s/%s/master/%s/resources/plugins/%s", APP_REPO, APP_PROJECT, APP_FOLDER, filename)
+		end
+		local target = tmpdir..filename
+		local res = http.download(url, target)
+		if not (res and res.headers and res.headers.status_code == 200 and files.exists(target)) then return false end
+		files.move(target, path_plugins)
+		return true
+	end
+
+	if obj.archive and obj.archive_url then
+		local archive_path = tmpdir..obj.archive
+		local res = http.download(obj.archive_url, archive_path)
+		if not (res and res.headers and res.headers.status_code == 200 and files.exists(archive_path)) then return false end
+		local extract_path = tmpdir.."extract_"..obj.path.."/"
+		files.delete(extract_path)
+		files.mkdir(extract_path)
+		files.extract(archive_path, extract_path)
+		files.delete(archive_path)
+		local fields = {"path", "path2", "path3", "config", "dl"}
+		for i=1,#fields do
+			local filename = obj[fields[i]]
+			if filename and not files.exists(extract_path..filename) then
+				files.delete(extract_path)
+				return false
+			end
+		end
+		for i=1,#fields do
+			local filename = obj[fields[i]]
+			if filename then files.move(extract_path..filename, path_plugins) end
+		end
+		files.delete(extract_path)
+		return true
+	end
+
+	local fields = {"path", "path2", "path3", "config", "dl"}
+	for i=1,#fields do
+		if not download_one(fields[i], obj[fields[i]]) then return false end
+	end
+	return true
+end
+
 function psvita_plugins_online()
 
 	files.delete("ux0:data/AUTOPLUGIN2/plugins/")
@@ -77,37 +125,12 @@ function psvita_plugins_online()
 							end
 						end
 
-						--os.message("Try Plugin\n"..Online_Plugins[j].path)
-						local res = http.download(string.format("https://raw.githubusercontent.com/%s/%s/master/%s/resources/plugins/%s", APP_REPO, APP_PROJECT, APP_FOLDER, Online_Plugins[j].path), tmpdir..Online_Plugins[j].path)
-						if res.headers and res.headers.status_code == 200 and files.exists(tmpdir..Online_Plugins[j].path) then
-
-							cont_global:set(tonumber(cont_global:get())-1)
-
-							files.move(tmpdir..Online_Plugins[j].path, path_plugins)
-							--os.message("Done Plugin\n"..Online_Plugins[j].path)
-
-							if Online_Plugins[j].path2 then
-								http.download(string.format("https://raw.githubusercontent.com/%s/%s/master/%s/resources/plugins/%s", APP_REPO, APP_PROJECT, APP_FOLDER, Online_Plugins[j].path2), tmpdir..Online_Plugins[j].path2)
-								files.move(tmpdir..Online_Plugins[j].path2, path_plugins)
-							end
-
-							if Online_Plugins[j].config then
-								http.download(string.format("https://raw.githubusercontent.com/%s/%s/master/%s/resources/plugins/%s", APP_REPO, APP_PROJECT, APP_FOLDER, Online_Plugins[j].config), tmpdir..Online_Plugins[j].config)
-								files.move(tmpdir..Online_Plugins[j].config, path_plugins)
-							end
-
-							if Online_Plugins[j].dl then
-								http.download(string.format("https://raw.githubusercontent.com/%s/%s/master/%s/resources/plugins/%s", APP_REPO, APP_PROJECT, APP_FOLDER, Online_Plugins[j].dl), tmpdir..Online_Plugins[j].dl)
-								files.move(tmpdir..Online_Plugins[j].dl, path_plugins)
-							end
-
+						if download_plugin_assets(Online_Plugins[j], tmpdir) then
 							if back2 then back2:blit(0,0) end
-								message_wait(LANGUAGE["UPDATE_PLUGIN"].."\n\n"..Online_Plugins[j].name)
+							message_wait(LANGUAGE["UPDATE_PLUGIN"].."\\n\\n"..Online_Plugins[j].name)
 							os.delay(1000)
-
 							table.insert(tmp_plugins,Online_Plugins[j])
 							__flag = true
-
 						end
 
 
@@ -164,33 +187,11 @@ function psvita_plugins_online()
 				end
 			end
 
-			--os.message("Try Plugin\n"..Online_Plugins[i].path)
-			local res = http.download(string.format("https://raw.githubusercontent.com/%s/%s/master/%s/resources/plugins/%s", APP_REPO, APP_PROJECT, APP_FOLDER, Online_Plugins[i].path), tmpdir..Online_Plugins[i].path)
-			if res.headers and res.headers.status_code == 200 and files.exists(tmpdir..Online_Plugins[i].path) then
-
+			if download_plugin_assets(Online_Plugins[i], tmpdir) then
 				cont_global:set(tonumber(cont_global:get())-1)
-
-				files.move(tmpdir..Online_Plugins[i].path, path_plugins)
-
-				if Online_Plugins[i].path2 then
-					http.download(string.format("https://raw.githubusercontent.com/%s/%s/master/%s/resources/plugins/%s", APP_REPO, APP_PROJECT, APP_FOLDER, Online_Plugins[i].path2), tmpdir..Online_Plugins[i].path2)
-					files.move(tmpdir..Online_Plugins[i].path2, path_plugins)
-				end
-
-				if Online_Plugins[i].config then
-					http.download(string.format("https://raw.githubusercontent.com/%s/%s/master/%s/resources/plugins/%s", APP_REPO, APP_PROJECT, APP_FOLDER, Online_Plugins[i].config), tmpdir..Online_Plugins[i].config)
-					files.move(tmpdir..Online_Plugins[i].config, path_plugins)
-				end
-
-				if Online_Plugins[i].dl then
-					http.download(string.format("https://raw.githubusercontent.com/%s/%s/master/%s/resources/plugins/%s", APP_REPO, APP_PROJECT, APP_FOLDER, Online_Plugins[i].dl), tmpdir..Online_Plugins[i].dl)
-					files.move(tmpdir..Online_Plugins[i].dl, path_plugins)
-				end
-
 				if back2 then back2:blit(0,0) end
-					message_wait(LANGUAGE["UPDATE_PLUGIN"].."\n\n"..Online_Plugins[i].name)
+				message_wait(LANGUAGE["UPDATE_PLUGIN"].."\\n\\n"..Online_Plugins[i].name)
 				os.delay(1500)
-
 				table.insert(tmp_plugins,Online_Plugins[i])
 				tmp_plugins[#tmp_plugins].new = true
 				__flag = true
