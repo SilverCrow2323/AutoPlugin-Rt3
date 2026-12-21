@@ -1,4 +1,5 @@
 #v2.21.0-beta.1
+++ Prepared as GitHub prerelease `v2.21.0-beta.1` (package integrity checked by the release workflow; hardware validation pending).
 ++ Introduced Vita Plugin Center as the unified Vita plugin management portal.
 ++ Added numbered plugin cards with icons, category, author, version, install status, companion-app and guide indicators.
 ++ Added multi-selection for install/reinstall and uninstall.
