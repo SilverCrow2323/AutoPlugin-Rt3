@@ -189,7 +189,7 @@ function plugin_show_guide(obj)
 		draw.rect(panel_x,panel_y,panel_w,panel_h,color.white)
 		draw.fillrect(panel_x,panel_y,panel_w,48,color.shine:a(100))
 		screen.print(panel_x+18,panel_y+14,"[Guide] "..(guide.title or obj.name or plugin_title or "Plugin"),1.0,color.white,color.blue,__ALEFT)
-		screen.print(panel_x+panel_w-18,panel_y+16,"O  CHIUDI",0.7,color.white,color.blue,__ARIGHT)
+		screen.print(panel_x+panel_w-18,panel_y+16,(buttons.assign() == 0 and "X" or "O").."  CHIUDI",0.7,color.white,color.blue,__ARIGHT)
 		draw.rect(panel_x+10,viewport_y-7,panel_w-20,viewport_h+14,color.gray)
 		local y = viewport_y-scroll_y
 		for i=1,#items do
