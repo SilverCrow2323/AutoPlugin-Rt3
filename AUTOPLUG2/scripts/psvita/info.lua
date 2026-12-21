@@ -234,7 +234,12 @@ local function markdown_rows(markdown, base_dir)
                     else
                         image_path = (base_dir or "guides/")..source
                     end
-                    local guide_image = image.load(image_path)
+                    local guide_image = nil
+                    if image_path:sub(1,11) == "screenshots/" then
+                        guide_image = image.load(screenshots..image_path:sub(12)) or image.load(image_path)
+                    else
+                        guide_image = image.load(image_path)
+                    end
                     if guide_image then
                         guide_image:resize(700,394)
                         rows[#rows+1] = {kind="image",image=guide_image,alt=alt,height=408}
@@ -479,8 +484,8 @@ local function uninstall_overlay(obj)
         draw.fillrect(x,y,w,42,color.shine:a(95))
         screen.print(480,y+12,"DISINSTALLAZIONE",0.95,color.white,color.blue,__ACENTER)
         screen.print(480,y+73,plugin_title(obj),0.84,color.yellow,0x0,__ACENTER)
-        screen.print(480,y+115,"Verranno rimosse le voci taiHEN del plugin.",0.72,color.white,0x0,__ACENTER)
-        screen.print(480,y+145,"I file binari e i dati utente resteranno sul dispositivo.",0.66,color.gray,0x0,__ACENTER)
+        screen.print(480,y+115,"Verranno rimosse le voci taiHEN e gli eventuali asset specifici.",0.72,color.white,0x0,__ACENTER)
+        screen.print(480,y+145,"I binari e gli altri dati utente resteranno sul dispositivo.",0.66,color.gray,0x0,__ACENTER)
         screen.print(480,y+190,accept_button_label().."  CONFERMA       "..cancel_button_label().."  ANNULLA",0.76,color.white,color.blue,__ACENTER)
         screen.flip()
         if buttons.accept then return true end
