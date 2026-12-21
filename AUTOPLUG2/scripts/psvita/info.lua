@@ -580,6 +580,11 @@ function plugin_info(obj)
         if screenshot then
             screenshot:resize(700,205)
             screenshot:setfilter(__IMG_FILTER_LINEAR,__IMG_FILTER_LINEAR)
+            local card_icon = image.load(screenshots..obj.id)
+            if card_icon then
+                card_icon:resize(29,29)
+                obj.store_icon = card_icon
+            end
         end
     end
 
