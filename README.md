@@ -492,7 +492,7 @@ FTP Everywhere is already present in the existing catalog and is not duplicated.
 | Start Screen Music | 1.1.5 | `*main`. |
 | UnityTweaks | 1.0 | `*ALL`. |
 | Project Diva F2nd 60FPS | 1.0.0 | `*ALL`; game-specific patch. |
-| Bluetooth Turbo | 0.2.0 | Kernel module plus the same user module in `*main` and `*NPXS10015`; optional AAC/aptX/LDAC add-ons are not installed. |
+| Bluetooth Turbo | 0.2.0 | `*KERNEL` + notification module in `*main` + separate Settings module in `*NPXS10015`; optional AAC/aptX/LDAC add-ons are not installed. With YAMT, keep its line last in `*NPXS10015`. |
 | DMR | 1.00 | `*KERNEL`. |
 | VitaCam | 0.1.0 | `*KERNEL` + `*main`; mutually exclusive with VitaStream. |
 | VitaDock++ PS Fix | 1.5.2 | `*KERNEL`; intended for the Raspberry Pi 5 dock setup. |
