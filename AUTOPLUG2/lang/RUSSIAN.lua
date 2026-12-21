@@ -748,3 +748,13 @@ RUSSIAN["INSTALLP_DESC_VITASTORAGE"] = "Legacy StorageMgr fork for mounting and 
 RUSSIAN["INSTALLP_DESC_NOPSLOCK"] = "Prevents official apps and homebrew from locking the PS button. Keep it under *main only; the author warns that *ALL can crash the shell."
 RUSSIAN["INSTALLP_WARNING_STORAGE_DRIVER_CONFLICT"] = "VitaStorage is an alternative storage manager. Remove YAMT, StorageMgr, gamecard-microsd, vita-memio and Turbo Storage before installing it."
 RUSSIAN["INSTALLP_WARNING_DYNCLOCK_CONFLICT"] = "DynClockVita changes CPU/GPU clocks and conflicts with other clock-control tools such as CPU Tweaks and PSV VSH/PSVshell menus."
+
+-- Brewology page 8 imports
+RUSSIAN["INSTALLP_DESC_SOUNDPLAYDISABLE"] = "Automatically disables the camera shutter sound when taking photos or recording video."
+RUSSIAN["INSTALLP_DESC_MACADDRESSHIDDEN"] = "Hides the Vita's MAC address in system UI. It does not randomize or change the actual network address."
+RUSSIAN["INSTALLP_DESC_HENKAKUSETTINGSMOD"] = "Adds extra options to the HENkaku settings area inside the Settings application. Loads under NPXS10015."
+RUSSIAN["INSTALLP_DESC_VITAFPS"] = "Simple FPS counter overlay for games and applications."
+RUSSIAN["INSTALLP_DESC_UCLOCKVITA"] = "Underclocks CPU/GPU/BUS to reduce battery drain. Do not combine with CPU Tweaks, DynClockVita, PSV VSH Menu or PSVshell clock control."
+RUSSIAN["INSTALLP_DESC_ADRBUBBLEBOOTER"] = "Launches PSP, PS1 and other supported content directly from an Adrenaline bubble while retaining Adrenaline plugins, filters and save states."
+RUSSIAN["INSTALLP_DESC_LASTSECONDS"] = "Adds seconds to the LiveArea status-bar clock."
+RUSSIAN["INSTALLP_WARNING_UCLOCK_CONFLICT"] = "Uclockvita changes CPU/GPU/BUS clocks and conflicts with other clock-control plugins such as CPU Tweaks, DynClockVita and PSVshell."
