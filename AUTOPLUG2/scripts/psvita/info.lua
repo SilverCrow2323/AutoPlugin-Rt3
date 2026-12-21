@@ -274,6 +274,8 @@ end
 
 function plugin_execute_install(obj)
 	if not obj then return false end
+	local confirm_button = buttons.assign() == 0 and "O" or "X"
+	local cancel_button = buttons.assign() == 0 and "X" or "O"
 	local companion = plugin_companion_details(obj)
 	local include_companion = false
 	if companion then
@@ -304,9 +306,9 @@ function plugin_execute_install(obj)
 			local desc_lines = plugin_wrap_lines(companion.description,580,0.75)
 			for i=1,math.min(#desc_lines,3) do screen.print(x+28,y+108+(i-1)*20,desc_lines[i],0.75,color.white,0x0,__ALEFT,595) end
 			draw.fillrect(x+20,y+190,w-40,1,color.gray:a(100))
-			screen.print(x+28,y+207,"X  INSTALLA PLUGIN + APP",0.78,color.white,0x0,__ALEFT)
+			screen.print(x+28,y+207,confirm_button.."  INSTALLA PLUGIN + APP",0.78,color.white,0x0,__ALEFT)
 			screen.print(x+28,y+232,"△  SOLO PLUGIN",0.78,color.white,0x0,__ALEFT)
-			screen.print(x+w-28,y+232,"O  ANNULLA",0.78,color.gray,0x0,__ARIGHT)
+			screen.print(x+w-28,y+232,cancel_button.."  ANNULLA",0.78,color.gray,0x0,__ARIGHT)
 			screen.flip()
 			if buttons.accept then include_companion = true break end
 			if buttons.triangle then include_companion = false break end
@@ -450,11 +452,11 @@ function plugin_info(obj)
 		end
 
 		draw.fillrect(0,478,960,66,color.black:a(160))
-		screen.print(16,487,"X  INSTALLA / REINSTALLA",0.7,color.white,color.blue,__ALEFT)
+		screen.print(16,487,(buttons.assign() == 0 and "O" or "X").."  INSTALLA / REINSTALLA",0.7,color.white,color.blue,__ALEFT)
 		local installed_here = installed > 0
 		if installed_here then screen.print(352,487,"□  DISINSTALLA",0.7,color.white,color.blue,__ALEFT) end
 		if guide then screen.print(700,487,"△  [Guide]",0.7,color.yellow,color.blue,__ALEFT) end
-		screen.print(944,487,"O  INDIETRO",0.7,color.white,color.blue,__ARIGHT)
+		screen.print(944,487,(buttons.assign() == 0 and "X" or "O").."  INDIETRO",0.7,color.white,color.blue,__ARIGHT)
 		screen.print(480,522,"STICK / SU / GIÙ: SCORRI I DETTAGLI E IL README",0.63,color.gray,0x0,__ACENTER)
 		screen.flip()
 
