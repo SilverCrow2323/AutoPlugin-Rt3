@@ -760,3 +760,6 @@ ENGLISH_US["INSTALLP_DESC_UCLOCKVITA"] = "Underclocks CPU/GPU/BUS to reduce batt
 ENGLISH_US["INSTALLP_DESC_ADRBUBBLEBOOTER"] = "Launches PSP, PS1 and other supported content directly from an Adrenaline bubble while retaining Adrenaline plugins, filters and save states."
 ENGLISH_US["INSTALLP_DESC_LASTSECONDS"] = "Adds seconds to the LiveArea status-bar clock."
 ENGLISH_US["INSTALLP_WARNING_UCLOCK_CONFLICT"] = "Uclockvita changes CPU/GPU/BUS clocks and conflicts with other clock-control plugins such as CPU Tweaks, DynClockVita and PSVshell."
+
+-- Quick Menu and LiveArea store entries
+ENGLISH_US["INSTALLP_WARNING_QMR_REQUIRED"] = "This plugin requires QuickMenuReborn and its QuickMenuReborn folder. Install QuickMenuReborn first, then retry."
