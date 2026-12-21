@@ -642,13 +642,11 @@ function autoplugin()
 				draw.fillrect(0,470,960,48,color.black:a(150))
 				screen.print(480,480,"INSTALLAZIONE "..i.." / "..#batch,0.9,color.white,color.blue,__ACENTER)
 				screen.flip()
-				if plugin_install_selected then
-					if not plugin_install_selected(batch[i]) then
+				if plugin_execute_install then
+					if not plugin_execute_install(batch[i]) then
 						os.message("Operazione annullata: i plugin successivi non verranno installati.")
 						break
 					end
-				elseif plugin_execute_install then
-					plugin_execute_install(batch[i])
 				else
 					plugin_info(batch[i])
 				end
