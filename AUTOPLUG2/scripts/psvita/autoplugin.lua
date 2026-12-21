@@ -585,6 +585,8 @@ function autoplugin()
 	end
 
 	local function draw_action_overlay()
+		local accept_button = buttons.assign() == 0 and "O" or "X"
+		local cancel_button = buttons.assign() == 0 and "X" or "O"
 		local w,h = 600,250
 		local x,y = 180,145
 		local frame_w,frame_h = 0,0
@@ -610,9 +612,9 @@ function autoplugin()
 			draw.fillrect(x,y,w,42,color.shine:a(95))
 			screen.print(480,y+12,"GESTIONE SELEZIONE",1.0,color.white,color.blue,__ACENTER)
 			screen.print(480,y+68,"PLUGIN SELEZIONATI: "..batch_count,0.9,color.yellow,0x0,__ACENTER)
-			screen.print(480,y+112,"X  INSTALLA / REINSTALLA",0.85,color.white,0x0,__ACENTER)
+			screen.print(480,y+112,accept_button.."  INSTALLA / REINSTALLA",0.85,color.white,0x0,__ACENTER)
 			screen.print(480,y+147,"□  DISINSTALLA",0.85,color.white,0x0,__ACENTER)
-			screen.print(480,y+190,"O  ANNULLA",0.8,color.gray,0x0,__ACENTER)
+			screen.print(480,y+190,cancel_button.."  ANNULLA",0.8,color.gray,0x0,__ACENTER)
 			screen.flip()
 			if buttons.accept then return "install" end
 			if buttons.square then return "uninstall" end
@@ -708,18 +710,18 @@ function autoplugin()
 			draw.fillrect(950,ybar+((hbar-pos_height)/(scr.maxim-1))*(scr.sel-1),5,pos_height,color.new(0,220,110))
 		end
 
-		draw.fillrect(0,455,960,89,color.black:a(155))
-		screen.print(14,466,"DESTINAZIONE: "..(list[scr.sel] and destination_label(list[scr.sel]) or "—"),0.7,color.yellow,0x0)
-		screen.print(945,466,"SELEZIONATI: "..batch_count,0.7,color.white,0x0,__ARIGHT)
-		screen.print(480,488,"X: SCHEDA  ·  SELECT: SELEZIONA  ·  START: AZIONI MULTIPLE",0.72,color.white,color.blue,__ACENTER)
-		screen.print(480,510,"L: CERCA  ·  R: AZZERA  ·  SINISTRA/DESTRA: CATEGORIE  ·  O: INDIETRO",0.65,color.gray,0x0,__ACENTER)
 		if list[scr.sel] then
 			local target = list[scr.sel]
 			local path_text = tostring(target.section or "ALL")..":"..tostring(target.path or "")
 			if target.path2 then path_text = path_text.."  +  "..tostring(target.section2 or "ALL")..":"..target.path2 end
 			if target.path3 then path_text = path_text.."  +  "..tostring(target.section3 or "ALL")..":"..target.path3 end
-			screen.print(14,532,path_text,0.58,color.gray,0x0,__ALEFT,920)
+			screen.print(14,432,path_text,0.58,color.gray,0x0,__ALEFT,920)
 		end
+		draw.fillrect(0,455,960,89,color.black:a(155))
+		screen.print(14,466,"DESTINAZIONE: "..(list[scr.sel] and destination_label(list[scr.sel]) or "—"),0.7,color.yellow,0x0)
+		screen.print(945,466,"SELEZIONATI: "..batch_count,0.7,color.white,0x0,__ARIGHT)
+		screen.print(480,488,(buttons.assign() == 0 and "O" or "X")..": SCHEDA  ·  SELECT: SELEZIONA  ·  START: AZIONI MULTIPLE",0.72,color.white,color.blue,__ACENTER)
+		screen.print(480,510,"L: CERCA  ·  R: AZZERA  ·  SINISTRA/DESTRA: CATEGORIE  ·  "..(buttons.assign() == 0 and "X" or "O")..": INDIETRO",0.65,color.gray,0x0,__ACENTER)
 		screen.flip()
 
 		if buttons.cancel then
