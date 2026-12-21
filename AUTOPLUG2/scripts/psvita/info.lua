@@ -469,8 +469,9 @@ local function companion_overlay(companion)
             if i == 3 and #desc_rows > 3 then line = line.."..." end
             screen.print(x+24,y+106+(i-1)*21,line,0.72,color.white,0x0,__ALEFT,w-48)
         end
-        screen.print(480,y+205,accept_button_label().."  INSTALLA PLUGIN + APP",0.78,color.white,color.blue,__ACENTER)
-        screen.print(480,y+235,"△  SOLO PLUGIN      "..cancel_button_label().."  ANNULLA",0.75,color.white,color.blue,__ACENTER)
+        screen.print(480,y+177,"L'APP È OPZIONALE; I FILE TECNICI NECESSARI RESTANO INCLUSI.",0.60,color.gray,0x0,__ACENTER)
+        screen.print(480,y+211,accept_button_label().."  INSTALLA PLUGIN + APP",0.76,color.white,color.blue,__ACENTER)
+        screen.print(480,y+242,"△  SOLO PLUGIN      "..cancel_button_label().."  ANNULLA",0.73,color.white,color.blue,__ACENTER)
         screen.flip()
         if buttons.accept then return "both" end
         if buttons.triangle then return "plugin_only" end
@@ -562,16 +563,17 @@ local function install_from_detail(obj, install_companion)
             __file = "Vitacheat (Font)"
             local res = http.download(string.format("https://raw.githubusercontent.com/%s/%s/master/%s/resources/plugins/font365.zip",APP_REPO,APP_PROJECT,APP_FOLDER),"ux0:data/AUTOPLUGIN2/font365.zip")
             if res and res.headers and res.headers.status_code == 200 and files.exists("ux0:data/AUTOPLUGIN2/font365.zip") then
-                plugins_installation(obj,install_companion)
+                return plugins_installation(obj,install_companion) == true
             else
                 files.delete("ux0:data/AUTOPLUGIN2/font365.zip")
                 os.message(LANGUAGE["LANG_ONLINE_FAILDB"].."\n\n"..LANGUAGE["UPDATE_WIFI_IS_ON"])
+                return false
             end
         else
-            plugins_installation(obj,install_companion)
+            return plugins_installation(obj,install_companion) == true
         end
     else
-        plugins_installation(obj,install_companion)
+        return plugins_installation(obj,install_companion) == true
     end
 end
 
@@ -581,16 +583,13 @@ function plugin_execute_install(obj)
     if companion then
         local choice = companion_overlay(companion)
         if choice == "both" then
-            install_from_detail(obj,true)
-            return true
+            return install_from_detail(obj,true)
         elseif choice == "plugin_only" then
-            install_from_detail(obj,false)
-            return true
+            return install_from_detail(obj,false)
         end
         return false
     end
-    install_from_detail(obj,true)
-    return true
+    return install_from_detail(obj,true)
 end
 
 function plugin_info(obj)
@@ -653,19 +652,7 @@ function plugin_info(obj)
         if buttons.start then exit_bye_bye() end
 
         if buttons.accept then
-            if companion then
-                local choice = companion_overlay(companion)
-                if choice == "cancel" then
-                    buttons.read()
-                elseif choice == "plugin_only" then
-                    install_from_detail(obj,false)
-                    return
-                elseif choice == "both" then
-                    install_from_detail(obj,true)
-                    return
-                end
-            else
-                install_from_detail(obj,true)
+            if plugin_execute_install(obj) then
                 return
             end
         end
