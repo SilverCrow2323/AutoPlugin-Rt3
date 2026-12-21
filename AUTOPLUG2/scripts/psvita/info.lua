@@ -225,8 +225,8 @@ local function markdown_rows(markdown, base_dir)
                     if screenshot_name then
                         image_path = screenshots..screenshot_name
                         if not files.exists(image_path) then image_path = "screenshots/"..screenshot_name end
-                    elseif source:sub(1,11) == "screenshots/" then
-                        local screenshot_file = source:sub(12)
+                    elseif source:sub(1,12) == "screenshots/" then
+                        local screenshot_file = source:sub(13)
                         image_path = screenshots..screenshot_file
                         if not files.exists(image_path) then image_path = source end
                     elseif source:sub(1,3) == "../" then
@@ -431,8 +431,10 @@ local function companion_overlay(companion)
         screen.print(x+24,y+68,companion.name or "Applicazione complementare",0.92,color.yellow,0x0,__ALEFT,w-48)
         local desc_rows = {}
         add_wrapped(desc_rows,companion.description or "Il pacchetto contiene un'applicazione aggiuntiva.","text",0.72,w-48)
-        for i=1,#desc_rows do
-            screen.print(x+24,y+106+(i-1)*21,desc_rows[i].text,0.72,color.white,0x0,__ALEFT,w-48)
+        for i=1,math.min(#desc_rows,3) do
+            local line = desc_rows[i].text
+            if i == 3 and #desc_rows > 3 then line = line.."..." end
+            screen.print(x+24,y+106+(i-1)*21,line,0.72,color.white,0x0,__ALEFT,w-48)
         end
         screen.print(480,y+205,accept_button_label().."  INSTALLA PLUGIN + APP",0.78,color.white,color.blue,__ACENTER)
         screen.print(480,y+235,"△  SOLO PLUGIN      "..cancel_button_label().."  ANNULLA",0.75,color.white,color.blue,__ACENTER)
