@@ -568,7 +568,7 @@ function autoplugin()
 	end
 
 	local list = rebuild_list()
-	local limit = 7
+	local limit = 6
 	local scr = newScroll(list,limit)
 	local row_y = 68
 	local row_height = 55
