@@ -182,10 +182,23 @@ local function markdown_rows(markdown, base_dir)
     local rows = {}
     if type(markdown) != "string" or markdown == "" then return rows end
     local in_code = false
+    local chart_data = nil
     local fence = string.char(96)..string.char(96)..string.char(96)
     for raw_line in (markdown:gsub("\r\n","\n"):gsub("\r","\n").."\n"):gmatch("(.-)\n") do
         local line = raw_line
-        if line:match("^%s*"..fence) or line:match("^%s*~~~") then
+        if chart_data then
+            if line:match("^%s*:::%s*$") then
+                rows[#rows+1] = {kind="chart",chart=chart_data,height=158}
+                chart_data = nil
+            else
+                local label,value = line:match("^%s*([^|]+)|%s*([%d%.]+)%s*$")
+                if label and value then
+                    chart_data.values[#chart_data.values+1] = {label=label:gsub("^%s+",""):gsub("%s+$",""),value=tonumber(value) or 0}
+                end
+            end
+        elseif line:match("^%s*:::bar%-chart%s*(.-)%s*$") then
+            chart_data = {title=line:match("^%s*:::bar%-chart%s*(.-)%s*$"),values={}}
+        elseif line:match("^%s*"..fence) or line:match("^%s*~~~") then
             in_code = not in_code
         elseif in_code then
             add_wrapped(rows,"    "..line,"code",0.62,850)
@@ -285,6 +298,30 @@ local function draw_document_frame(title, rows, scroll_y, footer, modal)
             elseif row.kind == "table" then
                 draw.fillrect(body_x+7,current_y-2,body_w-14,26,color.new(35,55,75):a(170))
                 screen.print(body_x+15,current_y+4,table.concat(row.cells,"  |  "),0.62,color.white,0x0,__ALEFT,body_w-30)
+            elseif row.kind == "chart" then
+                local chart = row.chart or {}
+                local values = chart.values or {}
+                if chart.title and chart.title != "" then
+                    screen.print(body_x+15,current_y+2,chart.title,0.70,color.yellow,0x0,__ALEFT,body_w-30)
+                end
+                local max_value = 1
+                for j=1,#values do
+                    local value = tonumber(values[j].value) or 0
+                    if value > max_value then max_value = value end
+                end
+                local chart_x = body_x+24
+                local chart_w = body_w-48
+                local base_y = current_y+126
+                draw.fillrect(chart_x,base_y,chart_w,2,color.gray)
+                local slot_w = chart_w/math.max(1,#values)
+                for j=1,#values do
+                    local bar_h = math.floor((tonumber(values[j].value) or 0)/max_value*78)
+                    local bar_w = math.max(12,slot_w*0.58)
+                    local bar_x = chart_x+(j-1)*slot_w+(slot_w-bar_w)/2
+                    draw.fillrect(bar_x,base_y-bar_h,bar_w,bar_h,color.new(65,145,215))
+                    screen.print(bar_x+bar_w/2,base_y-bar_h-15,tostring(values[j].value),0.56,color.white,0x0,__ACENTER)
+                    screen.print(bar_x+bar_w/2,base_y+5,tostring(values[j].label),0.55,color.gray,0x0,__ACENTER,slot_w-3)
+                end
             elseif row.kind == "image" and row.image then
                 draw.fillrect(body_x+8,current_y-2,body_w-16,row_h-3,color.black:a(130))
                 row.image:blit(body_x+body_w/2-350,current_y)
