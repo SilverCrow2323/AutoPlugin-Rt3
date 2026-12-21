@@ -20,6 +20,64 @@ function searchPlugByPath(p, sect, path)
 	return nil
 end
 
+-- Portal uninstall helper. It removes taiHEN entries but deliberately keeps
+-- plugin binaries and user data on disk, matching AutoPlugin2's conservative
+-- uninstall behaviour.
+function plugin_uninstall_record(obj)
+	if not obj or not obj.path then return false end
+
+	local targets = {
+		{ section = obj.section, path = obj.path },
+		{ section = obj.section2, path = obj.path2 },
+		{ section = obj.section3, path = obj.path3 or (obj.section3 and obj.path2 or nil) },
+	}
+	local removed = false
+	local kernel_or_main = false
+
+	for i=1,#targets do
+		local item = targets[i]
+		if item.section and item.path then
+			local idx = tai.find(item.section, item.path)
+			if idx != nil then
+				tai.del(item.section, item.path)
+				removed = true
+				local section = string.upper(item.section)
+				if section == "KERNEL" or section == "MAIN" then kernel_or_main = true end
+			end
+		end
+	end
+
+	-- QuickMenuReborn's shipped companion asset is safe to remove with its plugin.
+	if obj.path == "QuickMenuReborn.suprx" then
+		local qm_path = files.exists("ux0:QuickMenuReborn/") and "ux0:QuickMenuReborn/" or "ur0:QuickMenuReborn/"
+		if files.exists(qm_path.."qmr_plugin.rco") then files.delete(qm_path.."qmr_plugin.rco") end
+	end
+	-- Remove explicitly declared QuickMenu assets, but leave the folder and
+	-- unrelated/user-created files untouched.
+	local qm_path = files.exists("ux0:QuickMenuReborn/") and "ux0:QuickMenuReborn/" or "ur0:QuickMenuReborn/"
+	if obj.qm and files.exists(qm_path..obj.qm) then files.delete(qm_path..obj.qm) end
+	if obj.qm2 and files.exists(qm_path..obj.qm2) then files.delete(qm_path..obj.qm2) end
+
+	-- YAMT may have its boot entry in boot_config.txt in addition to taiHEN.
+	if obj.path == "yamt.suprx" and files.exists("ur0:tai/boot_config.txt") then
+		local cont = {}
+		for line in io.lines("ur0:tai/boot_config.txt") do
+			if line:byte(#line) == 13 then line = line:sub(1,#line-1) end
+			if not string.find(line:lower(), "ur0:tai/yamt.skprx", 1, true)
+				and not string.find(line:upper(), "YAMT", 1, true) then
+				table.insert(cont, line)
+			end
+		end
+		files.write("ur0:tai/boot_config.txt", table.concat(cont, "\\n"))
+	end
+
+	if removed then
+		ReloadConfig = true
+		if kernel_or_main then change = true end
+	end
+	return removed
+end
+
 function pluginsmanager()
 
 	local sections = {"KERNEL", "main", "ALL"}
