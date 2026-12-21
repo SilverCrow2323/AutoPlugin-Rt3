@@ -626,3 +626,10 @@ ENGLISH_US["DOWNLOAD_PLUGINS"] =                        "Downloading database pl
 ENGLISH_US["MENU_INFO_README"] = "Show README"
 ENGLISH_US["AUTOBOOT_CURRENT"] = "Current:"
 ENGLISH_US["INSTALLP_DESC_LIVEAREANOLIMITS"] = "Raises LiveArea page and icon limits (50 pages, 500 top-level icons, 4000 apps)"
+
+-- Brewology 2026 plugin additions
+ENGLISH_US["INSTALLP_DESC_CPU_TWEAKS"] = "Enables the Cortex-A9/PL310 hardware prefetchers to improve memory reads. Includes cpu_tweaks.ini; start with enable = once on untested hardware."
+ENGLISH_US["INSTALLP_DESC_COLDBOOT"] = "Performs one automatic reset after a full power-on to work around cold-start instability on some consoles. Hold Select or R at startup to skip it once."
+ENGLISH_US["INSTALLP_DESC_VITASAVER"] = "Animated screensaver after 30 seconds of inactivity on the LiveArea. While visible, it consumes input until the screen is touched."
+ENGLISH_US["INSTALLP_DESC_VITAMEMIO"] = "Experimental storage I/O optimization for SD2Vita and Sony memory cards. Install all three modules together, back up your cards, and never combine it with Vita Turbo Storage."
+ENGLISH_US["INSTALLP_DESC_VITASHADE"] = "Pull-down quick settings panel for handheld PS Vita systems. Installs a kernel module and an audio module; not intended for PS TV."
