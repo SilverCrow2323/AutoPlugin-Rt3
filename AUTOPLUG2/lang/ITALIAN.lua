@@ -733,3 +733,8 @@ ITALIAN["PLUGIN_CATEGORY_GAMES"] = "Specifici per gioco"
 ITALIAN["PLUGIN_CATEGORY_ADRENALINE"] = "PSP / Adrenaline"
 ITALIAN["PLUGIN_CATEGORY_SYSTEM"] = "Sistema e utilità"
 ITALIAN["PLUGIN_CATEGORY_HINT"] = "SINISTRA/DESTRA: categoria  |  L: cerca  |  R: azzera"
+
+-- Brewology page 6 imports
+ITALIAN["INSTALLP_DESC_ADCONTID"] = "Plugin diagnostico kernel che registra l'addcont/content ID quando un gioco chiama sceAppMgrDrmOpen. Non può estrarre ID ottenuti tramite sceIoDopen/sceIoDread."
+ITALIAN["INSTALLP_DESC_GAMECARDMICROSD"] = "Driver legacy per adattatore gamecard-to-microSD (gamesd). Sostituisce il driver di archiviazione e non va usato insieme a YAMT, StorageMgr, vita-memio o Turbo Storage."
+ITALIAN["INSTALLP_WARNING_GAMECARDMICROSD_CONFLICT"] = "gamecard-microsd è un driver di archiviazione alternativo. Rimuovi YAMT, StorageMgr, vita-memio e Turbo Storage prima di installarlo."
