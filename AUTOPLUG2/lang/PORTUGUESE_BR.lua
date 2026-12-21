@@ -693,3 +693,17 @@ PORTUGUESE_BR["INSTALLP_DESC_FAKECAMERA"] = "PlayStation TV compatibility plugin
 PORTUGUESE_BR["INSTALLP_DESC_ANALOGSENHANCER_MOD"] = "AnalogsEnhancer fork adding an outer deadzone and scaling to both analogue sticks. Replaces the original AnalogsEnhancer binary."
 PORTUGUESE_BR["INSTALLP_WARNING_DS3EXT_DEP"] = "ds3ext requires the official ds3.skprx kernel module to be installed and loaded before ds3ext. Install that driver first."
 PORTUGUESE_BR["INSTALLP_WARNING_VITC_CONFLICT"] = "Vitc, VitaStream and VitaCam all use the Vita USB/UVC video stack. Remove the other streaming plugin before installing Vitc."
+
+-- Brewology page 4 plugin descriptions and storage warnings
+PORTUGUESE_BR["INSTALLP_DESC_VITABILINEAR"] = "Texture-sampling override using bilinear filtering. A fork of Vita Nearest Neighbour intended to fix unfiltered textures in Chaos Rings and Chaos Rings Omega."
+PORTUGUESE_BR["INSTALLP_DESC_MK9HOOK"] = "Hook plugin for the European release of Mortal Kombat (PS Vita), title ID PCSB00106 only."
+PORTUGUESE_BR["INSTALLP_DESC_VITABATTERYPLUS"] = "On-screen battery information: percentage, temperature and estimated remaining time. Hotkeys use START with the D-pad and triggers."
+PORTUGUESE_BR["INSTALLP_DESC_WALK"] = "In-game text walkthrough reader. Put walk.txt in ux0:data/walks/TITLEID/ and open it with SELECT + R. Requires ioplus."
+PORTUGUESE_BR["INSTALLP_DESC_MACSPOOFER"] = "Kernel plugin for spoofing the Vita's MAC address. Do not combine with randomize-mac; keep network and router implications in mind."
+PORTUGUESE_BR["INSTALLP_DESC_DS4AMBI"] = "Changes a DualShock 4 lightbar colour based on the dominant colour on screen. Requires a connected DS4 controller."
+PORTUGUESE_BR["INSTALLP_DESC_HBREDIRECT"] = "Redirects homebrew ux0 file access to other mounted partitions such as uma0 or imc0, allowing data files to live on secondary storage."
+PORTUGUESE_BR["INSTALLP_DESC_VITANEAREST"] = "Texture-sampling override that forces nearest-neighbour filtering instead of linear filtering. Alternative to VitaBilinear; do not load both."
+PORTUGUESE_BR["INSTALLP_DESC_VMASSS"] = "Creates a temporary 32 MiB RAM disk mounted as uma0. Its contents are lost on reboot and it conflicts with other plugins that mount uma0, including common storage setups."
+PORTUGUESE_BR["INSTALLP_WARNING_VITA_FILTER_CONFLICT"] = "VitaBilinear and Vita Nearest Neighbour both override texture sampling. Remove the other filter before installing this one."
+PORTUGUESE_BR["INSTALLP_WARNING_MAC_SPOOFER_CONFLICT"] = "Mac address spoofer and randomize-mac both change the Vita's MAC address. Remove the other MAC plugin before installing this one."
+PORTUGUESE_BR["INSTALLP_WARNING_VMASSS_CONFLICT"] = "Virtual mass storage takes over uma0 as a temporary RAM disk. It conflicts with YAMT, StorageMgr and other plugins that mount or use uma0; do not install it with your current storage setup."
