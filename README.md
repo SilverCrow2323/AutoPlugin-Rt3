@@ -479,3 +479,26 @@ The online Vita catalog adds these verified releases. The app downloads their as
 | [VitaShade](https://github.com/ToastedFrog2/VitaShade) | 0.4.2 | `*KERNEL` `VitaShade.skprx`; `*main` `VitaShadeAudio.suprx` | Quick-settings panel for handheld Vita systems; not intended for PS TV. |
 
 FTP Everywhere is already present in the existing catalog and is not duplicated. vita-memio is blocked at install time if Turbo Storage is detected.
+
+### Additional first-pass imports from Brewology
+
+| Plugin | Version | Layout / special handling |
+| --- | --- | --- |
+| vitastream | 2.5 | `*KERNEL`; conflicts with VitaCam / other USB video-streaming modules. |
+| psp2xmb | 0.3.4 | `*main` plus its data ZIP extracted to `ux0:`. |
+| vitaflux | 0.0.5 | `*KERNEL`, `*NPXS10015`, plus `vitaflux.suprx` copied into QuickMenuReborn; requires QMR 2.5+ and conflicts with VitaBright colour filters. |
+| Ratchet & Clank Collection Vita Patches | 1.3.0 | `*ALL`; plugin checks supported game title IDs. |
+| PadUnlock | 1.0.2 | `*KERNEL`. |
+| Start Screen Music | 1.1.5 | `*main`. |
+| UnityTweaks | 1.0 | `*ALL`. |
+| Project Diva F2nd 60FPS | 1.0.0 | `*ALL`; game-specific patch. |
+| Bluetooth Turbo | 0.2.0 | Kernel module plus the same user module in `*main` and `*NPXS10015`; optional AAC/aptX/LDAC add-ons are not installed. |
+| DMR | 1.00 | `*KERNEL`. |
+| VitaCam | 0.1.0 | `*KERNEL` + `*main`; mutually exclusive with VitaStream. |
+| VitaDock++ PS Fix | 1.5.2 | `*KERNEL`; intended for the Raspberry Pi 5 dock setup. |
+| RePad | 1.0 | `*KERNEL`. |
+| ComboPeel | 1.1 | `*KERNEL` plus optional companion VPK. |
+
+Existing online entries updated: VitaCompanion 1.06 → 1.13 and Wi-Fi Turbo 0.7.0 → 0.7.2. Wi-Fi Turbo's QuickMenuReborn module is now refreshed when that plugin is updated.
+
+VPK-only entries (for example Accessory Mount Plugin) are deliberately not inserted into the taiHEN plugin list. They belong in a separate homebrew-app catalogue so the app does not mistake a VPK for a loadable SKPRX/SUPRX.
