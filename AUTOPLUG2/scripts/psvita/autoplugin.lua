@@ -398,7 +398,7 @@ function autoplugin()
 			for i=1,#words do if s:find(words[i],1,true) then return true end end
 			return false
 		end
-		if has({"quickmenu","quick menu","quicklauncher","quick_menu","vitaflux"}) then return "QUICKMENU" end
+		if has({"quickmenu","quick menu","quicklauncher","quick_menu","vitaflux","vitashade"}) then return "QUICKMENU" end
 		if has({"coldboot","autoboot","bootsound","boot_splash","boot splash","bootlogo","boot logo","bootsequence","boot sequence"}) then return "BOOT" end
 		if has({"yamt","storagemgr","usbmc","memio","storageturbo","storage turbo","vmass","sd2vita","sd2vita"}) then return "STORAGE" end
 		if has({"henkaku","enso","ensō","taihen","itls"}) then return "HENKAKU" end
@@ -406,8 +406,8 @@ function autoplugin()
 		if has({"vitacheat","vitagrafix","gr544p","project diva","ratchet","title id","game patch","unitytweaks","unity tweaks"}) then return "GAMES" end
 		if has({"adrenaline","pspemu","psp2xmb","psp2 xmb","vitacheat psp"}) then return "ADRENALINE" end
 		if has({"bluetooth","ds3vita","ds4vita","ds34vita","repad","dualshock","dualsense","viimote","vitastick","controller"}) then return "CONTROLLERS" end
-		if has({"udcd","vitastream","vitacam","vita cam","vitadock","usb","ftp","wifi","wi-fi","network","mqtt"}) then return "NETWORK" end
-		if has({"vitabright","vitashade","staybright","noled","screen","display","colour","color","brightness","bilinear","nearest"}) then return "DISPLAY" end
+		if has({"udcd","vitastream","vitacam","vita cam","vitadock","usb","ftp","wifi","wi-fi","network","mqtt","connect everywhere","connecteverywhere","vitacompanion"}) then return "NETWORK" end
+		if has({"vitabright","vitasaver","staybright","noled","screen","display","colour","color","brightness","bilinear","nearest"}) then return "DISPLAY" end
 		if has({"cpu","clock","power","lolita","psvshell","vitacontrol","affinity","tweaks","performance"}) then return "PERFORMANCE" end
 		return "SYSTEM"
 	end
