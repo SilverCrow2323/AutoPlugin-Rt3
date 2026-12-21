@@ -34,15 +34,36 @@ function plugin_uninstall_record(obj)
 	local removed = false
 	local kernel_or_main = false
 
+	local function required_by_another_plugin(path,section)
+		if type(plugins) != "table" then return false end
+		for i=1,#plugins do
+			local other = plugins[i]
+			if other.path != obj.path then
+				local required = false
+				if other.path2 == path and (other.section2 or "ALL") == section then required = true end
+				if other.path3 == path and (other.section3 or other.section2 or "ALL") == section then required = true end
+				if required then
+					local primary_section = other.section or "ALL"
+					if tai.find(primary_section,other.path) != nil then return true end
+				end
+			end
+		end
+		return false
+	end
+
 	for i=1,#targets do
 		local item = targets[i]
 		if item.section and item.path then
-			local idx = tai.find(item.section, item.path)
-			if idx != nil then
-				tai.del(item.section, item.path)
-				removed = true
-				local section = string.upper(item.section)
-				if section == "KERNEL" or section == "MAIN" then kernel_or_main = true end
+			local section = string.upper(item.section)
+			local is_secondary = i > 1
+			local shared_dependency = is_secondary and required_by_another_plugin(item.path,item.section)
+			if not shared_dependency then
+				local idx = tai.find(item.section, item.path)
+				if idx != nil then
+					tai.del(item.section, item.path)
+					removed = true
+					if section == "KERNEL" or section == "MAIN" then kernel_or_main = true end
+				end
 			end
 		end
 	end
