@@ -657,3 +657,8 @@ KOREAN["INSTALLP_DESC_REPAD"] = "Bluetooth controller support for DualShock 4, D
 KOREAN["INSTALLP_DESC_COMBOPEEL"] = "Unlocks the lock screen with Left Stick Down + Cross and plays the peel animation. Also offers its optional companion VPK."
 
 KOREAN["INSTALLP_WARNING_BLUETOOTHTURBO_YAMT"] = "With YAMT installed, check *NPXS10015 after installation: bluetoothturbo_settings.suprx must appear before YAMT. Keep the YAMT line last in that section or it can replace Bluetooth Turbo's Settings page."
+
+-- Additional Brewology entries
+KOREAN["INSTALLP_DESC_LIVEAREANOCONFIRMATION"] = "Skips the prompt asking to close the running app when another app is launched from the LiveArea. The current app still closes normally. Firmware 3.60–3.74."
+KOREAN["INSTALLP_DESC_TURBOSTORAGE"] = "Speeds up SD2Vita and official memory-card reads and writes. Requires kernel, Home screen and Settings modules; the QuickMenuReborn module is optional. Back up storage first. Tested on one PCH-1000 at 3.60; do not combine with vita-memio."
+KOREAN["INSTALLP_WARNING_TURBOSTORAGE_MEMIO"] = "Turbo Storage and vita-memio are mutually exclusive storage-driver plugins. Remove the other plugin before installing this one."
