@@ -21,3 +21,19 @@ Le immagini esterne via URL non vengono scaricate automaticamente dal lettore: p
 È possibile aggiungere al record del plugin in plugins/plugins.lua il campo guide = "nomefile.md". Se il campo manca, il lettore cerca automaticamente un file Markdown con il nome del plugin (senza estensione) più .md, per esempio 0syscall6.md. Il triangolo viene mostrato solo quando il file esiste, prima nella cartella dati utente e poi nella cartella guides inclusa.
 
 Le guide devono distinguere tra file del plugin, dipendenze necessarie, configurazioni e applicazioni complementari opzionali. Non descrivere una dipendenza tecnica come app installabile.
+
+## Grafici a barre
+
+Per un grafico semplice usare il blocco `:::bar-chart`; ogni riga contiene
+`etichetta | valore numerico` e il blocco termina con `:::`.
+
+```text
+:::bar-chart Esempio di confronto
+Profilo A | 3
+Profilo B | 7
+Profilo C | 5
+:::
+```
+
+I grafici sono adatti a confronti quantitativi semplici. Per configurazioni,
+percorsi e compatibilità preferire tabelle, che restano più precise.
