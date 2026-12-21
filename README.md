@@ -497,6 +497,8 @@ FTP Everywhere is already present in the existing catalog and is not duplicated.
 | VitaCam | 0.1.0 | `*KERNEL` + `*main`; mutually exclusive with VitaStream. |
 | VitaDock++ PS Fix | 1.5.2 | `*KERNEL`; intended for the Raspberry Pi 5 dock setup. |
 | RePad | 1.0 | `*KERNEL`. |
+| LiveArea No Confirmation | 1.1.0 | `*main`; skips the close-app confirmation when launching another app. |
+| Turbo Storage | 0.4.0 | `*KERNEL`, `*main`, `*NPXS10015`, optional QuickMenuReborn module; mutually exclusive with vita-memio. |
 | ComboPeel | 1.1 | `*KERNEL` plus optional companion VPK. |
 
 Existing online entries updated: VitaCompanion 1.06 → 1.13 and Wi-Fi Turbo 0.7.0 → 0.7.2. Wi-Fi Turbo's QuickMenuReborn module is now refreshed when that plugin is updated.
