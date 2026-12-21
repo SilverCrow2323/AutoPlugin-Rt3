@@ -510,9 +510,11 @@ function autoplugin()
 			end
 			checks[#checks+1] = present
 		end
-		check(obj.section,obj.path)
+		local qmr_addon = obj.path == "QuickMenuReborn.suprx" and obj.config != nil
+		if not qmr_addon then check(obj.section,obj.path) end
 		check(obj.section2,obj.path2)
 		if obj.path3 then check(obj.section3,obj.path3) end
+		if qmr_addon and obj.configpath and obj.config then checks[#checks+1] = files.exists(obj.configpath..obj.config) end
 		if #checks == 0 then return "NON VERIFICATO", color.gray end
 		local present = 0
 		for i=1,#checks do if checks[i] then present += 1 end end
@@ -725,7 +727,12 @@ function autoplugin()
 
 		if list[scr.sel] then
 			local target = list[scr.sel]
-			local path_text = tostring(target.section or "ALL")..":"..tostring(target.path or "")
+			local path_text
+			if target.path == "QuickMenuReborn.suprx" and target.config then
+				path_text = tostring(target.configpath or "QuickMenuReborn/")..tostring(target.config)
+			else
+				path_text = tostring(target.section or "ALL")..":"..tostring(target.path or "")
+			end
 			if target.path2 then path_text = path_text.."  +  "..tostring(target.section2 or "ALL")..":"..target.path2 end
 			if target.path3 then path_text = path_text.."  +  "..tostring(target.section3 or "ALL")..":"..target.path3 end
 			screen.print(14,432,path_text,0.58,color.gray,0x0,__ALEFT,920)
