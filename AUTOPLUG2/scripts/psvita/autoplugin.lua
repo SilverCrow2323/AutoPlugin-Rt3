@@ -26,6 +26,10 @@ function plugins_installation(obj)
 	elseif obj.path == "PSVshellPlus_Kernel.skprx" and ( __VERSION != "3.60" and __VERSION != "3.65") then os.message(LANGUAGE["INSTALLP_CWARNING_360_365"])
 	elseif obj.path == "AutoBoot.suprx" and tai.find("main","ux0:data/VITADB/vdb_daemon.suprx") then os.message(LANGUAGE["INSTALLP_WARNING_AUTOBOOT"])
 	elseif obj.path == "vitamemio_kernel.skprx" and (tai.find("KERNEL","storageturbo_kernel.skprx") or tai.find("main","storageturbo.suprx")) then os.message(LANGUAGE["INSTALLP_WARNING_VITAMEMIO_TURBOSTORAGE"])
+	elseif obj.path == "vitaflux.skprx" and not (files.exists("ux0:QuickMenuReborn/") or files.exists("ur0:QuickMenuReborn/")) then os.message(LANGUAGE["INSTALLP_WARNING_VITAFLUX_QMR"])
+	elseif obj.path == "vitaflux.skprx" and tai.find("KERNEL","vitabright.skprx") then os.message(LANGUAGE["INSTALLP_WARNING_VITAFLUX_COLOR"])
+	elseif obj.path == "vitastream.skprx" and tai.find("KERNEL","vitacam.skprx") then os.message(LANGUAGE["INSTALLP_WARNING_VITASTREAM_CONFLICT"])
+	elseif obj.path == "vitacam.skprx" and tai.find("KERNEL","vitastream.skprx") then os.message(LANGUAGE["INSTALLP_WARNING_VITACAM_CONFLICT"])
 	elseif obj.hw and hw.model() != obj.hw then os.message(LANGUAGE["INSTALLP_WARNING_VITATV"])
 	else
 
@@ -290,6 +294,10 @@ function plugins_installation(obj)
 				-- section3 reuses path2 (e.g. turbo storage)
 				tai.put(obj.section3, path_tai..obj.path2)
 			end
+		end
+		if obj.qm then
+			local qm_path = files.exists("ux0:QuickMenuReborn/") and "ux0:QuickMenuReborn/" or "ur0:QuickMenuReborn/"
+			if files.exists(qm_path) then files.copy(path_plugins..obj.qm, qm_path) end
 		end
 
 		--Extra
