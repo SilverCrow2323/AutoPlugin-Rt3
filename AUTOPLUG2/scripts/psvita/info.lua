@@ -140,6 +140,9 @@ function plugin_show_guide(obj)
 				items[#items+1] = { kind = "table_row", columns = section.table.rows[r], height = 26 }
 			end
 		end
+		if section.chart then
+			items[#items+1] = { kind = "chart", chart = section.chart, height = 170 }
+		end
 		if section.image then
 			local image_path = section.image
 			if image_path:sub(1,10) != "resources/" then image_path = "resources/plugin_guides/"..image_path end
@@ -205,6 +208,28 @@ function plugin_show_guide(obj)
 					else draw.fillrect(panel_x+16,y,panel_w-32,item.height,color.black:a(120)) end
 					for c=1,#cols do
 						screen.print(panel_x+24+(c-1)*cell_w,y+5,tostring(cols[c]),0.68,item.kind == "table_header" and color.yellow or color.white,0x0,__ALEFT,cell_w-12)
+					end
+				elseif item.kind == "chart" then
+					local chart = item.chart or {}
+					local values = chart.values or {}
+					if chart.title then screen.print(panel_x+22,y+3,chart.title,0.76,color.yellow,0x0,__ALEFT,850) end
+					local max_value = 1
+					for j=1,#values do
+						local v = tonumber(values[j].value) or 0
+						if v > max_value then max_value = v end
+					end
+					local base_y = y+137
+					local chart_x = panel_x+28
+					local chart_w = panel_w-64
+					draw.fillrect(chart_x,base_y,chart_w,2,color.gray:a(180))
+					local slot_w = chart_w/math.max(1,#values)
+					for j=1,#values do
+						local bar_h = math.floor((tonumber(values[j].value) or 0)/max_value*92)
+						local bar_x = chart_x+(j-1)*slot_w+8
+						local bar_width = math.max(8,slot_w-16)
+						draw.fillrect(bar_x,base_y-bar_h,bar_width,bar_h,color.new(65,145,215))
+						screen.print(bar_x+bar_width/2,base_y-bar_h-17,tostring(values[j].value or ""),0.56,color.white,0x0,__ACENTER)
+						screen.print(bar_x+bar_width/2,base_y+5,tostring(values[j].label or ""),0.54,color.gray,0x0,__ACENTER,slot_w-4)
 					end
 				elseif item.kind == "image" then
 					item.img:blit(panel_x+22,y)
