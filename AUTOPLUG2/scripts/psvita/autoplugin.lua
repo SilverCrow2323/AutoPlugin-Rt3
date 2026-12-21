@@ -474,6 +474,10 @@ function autoplugin()
 
 			__DRAW_PLUGIN_ICON(tb_cop[i],10,y)
 			tb_cop[i].len = screen.print(42,y, tb_cop[i].name, 1.0,color.white,color.blue:a(175),__ALEFT)
+			local destination = string.upper(tb_cop[i].section or "?")
+			if tb_cop[i].section2 or tb_cop[i].section3 or tb_cop[i].path2 or tb_cop[i].path3 then destination = "MULTI" end
+			local destination_color = __ICON_COLOR(tb_cop[i])
+			screen.print(890,y,destination,0.65,destination_color,0x0,__ARIGHT)
 
 			idx = tai.find(tb_cop[i].section,tb_cop[i].path)
 
@@ -534,7 +538,7 @@ function autoplugin()
 			end
 
 			if tb_cop[scr.sel].section then
-				screen.print(950, 435, tb_cop[scr.sel].section,1,color.yellow, 0x0,__ARIGHT)
+				screen.print(950, 435, "*"..tb_cop[scr.sel].section,1,color.yellow, 0x0,__ARIGHT)
 			end
 			if tb_cop[scr.sel].path then
 				screen.print(950, 457, tb_cop[scr.sel].path,1,color.yellow, 0x0,__ARIGHT)
