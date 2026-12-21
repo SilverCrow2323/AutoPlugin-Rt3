@@ -55,8 +55,7 @@ function plugin_uninstall_record(obj)
 		local item = targets[i]
 		if item.section and item.path then
 			local section = string.upper(item.section)
-			local is_secondary = i > 1
-			local shared_dependency = is_secondary and required_by_another_plugin(item.path,item.section)
+			local shared_dependency = required_by_another_plugin(item.path,item.section)
 			if not shared_dependency then
 				local idx = tai.find(item.section, item.path)
 				if idx != nil then
@@ -89,7 +88,7 @@ function plugin_uninstall_record(obj)
 				table.insert(cont, line)
 			end
 		end
-		files.write("ur0:tai/boot_config.txt", table.concat(cont, "\\n"))
+		files.write("ur0:tai/boot_config.txt", table.concat(cont, "\n"))
 	end
 
 	if removed then
