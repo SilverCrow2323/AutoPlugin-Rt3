@@ -516,19 +516,6 @@ function plugin_execute_install(obj)
     return true
 end
 
-function plugin_install_selected(obj)
-	if not obj then return false end
-	local companion = plugin_companion_details(obj)
-	if companion then
-		local choice = companion_overlay(companion)
-		if choice == "cancel" then return false end
-		install_from_detail(obj, choice == "both")
-	else
-		install_from_detail(obj, true)
-	end
-	return true
-end
-
 function plugin_info(obj)
     if not obj then return end
     local onNetGetFileOld = onNetGetFile
