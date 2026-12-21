@@ -127,7 +127,7 @@ function psvita_plugins_online()
 
 						if download_plugin_assets(Online_Plugins[j], tmpdir) then
 							if back2 then back2:blit(0,0) end
-							message_wait(LANGUAGE["UPDATE_PLUGIN"].."\\n\\n"..Online_Plugins[j].name)
+							message_wait(LANGUAGE["UPDATE_PLUGIN"].."\n\n"..Online_Plugins[j].name)
 							os.delay(1000)
 							table.insert(tmp_plugins,Online_Plugins[j])
 							__flag = true
@@ -190,7 +190,7 @@ function psvita_plugins_online()
 			if download_plugin_assets(Online_Plugins[i], tmpdir) then
 				cont_global:set(tonumber(cont_global:get())-1)
 				if back2 then back2:blit(0,0) end
-				message_wait(LANGUAGE["UPDATE_PLUGIN"].."\\n\\n"..Online_Plugins[i].name)
+				message_wait(LANGUAGE["UPDATE_PLUGIN"].."\n\n"..Online_Plugins[i].name)
 				os.delay(1500)
 				table.insert(tmp_plugins,Online_Plugins[i])
 				tmp_plugins[#tmp_plugins].new = true
