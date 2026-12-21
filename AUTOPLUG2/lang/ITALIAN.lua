@@ -738,3 +738,13 @@ ITALIAN["PLUGIN_CATEGORY_HINT"] = "SINISTRA/DESTRA: categoria  |  L: cerca  |  R
 ITALIAN["INSTALLP_DESC_ADCONTID"] = "Plugin diagnostico kernel che registra l'addcont/content ID quando un gioco chiama sceAppMgrDrmOpen. Non può estrarre ID ottenuti tramite sceIoDopen/sceIoDread."
 ITALIAN["INSTALLP_DESC_GAMECARDMICROSD"] = "Driver legacy per adattatore gamecard-to-microSD (gamesd). Sostituisce il driver di archiviazione e non va usato insieme a YAMT, StorageMgr, vita-memio o Turbo Storage."
 ITALIAN["INSTALLP_WARNING_GAMECARDMICROSD_CONFLICT"] = "gamecard-microsd è un driver di archiviazione alternativo. Rimuovi YAMT, StorageMgr, vita-memio e Turbo Storage prima di installarlo."
+
+-- Brewology page 7 imports
+ITALIAN["INSTALLP_DESC_PSVGAMESD"] = "Componente kernel per estrarre le cartucce fisiche Vita e avviare i dump ottenuti. Richiede l'applicazione utente psvgamesd corrispondente dal progetto upstream."
+ITALIAN["INSTALLP_DESC_NOPSMWHITELIST"] = "Disabilita la whitelist di PlayStation TV per i giochi PlayStation Mobile. Solo hardware PlayStation TV."
+ITALIAN["INSTALLP_DESC_SHIPLOG"] = "Backend di logging kernel per homebrew e plugin utente/kernel. Include la VPK companion ShipLog opzionale; supporta logging su file o rete."
+ITALIAN["INSTALLP_DESC_DYNCLOCKVITA"] = "Controllo dinamico automatico di overclock/underclock. Si apre con SELECT + SU e si chiude con SELECT + GIÙ. Non combinarlo con altri plugin di gestione clock."
+ITALIAN["INSTALLP_DESC_VITASTORAGE"] = "Fork legacy di StorageMgr per montare e reindirizzare dispositivi di archiviazione. La configurazione è compatibile con StorageMgr, ma è un driver alternativo e non va usato con YAMT/StorageMgr/Memio/Turbo Storage."
+ITALIAN["INSTALLP_DESC_NOPSLOCK"] = "Impedisce ad app ufficiali e homebrew di bloccare il tasto PS. Mantienilo solo sotto *main: l'autore avverte che *ALL può bloccare la shell."
+ITALIAN["INSTALLP_WARNING_STORAGE_DRIVER_CONFLICT"] = "VitaStorage è un gestore di archiviazione alternativo. Rimuovi YAMT, StorageMgr, gamecard-microsd, vita-memio e Turbo Storage prima di installarlo."
+ITALIAN["INSTALLP_WARNING_DYNCLOCK_CONFLICT"] = "DynClockVita modifica i clock CPU/GPU ed è in conflitto con altri strumenti di gestione clock come CPU Tweaks e i menu PSV VSH/PSVshell."
