@@ -108,7 +108,7 @@ function plugin_uninstall_record(obj)
 		if files.exists(qm_path.."qmr_plugin.rco") then files.delete(qm_path.."qmr_plugin.rco") end
 	end
 	-- Remove explicitly declared QuickMenu assets, but leave unrelated data untouched.
-	local qm_path = files.exists("ux0:QuickMenuReborn/") and "ux0:QuickMenuReborn/" or "ur0:QuickMenuReborn/"
+	local qm_path = quickmenu_reborn_data_path()
 	if obj.qm and files.exists(qm_path..obj.qm) then files.delete(qm_path..obj.qm) end
 	if obj.qm2 and files.exists(qm_path..obj.qm2) then files.delete(qm_path..obj.qm2) end
 
