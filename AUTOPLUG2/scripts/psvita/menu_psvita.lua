@@ -31,9 +31,6 @@ local installp_callback = function ()
 	autoplugin()
 end
 
-local uinstallp_callback = function ()
-	pluginsmanager()
-end
 
 local onlineplugins_callback = function ()
 	psvita_plugins_online()
