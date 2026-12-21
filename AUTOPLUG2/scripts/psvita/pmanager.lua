@@ -29,6 +29,19 @@ function plugin_uninstall_record(obj)
 	-- QuickMenuReborn add-ons reuse the host plugin entry. Uninstalling an
 	-- add-on must not remove QuickMenuReborn itself.
 	local qmr_addon = obj.path == "QuickMenuReborn.suprx" and obj.config != nil
+	if obj.path == "QuickMenuReborn.suprx" and not qmr_addon and type(plugins) == "table" then
+		for i=1,#plugins do
+			local other = plugins[i]
+			if other.path == obj.path and other.config and other.configpath then
+				local addon_file = other.configpath..other.config
+				local addon_kernel = other.path2 and other.section2 and tai.find(other.section2,other.path2) != nil
+				if files.exists(addon_file) or addon_kernel then
+					os.message("Prima disinstalla le estensioni QuickMenuReborn presenti nel portale.")
+					return false
+				end
+			end
+		end
+	end
 	local targets = {
 		{ section = obj.section, path = obj.path },
 		{ section = obj.section2, path = obj.path2 },
