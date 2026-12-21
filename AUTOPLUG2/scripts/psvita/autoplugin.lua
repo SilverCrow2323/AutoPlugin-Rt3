@@ -509,6 +509,7 @@ function autoplugin()
 		if not qmr_addon then check(obj.section,obj.path) end
 		if obj.path2_copy_only then check(nil,obj.path2,true) else check(obj.section2,obj.path2) end
 		if obj.path3 then check(obj.section3,obj.path3) end
+		if obj.path == "cpu_tweaks.skprx" and obj.config then checks[#checks+1] = files.exists(path_tai..obj.config) end
 		if qmr_addon and obj.configpath and obj.config then checks[#checks+1] = files.exists(quickmenu_reborn_data_path()..obj.config) end
 		if #checks == 0 then return "NON VERIFICATO",color.gray end
 		local present = 0
@@ -529,6 +530,9 @@ function autoplugin()
 
 	local function component_label(path,fallback)
 		if not path then return fallback or "" end
+		if path == "VitaShadeAudio.suprx" then return "AUDIO" end
+		if path == "vitamemio_hud.skprx" then return "HUD" end
+		if path == "vitamemio.suprx" then return "SETTINGS" end
 		local name = files.nopath(path):gsub("%.[%w]+$",""):gsub("_"," ")
 		return string.upper(name)
 	end
@@ -778,14 +782,16 @@ function autoplugin()
 				screen.print(17,y+10,string.format("%03d",i),0.73,color.gray,0x0,__ALEFT)
 				draw_puzzle_icon(obj,57,y+19,primary_category)
 				screen.print(103,y+4,plugin_title(obj),1.12,color.white,color.blue,__ALEFT,540)
-				screen.print(663,y+9,obj.v or "VERSIONE N/D",0.68,color.gray,0x0,__ALEFT,115)
-				draw_component_status(786,y+7,"PLUGIN",status == "INSTALLATO",status == "PARZIALE")
+				screen.print(655,y+9,obj.v or "VERSIONE N/D",0.68,color.gray,0x0,__ALEFT,86)
+				draw_component_status(750,y+7,"PLUGIN",status == "INSTALLATO",status == "PARZIALE")
 
 				draw.fillrect(104,y+34,8,8,category_color(primary_category))
 				screen.print(119,y+31,category_text.."  ·  "..author,0.76,color.new(190,198,210),0x0,__ALEFT,600)
 				if obj.path2 then
 					local second_ok = component_installed(obj.section2,obj.path2,obj.path2_copy_only)
 					draw_component_status(735,y+32,component_label(obj.path2,"COMPONENTE 2"),second_ok,false)
+				elseif obj.path == "cpu_tweaks.skprx" and obj.config then
+					draw_component_status(735,y+32,"INI / CONFIG",files.exists(path_tai..obj.config),false)
 				elseif companion then
 					draw.rect(735,y+33,12,12,color.new(220,175,75))
 					screen.print(753,y+31,"APP · "..(companion.name or "COMPLEMENTARE"),0.64,color.new(220,175,75),0x0,__ALEFT,190)
@@ -793,6 +799,8 @@ function autoplugin()
 					screen.print(920,y+32,"GUIDA △",0.68,color.new(120,190,235),0x0,__ARIGHT)
 				end
 
+				draw.fillrect(104,y+56,8,7,category_color(primary_category))
+				draw.rect(104,y+56,8,7,color.new(225,230,238))
 				screen.print(104,y+53,obj.desc or "Nessuna descrizione disponibile.",0.78,color.new(205,211,220),0x0,__ALEFT,obj.path3 and 600 or 820)
 				if obj.path3 then
 					local third_ok = component_installed(obj.section3,obj.path3,false)
@@ -850,7 +858,7 @@ function autoplugin()
 		end
 
 		if buttons.released.triangle and scr.maxim > 0 and list[scr.sel] and plugin_has_guide and plugin_has_guide(list[scr.sel]) then
-			open_guide_overlay(list[scr.sel])
+			plugin_open_guide(list[scr.sel])
 		end
 		if buttons.up or buttons.analogly < -60 then if scr:up() then end end
 		if buttons.down or buttons.analogly > 60 then if scr:down() then end end

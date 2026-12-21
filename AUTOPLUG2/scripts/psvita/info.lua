@@ -65,6 +65,10 @@ local function plugin_installed(obj)
         count += 1
         if files.exists("ur0:tai/"..obj.path2) then installed += 1 end
     end
+    if obj.path == "cpu_tweaks.skprx" and obj.config then
+        count += 1
+        if files.exists("ur0:tai/"..obj.config) then installed += 1 end
+    end
     if obj.path == "QuickMenuReborn.suprx" and obj.config and obj.configpath then
         count += 1
         if files.exists(quickmenu_reborn_data_path()..obj.config) then installed += 1 end
@@ -439,6 +443,10 @@ local function open_guide_overlay(obj)
         if buttons.start then exit_bye_bye() end
         vol_mp3()
     end
+end
+
+function plugin_open_guide(obj)
+    return open_guide_overlay(obj)
 end
 
 local function companion_overlay(companion)
