@@ -437,7 +437,8 @@ function autoplugin()
 		for k=1,#tb_cop_all do
 			local obj = tb_cop_all[k]
 			local category_match = selected_category == "ALL" or obj.category == selected_category
-			local search_match = q == "" or string.lower(obj.name or ""):find(q,1,true) or string.lower(obj.path or ""):find(q,1,true)
+			local searchable = string.lower((obj.name or "").." "..(obj.path or "").." "..(obj.path2 or "").." "..(obj.path3 or "").." "..(obj.desc or "").." "..(obj.v or "").." "..(obj.section or ""))
+			local search_match = q == "" or searchable:find(q,1,true)
 			if category_match and search_match then filtered[#filtered+1] = obj end
 		end
 		__SHOWING_FILTERED = q ~= "" or selected_category ~= "ALL"
