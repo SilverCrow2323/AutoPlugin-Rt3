@@ -504,3 +504,30 @@ FTP Everywhere is already present in the existing catalog and is not duplicated.
 Existing online entries updated: VitaCompanion 1.06 → 1.13 and Wi-Fi Turbo 0.7.0 → 0.7.2. Wi-Fi Turbo's QuickMenuReborn module is now refreshed when that plugin is updated.
 
 VPK-only entries (for example Accessory Mount Plugin) are deliberately not inserted into the taiHEN plugin list. They belong in a separate homebrew-app catalogue so the app does not mistake a VPK for a loadable SKPRX/SUPRX.
+
+### Further Brewology page 2 imports
+
+| Plugin | Version | Layout / special handling |
+| --- | --- | --- |
+| Quick Menu Minus | 1.0.0 | `*main`; installer blocks it when Quick Menu Plus or QuickMenuReborn is active. |
+| Screenshot NoShard | 1.2.0 | `*NPXS10036` (Photos app). |
+| randomize-mac | 0.1 | `*KERNEL`; changes MAC on every boot and may affect Wi-Fi/router rules. |
+| Vita2TV USB Fix | 0.1.0 | `*KERNEL`; experimental USB streaming fix. |
+| ds4vita Japanese Layout Edition | 1.0 | `*KERNEL`; replaces the standard `ds4vita.skprx` build. |
+| uac-pstv | 1.4 | `*KERNEL`; restricted to PlayStation TV hardware. |
+| psvita-usb-audio-midi | 0.2 | `*KERNEL`; USB MIDI/audio gadget. |
+| PasteUnlockFix | h-encore1 | `*main`; h-encore-specific clipboard popup fix. |
+| ps-vita-mqtt | 0.1.3 | `*main`; requires a manually created MQTT config and uses plain HTTP without TLS. |
+| pngshot-ssu | 1.0.0 | `*main` + `*NPXS10004`; external screenshot uploads use plain HTTP. |
+| Vita MP4 Recorder | 0.5 | `*KERNEL` + `*main`. |
+| GR544P | 4.0 | `*ALL`; Gravity Rush-specific patch. |
+| novsync | 1.0 | `*ALL`; per-game VSync disable. |
+
+reVita was updated to the Extended 1.1 fork, including `reVitaMotion.suprx` under `*main` and its ioplus dependency.
+
+### Adrenaline / PSP plugin imports
+
+- Adrenaline Disc Swap 0.2.0 (`adrenaline_disc_swap.prx`, `game.txt`).
+- UMD Driver Probe 0.1.0 (`umd_driver_probe.prx`, `game.txt`; SELECT + L + R writes a diagnostic log).
+
+These are stored in the separate PSP plugin catalogue and installed under `ux0:pspemu/seplugins/`, not taiHEN.
