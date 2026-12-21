@@ -707,3 +707,13 @@ ITALIAN["INSTALLP_DESC_VMASSS"] = "Crea un RAM disk temporaneo da 32 MiB montato
 ITALIAN["INSTALLP_WARNING_VITA_FILTER_CONFLICT"] = "VitaBilinear e Vita Nearest Neighbour modificano entrambi il campionamento texture. Rimuovi l'altro filtro prima di installare questo."
 ITALIAN["INSTALLP_WARNING_MAC_SPOOFER_CONFLICT"] = "Mac address spoofer e randomize-mac modificano entrambi il MAC della Vita. Rimuovi l'altro plugin MAC prima di installare questo."
 ITALIAN["INSTALLP_WARNING_VMASSS_CONFLICT"] = "Virtual mass storage prende il controllo di uma0 come RAM disk temporaneo. È in conflitto con YAMT, StorageMgr e altri plugin che montano o usano uma0: non installarlo con il tuo setup attuale."
+
+-- Brewology page 5 descriptions
+ITALIAN["INSTALLP_DESC_SYSDUALTOUCH"] = "Permette di navigare nei menu di sistema usando anche il touchpad posteriore oltre al touchscreen frontale. I tocchi posteriori hanno priorità."
+ITALIAN["INSTALLP_DESC_BOOTMENU"] = "Menu di avvio in stile GRUB per lanciare VitaLinux Baremetal Loader. Pensato per Ensō; con SD2Vita deve essere caricato dopo il plugin di archiviazione oppure il payload va messo sulla memory card Sony. Tieni Triangolo/POWER dopo il logo PS per saltarlo."
+ITALIAN["INSTALLP_DESC_PSVSHMENU"] = "Menu VSH in gioco per clock CPU/GPU, batteria, Impostazioni e comandi di alimentazione. Richiede kuio.skprx; si apre con L + R + START."
+ITALIAN["INSTALLP_DESC_TRIGGERREMAP"] = "Rimappa R2/L2 su posizioni del touchpad posteriore. Richiede un TriggerRemap.txt creato manualmente in ux0:data/ oppure la VPK configuratore opzionale."
+ITALIAN["INSTALLP_DESC_VITABOOTSOUND"] = "Riproduce un jingle WAV personalizzato all'avvio. Aggiungi manualmente ur0:tai/bootsound.wav; WAV sotto 1 MiB, mono o stereo, massimo 48 kHz."
+ITALIAN["INSTALLP_DESC_MAKEPSMGREATAGAIN"] = "Modifica le applicazioni PlayStation Mobile Developer: ripristina il comportamento delle licenze di pubblicazione e l'accesso USB seriale. Solo per setup di sviluppo PSM."
+ITALIAN["GE_PATCH_DESC"] = "Plugin PSP per Adrenaline che abilita il rendering a risoluzione nativa in una lista limitata di giochi PSP. Sperimentale: alcuni titoli possono avere filmati o colori errati."
+ITALIAN["REMASTEREDCONTROLS_DESC"] = "Patch dual-analog per Adrenaline dedicata alla versione PSP di Tony Hawk's Project 8 / Tony Hawk Remastered. Installare in seplugins e abilitarla per i giochi PSP."
