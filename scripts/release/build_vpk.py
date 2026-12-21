@@ -20,10 +20,15 @@ def parse_release_version(value: str) -> tuple[int, int, str]:
     match = re.fullmatch(r"v?(\d+)\.(\d+)\.(\d+)(?:[-+][0-9A-Za-z.-]+)?", value)
     if not match:
         raise SystemExit(f"Formato versione non valido: {value!r}")
-    major, minor = int(match.group(1)), int(match.group(2))
+    major = int(match.group(1))
+    minor_label = match.group(2).zfill(2)
+    if len(minor_label) != 2:
+        raise SystemExit("La minor version deve contenere al massimo due cifre esadecimali.")
+    # AutoPlugin2 encodes the minor version as hex (0x21 is displayed as 2.21).
+    minor = int(minor_label, 16)
     if major > 255 or minor > 255:
         raise SystemExit("Major/minor non compatibili con il formato versione Vita.")
-    return major, minor, f"{major:02d}.{minor:02d}"
+    return major, minor, f"{major:02d}.{minor_label}"
 
 
 def read_sfo_string(data: bytes, wanted_key: str) -> tuple[str, int, int, int, int]:
