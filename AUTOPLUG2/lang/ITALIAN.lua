@@ -748,3 +748,13 @@ ITALIAN["INSTALLP_DESC_VITASTORAGE"] = "Fork legacy di StorageMgr per montare e 
 ITALIAN["INSTALLP_DESC_NOPSLOCK"] = "Impedisce ad app ufficiali e homebrew di bloccare il tasto PS. Mantienilo solo sotto *main: l'autore avverte che *ALL può bloccare la shell."
 ITALIAN["INSTALLP_WARNING_STORAGE_DRIVER_CONFLICT"] = "VitaStorage è un gestore di archiviazione alternativo. Rimuovi YAMT, StorageMgr, gamecard-microsd, vita-memio e Turbo Storage prima di installarlo."
 ITALIAN["INSTALLP_WARNING_DYNCLOCK_CONFLICT"] = "DynClockVita modifica i clock CPU/GPU ed è in conflitto con altri strumenti di gestione clock come CPU Tweaks e i menu PSV VSH/PSVshell."
+
+-- Brewology page 8 imports
+ITALIAN["INSTALLP_DESC_SOUNDPLAYDISABLE"] = "Disabilita automaticamente il suono dell'otturatore della fotocamera quando scatti foto o registri video."
+ITALIAN["INSTALLP_DESC_MACADDRESSHIDDEN"] = "Nasconde l'indirizzo MAC della Vita nell'interfaccia di sistema. Non randomizza né modifica il vero indirizzo di rete."
+ITALIAN["INSTALLP_DESC_HENKAKUSETTINGSMOD"] = "Aggiunge opzioni extra nell'area delle impostazioni HENkaku dell'app Impostazioni. Si carica sotto NPXS10015."
+ITALIAN["INSTALLP_DESC_VITAFPS"] = "Semplice overlay contatore FPS per giochi e applicazioni."
+ITALIAN["INSTALLP_DESC_UCLOCKVITA"] = "Riduce i clock CPU/GPU/BUS per risparmiare batteria. Non combinarlo con CPU Tweaks, DynClockVita, PSV VSH Menu o i controlli clock di PSVshell."
+ITALIAN["INSTALLP_DESC_ADRBUBBLEBOOTER"] = "Avvia direttamente contenuti PSP, PS1 e altri supportati da una bolla Adrenaline mantenendo plugin, filtri e save state di Adrenaline."
+ITALIAN["INSTALLP_DESC_LASTSECONDS"] = "Aggiunge i secondi all'orologio della barra di stato della LiveArea."
+ITALIAN["INSTALLP_WARNING_UCLOCK_CONFLICT"] = "Uclockvita modifica i clock CPU/GPU/BUS ed è in conflitto con altri plugin di gestione clock come CPU Tweaks, DynClockVita e PSVshell."
