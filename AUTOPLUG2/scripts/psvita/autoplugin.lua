@@ -384,23 +384,62 @@ function autoplugin()
 		end
 	end
 
-	-- Search state
-	local __SEARCH_QUERY   = ""
+	-- Store categories and destination-aware custom icons.
+	local __CATEGORIES = {"ALL", "QUICKMENU", "BOOT", "CFW", "HENKAKU", "STORAGE", "DISPLAY", "PERFORMANCE", "CONTROLLERS", "NETWORK", "GAMES", "ADRENALINE", "SYSTEM"}
+	local __CATEGORY_INDEX = 1
+	local __SEARCH_QUERY = ""
 	local __SHOWING_FILTERED = false
+
+	local function __PLUGIN_CATEGORY(obj)
+		if obj.category then return obj.category end
+		local s = string.lower((obj.name or "").." "..(obj.path or "").." "..(obj.path2 or "").." "..(obj.path3 or ""))
+		local function has(words)
+			for i=1,#words do if s:find(words[i],1,true) then return true end end
+			return false
+		end
+		if has({"quickmenu","quick menu","quicklauncher","quick_menu","vitaflux"}) then return "QUICKMENU" end
+		if has({"coldboot","autoboot","bootsound","boot_splash","boot splash","bootlogo","boot logo","bootsequence","boot sequence"}) then return "BOOT" end
+		if has({"yamt","storagemgr","usbmc","memio","storageturbo","storage turbo","vmass","sd2vita","sd2vita"}) then return "STORAGE" end
+		if has({"henkaku","enso","ensō","taihen","itls"}) then return "HENKAKU" end
+		if has({"0syscall6","nonpdrm","nonpdrm","repatch","ioplus","iostaging","kubridge","fd_fix","nopspemudrm","no psp emu drm"}) then return "CFW" end
+		if has({"vitacheat","vitagrafix","gr544p","project diva","ratchet","title id","game patch","unitytweaks","unity tweaks"}) then return "GAMES" end
+		if has({"adrenaline","pspemu","psp2xmb","psp2 xmb","vitacheat psp"}) then return "ADRENALINE" end
+		if has({"bluetooth","ds3vita","ds4vita","ds34vita","repad","dualshock","dualsense","viimote","vitastick","controller"}) then return "CONTROLLERS" end
+		if has({"udcd","vitastream","vitacam","vita cam","vitadock","usb","ftp","wifi","wi-fi","network","mqtt"}) then return "NETWORK" end
+		if has({"vitabright","vitashade","staybright","noled","screen","display","colour","color","brightness","bilinear","nearest"}) then return "DISPLAY" end
+		if has({"cpu","clock","power","lolita","psvshell","vitacontrol","affinity","tweaks","performance"}) then return "PERFORMANCE" end
+		return "SYSTEM"
+	end
+
+	local function __ICON_COLOR(obj)
+		if obj.section2 or obj.section3 or obj.path2 or obj.path3 then return color.new(30,165,170) end
+		local section = string.upper(obj.section or "")
+		if section == "KERNEL" then return color.new(205,65,65) end
+		if section == "MAIN" then return color.new(55,125,220) end
+		if section == "ALL" then return color.new(55,160,95) end
+		if section == "NPXS10015" or section == "NPXS10036" then return color.new(220,145,45) end
+		return color.new(145,90,190)
+	end
+
+	local function __DRAW_PLUGIN_ICON(obj,x,y)
+		local marks = {ALL="*", QUICKMENU="QM", BOOT="BT", CFW="CF", HENKAKU="HE", STORAGE="SD", DISPLAY="DS", PERFORMANCE="PF", CONTROLLERS="CT", NETWORK="NW", GAMES="GM", ADRENALINE="PS", SYSTEM="SY"}
+		draw.fillrect(x,y-2,23,23,__ICON_COLOR(obj))
+		screen.print(x+11,y+3,marks[obj.category] or "PL",0.55,color.white,0x0,__ACENTER)
+	end
+
+	for i=1,#tb_cop_all do tb_cop_all[i].category = __PLUGIN_CATEGORY(tb_cop_all[i]) end
+
 	local __REBUILD_LIST = function()
 		local filtered = {}
-		if __SEARCH_QUERY == "" then
-			for k = 1, #tb_cop_all do filtered[#filtered+1] = tb_cop_all[k] end
-			__SHOWING_FILTERED = false
-		else
-			local q = string.lower(__SEARCH_QUERY)
-			for k = 1, #tb_cop_all do
-				if string.lower(tb_cop_all[k].name):find(q, 1, true) then
-					filtered[#filtered+1] = tb_cop_all[k]
-				end
-			end
-			__SHOWING_FILTERED = true
+		local q = string.lower(__SEARCH_QUERY or "")
+		local selected_category = __CATEGORIES[__CATEGORY_INDEX]
+		for k=1,#tb_cop_all do
+			local obj = tb_cop_all[k]
+			local category_match = selected_category == "ALL" or obj.category == selected_category
+			local search_match = q == "" or string.lower(obj.name or ""):find(q,1,true) or string.lower(obj.path or ""):find(q,1,true)
+			if category_match and search_match then filtered[#filtered+1] = obj end
 		end
+		__SHOWING_FILTERED = q ~= "" or selected_category ~= "ALL"
 		return filtered
 	end
 
@@ -419,11 +458,9 @@ function autoplugin()
 		if snow then stars.render() end
 		wave:blit(0.7,50)
 
-		if __SHOWING_FILTERED and __SEARCH_QUERY ~= "" then
-			screen.print(10,15,LANGUAGE["LIST_PLUGINS"].." "..#tb_cop.." [ "..__SEARCH_QUERY.." ]",1,color.white)
-		else
-			screen.print(10,15,LANGUAGE["LIST_PLUGINS"].." "..#tb_cop,1,color.white)
-		end
+		local category_label = LANGUAGE["PLUGIN_CATEGORY_"..__CATEGORIES[__CATEGORY_INDEX]] or __CATEGORIES[__CATEGORY_INDEX]
+		screen.print(10,15,LANGUAGE["LIST_PLUGINS"].." "..#tb_cop.."  |  "..category_label,1,color.white)
+		if __SEARCH_QUERY ~= "" then screen.print(10,38,"["..__SEARCH_QUERY.."]",0.75,color.yellow) end
 
 		--Partition
 		draw.fillrect(860,0,100,47, color.green:a(90))
@@ -435,7 +472,8 @@ function autoplugin()
 
 			if i == scr.sel then draw.offsetgradrect(3,y-9,944,33,color.shine:a(75),color.shine:a(135),0x0,0x0,21) end
 
-			tb_cop[i].len = screen.print(40,y, tb_cop[i].name, 1.0,color.white,color.blue:a(175),__ALEFT)
+			__DRAW_PLUGIN_ICON(tb_cop[i],10,y)
+			tb_cop[i].len = screen.print(42,y, tb_cop[i].name, 1.0,color.white,color.blue:a(175),__ALEFT)
 
 			idx = tai.find(tb_cop[i].section,tb_cop[i].path)
 
@@ -516,9 +554,9 @@ function autoplugin()
 			end
 		end
 
-		-- Search hint
+		-- Store controls: L search, R clear, left/right change category.
 		screen.print(480, 460, LANGUAGE["SEARCH_PLUGIN_LABEL"], 1.0, color.white, color.blue, __ACENTER)
-		screen.print(480, 484, LANGUAGE["SEARCH_PLUGIN_HINT"], 1.0, color.yellow, color.blue, __ACENTER)
+		screen.print(480, 484, LANGUAGE["PLUGIN_CATEGORY_HINT"] or "LEFT/RIGHT: category  |  L: search  |  R: clear", 0.85, color.yellow, color.blue, __ACENTER)
 
 		if buttonskey then buttonskey:blitsprite(10,495,scancel) end
 		screen.print(45,498,LANGUAGE["STRING_BACK"],1,color.white,color.black, __ALEFT)
@@ -568,6 +606,23 @@ function autoplugin()
 		if scr.maxim > 0 then
 
 			if buttons.left or buttons.right then xscr1 = 10 end
+			if buttons.released.left then
+				__CATEGORY_INDEX -= 1
+				if __CATEGORY_INDEX < 1 then __CATEGORY_INDEX = #__CATEGORIES end
+				tb_cop = __REBUILD_LIST()
+				scr = newScroll(tb_cop,limit)
+				scr.ini,scr.sel = 1,1
+				if #tb_cop < limit then scr.lim = #tb_cop end
+				xscr1 = 10
+			elseif buttons.released.right then
+				__CATEGORY_INDEX += 1
+				if __CATEGORY_INDEX > #__CATEGORIES then __CATEGORY_INDEX = 1 end
+				tb_cop = __REBUILD_LIST()
+				scr = newScroll(tb_cop,limit)
+				scr.ini,scr.sel = 1,1
+				if #tb_cop < limit then scr.lim = #tb_cop end
+				xscr1 = 10
+			end
 
 			if buttons.up or buttons.analogly < -60 then
 				if scr:up() then xscr1 = 10	end
