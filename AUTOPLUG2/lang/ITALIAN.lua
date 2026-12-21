@@ -23,6 +23,8 @@ ITALIAN["MENU_EXIT"] =                                  "Esci"
 --Options PSVITA
 ITALIAN["MENU_PSVITA_TITLE"] =                          "Opzioni PSVita"
 ITALIAN["MENU_PSVITA_INSTALL_PLUGINS"] =                "Installa Plugin"
+ITALIAN["MENU_PSVITA_UNINSTALL_PLUGINS"] =              "Disinstalla Plugin"
+ITALIAN["MENU_PSVITA_UNINSTALL_PLUGINS_DESC"] =         "Disinstalla i plugin facilmente e semplicemente"
 ITALIAN["MENU_PSVITA_INSTALL_SD2VITA"] =                "Installa il Plugin SD2VITA"
 ITALIAN["MENU_PSVITA_CONFIGURE_SD2VITA"] =              "Configura Plugin per SD2VITA"
 ITALIAN["MENU_PSVITA_CHECK_ONLINE_PLUGINS"] =           "Controlla gli aggiornamenti dei plugin"
