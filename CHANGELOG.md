@@ -1,5 +1,11 @@
 # Changelog
 
+## 3.0.0-beta.6
+
+- Boot Pit-Stop, a new plugin (experimental): hold R + Square at start for a recovery menu. Start without plugins or with storage drivers only, leave out or turn off single plugins, choose what goes on ux0: for that start, read the logs, restart, turn off.
+- It logs every plugin that taiHEN loads, with its result. If one stops the start, the next time the menu opens by itself and goes on without it.
+- Config & boot > Boot Pit-Stop: the logs of the last starts, and the offer to turn off the plugin that stopped one.
+
 ## 3.0.0-beta.5
 
 - Two editions: Standard downloads the plugin files when they are needed, Full has them inside. *Settings > Download all the files* turns the first into the second.

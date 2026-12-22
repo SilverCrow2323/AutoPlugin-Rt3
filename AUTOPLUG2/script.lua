@@ -162,6 +162,7 @@ if ini.read(__PATH_INI,"WARNING","hide","0") != "1" then
 end
 
 check_start()
+pitstop_start()
 
 --Main Cycle
 dofile("menu.lua")

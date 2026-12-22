@@ -186,6 +186,7 @@ FILES = {
 	["plugins/p4goldenhd_1280x720.suprx"] = 6519,
 	["plugins/p4goldenhd_1920x1080.suprx"] = 7005,
 	["plugins/padunlock.skprx"] = 6991,
+	["plugins/pitstop.skprx"] = 35550,
 	["plugins/pngshot.suprx"] = 79623,
 	["plugins/pocketstationunlocker.skprx"] = 4767,
 	["plugins/ps-vita-mqtt.suprx"] = 73038,

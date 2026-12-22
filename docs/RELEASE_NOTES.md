@@ -9,6 +9,14 @@ Same app, same Title ID `RTAP00001`: one replaces the other. [User guide](https:
 
 ## New
 
+- Boot Pit-Stop, a new plugin (experimental): hold R + Square at start for a recovery menu. Start without plugins or with storage drivers only, leave out or turn off single plugins, choose what goes on ux0: for that start, read the logs, restart, turn off.
+- It logs every plugin that taiHEN loads, with its result. If one stops the start, the next time the menu opens by itself and goes on without it.
+- Config & boot > Boot Pit-Stop: the logs of the last starts, and the offer to turn off the plugin that stopped one.
+
+**Try Boot Pit-Stop last**, with a copy of `config.txt` on a PC. If it gives trouble, start holding L and remove it from *Config & boot*.
+
+## From beta 5
+
 - Two editions: Standard downloads the plugin files when they are needed, Full has them inside. *Settings > Download all the files* turns the first into the second.
 - New logo, Rt:3rd: at start the first AutoPlugin screen breaks up into it. Any button skips it, Settings turns it off. A holographic puzzle piece turns in the title bar.
 - Home page: plugins in the config files, how many are on, off, wrong or in conflict, and the free space.

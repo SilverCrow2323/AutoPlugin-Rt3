@@ -3,6 +3,7 @@
 	first / last: place in the section;  a above b: a has to be read before b;  move: which of the two is moved
 ]]
 ORDER = {
+	{ section = "KERNEL", first = "pitstop.skprx" },
 	{ section = "KERNEL", first = "randomize_mac.skprx" },
 	{ section = "KERNEL", first = "vixen.skprx", unless = { "reVita.skprx", "reVita_extended.skprx" } },
 	{ section = "KERNEL", a = "reVita.skprx", b = { "ds34vita.skprx", "ds4touch.skprx", "vixen.skprx" } },

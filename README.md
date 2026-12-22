@@ -31,6 +31,7 @@ You need a console with HENkaku or Ensō, and *Enable Unsafe Homebrew* turned on
 - **Apps and installers.** Homebrew downloaded from the authors, plus PKG and PSM Runtime installers.
 - **Games and app manager.** Sizes, saves, updates and mods on or off, copy, move, uninstall, VPK of a homebrew.
 - **Config and boot.** Editors for `config.txt` and `boot_config.txt`. At every start the files are checked and simple mistakes are repaired, after a backup.
+- **[Boot Pit-Stop](pitstop/README.md)** (new, experimental). Hold R + Square at start for a recovery menu: start without plugins, leave one out, choose what goes on `ux0:`. It logs every plugin that loads and finds the one that stops the Vita.
 - **Customize.** Boot animation and sound, Quick Menu, QuickLauncher, VitaShade, Sharpscale, LiveArea wave.
 - **Clean the memory.** Folders left behind by titles that are not installed any more.
 
@@ -40,6 +41,7 @@ Menus and guides are in 11 languages. Some plugin descriptions are only in Engli
 | --- | --- |
 | ![Home](docs/images/home-rt.png) | ![Plugin list](docs/images/plugins.png) |
 | ![Quick Menu group](docs/images/group.png) | ![Apps and installers](docs/images/apps.png) |
+| ![Boot Pit-Stop](docs/images/pitstop.png) | ![Boot Pit-Stop log](docs/images/pitstop-log.png) |
 
 There are four looks: Rt, Megastructure, AutoPlugin 2 and Classic.
 
@@ -50,8 +52,9 @@ There are four looks: Rt, Megastructure, AutoPlugin 2 and Classic.
 ## If the Vita does not start
 
 1. Turn it on **holding L**: the plugins in `config.txt` are skipped. Then open the app and use *Config & boot > Restore the previous config.txt*.
-2. If EmergencyMount was installed, hold **Triangle** while it starts and fix the files over USB.
-3. Safe Mode: with the console off, hold **R + PS + power** for 5 seconds.
+2. If Boot Pit-Stop was installed, the menu opens by itself after a start stopped by a plugin, or with **R + Square**.
+3. If EmergencyMount was installed, hold **Triangle** while it starts and fix the files over USB.
+4. Safe Mode: with the console off, hold **R + PS + power** for 5 seconds.
 
 More in the [user guide](docs/GUIDE.md#if-something-goes-wrong).
 

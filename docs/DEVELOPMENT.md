@@ -16,6 +16,7 @@ The app is written in Lua and runs on [ONElua](https://github.com/ONElua) (`eboo
 | `plugins/` | Copies of the lists that the app reads online. Generated |
 | `screenshots/`, `font/`, `vpks/`, `Translations/` | Read online by the app, not in the VPK |
 | `scripts/release/` | Build, checks, daily sync |
+| [`pitstop/`](../pitstop/README.md) | Source of Boot Pit-Stop, in C. The built file is in `AUTOPLUG2/resources/plugins` |
 | `tests/` | The app on a simulated Vita |
 
 ## Change the lists
@@ -57,6 +58,7 @@ Raise `version` when the files of a plugin change: that is what offers the updat
 
 ```sh
 cd tests && python3 -m unittest test_tai test_app test_upstream
+python3 ../pitstop/tests/test_pitstop.py
 ```
 
 Every plugin of the list is installed and removed on a simulated console. This does not replace a test on a real one.
@@ -64,8 +66,8 @@ Every plugin of the list is installed and removed on a simulated console. This d
 ## Build
 
 ```sh
-python3 scripts/release/build_vpk.py --version 3.0.0-beta.5 --edition standard --output dist
-python3 scripts/release/build_vpk.py --version 3.0.0-beta.5 --edition full --output dist
+python3 scripts/release/build_vpk.py --version 3.0.0-beta.6 --edition standard --output dist
+python3 scripts/release/build_vpk.py --version 3.0.0-beta.6 --edition full --output dist
 ```
 
 The Standard edition leaves out the plugin files listed in `AUTOPLUG2/plugins/files.lua` and downloads them from the `master` branch: publish the sources before a Standard VPK. `sce_sys/package` must not exist, because a `head.bin` with another Title ID stops the install at 99%.
