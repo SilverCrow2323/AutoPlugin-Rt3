@@ -4,14 +4,14 @@
 #include <stdlib.h>
 #include <string.h>
 #include "../src/rla.h"
-struct Widget { uint32_t id, style; float pos[4], scale[4], size[4], alpha; int visible, busy, n, freed, focused; float color[4]; Widget *up, *kids[600]; uint16_t text[64]; int len; };
+struct Widget { uint32_t id, style; int events, focus_on, own_len; uint16_t own[64]; void *pic; float pos[4], scale[4], size[4], alpha; int visible, busy, n, freed, focused; float color[4]; Widget *up, *kids[600]; uint16_t text[64]; int len; };
 static Widget *root;
 int touched_freed, texts_set;
 char log_text[20000];
 static Widget *ok(Widget *w) { if (w->freed) touched_freed++; return w; }
 Widget *h_new(Widget *up, uint32_t id, float x, float y, float size) {
 	Widget *w = calloc(1, sizeof *w);
-	w->id = id; w->pos[0] = x; w->pos[1] = y; w->size[0] = w->size[1] = size;
+	w->events = 7; w->focus_on = 1; w->id = id; w->pos[0] = x; w->pos[1] = y; w->size[0] = w->size[1] = size;
 	w->scale[0] = w->scale[1] = w->scale[2] = w->alpha = 1; w->visible = 1; for (int i = 0; i < 4; i++) w->color[i] = 1; w->up = up;
 	if (up) up->kids[up->n++] = w;
 	return w;
@@ -36,6 +36,54 @@ int w_count(Widget *w) { return ok(w)->n; }
 uint32_t w_id(Widget *w) { return ok(w)->id; }
 bool w_visible(Widget *w) { return ok(w)->visible && w->alpha > 0.02f; }
 bool w_focused(Widget *w) { return ok(w)->focused; }
+float w_alpha(Widget *w) { return ok(w)->alpha; }
+void w_focus_on(Widget *w, bool on) { ok(w)->focus_on = on; }
+bool w_focus_is_on(Widget *w) { return ok(w)->focus_on; }
+uint32_t w_deaf(Widget *w) { uint32_t h = ok(w)->events; w->events = 0; return h; }
+void w_hear(Widget *w, uint32_t had) { ok(w)->events |= had; }
+int overlay, pictures;
+bool w_overlay(void) { return overlay; }
+bool w_picture(Widget *w, const uint8_t *png, int size) { ok(w); if (png && (size < 100 || png[1] != 'P')) return false; pictures += (png != 0) - (w->pic != 0); w->pic = (void *)png; return true; }
+int titles = 1; // 0: SceShell's names can't be found
+int w_title_hide(Widget *w, const Name *n, int *where, uint16_t *text, int most) {
+	(void)most; ok(w);
+	if (!titles || !n) { if (!*where) *where = -1; return 0; }
+	if (!w->own_len) return 0;
+	memcpy(text, w->own, w->own_len * 2); int l = w->own_len; w->own_len = 0; *where = 1; return l;
+}
+void w_title_show(Widget *w, const Name *n, int *where, const uint16_t *text, int len) { (void)n; memcpy(ok(w)->own, text, len * 2); w->own_len = len; *where = 0; }
+void h_own(Widget *w, const char *s) { w->own_len = 0; while (*s) w->own[w->own_len++] = *s++; }
+int h_state(Widget *w, int k) { return k == 0 ? w->events : k == 1 ? w->focus_on : k == 2 ? w->own_len : k == 3 ? w->pic != 0 : w->focused; }
+// Paf's search as it seems to be: the nearest that lies wholly beyond the selected one, by sizes without their scale
+static void collect(Widget *w, float x, float y, Widget **out, float (*at)[2], int *n) {
+	x += w->pos[0]; y += w->pos[1];
+	if ((int)w->size[0] == 138 && w->focus_on) { out[*n] = w; at[*n][0] = x; at[(*n)++][1] = y; }
+	for (int i = 0; i < w->n; i++) collect(w->kids[i], x, y, out, at, n);
+}
+void h_paf(void) { // one frame of Paf's, with the buttons it is let to see
+	static uint32_t was;
+	uint32_t now = pad_inject, press = now & ~was;
+	was = now;
+	for (int d = 0; d < 4; d++) {
+		if (!(press >> d & 1)) continue;
+		static Widget *w[700]; static float at[700][2];
+		int n = 0, cur = -1, best = -1; float least = 1e9f;
+		collect(root, 0, 0, w, at, &n);
+		for (int i = 0; i < n; i++) if (w[i]->focused) cur = i;
+		for (int i = 0; i < n && cur >= 0; i++) {
+			float dx = at[i][0] - at[cur][0], dy = at[i][1] - at[cur][1], along = d == 0 ? dy : d == 1 ? -dy : d == 2 ? -dx : dx, side = d < 2 ? dx : dy;
+			if (i == cur || along < 138 || (side < 0 ? -side : side) > along) continue;
+			if (along + 2 * (side < 0 ? -side : side) < least) { least = along + 2 * (side < 0 ? -side : side); best = i; }
+		}
+		if (best >= 0) { w[cur]->focused = 0; w[best]->focused = 1; }
+	}
+}
+bool h_job(void) { // the worker's part
+	static uint8_t work[IMAGE_WORK];
+	if (job.state != JOB_ASKED) return false;
+	FILE *f = fopen(job.path, "rb"); int n = f ? (int)fread(work, 1, 96 * 1024, f) : 0; if (f) fclose(f);
+	job.size = n ? image_tile(work, n, job.shape, job.png) : 0; job.state = job.size ? JOB_DONE : JOB_FAILED; return true;
+}
 void w_set_color(Widget *w, float r, float g, float b, float a) { ok(w)->color[0] = r; w->color[1] = g; w->color[2] = b; w->color[3] = a; }
 const float *w_pos(Widget *w) { return ok(w)->pos; }
 const float *w_scale(Widget *w) { return ok(w)->scale; }

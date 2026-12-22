@@ -173,6 +173,9 @@ Label layout_label(const Config *c, int i, int n, int cur) {
 	if (!c->labels) return l;
 	float half = 69.0f * layout_place(c, i, n, cur).s, t = TEXTS[c->text];
 	switch (c->view) {
+	case VIEW_VITA: // with pictures of our own, the bubble's name goes with it
+		if (c->shape) return (Label){true, false, 0, -half - 9.0f, 190.0f, 0.66f * t, 1};
+		break;
 	case VIEW_LABELS: return (Label){true, false, 0, -half - 13.0f, 204.0f, 0.70f * t, 1};
 	case VIEW_TIDY: return (Label){true, false, 0, -half - 14.0f, 160.0f, 0.66f * t, 1};
 	case VIEW_LIST2: return (Label){true, true, 60.0f, 0, 296.0f, 1.0f * t, 1};
@@ -227,4 +230,122 @@ void layout_scroll(int effect, float progress, int i, Place *p) {
 		break;
 	}
 	}
+}
+
+// ---- buttons: from one bubble to the next ----
+int nav_next(const Config *c, uint32_t have, int n, int cur, int dir) {
+	int step = dir == DIR_DOWN || dir == DIR_RIGHT ? 1 : -1;
+	bool across = dir == DIR_LEFT || dir == DIR_RIGHT;
+	switch (c->view) {
+	case VIEW_LIST1: case VIEW_CROSS: case VIEW_WHEEL:
+		if (across) return -1;
+		break;
+	case VIEW_FLOW:
+		return across && n > 1 ? (cur + step + n) % n : -1;
+	case VIEW_DOCK: case VIEW_WAVE:
+		if (!across) return -1;
+		break;
+	case VIEW_STAIRS: break;
+	case VIEW_LIST2:
+		if (across) {
+			if (step > 0) return cur < 5 && n > 5 ? (cur + 5 < n ? cur + 5 : n - 1) : -1;
+			return cur >= 5 ? cur - 5 : -1;
+		}
+		break;
+	default: { // the nearest on that side
+		Place from = layout_place(c, cur, n, cur);
+		int best = -1;
+		float least = 1e9f;
+		for (int i = 0; i < SLOTS; i++) {
+			if (i == cur || !(have >> i & 1)) continue;
+			Place p = layout_place(c, i, n, cur);
+			float dx = p.x - from.x, dy = p.y - from.y;
+			float along = dir == DIR_UP ? dy : dir == DIR_DOWN ? -dy : dir == DIR_LEFT ? -dx : dx, aside = absf(across ? dy : dx);
+			if (along < 20.0f || aside > along * 2.4f) continue;
+			float cost = along + aside * 1.6f;
+			if (cost < least) { least = cost; best = i; }
+		}
+		return best;
+	}
+	}
+	int to = cur + step;
+	return to >= 0 && to < n ? to : -1;
+}
+
+// ---- all the apps on one page ----
+typedef struct { int columns, rows; float x, dx, y, dy; } Table;
+static const Table TABLES[3] = {{6, 3, -375, 150, 152, 158}, {1, 10, -300, 0, 220.5f, 49}, {2, 5, -368, 408, 196, 98}};
+
+int desk_style(const Config *c) {
+	return view_follows(c->view) ? DESK_FOLLOW : c->view == VIEW_LIST1 || c->view == VIEW_STAIRS ? DESK_LIST1 : c->view == VIEW_LIST2 ? DESK_LIST2 : DESK_GRID;
+}
+float desk_pitch(const Config *c) { int s = desk_style(c); return s == DESK_FOLLOW ? 80.0f : TABLES[s].dy; }
+// The views that turn show ten of them at a time, the selected one fifth
+#define WINDOW 4
+
+Place desk_place(const Config *c, int i, int cur, float scroll) {
+	int style = desk_style(c);
+	if (style == DESK_FOLLOW) return layout_place(c, i - cur + WINDOW, SLOTS, WINDOW);
+	const Table *t = &TABLES[style];
+	Place p = {t->x + t->dx * (i % t->columns), t->y - t->dy * ((float)(i / t->columns) - scroll), 0, 1};
+	Config like = *c;
+	like.view = style == DESK_LIST1 ? VIEW_LIST1 : VIEW_LIST2;
+	p.s = style == DESK_GRID ? 0.86f * SIZES[c->size] : layout_place(&like, 0, 10, 0).s;
+	if (style == DESK_GRID && p.s > 0.9f) p.s = 0.9f;
+	if (style == DESK_GRID && !c->labels) p.y -= 10.0f;
+	float out = absf(p.y) + 64.0f * p.s - 246.0f; // it fades as it leaves the page
+	if (out > 0) p.a = 1.0f - out / (64.0f * p.s);
+	if (p.a < 0) p.a = 0;
+	return p;
+}
+Label desk_label(const Config *c, int i, int cur, float scroll) {
+	int style = desk_style(c);
+	if (!c->labels) return (Label){0};
+	if (style == DESK_FOLLOW) return layout_label(c, i - cur + WINDOW, SLOTS, WINDOW);
+	Place p = desk_place(c, i, cur, scroll);
+	float t = TEXTS[c->text];
+	if (style == DESK_GRID) return (Label){true, false, 0, -64.0f * p.s - 14.0f, 142.0f, 0.62f * t, p.a};
+	return style == DESK_LIST1 ? (Label){true, true, 40.0f, 0, 600.0f, 1.05f * t, p.a} : (Label){true, true, 60.0f, 0, 296.0f, 1.0f * t, p.a};
+}
+void desk_range(const Config *c, int total, int cur, float scroll, int *first, int *last) {
+	int style = desk_style(c);
+	if (style == DESK_FOLLOW) { *first = cur - WINDOW; *last = cur - WINDOW + SLOTS; }
+	else {
+		const Table *t = &TABLES[style];
+		int top = (int)(scroll + 0.001f);
+		*first = top * t->columns;
+		*last = (top + t->rows + (scroll - (float)top > 0.002f)) * t->columns;
+	}
+	if (*first < 0) *first = 0;
+	if (*last > total) *last = total;
+}
+float desk_limit(const Config *c, int total) {
+	int style = desk_style(c);
+	if (style == DESK_FOLLOW) return 0;
+	int rows = (total + TABLES[style].columns - 1) / TABLES[style].columns - TABLES[style].rows;
+	return rows > 0 ? (float)rows : 0;
+}
+float desk_scroll(const Config *c, int total, int cur, float scroll) {
+	int style = desk_style(c);
+	if (style == DESK_FOLLOW) return 0;
+	float row = (float)(cur / TABLES[style].columns), most = desk_limit(c, total);
+	if (scroll > row) scroll = row;
+	if (scroll < row - (float)(TABLES[style].rows - 1)) scroll = row - (float)(TABLES[style].rows - 1);
+	return scroll < 0 ? 0 : scroll > most ? most : scroll;
+}
+int desk_next(const Config *c, int total, int cur, int dir) {
+	int style = desk_style(c), step = dir == DIR_DOWN || dir == DIR_RIGHT ? 1 : -1;
+	bool across = dir == DIR_LEFT || dir == DIR_RIGHT;
+	if (style == DESK_FOLLOW) { if (across != (c->view == VIEW_FLOW || c->view == VIEW_DOCK)) return -1; }
+	else {
+		int columns = TABLES[style].columns;
+		if (across && columns == 1) return -1;
+		if (across && (step > 0 ? cur % columns == columns - 1 : cur % columns == 0)) return -1;
+		if (!across) {
+			if (step > 0 && cur + columns >= total) return cur / columns < (total - 1) / columns ? total - 1 : -1; // a short last row
+			step *= columns;
+		}
+	}
+	int to = cur + step;
+	return to >= 0 && to < total ? to : -1;
 }

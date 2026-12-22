@@ -1,5 +1,6 @@
 // Start, safety, settings and database. Loaded by taiHEN in SceShell (*main), before Paf, and in the
 // Settings app (*NPXS10015, *NPXS10016), where settings.c takes over.
+#include <psp2/appmgr.h>
 #include <psp2/ctrl.h>
 #include <psp2/io/fcntl.h>
 #include <psp2/io/stat.h>
@@ -8,6 +9,8 @@
 #include <psp2/registrymgr.h>
 #include <psp2/rtc.h>
 #include <psp2/kernel/modulemgr.h>
+#include <psp2/kernel/sysmem.h>
+#include <psp2/touch.h>
 #include <psp2/kernel/processmgr.h>
 #include <psp2/kernel/threadmgr.h>
 #include <stdarg.h>
@@ -56,6 +59,13 @@ void write_file(const char *path, const char *text, int n) {
 	if (f < 0) return;
 	sceIoWrite(f, text, n);
 	sceIoClose(f);
+}
+void *take_memory(const char *name, int size, int *block) {
+	void *base = 0;
+	SceUID id = sceKernelAllocMemBlock(name, SCE_KERNEL_MEMBLOCK_TYPE_USER_RW, (size + 0xFFF) & ~0xFFF, NULL);
+	if (id < 0 || sceKernelGetMemBlockBase(id, &base) < 0) { log_line("no memory for %s: %08X\n", name, (unsigned)id); return 0; }
+	*block = id;
+	return base;
 }
 bool exists(const char *path) { SceIoStat s; return sceIoGetstat(path, &s) >= 0; }
 
@@ -109,16 +119,51 @@ static void motion_step(void) {
 	seen_y += (tilt_y - seen_y) * (dt * 10 > 1 ? 1 : dt * 10);
 }
 
+// ---- opening an app: as LiveArea Search (devnoname120) and psp2xmb do from SceShell ----
+static void open_app(const char *id) {
+	int r = -1;
+	if (id[0] == 'N' && id[1] == 'P' && id[2] == 'X' && id[3] == 'S') r = sceAppMgrLaunchAppByName2ForShell(id, NULL, NULL);
+	if (r < 0) {
+		char uri[48];
+		sceClibStrncpy(uri, "psgm:open?titleid=", sizeof uri);
+		sceClibStrncpy(uri + 18, id, ID_SIZE);
+		r = sceAppMgrLaunchAppByUri(0x20000, uri);
+	}
+	log_line("open %s: %08X\n", id, (unsigned)r);
+}
+static volatile int open_ready; // Settings asks for one
+static char open_id[ID_SIZE];
+static unsigned ok_button = SCE_CTRL_CROSS;
+
+static void read_input(Input *in) {
+	SceCtrlData pad;
+	sceClibMemset(&pad, 0, sizeof pad);
+	pad.lx = pad.ly = 128;
+	sceCtrlPeekBufferPositive(0, &pad, 1);
+	in->buttons = pad.buttons;
+	in->ok = pad.buttons & ok_button;
+	in->dir = pad.buttons & SCE_CTRL_UP ? DIR_UP : pad.buttons & SCE_CTRL_DOWN ? DIR_DOWN : pad.buttons & SCE_CTRL_LEFT ? DIR_LEFT : pad.buttons & SCE_CTRL_RIGHT ? DIR_RIGHT : DIR_NONE;
+	int x = pad.lx - 128, y = pad.ly - 128, ax = x < 0 ? -x : x, ay = y < 0 ? -y : y;
+	if (in->dir == DIR_NONE && (ax > 70 || ay > 70)) in->dir = ay > ax ? (y < 0 ? DIR_UP : DIR_DOWN) : x < 0 ? DIR_LEFT : DIR_RIGHT;
+	SceTouchData t;
+	sceClibMemset(&t, 0, sizeof t);
+	in->touch = sceTouchPeek(SCE_TOUCH_PORT_FRONT, &t, 1) >= 0 && t.reportNum > 0;
+	if (in->touch) { in->tx = (float)t.report[0].x / 2 - 480; in->ty = 272 - (float)t.report[0].y / 2; }
+}
+
 static void on_frame(void *arg) {
 	(void)arg;
 	static Input in;
 	static uint32_t count;
-	if (!first_frame) { first_frame = sceKernelGetProcessTimeWide(); find_language(); }
+	if (!first_frame) {
+		first_frame = sceKernelGetProcessTimeWide();
+		find_language();
+		int v = 1;
+		if (sceRegMgrGetKeyInt("/CONFIG/SYSTEM", "button_assign", &v) >= 0 && v == 0) ok_button = SCE_CTRL_CIRCLE;
+		paf_buttons(true);
+	}
 	if (incoming_ready) { cfg = incoming; __sync_synchronize(); incoming_ready = 0; }
-	SceCtrlData pad;
-	sceClibMemset(&pad, 0, sizeof pad);
-	sceCtrlPeekBufferPositive(0, &pad, 1);
-	in.buttons = pad.buttons;
+	read_input(&in);
 	in.stop = stop_asked;
 	if (count++ % 30 == 0) {
 		SceDateTime t;
@@ -130,7 +175,9 @@ static void on_frame(void *arg) {
 	in.tilt_x = seen_x;
 	in.tilt_y = seen_y;
 	home_frame(&cfg, names, names_gen, &in);
-	if (stop_asked) { paf_every_frame(on_frame, false); finished = 1; }
+	if (open_ready) { sceClibStrncpy(home_open, open_id, ID_SIZE); __sync_synchronize(); open_ready = 0; }
+	if (home_open[0]) { open_app(home_open); home_open[0] = 0; }
+	if (stop_asked) { paf_buttons(false); paf_every_frame(on_frame, false); finished = 1; }
 }
 
 static SceInt32 register_callback(SceUID id, SceInt32 b) {
@@ -160,13 +207,74 @@ static void refresh_names(void) {
 	names_gen++;
 }
 
+// ---- icons, on the worker thread ----
+static uint8_t *image_work;
+static int image_block;
+static int icon_file(const char *path) { // read into the memory for pictures; its size
+	if (!image_work && !(image_work = take_memory("rtlivearea_icons", IMAGE_WORK, &image_block))) return 0;
+	int n = read_file(path, (char *)image_work, 96 * 1024);
+	return n > 0 && n < 96 * 1024 ? n : 0;
+}
+static bool a_picture(void) { // one the home screen waits for
+	static int count;
+	if (job.state != JOB_ASKED) return false;
+	if (!count) write_file(TRYING_PATH, "", 0);
+	int n = icon_file(job.path);
+	job.size = n ? image_tile(image_work, n, job.shape, job.png) : 0;
+	__sync_synchronize();
+	job.state = job.size ? JOB_DONE : JOB_FAILED;
+	if (++count == 40) sceIoRemove(TRYING_PATH);
+	return true;
+}
+// Sony's apps, for the page in Settings: apps.txt with their names, and a picture each
+static void sony_apps(const Names *list) {
+	static char text[APPS_MAX * 48];
+	static uint8_t gim[GIM_FILE];
+	int o = 0, count = 0;
+	sceIoMkdir(ICONS_DIR, 0777);
+	for (int i = 0; i < list->count && count < APPS_MAX; i++) {
+		const Name *n = &list->list[i];
+		if (n->id[0] != 'N' || n->id[1] != 'P' || n->id[2] != 'X' || n->id[3] != 'S') continue;
+		if (o + 48 > (int)sizeof text) break;
+		for (int k = 0; k < ID_SIZE - 1; k++) text[o++] = n->id[k];
+		text[o++] = ' ';
+		o += utf16_to_8(n->text, n->len, text + o, 36);
+		text[o++] = '\n';
+		count++;
+		char path[64], icon[64];
+		sceClibStrncpy(path, ICONS_DIR "/", sizeof path);
+		sceClibStrncpy(path + sizeof ICONS_DIR, n->id, ID_SIZE);
+		sceClibStrncpy(path + sizeof ICONS_DIR + ID_SIZE - 1, ".gim", 5);
+		if (exists(path)) continue;
+		name_icon(list, n, icon, sizeof icon);
+		int size = icon_file(icon);
+		if (size && image_gim(image_work, size, gim)) write_file(path, (char *)gim, GIM_FILE);
+		sceKernelDelayThread(5 * 1000);
+	}
+	static char was[sizeof text];
+	int n = read_file(APPS_PATH, was, sizeof was);
+	if (n != o || sceClibMemcmp(was, text, o)) write_file(APPS_PATH, text, o);
+	log_line("%d Sony apps for Settings\n", count);
+}
+
 static int worker(SceSize n, void *arg) {
 	(void)n; (void)arg;
 	bool stable = false;
+	uint32_t apps_gen = 0;
 	for (int tick = 0; running; tick++) {
+		while (running && a_picture()) sceKernelDelayThread(2 * 1000);
+		if (tick % 5) { sceKernelDelayThread(100 * 1000); continue; } // the rest every half second
 		if (!stable && first_frame && sceKernelGetProcessTimeWide() - first_frame > 30 * 1000 * 1000ull) {
 			stable = true;
 			sceIoRemove(BOOTING_PATH);
+			sceIoRemove(TRYING_PATH);
+		}
+		if (stable && names && apps_gen != names_gen) { apps_gen = names_gen; sony_apps((const Names *)names); }
+		if (!open_ready && read_file(OPEN_PATH, open_id, ID_SIZE - 1) == ID_SIZE - 1) {
+			sceIoRemove(OPEN_PATH);
+			open_id[ID_SIZE - 1] = 0;
+			__sync_synchronize();
+			open_ready = 1;
 		}
 		static char text[CONFIG_TEXT], print[CONFIG_TEXT];
 		if (home_config_changed) { // SELECT + L / R
@@ -174,7 +282,7 @@ static int worker(SceSize n, void *arg) {
 			Config now = cfg;
 			int len = config_print(&now, saved, sizeof saved);
 			write_file(CONFIG_PATH, saved, len);
-		} else if (tick % 2 == 0 && !incoming_ready) { // changed by AutoPlugin, or by hand
+		} else if (tick % 10 == 0 && !incoming_ready) { // changed by AutoPlugin, or by hand
 			int len = read_file(CONFIG_PATH, text, sizeof text);
 			if (len > 0) {
 				Config now;
@@ -189,8 +297,8 @@ static int worker(SceSize n, void *arg) {
 				}
 			}
 		}
-		if (first_frame && tick % 4 == 1) refresh_names();
-		sceKernelDelayThread(500 * 1000);
+		if (first_frame && tick % 20 == 5) refresh_names();
+		sceKernelDelayThread(100 * 1000);
 	}
 	return sceKernelExitThread(0);
 }
@@ -223,9 +331,15 @@ int module_start(SceSize n, const void *arg) {
 		log_line("two starts did not finish: off\n");
 		return SCE_KERNEL_START_SUCCESS;
 	}
+	if (exists(TRYING_PATH)) { // the Vita stopped while the first pictures went in
+		sceIoRemove(TRYING_PATH);
+		home_no_pictures = true;
+		log_line("the last start ended while loading pictures: the Vita's own bubbles for this one\n");
+	}
 	tries++;
 	write_file(BOOTING_PATH, &tries, 1);
 
+	sceIoRemove(OPEN_PATH);
 	config_defaults(&cfg);
 	static char text[CONFIG_TEXT];
 	int len = read_file(CONFIG_PATH, text, sizeof text);

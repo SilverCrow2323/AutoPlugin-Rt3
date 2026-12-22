@@ -14,10 +14,15 @@
 
 #define CATEGORY "/CONFIG/RTLA"
 #define XML_MAX (128 * 1024)
+#define RCO "vs0:app/NPXS10015/system_settings_plugin.rco"
+#define RCO_COPY DIR "/settings.rco" // shorter than RCO
+#define RCO_STAMP DIR "/settings.stamp"
+#define RCO_ROOM (256 * 1024)
 
-static SceUID hooks[6] = {-1, -1, -1, -1, -1, -1};
-static tai_hook_ref_t refs[6];
-enum { LOAD, XML, GET, SET, INFO, TEXT };
+static SceUID hooks[7] = {-1, -1, -1, -1, -1, -1, -1};
+static tai_hook_ref_t refs[7];
+enum { LOAD, XML, GET, SET, INFO, TEXT, PLUGIN };
+static bool copy_ready;
 static Config cfg;
 static char *memory;
 static bool ready;
@@ -59,10 +64,63 @@ static int load_xml(void *out, const char *xml, int size, void *more) {
 	return TAI_CONTINUE(int, refs[XML], out, xml, size, more);
 }
 
+// ---- icons ----
+static bool app_gim(const char *id, uint8_t *out) {
+	char path[64];
+	sceClibStrncpy(path, ICONS_DIR "/", sizeof path);
+	sceClibStrncpy(path + sizeof ICONS_DIR, id, ID_SIZE);
+	sceClibStrncpy(path + sizeof ICONS_DIR + ID_SIZE - 1, ".gim", 5);
+	return read_file(path, (char *)out, GIM_FILE) == GIM_FILE;
+}
+static void make_copy(void) {
+	int block;
+	uint8_t *in = take_memory("rtlivearea_rco", 3 * RCO_ROOM, &block);
+	if (!in) return;
+	int n = read_file(RCO, (char *)in, RCO_ROOM);
+	if (n > 0 && n < RCO_ROOM) {
+		uint32_t sum[2] = {2166136261u, 0}, was[2]; // the copy is made again when the original, the apps or their icons change
+		for (int i = 0; i < n; i++) sum[0] = (sum[0] ^ in[i]) * 16777619u;
+		for (int i = 0; i < apps_count; i++) {
+			char path[64];
+			sceClibStrncpy(path, ICONS_DIR "/", sizeof path);
+			sceClibStrncpy(path + sizeof ICONS_DIR, apps[i].id, ID_SIZE);
+			sceClibStrncpy(path + sizeof ICONS_DIR + ID_SIZE - 1, ".gim", 5);
+			sum[1] = (sum[1] ^ name_hash(apps[i].id)) * 16777619u + exists(path);
+		}
+		if (exists(RCO_COPY) && read_file(RCO_STAMP, (char *)was, 8) == 8 && was[0] == sum[0] && was[1] == sum[1]) copy_ready = true;
+		else {
+			int size = rco_add(in, n, in + RCO_ROOM, 2 * RCO_ROOM, apps, apps_count, app_gim);
+			log_line("Settings: icons, %d\n", size);
+			if (size > 0) {
+				sceIoRemove(RCO_STAMP);
+				write_file(RCO_COPY, (char *)in + RCO_ROOM, size);
+				SceIoStat s;
+				if (sceIoGetstat(RCO_COPY, &s) >= 0 && s.st_size == size) { write_file(RCO_STAMP, (char *)sum, 8); copy_ready = true; }
+			}
+		}
+	}
+	sceKernelFreeMemBlock(block);
+}
+// Settings hands Paf the path of the file with its icons: ours goes in the same place (Tweaks Reborn)
+static int load_plugin(char *param, void *a, int b, int c) {
+	for (int o = 0; copy_ready && (uintptr_t)param >= 0x80000000u && (uintptr_t)param < 0xE0000000u && o + 8 <= 0x80; o += 4) {
+		char *path = *(char **)(param + o);
+		uint32_t len = *(uint32_t *)(param + o + 4);
+		if ((uintptr_t)path < 0x80000000u || (uintptr_t)path >= 0xE0000000u || len != sizeof RCO - 1 || sceClibMemcmp(path, RCO, sizeof RCO)) continue;
+		sceClibMemcpy(path, RCO_COPY, sizeof RCO_COPY);
+		*(uint32_t *)(param + o + 4) = sizeof RCO_COPY - 1;
+		apps_icons = true;
+		break;
+	}
+	return TAI_CONTINUE(int, refs[PLUGIN], param, a, b, c);
+}
+static const char *after(const char *s, const char *start) { while (s && *start) if (*s++ != *start++) return 0; return s; }
+
 static int get_int(const char *category, const char *name, int *value) {
 	if (!same(category, CATEGORY)) return TAI_CONTINUE(int, refs[GET], category, name, value);
 	int most, *field = name ? config_field(&cfg, name, &most) : 0;
-	if (value) *value = same(name, "enabled") ? !exists(DISABLED_PATH) : same(name, "preset") ? config_which_preset(&cfg) : field ? *field : 0;
+	const char *hidden = after(name, "hide");
+	if (value) *value = hidden ? config_hidden(&cfg, hidden) : same(name, "enabled") ? !exists(DISABLED_PATH) : same(name, "preset") ? config_which_preset(&cfg) : field ? *field : 0;
 	return 0;
 }
 static int set_int(const char *category, const char *name, int value) {
@@ -72,9 +130,16 @@ static int set_int(const char *category, const char *name, int value) {
 		else write_file(DISABLED_PATH, "", 0);
 		return 0;
 	}
+	const char *id = after(name, "open");
+	if (id) {
+		if (value && sceClibStrnlen(id, ID_SIZE) == ID_SIZE - 1) write_file(OPEN_PATH, id, ID_SIZE - 1); // the home screen opens it
+		return 0;
+	}
 	read_config(); // the home screen or AutoPlugin may have written it since
 	int most, *field = name ? config_field(&cfg, name, &most) : 0;
-	if (same(name, "preset")) config_preset(&cfg, value);
+	id = after(name, "hide");
+	if (id) config_hide(&cfg, id, value != 0);
+	else if (same(name, "preset")) config_preset(&cfg, value);
 	else if (field && value >= 0 && value <= most) *field = value;
 	else return 0;
 	save_config();
@@ -105,13 +170,18 @@ static SceUID load_module(const char *path, SceSize args, void *argp, int flags,
 	hooks[SET] = taiHookFunctionImport(&refs[SET], "SceSystemSettingsCore", 0xC436F916, 0xD72EA399, set_int);
 	hooks[INFO] = taiHookFunctionImport(&refs[INFO], "SceSystemSettingsCore", 0xC436F916, 0x58421DD1, get_info);
 	hooks[TEXT] = taiHookFunctionImport(&refs[TEXT], "SceSystemSettingsCore", 0x4D9A9DD0, 0x19CEFDA7, get_text);     // ScePafToplevel
+	if (copy_ready) hooks[PLUGIN] = taiHookFunctionImport(&refs[PLUGIN], "SceSettings", 0x4D9A9DD0, 0xF702E40A, load_plugin);
 	log_line("Settings: hooks %08X %08X %08X %08X %08X\n", hooks[XML], hooks[GET], hooks[SET], hooks[INFO], hooks[TEXT]);
 	return id;
 }
 
 void settings_start(void) {
+	static char list[APPS_MAX * 48];
+	int n = read_file(APPS_PATH, list, sizeof list);
+	if (n > 0) apps_load(list, n);
+	if (apps_count) make_copy();
 	hooks[LOAD] = taiHookFunctionImport(&refs[LOAD], "SceSettings", 0xCAE9ACE6, 0x2DCC4AFA, load_module); // SceLibKernel
 }
 void settings_stop(void) {
-	for (int i = 5; i >= 0; i--) if (hooks[i] >= 0) { taiHookRelease(hooks[i], refs[i]); hooks[i] = -1; }
+	for (int i = 6; i >= 0; i--) if (hooks[i] >= 0) { taiHookRelease(hooks[i], refs[i]); hooks[i] = -1; }
 }

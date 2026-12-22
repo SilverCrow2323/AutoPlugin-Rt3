@@ -7,12 +7,16 @@
 extern "C" {
 #endif
 
-#define RLA_VERSION "1.0"
+#define RLA_VERSION "1.1"
 #define DIR "ur0:data/rtlivearea"
 #define CONFIG_PATH DIR "/config.txt"
 #define LOG_PATH DIR "/log.txt"
 #define BOOTING_PATH DIR "/booting"   // there until the home has run for 30 s
 #define DISABLED_PATH DIR "/disabled" // written after two starts that never got that far, or by Settings
+#define TRYING_PATH DIR "/trying"     // there while the first pictures are loaded: a crash there costs only the shapes
+#define APPS_PATH DIR "/apps.txt"     // Sony's apps, written by the home screen for Settings
+#define OPEN_PATH DIR "/open"         // an app Settings wants open
+#define ICONS_DIR DIR "/icons"
 #define APPDB_PATH "ur0:shell/db/app.db"
 
 // ---- config.c ----
@@ -20,11 +24,16 @@ enum { VIEW_VITA, VIEW_LABELS, VIEW_TIDY, VIEW_LIST2, VIEW_LIST1, VIEW_HERO, VIE
 	VIEW_CROSS, VIEW_FLOW, VIEW_WHEEL, VIEW_DOCK, VIEW_CLOCK, VIEW_STAIRS, VIEW_EDGES, VIEW_WAVE, VIEW_COUNT };
 #define PAGE_VIEWS 10
 #define TITLE_SIZE 25
-#define CONFIG_TEXT 1024
+#define CONFIG_TEXT 2048
+#define ID_SIZE 10
+#define HIDES 40
+#define SETTINGS_ID "NPXS10015" // the one app that can't be hidden
+enum { SHAPE_VITA, SHAPE_SQUARE, SHAPE_ROUND, SHAPE_CIRCLE, SHAPE_HEX, SHAPE_CUT, SHAPE_COUNT };
 typedef struct {
-	int view, size, labels, text, color, anim, zoom, dim, scroll, idle, tilt, dots, combo;
+	int view, size, labels, text, color, anim, zoom, dim, scroll, idle, tilt, dots, combo, pages, shape;
 	int page[PAGE_VIEWS]; // 0 as the others, else a view + 1
 	char title[PAGE_VIEWS][TITLE_SIZE];
+	char hide[HIDES][ID_SIZE]; // apps left out of the home screen, "" where free
 } Config;
 typedef struct { const char *key; int offset, most; } Field;
 extern const Field FIELDS[];
@@ -37,6 +46,8 @@ int config_print(const Config *c, char *out, int size); // the length
 int *config_field(Config *c, const char *key, int *most);
 void config_preset(Config *c, int preset); // 1..PRESET_COUNT
 int config_which_preset(const Config *c);  // 0: none of them
+bool config_hidden(const Config *c, const char *id);
+bool config_hide(Config *c, const char *id, bool hide);
 
 // ---- layout.c ----
 #define SLOTS 10
@@ -52,20 +63,58 @@ Place layout_place(const Config *c, int index, int count, int cursor);
 Label layout_label(const Config *c, int index, int count, int cursor);
 Spot layout_caption(const Config *c); // the name of the selected bubble
 void layout_scroll(int effect, float progress, int index, Place *p);
+enum { DIR_NONE = -1, DIR_UP, DIR_DOWN, DIR_LEFT, DIR_RIGHT };
+int nav_next(const Config *c, uint32_t have, int count, int cursor, int dir); // -1 at the edge
+// All the apps on one page
+enum { DESK_GRID, DESK_LIST1, DESK_LIST2, DESK_FOLLOW };
+int desk_style(const Config *c);
+Place desk_place(const Config *c, int index, int cursor, float scroll);
+Label desk_label(const Config *c, int index, int cursor, float scroll);
+void desk_range(const Config *c, int total, int cursor, float scroll, int *first, int *last); // last: not included
+float desk_scroll(const Config *c, int total, int cursor, float scroll); // in rows, so that the cursor is in sight
+float desk_limit(const Config *c, int total);
+float desk_pitch(const Config *c);
+int desk_next(const Config *c, int total, int cursor, int dir);
 float fsin(float x);
 
 // ---- names.c ----
 #define NAME_MAX 40
-#define NAMES_MAX 300
-typedef struct { int16_t page; uint8_t slot, len; uint16_t text[NAME_MAX]; } Name;
-typedef struct { int count; Name list[NAMES_MAX]; } Names;
+#define NAMES_MAX 400
+#define PATHS_SIZE 2048
+// page: -1 in a folder. id: "" for what isn't an app. path: 0 for ur0:appmeta/<id>/icon0.png
+typedef struct { int16_t page; uint8_t slot, len; uint16_t text[NAME_MAX]; char id[ID_SIZE]; uint16_t path; } Name;
+typedef struct { int count, path_end; char paths[PATHS_SIZE]; Name list[NAMES_MAX]; } Names;
 typedef int (*ReadAt)(void *file, uint32_t offset, void *out, int size);
 bool names_load(Names *n, ReadAt read, void *file);
 const Name *names_find(const Names *n, int page, int slot);
 int names_fit(const Name *n, float width, uint16_t *out); // cut with "..." at that many px of 20 px text
+int names_apps(const Names *n, const Config *c, uint16_t *order, int most); // every app once, in the order of the home screen
+void name_icon(const Names *n, const Name *name, char *out, int size);
+int utf16_to_8(const uint16_t *s, int len, char *out, int size);
 int utf8_to_16(const char *s, int len, uint16_t *out, int most);
 
+// ---- image.c: an app's icon, cut to a shape ----
+#define ICON_SIDE 128 // the largest taken
+#define IMAGE_WORK (96 * 1024 + (ICON_SIDE * 4 + 1) * ICON_SIDE + 1024)
+#define TILE_SIDE 88
+#define TILE_FILE (57 + 780 + 268 + (TILE_SIDE + 1) * TILE_SIDE + 11 + 12 + 12)
+#define GIM_SIDE 80
+#define GIM_FILE 7632
+// file: a PNG in work[], which is also used to work. Returns the size, 0 if it can't be done.
+int image_tile(uint8_t *work, int file, int shape, uint8_t *png); // TILE_FILE
+int image_gim(uint8_t *work, int file, uint8_t *gim);             // GIM_FILE, for Settings
+
+// ---- rco.c: Settings' own pictures, and ours ----
+uint32_t name_hash(const char *name); // the first 4 bytes of its SHA-1
+typedef struct { char id[ID_SIZE]; } AppId;
+int rco_add(const uint8_t *in, int size, uint8_t *out, int most, const AppId *apps, int count, bool (*gim)(const char *id, uint8_t *out));
+
 // ---- text.c: the Settings page ----
+#define APPS_MAX 40
+extern int apps_count;
+extern AppId apps[APPS_MAX];
+extern bool apps_icons; // Settings has our pictures of them
+void apps_load(const char *text, int len);
 extern int text_language; // 0 English, 1 Italian
 const char *text_for(const char *id);           // NULL if the id isn't ours
 int settings_rows(char *out, int size);         // the XML of our page, 0 if it doesn't fit
@@ -73,10 +122,20 @@ const char *settings_place(const char *xml, int size); // where our page goes in
 
 // ---- home.c: once a frame on Paf's main thread ----
 typedef struct Widget Widget;
-typedef struct { uint32_t buttons; float tilt_x, tilt_y; int hour, minute, day, month, year; bool stop; } Input;
+typedef struct { uint32_t buttons; float tilt_x, tilt_y; int hour, minute, day, month, year; bool stop;
+	int dir; bool ok, touch; float tx, ty; } Input; // dir: D-pad or left stick. tx, ty: from the middle of the screen, y up
 void home_frame(Config *c, const Names *names, uint32_t names_gen, const Input *in);
 extern int home_config_changed; // the buttons changed the view: save it
 extern bool home_showing;       // the home screen is in front
+extern char home_open[ID_SIZE]; // the app to open
+// What Paf gets to see of the buttons (its own bits): these taken away, these added
+enum { PAF_UP = 1, PAF_DOWN = 2, PAF_LEFT = 4, PAF_RIGHT = 8, PAF_DPAD = 15, PAF_CROSS = 0x10, PAF_CIRCLE = 0x20, PAF_L = 0x400, PAF_R = 0x800 };
+extern volatile uint32_t pad_strip, pad_inject;
+extern bool home_no_pictures;
+// One icon at a time goes to the worker thread and comes back as a PNG
+enum { JOB_NONE, JOB_ASKED, JOB_DONE, JOB_FAILED };
+typedef struct { volatile int state; char path[64]; int shape, size; uint8_t png[TILE_FILE]; } Job;
+extern Job job;
 
 // ---- glue.cpp (Paf), or tests/host.c ----
 enum { BUSY_POS = 1, BUSY_SCALE = 2, BUSY_COLOR = 4 };
@@ -97,6 +156,16 @@ void w_set_size(Widget *w, float x, float y);
 void w_set_alpha(Widget *w, float a); // with everything inside
 void w_set_color(Widget *w, float r, float g, float b, float a);
 void w_set_text(Widget *w, const uint16_t *text, int len);
+float w_alpha(Widget *w);
+void w_focus_on(Widget *w, bool on);
+bool w_focus_is_on(Widget *w);
+uint32_t w_deaf(Widget *w);                 // no more touches for it: what it had
+void w_hear(Widget *w, uint32_t had);
+bool w_overlay(void);                       // quick menu, start screen or keyboard above the home screen
+bool w_picture(Widget *w, const uint8_t *png, int size); // NULL: none
+// The bubble's own name. *where: 0 not looked for, else where it is. Returns its length
+int w_title_hide(Widget *w, const Name *name, int *where, uint16_t *text, int most);
+void w_title_show(Widget *w, const Name *name, int *where, const uint16_t *text, int len);
 Widget *w_new(Widget *parent, const char *type, uint32_t id, uint32_t style);
 void log_line(const char *fmt, ...) __attribute__((format(printf, 1, 2)));
 

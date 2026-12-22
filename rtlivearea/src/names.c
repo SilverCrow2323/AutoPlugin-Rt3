@@ -1,12 +1,14 @@
 // The names of the bubbles, from the home screen's database (ur0:shell/db/app.db, SQLite 3).
 // Read only, straight from the file format: https://www.sqlite.org/fileformat2.html
 //   tbl_appinfo_page: pageId (the row id), pageNo, ...
-//   tbl_appinfo_icon: pageId, pos, iconPath, title, ...
+//   tbl_appinfo_icon: pageId, pos, iconPath, title, type, command, titleId, ...
+// Pages below 0 are the insides of folders; what is on HIDDEN_PAGE is installed but has no bubble.
 #include "rla.h"
 
 #define PAGE_MAX 8192
 #define CELLS_LIMIT 2000
-#define PAGES_MAX 160
+#define PAGES_MAX 200
+#define HIDDEN_PAGE -100000000
 
 typedef struct {
 	ReadAt read;
@@ -117,10 +119,47 @@ static void schema_row(int64_t id, const Col *c, int n) {
 	if (text_is(&c[1], "tbl_appinfo_icon")) root_icon = (uint32_t)c[3].i;
 }
 static void page_row(int64_t id, const Col *c, int n) {
-	if (n < 2 || c[1].type != 1 || c[1].i < 0 || page_count >= PAGES_MAX) return; // below 0: inside a folder
+	if (n < 2 || c[1].type != 1 || c[1].i <= HIDDEN_PAGE || page_count >= PAGES_MAX) return;
 	pages[page_count].id = (int32_t)id;
 	pages[page_count++].no = (int32_t)c[1].i;
 }
+void name_icon(const Names *n, const Name *name, char *out, int size) {
+	const char *parts[3] = {"ur0:appmeta/", name->id, "/icon0.png"};
+	int o = 0;
+	if (name->path) { parts[0] = n->paths + name->path; parts[1] = parts[2] = ""; }
+	for (int i = 0; i < 3; i++) for (const char *s = parts[i]; *s && o < size - 1; s++) out[o++] = *s;
+	out[o] = 0;
+}
+int utf16_to_8(const uint16_t *s, int len, char *out, int size) {
+	int o = 0;
+	for (int i = 0; i < len && o + 4 <= size; i++) {
+		uint16_t c = s[i];
+		if (c < 0x80) out[o++] = (char)c;
+		else {
+			if (c < 0x800) out[o++] = (char)(0xC0 | c >> 6);
+			else { out[o++] = (char)(0xE0 | c >> 12); out[o++] = (char)(0x80 | (c >> 6 & 63)); }
+			out[o++] = (char)(0x80 | (c & 63));
+		}
+	}
+	out[o] = 0;
+	return o;
+}
+int names_apps(const Names *n, const Config *c, uint16_t *order, int most) {
+	int count = 0;
+	for (int i = 0; i < n->count && count < most; i++) {
+		const Name *a = &n->list[i];
+		if (!a->id[0] || config_hidden(c, a->id)) continue;
+		int key = (a->page < 0 ? 30000 : a->page * 16) + a->slot, at = count++; // what is in folders comes last
+		for (; at; at--) {
+			const Name *b = &n->list[order[at - 1]];
+			if ((b->page < 0 ? 30000 : b->page * 16) + b->slot <= key) break;
+			order[at] = order[at - 1];
+		}
+		order[at] = (uint16_t)i;
+	}
+	return count;
+}
+
 // Line breaks and runs of spaces become one space
 int utf8_to_16(const char *s, int len, uint16_t *text, int most) {
 	int out = 0;
@@ -142,16 +181,29 @@ int utf8_to_16(const char *s, int len, uint16_t *text, int most) {
 
 static void icon_row(int64_t id, const Col *c, int n) {
 	(void)id;
-	if (n < 4 || c[0].type != 1 || c[1].type != 1 || c[3].type != 2 || c[1].i < 0 || c[1].i >= SLOTS) return;
+	if (n < 4 || c[0].type != 1 || c[1].type != 1 || c[3].type != 2 || c[1].i < 0) return;
 	if (target->count >= NAMES_MAX) return;
 	int page = -1;
 	for (int i = 0; i < page_count; i++) if (pages[i].id == c[0].i) page = i;
 	if (page < 0) return;
+	bool inside = pages[page].no < 0, app = n >= 7 && c[6].type == 2 && c[6].len == ID_SIZE - 1 && ((c[4].type == 1 && c[4].i == 0) || text_is(&c[4], "0"));
+	if (inside ? !app : c[1].i >= SLOTS) return;
 	int index = 0; // the page's place among the others, whatever its number
-	for (int i = 0; i < page_count; i++) if (pages[i].no < pages[page].no) index++;
+	for (int i = 0; i < page_count; i++) if (pages[i].no >= 0 && pages[i].no < pages[page].no) index++;
 	Name *name = &target->list[target->count];
-	name->page = (int16_t)index;
+	name->page = (int16_t)(inside ? -1 : index);
 	name->slot = (uint8_t)c[1].i;
+	for (int i = 0; i < ID_SIZE; i++) name->id[i] = app && i < ID_SIZE - 1 ? (char)c[6].s[i] : 0;
+	name->path = 0;
+	if (app && c[2].type == 2 && c[2].len > 0) { // kept only when it isn't the usual one
+		char usual[64];
+		name_icon(target, name, usual, sizeof usual);
+		if (!text_is(&c[2], usual) && c[2].len < 63 && target->path_end + c[2].len + 1 < PATHS_SIZE) {
+			name->path = (uint16_t)target->path_end;
+			for (int i = 0; i < c[2].len; i++) target->paths[target->path_end++] = (char)c[2].s[i];
+			target->paths[target->path_end++] = 0;
+		}
+	}
 	int out = utf8_to_16((const char *)c[3].s, c[3].len, name->text, NAME_MAX);
 	name->len = (uint8_t)out;
 	if (out) target->count++;
@@ -160,6 +212,8 @@ static void icon_row(int64_t id, const Col *c, int n) {
 bool names_load(Names *n, ReadAt read, void *file) {
 	uint8_t h[100];
 	n->count = 0;
+	n->path_end = 1;
+	n->paths[0] = 0;
 	target = n;
 	page_count = 0;
 	root_page = root_icon = 0;

@@ -6,7 +6,8 @@ const char *const VIEW_KEYS[VIEW_COUNT] = {"vita", "labels", "tidy", "list2", "l
 
 #define F(name, most) {#name, offsetof(Config, name), most}
 const Field FIELDS[] = {F(view, VIEW_COUNT - 1), F(size, 2), F(labels, 1), F(text, 2), F(color, 7), F(anim, 3), F(zoom, 2), F(dim, 2),
-	F(scroll, 6), F(idle, 2), F(tilt, 2), F(dots, 1), F(combo, 1)};
+	F(scroll, 6), F(idle, 2), F(tilt, 2), F(dots, 1), F(combo, 1),
+	F(pages, 1), F(shape, SHAPE_COUNT - 1)};
 const int FIELD_COUNT = sizeof FIELDS / sizeof *FIELDS;
 
 // In the order of the fields, combo left out: it is a habit, not a look
@@ -39,6 +40,25 @@ int config_which_preset(const Config *c) {
 		if (same == 12) return p + 1;
 	}
 	return 0;
+}
+
+static bool same_id(const char *a, const char *b) {
+	int i = 0;
+	while (i < ID_SIZE - 1 && a[i] && a[i] == b[i]) i++;
+	return i == ID_SIZE - 1 || a[i] == b[i];
+}
+bool config_hidden(const Config *c, const char *id) {
+	if (!id[0] || same_id(id, SETTINGS_ID)) return false;
+	for (int i = 0; i < HIDES; i++) if (c->hide[i][0] && same_id(c->hide[i], id)) return true;
+	return false;
+}
+bool config_hide(Config *c, const char *id, bool hide) {
+	int len = 0;
+	while (id[len]) len++;
+	if (len != ID_SIZE - 1 || same_id(id, SETTINGS_ID)) return false;
+	for (int i = 0; i < HIDES; i++) if (c->hide[i][0] && same_id(c->hide[i], id)) { if (!hide) c->hide[i][0] = 0; return true; }
+	for (int i = 0; hide && i < HIDES; i++) if (!c->hide[i][0]) { for (int k = 0; k < ID_SIZE; k++) c->hide[i][k] = id[k]; return true; }
+	return !hide;
 }
 
 static bool is(const char *s, int len, const char *word) {
@@ -86,6 +106,10 @@ void config_parse(Config *c, const char *t, int len) {
 			while (e > v && space(t[e - 1])) e--;
 			int page = numbered(t + a, b - a, "page"), title = numbered(t + a, b - a, "title"), view = view_of(t + v, e - v);
 			if (is(t + a, b - a, "view")) { if (view >= 0) c->view = view; }
+			else if (is(t + a, b - a, "hide")) {
+				char id[ID_SIZE] = {0};
+				if (e - v == ID_SIZE - 1) { for (int i = 0; i < ID_SIZE - 1; i++) id[i] = t[v + i]; config_hide(c, id, true); }
+			}
 			else if (page >= 0) c->page[page] = view + 1; // 0 for anything else
 			else if (title >= 0) {
 				int n = 0;
@@ -122,5 +146,6 @@ int config_print(const Config *c, char *out, int size) {
 	}
 	for (int i = 0; i < PAGE_VIEWS; i++) if (c->page[i]) put_line(&o, "page", i + 1, VIEW_KEYS[c->page[i] - 1]);
 	for (int i = 0; i < PAGE_VIEWS; i++) if (c->title[i][0]) put_line(&o, "title", i + 1, c->title[i]);
+	for (int i = 0; i < HIDES; i++) if (c->hide[i][0]) put_line(&o, "hide", 0, c->hide[i]);
 	return o.n;
 }

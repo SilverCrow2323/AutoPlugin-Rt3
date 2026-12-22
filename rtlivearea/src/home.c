@@ -5,20 +5,14 @@
 // widgets, each frame, and put them back when SceShell animates them, in edit mode and when the page
 // leaves the screen. The idea, the ids of the widgets and the traps are Engram's (badmanwazzy37,
 // MIT), see the README.
-#include "rla.h"
+#include "home.h"
 
+#define STRIP 0x9CC405A3u      // the home screen, and beside it the open LiveAreas
 #define SCROLL_BOX 0x0E61B084u // its first child holds the pages, 512 px apart
 #define BUBBLES 0xC6063E76u    // the parent of a page's bubbles, also in an open folder
 #define PAGE_DOTS 0x39BDA15Fu
-#define LAYER_ID 0x524C4131u // ours
-#define TEXT_ID 0x524C4200u
-#define STYLE_PLANE 0x03C69492u  // styles of topmenu_plugin
-#define STYLE_CENTRE 0xDA7DB816u // 26 px
-#define STYLE_LEFT 0x19CBEC9Cu   // 20 px, with a 20 px margin of its own
-#define STYLE_BIG 0x6CD0050Bu    // 42.7 px, centred
 
 #define BUBBLE 138
-#define KIDS_MAX 64
 #define HOME_PAGES_MAX 512
 #define TRACKS 48 // two pages on screen, and some to spare
 #define PAGES 64  // pages whose selection and order are remembered
@@ -42,25 +36,37 @@ typedef struct {
 	uint32_t seen;
 	bool ours, dimmed;
 	float la;
+	// What it has been told not to do: see veil()
+	bool faint, mute, off, untitled;
+	uint32_t had;
+	int where;      // where its own name is, -1: it hasn't been found
+	uint32_t asked; // when it was last looked for
+	uint16_t title[64];
+	int title_len;
 } Track;
 
 int home_config_changed;
+char home_open[ID_SIZE];
+volatile uint32_t pad_strip, pad_inject;
 bool home_showing;
 static Track tracks[TRACKS];
 static int track_count, logs;
 static uint32_t frame, pad_was;
-static Widget *home, *box, *dots;
+static Widget *home, *box, *dots, *strip;
 static int zoom_frames, calm_frames;
 static bool edit, box_was_small, layer_failed, focus_seen;
 static uint32_t stuck_since;
 static uint8_t cursors[PAGES];
 static struct { uint32_t id[SLOTS]; bool known; } order[PAGES];
+static struct { int phase, from, to, dir, wait, bad, leaks; bool was, moved; } nav; // see walk()
+static bool nav_failed;
+static int nav_focus;
 static struct { int page, cursor, minute; uint32_t gen, mask; Config c; bool has; } shown;
 static bool shown_valid;
 static int shown_next;
 static float shown_alpha, alpha_set, caption_alpha;
 
-static float absf(float v) { return v < 0 ? -v : v; }
+float absf(float v) { return v < 0 ? -v : v; }
 static bool same(float a, float b) { return absf(a - b) < SAME; }
 static bool same_scale(float a, float b) { return absf(a - b) < SAME / 10; }
 #define LOG(...) do { if (logs < LOGS) { logs++; log_line(__VA_ARGS__); } } while (0)
@@ -76,7 +82,7 @@ static Widget *find(Widget *w, uint32_t id, int depth) {
 	}
 	return 0;
 }
-static Widget *kid(Widget *w, uint32_t id) {
+Widget *kid(Widget *w, uint32_t id) {
 	int n = w ? w_count(w) : 0;
 	for (int i = 0; i < n && i < KIDS_MAX; i++) {
 		Widget *c = w_child(w, i);
@@ -121,6 +127,30 @@ static void light(Track *t, float a) {
 	t->la = a;
 	t->dimmed = a != 1;
 }
+
+// A bubble that is there but not to be seen (its picture is ours, or it was hidden), not to be touched, not
+// to be selected, or whose own name would come twice. All of it is given back when it isn't wanted any more.
+enum { V_FAINT = 1, V_MUTE = 2, V_OFF = 4, V_UNTITLED = 8 };
+static void veil(Widget *w, int how, const Name *name) {
+	Track *t = track(w);
+	if (!t && !how) return;
+	if (!t && !(t = track_new(w))) return;
+	t->seen = frame;
+	bool faint = how & V_FAINT, mute = how & V_MUTE, off = how & V_OFF, untitled = how & V_UNTITLED;
+	if (faint && w_alpha(w) > 0.015f) { w_set_alpha(w, 0.01f); t->faint = true; }
+	if (!faint && t->faint) { w_set_alpha(w, 1); t->faint = false; }
+	if (mute) { uint32_t had = w_deaf(w); if (!t->mute) t->had = 0; t->had |= had; t->mute = true; }
+	else if (t->mute) { w_hear(w, t->had); t->mute = false; }
+	if (off && w_focus_is_on(w)) { w_focus_on(w, false); t->off = true; }
+	if (!off && t->off) { w_focus_on(w, true); t->off = false; }
+	if (untitled && (!t->asked || frame - t->asked >= 30)) { // again and again: SceShell may write it back
+		t->asked = frame;
+		int len = w_title_hide(w, name, &t->where, t->title, 64);
+		if (len > 0) { t->title_len = len; t->untitled = true; }
+	}
+	if (!untitled && t->untitled) { w_title_show(w, name, &t->where, t->title, t->title_len); t->untitled = false; t->asked = 0; }
+}
+static bool veiled(const Track *t) { return t->faint || t->mute || t->off || t->untitled; }
 
 // Back to SceShell's place. What it is animating, or has changed since, is left alone.
 static void give_back(Widget *w) {
@@ -233,7 +263,11 @@ static Widget *bubbles_of(Widget *page) {
 }
 
 static void forget(void) {
-	home = box = dots = 0;
+	home = box = dots = strip = 0;
+	pad_strip = pad_inject = 0;
+	nav.phase = 0;
+	tiles_forget();
+	desk_forget();
 	track_count = 0;
 	edit = box_was_small = false;
 	zoom_frames = calm_frames = 0;
@@ -269,9 +303,9 @@ static const float COLORS[8][3] = {{1, 1, 1}, {0, 1, 0.8f}, {1, 0.35f, 1}, {1, 0
 
 // Text widgets of our own, made once, beside the pages' scroller: found again by id each frame, never kept
 static Widget *text_layer(Widget *holder, bool make) {
-	Widget *layer = kid(holder, LAYER_ID);
+	Widget *layer = kid(holder, TEXT_LAYER);
 	if (layer || !make || layer_failed) return layer;
-	layer = w_new(holder, "plane", LAYER_ID, STYLE_PLANE);
+	layer = w_new(holder, "plane", TEXT_LAYER, STYLE_PLANE);
 	if (!layer) { layer_failed = true; log_line("no layer for the names\n"); return 0; }
 	w_set_size(layer, 0, 0);
 	w_set_alpha(layer, 0);
@@ -286,22 +320,23 @@ static Widget *text_layer(Widget *holder, bool make) {
 	return layer;
 }
 
-static void place_text(Widget *t, float x, float y, float s, float a) {
+void place_text(Widget *t, float x, float y, float s, float a) {
 	const float *p = w_pos(t), *k = w_scale(t);
 	if (!same(p[0], x) || !same(p[1], y)) w_set_pos(t, x, y);
 	if (!same_scale(k[0], s)) w_set_scale(t, s, s);
-	w_set_alpha(t, a);
+	put_alpha(t, a);
 }
+void put_alpha(Widget *w, float a) { if (absf(w_alpha(w) - a) > 0.002f) w_set_alpha(w, a); }
 // width: on screen, at scale s
-static void write_text(Widget *t, const Name *name, float width, float s, bool side, int color) {
+void write_text(Widget *t, const Name *name, float width, float s, bool side, int color) {
 	uint16_t text[NAME_MAX + 4];
-	int len = names_fit(name, width / (s * (side ? 1.0f : 1.3f)), text);
+	int len = names_fit(name, width / (s * (side ? 1.08f : 1.4f)), text);
 	text[len] = 0;
 	w_set_text(t, text, len);
-	w_set_size(t, width / s + (side ? 40.0f : 60.0f), side ? 30.0f : 38.0f);
+	w_set_size(t, width / s + (side ? 60.0f : 80.0f), side ? 38.0f : 48.0f);
 	w_set_color(t, COLORS[color][0], COLORS[color][1], COLORS[color][2], 1);
 }
-static void write_plain(Widget *t, const char *s, float width, float height, int color) {
+void write_plain(Widget *t, const char *s, float width, float height, int color) {
 	uint16_t text[NAME_MAX + 1];
 	int len = 0;
 	while (s[len]) len++;
@@ -311,7 +346,7 @@ static void write_plain(Widget *t, const char *s, float width, float height, int
 	w_set_size(t, width, height);
 	w_set_color(t, COLORS[color][0], COLORS[color][1], COLORS[color][2], 1);
 }
-static char *digits(char *o, int v, int least) {
+char *digits(char *o, int v, int least) {
 	char d[6];
 	int n = 0;
 	do d[n++] = (char)('0' + v % 10); while ((v /= 10) && n < 5);
@@ -338,7 +373,7 @@ static void texts_step(const Scene *v, const Names *names, uint32_t gen, const I
 	if (!layer || layer_failed) { if (layer && alpha_set != 0) { w_set_alpha(layer, 0); alpha_set = 0; } return; }
 	int minute = in->hour * 60 + in->minute;
 	bool right = shown_valid && shown.page == f->index && shown.gen == gen && shown.mask == v->mask && shown.c.view == c->view && shown.c.labels == c->labels &&
-		shown.c.text == c->text && shown.c.color == c->color && shown.c.size == c->size;
+		shown.c.text == c->text && shown.c.color == c->color && shown.c.size == c->size && shown.c.shape == c->shape;
 	if (want && !right && shown_alpha <= 0) {
 		shown.page = f->index; shown.gen = gen; shown.c = *c; shown.mask = v->mask;
 		shown.cursor = shown.minute = -1;
@@ -379,7 +414,9 @@ static void texts_step(const Scene *v, const Names *names, uint32_t gen, const I
 				float s = w_scale(text)[0], y = t->ly + l.y;
 				if (shown.cursor < 0) s = l.s; else s += (l.s - s) * 0.25f;
 				if (absf(l.s - s) < 0.004f) s = l.s;
-				float wide = full.w / full.s * s; // the box shrinks with the text: keep its left edge still
+				Track *own_name = track(w);
+				if (!l.side && own_name->where < 0) { w_set_alpha(text, 0); continue; } // Sony's is still there, in the same place
+				float wide = (full.w / full.s + 20.0f) * s; // the box shrinks with the text: keep its left edge still
 				float x = t->lx + l.x + (l.side ? wide / 2 : 0);
 				float lit = v->has && c->dim && index_of(c, v->mask, slot) != v->cursor ? 1 - 0.3f * c->dim : 1;
 				place_text(text, ox + x, oy + y, s, l.a * lit);
@@ -410,17 +447,17 @@ static void texts_step(const Scene *v, const Names *names, uint32_t gen, const I
 					char s[40], *o = digits(s, in->hour, 1);
 					*o++ = ':';
 					digits(o, in->minute, 2);
-					write_plain(clock, s, 260, 60, c->color);
+					write_plain(clock, s, 420, 78, c->color);
 					o = digits(s, in->day, 1);
 					*o++ = ' ';
 					for (const char *m = MONTHS[text_language ? 1 : 0][(in->month + 11) % 12]; *m;) *o++ = *m++;
 					*o++ = ' ';
 					digits(o, in->year, 4);
-					write_plain(date, s, 520, 38, c->color);
+					write_plain(date, s, 640, 48, c->color);
 					shown.minute = minute;
 				}
 				bool on = c->view == VIEW_CLOCK;
-				place_text(clock, ox - 160.0f, oy + 40.0f, 2.6f, on);
+				place_text(clock, ox - 160.0f, oy + 44.0f, 2.3f, on);
 				place_text(date, ox - 160.0f, oy - 62.0f, 1.0f, on ? 0.85f : 0);
 			}
 			for (int k = 0; k < 5; k++) { // the pages, across: this one stands over its bubbles
@@ -449,6 +486,97 @@ static void texts_step(const Scene *v, const Names *names, uint32_t gen, const I
 	if (shown_alpha < to) shown_alpha = shown_alpha + step > to ? to : shown_alpha + step;
 	else if (shown_alpha > to) shown_alpha = shown_alpha - step < to ? to : shown_alpha - step;
 	if (shown_alpha != alpha_set) { w_set_alpha(layer, shown_alpha); alpha_set = shown_alpha; }
+}
+
+// ---- buttons ----
+//
+// Paf looks for the next bubble by the size it has without its scale (138 px): in a view with smaller or
+// closer bubbles it takes the ones beside the selected one for bubbles underneath it, and jumps over them.
+// So the D-pad and the stick don't get to Paf while a bubble is selected. We choose the next one from the
+// view, leave only that one selectable, put the two where Paf can't get it wrong for the frame or two it
+// takes, and then let one press through. What is selected stays SceShell's: X, folders, edit mode.
+int steps(const Input *in, bool fresh) {
+	static int last = DIR_NONE, timer;
+	if (fresh || in->dir != last) {
+		last = in->dir;
+		timer = 18;
+		return fresh ? DIR_NONE : last;
+	}
+	if (last == DIR_NONE || --timer > 0) return DIR_NONE;
+	timer = 6;
+	return last;
+}
+
+static void walk(const Scene *v, int focused, const Input *in, bool active) {
+	const Config *c = v->c;
+	if (nav_failed || !active || (focused < 0 && !nav.phase)) {
+		nav.phase = 0;
+		nav.was = false;
+		pad_strip = pad_inject = 0;
+		return;
+	}
+	bool fresh = !nav.was;
+	nav.was = true;
+	pad_strip = PAF_DPAD;
+	int dir = steps(in, fresh);
+	if (nav.phase == 2) { nav.phase = 0; nav_focus = focused; }
+	if (nav.phase == 1) {
+		nav.wait++;
+		bool there = nav.to >= 0 && focused == nav.to;
+		if (there || nav.wait > (nav.to < 0 ? 4 : 10)) {
+			pad_inject = 0;
+			nav.phase = 2;
+			if (there) nav.bad = 0;
+			else if (nav.to >= 0 && ++nav.bad >= 3) { nav_failed = true; log_line("buttons: the selection doesn't follow, left to the Vita\n"); }
+		}
+		return;
+	}
+	if (!fresh && focused != nav_focus && in->dir != DIR_NONE && !in->touch && ++nav.leaks >= 3) {
+		nav_failed = true;
+		log_line("buttons: the Vita moves the selection too, left to it\n");
+		return;
+	}
+	nav_focus = focused;
+	if (dir == DIR_NONE || focused < 0) return;
+	int count = count_of(c, v->mask), cur = index_of(c, v->mask, focused);
+	int next = nav_next(c, view_packs(c->view) ? 0x3FF : v->mask, count, cur, dir);
+	nav.to = -1;
+	for (int slot = 0; slot < SLOTS && next >= 0; slot++) if (v->mask >> slot & 1 && index_of(c, v->mask, slot) == next) nav.to = slot;
+	if (nav.to < 0) { // the edge: up and down go on to the other pages, and in the cross left and right do
+		if (c->view == VIEW_CROSS && dir >= DIR_LEFT) dir -= 2;
+		else if (dir >= DIR_LEFT) return;
+	}
+	nav.phase = 1;
+	nav.from = focused;
+	nav.dir = dir;
+	nav.wait = 0;
+	nav.moved = false;
+	pad_inject = 1u << dir;
+}
+
+// Where the two bubbles of a step stand while Paf looks
+static void stand(Widget *own, int n) {
+	static const float X[4] = {0, 0, -1, 1}, Y[4] = {1, -1, 0, 0};
+	Track *t[2] = {0, 0};
+	for (int b = 0; b < n; b++) {
+		Track *k = is_bubble(w_child(own, b)) ? track(w_child(own, b)) : 0;
+		int slot = k && k->ours ? grid_slot(k->bx, k->by) : -1;
+		if (slot >= 0 && slot == nav.from) t[0] = k;
+		if (slot >= 0 && slot == nav.to) t[1] = k;
+	}
+	if (!t[0] || !t[1]) return;
+	float dx = t[1]->lx - t[0]->lx, dy = t[1]->ly - t[0]->ly;
+	float along = dx * X[nav.dir] + dy * Y[nav.dir], aside = nav.dir >= DIR_LEFT ? absf(dy) : absf(dx);
+	if (along > 150.0f && aside < 60.0f) return;
+	float mx = (t[0]->lx + t[1]->lx) / 2, my = (t[0]->ly + t[1]->ly) / 2;
+	mx = mx > 320 ? 320 : mx < -320 ? -320 : mx;
+	my = my > 100 ? 100 : my < -100 ? -100 : my;
+	nav.moved = true;
+	for (int i = 0; i < 2; i++) {
+		float k = i ? 82.0f : -82.0f;
+		w_set_pos(t[i]->w, mx + X[nav.dir] * k, my + Y[nav.dir] * k);
+		left(t[i]);
+	}
 }
 
 // ---- a frame ----
@@ -500,30 +628,62 @@ void home_frame(Config *cfg, const Names *names, uint32_t gen, const Input *in) 
 		else cfg->view = (cfg->view + step) % VIEW_COUNT;
 		home_config_changed = 1;
 	}
+	// Is it the home screen that has the buttons and the finger?
+	if (!strip && frame % 30 == 0) strip = find(scene, STRIP, 0);
+	Widget *across = strip && w_count(strip) > 0 ? w_child(strip, 0) : 0;
+	bool folder = folder_open(home, 0);
+	bool in_front = across && absf(w_pos(across)[0]) < 3 && w_scale(across)[0] > 0.98f && !edit && !folder && !in->stop && !w_overlay();
+	static int calm;
+	calm = in_front ? calm + 1 : 0;
+	in_front = calm > 8;
+	bool desk = cfg->pages && names && names->count && !edit && !folder && !in->stop;
+
 	if (frame % 15 == 0 || in->stop) {
-		bool hide = cfg->dots && !in->stop && !edit;
+		bool hide = (cfg->dots || desk) && !in->stop && !edit;
 		Widget *now = hide || dots ? find(scene, PAGE_DOTS, 0) : 0;
 		if (hide && now && now != dots) w_set_alpha(now, 0);
 		if (!hide && now && now == dots) w_set_alpha(now, 1);
 		dots = hide ? now : 0;
 	}
+	if (cfg->shape || desk) tiles_layer(holder, true);
+	tiles_begin();
+
+	// All the apps on one page: SceShell's pages wait underneath, unseen and untouched
+	static bool desk_was, held;
+	static uint32_t had[4];
+	Widget *under[4] = {scene, strip, holder, box};
+	bool hold = desk && in_front;
+	for (int i = 0; i < 4 && hold != held; i++) {
+		if (!under[i]) continue;
+		if (hold) had[i] = w_deaf(under[i]);
+		else w_hear(under[i], had[i]);
+	}
+	held = hold;
 
 	Config front_config = for_page(cfg, front_index);
 	Scene shot = {.c = &front_config};
 	Front f = {.holder = holder, .plane = plane, .page = front, .index = front_index, .pages = count};
+	bool walked = false;
 	for (int i = 0; i < count; i++) {
 		Widget *page = w_child(plane, i), *own = bubbles_of(page);
 		int n = own ? w_count(own) : 0;
 		if (n < 1 || n > KIDS_MAX) continue;
+		if (desk) put_alpha(own, 0);
+		else if (desk_was) put_alpha(own, 1);
 		float at = offset + w_pos(page)[1], d = absf(at);
-		if (d > PAGE_H - REST) { // out of sight: as SceShell wants it
-			for (int b = 0; track_count && b < n; b++) if (is_bubble(w_child(own, b))) give_back(w_child(own, b));
+		int index = (int)((top - w_pos(page)[1]) / PAGE_H + 0.5f);
+		if (desk || d > PAGE_H - REST) { // out of sight: as SceShell wants it
+			for (int b = 0; (desk || track_count) && b < n; b++) {
+				Widget *w = w_child(own, b);
+				if (!is_bubble(w)) continue;
+				give_back(w);
+				veil(w, desk ? V_MUTE | V_OFF : 0, 0);
+			}
 			continue;
 		}
-		int index = (int)((top - w_pos(page)[1]) / PAGE_H + 0.5f);
 		Config c = for_page(cfg, index);
-		bool on = c.view != VIEW_VITA && !edit && !in->stop;
-		uint32_t mask = 0, ids[SLOTS] = {0};
+		bool calm_page = !edit && !in->stop, on = (c.view != VIEW_VITA || c.shape) && calm_page;
+		uint32_t mask = 0, gone = 0, ids[SLOTS] = {0};
 		int lost = 0, focused = -1;
 		bool busy = false, twins = false;
 		for (int b = 0; b < n; b++) {
@@ -538,7 +698,9 @@ void home_frame(Config *cfg, const Names *names, uint32_t gen, const Input *in) 
 			for (int k = 0; k < SLOTS; k++) twins = twins || (mask >> k & 1 && ids[k] == w_id(w));
 			ids[slot] = w_id(w);
 			mask |= 1u << slot;
-			if (w_focused(w)) focused = slot;
+			const Name *name = calm_page && names ? names_find(names, index, slot) : 0;
+			if (name && config_hidden(cfg, name->id)) gone |= 1u << slot;
+			else if (w_focused(w)) focused = slot;
 		}
 		if (!busy && !lost && !edit && index < PAGES) {
 			for (int k = 0; k < SLOTS; k++) order[index].id[k] = mask >> k & 1 ? ids[k] : 0;
@@ -560,6 +722,7 @@ void home_frame(Config *cfg, const Names *names, uint32_t gen, const Input *in) 
 				if (lost && frame - stuck_since == STUCK_FRAMES) LOG("page %d: %d bubbles off the grid, left as it is\n", index, lost);
 			}
 		} else if (page == front) stuck_since = 0;
+		mask &= ~gone;
 
 		int total = count_of(&c, mask);
 		int cursor = index < PAGES ? cursors[index] : 0;
@@ -571,16 +734,37 @@ void home_frame(Config *cfg, const Names *names, uint32_t gen, const Input *in) 
 		if (cursor >= total) cursor = total ? total - 1 : 0;
 		Scene v = {&c, mask, cursor, focused >= 0, d > REST || !c.anim, d > REST ? at / PAGE_H : 0, in->tilt_x, in->tilt_y};
 		bool place = on && !busy && !lost, all = true;
+		if (page == front) { walked = true; walk(&v, focused, in, place && c.view != VIEW_VITA && d <= REST && in_front); }
+		bool step = page == front && nav.phase == 1;
 		for (int b = 0; b < n; b++) {
 			Widget *w = w_child(own, b);
-			Track *t = is_bubble(w) ? track(w) : 0;
 			if (!is_bubble(w)) continue;
-			if (place) all = move(&v, w) && all;
-			else if (c.view == VIEW_VITA && !in->stop && !edit && !busy && !lost && c.anim && d <= REST && t && t->ours) {
-				// home again, with the same ease: the Vita's grid is a view like the others
-				if (move(&v, w)) { w_set_scale(w, t->bsx, t->bsy); w_set_pos(w, t->bx, t->by); light(t, 1); t->ours = false; }
-			} else give_back(w);
+			float x, y;
+			resting(w, &x, &y);
+			int slot = grid_slot(x, y), how = 0;
+			if (slot >= 0 && gone >> slot & 1 && !busy) { give_back(w); veil(w, V_FAINT | V_MUTE | V_OFF, 0); continue; }
+			const Name *name = names && slot >= 0 ? names_find(names, index, slot) : 0;
+			if (place) {
+				all = move(&v, w) && all;
+				if (c.shape && slot >= 0) {
+					Widget *chain[5] = {box, plane, page, w_child(page, 0), own};
+					float px = w_pos(w)[0], py = w_pos(w)[1];
+					for (int k = 0; k < 5; k++) { px += w_pos(chain[k])[0]; py += w_pos(chain[k])[1]; }
+					Track *t = track(w);
+					if (t && tile_show((index & 1) * SLOTS + slot, names, name, c.shape, px, py, w_scale(w)[0], t->dimmed ? t->la : 1)) how |= V_FAINT;
+				}
+				if (c.view != VIEW_VITA && name && !(how & V_FAINT)) how |= V_UNTITLED;
+				if (step && slot != nav.from && slot != nav.to) how |= V_OFF;
+			} else {
+				Track *t = track(w);
+				if (!on && calm_page && !busy && !lost && c.anim && d <= REST && t && t->ours) {
+					// home again, with the same ease: the Vita's grid is a view like the others
+					if (move(&v, w)) { w_set_scale(w, t->bsx, t->bsy); w_set_pos(w, t->bx, t->by); light(t, 1); t->ours = false; }
+				} else give_back(w);
+			}
+			veil(w, how, name);
 		}
+		if (step && nav.to >= 0) stand(own, n);
 		if (page == front) {
 			shot = v;
 			shot.c = &front_config;
@@ -590,10 +774,15 @@ void home_frame(Config *cfg, const Names *names, uint32_t gen, const Input *in) 
 			f.ready = place && d <= REST && (all || (shown_valid && shown.page == index && shown.c.view == c.view && shown_alpha > 0));
 		}
 	}
-	f.ready = f.ready && !folder_open(home, 0);
+	if (!walked) { Scene none = {.c = &front_config}; walk(&none, -1, in, false); }
+	desk_was = desk;
+	f.ready = f.ready && !folder;
 	texts_step(&shot, names, gen, in, &f);
+	float ox = w_pos(box)[0], oy = w_pos(box)[1];
+	desk_frame(cfg, names, gen, in, holder, desk, in_front, ox, oy);
+	tiles_end();
 
 	int kept = 0;
-	for (int i = 0; i < track_count; i++) if (tracks[i].ours && frame - tracks[i].seen <= 30) tracks[kept++] = tracks[i];
+	for (int i = 0; i < track_count; i++) if ((tracks[i].ours || veiled(&tracks[i])) && frame - tracks[i].seen <= 30) tracks[kept++] = tracks[i];
 	track_count = kept;
 }

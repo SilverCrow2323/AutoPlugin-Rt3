@@ -18,6 +18,14 @@
 	.section .vitalink.fstubs.ScePafToplevel,"ax",%progbits
 	paf_stub _ZN3paf6Plugin4FindEPKc, 0x4D9A9DD0, 0x004D98CC
 	paf_stub _ZN3paf6Plugin12CreateWidgetEPNS_2ui6WidgetEPKcRKNS_7IDParamES8_, 0x4D9A9DD0, 0x923F763A
+	.section .vitalink.fstubs.ScePafGraphics,"ax",%progbits
+	paf_stub _ZN3paf5graph7Surface4LoadEPNS0_11SurfacePoolEPvxPNS1_10LoadOptionE, 0xA070D6A7, 0x9BF8E94C
+	paf_stub _ZN3paf5graph7Surface7ReleaseEv, 0xA070D6A7, 0x9FAF51CF
+	paf_stub _ZN3paf5gutil21GetDefaultSurfacePoolEv, 0xA070D6A7, 0xCDE30B64
+	paf_stub _ZN3paf5graph7TextObj15GetStringBufferERPKwRj, 0xA070D6A7, 0x67094D42
+	paf_stub _ZNK3paf5graph7TextObj14GetDrawObjTypeEv, 0xA070D6A7, 0x2467B7D7
+	.section .vitalink.fstubs.ScePafMisc,"ax",%progbits
+	paf_stub _ZN3paf11inputdevice3pad16SetDeviceHandlerEPFvPNS1_4DataEE, 0x3D643CE8, 0x7F98B644
 	.section .vitalink.fstubs.ScePafWidget,"ax",%progbits
 	paf_stub _ZNK3paf2ui6Widget8GetChildEi, 0x073F8C68, 0xB8CA08DA
 	paf_stub _ZN3paf2ui6Widget8FindAnimEi, 0x073F8C68, 0x31025E5E

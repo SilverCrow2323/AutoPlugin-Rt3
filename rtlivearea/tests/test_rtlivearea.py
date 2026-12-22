@@ -1,22 +1,22 @@
 #!/usr/bin/env python3
 """The plugin's logic on a PC, with a pretend home screen and a real SQLite database."""
-import ctypes as C, os, random, shutil, sqlite3, subprocess, tempfile, unittest
+import ctypes as C, hashlib, os, random, shutil, sqlite3, struct, subprocess, tempfile, unittest, zlib
 HERE = os.path.dirname(os.path.abspath(__file__)); SRC = HERE + '/../src/'
 TMP = tempfile.mkdtemp(); SO = TMP + '/rla.so'
 subprocess.run(['cc', '-std=gnu17', '-g', '-O1', '-Wall', '-Wextra', '-Werror', '-Wno-missing-field-initializers', '-fno-builtin', '-fsanitize=undefined', '-fno-sanitize-recover', '-shared', '-fPIC',
-                HERE + '/host.c', *(SRC + f + '.c' for f in ('home', 'layout', 'names', 'config', 'text')), '-o', SO], check=True)
+                HERE + '/host.c', *(SRC + f + '.c' for f in ('home', 'desk', 'tiles', 'layout', 'names', 'config', 'text', 'image', 'rco')), '-o', SO], check=True)
 VIEWS = ['vita', 'labels', 'tidy', 'list2', 'list1', 'hero', 'honey', 'ring', 'cross', 'flow', 'wheel', 'dock', 'clock', 'stairs', 'edges', 'wave']
 FOLLOW = VIEWS[8:12]
 GRID = [(-229, 158), (0, 158), (229, 158), (-336, 4), (-112, 4), (112, 4), (336, 4), (-229, -150), (0, -150), (229, -150)]
 SELECT, L, R = 1, 0x100, 0x200
-KEYS = ('view', 'size', 'labels', 'text', 'color', 'anim', 'zoom', 'dim', 'scroll', 'idle', 'tilt', 'dots', 'combo')
-class Config(C.Structure): _fields_ = [(n, C.c_int) for n in KEYS] + [('page', C.c_int * 10), ('title', (C.c_char * 25) * 10)]
-class Input(C.Structure): _fields_ = [('buttons', C.c_uint32), ('tilt_x', C.c_float), ('tilt_y', C.c_float)] + [(n, C.c_int) for n in ('hour', 'minute', 'day', 'month', 'year')] + [('stop', C.c_bool)]
+KEYS = ('view', 'size', 'labels', 'text', 'color', 'anim', 'zoom', 'dim', 'scroll', 'idle', 'tilt', 'dots', 'combo', 'pages', 'shape')
+class Config(C.Structure): _fields_ = [(n, C.c_int) for n in KEYS] + [('page', C.c_int * 10), ('title', (C.c_char * 25) * 10), ('hide', (C.c_char * 10) * 40)]
+class Input(C.Structure): _fields_ = [('buttons', C.c_uint32), ('tilt_x', C.c_float), ('tilt_y', C.c_float)] + [(n, C.c_int) for n in ('hour', 'minute', 'day', 'month', 'year')] + [('stop', C.c_bool), ('dir', C.c_int), ('ok', C.c_bool), ('touch', C.c_bool), ('tx', C.c_float), ('ty', C.c_float)]
 class Place(C.Structure): _fields_ = [(n, C.c_float) for n in 'xysa']
 class Label(C.Structure): _fields_ = [('shown', C.c_bool), ('side', C.c_bool)] + [(n, C.c_float) for n in 'xywsa']
 class Spot(C.Structure): _fields_ = [('shown', C.c_bool)] + [(n, C.c_float) for n in 'xyws']
-class Name(C.Structure): _fields_ = [('page', C.c_int16), ('slot', C.c_uint8), ('len', C.c_uint8), ('text', C.c_uint16 * 40)]
-class Names(C.Structure): _fields_ = [('count', C.c_int), ('list', Name * 300)]
+class Name(C.Structure): _fields_ = [('page', C.c_int16), ('slot', C.c_uint8), ('len', C.c_uint8), ('text', C.c_uint16 * 40), ('id', C.c_char * 10), ('path', C.c_uint16)]
+class Names(C.Structure): _fields_ = [('count', C.c_int), ('path_end', C.c_int), ('paths', C.c_char * 2048), ('list', Name * 400)]
 
 def library():
     copy = tempfile.mktemp(suffix='.so', dir=TMP); shutil.copy(SO, copy)  # fresh statics for every test
@@ -26,14 +26,16 @@ def library():
     lib.h_pos.argtypes = [P, F, F]; lib.h_scale.argtypes = [P, F]; lib.h_text.argtypes = [P, P]
     for f in (lib.h_root, lib.h_free): f.argtypes = [P]
     lib.h_size.argtypes = [P, F, F]
-    for f in (lib.h_busy, lib.h_visible, lib.h_focus): f.argtypes = [P, C.c_int]
+    for f in (lib.h_busy, lib.h_visible, lib.h_focus, lib.h_state): f.argtypes = [P, C.c_int]
+    lib.h_own.argtypes = [P, C.c_char_p]; lib.desk_place.restype = Place; lib.desk_label.restype = Label; lib.desk_place.argtypes = lib.desk_label.argtypes = [P, C.c_int, C.c_int, C.c_float]
+    lib.desk_limit.restype = lib.desk_scroll.restype = F; lib.desk_scroll.argtypes = [P, C.c_int, C.c_int, F]; lib.name_hash.restype = C.c_uint32; lib.config_hidden.restype = lib.config_hide.restype = C.c_bool
     lib.home_frame.argtypes = [C.POINTER(Config), C.POINTER(Names), C.c_uint32, C.POINTER(Input)]
     lib.h_load.argtypes = [C.POINTER(Names), C.c_char_p]; lib.h_load.restype = C.c_bool
     lib.layout_place.restype = Place; lib.layout_label.restype = Label; lib.layout_caption.restype = Spot; lib.text_for.restype = C.c_char_p; lib.text_for.argtypes = [C.c_char_p]
     lib.settings_place.restype = P; lib.settings_place.argtypes = [P, C.c_int]; lib.config_field.restype = C.POINTER(C.c_int)
     return lib
 
-def database(path, pages, page_size=4096, extra=0):
+def database(path, pages, page_size=4096, extra=0, ids=None, folders=()):
     if os.path.exists(path): os.remove(path)
     db = sqlite3.connect(path); db.execute(f'pragma page_size={page_size}')
     db.execute('create table tbl_other(a)')
@@ -43,27 +45,34 @@ def database(path, pages, page_size=4096, extra=0):
     for no, page in order:
         pid = 100 + no * 7
         db.execute('insert into tbl_appinfo_page values(?,?,?,?)', (pid, no * 2, None, 0))
-        for slot, title in page.items(): db.execute('insert into tbl_appinfo_icon values(?,?,?,?,?,?,?,?,?)', (pid, slot, f'ur0:appmeta/X/{slot}.png', title, '0', None, 'PCSE00001', '7', 'x' * extra))
+        for slot, title in page.items(): db.execute('insert into tbl_appinfo_icon values(?,?,?,?,?,?,?,?,?)', (pid, slot, *((ids or {}).get(title) or (f'ur0:appmeta/PCSE{no:02}{slot:03}/icon0.png', f'PCSE{no:02}{slot:03}')), '7', 'x' * extra)[:3] + (title, '0', None) + (((ids or {}).get(title) or (0, f'PCSE{no:02}{slot:03}'))[1], '7', 'x' * extra))
+    for k, inside in enumerate(folders):
+        db.execute('insert into tbl_appinfo_page values(?,?,null,0)', (5000 + k, -11 - k))
+        for slot, (title, tid) in enumerate(inside): db.execute("insert into tbl_appinfo_icon values(?,?,?,?,'0',null,?,'7',null)", (5000 + k, slot, f'ur0:appmeta/{tid}/icon0.png', title, tid))
     db.execute('insert into tbl_appinfo_page values(9999,-100000000,null,0)'); db.execute("insert into tbl_appinfo_icon values(9999,0,'p','In a folder','0',null,'A','7',null)")
     db.commit(); db.close()
 
 class Home:
     """page_top > holder > scroll box > plane > pages > inner > container > bubbles"""
     def __init__(s, pages=((0, 1, 2, 3, 4, 5, 6, 7, 8, 9), (0, 2, 5), (1,)), view='labels', names=True, **cfg):
-        s.lib = library(); n = s.lib.h_new; s.pages = pages
-        s.root = n(None, 0x5E9535B3, 0, 0, 960); s.holder = n(s.root, 0xCBD8EDA5, 0, -16, 960); s.box = n(s.holder, 0x0E61B084, 0, 0, 960); s.plane = n(s.box, 1, 0, 0, 960)
+        s.lib = library(); n = s.lib.h_new; s.pages = pages; s.pictures = {}
+        s.root = n(None, 0x5E9535B3, 0, 0, 960); s.strip = n(s.root, 0x9CC405A3, 0, 0, 960); s.across = n(s.strip, 4, 0, 0, 960); s.holder = n(s.across, 0xCBD8EDA5, 0, -16, 960); s.box = n(s.holder, 0x0E61B084, 0, 0, 960); s.plane = n(s.box, 1, 0, 0, 960)
         s.page, s.inner, s.own, s.b = [], [], [], []
         for i, slots in enumerate(pages):
             s.page.append(n(s.plane, 2, 0, -512 * i, 960)); s.inner.append(n(s.page[i], 3, 0, 0, 960)); s.own.append(n(s.inner[i], 0xC6063E76, 0, 0, 960))
             s.b.append({k: n(s.own[i], 10 + k, *GRID[k], 138) for k in slots})
-        s.lib.h_root(s.root); s.cfg = Config(view=VIEWS.index(view), size=1, labels=1, text=1, anim=1, combo=1); s.input = Input(hour=9, minute=5, day=3, month=12, year=2026)
+        s.lib.h_root(s.root); s.cfg = Config(view=VIEWS.index(view), size=1, labels=1, text=1, anim=1, combo=1); s.input = Input(hour=9, minute=5, day=3, month=12, year=2026, dir=-1)
         for k, v in cfg.items(): setattr(s.cfg, k, v)
         s.names = Names(); s.gen = 1
         if names:
             database(TMP + '/a.db', [{k: f'App {i}-{k}' for k in p} for i, p in enumerate(pages)]); assert s.lib.h_load(s.names, (TMP + '/a.db').encode())
     def run(s, frames=100, pad=0, stop=False):
         s.input.buttons, s.input.stop = pad, stop
-        for _ in range(frames): s.lib.home_frame(s.cfg, s.names, s.gen, s.input)
+        for _ in range(frames):
+            s.lib.home_frame(s.cfg, s.names, s.gen, s.input); s.lib.h_paf()
+            if s.lib.h_job():
+                job = C.addressof(C.c_char.in_dll(s.lib, 'job')); size = C.c_int.from_address(job + 72).value; k = C.c_int.in_dll(s.lib, 'tile_asked').value
+                if size: s.pictures[k] = C.string_at(job + 76, size)
         return s
     def view(s, name): s.cfg.view = VIEWS.index(name); return s
     def at(s, w): return tuple(round(s.lib.h_get(w, k), 2) for k in range(3))
@@ -85,6 +94,16 @@ class Home:
             for w in b.values(): s.lib.h_focus(w, 0)
         if slot is not None: s.lib.h_focus(s.b[page][slot], 1)
         return s
+    def press(s, d, frames=16):  # a short press of the D-pad
+        s.input.dir = d; s.run(3); s.input.dir = -1; return s.run(frames)
+    def selected(s): return next(((i, k) for i, b in enumerate(s.b) for k, w in b.items() if s.lib.h_state(w, 4)), None)
+    def named(s, id_):
+        def seek(w):
+            if s.lib.h_id(w) == id_: return w
+            for i in range(int(s.lib.h_get(w, 5))):
+                f = seek(s.lib.h_kid(w, i))
+                if f: return f
+        return seek(s.root)
     def light(s, w): return round(s.lib.h_get(w, 9), 2)
     def grid(s, page=0): return all(s.at(w)[:2] == GRID[k] and abs(s.at(w)[2] - 1) < 0.04 for k, w in s.b[page].items())
 
@@ -189,15 +208,17 @@ class Tests(unittest.TestCase):
             d = bytearray(good[:r.choice((len(good), len(good), r.randrange(len(good))))])
             for _ in range(r.randrange(1, 40)):
                 if d: d[r.randrange(len(d))] = r.randrange(256)
-            open(TMP + '/d.db', 'wb').write(d); lib.h_load(n, (TMP + '/d.db').encode()); s.assertLessEqual(n.count, 300)
+            open(TMP + '/d.db', 'wb').write(d); lib.h_load(n, (TMP + '/d.db').encode()); s.assertLessEqual(n.count, 400)
     def test_config(s):
-        lib = library(); c = Config(); out = C.create_string_buffer(1024); lib.config_defaults(C.byref(c)); s.assertEqual([getattr(c, k) for k in KEYS], [1, 1, 1, 1, 0, 1, 1, 0, 0, 0, 0, 0, 1])
-        t = '# mine\r\n view = list1 \r\nsize=2\ntext=7\nlabels=0\nanim=\nzzz\ncombo=0\npage3 = ring\npage10=wave\npage11=ring\npage4=x\ntitle1= Giochi PSP \ntitle10=Città lontanissima è bella'.encode()
+        lib = library(); c = Config(); out = C.create_string_buffer(1024); lib.config_defaults(C.byref(c)); s.assertEqual([getattr(c, k) for k in KEYS], [1, 1, 1, 1, 0, 1, 1, 0, 0, 0, 0, 0, 1, 0, 0])
+        t = '# mine\r\n view = list1 \r\nsize=2\ntext=7\nlabels=0\nanim=\nzzz\ncombo=0\npage3 = ring\npage10=wave\npage11=ring\npage4=x\ntitle1= Giochi PSP \ntitle10=Città lontanissima è bella\nhide=NPXS10002\nhide=NPXS10015\nhide=short\nshape=2'.encode()
         lib.config_parse(C.byref(c), t, len(t)); n = lib.config_print(C.byref(c), out, 1024); v = out.value.decode()
-        s.assertEqual(v, 'view=list1\nsize=2\nlabels=0\ntext=1\ncolor=0\nanim=1\nzoom=1\ndim=0\nscroll=0\nidle=0\ntilt=0\ndots=0\ncombo=0\npage3=ring\npage10=wave\ntitle1=Giochi PSP\ntitle10=Città lontanissima è b\n'); s.assertEqual(n, len(out.value))
+        s.assertEqual(v, 'view=list1\nsize=2\nlabels=0\ntext=1\ncolor=0\nanim=1\nzoom=1\ndim=0\nscroll=0\nidle=0\ntilt=0\ndots=0\ncombo=0\npages=0\nshape=2\npage3=ring\npage10=wave\ntitle1=Giochi PSP\ntitle10=Città lontanissima è b\nhide=NPXS10002\n'); s.assertEqual(n, len(out.value))
         d = Config(); lib.config_defaults(C.byref(d)); lib.config_parse(C.byref(d), out, n); s.assertEqual(bytes(c), bytes(d))
         for i in range(10): c.title[i].value = b'x' * 24; c.page[i] = 16
-        s.assertLess(lib.config_print(C.byref(c), out, 1024), 700)
+        
+        for i in range(40): c.hide[i].value = b'NPXS1%04d' % i
+        out = C.create_string_buffer(4096); s.assertLess(lib.config_print(C.byref(c), out, 4096), 1500)
     def test_presets(s):
         lib = library(); c = Config(); lib.config_defaults(C.byref(c)); seen = set()
         for p in range(1, 9): lib.config_preset(C.byref(c), p); s.assertEqual(lib.config_which_preset(C.byref(c)), p); seen.add(bytes(c)); s.assertEqual(c.combo, 1)
@@ -253,11 +274,206 @@ class Tests(unittest.TestCase):
         c = Config(); most = C.c_int(); lib.config_defaults(C.byref(c)); s.assertIsNone(lib.text_for(b'msg_theme')); s.assertIsNone(lib.text_for(b'rla_i_viewx16')); s.assertIsNone(lib.text_for(b'rla_t_nothing'))
         for e in d.getElementsByTagName('list') + d.getElementsByTagName('toggle_switch'):
             k = e.getAttribute('key').split('/')[-1]
-            if k in ('preset', 'enabled'): continue
+            if k in ('preset', 'enabled') or k[4:8] == 'NPXS': continue
             s.assertTrue(lib.config_field(C.byref(c), k.encode(), C.byref(most)), k); s.assertEqual(most.value + 1, len(e.getElementsByTagName('list_item')) or 2, k)
     def test_place_in_theme_and_background(s):
         lib = library(); page = '<?xml version="1.0"?>\n<system_settings version="1.0" plugin="theme_settings_plugin"><!-- x --><setting_list id="theme_settings" title="msg_theme_background"><setting_list id="a" title="m"><user_custom id="u"/></setting_list><setting_list id="b"/></setting_list><setting_list id="setting_list_custom_theme_detail" title=""></setting_list></system_settings>'
         def put(x): b = C.create_string_buffer(x.encode()); r = lib.settings_place(C.addressof(b), len(x)); return r and r - C.addressof(b)
         at = put(page); s.assertTrue(page[at:].startswith('</setting_list><setting_list id="setting_list_custom'), page[at:at + 60]); s.assertIsNone(put(page.replace('theme_settings_plugin', 'sound')))
         s.assertIsNone(put(page.replace('id="u"', 'id="rtlivearea_settings"'))); s.assertIsNone(put('')); s.assertIsNone(put(page[:200]))
+
+def png(w=128, h=128, kind=3, depth=8, trns=None, data=None, filters=False):
+    import random; r = random.Random(5); chunk = lambda t, d: struct.pack('>I', len(d)) + t + d + struct.pack('>I', zlib.crc32(t + d))
+    n = {3: 1, 2: 3, 6: 4}[kind]; row = (w * n * depth + 7) // 8; raw, up = b'', bytes(row); step = max(1, n * depth // 8)
+    lines = data or [bytes((x * 3 + y * 5) % 256 if kind == 3 else (x * 2 + y * (i % 3)) % 256 for i, x in ((i, i // n) for i in range(row))) for y in range(h)]
+    for y, l in enumerate(lines):
+        f = y % 5 if filters else 0; out = bytearray()
+        for x in range(row):
+            a = l[x - step] if x >= step else 0; b = up[x]; c = up[x - step] if x >= step else 0; q = a + b - c; pa, pb, pc = abs(q - a), abs(q - b), abs(q - c)
+            out.append((l[x] - [0, a, b, (a + b) // 2, a if pa <= pb and pa <= pc else b if pb <= pc else c][f]) & 255)
+        raw += bytes([f]) + out; up = l
+    pal = bytes(v for i in range(256) for v in (i, 255 - i, i * 7 % 256))
+    z = zlib.compress(raw, 9); cut = len(z) // 2
+    return b'\x89PNG\r\n\x1a\n' + chunk(b'IHDR', struct.pack('>IIBBBBB', w, h, depth, kind, 0, 0, 0)) + (chunk(b'PLTE', pal[:3 << depth]) if kind == 3 else b'') + (chunk(b'tRNS', trns) if trns else b'') + chunk(b'IDAT', z[:cut]) + chunk(b'IDAT', z[cut:]) + chunk(b'IEND', b''), lines, pal
+def unpng(b):
+    """What a strict reader makes of our PNG: side, colours, points"""
+    p, d = 8, {}
+    while p < len(b): n = struct.unpack_from('>I', b, p)[0]; t = b[p + 4:p + 8]; assert struct.unpack_from('>I', b, p + 8 + n)[0] == zlib.crc32(b[p + 4:p + 8 + n]); d[t] = b[p + 8:p + 8 + n]; p += 12 + n
+    w, h, dep, k = struct.unpack_from('>IIBB', d[b'IHDR']); assert (dep, k) == (8, 3); raw = zlib.decompress(d[b'IDAT']); assert len(raw) == (w + 1) * h
+    return w, [(*d[b'PLTE'][i * 3:i * 3 + 3], d[b'tRNS'][i]) for i in range(256)], [raw[y * (w + 1) + 1:(y + 1) * (w + 1)] for y in range(h)]
+WORK = 96 * 1024 + 513 * 128 + 1024
+def tile(lib, data, shape):
+    work = C.create_string_buffer(data, WORK); out = C.create_string_buffer(9200); n = lib.image_tile(work, len(data), shape, out); return out.raw[:n]
+
+class More(unittest.TestCase):
+    """Version 1.1: one step at a time, one name, shapes, everything on a page, Sony's apps"""
+    def test_the_old_way_did_jump(s):
+        h = Home(view='list2').run(); h.focus(0, 0); C.c_int.in_dll(h.lib, 'overlay').value = 1; h.run(20)  # not ours to steer: Paf alone
+        C.c_uint32.in_dll(h.lib, 'pad_inject').value = 2; h.lib.h_paf(); s.assertNotIn(h.selected(), ((0, 0), (0, 1)))
+    def test_one_step_at_a_time(s):
+        for v, moves in {'list1': (1,) * 9 + (0,) * 9, 'list2': (1, 1, 1, 1, 1, 0, 3, 2), 'cross': (1,) * 9 + (0, 0), 'wheel': (1, 1, 1, 0), 'dock': (3,) * 9 + (2, 2), 'flow': (3, 3, 2, 2, 2), 'stairs': (1, 3, 1, 0), 'wave': (3, 3, 2), 'tidy': (3, 3, 1, 2, 0), 'edges': (3, 1, 1, 2, 0), 'clock': (3, 1, 1, 2, 0)}.items():
+            h = Home(pages=(tuple(range(10)),) * 2, view=v).run(); h.focus(0, 0).run(30); at = 0
+            for i, d in enumerate(moves):
+                want = h.lib.nav_next(C.byref(h.cfg), 0x3FF, 10, at, d); s.assertGreaterEqual(want, 0, (v, i)); h.press(d); s.assertEqual(h.selected(), (0, want), (v, i, d, at)); at = want
+            h.run(90); s.assertEqual([h.at(h.b[0][k])[:2] for k in range(10)], [h.want(k, 10, at)[:2] for k in range(10)], v)
+            s.assertTrue(all(h.lib.h_state(w, 1) for w in h.b[0].values()), v)  # all can be selected again
+    def test_every_bubble_can_be_reached(s):
+        lib = library()
+        for v in range(1, 16):
+            for size in range(3):
+                for have in ((0x3FF, 0x3FF, 10), (0b1010110101, 0x3F, 6)):
+                    c = Config(view=v, size=size, labels=1, text=1); packs = v not in (1, 6); n = have[2] if packs else 10; mask = have[1] if packs else have[0]; all_ = {i for i in range(10) if mask >> i & 1}; seen, todo = {min(all_)}, [min(all_)]
+                    while todo:
+                        i = todo.pop()
+                        for d in range(4):
+                            j = lib.nav_next(C.byref(c), mask, n, i, d)
+                            if j >= 0 and j not in seen: s.assertIn(j, all_); seen.add(j); todo.append(j)
+                    s.assertEqual(seen, all_, (VIEWS[v], size, n))
+    def test_hold(s):
+        h = Home(pages=(tuple(range(10)),), view='list1').run(); h.focus(0, 0).run(30); h.input.dir = 1; h.run(17); s.assertEqual(h.selected(), (0, 1)); h.run(200); s.assertEqual(h.selected()[1], 9); h.input.dir = -1; h.run(20)
+    def test_edge_goes_to_the_next_page(s):
+        h = Home(pages=(tuple(range(10)),) * 2, view='list1').run(); h.focus(0, 9).run(30); h.press(1); s.assertEqual(h.selected()[0], 1); s.assertTrue(all(h.lib.h_state(w, 1) for w in h.b[0].values()))
+        h = Home(pages=(tuple(range(10)),) * 2, view='cross').run(); h.focus(0, 4).run(60); h.press(3); s.assertEqual(h.selected()[0], 1)  # right: the next page
+    def test_buttons_are_left_alone_elsewhere(s):
+        g = lambda h: C.c_uint32.in_dll(h.lib, 'pad_strip').value
+        h = Home(view='list1').run(); s.assertEqual(g(h), 0); h.focus(0, 2).run(20); s.assertEqual(g(h), 15); C.c_int.in_dll(h.lib, 'overlay').value = 1; h.run(1); s.assertEqual(g(h), 0); C.c_int.in_dll(h.lib, 'overlay').value = 0; h.run(20); s.assertEqual(g(h), 15)
+        h.lib.h_pos(h.across, -960, 0); h.run(1); s.assertEqual(g(h), 0); h.lib.h_pos(h.across, 0, 0); h.run(20); s.assertEqual(g(h), 15); h.view('vita').run(); s.assertEqual(g(h), 0)
+    def test_gives_up_when_paf_does_not_follow(s):
+        h = Home(view='list1').run(); h.focus(0, 0).run(30)
+        for w in h.b[0].values(): h.lib.h_size(w, 138.4, 138.4)
+        paf, h.lib.h_paf = h.lib.h_paf, lambda: None
+        for _ in range(4): h.press(1, 30)
+        s.assertEqual(C.c_uint32.in_dll(h.lib, 'pad_strip').value, 0); s.assertIn("doesn't follow", C.string_at(h.lib.log_text if False else C.addressof(C.c_char.in_dll(h.lib, 'log_text'))).decode())
+    def test_only_one_name(s):
+        h = Home(view='labels')
+        for i, b in enumerate(h.b):
+            for k, w in b.items(): h.lib.h_own(w, f'App {i}-{k}'.encode())
+        h.run(); s.assertTrue(all(h.lib.h_state(w, 2) == 0 for w in h.b[0].values())); s.assertEqual(len(h.labels()), 10); s.assertTrue(all(h.lib.h_state(w, 2) for w in h.b[1].values()))
+        h.lib.h_own(h.b[0][3], b'App 0-3'); h.run(40); s.assertEqual(h.lib.h_state(h.b[0][3], 2), 0)  # written back: away again
+        h.cfg.labels = 0; h.run(40); s.assertEqual((h.lib.h_state(h.b[0][3], 2), h.labels()), (0, {})); h.view('vita').run(); s.assertTrue(all(h.lib.h_state(w, 2) == 7 for w in h.b[0].values()))
+        h.view('list1').run(); h.lib.h_scale(h.plane, 0.8); h.run(10); s.assertTrue(all(h.lib.h_state(w, 2) == 7 for w in h.b[0].values()))  # edit mode has them
+    def test_when_sonys_name_is_not_found_ours_gives_way(s):
+        h = Home(view='labels'); C.c_int.in_dll(h.lib, 'titles').value = 0; h.run(); s.assertEqual(h.labels(), {}); h.view('list1').run(); s.assertEqual(len(h.labels()), 10)
+    def test_square_tiles(s):
+        lib = library(); worst = {}
+        for v in range(16):
+            m = 9
+            for size in range(3):
+                for cur in range(10):
+                    c = Config(view=v, size=size, labels=1, text=1, shape=1); ps = [lib.layout_place(C.byref(c), i, 10, cur) for i in range(10)]
+                    for i, p in enumerate(ps):
+                        for q in ps[:i]:
+                            if min(p.a, q.a) >= 0.5 or VIEWS[v] not in ('cross', 'wheel'): m = min(m, max(abs(p.x - q.x), abs(p.y - q.y)) / (62 * (p.s + q.s)))
+            worst[VIEWS[v]] = round(m, 2); s.assertGreaterEqual(m, 0.995, worst)
+    def test_reads_pngs(s):
+        lib = library()
+        for kind, depth, w in ((3, 8, 128), (3, 4, 128), (3, 2, 100), (3, 1, 128), (2, 8, 128), (6, 8, 128), (3, 8, 88)):
+            data, lines, pal = png(w, w, kind, depth, filters=True); side, colours, px = unpng(tile(lib, data, 1)); s.assertEqual(side, 88)
+            if w == 88 and kind == 3:
+                bad = sum(sum(abs(a - b) for a, b in zip(colours[px[y][x]][:3], pal[lines[y][x] * 3:lines[y][x] * 3 + 3])) for y in range(88) for x in range(88)) / 7744; s.assertLess(bad, 25)
+            s.assertTrue(all(colours[v][3] == 255 for l in px for v in l), (kind, depth))
+    def test_shapes(s):
+        lib = library(); data = png()[0]
+        for shape, corner, area in ((1, 255, 1), (2, 0, .975), (3, 0, .785), (4, 0, .67), (5, None, .91)):
+            _, col, px = unpng(tile(lib, data, shape)); a = lambda x, y: col[px[y][x]][3]; s.assertEqual(a(44, 44), 255); s.assertAlmostEqual(sum(col[v][3] for l in px for v in l) / 255 / 7744, area, delta=.05, msg=str(shape))
+            if corner is not None: s.assertEqual({a(0, 0), a(87, 0), a(0, 87), a(87, 87)}, {corner})
+        s.assertEqual((a(0, 0), a(87, 87), a(87, 0), a(0, 87)), (255, 255, 0, 0)) if a(0, 0) else s.assertEqual((a(87, 87), a(87, 0), a(0, 87)), (0, 255, 255))
+        clear = png(trns=bytes(256))[0]; _, col, px = unpng(tile(lib, clear, 1)); s.assertEqual(col[px[40][40]], (28, 30, 36, 255))
+    def test_broken_pngs(s):
+        lib = library(); r = random.Random(4); data = png(filters=True)[0]; s.assertEqual(tile(lib, b'', 1), b''); s.assertEqual(tile(lib, png(136, 128)[0], 1), b'')
+        for _ in range(400):
+            d = bytearray(data[:r.randrange(20, len(data) + 1)])
+            for _ in range(r.randrange(0, 6)): d[r.randrange(len(d))] = r.randrange(256)
+            tile(lib, bytes(d), r.randrange(1, 6))
+    def pictured(s, **k):
+        h = Home(**k)
+        for i in range(h.names.count): h.names.list[i].path = 1
+        with open(TMP + '/icon.png', 'wb') as f: f.write(png()[0])
+        t = b'\0' + (TMP + '/icon.png').encode() + b'\0'; C.memmove(C.addressof(h.names) + Names.paths.offset, t, len(t)); return h
+    def test_pictures_in_place_of_bubbles(s):
+        h = s.pictured(view='tidy', shape=1); h.run(200); n = C.c_int.in_dll(h.lib, 'pictures'); s.assertEqual(n.value, 10)
+        layer = h.named(0x524C4132); t = [h.lib.h_kid(layer, k) for k in range(24)]; s.assertTrue(all(h.lib.h_get(w, 3) < .02 for w in h.b[0].values())); s.assertEqual([round(h.lib.h_get(w, 3)) for w in t], [1] * 10 + [0] * 14); s.assertEqual(h.at(t[3])[0], h.want(3)[0]); s.assertEqual(h.lib.h_state(t[3], 0), 0); s.assertEqual(len(h.labels()), 10)
+        h.lib.h_scale(h.plane, 0.8); h.run(10); s.assertTrue(all(h.lib.h_get(w, 3) == 1 for w in h.b[0].values())); s.assertTrue(all(h.lib.h_get(w, 3) == 0 for w in t)); h.lib.h_scale(h.plane, 1); h.run(60); s.assertLess(h.lib.h_get(h.b[0][3], 3), .02)
+        h.cfg.shape = 0; h.run(400); s.assertEqual(n.value, 0); s.assertTrue(all(h.lib.h_get(w, 3) == 1 for w in h.b[0].values()))  # the memory is given back
+        h = s.pictured(view='vita', shape=2); h.run(200); s.assertTrue(h.grid()); s.assertEqual(len(h.labels()), 10)
+    def test_no_picture_leaves_the_bubble(s):
+        h = Home(view='tidy', shape=1).run(200); s.assertTrue(all(h.lib.h_get(w, 3) == 1 for w in h.b[0].values()))
+    def desk(s, pages=6, **k):
+        h = s.pictured(pages=(tuple(range(10)),) * pages, **k); h.cfg.pages = 1; return h.run(120)
+    def shown(s, h):
+        w = h.named(0x524C4133); out = {}
+        for i in range(37):
+            t = h.lib.h_kid(w, i); b = (C.c_uint16 * 64)()
+            if h.lib.h_get(t, 3) > .3: n = h.lib.h_text(t, b); out[''.join(map(chr, b[:n]))] = h.at(t)
+        return out
+    def test_all_on_one_page(s):
+        opened = lambda h: (C.c_char * 10).in_dll(h.lib, 'home_open').value
+        def clear(h): (C.c_char * 10).in_dll(h.lib, 'home_open').value = b''
+        for v, many, down in (('labels', 18, 6), ('list1', 10, 1), ('list2', 10, 2), ('cross', None, 1), ('vita', 18, 6)):
+            h = s.desk(view=v); names = s.shown(h); s.assertTrue(many is None or len(names) == many, (v, len(names))); s.assertIn('App 0-0', names)
+            s.assertTrue(all(h.lib.h_get(o, 3) == 0 for o in h.own)); s.assertTrue(all(h.lib.h_state(w, 0) == 0 and h.lib.h_state(w, 1) == 0 for w in h.b[0].values())); s.assertTrue(h.grid())
+            h.press(1); h.press(1); h.input.ok = True; h.run(2); s.assertEqual(opened(h).decode(), f'PCSE{(down if v != "cross" else 1) // 10:02}{(down if v != "cross" else 1) % 10:03}' if v != 'cross' else opened(h).decode(), v); s.assertTrue(opened(h)); clear(h); h.input.ok = False; h.run(100)
+            h.input.dir = 1; h.run(900); h.input.dir = -1; h.run(60); last = {6: 4, 2: 8, 1: 9}[down]; s.assertIn(f'App 5-{last}', s.shown(h), v); s.assertLessEqual(C.c_int.in_dll(h.lib, 'pictures').value, 24)
+            h.input.ok = True; h.run(2); s.assertEqual(opened(h), b'PCSE0500%d' % last, v); h.input.ok = False; clear(h)
+            h.cfg.pages = 0; h.run(); s.assertTrue(all(h.lib.h_get(o, 3) == 1 for o in h.own)); s.assertTrue(all(h.lib.h_state(w, 0) == 7 and h.lib.h_state(w, 1) == 1 for b in h.b for w in b.values())); s.assertEqual(h.lib.h_state(h.strip, 0), 7); s.assertEqual(C.c_uint32.in_dll(h.lib, 'pad_strip').value, 0)
+    def test_touch_on_one_page(s):
+        opened = lambda h: (C.c_char * 10).in_dll(h.lib, 'home_open').value
+        h = s.desk(view='labels'); p = h.lib.desk_place(C.byref(h.cfg), 8, 0, 0); i = h.input; i.touch, i.tx, i.ty = True, p.x, p.y - 16; h.run(5); i.touch = False; h.run(2); s.assertEqual(opened(h), b'PCSE00008')
+        (C.c_char * 10).in_dll(h.lib, 'home_open').value = b''; h.run(100); i.touch, i.tx, i.ty = True, 0, -100
+        for y in range(-100, 200, 12): i.ty = y; h.run(1)
+        i.touch = False; h.run(200); s.assertEqual(opened(h), b''); s.assertNotIn('App 0-0', s.shown(h)); s.assertTrue(all(abs(y) < 256 for _, y, _ in s.shown(h).values()))
+        i.touch, i.tx, i.ty = True, 0, 262; h.run(4); i.touch = False; h.run(2); s.assertEqual(opened(h), b'')  # the status bar
+        C.c_int.in_dll(h.lib, 'overlay').value = 1; h.run(3); s.assertEqual(h.lib.h_state(h.strip, 0), 7); i.ok = True; h.run(3); s.assertEqual(opened(h), b''); s.assertEqual(C.c_uint32.in_dll(h.lib, 'pad_strip').value, 0)
+    def test_one_page_gives_way_to_edit_mode(s):
+        h = s.desk(view='labels'); h.lib.h_scale(h.plane, 0.8); h.run(10); s.assertTrue(all(h.lib.h_get(o, 3) == 1 for o in h.own)); s.assertEqual(h.lib.h_get(h.named(0x524C4133), 3), 0); s.assertEqual(h.lib.h_state(h.b[0][1], 0), 7)
+        h.lib.h_scale(h.plane, 1); h.run(60); s.assertEqual(h.lib.h_get(h.named(0x524C4133), 3), 1); h.run(1, 0, True); s.assertTrue(all(h.lib.h_get(o, 3) == 1 for o in h.own)); s.assertEqual(h.lib.h_state(h.strip, 0), 7)
+    def test_desk_fits(s):
+        lib = library()
+        for v in range(16):
+            for size in range(3):
+                for text in range(3):
+                    c = Config(view=v, size=size, labels=1, text=text); b = C.byref(c); follow = lib.desk_style(b) == 3
+                    for cur in ((30,) if follow else (0,)):
+                        first, last = C.c_int(), C.c_int(); lib.desk_range(b, 60, cur, C.c_float(0), C.byref(first), C.byref(last)); r = range(first.value, last.value); s.assertLessEqual(len(r), 24)
+                        ps = {i: lib.desk_place(b, i, cur, 0) for i in r}
+                        for i, p in ps.items():
+                            s.assertLess(abs(p.x) + 62 * p.s, 481); s.assertLess(abs(p.y) + 62 * p.s, 257); l = lib.desk_label(b, i, cur, 0)
+                            if follow: continue
+                            s.assertEqual(p.a, 1); x = p.x + l.x + (l.w / 2 if l.side else 0); y = p.y + l.y; s.assertLess(abs(x) + l.w / 2, 481); s.assertLess(abs(y) + 9, 257)
+                            for j, q in ps.items():
+                                if j != i: s.assertGreater(max(abs(p.x - q.x), abs(p.y - q.y)), 62 * (p.s + q.s) - .5, (VIEWS[v], size)); s.assertTrue(abs(x - q.x) > l.w / 2 + 62 * q.s - 1 or abs(y - q.y) > 62 * q.s + 7, (VIEWS[v], size, i, j))
+    def test_hidden_apps(s):
+        for v in ('labels', 'list2', 'vita'):
+            h = Home(view=v); lib = h.lib; s.assertTrue(lib.config_hide(C.byref(h.cfg), b'PCSE00004', True)); s.assertFalse(lib.config_hide(C.byref(h.cfg), b'NPXS10015', True)); h.run(); w = h.b[0][4]
+            s.assertLess(lib.h_get(w, 3), .02); s.assertEqual((lib.h_state(w, 0), lib.h_state(w, 1)), (0, 0)); s.assertNotIn('App 0-4', h.labels())
+            if v == 'list2': s.assertEqual(h.at(h.b[0][5]), h.want(4, 9))  # the others close up
+            h.lib.h_scale(h.plane, 0.8); h.run(10); s.assertEqual((lib.h_get(w, 3), lib.h_state(w, 0)), (1, 7)); h.lib.h_scale(h.plane, 1); h.run(60)  # edit mode shows it
+            lib.config_hide(C.byref(h.cfg), b'PCSE00004', False); h.run(); s.assertEqual((lib.h_get(w, 3), lib.h_state(w, 0), lib.h_state(w, 1)), (1, 7, 1)); s.assertEqual(h.at(h.b[0][5]), h.want(5) if v != 'vita' else (112, 4, 1))
+    def test_apps_in_order_with_folders(s):
+        lib = library(); n = Names(); database(TMP + '/f.db', [{0: 'B', 3: 'Folder', 4: 'Set'}, {1: 'C'}], ids={'Folder': ('x', None), 'Set': ('vs0:app/NPXS10015/icon0.png', 'NPXS10015')}, folders=[[('In 1', 'PCSF00001'), ('In 2', 'NPXS10009')]]); s.assertTrue(lib.h_load(C.byref(n), (TMP + '/f.db').encode()))
+        order = (C.c_uint16 * 400)(); c = Config(); k = lib.names_apps(C.byref(n), C.byref(c), order, 400); t = [n.list[i] for i in order[:k]]; s.assertEqual([''.join(map(chr, a.text[:a.len])) for a in t], ['B', 'Set', 'C', 'In 1', 'In 2'])
+        out = C.create_string_buffer(64); lib.name_icon(C.byref(n), C.byref(t[1]), out, 64); s.assertEqual(out.value, b'vs0:app/NPXS10015/icon0.png'); lib.name_icon(C.byref(n), C.byref(t[3]), out, 64); s.assertEqual(out.value, b'ur0:appmeta/PCSF00001/icon0.png')
+        lib.config_hide(C.byref(c), b'NPXS10009', True); s.assertEqual(lib.names_apps(C.byref(n), C.byref(c), order, 400), 4)
+    def test_official_applications(s):
+        import xml.dom.minidom as X; lib = library(); out = C.create_string_buffer(1 << 17); t = 'NPXS10003 Browser\nNPXS10015 Impostazioni\nbad\nNPXS10009 Musica è\n'.encode(); lib.apps_load(t, len(t)); lib.settings_rows(out, 1 << 17)
+        d = X.parseString('<a>' + out.value.decode() + '</a>'); ids = [e.getAttribute('id') for e in d.getElementsByTagName('*') if e.getAttribute('id')]; s.assertEqual(len(ids), len(set(ids))); keys = [e.getAttribute('key').split('/')[-1] for e in d.getElementsByTagName('toggle_switch')]
+        s.assertTrue({'openNPXS10003', 'hideNPXS10003', 'openNPXS10015', 'hideNPXS10009'} <= set(keys)); s.assertNotIn('hideNPXS10015', keys); s.assertEqual(lib.text_for(b'rla_a_NPXS10009').decode(), 'Musica è'); s.assertEqual(lib.text_for(b'rla_s_apps'), b'Official Applications')
+        C.c_bool.in_dll(lib, 'apps_icons').value = True; lib.settings_rows(out, 1 << 17); s.assertIn(b'icon="tex_rla_NPXS10003"', out.value)
+    def test_settings_icons(s):
+        """A file like Settings' own goes in, with two pictures; it comes out with ours after them"""
+        lib = library(); H = lambda t: int.from_bytes(hashlib.sha1(t.encode()).digest()[:4], 'big'); s.assertEqual(lib.name_hash(b'tex_system'), 0x7D17AB35); s.assertEqual(lib.name_hash(b'tex_rla_NPXS10003'), H('tex_rla_NPXS10003'))
+        N = 0xFFFFFFFF; el = lambda name, at, p, b, n, f, l: struct.pack('<7I', name, len(at), p, b, n, f, l) + b''.join(struct.pack('<4I', *a) for a in at); tex = lambda i: [(1, 1, 7632, 0), (2, 8, i * 16, 9), (3, 6, 1, 0), (4, 6, 2, 0), (5, 11, i * 8, 0)]
+        size = 28 + 80; tree = el(1, [], N, N, N, 28, 28) + el(2, [], 0, N, N, 56, 56 + size) + el(3, tex(0), 28, N, 56 + size, N, N) + el(3, tex(1), 28, 56, N, N, N)
+        parts = [tree, b'str\0', struct.pack('<4I', 56, H('tex_a'), 56 + size, H('tex_system')), b'k' * 20, b'c' * 6, b's' * 12, b'i' * 8, b'f' * 4, b'picture-1       picture-2']; head, body = b'RCOF' + struct.pack('<I', 0x110), b''
+        for p in parts: head += struct.pack('<II', 0x50 + len(body), len(p)); body += p + bytes(-len(p) % 16)
+        raw = head + body; apps = (C.c_char * 20)(*b'NPXS10003\0NPXS10009\0'); GIM = C.CFUNCTYPE(C.c_bool, C.c_char_p, C.c_void_p); fill = GIM(lambda i, o: (C.memset(o, i[8], 7632), True)[1]); out = C.create_string_buffer(1 << 17); n = lib.rco_add(raw, len(raw), out, 1 << 17, apps, 2, fill); s.assertGreater(n, 15000); o = out.raw[:n]
+        sec = [struct.unpack_from('<II', o, 8 + 8 * i) for i in range(9)]; got = [o[a:a + l] for a, l in sec]; s.assertEqual([got[i] for i in (1, 3, 4, 5, 6, 7)], [parts[i] for i in (1, 3, 4, 5, 6, 7)]); s.assertTrue(got[8].startswith(parts[8])); table = dict(struct.unpack('<II', got[2][i:i + 8])[::-1] for i in range(0, len(got[2]), 8)); s.assertEqual(len(table), 4)
+        at, seen = struct.unpack_from('<I', got[0], 28 + 20)[0], []
+        while at != N: seen.append(at); at = struct.unpack_from('<I', got[0], at + 16)[0]
+        s.assertEqual(seen, [table[H(t)] for t in ('tex_a', 'tex_system', 'tex_rla_NPXS10003', 'tex_rla_NPXS10009')]); s.assertEqual(struct.unpack_from('<I', got[0], 28 + 24)[0], seen[-1])
+        for e, c in zip(seen[2:], b'39'): a, l = struct.unpack_from('<II', got[0], e + 28 + 16 + 8); s.assertEqual(zlib.decompress(got[8][a:a + l]), bytes([c]) * 7632); s.assertEqual(got[2][struct.unpack_from('<I', got[0], e + 28 + 64 + 8)[0]:][:4], struct.pack('<I', e))
+        s.assertLess(lib.rco_add(o, n, C.create_string_buffer(1 << 18), 1 << 18, apps, 2, fill), 1 << 18); s.assertLess(lib.rco_add(raw[:90], 90, out, 1 << 17, apps, 2, fill), 0); s.assertLess(lib.rco_add(raw, len(raw), out, 9000, apps, 2, fill), 0)
+    def test_gim(s):
+        lib = library(); data, _, _ = png(80, 80); work = C.create_string_buffer(data, WORK); g = C.create_string_buffer(7632); s.assertEqual(lib.image_gim(work, len(data), g), 7632); g = g.raw; s.assertTrue(g.startswith(b'MIG.00.1PSP')); s.assertEqual(struct.unpack_from('<HH', g, 0x48), (80, 80)); s.assertEqual(g[0x19D0 + 255 * 4 + 3], 0); s.assertEqual(g[0x80], 255)
+
 if __name__ == '__main__': unittest.main()

@@ -17,6 +17,10 @@ PAIR(PAGE_EN, "Like the others", "Vita grid", "Grid with names", "Tidy grid, 5 x
 	"Cross", "Carousel", "Wheel", "Dock", "Clock", "Stairs", "Edges", "Wave");
 PAIR(PAGE_IT, "Come le altre", "Griglia Vita", "Griglia con etichette", "Griglia ordinata, 5 x 2", "Elenco a due colonne", "Elenco compatto", "Bolla in primo piano", "Nido d'ape", "Anello",
 	"Croce", "Carosello", "Ruota", "Dock", "Orologio", "Scala", "Ai bordi", "Onda");
+PAIR(PAGES_EN, "As on the Vita", "All on one page");
+PAIR(PAGES_IT, "Come sulla Vita", "Tutto in una pagina");
+PAIR(SHAPE_EN, "Vita bubble", "Square", "Rounded square", "Flat circle", "Hexagon", "Cut corners");
+PAIR(SHAPE_IT, "Bolla Vita", "Riquadro", "Riquadro smussato", "Cerchio piatto", "Esagono", "Angoli tagliati");
 PAIR(SIZE_EN, "Small", "Normal", "Large");
 PAIR(SIZE_IT, "Piccola", "Normale", "Grande");
 PAIR(COLOR_EN, "White", "Cyan", "Magenta", "Amber", "Green", "Red", "Blue", "Grey");
@@ -32,14 +36,18 @@ static const Row LOOK[] = {
 	{"preset", {"Style", "Stile"}, {"A complete look: it sets the view and all the options below.", "Un aspetto completo: imposta la vista e tutte le opzioni qui sotto."}, T(PRESET), 9},
 	{"view", {"View", "Vista"}, {"How the bubbles are laid out. Cross, Carousel, Wheel and Dock turn around the bubble selected with the buttons.",
 		"Come sono disposte le bolle. Croce, Carosello, Ruota e Dock girano intorno alla bolla selezionata con i tasti."}, T(VIEW), 16},
+	{"pages", {"Pages", "Pagine"}, {"All on one page: every app in a single page that scrolls, also those in folders. Triangle opens the Vita's own pages to move them.",
+		"Tutto in una pagina: ogni app in una sola pagina che scorre, anche quelle nelle cartelle. Triangolo apre le pagine della Vita per spostarle."}, T(PAGES), 2},
 };
 static const Row BUBBLE_ROWS[] = {
+	{"shape", {"Shape", "Forma"}, {"The Vita's round bubbles, or the icon alone cut to a shape. Folders stay as they are.",
+		"Le bolle rotonde della Vita, oppure la sola icona ritagliata. Le cartelle restano come sono."}, T(SHAPE), 6},
 	{"size", {"Size", "Grandezza"}, {"It applies to every view but the Vita grid.", "Vale per tutte le viste tranne la griglia Vita."}, T(SIZE), 3},
 	{"zoom", {"Enlarge the Selected One", "Ingrandisci la selezionata"}, {"The bubble selected with the buttons grows.", "La bolla selezionata con i tasti cresce."}, T(LEVEL), 3},
 	{"dim", {"Dim the Others", "Attenua le altre"}, {"The bubbles that are not selected fade a little.", "Le bolle non selezionate si affievoliscono un po'."}, T(LEVEL), 3},
 };
 static const Row TEXT_ROWS[] = {
-	{"labels", {"Names", "Etichette"}, {"The names of the apps, where the view has room for them.", "I nomi delle app, dove la vista ha posto."}, {0, 0}, 0},
+	{"labels", {"Names", "Etichette"}, {"The names of the apps, where the view has room for them. They take the place of the Vita's own.", "I nomi delle app, dove la vista ha posto. Prendono il posto di quelli della Vita."}, {0, 0}, 0},
 	{"text", {"Text Size", "Grandezza del testo"}, {"The size of names and page titles.", "La grandezza di etichette e titoli delle pagine."}, T(SIZE), 3},
 	{"color", {"Colour", "Colore"}, {"The colour of names, clock and page titles.", "Il colore di etichette, orologio e titoli delle pagine."}, T(COLOR), 8},
 };
@@ -56,8 +64,8 @@ static const Row MORE_ROWS[] = {
 		"Si spegne da solo dopo due avvii non finiti. Riaccendilo e riavvia la Vita. Il motivo può essere in ur0:data/rtlivearea/log.txt"}, {0, 0}, 0},
 };
 static const struct { const char *id, *title[2]; const Row *rows; int count; } SECTIONS[] = {
-	{"look", {"", ""}, LOOK, 2},
-	{"bubbles", {"Bubbles", "Bolle"}, BUBBLE_ROWS, 3},
+	{"look", {"", ""}, LOOK, 3},
+	{"bubbles", {"Bubbles", "Bolle"}, BUBBLE_ROWS, 4},
 	{"text", {"Text", "Testo"}, TEXT_ROWS, 3},
 	{"move", {"Movement", "Movimento"}, MOVE_ROWS, 4},
 	{"pages", {"A View for Each Page", "Una vista per pagina"}, 0, PAGE_VIEWS},
@@ -115,6 +123,41 @@ static void list(Out *o, const char *key, int page, int count) {
 	put(o, "</list>");
 }
 
+// ---- Sony's apps ----
+int apps_count;
+AppId apps[APPS_MAX];
+bool apps_icons;
+static char app_names[APPS_MAX][40];
+void apps_load(const char *t, int size) { // "NPXS10003 Browser" and a line break
+	apps_count = 0;
+	for (int p = 0; p < size && apps_count < APPS_MAX;) {
+		int end = p;
+		while (end < size && t[end] != '\n') end++;
+		if (end - p > ID_SIZE && t[p] == 'N' && t[p + ID_SIZE - 1] == ' ') {
+			for (int i = 0; i < ID_SIZE; i++) apps[apps_count].id[i] = i < ID_SIZE - 1 ? t[p + i] : 0;
+			int n = 0;
+			for (int i = p + ID_SIZE; i < end && n < 39; i++) app_names[apps_count][n++] = t[i];
+			app_names[apps_count++][n] = 0;
+		}
+		p = end + 1;
+	}
+}
+static void app_rows(Out *o) {
+	put(o, "<setting_list id=\"rtlivearea_apps\" title=\"rla_s_apps\" icon=\"tex_spanner\">");
+	for (int i = 0; i < apps_count; i++) {
+		const char *id = apps[i].id;
+		const char *const parts[] = {"<setting_list id=\"rla_app_", id, "\" title=\"rla_a_", id, "\" icon=\"", apps_icons ? "tex_rla_" : "tex_spanner", apps_icons ? id : "",
+			"\"><toggle_switch id=\"rla_open_", id, "\" title=\"rla_t_open\" icon=\"tex_spanner\" hint=\"rla_h_open\" key=\"/CONFIG/RTLA/open", id, "\"/>"};
+		for (unsigned k = 0; k < sizeof parts / sizeof *parts; k++) put(o, parts[k]);
+		if (!eq(id, SETTINGS_ID)) {
+			put(o, "<toggle_switch id=\"rla_hide_"); put(o, id);
+			put(o, "\" title=\"rla_t_hide\" icon=\"tex_spanner\" hint=\"rla_h_hide\" key=\"/CONFIG/RTLA/hide"); put(o, id); put(o, "\"/>");
+		}
+		put(o, "</setting_list>");
+	}
+	put(o, "</setting_list>");
+}
+
 int settings_rows(char *out, int size) {
 	Out o = {out, 0, size, false};
 	put(&o, "<setting_list id=\"rtlivearea_settings\" title=\"rla_s_main\" icon=\"tex_spanner\">");
@@ -133,6 +176,7 @@ int settings_rows(char *out, int size) {
 		if (s) put(&o, "</setting_list>");
 	}
 	put(&o, "</setting_list>");
+	if (apps_count) app_rows(&o);
 	return o.full ? 0 : o.n;
 }
 
@@ -140,7 +184,17 @@ const char *text_for(const char *id) {
 	static char page[24];
 	int l = text_language ? 1 : 0;
 	if (!(id = after(id, "rla_"))) return 0;
-	const char *key = after(id, "s_");
+	const char *key = after(id, "a_");
+	if (key) {
+		for (int i = 0; i < apps_count; i++) if (eq(key, apps[i].id)) return app_names[i];
+		return 0;
+	}
+	if (eq(id, "s_apps")) return l ? "Applicazioni ufficiali" : "Official Applications";
+	if (eq(id, "t_open")) return l ? "Apri ora" : "Open Now";
+	if (eq(id, "h_open")) return l ? "Si apre subito, anche se è nascosta dalla home. L'interruttore torna spento da solo." : "It opens at once, even when hidden from the home screen. The switch goes back by itself.";
+	if (eq(id, "t_hide")) return l ? "Nascondi dalla home" : "Hide from the Home Screen";
+	if (eq(id, "h_hide")) return l ? "Non viene disinstallata e il suo posto resta suo: spegni l'interruttore per rivederla." : "It isn't uninstalled and keeps its place: turn this off to see it again.";
+	key = after(id, "s_");
 	if (key) {
 		if (eq(key, "main")) return "RtLiveArea";
 		for (int s = 0; s < SECTION_COUNT; s++) if (eq(key, SECTIONS[s].id)) return SECTIONS[s].title[l];
