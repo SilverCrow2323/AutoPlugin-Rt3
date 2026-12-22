@@ -926,7 +926,7 @@ GERMAN["RT_PS_OFF_ALL"] = "Fehlerhafte abschalten (%s)"
 GERMAN["RT_CK_FILE"] = "config.txt enthält versteckte Bytes, deshalb überspringt taiHEN einen Teil. Die Korrektur schreibt sie ohne diese neu."
 GERMAN["RT_CK_NOTE"] = "Hinter dem Plugin steht eine Notiz, die taiHEN als Teil des Namens liest: %s\nDie Korrektur entfernt die Notiz."
 GERMAN["RT_CK_BYTES"] = "Zeile zu lang oder mit Zeichen, die taiHEN nicht annimmt: %s\nPlugins darunter laden vielleicht nicht. Die Korrektur schaltet sie mit # ab."
-GERMAN["RT_GAME_LIST"] = "Nach Plugin"
+GERMAN["RT_GAME_LIST"] = "Katalog"
 GERMAN["RT_SEARCH_VIEW"] = "Suche / Ansicht"
 
 -- 3.0 beta 9

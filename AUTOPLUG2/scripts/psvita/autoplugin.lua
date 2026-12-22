@@ -417,8 +417,9 @@ function autoplugin()
 		end
 
 		if buttons.released.triangle and obj and not obj.isgroup then
-			message_wait()
-			plugin_info(obj)
+			local from = { x = 5, y = 81+(scroll.sel-scroll.ini)*(split and 45 or 38), w = split and 404 or 938, h = 36, paint = paint }
+			if grid then from.x, from.y, from.w, from.h = 14+((scroll.sel-1)%3)*312, 82+(math.floor((scroll.sel-1)/3)-top)*87, 304, 81 end
+			plugin_info(obj, from)
 			refresh_states()
 			rebuild(true)
 		end

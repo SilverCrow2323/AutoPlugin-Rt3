@@ -28,7 +28,6 @@ end
 function plugins_menu()
 	ui.menu(T("RT_PLUGINS"), function ()
 		local news = tonumber(cont_global:get())
-		local sd = tai.find("KERNEL","storagemgr.skprx") and "MENU_PSVITA_CONFIGURE_SD2VITA" or "MENU_PSVITA_INSTALL_SD2VITA"
 		return {
 			{ head = T("HUB_INSTALL"), icon = ICON.install },
 			{ text = T("RT_VIEW"), desc = T("HUB_MENU_DESC"), value = T("RT_N_PLUGINS",hub_count()), funct = autoplugin },
@@ -40,7 +39,7 @@ function plugins_menu()
 			{ text = T("RT_QUICKMENU"), desc = T("RT_QUICKMENU_DESC"), funct = quickmenu_editor },
 			{ text = T("RT_S_START"), desc = T("RT_S_START_DESC"), funct = startup_menu },
 			{ text = T("RT_S_SCREEN"), desc = "Sharpscale, VitaBrightEX, CPU Tweaks", funct = screen_menu },
-			{ text = T(sd), desc = T("MENU_PSVITA_INSTALL_SD2VITA_DESC"), funct = sd2vita },
+			{ text = "SD2Vita", desc = T("RT_SD_MENU_DESC"), funct = sd2vita },
 		}
 	end)
 end

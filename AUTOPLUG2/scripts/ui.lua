@@ -33,6 +33,7 @@ function ui.apply(id)
 	back2 = image.load(files.exists(dir.."back2.png") and dir.."back2.png" or "imgs/back2.png")
 	if wave and wave.begin then wave:begin(files.exists(dir.."wave.png") and dir.."wave.png" or "imgs/wave.png") end
 	ui.small = image.load(dir.."icons.png",28,28)
+	ui.puzzle = image.load(files.exists(dir.."puzzle.png") and dir.."puzzle.png" or "imgs/themes/rt/puzzle.png")
 	ui.icons = image.load(files.exists(dir.."tiles.png") and dir.."tiles.png" or "imgs/tiles.png",64,64)
 	ui.art = { frame = image.load("imgs/frame.png"), holo = image.load(dir.."holo.png",34,34), word = image.load(dir.."word.png"), off = 4, side = 42, high = 24 }
 	ui.art_big = { frame = image.load("imgs/frame_big.png"), holo = image.load(dir.."holo_big.png",54,54), word = image.load(dir.."word_big.png"), off = 5, side = 64, high = 42 }
@@ -364,15 +365,17 @@ function ui.say(text, ms)
 end
 
 -- A page that opens from the row it was chosen on, and closes on it. from: { x, y, w, h, paint = what is behind }
-function ui.zoom(from, title, closing)
+-- to: where the window ends up, the whole screen when it is not said
+function ui.zoom(from, title, closing, to)
+	to = to or { x = 0, y = 0, w = 960, h = 544 }
 	local frames = 10
 	for i=1, frames do
 		local t = i/frames
 		t = 1-(1-t)*(1-t)
 		if closing then t = 1-t end
 		from.paint()
-		local x, y = from.x*(1-t), from.y*(1-t)
-		local w, h = from.w+(960-from.w)*t, from.h+(544-from.h)*t
+		local x, y = from.x+(to.x-from.x)*t, from.y+(to.y-from.y)*t
+		local w, h = from.w+(to.w-from.w)*t, from.h+(to.h-from.h)*t
 		draw.fillrect(x,y,w,h,color.new(6,10,20,math.floor(150+100*t)))
 		ui.frame(x,y,w,h,ui.cyan)
 		screen.print(x+w/2,y+h/2-10,title,1.0,ui.cyan,0x0,__ACENTER,w-40)
@@ -399,8 +402,7 @@ function ui.menu(title, items)
 	local limit = 9
 	local scroll = newScroll(list,limit)
 	buttons.interval(10,6)
-	while true do
-		ui.read()
+	local function paint()
 		ui.header(title)
 		local y = 66
 		for i=scroll.ini, scroll.lim do
@@ -408,14 +410,18 @@ function ui.menu(title, items)
 			if it and it.head then ui.section(20,y,920,38,it)
 			elseif it then
 				ui.row(20,y,920,38,i == scroll.sel)
-				screen.print(list[1].head and 66 or 40,y+10,it.text or "",1.0,it.tint or ui.text,0x0,__ALEFT,620)
-				if it.value then screen.print(925,y+11,tostring(it.value),0.9,ui.cyan,0x0,__ARIGHT) end
+				screen.print(list[1].head and 66 or 40,y+10,it.text or "",1.0,it.tint or ui.text,0x0,__ALEFT,it.value and 890-math.min(screen.textwidth(tostring(it.value),0.9),360)-(list[1].head and 66 or 40) or 850)
+				if it.value then screen.print(925,y+11,tostring(it.value),0.9,ui.cyan,0x0,__ARIGHT,360) end
 			end
 			y += 42
 		end
 		ui.scrollbar(66,limit*42,scroll,limit)
 		if list[scroll.sel] then ui.desc(466,list[scroll.sel].desc) end
 		ui.footer({ {scancel,T("STRING_BACK")}, {saccept,T("RT_OPEN")} }, T("STRING_CLOSE"))
+	end
+	while true do
+		ui.read()
+		paint()
 		screen.flip()
 
 		if ui.up() then scroll:up() end
@@ -423,7 +429,7 @@ function ui.menu(title, items)
 		if buttons.cancel then return end
 		if buttons.start then exit_bye_bye() end
 		if buttons.accept and list[scroll.sel] and list[scroll.sel].funct then
-			list[scroll.sel].funct(list[scroll.sel])
+			list[scroll.sel].funct(list[scroll.sel], { x = 20, y = 66+(scroll.sel-scroll.ini)*42, w = 920, h = 38, paint = paint })
 			local sel, ini, lim = scroll.sel, scroll.ini, scroll.lim
 			list = build()
 			scroll = newScroll(list,limit)

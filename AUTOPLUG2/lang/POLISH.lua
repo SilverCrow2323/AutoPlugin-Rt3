@@ -926,7 +926,7 @@ POLISH["RT_PS_OFF_ALL"] = "Wyłącz wtyczki z błędami (%s)"
 POLISH["RT_CK_FILE"] = "config.txt zawiera ukryte bajty, więc taiHEN pomija jego część. Naprawa zapisze go bez nich."
 POLISH["RT_CK_NOTE"] = "Po wtyczce jest notatka, którą taiHEN traktuje jako część nazwy: %s\nNaprawa usuwa notatkę."
 POLISH["RT_CK_BYTES"] = "Linia jest za długa lub ma litery, których taiHEN nie przyjmuje: %s\nWtyczki poniżej mogą się nie wczytać. Naprawa wyłącza ją znakiem #."
-POLISH["RT_GAME_LIST"] = "Według wtyczki"
+POLISH["RT_GAME_LIST"] = "Katalog"
 POLISH["RT_SEARCH_VIEW"] = "Szukaj / widok"
 
 -- 3.0 beta 9

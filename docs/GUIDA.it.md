@@ -78,7 +78,11 @@ Scegli un plugin e premi X. Se è per un solo gioco, l'app chiede quale. `config
 
 **Vista della lista.** Premi Select nella lista su un plugin non installato, oppure usa le Impostazioni. Ce ne sono otto: lista classica, categorie, categorie con cartelle, schede, elenco e dettagli, per stato, dalla A alla Z, per autore.
 
-**I plugin per un solo gioco** non sono in questa lista. Stanno in *Plugin per i giochi*: per titolo, oppure tutti insieme nella scheda *Per plugin*.
+**Dettagli (Triangolo).** Una finestra con nome, versione, autore, descrizione, README e il codice QR della pagina del progetto. Le caselle sono le parti del plugin e la sua app: sinistra e destra per scegliere, X per spuntare, Quadrato per installare o applicare.
+
+**SD2Vita.** In *Plugin Vita*: le memorie della console, il driver acceso e quelli tra cui scegliere. Quadrato apre il file di StorageMgr. Prima di mettere la microSD come `ux0:` copiaci tutto `ux0:` della memory card.
+
+**I plugin per un solo gioco** non sono in questa lista. Stanno in *Plugin per i giochi*: tutti insieme nella scheda *Catalogo*, oppure per titolo.
 
 **Aggiornamenti.** Da *Plugin Vita* l'app legge la lista di questo repository e aggiorna solo i plugin che hai installato.
 

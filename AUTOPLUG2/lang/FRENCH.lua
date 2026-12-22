@@ -926,7 +926,7 @@ FRENCH["RT_PS_OFF_ALL"] = "Couper ceux en erreur (%s)"
 FRENCH["RT_CK_FILE"] = "config.txt contient des octets cachés, taiHEN en saute donc une partie. La correction le réécrit sans eux."
 FRENCH["RT_CK_NOTE"] = "Une note suit le plugin et taiHEN la prend pour une partie du nom : %s\nLa correction retire la note."
 FRENCH["RT_CK_BYTES"] = "Ligne trop longue ou avec des lettres refusées par taiHEN : %s\nLes plugins en dessous risquent de ne pas se charger. La correction la coupe avec un #."
-FRENCH["RT_GAME_LIST"] = "Par plugin"
+FRENCH["RT_GAME_LIST"] = "Catalogue"
 FRENCH["RT_SEARCH_VIEW"] = "Chercher / vue"
 
 -- 3.0 beta 9

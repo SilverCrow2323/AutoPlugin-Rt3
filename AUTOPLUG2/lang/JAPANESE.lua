@@ -926,7 +926,7 @@ JAPANESE["RT_PS_OFF_ALL"] = "問題のあるものをオフ (%s)"
 JAPANESE["RT_CK_FILE"] = "config.txtに見えないバイトがあり、taiHENが一部を読み飛ばします。修正すると、それを除いて書き直します。"
 JAPANESE["RT_CK_NOTE"] = "プラグインの後ろにメモがあり、taiHENは名前の一部とみなします: %s\n修正するとメモを削除します。"
 JAPANESE["RT_CK_BYTES"] = "行が長すぎるか、taiHENが受け付けない文字があります: %s\nこれより下のプラグインは読み込まれない場合があります。修正すると#でオフにします。"
-JAPANESE["RT_GAME_LIST"] = "プラグイン別"
+JAPANESE["RT_GAME_LIST"] = "カタログ"
 JAPANESE["RT_SEARCH_VIEW"] = "検索 / 表示"
 
 -- 3.0 beta 9

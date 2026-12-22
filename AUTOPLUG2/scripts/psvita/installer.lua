@@ -498,16 +498,16 @@ end
 
 function plugin_companion(obj)
 	local p = obj.path
-	if p == "monaural.skprx" then return { name = "Monaural Config", file = "MonauralConfig.vpk" }
-	elseif p == "vitastick.skprx" then return { name = "VitaStick", file = "vitastick.vpk" }
-	elseif p == "ModalVol.suprx" then return { name = "Volume Control", file = "VolumeControl.vpk" }
-	elseif p == "pspemu-colour-crunch.skprx" then return { name = "LCD Colour Space Changer", file = "lcd-colour-crunch.vpk" }
+	if p == "monaural.skprx" then return { id = "AKRK00003", name = "Monaural Config", file = "MonauralConfig.vpk" }
+	elseif p == "vitastick.skprx" then return { id = "VITASTICK", name = "VitaStick", file = "vitastick.vpk" }
+	elseif p == "ModalVol.suprx" then return { id = "MODALVOLM", name = "Volume Control", file = "VolumeControl.vpk" }
+	elseif p == "pspemu-colour-crunch.skprx" then return { id = "AKRK00006", name = "LCD Colour Space Changer", file = "lcd-colour-crunch.vpk" }
 	elseif p == "vitabright.skprx" and not obj.dir then
-		return { name = "VitaBright LUT Editor", latest = "https://github.com/devnoname120/vitabright-lut-editor/releases/latest/", vpk = "vitabright-lut-editor-1.1.vpk" }
+		return { id = "VBRIGHTTL", name = "VitaBright LUT Editor", latest = "https://github.com/devnoname120/vitabright-lut-editor/releases/latest/", vpk = "vitabright-lut-editor-1.1.vpk" }
 	elseif p == "VitaGrafix.suprx" then
-		return { name = "VitaGrafix Configurator", latest = "https://github.com/Kirezar/VitaGrafixConfigurator/releases/latest/", vpk = "VitaGrafixConfigurator.vpk" }
-	elseif obj.down then return { name = obj.name_vpk, latest = obj.down, vpk = obj.name_vpk }
-	elseif obj.vpk then return { name = files.nopath(obj.vpk), url = obj.vpk } end
+		return { id = "VGCF00001", name = "VitaGrafix Configurator", latest = "https://github.com/Kirezar/VitaGrafixConfigurator/releases/latest/", vpk = "VitaGrafixConfigurator.vpk" }
+	elseif obj.down then return { id = obj.vpk_id, name = obj.name_vpk, latest = obj.down, vpk = obj.name_vpk }
+	elseif obj.vpk then return { id = obj.vpk_id, name = files.nopath(obj.vpk), url = obj.vpk } end
 	return nil
 end
 
@@ -535,7 +535,23 @@ end
 
 ---------------------------------------------------------------- install
 
--- opts: section (skips the game picker), app (true/false, nil asks), quiet
+-- Only the app that goes with a plugin
+function plugin_install_app(obj)
+	local app = plugin_companion(obj)
+	if app then install_companion(obj, app) end
+end
+
+-- One file of a plugin out of config.txt, the others stay
+function plugin_drop_file(obj, file)
+	local places = plugin_places(obj, file)
+	for j=1, #places do
+		tai.del(places[j].section, file)
+		mark(places[j].section)
+	end
+	return #places > 0
+end
+
+-- opts: section (skips the game picker), app (true/false, nil asks), quiet, skip (files left out of config.txt)
 -- Returns true when the plugin is in config.txt
 function plugins_installation(obj, opts)
 	opts = opts or {}
@@ -650,7 +666,7 @@ function plugins_installation(obj, opts)
 				if target == "ALL" then remove_line(l.file)
 				elseif tai.find("ALL", l.file) then tai.del("ALL", l.file) end
 			end
-			put_line(obj, section, l.line)
+			if not (opts.skip and opts.skip[l.file:lower()]) then put_line(obj, section, l.line) end
 		end
 	end
 	if is_addon(obj) then change = true end

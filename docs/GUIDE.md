@@ -76,7 +76,11 @@ Choose a plugin and press Cross. If it is for one game, the app asks which. `con
 
 **List view.** Press Select in the list on a plugin that is not installed, or use Settings. There are eight: classic list, categories, categories with folders, cards, list and details, by state, A to Z, by author.
 
-**Plugins for single games** are not in this list. They are in *Plugins by game*: by title, or all together in the tab *By plugin*.
+**Details (Triangle).** A window with name, version, author, description, README and the QR code of the project's page. The boxes are the parts of the plugin and its app: left and right to choose, Cross to tick, Square to install or apply.
+
+**SD2Vita.** In *Vita plugins*: the memories of the console, the driver that is on and the ones to choose from. Square opens StorageMgr's file. Before you make the microSD `ux0:`, copy the whole `ux0:` of the memory card on it.
+
+**Plugins for single games** are not in this list. They are in *Plugins by game*: all together in the tab *Catalogue*, or by title.
 
 **Updates.** *Vita plugins > Check for plugin updates* reads the list of this repository and updates only what you have installed.
 

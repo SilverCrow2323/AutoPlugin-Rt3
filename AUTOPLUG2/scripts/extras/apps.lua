@@ -30,7 +30,7 @@ local function app_clash(a)
 	return true
 end
 
-local function app_install(a)
+function app_get(a)
 	if not app_clash(a) then return end
 	local dir = "ux0:data/AUTOPLUGRT/vpks/"
 	files.mkdir(dir)
@@ -143,7 +143,7 @@ function downloads(start)
 		if buttons.cancel then return end
 		if buttons.start then exit_bye_bye() end
 		if a and buttons.accept then
-			if not a.warn or os.message(T(a.warn),1) == 1 then app_install(a) refresh() end
+			if not a.warn or os.message(T(a.warn),1) == 1 then app_get(a) refresh() end
 		end
 		if a and status[a.id] and buttons.released.triangle then
 			-- leaving the app without this would lose the changes to config.txt

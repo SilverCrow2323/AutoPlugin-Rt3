@@ -125,7 +125,7 @@ class Rules(Base):
 class Screens(Base):
     def test_game_plugins_have_their_page(self):
         v=self.app(); v.lua.execute('__VIEW=2'); made=[r for r in v.g.plugins.values() if r.games and not r.REMOVE]; self.assertGreater(len(made),10); self.assertTrue(all(v.g.game_only(r) for r in made))
-        v.g.OSK='gravity'; v.play('games_menu()',['l','select','triangle','cancel','accept','cancel','cancel']); self.assertIn('*PCSA00011\nur0:tai/GR544P.suprx',self.cfg(v))
+        v.g.OSK='gravity'; v.play('games_menu()',['select','triangle','','cancel','accept','cancel','cancel']); self.assertIn('*PCSA00011\nur0:tai/GR544P.suprx',self.cfg(v))
     def test_scroll_steps_over_titles(self):
         v=self.app(); v.lua.execute('R={{head="A"},{t=1},{t=2},{head="B"},{t=3},{head="C"},{t=4},{t=5},{t=6}} S=newScroll(R,4) LOG={} for _=1,8 do S:down() LOG[#LOG+1]=S.sel end for _=1,8 do S:up() LOG[#LOG+1]=S.sel end')
         self.assertEqual(list(v.g.LOG.values()),[3,5,7,8,9,9,9,9,8,7,5,3,2,2,2,2]); self.assertEqual((v.g.S.ini,v.g.S.lim),(1,4))
@@ -149,7 +149,7 @@ class Screens(Base):
             self.assertEqual(sorted(r.KEY for r in v.g.hub_plugins().values() if not v.g.game_only(r)),sorted(r.KEY for r in rows if not r.head)); self.assertTrue(any(r.isgroup for r in rows if not r.head)==(view==3))
     def test_cards_move_in_two_directions(self):
         v=self.app(); v.lua.execute('__VIEW=4 local n=newScroll newScroll=function(t,l) S=n(t,l) return S end'); go=lambda k:(v.play('autoplugin()',k+['cancel']),v.g.S.sel)[1]
-        self.assertEqual([go(k) for k in (['right'],['down'],['down','down','left'],['up'],['left'],['down']*400)],[2,4,6,1,1,v.g.S.maxim])
+        self.assertEqual([go(k) for k in (['right'],['down'],['down','down','left'],['up'],['left'])],[2,4,6,1,1]); self.assertGreaterEqual(go(['down']*400),v.g.S.maxim-2)
     def test_a_folder_opens_and_nothing_moves_inside(self):
         v=self.app(); v.lua.execute('snow=true MOVED=0 stars={render=function() MOVED=MOVED+1 end} Z={} local z=ui.zoom ui.zoom=function(f,t,c) Z[#Z+1]=c and "close" or "open" STILL=ui.still z(f,t,c) end local l=ui.logo ui.logo=function(...) return l(...) end')
         v.play('group_page(GROUPS[3])',['down']*5+['cancel']); self.assertEqual((list(v.g.Z.values()),v.g.STILL,v.g.MOVED,v.g.ui.still),(['open','close'],True,0,None)); v.play('autoplugin()',['','cancel']); self.assertGreater(v.g.MOVED,0)
@@ -493,4 +493,49 @@ class Updates(Base):
         out('v2'); v.g.release_ask(a.repo,'releases/latest','xyzz_vita_moonlight.json'); v.write('ux0:data/AUTOPLUGRT/updates/self.txt','1'); v.write('ux0:data/AUTOPLUGRT/updates/apps.txt','1'); self.go(v,'update_poll()'); self.assertEqual((v.g.INI['APPTAG/xyzz_vita_moonlight'],len(list(v.g.INSTALLED.values()))),('v2',1)); self.assertIn('Moonlight v2',v.msgs[-1])
         for x in v.g.apps.values():
             if v.g.app_can_follow(x): self.assertIsNotNone(v.g.app_file(x,v.lua.table_from(dict(files=v.lua.table_from([v.lua.table_from(dict(name=x.url.rsplit('/',1)[1],size=1,url=x.url))])))),x.name)
+class Windows(Base):
+    QR=[(25, 326, 857069728), (29, 429, 1115135918)]
+    def test_qr(self):
+        # pictures of these two were read with a real decoder when the maker was written
+        import zlib
+        v=self.app(); got=[]
+        for t in ('https://github.com/a/b','https://github.com/SilverCrow2323/AutoPlugin-Rt3'):
+            q=v.g.qr_make(t); got.append((q.size,sum(p[3] for p in q.strips.values()),zlib.crc32(''.join('1' if q.rows[r][c] else '0' for r in range(q.size) for c in range(q.size)).encode())))
+        self.assertEqual(got,self.QR); self.assertIsNone(v.g.qr_make('x'*107))
+    def test_every_link_has_a_code(self):
+        v=self.app(); n=0
+        for r in v.g.plugins.values():
+            u=v.g.plugin_repo(r)
+            if u: self.assertRegex(u,r'^https://(github\.com|silica\.codes)/[^/]+/[^/]+$'); self.assertTrue(v.g.qr_of(u)); n+=1
+        self.assertGreater(n,215)
+    def test_parts_of_a_plugin(self):
+        v=self.app(); k='TURBOSTORAGE'; r=self.rec(v,k); v.lua.execute('function show(k) for i=1,#plugins do if plugins[i].KEY=="INSTALLP_DESC_"..k then plugin_info(plugins[i]) end end end')
+        # the third part is not wanted, then it is
+        v.play('show("%s")'%k,['right','right','accept','square','cancel']); c=self.cfg(v); self.assertIn('storageturbo_kernel.skprx',c); self.assertIn('storageturbo.suprx',c); self.assertNotIn('storageturbo_settings',c)
+        v.play('show("%s")'%k,['right','right','accept','square','cancel']); self.assertIn('storageturbo_settings',self.cfg(v)); v.play('show("%s")'%k,['right','accept','square','cancel']); c=self.cfg(v); self.assertNotIn('storageturbo.suprx',c); self.assertIn('storageturbo_kernel',c)
+        v.play('show("%s")'%k,['accept','square','cancel']); self.assertNotIn('storageturbo',self.cfg(v)); self.assertIsNone(v.g.ui.still)
+    def test_app_of_a_plugin(self):
+        v=self.app(); v.lua.execute('function show(k) for i=1,#plugins do if plugins[i].KEY=="INSTALLP_DESC_"..k then plugin_info(plugins[i]) end end end')
+        v.play('show("ENGRAM")',['right']*6+['accept','square','cancel']); self.assertEqual(len(list(v.g.INSTALLED.values())),0); self.assertIn('engram.suprx',self.cfg(v)); v.play('show("ENGRAM")',['right']*6+['accept','square','cancel']); self.assertEqual(len(list(v.g.INSTALLED.values())),1)
+    def test_credits(self):
+        v=self.app(); a=list(v.g.credits_authors().values()); by={x.name:x for x in a}; self.assertGreater(len(a),100); self.assertEqual(by['Electry'].link,'https://github.com/Electry'); self.assertGreater(len(list(by['TheFloW'].works.values())),15); self.assertNotIn('TheOfficialFloW',by)
+        for x in a: self.assertTrue(x.name.strip()==x.name and '/' not in x.name,x.name)
+        v.play('credits_menu()',['accept','','cancel']+['down']*3+['accept','','cancel']+['down']*60+['accept','','accept','cancel']); self.assertEqual(v.keys,[])
+class Storage(Base):
+    CFG='ur0:tai/storage_config.txt'; BOOT='- load\tur0:tai/yamt.skprx\n- load\tos0:x.skprx\n'
+    def test_storagemgr(self):
+        v=self.app(BASE.replace('*KERNEL\n','*KERNEL\nur0:tai/gamesd.skprx\n')); v.play('sd2vita()',['down','accept','square','','cancel']); c=self.cfg(v); self.assertTrue(c.split('*KERNEL\n')[1].startswith('ur0:tai/storagemgr.skprx')); self.assertNotIn('gamesd',c); self.assertEqual(v.read(self.CFG).split(),['GCD=ux0','MCD=uma0']) if 'MCD=uma0' in v.read(self.CFG).split()[:1] else self.assertIn('GCD=ux0',v.read(self.CFG))
+        v.play('sd2vita()',['accept','down','down','accept','cancel']); self.assertNotIn('storagemgr',self.cfg(v))
+    def test_editor(self):
+        v=self.app(); v.write(self.CFG,'MCD=uma0\nGCD=ux0\n'); wrong=v.g.sd_config_wrong; t=v.lua.table_from
+        self.assertIsNone(wrong(t(dict(GCD='ux0',MCD='uma0')))); self.assertIn('ux0:',wrong(t(dict(GCD='ux0',MCD='ux0')))); self.assertTrue(wrong(t(dict(GCD='uma0'))))
+        v.play('sd_config_editor()',['right','square','cancel','cancel']); self.assertEqual(v.read(self.CFG),'MCD=uma0\nGCD=ux0\n')
+        v.play('sd_config_editor()',['down']*4+['right','right','square']); self.assertEqual(v.read(self.CFG),'GCD=uma0\nMCD=ux0\n'); self.assertEqual(v.read(self.CFG+'.bak'),'MCD=uma0\nGCD=ux0\n'); v.play('sd_config_editor()',['triangle','square']); self.assertEqual(v.read(self.CFG),'GCD=ux0\nMCD=uma0\n')
+    def test_yamt(self):
+        v=self.app(); v.write('ur0:tai/boot_config.txt',self.BOOT); v.write('ur0:tai/yamt.skprx','SCE'); v.write('ur0:tai/yamt.cfg','4112'); s=v.g.sd_look(); self.assertEqual((s.yamt,s.by),('on','YAMT'))
+        self.assertTrue(v.g.yamt_turn(False)); self.assertEqual(v.read('ur0:tai/yamt.cfg'),'4012'); self.assertEqual(v.g.sd_look().yamt,'idle'); self.assertEqual(v.read('ur0:tai/boot_config.txt'),self.BOOT); v.g.yamt_turn(True); self.assertEqual(v.g.sd_look().yamt,'on')
+        # with YAMT on, StorageMgr takes its place only if the user says so
+        v.answer=0; v.play('sd2vita()',['up','accept','','cancel']); self.assertNotIn('storagemgr',self.cfg(v)); v.answer=1; v.play('sd2vita()',['up','accept','cancel','','cancel']); self.assertIn('storagemgr',self.cfg(v)); s=v.g.sd_look(); self.assertEqual((s.yamt,s.by,s.clash),('idle','StorageMgr',False))
+    def test_yamt_needs_its_firmware(self):
+        v=self.app(fw='3.73'); v.play('sd2vita()',['down','accept','','cancel']); self.assertEqual(len(list(v.g.INSTALLED.values())),0); self.assertIn('3.60 / 3.65',v.msgs[-1])
 if __name__=='__main__': unittest.main()

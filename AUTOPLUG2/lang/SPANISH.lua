@@ -916,7 +916,7 @@ SPANISH["RT_PS_OFF_ALL"] = "Apagar los que fallan (%s)"
 SPANISH["RT_CK_FILE"] = "config.txt tiene bytes ocultos y taiHEN se salta una parte. La corrección lo escribe sin ellos."
 SPANISH["RT_CK_NOTE"] = "Hay una nota después del plugin y taiHEN la toma como parte del nombre: %s\nLa corrección quita la nota."
 SPANISH["RT_CK_BYTES"] = "Línea demasiado larga o con letras que taiHEN no acepta: %s\nLos plugins de debajo podrían no cargarse. La corrección la apaga con un #."
-SPANISH["RT_GAME_LIST"] = "Por plugin"
+SPANISH["RT_GAME_LIST"] = "Catálogo"
 SPANISH["RT_SEARCH_VIEW"] = "Buscar / vista"
 
 -- 3.0 beta 9

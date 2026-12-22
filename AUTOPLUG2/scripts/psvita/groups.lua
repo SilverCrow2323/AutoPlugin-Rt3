@@ -221,7 +221,7 @@ function group_page(group, from)
 			end
 		end
 		if m and buttons.accept then group_choose(group, want, m.key, not want[m.key]) end
-		if m and buttons.released.triangle then plugin_info(m.obj) seen = look_inside(group) end
+		if m and buttons.released.triangle then plugin_info(m.obj, { x = 20, y = 58+(scroll.sel-scroll.ini)*40, w = 920, h = 38, paint = ui.back }) seen = look_inside(group) end
 		if buttons.released.square and pending then
 			group_apply(group, want)
 			want, seen = group_start(group), look_inside(group)

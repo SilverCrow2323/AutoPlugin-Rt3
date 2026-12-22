@@ -4,7 +4,7 @@
 
 > Written by `scripts/release/make_docs.py`: do not edit it by hand.
 
-**247** PS Vita plugins, **32** PSP plugins for Adrenaline and **37** apps and installers. A plugin in this list may not suit
+**255** PS Vita plugins, **32** PSP plugins for Adrenaline and **37** apps and installers. A plugin in this list may not suit
 every firmware or model: the app checks the known limits and conflicts before it installs anything. *Older* means that a better version is in the list too.
 
 ## PS Vita
@@ -14,9 +14,9 @@ every firmware or model: the app checks the known limits and conflicts before it
 - [Display](#display) (21)
 - [Performance](#performance) (22)
 - [Controls](#controls) (42)
-- [Network and USB](#network-and-usb) (34)
+- [Network and USB](#network-and-usb) (35)
 - [Storage](#storage) (6)
-- [Games](#games) (34)
+- [Games](#games) (41)
 - [System](#system) (21)
 
 ### Essentials
@@ -27,11 +27,11 @@ every firmware or model: the app checks the known limits and conflicts before it
 | [Adrenaline by TheOfficialFloW (Fix double touch)](https://github.com/TheOfficialFloW/Adrenaline) | Allows you to run adrenaline with a single touch. Note: Adrenaline´s latest version must be installed | `adrenaline_kernel.skprx` |
 | [CapUnlocker by GrapheneCt](https://github.com/GrapheneCt/CapUnlocker) | Unlocks some non-game capabilities for PS Vita homebrew apps. | `CapUnlocker.skprx` |
 | [Download Enabler by TheOfficialFloW (VitaTweaks)](https://github.com/TheOfficialFloW/VitaTweaks) | Download files through your browser | `download_enabler.suprx` |
-| EmergencyMount by teakhanirons | This plugin provides a brick protection for Vita. Simply hold triangle on boot and you will be presented with a menu to mount partitions (the same ones as Vitashell plus... | `EmergencyMount.skprx` |
+| [EmergencyMount by teakhanirons](https://github.com/teakhanirons/EmergencyMount) | This plugin provides a brick protection for Vita. Simply hold triangle on boot and you will be presented with a menu to mount partitions (the same ones as Vitashell plus... | `EmergencyMount.skprx` |
 | [FdFix by TheOfficialFloW](https://github.com/TheOfficialFloW/FdFix) | This plugin fixes an issue in PS Vita homebrews where file descriptors are invalidated after suspend and resume. | `fd_fix.skprx` |
 | [FreePSM by Li](https://silica.codes/Li/freepsm) | Enables Debug PSM InAppPurchases in retail PSM Runtime | `FreePSM.suprx` |
-| Kubridge by TheOfficialFloW/bythos14 | Kernel-user bridge module for PS Vita (Needed for ported MaxPayne game) | `kubridge.skprx` |
-| MakePsmGreatAgain by Li *(older)* | Modifies PlayStation Mobile Developer applications: restores publishing-license behaviour and USB serial access. Intended for PSM development setups only. | `MakePsmGreatAgain.suprx` |
+| [Kubridge by TheOfficialFloW/bythos14](https://github.com/bythos14/kubridge) | Kernel-user bridge module for PS Vita (Needed for ported MaxPayne game) | `kubridge.skprx` |
+| [MakePsmGreatAgain by Li](https://github.com/psv-plugins-archive/makepsmgreatagain) *(older)* | Modifies PlayStation Mobile Developer applications: restores publishing-license behaviour and USB serial access. Intended for PSM development setups only. | `MakePsmGreatAgain.suprx` |
 | [NoNpDrm by TheOfficialFloW](https://github.com/TheOfficialFloW/NoNpDrm) | Bypass DRM protection on any PS Vita content | `nonpdrm.skprx` |
 | [NoNpDrm Unofficial by LMAN/SuleMareVientu](https://github.com/SuleMareVientu/NoNpDrm-LMAN) | Bypass DRM protection on any PS Vita content(Unofficial MOD) | `nonpdrm_un.skprx` |
 | [NoPsmDrm by frangarcj](https://github.com/frangarcj/NoPsmDrm) | Bypass DRM protection on PSM game content | `nopsmdrm.skprx` |
@@ -39,7 +39,7 @@ every firmware or model: the app checks the known limits and conflicts before it
 | [NoPspEmuDrm Mod ARK-V](https://github.com/PSP-Arkfive/NoPspEmuDrmArkMod) | (Special for ARK) A plugin to bypass all PSPEmu DRM Checks, so you can play digital PSP or PS1 game backups; or of course- games you legitimately own but on another PSN... | `NoPspEmuDrm_kern_mod.skprx`, `NoPspEmuDrm_user_mod.suprx` |
 | [NoTrpDrm by Rinnegatamante](https://github.com/Rinnegatamante/NoTrpDrm) | NoTrpDrm is a plugin that enables official trophies pack usage with sceNpTrophy for homebrews on a PlayStation Vita system. | `NoTrpDrm.suprx` |
 | [Quick Menu Plus by GrayJack (Original by cuevavirus)](https://github.com/VitaArchive/QuickMenuPlus) | Quick Menu Plus merges Quick Power, Quick Volume, and Rapidmenu, as well as adding new features. | `quickmenuplus.suprx` |
-| reAuth - Use PlayStation Store and sign-in by cuevavirus | reAuth allows you to use the PlayStation Store and sign in to the PlayStation Network on 3.60-3.65 (Enso is required-PSN spoofing turned on in Henkaku settings, and... | `reAuth.skprx` |
+| [reAuth - Use PlayStation Store and sign-in by cuevavirus](https://github.com/psv-plugins-archive/reAuth) | reAuth allows you to use the PlayStation Store and sign in to the PlayStation Network on 3.60-3.65 (Enso is required-PSN spoofing turned on in Henkaku settings, and... | `reAuth.skprx` |
 | [reF00D by FAPS Team](https://github.com/dots-tb/reF00D) | A vita plugin to run programs that do not get decrypted properly. | `reF00D.skprx` |
 | [Repatch by dots-tb](https://github.com/dots-tb/rePatch-reDux0) | Allows modding of encrypted games (similar to ux0:patch) and enables game patching to bypass minimum firmware requirement | `repatch.skprx` |
 | [Repatch by dots-tb](https://github.com/dots-tb/rePatch-reDux0) | Antecedent version of rePATCH which solves some problems with version 3.0 | `repatch_4.skprx` |
@@ -56,15 +56,15 @@ every firmware or model: the app checks the known limits and conflicts before it
 | [(QuickMenuReborn) by Ibrahim778](https://github.com/Ibrahim778/QuickMenuReborn) | Library for developers to easily add their own widgets, to the vita's Quick Menu. | `QuickMenuReborn.suprx` |
 | [(QuickMenuReborn) Caffeine by M-Essa11](https://github.com/M-Essa11/Caffeine-for-Vita) | Quick Menu button that keeps the Vita awake. Off after every restart. | `QuickMenuReborn.suprx` |
 | [(QuickMenuReborn) QuickLauncher by Ibrahim778](https://github.com/Ibrahim778/QuickLauncher) | A Plugin to add buttons to quickly launch apps in the quickmenu. Made using QuickMenuReborn. | `QuickMenuReborn.suprx` |
-| Autoboot by Rinnegatamante (only for 3.60/3.65) | This plugin simply auto-launch an application right after enso startup like AutoStart used to do on PSP | `AutoBoot.suprx` |
-| BootSound by teakhanirons | This plugin can play a WAV file as a custom boot jingle on PS Vita/PS TV at boot. | `bootsound.suprx` |
+| [Autoboot by Rinnegatamante (only for 3.60/3.65)](https://github.com/Rinnegatamante/AutoBoot) | This plugin simply auto-launch an application right after enso startup like AutoStart used to do on PSP | `AutoBoot.suprx` |
+| [BootSound by teakhanirons](https://github.com/teakhanirons/Vita-BootSound) | This plugin can play a WAV file as a custom boot jingle on PS Vita/PS TV at boot. | `bootsound.suprx` |
 | [Custom Boot Splash by Princess of Sleeping](https://github.com/Princess-of-Sleeping/PSP2-CustomBootSplash) | This plugin can display Boot Splash on PS Vita/PSTV at boot. Requires ENSO. | `custom_boot_splash.skprx` |
 | [Custom Warning by TheOfficialFloW (VitaTweaks)](https://github.com/TheOfficialFloW/VitaTweaks) | Allows you to set a custom warning message instead of the epilepsy warning when you bootup with ENSO | `custom_warning.suprx` |
-| dt2s-vita (whole screen) by joel16 *(older)* | This version works if you tap anywhere on the screen twice. | `dt2s.suprx` |
+| [dt2s-vita (whole screen) by joel16](https://github.com/joel16/dt2s-vita) *(older)* | This version works if you tap anywhere on the screen twice. | `dt2s.suprx` |
 | [dt2s-vita by joel16](https://github.com/joel16/dt2s-vita) | (Recommended) This version only works if you touch the very top part of your touchscreen. In SceShell (homescreen) this would be the status bar. | `dt2s_statusbar.suprx` |
 | [Engram by chazzarchibald-ops](https://github.com/chazzarchibald-ops/engram-vita) | Fonts, themes and effects for the LiveArea, set from Settings > System. The companion app downloads fonts. | `engram.suprx`, `engram_kernel.skprx` |
 | [fontRedirect by cxziaho](https://github.com/cxziaho/fontRedirect) | Replaces the system font with ux0:data/font/font.otf. Put the font there before restarting. | `fontRedirect.suprx` |
-| Fruitpeel by cuevavirus | Change lockscreen background wallpaper (PNG with 8 bit palette non-interlaced. Up to a maximum size of 896x448. The file size up to a maximum of 512 KiB) | `fruitpeel.suprx` |
+| [Fruitpeel by cuevavirus](https://github.com/psv-plugins-archive/fruitpeel) | Change lockscreen background wallpaper (PNG with 8 bit palette non-interlaced. Up to a maximum size of 896x448. The file size up to a maximum of 512 KiB) | `fruitpeel.suprx` |
 | [LastSeconds Fork by theheroGAC](https://github.com/theheroGAC/LastSeconds) | Adds seconds to the LiveArea status-bar clock. | `lastseconds.suprx` |
 | [LiveArea No Confirmation by devnoname120](https://github.com/devnoname120/livearea-no-confirmation) | Skips the prompt asking to close the running app when another app is launched from the LiveArea. The current app still closes normally. Firmware 3.60–3.74. | `livearea_no_confirmation.suprx` |
 | [LiveArea NoLimits by devnoname120](https://github.com/devnoname120/livearea_nolimits) | Raises LiveArea page and icon limits (50 pages, 500 top-level icons, 4000 apps) | `livearea_nolimits.suprx` |
@@ -94,20 +94,20 @@ every firmware or model: the app checks the known limits and conflicts before it
 | [TrophyShot by FMudanyali](https://github.com/FMudanyali/TrophyShot) | Just like in PS4, it takes a screenshot whenever you unlock a trophy. | `TrophyShot.suprx` |
 | [Tweaks Reborn by chazzarchibald-ops](https://github.com/chazzarchibald-ops/vita-tweaks-plugins) | Adds hidden and extra options to the Settings app, with a switch for every taiHEN plugin. | `tweaks.suprx` |
 | vbsound (SPDW BootAnim) | Boot sound | `vbsound.suprx` |
-| vita-bootanim by SKGleba | Boot animation | `vbanim.suprx` |
+| [vita-bootanim by SKGleba](https://github.com/SKGleba/VitaTools) | Boot animation | `vbanim.suprx` |
 
 ### Display
 
 | Plugin | What it does | Files |
 | --- | --- | --- |
 | [8BitVita by Ibrahim778](https://github.com/Ibrahim778/8BitVita) | Basically just X1Vita but with 8bitdo vid, pid, & mappings. (Compatible 8bitdo controllers: Lite, Pro, Pro+, Pro 2, & Zero 2) | `8BitVita.skprx` |
-| LCD Colour Space Changer by cuevavirus | Change the LCD colour space with one click and force colour space settings in PSPEmu applications(only for PSVITA 2000). | `pspemu-colour-crunch.skprx` |
+| [LCD Colour Space Changer by cuevavirus](https://github.com/psv-plugins-archive/lcd-colour-crunch) | Change the LCD colour space with one click and force colour space settings in PSPEmu applications(only for PSVITA 2000). | `pspemu-colour-crunch.skprx` |
 | [nosleep by NamelessGhoul0](https://github.com/NamelessGhoul0/nosleep) | This is just a simple plugin for taihen / enso Vita that disables the sleep timer. | `nosleep.skprx` |
 | [PSOneScrot by cuevavirus](https://github.com/psv-plugins-archive/psonescrot) | Take proper PNG screenshots for PS1 games (Open settings in the quick menu, Open official settings if using adrenaline, Select screenshot). | `psonescrot.skprx` |
-| reRescaler by Rinnegatamante | This plugin replaces the original rescaler for PSVITA with a new one allowing games running at non-native resolution to get graphics improvements thanks to filtering... | `reRescaler.suprx`, `ioplus.skprx` |
+| [reRescaler by Rinnegatamante](https://github.com/Rinnegatamante/reRescaler) | This plugin replaces the original rescaler for PSVITA with a new one allowing games running at non-native resolution to get graphics improvements thanks to filtering... | `reRescaler.suprx`, `ioplus.skprx` |
 | [Sharpscale by cuevavirus](https://github.com/psv-plugins-archive/sharpscale) | Native 960x544 HDMI output for PSTV. | `sharpscale.skprx` |
-| ShowInfo Full by Yoti | Simple plugin that shows title_id, stitle and app_ver of the running application.(full version) | `ShowInfo.suprx` |
-| ShowInfo Lite by Yoti | Simple plugin that shows title_id, stitle and app_ver of the running application. | `ShowInfoLite.suprx` |
+| [ShowInfo Full by Yoti](https://github.com/Yoti/psv_showinfo) | Simple plugin that shows title_id, stitle and app_ver of the running application.(full version) | `ShowInfo.suprx` |
+| [ShowInfo Lite by Yoti](https://github.com/Yoti/psv_showinfo) | Simple plugin that shows title_id, stitle and app_ver of the running application. | `ShowInfoLite.suprx` |
 | [Staybrightby cuevavirus](https://github.com/psv-plugins-archive/staybright) | Disable screen auto-dimming but retain auto-suspend on the Playstation Vita. | `staybright.skprx` |
 | [TransparentImpose by GrapheneCt](https://github.com/GrapheneCt/TransparentImpose) | Plugin for PS Vita that makes impose menu (the one that appears after long PS button press) transparent. | `TrImpose.suprx` |
 | [Vflux by Applelo](https://github.com/Applelo/vFlux) | Screen filter plugin for PS Vita (L + SELECT in your game) | `vflux.suprx` |
@@ -126,22 +126,22 @@ every firmware or model: the app checks the known limits and conflicts before it
 
 | Plugin | What it does | Files |
 | --- | --- | --- |
-| CoreUnlocker80000H by GrapheneCt *(older)* | Plugin for PS Vita that allows game mode applications to use system-reserved CPU core (CPU3) | `CoreUnlocker80000H.skprx` |
+| [CoreUnlocker80000H by GrapheneCt](https://github.com/GrapheneCt/CoreUnlocker80000H) *(older)* | Plugin for PS Vita that allows game mode applications to use system-reserved CPU core (CPU3) | `CoreUnlocker80000H.skprx` |
 | [Cpu Affinity Changer by GrapheneCt](https://github.com/GrapheneCt/Affinity-Changer) | This plugin changes CPU affinity mask of PS Vita system applications to all user core,which increases their performance. | `CpuAffinityChanger.skprx` |
 | CPU Tweaks by devnoname120 | Enables the Vita Cortex-A9/PL310 hardware prefetchers. Includes cpu_tweaks.ini in cautious enable=once mode; verify stability before switching to enable=on. | `cpu_tweaks.skprx` |
 | DerInClocKS by teakhanirons *(older)* | Vita clocks OSD display. | `derinclocks.skprx` |
-| DynClockVita by Electry | Dynamic automatic overclock/underclock control. Opens with SELECT + UP and closes with SELECT + DOWN. Do not combine with other clock-control plugins. | `DynClockVita.suprx` |
+| [DynClockVita by Electry](https://github.com/Electry/DynClockVita) | Dynamic automatic overclock/underclock control. Opens with SELECT + UP and closes with SELECT + DOWN. Do not combine with other clock-control plugins. | `DynClockVita.suprx` |
 | [Framecapper 20 FPS by Rinnegatamante](https://github.com/Rinnegatamante/Framecapper) | Caps a game at 20 FPS, for games that already use V-Sync. | `Framecapper20.suprx` |
 | [Framecapper 30 FPS by Rinnegatamante](https://github.com/Rinnegatamante/Framecapper) | Caps a game at 30 FPS, for games that already use V-Sync. | `Framecapper30.suprx` |
-| Framecounter by Rinnegatamante *(older)* | This is a little plugin that works as an FPS counter. It will show an FPS counter on the top left side of your screen. | `Framecounter.suprx` |
-| LOLIcon by dots-tb *(older)* | Enables actual overclocking 500 MHz via a small Vita shell ran from kernel (SELECT + UP enable menu. SELECT + DOWN close menu) | `LOLIcon.skprx` |
+| [Framecounter by Rinnegatamante](https://github.com/Rinnegatamante/Framecounter) *(older)* | This is a little plugin that works as an FPS counter. It will show an FPS counter on the top left side of your screen. | `Framecounter.suprx` |
+| [LOLIcon by dots-tb](https://github.com/dots-tb/LOLIcon) *(older)* | Enables actual overclocking 500 MHz via a small Vita shell ran from kernel (SELECT + UP enable menu. SELECT + DOWN close menu) | `LOLIcon.skprx` |
 | [lolita444 by teakhanirons](https://github.com/teakhanirons/lolita500) | Sets your Vita's clocks to 444 mhz all the time and disables limitations like low brightness and no Wi-Fi on intensive games. | `lolita444.skprx` |
 | [lolita500 by teakhanirons](https://github.com/teakhanirons/lolita500) | Sets your Vita's clocks to maximum all the time and disables limitations like low brightness and no Wi-Fi on intensive games. | `lolita500.skprx` |
 | [LowMemMode by GrapheneCt](https://github.com/GrapheneCt/LowMemMode) | Launch system applications with enlarged memory game in the background | `LowMemMode.suprx` |
 | [NoPowerLimits by Electry](https://github.com/Electry/NoPowerLimitsVita) | A PSVita kernel plugin that removes some restrictions placed by ScePower. | `NoPowerLimits.skprx` |
 | [NoSharedFb by GrapheneCt](https://github.com/GrapheneCt/NoSharedFb) | Allows you to bypass shared framebuffer issues after suspend-resume cycle for homebrew applications that run in system mode. but use standard framebuffer implementation. | `NoSharedFb.suprx` |
 | [novsync by junminlee2004](https://github.com/junminlee2004/novsync) | Disables vertical sync on a per-game basis. Use only with compatible games; it can cause tearing. | `novsync.suprx` |
-| Oclock Vita by frangarcj *(older)* | Simple Overclock Plugin for Taihen (SELECT + UP enable menu. SELECT + DOWN close menu) | `oclockvita.suprx` |
+| [Oclock Vita by frangarcj](https://github.com/frangarcj/oclockvita) *(older)* | Simple Overclock Plugin for Taihen (SELECT + UP enable menu. SELECT + DOWN close menu) | `oclockvita.suprx` |
 | [PSVshell by Electry](https://github.com/Electry/PSVshell) | Yet another overclocking plugin (SELECT + UP or SELECT + DOWN to toggle between 3 GUI modes) | `PSVshell.skprx` |
 | [PSVshell by RaanGi](https://github.com/RaanGi/PSVshell) | (RaanGi) Yet another overclocking plugin (SELECT + UP or SELECT + DOWN to toggle between 3 GUI modes) | `PSVshell_mod.skprx` |
 | [PSVshellPlus by GrapheneCt](https://github.com/GrapheneCt/PSVshellPlus) | Advanced Overclock&Info plugin for PS Vita. Provides fully GPU accelerated HUD, accurate memory and FPS tracking with full Quick Menu integration. | `PSVshellPlus_Kernel.skprx`, `PSVshellPlus_Shell.suprx` |
@@ -170,12 +170,12 @@ every firmware or model: the app checks the known limits and conflicts before it
 | [ds4vita by xerpi](https://github.com/xerpi/ds4vita) | Control your Vita with a DualShock 4 | `ds4vita.skprx` |
 | ds4vita Japanese Layout by chrisspyris | ds4vita variant that swaps Cross and Circle for Japanese button-confirmation layout. Replaces the standard ds4vita binary. | `ds4vita_jp.skprx` |
 | [DSMotion by OperationNT414C](https://github.com/OperationNT414C/DSMotion) | DualShock motion control support for PlayStation TV | `dsmotion.skprx`, `dsmotion.suprx` |
-| FakeCamera (PSTV) by OperationNT | PlayStation TV compatibility plugin that fakes camera API responses for titles that crash on PSTV. Optional BMP camera-source modules are not included. | `fakecamera.suprx` |
+| [FakeCamera (PSTV) by OperationNT](https://github.com/OperationNT414C/FakeCamera) | PlayStation TV compatibility plugin that fakes camera API responses for titles that crash on PSTV. Optional BMP camera-source modules are not included. | `fakecamera.suprx` |
 | [Magic Automatic Fake User Input by Rufis01](https://github.com/Rufis01/MAFU-I) | MAFU-I is a plugin that lets you record the input you provide to your PSVita and play it back whenever you need to. | `MAFUinput.skprx` |
 | [MiniVitaTV by TheOfficialFloW](https://github.com/TheOfficialFloW/MiniVitaTV) | Play local multiplayer games on your PS Vita with up to 4 friends | `minivitatv.skprx`, `ds3.skprx` |
 | PadUnlock by irxd | Unlocks the PS Vita lock screen without touching the screen. | `padunlock.skprx` |
 | [remaPSV by MERLev](https://github.com/MERLev/remaPSV2) | remaPSV is a remap plugin allowing you to remap every single button of your PSVita and to map touch and reartouch zones to extra buttons (START + SQUARE) | `remaPSV2.suprx`, `ioplus.skprx` |
-| remaPSV by Rinnegatamante | remaPSV is a remap plugin allowing you to remap every single button of your PSVita and to map touch and reartouch zones to extra buttons (START + SQUARE) | `remaPSV.suprx`, `ioplus.skprx` |
+| [remaPSV by Rinnegatamante](https://github.com/Rinnegatamante/remaPSV) | remaPSV is a remap plugin allowing you to remap every single button of your PSVita and to map touch and reartouch zones to extra buttons (START + SQUARE) | `remaPSV.suprx`, `ioplus.skprx` |
 | [RePad by Reyanon](https://github.com/Reyanon/RePad) | Bluetooth controller support for DualShock 4, DualSense and Switch Pro controllers, with separate player ports. | `repad.skprx` |
 | [reVita by MERLev](https://github.com/MERLev/reVita) | reVita is a plugin for PS Vita / PS TV, which allows you to remap inputs and trigger different actions. | `reVita.skprx`, `ioplus.skprx` |
 | [reVita Extended by JSilva6](https://github.com/JSilva6/reVita-extended) | reVita with extra features. Replaces reVita. | `reVita_extended.skprx` |
@@ -187,7 +187,7 @@ every firmware or model: the app checks the known limits and conflicts before it
 | [viimote by xerpi](https://github.com/xerpi/viimote) | Control your Vita with a WiiMote | `viimote.skprx` |
 | [vita-ns-controller by kyokuheishin](https://github.com/kyokuheishin/vita-ns-controller) | Nintendo Switch controllers over Bluetooth. Firmware 3.60 only, alone among Bluetooth controller plugins. | `vita_ns_controller.skprx` |
 | [vita-ps4linkcontrols by nowrep](https://github.com/nowrep/vita-ps4linkcontrols) | taiHEN plugin that allows to force preferred Remote Play button configuration | `ps4linkcontrols.suprx` |
-| Vita-SysDualTouch by Voxel9 | Allows the rear touchpad to navigate system menus as well as the front touchscreen. Rear touches take priority over front touches. | `SysDualTouch.skprx` |
+| [Vita-SysDualTouch by Voxel9](https://github.com/psv-plugins-archive/Vita-SysDualTouch) | Allows the rear touchpad to navigate system menus as well as the front touchscreen. Rear touches take priority over front touches. | `SysDualTouch.skprx` |
 | [VitaBtFix by gabew100](https://github.com/gabew100/VitaBtFix) | Allows newer AirPods (and other modern bluetooth headphones) to play audio on a jailbroken PS Vita. | `vitabtfix.skprx` |
 | [VitaControl by Hydr8gon](https://github.com/Hydr8gon/VitaControl) | Use bluetooth controllers on your Vita! (DS3, DS4, Sony DualSense, Sony DualSense Edge, Microsoft Xbox One, Nintendo Switch Pro) | `vitacontrol.skprx` |
 | [VitaKeyboard by MarkOfTheLand](https://github.com/mswlandi/vitakeyboard) | VitaKeyboard is a plugin and application for PS Vita that lets you use it as a USB Keyboard. The host will think your vita is an actual keyboard | `hidkeyboard.skprx` |
@@ -211,7 +211,7 @@ every firmware or model: the app checks the known limits and conflicts before it
 | Bluetooth Turbo LDAC codec by juanjsebgarcia | Optional LDAC module for Bluetooth Turbo. Adaptive mode is experimental. Install the base package first and verify that your headphones support LDAC. | `bluetoothturbo_ldac.skprx` |
 | [Console Dock Input Receiver by stonedmodder](https://github.com/stonedmodder/vita5) | For a jailbroken PS4 with VITA4 or PS5 with VITA5: the console's controller plays on the Vita over the USB cable. | `input_receiver.skprx` |
 | [ftpeverywhere by teakhanirons](https://github.com/teakhanirons/ftpeverywhere) | ftpeverywhere - Always running background FTP server plugin. | `ftpeverywhere.suprx` |
-| InfiniteNet by Rinnegatamante | taiHEN plugin that prevents games from disabling net features | `InfiniteNet.suprx` |
+| [InfiniteNet by Rinnegatamante](https://github.com/Rinnegatamante/InfiniteNet) | taiHEN plugin that prevents games from disabling net features | `InfiniteNet.suprx` |
 | Mac address spoofer by Princess of Sleeping | Kernel plugin for spoofing the Vita's MAC address. Do not combine with randomize-mac; keep network and router implications in mind. | `mac_address_spoofer.skprx` |
 | Mac-Address-Hidden by Princess of Sleeping | Hides the Vita's MAC address in system UI. It does not randomize or change the actual network address. | `Mac-Address-Hidden.suprx` |
 | [PluginRPC by RegularRabbit05](https://github.com/RegularRabbit05/PluginRPC-vita) | Shows on Discord what you are playing. Put your key in ux0:data/pluginrpc/key.txt | `pluginrpc.suprx` |
@@ -234,12 +234,13 @@ every firmware or model: the app checks the known limits and conflicts before it
 | [VitaPresence by Electry](https://github.com/Electry/VitaPresence) | Change your Discord rich presence to your currently playing PS Vita game! | `VitaPresence.skprx` |
 | VitaStream by devnoname120 & xerpi | USB UVC webcam and capture-card streaming from the Vita, with lossless audio. Do not load it together with another USB video-streaming plugin such as VitaCam. | `vitastream.skprx` |
 | [Vitc by MainSilent](https://github.com/MainSilent/Vitc) | Experimental low-resolution Wi-Fi screen streamer (480x272, no audio) with a Python viewer for PC. | `vitc.skprx` |
+| [YTRevive by HarommelRabbid](https://github.com/HarommelRabbid/YTRevive) | Brings the official YouTube app (2.30) back to life: search, channels, comments, sign in, up to 720p. Choose the YouTube app when asked. | `ytrevive.suprx` |
 
 ### Storage
 
 | Plugin | What it does | Files |
 | --- | --- | --- |
-| IOStaging Vita by bythos14 *(older)* | Plugin to improve PS Vita sequential I/O speeds | `iostaging.skprx` |
+| [IOStaging Vita by bythos14](https://github.com/psv-plugins-archive/IOStaging) *(older)* | Plugin to improve PS Vita sequential I/O speeds | `iostaging.skprx` |
 | [Turbo Storage by juanjsebgarcia](https://github.com/juanjsebgarcia/vita-turbo-storage) | Speeds up SD2Vita and official memory-card reads and writes. Requires kernel, Home screen and Settings modules; the QuickMenuReborn module is optional. | `storageturbo_kernel.skprx`, `storageturbo.suprx`, `storageturbo_settings.suprx` |
 | [usbmc by yifanlu](https://github.com/yifanlu/usbmc) | USB storage as Vita memory card | `usbmc.skprx` |
 | [usbmc Mod by DevDavisNunez](https://github.com/yifanlu/usbmc) | USB storage as Vita memory card, Recommended for Psvsd v3.1 or Higher. | `usbmcm.skprx` |
@@ -251,39 +252,46 @@ every firmware or model: the app checks the known limits and conflicts before it
 | Plugin | What it does | Files |
 | --- | --- | --- |
 | [Alien Shooter DLC unlocker by isage](https://github.com/isage/alienhook) | Alien Shooter DLC unlocker. You need to run the game at least once with plugin for DLCs to unlock. | `alienhook.suprx` |
-| Allefresher plugin by Beyley | A set of CFW plugins for patching LittleBigPlanet games to allow connecting to custom servers. | `Allefresher_vita.suprx` |
-| ARK-4's ef2uma plugin | Enabling PSP Go's ef0 (Internal Memory) and redirecting it to PS Vita's uma0:pspemu/, while leaving the original mapping of ms0 to ux0:pspemu/ intact, allowing both... | `ef2uma.suprx` |
-| ARK-4's ef2xmc plugin | Enabling PSP Go's ef0 (Internal Memory) and redirecting it to PS Vita's xmc0:pspemu/, while leaving the original mapping of ms0 to ux0:pspemu/ intact, allowing both... | `ef2xmc.suprx` |
+| [Allefresher plugin by Beyley](https://github.com/LittleBigRefresh/Allefresher) | A set of CFW plugins for patching LittleBigPlanet games to allow connecting to custom servers. | `Allefresher_vita.suprx` |
+| [ARK-4's ef2uma plugin](https://github.com/PSP-Archive/ARK-4) | Enabling PSP Go's ef0 (Internal Memory) and redirecting it to PS Vita's uma0:pspemu/, while leaving the original mapping of ms0 to ux0:pspemu/ intact, allowing both... | `ef2uma.suprx` |
+| [ARK-4's ef2xmc plugin](https://github.com/PSP-Archive/ARK-4) | Enabling PSP Go's ef0 (Internal Memory) and redirecting it to PS Vita's xmc0:pspemu/, while leaving the original mapping of ms0 to ux0:pspemu/ intact, allowing both... | `ef2xmc.suprx` |
 | [BetterTrackPlug by fmudanyali](https://github.com/fmudanyali/BetterTrackPlug) | Playtime tracker plugin for PSVITA. | `BetterTrackPlug.skprx` |
-| Catherine Full Body HD 1280x720 | This patch changes the 3D render and framebuffer resolutions of Catherine Full Body on the Vita and PSTV to 1280x720. | `catherinefbhd.suprx` |
+| [Catherine Full Body HD 1280x720](https://github.com/psv-plugins-archive/catherinefbhd) | This patch changes the 3D render and framebuffer resolutions of Catherine Full Body on the Vita and PSTV to 1280x720. | `catherinefbhd.suprx` |
+| [ColorfulDebug by Avellea](https://github.com/Avellea/ColorfulDebug) | Opens the debug menu left inside IA/VT Colorful. | `ColorfulDebug.suprx` |
+| [divasplit by xpuska513](https://github.com/xpuska513/divasplit) | Steadier 60 fps in Project DIVA X, f and f 2nd, to use with their VitaGrafix patches. EU and US 1.00. Its switches are in the Quick Menu if you have QuickMenuReborn. | `divasplit.suprx` |
 | [Dumping addcont IDs by cuevavirus](https://github.com/cuevavirus/AddcontIDDumper) | Application that may be helpful locating fake DLC | `aciddumper.skprx` |
 | [déjàvu: Vita SaveState Plugin by TheOfficialFloW](https://github.com/TheOfficialFloW/dejavu) | Allows you to make a snapshot of the RAM at any point and later restore it. It allows you save in games where it is officially not possible. | `dejavu.skprx` |
-| forcelang by xdanieldzd *(older)* | A taiHEN plugin for overriding an application's language | `forcelang.suprx`, `ioplus.skprx` |
+| [forcelang by xdanieldzd](https://github.com/xdanieldzd/forcelang) *(older)* | A taiHEN plugin for overriding an application's language | `forcelang.suprx`, `ioplus.skprx` |
 | [God of War 544p 60 FPS by Psdroid09](https://github.com/Psdroid09/GoW_PSD09V1) | God of War 1 at 544p and 60 FPS, European version. Turn VitaGrafix off for this game. | `GoW_PSD09.suprx` |
 | [Gravity Rush 544p by junminlee2004](https://github.com/junminlee2004/GR544P) | 544p resolution and graphics optimizations for Gravity Rush only. Do not enable globally unless the game-specific patch is intended. | `GR544P.suprx` |
+| [HELLDIVERS Third Person by CanOfPringles](https://github.com/CanOfPringles/hd1-vita-third-person) | HELLDIVERS in third person, camera behind the shoulder, as in the second one. US version with the last update. Beta: single player tried, co-op not much. | `hd1_tpv.suprx` |
 | [HonRipper by GrapheneCt](https://github.com/GrapheneCt/HonRipper) | HonRipper is the plugin for PS Vita Sony Reader application (PCSC80012) that is designed to extract contents of Sony's .MNH (Marlin-Hon) book format. | `HonRipper.suprx` |
 | [LiveSky by Li](https://silica.codes/Li/LiveSky) | Redirects LiveTweet api.twitter.com requests to a BlueSky bridge (tested with LiveTweet USA PCSA00045). Note: uses plaintext HTTP. | `LiveSky.suprx` |
 | [Mikuar (Miku AR Stage) by Avellea](https://github.com/Avellea/mikuar) | Runs Miku AR Stage on any date | `mikuar.suprx` |
 | [MK9HookVita by ermaccer](https://github.com/ermaccer/MK9HookVita) | Hook plugin for the European release of Mortal Kombat (PS Vita), title ID PCSB00106 only. | `mk9hook_vita.suprx` |
-| noPsLock by SilicaAndPina | Stops apps and games from locking the PS button. It works game by game: for all of them at once it would freeze the shell. | `noPsLock.suprx` |
-| Persona 4 Golden HD 1280x720 | 1280x720 can be output to HDMI or USB (udcd Xerpi) or Vita users can enjoy a supersampled image directly on the screen. | `p4goldenhd_1280x720.suprx` |
-| Persona 4 Golden HD 1920x1080 | 1920x1080 can be output to HDMI or Vita users can enjoy a supersampled image directly on the screen. | `p4goldenhd_1920x1080.suprx` |
+| [noPsLock by SilicaAndPina](https://github.com/psv-plugins-archive/nopslock) | Stops apps and games from locking the PS button. It works game by game: for all of them at once it would freeze the shell. | `noPsLock.suprx` |
+| [Persona 4 Golden HD 1280x720](https://github.com/psv-plugins-archive/p4goldenhd) | 1280x720 can be output to HDMI or USB (udcd Xerpi) or Vita users can enjoy a supersampled image directly on the screen. | `p4goldenhd_1280x720.suprx` |
+| [Persona 4 Golden HD 1920x1080](https://github.com/psv-plugins-archive/p4goldenhd) | 1920x1080 can be output to HDMI or Vita users can enjoy a supersampled image directly on the screen. | `p4goldenhd_1920x1080.suprx` |
 | [PocketStationUnlocker by Li](https://github.com/psv-plugins-archive/PocketstationUnlocker) | Forces pocketstation support on all PS1 Classics | `pocketstationunlocker.skprx` |
 | Project Diva F 2nd 60FPS by Pucas01 | 60 FPS patch for Hatsune Miku: Project DIVA F 2nd. Intended for that game only. | `f2nd60fps.suprx` |
-| PSMPatch by Li *(older)* | Allows you to modify PSM Games, and also can be used to load PSM Homebrew. | `PSMPatch.suprx` |
+| [Project DIVA f touch emulation by counter185](https://github.com/counter185/pjdf-touch-emu) | Project DIVA f: the scratches of the rear touch with the sticks. In the game choose the rear touch as Scratch Target. | `divaf-touch-emu.suprx` |
+| [PSMPatch by Li](https://github.com/psv-plugins-archive/psmpatch) *(older)* | Allows you to modify PSM Games, and also can be used to load PSM Homebrew. | `PSMPatch.suprx` |
+| [PSO2 PSN Bypass by MDashK](https://github.com/MDashK/pso2_psn_bypass) | Phantasy Star Online 2 goes to the list of servers without signing in to PSN. For private servers. | `pso2_psn_bypass.suprx` |
 | [PSV-VSH MENU by joel16](https://github.com/joel16/PSV-VSH-Menu) | A VSH menu taiHEN plugin for the PS VITA games and homebrews (L+R+START or L+R+SELECT Open VSH menu) | `vsh.suprx`, `kuio.skprx` |
 | [Ratchet & Clank Collection Patches by zm2283145](https://github.com/zm2283145/ratchet-and-clank-vita-patchs) | Fixes and 60 FPS for Ratchet & Clank Collection and the three European games. Loads only in those games. | `rc_collection_fixes.suprx` |
 | [ReHomeArcade by technicaljicama](https://github.com/technicaljicama/ReHomeArcade) | A plugin for the psv to get all games in ps home arcade for free. European version only. | `ReHomeArcade.suprx` |
-| reSavedata by Princess of Sleeping | Plugin that redirects savedata such as games to ux0:resavedata without pfs encryption. | `resavedata.skprx` |
+| [reSavedata by Princess of Sleeping](https://github.com/Princess-of-Sleeping/reSavedata) | Plugin that redirects savedata such as games to ux0:resavedata without pfs encryption. | `resavedata.skprx` |
 | [ScoreHax by Li](https://github.com/KuromeSan/ScoreHax) | Instant pro at any game! | `ScoreHax.suprx` |
-| TrackPlug by Rinnegatamante *(older)* | Counts the hours played. BetterTrackPlug is its newer version. | `TrackPlug.suprx` |
+| [TouchOnVita by WolffsRoom](https://github.com/WolffsRoom/DD-TouchOnVita) | Touch controls for Darkest Dungeon. Start + L opens its panel. US version, update 1.17. | `DDTouchUI.suprx` |
+| [TrackPlug by Rinnegatamante](https://github.com/Rinnegatamante/TrackPlug) *(older)* | Counts the hours played. BetterTrackPlug is its newer version. | `TrackPlug.suprx` |
 | [TropHAX by Li](https://silica.codes/Li/trophax) | Universal trophy unlocker for PSVITA. (in game START + SELECT enable plugin, L+R unlock all or L+START unlock a specific trophy, L+UP or L+DOWN to make your selection... | `trophax2.0.suprx` |
 | [VGi by Electry](https://github.com/Electry/VGi) | A simple taihen plugin that prints useful information about PS Vita games. (SELECT + L Open/Close VGi menu in your game) | `VGi.suprx` |
 | [Vita JP Overlay by Dartv](https://github.com/Dartv/vita-jp-overlay) | Japanese dictionary over games. Needs Wi-Fi and an API key in ux0:data/VitaJPOverlay/config.ini. | `VitaJPOverlay_Kernel.skprx`, `VitaJPOverlay_Shell.suprx` |
 | [Vita MP4 Recorder by Rinnegatamante](https://github.com/Rinnegatamante/Vita-MP4-Recorder) | Records MP4 videos of a game of your choice. The videos go to ux0:video. | `VitaMP4Recorder.suprx` |
+| [Vitacraft HandItems by CanOfPringles](https://github.com/CanOfPringles/Vitacraft-handitems) | Shows your arm with whatever you hold in Minecraft, with its animations. US version with the last update; in the others it stays off. | `handitems.suprx` |
 | [Walk by pathway27](https://github.com/pathway27/walk) | In-game text walkthrough reader. Put walk.txt in ux0:data/walks/TITLEID/ and open it with SELECT + R. Requires ioplus. | `walk.suprx` |
 | WDNF by EchoDev & Rinnegatamante | Disable front touchscreen. | `WDNF.suprx` |
-| WDNR by Rinnegatamante | Rear touchpad disabler for PSVITA. | `WDNR.suprx` |
+| [WDNR by Rinnegatamante](https://github.com/Rinnegatamante/WDNR) | Rear touchpad disabler for PSVITA. | `WDNR.suprx` |
 
 ### System
 
@@ -292,16 +300,16 @@ every firmware or model: the app checks the known limits and conflicts before it
 | [BootMenu by CreepNT](https://github.com/CreepNT/BootMenu) | GRUB-like boot menu for launching the VitaLinux Baremetal Loader. | `BootMenu.skprx` |
 | [cidSpoofer by Li](https://silica.codes/Li/cidspoofer) | Spoof CID (ConsoleID) on PSVITA(Could possibly be used to unban your console from PSN) | `cidSpoof.skprx` |
 | coldboot by Gcmilanez | Performs one automatic reset after a full power-on to work around cold-start instability on some consoles. Hold Select or R at startup to skip it once. | `coldboot_reset.skprx` |
-| DePlayEnabler by alpakeno *(older)* | Enable video debug play mode with the ability to change sd0 and ux0 folder path from configuration file. | `deplayenabler.suprx` |
+| [DePlayEnabler by alpakeno](https://github.com/alpakeno/DePlayEnabler) *(older)* | Enable video debug play mode with the ability to change sd0 and ux0 folder path from configuration file. | `deplayenabler.suprx` |
 | [DMR by GrapheneCt](https://github.com/GrapheneCt/DMR) | Kernel plugin that lets compatible homebrew games request a larger main-memory budget, up to 381 MiB. | `DMR.skprx` |
 | [DolcePolce by Li](https://silica.codes/Li/dolcepolce) | Removes PSTV Blacklist Checks (VITA/PSP/PS1/PSM) | `DolcePolce.suprx` |
-| FuckPSSE by Li *(older)* | A plugin to Dump & Decrypt PSSE-Protected Games. | `FuckPSSE.suprx` |
-| hbRedirect by Rinnegatamante | Redirects homebrew ux0 file access to other mounted partitions such as uma0 or imc0, allowing data files to live on secondary storage. | `hbRedirect.suprx` |
-| Monaural by cuevavirus *(older)* | Mono audio and channel balance for Playstation Vita (requires MonauralConfig.vpk) | `monaural.skprx` |
+| [FuckPSSE by Li](https://github.com/psv-plugins-archive/fuckpsse) *(older)* | A plugin to Dump & Decrypt PSSE-Protected Games. | `FuckPSSE.suprx` |
+| [hbRedirect by Rinnegatamante](https://github.com/Rinnegatamante/hbredirect) | Redirects homebrew ux0 file access to other mounted partitions such as uma0 or imc0, allowing data files to live on secondary storage. | `hbRedirect.suprx` |
+| [Monaural by cuevavirus](https://github.com/psv-plugins-archive/monaural) *(older)* | Mono audio and channel balance for Playstation Vita (requires MonauralConfig.vpk) | `monaural.skprx` |
 | [Music Premium by cuevavirus](https://github.com/cuevavirus/MusicPremium) | Enable background music play for any game or application. | `music_premium.skprx` |
 | [NoAVLS by Li](https://silica.codes/Li/noavls) | Disables AVLS on AVLS-Forced vitas | `noavls.skprx` |
 | [noled by reprep/falkenhawk](https://github.com/falkenhawk/noled) | noled is a simple plugin to turn off the home button led of PS Vita. | `noled.skprx` |
-| NoPsmWhitelist by SilicaAndPina | Disables the PlayStation TV whitelist for PlayStation Mobile games. PlayStation TV hardware only. | `noPsmWhitelist.skprx` |
+| [NoPsmWhitelist by SilicaAndPina](https://github.com/psv-plugins-archive/nopsmwhitelist) | Disables the PlayStation TV whitelist for PlayStation Mobile games. PlayStation TV hardware only. | `noPsmWhitelist.skprx` |
 | SoundPlayDisable by Princess of Sleeping | Automatically disables the camera shutter sound when taking photos or recording video. | `sceShutterSoundPlayDisable.suprx` |
 | [StorageMgr by CelesteBlue & Yoti (SD2VITA)](https://github.com/RealYoti/StorageMgr) | Install Plugin SD2VITA (StorageMgr v3.4 by CelesteBlue & Yoti) | `storagemgr.skprx` |
 | [Sysident by Princess of Sleeping](https://github.com/Princess-of-Sleeping/sysident) | Playstation Vita plugin to show system information in the settings app. | `sysident.suprx` |

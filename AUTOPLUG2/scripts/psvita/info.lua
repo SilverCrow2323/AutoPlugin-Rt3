@@ -168,20 +168,8 @@ local function document_height(rows)
     return total
 end
 
-local function draw_document_frame(title, rows, scroll_y, footer, modal)
-    local x,y,w,h = 0,0,960,544
-    if modal then x,y,w,h = 24,20,912,504 end
-    if back2 then back2:blit(0,0) end
-    if snow then stars.render() end
-    wave:blit(0.7,50)
-
-    draw.fillrect(x,y,w,h,color.black:a(modal and 230 or 205))
-    draw.rect(x,y,w,h,ui.text)
-
-    local body_x = x+18
-    local body_y = y+55
-    local body_w = w-36
-    local body_h = h-105
+-- The rows inside a box, moved up by scroll_y. What sticks out is covered by who calls
+local function draw_rows(rows, scroll_y, body_x, body_y, body_w, body_h)
     draw.fillrect(body_x,body_y,body_w,body_h,color.black:a(115))
     draw.rect(body_x,body_y,body_w,body_h,color.shine:a(65))
 
@@ -236,20 +224,17 @@ local function draw_document_frame(title, rows, scroll_y, footer, modal)
             else
                 local text_color = ui.text
                 if row.kind == "code" then text_color = color.new(170,205,225)
+                elseif row.kind == "green" then text_color = ui.green
                 elseif row.kind == "muted" then text_color = ui.dim end
                 screen.print(body_x+15,current_y+1,row.text or "",doc_size(row.kind),text_color,0x0,__ALEFT,body_w-30)
             end
         end
         current_y += row_h
     end
+end
 
-    -- drawn after the rows, so that a row half way out does not cover the title or the buttons
-    draw.fillrect(x+1,y+1,w-2,body_y-y-1,color.new(6,10,20))
-    draw.fillrect(x+1,body_y+body_h,w-2,y+h-body_y-body_h-1,color.new(6,10,20))
-    draw.fillrect(x,y,w,43,ui.sel)
-    draw.fillrect(x,y+42,w,2,ui.cyan)
-    screen.print(x+w/2,y+11,title,1.05,ui.text,0x0,__ACENTER,w-40)
-
+-- Bar at the right of the box. Returns how much there is to scroll
+local function draw_rows_bar(rows, scroll_y, x, w, body_y, body_h)
     local total = document_height(rows)
     local max_scroll = math.max(0,total-body_h+18)
     if max_scroll > 0 then
@@ -260,6 +245,33 @@ local function draw_document_frame(title, rows, scroll_y, footer, modal)
         draw.fillrect(x+w-9,track_y,4,track_h,color.shine:a(65))
         draw.fillrect(x+w-9,thumb_y,4,thumb_h,color.new(0,220,110))
     end
+    return max_scroll
+end
+
+local function draw_document_frame(title, rows, scroll_y, footer, modal)
+    local x,y,w,h = 0,0,960,544
+    if modal then x,y,w,h = 24,20,912,504 end
+    if back2 then back2:blit(0,0) end
+    if snow and not ui.still then stars.render() end
+    wave:blit(0.7,50)
+
+    draw.fillrect(x,y,w,h,color.black:a(modal and 230 or 205))
+    draw.rect(x,y,w,h,ui.text)
+
+    local body_x = x+18
+    local body_y = y+55
+    local body_w = w-36
+    local body_h = h-105
+    draw_rows(rows,scroll_y,body_x,body_y,body_w,body_h)
+
+    -- drawn after the rows, so that a row half way out does not cover the title or the buttons
+    draw.fillrect(x+1,y+1,w-2,body_y-y-1,color.new(6,10,20))
+    draw.fillrect(x+1,body_y+body_h,w-2,y+h-body_y-body_h-1,color.new(6,10,20))
+    draw.fillrect(x,y,w,43,ui.sel)
+    draw.fillrect(x,y+42,w,2,ui.cyan)
+    screen.print(x+w/2,y+11,title,1.05,ui.text,0x0,__ACENTER,w-40)
+
+    local max_scroll = draw_rows_bar(rows,scroll_y,x,w,body_y,body_h)
 
     draw_keys(footer,x+18,y+h-31)
     screen.flip()
@@ -289,7 +301,7 @@ local function open_guide_overlay(obj)
     for step=1,9 do
         buttons.read()
         if back2 then back2:blit(0,0) end
-        if snow then stars.render() end
+        if snow and not ui.still then stars.render() end
         wave:blit(0.7,50)
         local ww = 912*step/9
         local hh = 504*step/9
@@ -331,7 +343,7 @@ function popup_menu(title, items)
 	while true do
 		buttons.read()
 		if back2 then back2:blit(0,0) end
-		if snow then stars.render() end
+		if snow and not ui.still then stars.render() end
 		wave:blit(0.7,50)
 		draw.fillrect(x, y, w, h, color.black:a(215))
 		draw.rect(x, y, w, h, ui.text)
@@ -359,13 +371,12 @@ end
 
 local function make_plugin_rows(obj, screenshot)
 	local rows = {}
-	add_wrapped(rows, obj.desc or "", "text", 0.8, 850)
+	add_wrapped(rows, obj.desc or "", "green", 0.8, 850)
 	add_wrapped(rows, "", "text")
 	if screenshot then rows[#rows+1] = {kind="image",image=screenshot,height=408} end
 
 	add_wrapped(rows, T("HUB_INFO"), "heading", 0.85, 850)
 	add_wrapped(rows, T("HUB_STATE")..": "..state_text(plugin_look(obj)), "text", 0.8, 850)
-	if plugin_author(obj) != "" then add_wrapped(rows, T("HUB_AUTHOR")..": "..plugin_author(obj), "text", 0.8, 850) end
 	local lines = plugin_lines(obj)
 	for i=1, #lines do
 		local where = {}
@@ -380,9 +391,6 @@ local function make_plugin_rows(obj, screenshot)
 	if #games > 0 then add_wrapped(rows, T("HUB_ACTIVE_IN")..": "..table.concat(games, ", "), "text", 0.8, 850) end
 	if obj.needs then add_wrapped(rows, T("HUB_NEEDS")..": "..table.concat(obj.needs, ", "), "text", 0.8, 850) end
 	if obj.clash then add_wrapped(rows, T("HUB_NOT_WITH")..": "..table.concat(obj.clash, ", "), "text", 0.8, 850) end
-	local app = plugin_companion(obj)
-	if app then add_wrapped(rows, T("HUB_APP")..": "..app.name, "text", 0.8, 850) end
-
 	add_wrapped(rows, "", "text")
 	add_wrapped(rows, "README", "heading", 0.85, 850)
 	if obj.readme then
@@ -452,21 +460,167 @@ local function load_details(obj)
 	return screenshot
 end
 
-function plugin_info(obj)
+-- Where the source is: https://github.com/<who>/<what>, or nil
+function plugin_repo(obj)
+	if obj.repo then return "https://github.com/"..obj.repo end
+	local from = { obj.link or "", obj.path_url or "", obj.archive_url or "", obj.vpk or "", obj.down or "", obj.url or "" }
+	for i=1, #from do
+		local who, what = from[i]:match("^https://raw%.githubusercontent%.com/([^/]+)/([^/]+)/")
+		if not who then who, what = from[i]:match("^https://github%.com/([^/]+)/([^/]+)/") end
+		if who and who != APP_REPO then return "https://github.com/"..who.."/"..what end
+		who, what = from[i]:match("^https://silica%.codes/([^/]+)/([^/]+)/")
+		if who then return "https://silica.codes/"..who.."/"..what end
+	end
+	return nil
+end
+
+local codes = {}
+function qr_of(url)
+	if url and codes[url] == nil then codes[url] = qr_make(url) or false end
+	return url and codes[url] or nil
+end
+
+-- The parts of a plugin with their check box: its files, the plugins it needs, its app
+local function make_boxes(obj)
+	local list, lines = {}, plugin_lines(obj)
+	local new = plugin_look(obj) == "off"
+	for i=1, #lines do
+		local on = #plugin_places(obj, lines[i].file) > 0
+		list[#list+1] = { file = lines[i].file, text = lines[i].file, on = on, want = on or new, main = i == 1 }
+	end
+	if #list == 0 and obj.config then list[1] = { file = obj.config, text = obj.config, on = not new, want = true, main = true } end
+	for i=1, #(obj.needs or {}) do list[#list+1] = { text = obj.needs[i], on = #tai.findALL(obj.needs[i]) > 0, want = true, fixed = true } end
+	local app = plugin_companion(obj)
+	if app then
+		local on = app.id != nil and game.exists(app.id)
+		list[#list+1] = { text = app.name, app = app, on = on, want = on or new, icon = app.id and "imgs/apps/"..app.id..".png" }
+	end
+	return list
+end
+
+local function boxes_changed(boxes)
+	for i=1, #boxes do if not boxes[i].fixed and boxes[i].on != boxes[i].want then return true end end
+	return false
+end
+
+-- Makes the console as the boxes say. True when something changed
+local function apply_boxes(obj, boxes)
+	local app, skip, add, drop, main = nil, {}, false, {}, boxes[1]
+	for i=1, #boxes do
+		local b = boxes[i]
+		if b.app then app = b
+		elseif not b.fixed then
+			if not b.want then skip[b.file:lower()] = true end
+			if b.want and not b.on then add = true elseif b.on and not b.want then drop[#drop+1] = b.file end
+		end
+	end
+	local done = false
+	if main and not main.want then
+		-- without its main file there is no plugin
+		if main.on or plugin_look(obj) != "off" then done = plugin_erase(obj) end
+	elseif add then
+		done = plugins_installation(obj, { section = plugin_games(obj)[1], app = app != nil and app.want and not app.on, skip = skip })
+		if not done then return false end
+		if app then app.on = app.want or app.on end
+	end
+	if main and main.want then for i=1, #drop do if plugin_drop_file(obj, drop[i]) then done = true end end end
+	if app and app.want and not app.on then plugin_install_app(obj) done = true
+	elseif app and app.on and not app.want and app.app.id and os.message(T("RT_DT_APP_AWAY",app.app.name),1) == 1 then game.delete(app.app.id) done = true end
+	return done
+end
+
+local WIN = { x = 16, y = 10, w = 928, h = 524 }
+local HEAD, FOOT = 176, 38	-- the top of the window, with name, parts and code; the buttons
+
+-- from: what it opens from, see ui.zoom
+function plugin_info(obj, from)
 	if not obj then return end
+	local before = ui.still
+	ui.still = true
+	from = from or { x = 330, y = 230, w = 300, h = 60, paint = ui.back }
+	local title, url = plugin_title(obj), plugin_repo(obj)
+	ui.zoom(from, title, false, WIN)
+	local code, guide = qr_of(url), plugin_has_guide(obj)
+	local boxes, look, rows = make_boxes(obj), plugin_look(obj), {}
+	local sel, scroll_y, max_scroll = 1, 0, 0
+	add_wrapped(rows, obj.desc or "", "green", 0.8, 850)
+	add_wrapped(rows, "", "text")
+	add_wrapped(rows, T("STRING_PLEASE_WAIT"), "muted", 0.8, 850)
+
+	local function paint()
+		local x, y, w = WIN.x, WIN.y, WIN.w
+		ui.back()
+		draw.fillrect(x,y,w,WIN.h,color.new(6,10,20,225))
+		draw_rows(rows, scroll_y, x+12, y+HEAD, w-24, WIN.h-HEAD-FOOT)
+		-- over the rows that are half way out
+		draw.fillrect(x,y,w,HEAD,color.new(8,14,28))
+		draw.fillrect(x,y+WIN.h-FOOT,w,FOOT,color.new(8,14,28))
+		draw.fillrect(x,y+HEAD-3,w,2,ui.line)
+		ui.frame(x,y,w,WIN.h,ui.cyan)
+		if ui.puzzle then ui.puzzle:blit(x+10,y+4) end
+		local side = 0
+		if code then
+			side = 164
+			local used = qr_draw(code, x+w-side-6, y+6, side)
+			side = used + 12
+		end
+		local room = w-116-side-16
+		screen.print(x+112,y+14,title,ui.fit_width(title,1.5,room),ui.text,0x0,__ALEFT,room)
+		local line = (obj.v and obj.v != "" and obj.v.."   " or "")..plugin_author(obj)
+		screen.print(x+112,y+50,line,0.95,ui.cyan,0x0,__ALEFT,room-190)
+		local state, tint = state_text(look)
+		screen.print(x+112+room,y+50,state,0.95,tint,0x0,__ARIGHT,180)
+		if url then screen.print(x+112,y+74,(url:gsub("^https://","")),0.8,ui.dim,0x0,__ALEFT,room) end
+		-- the parts, two in a row; when they are more than six the ones around the chosen one
+		local first = math.max(0,math.floor((sel-1)/2)-1)
+		first = math.min(first, math.max(0,math.ceil(#boxes/2)-2))
+		local bw = math.floor((w-side-24)/2)
+		for i=first*2+1, math.min(#boxes,first*2+4) do
+			local b = boxes[i]
+			local bx, by = x+12+((i-1)%2)*bw, y+100+(math.floor((i-1)/2)-first)*36
+			if i == sel then ui.row(bx,by,bw-6,33,true) end
+			local on = b.want and (b.fixed and ui.dim or ui.cyan) or ui.dim
+			draw.rect(bx+10,by+8,17,17,on)
+			if b.want then draw.fillrect(bx+13,by+11,11,11,on) end
+			local tx = bx+38
+			local icon = b.icon and ui.picture(b.icon,30,30)
+			if icon then icon:blit(tx,by+2) tx += 38 end
+			local note = b.app and "VPK" or b.fixed and T("RT_DT_NEEDED") or look != "off" and b.on != b.want and "*" or ""
+			local nw = note != "" and screen.textwidth(note,0.75)+10 or 0
+			screen.print(tx,by+8,b.text,0.9,b.on and ui.green or ui.text,0x0,__ALEFT,bx+bw-20-nw-tx)
+			if note != "" then screen.print(bx+bw-14,by+10,note,0.75,ui.dim,0x0,__ARIGHT) end
+		end
+		max_scroll = draw_rows_bar(rows, scroll_y, x, w, y+HEAD, WIN.h-HEAD-FOOT)
+		local todo = boxes_changed(boxes)
+		local keys = { {scancel, T("STRING_BACK")} }
+		if boxes[sel] and not boxes[sel].fixed then keys[#keys+1] = {saccept, T("RT_G_SELECT")} end
+		keys[#keys+1] = {__SQUARE, look == "off" and T("HUB_INSTALL") or todo and T("RT_G_APPLY") or T("HUB_ACTIONS")}
+		if guide then keys[#keys+1] = {__TRIANGLE, T("HUB_GUIDE")} end
+		draw_keys(keys, x+14, y+WIN.h-30)
+	end
+	paint()
+	screen.flip()
 	local screenshot = load_details(obj)
-	local rows = make_plugin_rows(obj, screenshot)
-	local guide = plugin_has_guide(obj)
-	local scroll_y = 0
+	rows = make_plugin_rows(obj, screenshot)
+
 	buttons.interval(10,6)
 	while true do
 		buttons.read()
-		local keys = { {scancel, T("STRING_BACK")}, {saccept, plugin_look(obj) == "off" and T("HUB_INSTALL") or T("HUB_ACTIONS")} }
-		if guide then keys[3] = {__TRIANGLE, T("HUB_GUIDE")} end
-		local max_scroll = draw_document_frame(plugin_title(obj).."   "..(obj.v or ""), rows, scroll_y, keys, false)
+		paint()
+		screen.flip()
+		if buttons.left and sel > 1 then sel -= 1 elseif buttons.right and sel < #boxes then sel += 1 end
 		scroll_y = update_document_scroll(scroll_y, max_scroll)
-		if buttons.cancel then os.delay(100) return end
-		if buttons.accept and plugin_action(obj) then rows = make_plugin_rows(obj, screenshot) end
+		if buttons.cancel then
+			ui.zoom(from, title, true, WIN)
+			ui.still = before
+			return
+		end
+		local b, changed = boxes[sel], false
+		if buttons.accept and b and not b.fixed then b.want = not b.want end
+		if buttons.released.square then
+			if look == "off" or boxes_changed(boxes) then changed = apply_boxes(obj, boxes) else changed = plugin_action(obj) end
+		end
+		if changed then boxes, look, rows = make_boxes(obj), plugin_look(obj), make_plugin_rows(obj, screenshot) end
 		if buttons.released.triangle and guide then plugin_open_guide(obj) end
 		vol_mp3()
 	end

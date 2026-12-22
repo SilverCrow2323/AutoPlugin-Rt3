@@ -99,6 +99,8 @@ def main() -> None:
         "git/release.lua",
         "git/apply.lua",
         "scripts/update.lua",
+        "scripts/qr.lua",
+        "plugins/credits.lua",
         "scripts/psvita/autoplugin.lua",
         "scripts/psvita/info.lua",
         "scripts/ui.lua",

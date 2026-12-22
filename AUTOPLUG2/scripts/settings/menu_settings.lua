@@ -13,6 +13,7 @@
 dofile("scripts/settings/lang_online.lua")
 dofile("scripts/settings/change_lang.lua")
 dofile("scripts/settings/change_font.lua")
+dofile("scripts/settings/credits.lua")
 
 function restore_config()
 	if os.message(T("HUB_RESTORE_QUESTION"),1) != 1 then return end
@@ -96,6 +97,8 @@ function menu_settings()
 				files.delete("ux0:data/AUTOPLUGRT/vpks/")
 				files.mkdir("ux0:data/AUTOPLUGRT/vpks/")
 			end },
+			{ head = "AutoPlugin Rt", icon = ICON.look },
+			{ text = T("RT_CR"), desc = T("RT_CR_DESC"), value = APP_RELEASE, funct = credits_menu },
 		}
 	end)
 end

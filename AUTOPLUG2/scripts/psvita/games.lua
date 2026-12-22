@@ -119,7 +119,7 @@ local function game_page(g)
 			else plugins_installation(r.obj, { section = g.id }) end
 			build()
 		elseif r and buttons.released.triangle then
-			plugin_info(r.obj)
+			plugin_info(r.obj, { x = 20, y = 178+(scroll.sel-scroll.ini)*38, w = 920, h = 36, paint = ui.back })
 			build()
 		end
 		vol_mp3()
@@ -135,22 +135,44 @@ function games_menu()
 	ui.back()
 	message_wait()
 	local all = games_installed()
-	local names, tab, query = { T("RT_WITH_PLUGINS"), T("HUB_CAT_ALL"), T("RT_GAME_LIST") }, 1, ""
+	-- the whole catalogue first: what exists, also for games that are not here
+	local names, tab, query = { T("RT_GAME_LIST"), T("RT_WITH_PLUGINS"), T("HUB_CAT_ALL") }, 1, ""
 	local made = {}
 	for i=1, #plugins do if plugins[i].games and not plugins[i].REMOVE then made[#made+1] = plugins[i] end end
-	table.sort(made, function (a,b) return plugin_title(a):lower() < plugin_title(b):lower() end)
+	table.sort(made, function (a,b)
+		local x, y = (a.game or plugin_title(a)):lower(), (b.game or plugin_title(b)):lower()
+		if x == y then return plugin_title(a):lower() < plugin_title(b):lower() end
+		return x < y
+	end)
+	local function one_here(ids) for i=1, #ids do if game.exists(ids[i]) then return ids[i] end end end
+	local grafix = nil
+	for i=1, #plugins do if plugins[i].path == "VitaGrafix.suprx" then grafix = plugins[i] end end
+	for i=1, #made do made[i].here = one_here(made[i].games) end
+	for i=1, #VITAGRAFIX_GAMES do VITAGRAFIX_GAMES[i].here = one_here(VITAGRAFIX_GAMES[i].ids) end
 	local list, scroll, limit = {}, nil, 6
 	local function build(keep)
 		local old = keep and scroll or nil
 		list = {}
-		if tab == 3 then
-			for i=1, #made do
-				if query == "" or (plugin_title(made[i]).." "..table.concat(made[i].games," ")):lower():find(query:lower(),1,true) then list[#list+1] = made[i] end
+		if tab == 1 then
+			local q = query:lower()
+			local function part(title, icon, from, want)
+				local first = true
+				for i=1, #from do
+					local r = from[i]
+					local text = r.ids and r.name.." "..table.concat(r.ids," ") or plugin_title(r).." "..(r.game or "").." "..table.concat(r.games," ")
+					if want(r) and (q == "" or text:lower():find(q,1,true)) then
+						if first then list[#list+1] = { head = title, icon = icon } first = false end
+						list[#list+1] = r
+					end
+				end
 			end
+			part(T("RT_GM_HERE"), ICON.vita, made, function (r) return r.here != nil end)
+			part(T("RT_GM_OTHER"), ICON.games, made, function (r) return r.here == nil end)
+			part(T("RT_GM_GRAFIX"), ICON.screen, VITAGRAFIX_GAMES, function () return true end)
 		end
-		for i=1, tab == 3 and 0 or #all do
+		for i=1, tab == 1 and 0 or #all do
 			local g = all[i]
-			local ok = tab == 2 or g.mine > 0 or g.vg or game_active(g.id) > 0
+			local ok = tab == 3 or g.mine > 0 or g.vg or game_active(g.id) > 0
 			if ok and query != "" then ok = (g.title.." "..g.id):lower():find(query:lower(),1,true) != nil end
 			if ok then list[#list+1] = g end
 		end
@@ -158,7 +180,6 @@ function games_menu()
 		if old and old.lim <= #list then scroll.sel, scroll.ini, scroll.lim = old.sel, old.ini, old.lim end
 	end
 	build()
-	if #list == 0 then tab = 2 build() end
 	buttons.interval(10,6)
 	while true do
 		ui.read()
@@ -167,16 +188,25 @@ function games_menu()
 		local y = 90
 		for i=scroll.ini, scroll.lim do
 			local g = list[i]
-			if g and tab == 3 then
+			if g and g.head then ui.section(20,y+12,920,38,g)
+			elseif g and g.ids then
+				draw.fillrect(20,y,920,60,ui.panel)
+				ui.row(20,y,920,60,i == scroll.sel)
+				local cover = game_cover(g.here or "-",52)
+				if cover then cover:blit(32,y+4) end
+				screen.print(100,y+9,g.name,1.0,ui.text,0x0,__ALEFT,620)
+				screen.print(100,y+34,table.concat(g.ids,"  "),0.8,g.here and ui.cyan or ui.dim,0x0,__ALEFT,600)
+				screen.print(925,y+9,"VitaGrafix",0.9,ui.dim,0x0,__ARIGHT)
+				screen.print(925,y+34,g.what,0.8,ui.cyan,0x0,__ARIGHT)
+			elseif g and tab == 1 then
 				local state, tint = state_text(plugin_look(g))
 				draw.fillrect(20,y,920,60,ui.panel)
 				ui.row(20,y,920,60,i == scroll.sel)
-				local here = nil
-				for k=1, #g.games do if not here and game.exists(g.games[k]) then here = g.games[k] end end
+				local here = g.here
 				local cover = game_cover(here or "-",52)
 				if cover then cover:blit(32,y+4) end
 				screen.print(100,y+9,plugin_title(g),1.0,ui.text,0x0,__ALEFT,600)
-				screen.print(100,y+34,table.concat(g.games,"  "),0.8,here and ui.cyan or ui.dim,0x0,__ALEFT,600)
+				screen.print(100,y+34,(g.game and g.game.."   " or "")..table.concat(g.games,"  "),0.8,here and ui.cyan or ui.dim,0x0,__ALEFT,600)
 				screen.print(925,y+9,state,0.9,tint,0x0,__ARIGHT)
 				ui.led(915-screen.textwidth(state,0.9),y+18,plugin_look(g))
 				screen.print(925,y+34,g.v or "",0.8,ui.dim,0x0,__ARIGHT)
@@ -198,7 +228,7 @@ function games_menu()
 		ui.scrollbar(90,limit*64,scroll,limit)
 		if #list == 0 then screen.print(480,250,T("HUB_NO_GAMES"),1.0,ui.text,0x0,__ACENTER) end
 		local keys = { {scancel,T("STRING_BACK")}, {saccept,T("RT_OPEN")} }
-		if tab == 3 and list[scroll.sel] then keys = { keys[1], {saccept,plugin_look(list[scroll.sel]) == "off" and T("HUB_INSTALL") or T("HUB_ACTIONS")}, {__TRIANGLE,T("HUB_DETAILS")} } end
+		if tab == 1 and list[scroll.sel] then keys = { keys[1], {saccept,plugin_look(list[scroll.sel].ids and grafix or list[scroll.sel]) == "off" and T("HUB_INSTALL") or T("HUB_ACTIONS")}, {__TRIANGLE,T("HUB_DETAILS")} } end
 		ui.footer(keys, T("STRING_CLOSE"), T("HUB_SEARCH"))
 		screen.flip()
 
@@ -215,10 +245,15 @@ function games_menu()
 		end
 		if buttons.start then exit_bye_bye() end
 		local g = list[scroll.sel]
-		if g and tab == 3 then
-			if buttons.accept then plugin_action(g) build(true)
-			elseif buttons.released.triangle then message_wait() plugin_info(g) build(true) end
-		elseif g and buttons.accept then game_page(g) build(true) end
+		if g and tab == 1 and not g.head then
+			-- a patch of VitaGrafix comes with VitaGrafix
+			local obj = g.ids and grafix or g
+			if obj and buttons.accept then plugin_action(obj) build(true)
+			elseif obj and buttons.released.triangle then
+				plugin_info(obj, { x = 20, y = 90+(scroll.sel-scroll.ini)*64, w = 920, h = 60, paint = ui.back })
+				build(true)
+			end
+		elseif g and not g.head and buttons.accept then game_page(g) build(true) end
 		vol_mp3()
 	end
 end

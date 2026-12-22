@@ -20,6 +20,10 @@ Same app, same Title ID `RTAP00001`: one replaces the other. [User guide](https:
 - *Apps & games* is now *Vita tools*.
 - **AutoPlugin updates itself** from the releases on GitHub, and once a day the apps installed from *Vita tools*. The back button puts a download off; *Settings > Updates* turns it off or does it now. It works from this version on: the next release arrives by itself.
 - The plugin list has eight views: the list with groups is gone, and there are now cards, list with details, by state, A to Z and by author.
+- **Details of a plugin** open as a window: name, version, author, a check box for each part and for its app, the description, the README, and a QR code with the link to the source. Leave out a part, or take it away later.
+- *Plugins by game* opens on the whole catalogue, also for games that are not on the console, with the 103 games VitaGrafix can change. New: HELLDIVERS in third person, HandItems for Minecraft, touch for Darkest Dungeon, divasplit and touch emulation for Project DIVA, PSO2 without PSN, the debug menu of IA/VT Colorful. YTRevive brings the official YouTube app back.
+- **SD2Vita** made again: the memories of the console with their space and what is on each, the drivers (StorageMgr, YAMT, Accessory Mount Plugin) with which one is on and which to choose, and an editor for StorageMgr's file and for YAMT Lite.
+- *Settings > Credits & about*: the original developers and all the authors, each with a card, a link and a QR code.
 - Folders of similar plugins open and close with an animation; inside, the background and the logo stay still and the page is faster.
 - The plugin list has round lights: green installed, yellow turned off in config.txt, orange when a part is missing. In the AutoPlugin 2 and Classic looks names and descriptions take the same colour.
 - **Select** on an installed plugin turns it on or off, without uninstalling. The same in the *Actions* menu, which now has the guide too, and for all the marked plugins at once. On the other rows Select still searches.
