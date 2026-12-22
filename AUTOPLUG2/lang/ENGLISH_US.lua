@@ -1033,12 +1033,12 @@ ENGLISH_US["RT_ALL_STOP"] = "Stop"
 ENGLISH_US["RT_ALL_STOPPED"] = "Stopped. Downloaded: %s, still missing: %s"
 ENGLISH_US["RT_ALL_LEFT"] = "Downloaded: %s. Still missing: %s. Check the connection and try again"
 
--- Boot Pit-Stop
-ENGLISH_US["RT_PS"] = "Boot Pit-Stop"
+-- Tai Zeppelin
+ENGLISH_US["RT_PS"] = "Tai Zeppelin"
 ENGLISH_US["RT_PS_DESC"] = "Which plugins loaded at the last starts, and which one stopped them"
-ENGLISH_US["RT_PS_HOW"] = "Hold R + Square while the Vita starts to open it"
-ENGLISH_US["RT_PS_INSTALL"] = "Install Boot Pit-Stop"
-ENGLISH_US["RT_PS_REMOVE"] = "Remove Boot Pit-Stop"
+ENGLISH_US["RT_PS_HOW"] = "Hold Square (text) or R + Square (graphics) while the Vita starts to open it"
+ENGLISH_US["RT_PS_INSTALL"] = "Install Tai Zeppelin"
+ENGLISH_US["RT_PS_REMOVE"] = "Remove Tai Zeppelin"
 ENGLISH_US["RT_PS_NOW"] = "This start"
 ENGLISH_US["RT_PS_AGO"] = "Earlier start (%s)"
 ENGLISH_US["RT_PS_EMPTY"] = "The log is empty"
@@ -1057,7 +1057,8 @@ ENGLISH_US["RT_PS_TWICE"] = "was already loaded"
 ENGLISH_US["RT_PS_ERROR"] = "error"
 ENGLISH_US["RT_PS_ASK_OFF"] = "Turn off %s in config.txt?"
 ENGLISH_US["RT_PS_NOT_IN"] = "This plugin is not in config.txt"
-ENGLISH_US["INSTALLP_DESC_PITSTOP"] = "A recovery menu at boot (hold R + Square) and a log of every plugin that loads. It finds the one that stops the Vita."
+ENGLISH_US["INSTALLP_DESC_ZEPPELIN"] = "A recovery menu at boot (hold Square) and a log of every plugin that loads. It finds the one that stops the Vita."
+ENGLISH_US["RT_PS_OFF_ALL"] = "Turn off those with problems (%s)"
 
 -- 3.0 beta 7
 ENGLISH_US["RT_CK_FILE"] = "config.txt has hidden bytes, so taiHEN skips a part of it. The fix writes it again without them."

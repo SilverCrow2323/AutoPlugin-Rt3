@@ -457,7 +457,7 @@ local function prepare(obj)
 		if not files.exists("ux0:data/waveparam.bin") then files.copy(path_plugins.."waveparam.bin", "ux0:data/") end
 	elseif p == "EmergencyMount.skprx" then
 		if not files.exists("ur0:tai/EmergencyMount.bmp") then http_file(url_of({}, "EmergencyMount.bmp"), "ur0:tai/EmergencyMount.bmp") end
-	elseif p == "pitstop.skprx" then pitstop_language()
+	elseif p == "taizeppelin.skprx" then zeppelin_language()
 	elseif p == "HonRipper.suprx" then files.mkdir("ux0:HonRipper")
 	elseif p == "vsh.suprx" then files.delete("ur0:data/vsh/")
 	elseif p == "custom_boot_splash.skprx" then

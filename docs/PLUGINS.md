@@ -25,7 +25,6 @@ every firmware or model: the app checks the known limits and conflicts before it
 | --- | --- | --- |
 | [0syscall6 by SKGleba](https://github.com/SKGleba/0syscall6) | A tool that patches Playstation Vita's lv0's secure_kernel's syscall 6 (SELF/RVK checks) | `0syscall6.skprx` |
 | [Adrenaline by TheOfficialFloW (Fix double touch)](https://github.com/TheOfficialFloW/Adrenaline) | Allows you to run adrenaline with a single touch. Note: Adrenaline´s latest version must be installed | `adrenaline_kernel.skprx` |
-| [Boot Pit-Stop by sirpips [SPDW Factory Lab]](https://github.com/SilverCrow2323/AutoPlugin-Rt3) | A recovery menu at boot (hold R + Square) and a log of every plugin that loads. It finds the one that stops the Vita. | `pitstop.skprx` |
 | [CapUnlocker by GrapheneCt](https://github.com/GrapheneCt/CapUnlocker) | Unlocks some non-game capabilities for PS Vita homebrew apps. | `CapUnlocker.skprx` |
 | [Download Enabler by TheOfficialFloW (VitaTweaks)](https://github.com/TheOfficialFloW/VitaTweaks) | Download files through your browser | `download_enabler.suprx` |
 | EmergencyMount by teakhanirons | This plugin provides a brick protection for Vita. Simply hold triangle on boot and you will be presented with a menu to mount partitions (the same ones as Vitashell plus... | `EmergencyMount.skprx` |
@@ -46,6 +45,7 @@ every firmware or model: the app checks the known limits and conflicts before it
 | [Repatch by dots-tb](https://github.com/dots-tb/rePatch-reDux0) | Antecedent version of rePATCH which solves some problems with version 3.0 | `repatch_4.skprx` |
 | [Repatch reLoaded by SonicMastr](https://github.com/SonicMastr/rePatch-reLoaded) | Modification of rePatch that adds Homebrew app0: and ux0:/data migration to other partitions, allowing you to play games with data on different storage. | `repatch_ex.skprx` |
 | [restorepsmdev by Li](https://silica.codes/Li/restorepsmdev) | Modifications to the PSM Developer applications (restorepsmdev by Li) | `restorepsmdev.suprx` |
+| [Tai Zeppelin by sirpips [SPDW Factory Lab]](https://github.com/SilverCrow2323/AutoPlugin-Rt3) | A recovery menu at boot (hold Square) and a log of every plugin that loads. It finds the one that stops the Vita. | `taizeppelin.skprx` |
 | [Vitacheat by FinalCheat](https://github.com/r0ah/vitacheat) | Use Cheats On PSVita Games only for 3.65/3.68 (L + RIGHT) | `vitacheat.skprx` |
 | [Vitacheat by FinalCheat](https://github.com/r0ah/vitacheat) | Use Cheats On PSVita Games only for 3.60 (L + RIGHT) | `vitacheat360.skprx` |
 

@@ -1,5 +1,11 @@
 # Changelog
 
+## 3.0.0-beta.8
+
+- Boot Pit-Stop is now **Tai Zeppelin**. The app replaces the old one by itself if you had installed it.
+- Two versions of the menu at start: hold **Square** for the text one, **R + Square** for the one with graphics.
+- *Turn off those with problems*, at start and in the app: turns off in config.txt the plugin that stopped the last start and those with an error, all at once.
+
 ## 3.0.0-beta.7
 
 - Bigger text: the usual size is one step up, details and guides more than that, with tables that no longer cut the words. Settings goes up to 130 %.

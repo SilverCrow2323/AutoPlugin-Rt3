@@ -308,14 +308,19 @@ class Look(Base):
         v=self.app(); v.lua.execute('INI["LOOK/intro"]="1" pc=pcall pcall=function(...) local r={pc(...)} if not r[1] and not tostring(r[2]):find("End") then BAD=tostring(r[2]) end return unpack(r) end')
         v.play('dofile("scripts/intro.lua")',['']*400); self.assertEqual(len(v.keys),400-331); v.play('dofile("scripts/intro.lua")',['','','accept','x','x']); self.assertEqual(v.keys,['x','x'])
         self.assertEqual(v.start(['']*340),'open'); self.assertIsNone(v.g.BAD)
-    def test_pitstop(self):
-        v=self.app('*KERNEL\nur0:tai/pitstop.skprx\nur0:tai/mine.skprx\n\n*main\nur0:tai/henkaku.suprx\n\n*NPXS10015\nur0:tai/henkaku.suprx\n\n*NPXS10016\nur0:tai/henkaku.suprx\n')
-        v.write('ur0:tai/pitstop/boot.txt','PITSTOP 1\n> 1 K ur0:tai/a.skprx\n= 1 40010A01 00000000\n> 2 K ur0:tai/b.skprx\n= 2 80010002 00000000\n- 0 U ur0:tai/c.suprx\n'); v.write('ur0:tai/pitstop/boot.1.txt','PITSTOP 1\n> 1 K ur0:tai/mine.skprx\n')
-        a,b=v.g.pitstop_log(0),v.g.pitstop_log(1); self.assertEqual((len(a),a.bad,a[2].why,a[3].skipped),(3,1,'RT_PS_MISSING',True)); self.assertIsNone(a.stuck); self.assertEqual(b.stuck.path,'ur0:tai/mine.skprx')
-        v.play('pitstop_menu()',['','down','accept','down','','cancel','down','cancel']); self.assertIn('\nur0:tai/mine',self.cfg(v))
-        v.lua.execute('pitstop_start()'); self.assertIn('\n#ur0:tai/mine.skprx',v.read('ur0:tai/config.txt')); self.assertEqual(v.read('ur0:tai/pitstop/lang.txt'),'it')
-    def test_pitstop_goes_first(self):
-        v=self.app(BASE,files=['ur0:tai/mine.skprx']); self.assertTrue(self.add(v,'PITSTOP')); self.assertIn('*KERNEL\nur0:tai/pitstop.skprx\nur0:tai/mine',self.cfg(v)); self.assertEqual(v.read('ur0:tai/pitstop/lang.txt'),'it')
+    def test_zeppelin(self):
+        v=self.app('*KERNEL\nur0:tai/taizeppelin.skprx\nur0:tai/mine.skprx\n\n*main\nur0:tai/henkaku.suprx\n\n*NPXS10015\nur0:tai/henkaku.suprx\n\n*NPXS10016\nur0:tai/henkaku.suprx\n')
+        v.write('ur0:tai/zeppelin/boot.txt','ZEPPELIN 1\n> 1 K ur0:tai/a.skprx\n= 1 40010A01 00000000\n> 2 K ur0:tai/b.skprx\n= 2 80010002 00000000\n- 0 U ur0:tai/c.suprx\n'); v.write('ur0:tai/zeppelin/boot.1.txt','ZEPPELIN 1\n> 1 K ur0:tai/mine.skprx\n')
+        a,b=v.g.zeppelin_log(0),v.g.zeppelin_log(1); self.assertEqual((len(a),a.bad,a[2].why,a[3].skipped),(3,1,'RT_PS_MISSING',True)); self.assertIsNone(a.stuck); self.assertEqual(b.stuck.path,'ur0:tai/mine.skprx')
+        v.play('zeppelin_menu()',['','down','down','accept','down','','cancel','down','cancel']); self.assertIn('\nur0:tai/mine',self.cfg(v))
+        v.lua.execute('zeppelin_start()'); self.assertIn('\n#ur0:tai/mine.skprx',v.read('ur0:tai/config.txt')); self.assertEqual(v.read('ur0:tai/zeppelin/lang.txt'),'it')
+    def test_zeppelin_turns_off_those_with_problems(self):
+        v=self.app(BASE.replace('*KERNEL\n','*KERNEL\nur0:tai/taizeppelin.skprx\nur0:tai/b.skprx\n')); v.write('ur0:tai/zeppelin/boot.txt','ZEPPELIN 1\n> 1 K ur0:tai/b.skprx\n= 1 80010002 00000000\nDONE\n'); v.write('ur0:tai/zeppelin/boot.1.txt','ZEPPELIN 1\n> 1 K ur0:tai/mine.skprx\n')
+        v.play('zeppelin_menu()',['down','accept','cancel']); c=self.cfg(v); self.assertIn('\n#ur0:tai/b.skprx\n#ur0:tai/mine.skprx',c); self.assertIn('\nur0:tai/taizeppelin.skprx',c)
+    def test_old_name_is_replaced(self):
+        v=self.app(BASE.replace('*KERNEL\n','*KERNEL\nur0:tai/pitstop.skprx\n'),files=['ur0:tai/pitstop.skprx']); v.lua.execute('zeppelin_start()'); c=self.cfg(v); self.assertNotIn('pitstop',c); self.assertIn('*KERNEL\nur0:tai/taizeppelin.skprx',c)
+    def test_zeppelin_goes_first(self):
+        v=self.app(BASE,files=['ur0:tai/mine.skprx']); self.assertTrue(self.add(v,'ZEPPELIN')); self.assertIn('*KERNEL\nur0:tai/taizeppelin.skprx\nur0:tai/mine',self.cfg(v)); self.assertEqual(v.read('ur0:tai/zeppelin/lang.txt'),'it')
     def test_change_language(self):
         v=self.app(BASE); src=open(os.path.join(os.path.dirname(__file__),'../AUTOPLUG2/scripts/settings/change_lang.lua'),encoding='utf-8').read(); fn=re.search(r'^function (\w+)\(',src,re.M)[1]
         v.play(fn+'()',['','down','accept']+['']*3+['cancel']*3); self.assertNotEqual(v.g.__LANG,"ITALIAN"); self.assertGreater(len(v.g.psp_catalog),20); self.assertTrue(v.lua.eval('#GROUPS')>3)

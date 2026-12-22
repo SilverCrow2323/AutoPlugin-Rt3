@@ -9,7 +9,7 @@
 - [PSP plugins](#psp-plugins)
 - [Apps, games and memory](#apps-games-and-memory)
 - [Config and boot](#config-and-boot)
-- [Boot Pit-Stop](#boot-pit-stop)
+- [Tai Zeppelin](#tai-zeppelin)
 - [Customize](#customize)
 - [Settings](#settings)
 - [If something goes wrong](#if-something-goes-wrong)
@@ -83,15 +83,16 @@ Saves are copied to `ux0:data/AUTOPLUGRT/saves` and work on the same Vita.
 - **Restore the previous config.txt**: back to the file before the last change.
 - **boot_config.txt**: plugins loaded earlier, with Ensō. System lines are locked. A mistake here cannot be skipped by holding L, so add one plugin at a time.
 
-## Boot Pit-Stop
+## Tai Zeppelin
 
-A plugin made for this app. **It has not been tried on a real console yet**: keep a copy of `config.txt` on a PC before you install it. It is in *Config & boot > Boot Pit-Stop*.
+A plugin made for this app. **It has not been tried on a real console yet**: keep a copy of `config.txt` on a PC before you install it. It is in *Config & boot > Tai Zeppelin*.
 
-![Boot Pit-Stop](images/pitstop.png)
+![Tai Zeppelin](images/zeppelin.png)
 
-Hold **R + Square** while the Vita starts. You can:
+Hold **Square** while the Vita starts for the text version, **R + Square** for the one with graphics. You can:
 
 - go on with storage drivers only, or without plugins (until you turn the Vita off)
+- turn off in `config.txt` all the plugins with problems at once: the one that stopped the last start and those with an error
 - leave out single plugins for this start, or turn them off in `config.txt`
 - choose what is mounted on `ux0:` for this start: Sony card, internal memory, SD2Vita, USB
 - read the logs of the last 5 starts
@@ -114,7 +115,7 @@ Language, font, text size, look, animated wave, start animation, list view, auto
 | Problem | What to do |
 | --- | --- |
 | The Vita stops or restarts while starting | Turn it on holding **L**, open the app, *Config & boot > Restore the previous config.txt* |
-| You do not know which plugin it is | With Boot Pit-Stop installed, look at *Config & boot > Boot Pit-Stop* |
+| You do not know which plugin it is | With Tai Zeppelin installed, look at *Config & boot > Tai Zeppelin* |
 | L does not help | The cause may be in `boot_config.txt`. Hold **Triangle** at start if EmergencyMount is installed, or use Safe Mode |
 | Safe Mode | Console off, then hold **R + PS + power** for 5 seconds. Do not format the memory card unless you have a copy |
 | Install stops at 99% with `0x80870005` | Fixed in 3.0.0-beta.3. Use the latest VPK |
@@ -129,5 +130,5 @@ To report a problem, open an [issue](https://github.com/SilverCrow2323/AutoPlugi
 | `ux0:data/AUTOPLUGRT/` | Settings, backups, saves, downloads |
 | `ux0:data/AUTOPLUGRT/guides/` | Your own guides; they replace those of the app |
 | `ux0:data/AUTOPLUGRT/links.txt` | Data folders you have linked to an app |
-| `ur0:tai/pitstop/` | Logs of the starts, and `config.bak` when the menu has changed `config.txt` |
+| `ur0:tai/zeppelin/` | Logs of the starts, and `config.bak` when the menu has changed `config.txt` |
 | `ur0:tai/` | Plugins and config files |

@@ -902,12 +902,12 @@ FRENCH["RT_ALL_STOP"] = "Arrêter"
 FRENCH["RT_ALL_STOPPED"] = "Arrêté. Téléchargés : %s, encore absents : %s"
 FRENCH["RT_ALL_LEFT"] = "Téléchargés : %s. Encore absents : %s. Vérifie la connexion et réessaie"
 
--- Boot Pit-Stop
-FRENCH["RT_PS"] = "Boot Pit-Stop"
+-- Tai Zeppelin
+FRENCH["RT_PS"] = "Tai Zeppelin"
 FRENCH["RT_PS_DESC"] = "Les plugins chargés aux derniers démarrages, et celui qui les a arrêtés"
-FRENCH["RT_PS_HOW"] = "Maintiens R + Carré pendant le démarrage de la Vita pour l'ouvrir"
-FRENCH["RT_PS_INSTALL"] = "Installer Boot Pit-Stop"
-FRENCH["RT_PS_REMOVE"] = "Retirer Boot Pit-Stop"
+FRENCH["RT_PS_HOW"] = "Maintiens Carré (texte) ou R + Carré (graphique) pendant le démarrage de la Vita pour l'ouvrir"
+FRENCH["RT_PS_INSTALL"] = "Installer Tai Zeppelin"
+FRENCH["RT_PS_REMOVE"] = "Retirer Tai Zeppelin"
 FRENCH["RT_PS_NOW"] = "Ce démarrage"
 FRENCH["RT_PS_AGO"] = "Démarrage précédent (%s)"
 FRENCH["RT_PS_EMPTY"] = "Le journal est vide"
@@ -926,7 +926,8 @@ FRENCH["RT_PS_TWICE"] = "déjà chargé"
 FRENCH["RT_PS_ERROR"] = "erreur"
 FRENCH["RT_PS_ASK_OFF"] = "Couper %s dans config.txt ?"
 FRENCH["RT_PS_NOT_IN"] = "Ce plugin n'est pas dans config.txt"
-FRENCH["INSTALLP_DESC_PITSTOP"] = "Un menu de secours au démarrage (maintenir R + Carré) et un journal de chaque plugin chargé. Il trouve celui qui bloque la Vita."
+FRENCH["INSTALLP_DESC_ZEPPELIN"] = "Un menu de secours au démarrage (maintenir Carré) et un journal de chaque plugin chargé. Il trouve celui qui bloque la Vita."
+FRENCH["RT_PS_OFF_ALL"] = "Couper ceux en erreur (%s)"
 
 -- 3.0 beta 7
 FRENCH["RT_CK_FILE"] = "config.txt contient des octets cachés, taiHEN en saute donc une partie. La correction le réécrit sans eux."

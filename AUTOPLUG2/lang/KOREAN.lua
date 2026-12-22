@@ -902,12 +902,12 @@ KOREAN["RT_ALL_STOP"] = "중지"
 KOREAN["RT_ALL_STOPPED"] = "중지했습니다. 받음: %s, 부족: %s"
 KOREAN["RT_ALL_LEFT"] = "받음: %s. 부족: %s. 연결을 확인하고 다시 하세요"
 
--- Boot Pit-Stop
-KOREAN["RT_PS"] = "Boot Pit-Stop"
+-- Tai Zeppelin
+KOREAN["RT_PS"] = "Tai Zeppelin"
 KOREAN["RT_PS_DESC"] = "최근 부팅에서 불러온 플러그인과 부팅을 멈춘 플러그인"
-KOREAN["RT_PS_HOW"] = "Vita가 켜지는 동안 R + □를 누르고 있으면 열립니다"
-KOREAN["RT_PS_INSTALL"] = "Boot Pit-Stop 설치"
-KOREAN["RT_PS_REMOVE"] = "Boot Pit-Stop 제거"
+KOREAN["RT_PS_HOW"] = "Vita가 켜지는 동안 □ (텍스트) 또는 R + □ (그래픽)를 누르고 있으면 열립니다"
+KOREAN["RT_PS_INSTALL"] = "Tai Zeppelin 설치"
+KOREAN["RT_PS_REMOVE"] = "Tai Zeppelin 제거"
 KOREAN["RT_PS_NOW"] = "이번 부팅"
 KOREAN["RT_PS_AGO"] = "%s번 전 부팅"
 KOREAN["RT_PS_EMPTY"] = "로그가 비어 있습니다"
@@ -926,7 +926,8 @@ KOREAN["RT_PS_TWICE"] = "이미 불러옴"
 KOREAN["RT_PS_ERROR"] = "오류"
 KOREAN["RT_PS_ASK_OFF"] = "config.txt에서 %s 을(를) 끌까요?"
 KOREAN["RT_PS_NOT_IN"] = "이 플러그인은 config.txt에 없습니다"
-KOREAN["INSTALLP_DESC_PITSTOP"] = "부팅 복구 메뉴(R + □ 누르고 있기)와 불러온 모든 플러그인의 로그. Vita를 멈추는 플러그인을 찾아 줍니다."
+KOREAN["INSTALLP_DESC_ZEPPELIN"] = "부팅 복구 메뉴(□ 누르고 있기)와 불러온 모든 플러그인의 로그. Vita를 멈추는 플러그인을 찾아 줍니다."
+KOREAN["RT_PS_OFF_ALL"] = "문제 있는 플러그인 끄기 (%s)"
 
 -- 3.0 beta 7
 KOREAN["RT_CK_FILE"] = "config.txt에 숨은 바이트가 있어 taiHEN이 일부를 건너뜁니다. 수정하면 그것 없이 다시 씁니다."

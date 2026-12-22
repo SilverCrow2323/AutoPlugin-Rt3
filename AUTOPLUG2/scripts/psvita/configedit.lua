@@ -218,7 +218,7 @@ function config_menu()
 			{ text = T("RT_EDIT_FILE"), desc = T("RT_EDIT_DESC"), value = "config.txt", funct = function () edit_lines("tai") end },
 			{ text = T("RT_CK"), desc = T("RT_CK_DESC"), value = tostring(#config_check()), funct = check_menu },
 			{ text = T("RT_CF"), desc = T("RT_CF_DESC"), value = tostring(#config_conflicts()), funct = conflicts_menu },
-			{ text = T("RT_PS"), desc = T("RT_PS_DESC"), value = T(pitstop_on() and "HUB_STATE_ON" or "HUB_STATE_OFF"), funct = pitstop_menu },
+			{ text = T("RT_PS"), desc = T("RT_PS_DESC"), value = T(zeppelin_on() and "HUB_STATE_ON" or "HUB_STATE_OFF"), funct = zeppelin_menu },
 			{ text = T("HUB_RESTORE"), desc = T("HUB_RESTORE_DESC"), funct = restore_config },
 		}
 		if files.exists(BOOT_CONFIG) then

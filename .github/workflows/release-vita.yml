@@ -10,7 +10,7 @@ permissions:
   contents: write
 
 env:
-  VERSION: 3.0.0-beta.7
+  VERSION: 3.0.0-beta.8
 
 concurrency:
   group: vita-vpk-release
@@ -35,7 +35,7 @@ jobs:
           python3 scripts/release/sync_catalog.py --check
           python3 scripts/release/make_docs.py --check
           cd tests && python3 -W ignore -m unittest test_tai test_app test_upstream
-          python3 ../pitstop/tests/test_pitstop.py
+          python3 ../zeppelin/tests/test_zeppelin.py
 
       - name: Build and validate both editions
         run: |

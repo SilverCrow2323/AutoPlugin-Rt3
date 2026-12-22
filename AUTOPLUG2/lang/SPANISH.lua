@@ -892,12 +892,12 @@ SPANISH["RT_ALL_STOP"] = "Parar"
 SPANISH["RT_ALL_STOPPED"] = "Parado. Descargados: %s, aún faltan: %s"
 SPANISH["RT_ALL_LEFT"] = "Descargados: %s. Aún faltan: %s. Revisa la conexión e inténtalo de nuevo"
 
--- Boot Pit-Stop
-SPANISH["RT_PS"] = "Boot Pit-Stop"
+-- Tai Zeppelin
+SPANISH["RT_PS"] = "Tai Zeppelin"
 SPANISH["RT_PS_DESC"] = "Qué plugins se cargaron en los últimos inicios y cuál los detuvo"
-SPANISH["RT_PS_HOW"] = "Mantén R + Cuadrado mientras la Vita se inicia para abrirlo"
-SPANISH["RT_PS_INSTALL"] = "Instalar Boot Pit-Stop"
-SPANISH["RT_PS_REMOVE"] = "Quitar Boot Pit-Stop"
+SPANISH["RT_PS_HOW"] = "Mantén Cuadrado (texto) o R + Cuadrado (gráficos) mientras la Vita se inicia para abrirlo"
+SPANISH["RT_PS_INSTALL"] = "Instalar Tai Zeppelin"
+SPANISH["RT_PS_REMOVE"] = "Quitar Tai Zeppelin"
 SPANISH["RT_PS_NOW"] = "Este inicio"
 SPANISH["RT_PS_AGO"] = "Inicio anterior (%s)"
 SPANISH["RT_PS_EMPTY"] = "El registro está vacío"
@@ -916,7 +916,8 @@ SPANISH["RT_PS_TWICE"] = "ya estaba cargado"
 SPANISH["RT_PS_ERROR"] = "error"
 SPANISH["RT_PS_ASK_OFF"] = "¿Apagar %s en config.txt?"
 SPANISH["RT_PS_NOT_IN"] = "Este plugin no está en config.txt"
-SPANISH["INSTALLP_DESC_PITSTOP"] = "Un menú de rescate al inicio (mantén R + Cuadrado) y un registro de cada plugin que se carga. Encuentra el que detiene la Vita."
+SPANISH["INSTALLP_DESC_ZEPPELIN"] = "Un menú de rescate al inicio (mantén Cuadrado) y un registro de cada plugin que se carga. Encuentra el que detiene la Vita."
+SPANISH["RT_PS_OFF_ALL"] = "Apagar los que fallan (%s)"
 
 -- 3.0 beta 7
 SPANISH["RT_CK_FILE"] = "config.txt tiene bytes ocultos y taiHEN se salta una parte. La corrección lo escribe sin ellos."

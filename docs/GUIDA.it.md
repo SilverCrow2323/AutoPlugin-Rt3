@@ -9,7 +9,7 @@
 - [Plugin PSP](#plugin-psp)
 - [App, giochi e memoria](#app-giochi-e-memoria)
 - [Config e avvio](#config-e-avvio)
-- [Boot Pit-Stop](#boot-pit-stop)
+- [Tai Zeppelin](#tai-zeppelin)
 - [Personalizza](#personalizza)
 - [Impostazioni](#impostazioni)
 - [Se qualcosa va storto](#se-qualcosa-va-storto)
@@ -85,15 +85,16 @@ La **pulizia della memoria** mostra le cartelle di titoli non installati. Guarda
 - **Ripristina il config.txt precedente**: torna al file prima dell'ultima modifica.
 - **boot_config.txt**: plugin caricati prima, con Ensō. Le righe di sistema sono bloccate. Un errore qui non si salta tenendo premuto L: aggiungi un plugin alla volta.
 
-## Boot Pit-Stop
+## Tai Zeppelin
 
-Un plugin fatto per quest'app. **Non è ancora stato provato su una console vera**: tieni una copia di `config.txt` sul PC prima di installarlo. È in *Config e avvio > Boot Pit-Stop*.
+Un plugin fatto per quest'app. **Non è ancora stato provato su una console vera**: tieni una copia di `config.txt` sul PC prima di installarlo. È in *Config e avvio > Tai Zeppelin*.
 
-![Boot Pit-Stop](images/pitstop.png)
+![Tai Zeppelin](images/zeppelin.png)
 
-Tieni premuti **R + Quadrato** mentre la Vita si avvia. Puoi:
+Mentre la Vita si avvia tieni premuto **Quadrato** per la versione testuale, **R + Quadrato** per quella grafica. Puoi:
 
 - proseguire con i soli driver delle memorie, o senza plugin (finché non spegni la Vita)
+- spegnere in `config.txt` tutti i plugin con problemi in una volta: quello che ha fermato l'ultimo avvio e quelli con un errore
 - saltare singoli plugin per questo avvio, o spegnerli in `config.txt`
 - scegliere cosa montare su `ux0:` per questo avvio: scheda Sony, memoria interna, SD2Vita, USB
 - leggere i log degli ultimi 5 avvii
@@ -116,7 +117,7 @@ Lingua, font, dimensione del testo, stile, onda animata, animazione iniziale, vi
 | Problema | Cosa fare |
 | --- | --- |
 | La Vita si blocca o si riavvia all'accensione | Accendila tenendo premuto **L**, apri l'app e ripristina il `config.txt` precedente da *Config e avvio* |
-| Non sai quale plugin è | Con Boot Pit-Stop installato, guarda *Config e avvio > Boot Pit-Stop* |
+| Non sai quale plugin è | Con Tai Zeppelin installato, guarda *Config e avvio > Tai Zeppelin* |
 | L non basta | La causa può essere in `boot_config.txt`. Tieni premuto **Triangolo** all'avvio se hai EmergencyMount, oppure usa la Safe Mode |
 | Safe Mode | A console spenta tieni premuti **R + PS + accensione** per 5 secondi. Non formattare la memoria se non ne hai una copia |
 | L'installazione si ferma al 99% con `0x80870005` | Corretto nella 3.0.0-beta.3. Usa l'ultimo VPK |
@@ -131,5 +132,5 @@ Per segnalare un problema apri una [issue](https://github.com/SilverCrow2323/Aut
 | `ux0:data/AUTOPLUGRT/` | Impostazioni, backup, salvataggi, download |
 | `ux0:data/AUTOPLUGRT/guides/` | Le tue guide; sostituiscono quelle dell'app |
 | `ux0:data/AUTOPLUGRT/links.txt` | Le cartelle dati che hai collegato a un'app |
-| `ur0:tai/pitstop/` | Log degli avvii, e `config.bak` quando il menu ha modificato `config.txt` |
+| `ur0:tai/zeppelin/` | Log degli avvii, e `config.bak` quando il menu ha modificato `config.txt` |
 | `ur0:tai/` | Plugin e file di configurazione |

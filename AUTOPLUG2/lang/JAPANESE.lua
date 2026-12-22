@@ -902,12 +902,12 @@ JAPANESE["RT_ALL_STOP"] = "中止"
 JAPANESE["RT_ALL_STOPPED"] = "中止しました。取得: %s、不足: %s"
 JAPANESE["RT_ALL_LEFT"] = "取得: %s。不足: %s。接続を確認してやり直してください"
 
--- Boot Pit-Stop
-JAPANESE["RT_PS"] = "Boot Pit-Stop"
+-- Tai Zeppelin
+JAPANESE["RT_PS"] = "Tai Zeppelin"
 JAPANESE["RT_PS_DESC"] = "最近の起動で読み込まれたプラグインと、起動を止めたプラグイン"
-JAPANESE["RT_PS_HOW"] = "Vitaの起動中にR + □を押し続けると開きます"
-JAPANESE["RT_PS_INSTALL"] = "Boot Pit-Stopをインストール"
-JAPANESE["RT_PS_REMOVE"] = "Boot Pit-Stopを削除"
+JAPANESE["RT_PS_HOW"] = "Vitaの起動中に□ (テキスト版) または R + □ (グラフィック版)を押し続けると開きます"
+JAPANESE["RT_PS_INSTALL"] = "Tai Zeppelinをインストール"
+JAPANESE["RT_PS_REMOVE"] = "Tai Zeppelinを削除"
 JAPANESE["RT_PS_NOW"] = "今回の起動"
 JAPANESE["RT_PS_AGO"] = "%s回前の起動"
 JAPANESE["RT_PS_EMPTY"] = "ログは空です"
@@ -926,7 +926,8 @@ JAPANESE["RT_PS_TWICE"] = "読み込み済みでした"
 JAPANESE["RT_PS_ERROR"] = "エラー"
 JAPANESE["RT_PS_ASK_OFF"] = "config.txtで %s をオフにしますか?"
 JAPANESE["RT_PS_NOT_IN"] = "このプラグインはconfig.txtにありません"
-JAPANESE["INSTALLP_DESC_PITSTOP"] = "起動時のリカバリーメニュー(R + □を押し続ける)と、読み込まれた全プラグインのログ。Vitaを止めるプラグインを見つけます。"
+JAPANESE["INSTALLP_DESC_ZEPPELIN"] = "起動時のリカバリーメニュー(□を押し続ける)と、読み込まれた全プラグインのログ。Vitaを止めるプラグインを見つけます。"
+JAPANESE["RT_PS_OFF_ALL"] = "問題のあるものをオフ (%s)"
 
 -- 3.0 beta 7
 JAPANESE["RT_CK_FILE"] = "config.txtに見えないバイトがあり、taiHENが一部を読み飛ばします。修正すると、それを除いて書き直します。"

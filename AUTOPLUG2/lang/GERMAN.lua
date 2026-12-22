@@ -902,12 +902,12 @@ GERMAN["RT_ALL_STOP"] = "Stopp"
 GERMAN["RT_ALL_STOPPED"] = "Gestoppt. Geladen: %s, fehlen noch: %s"
 GERMAN["RT_ALL_LEFT"] = "Geladen: %s. Fehlen noch: %s. Prüfe die Verbindung und versuche es erneut"
 
--- Boot Pit-Stop
-GERMAN["RT_PS"] = "Boot Pit-Stop"
+-- Tai Zeppelin
+GERMAN["RT_PS"] = "Tai Zeppelin"
 GERMAN["RT_PS_DESC"] = "Welche Plugins bei den letzten Starts geladen wurden und welches sie gestoppt hat"
-GERMAN["RT_PS_HOW"] = "Beim Start der Vita R + Quadrat halten, um es zu öffnen"
-GERMAN["RT_PS_INSTALL"] = "Boot Pit-Stop installieren"
-GERMAN["RT_PS_REMOVE"] = "Boot Pit-Stop entfernen"
+GERMAN["RT_PS_HOW"] = "Beim Start der Vita Quadrat (Text) oder R + Quadrat (Grafik) halten, um es zu öffnen"
+GERMAN["RT_PS_INSTALL"] = "Tai Zeppelin installieren"
+GERMAN["RT_PS_REMOVE"] = "Tai Zeppelin entfernen"
 GERMAN["RT_PS_NOW"] = "Dieser Start"
 GERMAN["RT_PS_AGO"] = "Früherer Start (%s)"
 GERMAN["RT_PS_EMPTY"] = "Das Protokoll ist leer"
@@ -926,7 +926,8 @@ GERMAN["RT_PS_TWICE"] = "war schon geladen"
 GERMAN["RT_PS_ERROR"] = "Fehler"
 GERMAN["RT_PS_ASK_OFF"] = "%s in config.txt abschalten?"
 GERMAN["RT_PS_NOT_IN"] = "Dieses Plugin steht nicht in config.txt"
-GERMAN["INSTALLP_DESC_PITSTOP"] = "Ein Rettungsmenü beim Start (R + Quadrat halten) und ein Protokoll jedes geladenen Plugins. Es findet das, das die Vita stoppt."
+GERMAN["INSTALLP_DESC_ZEPPELIN"] = "Ein Rettungsmenü beim Start (Quadrat halten) und ein Protokoll jedes geladenen Plugins. Es findet das, das die Vita stoppt."
+GERMAN["RT_PS_OFF_ALL"] = "Fehlerhafte abschalten (%s)"
 
 -- 3.0 beta 7
 GERMAN["RT_CK_FILE"] = "config.txt enthält versteckte Bytes, deshalb überspringt taiHEN einen Teil. Die Korrektur schreibt sie ohne diese neu."

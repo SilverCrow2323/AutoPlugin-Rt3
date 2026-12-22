@@ -902,12 +902,12 @@ POLISH["RT_ALL_STOP"] = "Zatrzymaj"
 POLISH["RT_ALL_STOPPED"] = "Zatrzymano. Pobrano: %s, brakuje: %s"
 POLISH["RT_ALL_LEFT"] = "Pobrano: %s. Brakuje: %s. Sprawdź połączenie i spróbuj ponownie"
 
--- Boot Pit-Stop
-POLISH["RT_PS"] = "Boot Pit-Stop"
+-- Tai Zeppelin
+POLISH["RT_PS"] = "Tai Zeppelin"
 POLISH["RT_PS_DESC"] = "Które wtyczki wczytały się przy ostatnich startach i która je zatrzymała"
-POLISH["RT_PS_HOW"] = "Przytrzymaj R + Kwadrat podczas startu Vity, aby otworzyć"
-POLISH["RT_PS_INSTALL"] = "Zainstaluj Boot Pit-Stop"
-POLISH["RT_PS_REMOVE"] = "Usuń Boot Pit-Stop"
+POLISH["RT_PS_HOW"] = "Przytrzymaj Kwadrat (tekst) lub R + Kwadrat (grafika) podczas startu Vity, aby otworzyć"
+POLISH["RT_PS_INSTALL"] = "Zainstaluj Tai Zeppelin"
+POLISH["RT_PS_REMOVE"] = "Usuń Tai Zeppelin"
 POLISH["RT_PS_NOW"] = "Ten start"
 POLISH["RT_PS_AGO"] = "Wcześniejszy start (%s)"
 POLISH["RT_PS_EMPTY"] = "Dziennik jest pusty"
@@ -926,7 +926,8 @@ POLISH["RT_PS_TWICE"] = "była już wczytana"
 POLISH["RT_PS_ERROR"] = "błąd"
 POLISH["RT_PS_ASK_OFF"] = "Wyłączyć %s w config.txt?"
 POLISH["RT_PS_NOT_IN"] = "Tej wtyczki nie ma w config.txt"
-POLISH["INSTALLP_DESC_PITSTOP"] = "Menu ratunkowe przy starcie (przytrzymaj R + Kwadrat) i dziennik każdej wczytanej wtyczki. Znajduje tę, która zatrzymuje Vitę."
+POLISH["INSTALLP_DESC_ZEPPELIN"] = "Menu ratunkowe przy starcie (przytrzymaj Kwadrat) i dziennik każdej wczytanej wtyczki. Znajduje tę, która zatrzymuje Vitę."
+POLISH["RT_PS_OFF_ALL"] = "Wyłącz wtyczki z błędami (%s)"
 
 -- 3.0 beta 7
 POLISH["RT_CK_FILE"] = "config.txt zawiera ukryte bajty, więc taiHEN pomija jego część. Naprawa zapisze go bez nich."

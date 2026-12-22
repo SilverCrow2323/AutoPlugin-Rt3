@@ -902,12 +902,12 @@ RUSSIAN["RT_ALL_STOP"] = "Стоп"
 RUSSIAN["RT_ALL_STOPPED"] = "Остановлено. Скачано: %s, не хватает: %s"
 RUSSIAN["RT_ALL_LEFT"] = "Скачано: %s. Не хватает: %s. Проверьте сеть и повторите"
 
--- Boot Pit-Stop
-RUSSIAN["RT_PS"] = "Boot Pit-Stop"
+-- Tai Zeppelin
+RUSSIAN["RT_PS"] = "Tai Zeppelin"
 RUSSIAN["RT_PS_DESC"] = "Какие плагины загрузились при последних запусках и какой их остановил"
-RUSSIAN["RT_PS_HOW"] = "Удерживайте R + Квадрат при запуске Vita, чтобы открыть"
-RUSSIAN["RT_PS_INSTALL"] = "Установить Boot Pit-Stop"
-RUSSIAN["RT_PS_REMOVE"] = "Удалить Boot Pit-Stop"
+RUSSIAN["RT_PS_HOW"] = "Удерживайте Квадрат (текст) или R + Квадрат (графика) при запуске Vita, чтобы открыть"
+RUSSIAN["RT_PS_INSTALL"] = "Установить Tai Zeppelin"
+RUSSIAN["RT_PS_REMOVE"] = "Удалить Tai Zeppelin"
 RUSSIAN["RT_PS_NOW"] = "Этот запуск"
 RUSSIAN["RT_PS_AGO"] = "Предыдущий запуск (%s)"
 RUSSIAN["RT_PS_EMPTY"] = "Журнал пуст"
@@ -926,7 +926,8 @@ RUSSIAN["RT_PS_TWICE"] = "уже был загружен"
 RUSSIAN["RT_PS_ERROR"] = "ошибка"
 RUSSIAN["RT_PS_ASK_OFF"] = "Выключить %s в config.txt?"
 RUSSIAN["RT_PS_NOT_IN"] = "Этого плагина нет в config.txt"
-RUSSIAN["INSTALLP_DESC_PITSTOP"] = "Меню восстановления при запуске (удерживайте R + Квадрат) и журнал каждого загруженного плагина. Находит тот, который останавливает Vita."
+RUSSIAN["INSTALLP_DESC_ZEPPELIN"] = "Меню восстановления при запуске (удерживайте Квадрат) и журнал каждого загруженного плагина. Находит тот, который останавливает Vita."
+RUSSIAN["RT_PS_OFF_ALL"] = "Выключить проблемные (%s)"
 
 -- 3.0 beta 7
 RUSSIAN["RT_CK_FILE"] = "В config.txt есть скрытые байты, поэтому taiHEN пропускает его часть. Исправление запишет его без них."

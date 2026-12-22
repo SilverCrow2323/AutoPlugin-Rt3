@@ -1032,12 +1032,12 @@ ITALIAN["RT_ALL_STOP"] = "Ferma"
 ITALIAN["RT_ALL_STOPPED"] = "Fermato. Scaricati: %s, ancora mancanti: %s"
 ITALIAN["RT_ALL_LEFT"] = "Scaricati: %s. Ancora mancanti: %s. Controlla la connessione e riprova"
 
--- Boot Pit-Stop
-ITALIAN["RT_PS"] = "Boot Pit-Stop"
+-- Tai Zeppelin
+ITALIAN["RT_PS"] = "Tai Zeppelin"
 ITALIAN["RT_PS_DESC"] = "Quali plugin si sono caricati agli ultimi avvii e quale li ha fermati"
-ITALIAN["RT_PS_HOW"] = "Tieni premuti R + Quadrato mentre la Vita si avvia per aprirlo"
-ITALIAN["RT_PS_INSTALL"] = "Installa Boot Pit-Stop"
-ITALIAN["RT_PS_REMOVE"] = "Togli Boot Pit-Stop"
+ITALIAN["RT_PS_HOW"] = "Tieni premuti Quadrato (testo) oppure R + Quadrato (grafica) mentre la Vita si avvia per aprirlo"
+ITALIAN["RT_PS_INSTALL"] = "Installa Tai Zeppelin"
+ITALIAN["RT_PS_REMOVE"] = "Togli Tai Zeppelin"
 ITALIAN["RT_PS_NOW"] = "Questo avvio"
 ITALIAN["RT_PS_AGO"] = "Avvio precedente (%s)"
 ITALIAN["RT_PS_EMPTY"] = "Il log è vuoto"
@@ -1056,7 +1056,8 @@ ITALIAN["RT_PS_TWICE"] = "era già caricato"
 ITALIAN["RT_PS_ERROR"] = "errore"
 ITALIAN["RT_PS_ASK_OFF"] = "Spengo %s in config.txt?"
 ITALIAN["RT_PS_NOT_IN"] = "Questo plugin non è in config.txt"
-ITALIAN["INSTALLP_DESC_PITSTOP"] = "Un menu di recupero all'avvio (tieni R + Quadrato) e un log di ogni plugin che si carica. Trova quello che blocca la Vita."
+ITALIAN["INSTALLP_DESC_ZEPPELIN"] = "Un menu di recupero all'avvio (tieni Quadrato) e un log di ogni plugin che si carica. Trova quello che blocca la Vita."
+ITALIAN["RT_PS_OFF_ALL"] = "Disattiva quelli con problemi (%s)"
 
 -- 3.0 beta 7
 ITALIAN["RT_CK_FILE"] = "config.txt contiene byte nascosti, quindi taiHEN ne salta una parte. La correzione lo riscrive senza."

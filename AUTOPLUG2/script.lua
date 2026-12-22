@@ -163,7 +163,7 @@ end
 
 check_start()
 conflicts_start()
-pitstop_start()
+zeppelin_start()
 
 --Main Cycle
 dofile("menu.lua")

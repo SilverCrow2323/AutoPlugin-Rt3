@@ -902,12 +902,12 @@ CHINESE_S["RT_ALL_STOP"] = "停止"
 CHINESE_S["RT_ALL_STOPPED"] = "已停止。已下载：%s，仍缺少：%s"
 CHINESE_S["RT_ALL_LEFT"] = "已下载：%s。仍缺少：%s。请检查网络后重试"
 
--- Boot Pit-Stop
-CHINESE_S["RT_PS"] = "Boot Pit-Stop"
+-- Tai Zeppelin
+CHINESE_S["RT_PS"] = "Tai Zeppelin"
 CHINESE_S["RT_PS_DESC"] = "最近几次启动加载了哪些插件，以及是哪个插件让启动停住"
-CHINESE_S["RT_PS_HOW"] = "Vita 启动时按住 R + □ 打开"
-CHINESE_S["RT_PS_INSTALL"] = "安装 Boot Pit-Stop"
-CHINESE_S["RT_PS_REMOVE"] = "移除 Boot Pit-Stop"
+CHINESE_S["RT_PS_HOW"] = "Vita 启动时按住 □（文本版）或 R + □（图形版） 打开"
+CHINESE_S["RT_PS_INSTALL"] = "安装 Tai Zeppelin"
+CHINESE_S["RT_PS_REMOVE"] = "移除 Tai Zeppelin"
 CHINESE_S["RT_PS_NOW"] = "本次启动"
 CHINESE_S["RT_PS_AGO"] = "%s 次之前的启动"
 CHINESE_S["RT_PS_EMPTY"] = "日志是空的"
@@ -926,7 +926,8 @@ CHINESE_S["RT_PS_TWICE"] = "已经加载过"
 CHINESE_S["RT_PS_ERROR"] = "错误"
 CHINESE_S["RT_PS_ASK_OFF"] = "在 config.txt 中关闭 %s 吗?"
 CHINESE_S["RT_PS_NOT_IN"] = "这个插件不在 config.txt 中"
-CHINESE_S["INSTALLP_DESC_PITSTOP"] = "启动时的恢复菜单（按住 R + □）和每个已加载插件的日志，可找出让 Vita 停住的插件。"
+CHINESE_S["INSTALLP_DESC_ZEPPELIN"] = "启动时的恢复菜单（按住 □）和每个已加载插件的日志，可找出让 Vita 停住的插件。"
+CHINESE_S["RT_PS_OFF_ALL"] = "关闭有问题的插件 (%s)"
 
 -- 3.0 beta 7
 CHINESE_S["RT_CK_FILE"] = "config.txt 含有隐藏字节，taiHEN 会跳过其中一部分。修复会去掉它们并重写。"

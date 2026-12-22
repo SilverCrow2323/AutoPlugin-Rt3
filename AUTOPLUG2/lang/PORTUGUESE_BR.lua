@@ -902,12 +902,12 @@ PORTUGUESE_BR["RT_ALL_STOP"] = "Parar"
 PORTUGUESE_BR["RT_ALL_STOPPED"] = "Parado. Baixados: %s, ainda faltam: %s"
 PORTUGUESE_BR["RT_ALL_LEFT"] = "Baixados: %s. Ainda faltam: %s. Verifique a conexão e tente de novo"
 
--- Boot Pit-Stop
-PORTUGUESE_BR["RT_PS"] = "Boot Pit-Stop"
+-- Tai Zeppelin
+PORTUGUESE_BR["RT_PS"] = "Tai Zeppelin"
 PORTUGUESE_BR["RT_PS_DESC"] = "Quais plugins carregaram nas últimas inicializações e qual as parou"
-PORTUGUESE_BR["RT_PS_HOW"] = "Segure R + Quadrado enquanto o Vita inicia para abrir"
-PORTUGUESE_BR["RT_PS_INSTALL"] = "Instalar Boot Pit-Stop"
-PORTUGUESE_BR["RT_PS_REMOVE"] = "Remover Boot Pit-Stop"
+PORTUGUESE_BR["RT_PS_HOW"] = "Segure Quadrado (texto) ou R + Quadrado (gráfico) enquanto o Vita inicia para abrir"
+PORTUGUESE_BR["RT_PS_INSTALL"] = "Instalar Tai Zeppelin"
+PORTUGUESE_BR["RT_PS_REMOVE"] = "Remover Tai Zeppelin"
 PORTUGUESE_BR["RT_PS_NOW"] = "Esta inicialização"
 PORTUGUESE_BR["RT_PS_AGO"] = "Inicialização anterior (%s)"
 PORTUGUESE_BR["RT_PS_EMPTY"] = "O registro está vazio"
@@ -926,7 +926,8 @@ PORTUGUESE_BR["RT_PS_TWICE"] = "já estava carregado"
 PORTUGUESE_BR["RT_PS_ERROR"] = "erro"
 PORTUGUESE_BR["RT_PS_ASK_OFF"] = "Desligar %s no config.txt?"
 PORTUGUESE_BR["RT_PS_NOT_IN"] = "Este plugin não está no config.txt"
-PORTUGUESE_BR["INSTALLP_DESC_PITSTOP"] = "Um menu de recuperação na inicialização (segure R + Quadrado) e um registro de cada plugin que carrega. Encontra o que trava o Vita."
+PORTUGUESE_BR["INSTALLP_DESC_ZEPPELIN"] = "Um menu de recuperação na inicialização (segure Quadrado) e um registro de cada plugin que carrega. Encontra o que trava o Vita."
+PORTUGUESE_BR["RT_PS_OFF_ALL"] = "Desligar os com problema (%s)"
 
 -- 3.0 beta 7
 PORTUGUESE_BR["RT_CK_FILE"] = "O config.txt tem bytes ocultos e o taiHEN pula uma parte. A correção o grava sem eles."
