@@ -4,13 +4,14 @@
 
 - [Install](#install)
 - [First start](#first-start)
+- [The menu](#the-menu)
 - [Buttons](#buttons)
 - [Plugins](#plugins)
 - [PSP plugins](#psp-plugins)
 - [Apps, games and memory](#apps-games-and-memory)
 - [Config and boot](#config-and-boot)
 - [Tai Zeppelin](#tai-zeppelin)
-- [Customize](#customize)
+- [Options of the plugins](#options-of-the-plugins)
 - [Settings](#settings)
 - [If something goes wrong](#if-something-goes-wrong)
 - [Files and folders](#files-and-folders)
@@ -36,6 +37,17 @@ After the animation there is a warning, then the app checks the config files. It
 
 It always asks about missing files, unusual section names, a plugin loaded by both files, and every change to `boot_config.txt`. Automatic repair can be turned off in Settings.
 
+## The menu
+
+| Entry | What is inside |
+| --- | --- |
+| **Vita plugins** | List, plugin installers, updates; plugins manager; options of the Quick Menu, start and LiveArea, screen and speed, SD2Vita |
+| **Plugins by game** | Your games with their plugins, and all the plugins made for a game |
+| **PSP plugins** | Plugins for Adrenaline |
+| **Apps & games** | Apps and installers, PKGj; games and app manager, cleaning |
+| **Config & boot** | Editors, check, conflicts; Tai Zeppelin and backups; boot_config.txt |
+| **Settings** | Language and text, look, plugins, files |
+
 ## Buttons
 
 | Button | Use |
@@ -55,13 +67,15 @@ Choose a plugin and press Cross. If it is for one game, the app asks which. `con
 
 **Groups.** Plugins about the same thing share a page: the Quick Menus and their add-ons, Bluetooth Turbo and its codecs, the versions of rePatch and others. The recommended version is already marked, and the difference between the versions is written under it.
 
+**Plugins manager.** Every line of `config.txt`, on or off, also of plugins the app does not know.
+
 **Conflicts.** If two plugins should not be on together, you are told before the install. Those already in your files are in *Config & boot > Conflicts*.
 
 **List view.** Press Select in the list, or use Settings. There are four: classic list, categories, groups, categories with groups.
 
 **Plugins for single games** are not in this list. They are in *Plugins by game*: by title, or all together in the tab *By plugin*.
 
-**Updates.** *Tools > Plugin updates* reads the list of this repository and updates only what you have installed.
+**Updates.** *Vita plugins > Check for plugin updates* reads the list of this repository and updates only what you have installed.
 
 ## PSP plugins
 
@@ -77,7 +91,6 @@ Saves are copied to `ux0:data/AUTOPLUGRT/saves` and work on the same Vita.
 
 ## Config and boot
 
-- **Plugins manager**: every line of `config.txt`, on or off.
 - **Edit the file**: change, move, add or remove lines.
 - **Check the config files** and **Conflicts**.
 - **Restore the previous config.txt**: back to the file before the last change.
@@ -102,9 +115,9 @@ If a plugin stops the start, the menu opens by itself the next time and goes on 
 
 It sees only the plugins of `config.txt` that come after it, not those of `boot_config.txt`. Holding L skips it too. PlayStation TV has the log but no menu.
 
-## Customize
+## Options of the plugins
 
-Boot animation and sound, Quick Menu and QuickLauncher, VitaShade, Sharpscale, VitaBrightEX, CPU Tweaks and the LiveArea wave. Your own boot animations go in `ux0:data/vbam/anims` (`.rcf`) and sounds in `ux0:data/vbam/sounds` (`.wav`, up to 1 MB).
+They are in *Vita plugins*. Boot animation and sound, Quick Menu and QuickLauncher, VitaShade, Sharpscale, VitaBrightEX, CPU Tweaks and the LiveArea wave. Your own boot animations go in `ux0:data/vbam/anims` (`.rcf`) and sounds in `ux0:data/vbam/sounds` (`.wav`, up to 1 MB).
 
 ## Settings
 

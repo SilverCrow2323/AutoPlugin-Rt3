@@ -148,20 +148,23 @@ function bootanim_menu()
 	ui.menu(T("RT_ANIM_TITLE"), function ()
 		local a, s = anim_on(), sound_on()
 		return {
-			{ text = T("RT_ANIM"), value = a and T("HUB_STATE_ON_SHORT") or T("HUB_LINE_OFF"), desc = T("RT_ANIM_DESC"),
+			{ head = T("RT_ANIM"), icon = ICON.start },
+			{ text = T("HUB_STATE"), value = a and T("HUB_STATE_ON_SHORT") or T("HUB_LINE_OFF"), desc = T("RT_ANIM_DESC"),
 				funct = function () if a then anim_disable() else anim_enable() end end },
 			{ text = T("RT_ANIM_CHOOSE"), desc = T("RT_ANIM_CHOOSE_DESC"),
 				funct = function ()
 					local src = choose("rcf",T("RT_ANIM_CHOOSE"))
 					if src and anim_enable(src) then ui.say(T("RT_ANIM_DONE"),1400) end
 				end },
-			{ text = T("RT_SOUND"), value = s and T("HUB_STATE_ON_SHORT") or T("HUB_LINE_OFF"), desc = T("RT_SOUND_DESC"),
+			{ head = T("RT_SOUND"), icon = ICON.sound },
+			{ text = T("HUB_STATE"), value = s and T("HUB_STATE_ON_SHORT") or T("HUB_LINE_OFF"), desc = T("RT_SOUND_DESC"),
 				funct = function () if s then sound_disable() else sound_enable() end end },
 			{ text = T("RT_SOUND_CHOOSE"), desc = T("RT_SOUND_CHOOSE_DESC"),
 				funct = function ()
 					local src = choose("wav",T("RT_SOUND_CHOOSE"))
 					if src and sound_enable(src) then ui.say(T("RT_ANIM_DONE"),1400) end
 				end },
+			{ head = T("HUB_CAT_SCREEN"), icon = ICON.screen },
 			{ text = T("CUSTOMBOOTSPLASH_TITLE"), desc = T("MENU_EXTRAS_CONVERT_BOOTSPLASH"), funct = customimgsplash },
 		}
 	end)

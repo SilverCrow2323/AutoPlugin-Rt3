@@ -17,9 +17,17 @@ if (month == 12 and (day >= 20 and day <= 25)) and ini.read(__PATH_INI,"LOOK","s
 screenshots = "ux0:data/AUTOPLUGRT/screenshots/"
 files.mkdir(screenshots)
 
+local CAT_ICON = { ESSENTIAL = "essential", HOME = "home", SCREEN = "screen", PERF = "speed", CONTROLS = "controls", NETWORK = "network", STORAGE = "memory", GAMES = "games", SYSTEM = "system" }
 local ALL_TABS = { "ALL", "ON", "ESSENTIAL", "HOME", "SCREEN", "PERF", "CONTROLS", "NETWORK", "STORAGE", "GAMES", "SYSTEM" }
 
 -- Plugins shown in the list (the REMOVE ones have a menu of their own)
+-- How many plugins the list holds, those for single games left out
+function hub_count()
+	local n = 0
+	for i=1, #plugins do if not plugins[i].REMOVE and not plugins[i].games then n += 1 end end
+	return n
+end
+
 function hub_plugins()
 	local list = {}
 	for i=1, #plugins do
@@ -55,6 +63,7 @@ function autoplugin()
 	local tab, query = 1, ""
 	local marked, nmarked = {}, 0
 	local list, scroll = {}, nil
+	local place, count = {}, 0	-- number of each row without the titles
 	local limit, xdesc = 9, 15
 
 	local function refresh_states()
@@ -64,7 +73,7 @@ function autoplugin()
 	local function rebuild(keep)
 		local sel, ini, lim = 1, 1, 1
 		if keep and scroll then sel, ini, lim = scroll.sel, scroll.ini, scroll.lim end
-		list = {}
+		list, place, count = {}, {}, 0
 		local q = query:lower()
 		for i=1, #all do
 			local obj, key = all[i], TABS[tab]
@@ -77,9 +86,29 @@ function autoplugin()
 			end
 			if ok then list[#list+1] = obj end
 		end
+		-- everything together: one section for each category, when the view has them
+		if q == "" and #TABS > 2 and (TABS[tab] == "ALL" or TABS[tab] == "ON") then
+			local rows = {}
+			for c=3, #ALL_TABS do
+				local first = true
+				for i=1, #list do
+					if list[i].cat == ALL_TABS[c] then
+						if first then rows[#rows+1] = { head = T("HUB_CAT_"..ALL_TABS[c]), icon = ICON[CAT_ICON[ALL_TABS[c]]] } first = false end
+						rows[#rows+1] = list[i]
+					end
+				end
+			end
+			list = rows
+		end
+		for i=1, #list do
+			if not list[i].head then
+				count += 1
+				place[i] = count
+			end
+		end
 		scroll = newScroll(list, limit)
 		-- stay on the same row when it is still there
-		if keep and sel <= #list and lim <= #list then scroll.sel, scroll.ini, scroll.lim = sel, ini, lim end
+		if keep and sel <= #list and lim <= #list then scroll.sel, scroll.ini, scroll.lim = sel, ini, lim scroll:settle() end
 		xdesc = 15
 	end
 
@@ -122,7 +151,7 @@ function autoplugin()
 		-- Title
 		ui.bar(44)
 		screen.print(400,13,LANGUAGE["MENU_PSVITA_INSTALL_PLUGINS"],1.0,ui.text,0x0,__ACENTER)
-		screen.print(742,13,#list > 0 and (scroll.sel.." / "..#list) or "0",0.9,ui.cyan,0x0,__ARIGHT)
+		screen.print(742,13,count > 0 and ((place[scroll.sel] or 1).." / "..count) or "0",0.9,ui.cyan,0x0,__ARIGHT)
 		if query != "" then screen.print(15,13,"\""..query.."\"",0.9,ui.cyan,0x0,__ALEFT,280)
 		elseif nmarked > 0 then screen.print(15,13,T("HUB_MARKED", nmarked),0.9,ui.cyan,0x0,__ALEFT) end
 
@@ -146,7 +175,8 @@ function autoplugin()
 		local y = 88
 		for i=scroll.ini, scroll.lim do
 			local obj = list[i]
-			if obj then
+			if obj and obj.head then ui.section(5,y-7,938,36,obj)
+			elseif obj then
 				local state, tint = state_text(states[obj.KEY])
 				if i == scroll.sel then ui.row(5,y-7,938,36,true) end
 				if marked[obj.KEY] then draw.fillrect(5,y-7,5,36,ui.cyan) end
@@ -195,12 +225,7 @@ function autoplugin()
 				keys[4] = {__SQUARE, T("HUB_MARK")}
 			end
 		end
-		draw_keys(keys,10,516)
-		if buttonskey3 then buttonskey3:blitsprite(915,513,1) end
-		screen.print(910,518,nmarked > 0 and T("HUB_ACTIONS") or LANGUAGE["STRING_CLOSE"],0.9,ui.text,0x0,__ARIGHT)
-		local xs = 910 - screen.textwidth(nmarked > 0 and T("HUB_ACTIONS") or LANGUAGE["STRING_CLOSE"],0.9) - 50
-		if buttonskey3 then buttonskey3:blitsprite(xs,513,0) end
-		screen.print(xs-5,518,T("RT_SEARCH_VIEW"),0.9,ui.text,0x0,__ARIGHT)
+		ui.keys(keys,nmarked > 0 and T("HUB_ACTIONS") or LANGUAGE["STRING_CLOSE"],T("RT_SEARCH_VIEW"))
 
 		screen.flip()
 

@@ -155,6 +155,7 @@ function zeppelin_menu()
 	ui.menu(T("RT_PS"), function ()
 		local on = zeppelin_on()
 		local items = {
+			{ head = T("RT_S_RECOVERY"), icon = ICON.recovery },
 			{ text = T(on and "RT_PS_REMOVE" or "RT_PS_INSTALL"), desc = T("RT_PS_HOW"), value = T(on and "HUB_STATE_ON" or "HUB_STATE_OFF"), funct = function ()
 				if on then
 					if os.message(T("RT_PS_REMOVE").."?",1) == 1 then plugin_uninstall_record(record()) tai.sync() end
@@ -170,9 +171,11 @@ function zeppelin_menu()
 				if ok then ui.say(T("RT_SAVED")) end
 			end }
 		end
+		local first = true
 		for back=0, 5 do
 			local log = zeppelin_log(back)
 			if log then
+				if first then items[#items+1] = { head = T("RT_S_LOGS"), icon = ICON.log } first = false end
 				local value, tint = summary(log,back)
 				items[#items+1] = { text = back == 0 and T("RT_PS_NOW") or T("RT_PS_AGO",back), desc = value, tint = tint != ui.cyan and tint or nil,
 					value = #log > 0 and tostring(#log) or "-", funct = function () log_page(back) end }

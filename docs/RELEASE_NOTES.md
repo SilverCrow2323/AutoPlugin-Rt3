@@ -9,21 +9,19 @@ Same app, same Title ID `RTAP00001`: one replaces the other. [User guide](https:
 
 ## New
 
-- Boot Pit-Stop is now **Tai Zeppelin**. The app replaces the old one by itself if you had installed it.
-- Two versions of the menu at start: hold **Square** for the text one, **R + Square** for the one with graphics.
-- *Turn off those with problems*, at start and in the app: turns off in config.txt the plugin that stopped the last start and those with an error, all at once.
+- New home page: six entries instead of ten. *Vita plugins*, *Plugins by game*, *PSP plugins*, *Apps & games*, *Config & boot*, *Settings*.
+- *Vita plugins* holds everything about them: the list, the installers, the updates, the plugins manager and the options of the single plugins (Quick Menu, start and LiveArea, screen and speed, SD2Vita).
+- Menus are divided into sections, each with its icon, in the colours of the look you use. The selection steps over the titles.
+- The plugin list is divided by category in the same way, in the views with categories.
+- With large text the buttons at the bottom no longer overlap: the row gets smaller when it does not fit.
 
 **Try Tai Zeppelin last**, with a copy of `config.txt` on a PC. If it gives trouble, start holding L and remove it from *Config & boot*.
 
-## From beta 7
+## From beta 8
 
-- Bigger text: the usual size is one step up, details and guides more than that, with tables that no longer cut the words. Settings goes up to 130 %.
-- Groups have a small folder in the plugin list, and say how many plugins are inside.
-- Select in the plugin list opens *Search / view*: the four views can be changed without leaving the page.
-- Plugins made for single games are no longer in the main list. They are all in *Plugins by game*, which has a new tab, *By plugin*, also for games that are not installed. The search and *Installed* still find them.
-- vita-memio and Turbo Storage: installing one now takes out every line of the other. Before, the second file and the settings page of Turbo Storage stayed. This goes for all plugins that cannot stay together.
-- If two plugins in config.txt should not be together, the app asks which one to keep as soon as it opens, once.
-- config.txt is checked against taiHEN's own reader. New problems found and repaired: lines of 256 characters or more (taiHEN skips everything below them), hidden bytes, notes written after a plugin on the same line, letters that are not allowed. The app never writes a file with these.
+- Boot Pit-Stop is now **Tai Zeppelin**. The app replaces the old one by itself if you had installed it.
+- Two versions of the menu at start: hold **Square** for the text one, **R + Square** for the one with graphics.
+- *Turn off those with problems*, at start and in the app: turns off in config.txt the plugin that stopped the last start and those with an error, all at once.
 
 Older versions: [changelog](https://github.com/SilverCrow2323/AutoPlugin-Rt3/blob/master/CHANGELOG.md).
 

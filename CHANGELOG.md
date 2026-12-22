@@ -1,5 +1,13 @@
 # Changelog
 
+## 3.0.0-beta.9
+
+- New home page: six entries instead of ten. *Vita plugins*, *Plugins by game*, *PSP plugins*, *Apps & games*, *Config & boot*, *Settings*.
+- *Vita plugins* holds everything about them: the list, the installers, the updates, the plugins manager and the options of the single plugins (Quick Menu, start and LiveArea, screen and speed, SD2Vita).
+- Menus are divided into sections, each with its icon, in the colours of the look you use. The selection steps over the titles.
+- The plugin list is divided by category in the same way, in the views with categories.
+- With large text the buttons at the bottom no longer overlap: the row gets smaller when it does not fit.
+
 ## 3.0.0-beta.8
 
 - Boot Pit-Stop is now **Tai Zeppelin**. The app replaces the old one by itself if you had installed it.

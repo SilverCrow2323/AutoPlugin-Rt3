@@ -214,19 +214,22 @@ end
 function config_menu()
 	ui.menu(T("RT_CONFIG"), function ()
 		local items = {
-			{ text = T("UNINSTALLP_TITLE"), desc = T("HUB_MANAGER_DESC"), value = "config.txt", funct = pluginsmanager },
-			{ text = T("RT_EDIT_FILE"), desc = T("RT_EDIT_DESC"), value = "config.txt", funct = function () edit_lines("tai") end },
+			{ head = "config.txt", icon = ICON.file },
+			{ text = T("RT_EDIT_FILE"), desc = T("RT_EDIT_DESC"), funct = function () edit_lines("tai") end },
 			{ text = T("RT_CK"), desc = T("RT_CK_DESC"), value = tostring(#config_check()), funct = check_menu },
 			{ text = T("RT_CF"), desc = T("RT_CF_DESC"), value = tostring(#config_conflicts()), funct = conflicts_menu },
+			{ head = T("RT_S_RECOVERY"), icon = ICON.recovery },
 			{ text = T("RT_PS"), desc = T("RT_PS_DESC"), value = T(zeppelin_on() and "HUB_STATE_ON" or "HUB_STATE_OFF"), funct = zeppelin_menu },
 			{ text = T("HUB_RESTORE"), desc = T("HUB_RESTORE_DESC"), funct = restore_config },
+			{ text = T("MENU_EXTRAS_RESET_CONFIG"), desc = T("MENU_EXTRAS_INSTALL_DESC_RESET_CONFIG"), funct = reset_config },
+			{ head = "boot_config.txt", icon = ICON.start },
 		}
 		if files.exists(BOOT_CONFIG) then
-			items[#items+1] = { text = T("RT_BOOT_PLUGINS"), desc = T("RT_BOOT_PLUGINS_DESC"), value = "boot_config.txt", funct = boot_toggles }
-			items[#items+1] = { text = T("RT_EDIT_FILE"), desc = T("RT_BOOT_EDIT_DESC"), value = "boot_config.txt", funct = function () edit_lines("boot") end }
+			items[#items+1] = { text = T("RT_BOOT_PLUGINS"), desc = T("RT_BOOT_PLUGINS_DESC"), funct = boot_toggles }
+			items[#items+1] = { text = T("RT_EDIT_FILE"), desc = T("RT_BOOT_EDIT_DESC"), funct = function () edit_lines("boot") end }
 			items[#items+1] = { text = T("RT_BOOT_RESTORE"), desc = T("RT_BOOT_RESTORE_DESC"), funct = function () if boot_restore() then ui.say(T("RT_SAVED")) end end }
 		else
-			items[#items+1] = { text = "boot_config.txt", desc = T("RT_BOOT_NONE"), tint = ui.dim, value = "-" }
+			items[#items+1] = { text = T("HUB_STATE_OFF"), desc = T("RT_BOOT_NONE"), tint = ui.dim, value = "-" }
 		end
 		return items
 	end)

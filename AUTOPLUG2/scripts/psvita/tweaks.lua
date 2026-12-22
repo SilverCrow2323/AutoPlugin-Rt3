@@ -155,28 +155,38 @@ local function cpu_menu()
 	})
 end
 
----------------------------------------------------------------- the menu
+---------------------------------------------------------------- the menus
 
-function menu_personalize()
-	ui.menu(T("RT_CUSTOMIZE"), function ()
-		local items = {
+-- Options of a plugin; when it is not installed the row leads to its install
+local function tool(on, key, title, desc, funct)
+	return { text = title, desc = desc, value = not on and T("HUB_STATE_OFF") or nil, tint = not on and ui.dim or nil,
+		funct = on and funct or function ()
+			for i=1, #plugins do if plugins[i].KEY == key then return plugin_action(plugins[i]) end end
+		end }
+end
+
+function startup_menu()
+	ui.menu(T("RT_S_START"), function ()
+		return {
+			{ head = T("RT_S_BOOT"), icon = ICON.start },
 			{ text = T("RT_ANIM_TITLE"), desc = T("RT_ANIM_DESC"), funct = bootanim_menu },
-			{ text = T("RT_QUICKMENU"), desc = T("RT_QUICKMENU_DESC"), funct = quickmenu_editor },
+			tool(active("main","custom_warning.suprx"),"INSTALLP_DESC_CUSTOMWARNING","Custom Warning",T("MENU_EXTRAS_CUSTOM_WARNING"),custom_warning),
+			tool(active("main","AutoBoot.suprx"),"INSTALLP_DESC_AUTOBOOT",T("MENU_AUTOBOOT_TITLE"),T("MENU_EXTRAS_AUTOBOOT_DESC"),autoboot),
+			{ head = "LiveArea", icon = ICON.home },
+			tool(active("main","psp2wpp.suprx"),"INSTALLP_DESC_WAVE",T("RT_WAVE"),T("RT_WAVE_DESC"),wave_menu),
+			tool(active("main","TrImpose.suprx"),"INSTALLP_DESC_TRIMPOSE","Transparent Impose",T("MENU_EXTRAS_TRANSP_IMPOSE"),custom_trimpose),
 		}
-		-- plugins that are not installed yet lead to their install
-		local function tool(on, key, title, desc, funct)
-			items[#items+1] = { text = title, desc = desc, value = not on and T("HUB_STATE_OFF") or nil, tint = not on and ui.dim or nil,
-				funct = on and funct or function ()
-					for i=1, #plugins do if plugins[i].KEY == key then return plugin_action(plugins[i]) end end
-				end }
-		end
-		tool(active("KERNEL","sharpscale.skprx"),"INSTALLP_DESC_SHARPSCALE","Sharpscale",T("RT_SS_DESC"),sharp_menu)
-		tool(active("main","psp2wpp.suprx"),"INSTALLP_DESC_WAVE",T("RT_WAVE"),T("RT_WAVE_DESC"),wave_menu)
-		tool(files.exists("ur0:tai/vitabrightex.cfg"),"INSTALLP_DESC_VITABRIGHTEX","VitaBrightEX",T("RT_VB_DESC"),bright_menu)
-		tool(active("KERNEL","cpu_tweaks.skprx"),"INSTALLP_DESC_CPUTWEAKS","CPU Tweaks",T("RT_CPU_DESC"),cpu_menu)
-		tool(active("main","TrImpose.suprx"),"INSTALLP_DESC_TRIMPOSE","Transparent Impose",T("MENU_EXTRAS_TRANSP_IMPOSE"),custom_trimpose)
-		tool(active("main","custom_warning.suprx"),"INSTALLP_DESC_CUSTOMWARNING","Custom Warning",T("MENU_EXTRAS_CUSTOM_WARNING"),custom_warning)
-		tool(active("main","AutoBoot.suprx"),"INSTALLP_DESC_AUTOBOOT",T("MENU_AUTOBOOT_TITLE"),T("MENU_EXTRAS_AUTOBOOT_DESC"),autoboot)
-		return items
+	end)
+end
+
+function screen_menu()
+	ui.menu(T("RT_S_SCREEN"), function ()
+		return {
+			{ head = T("HUB_CAT_SCREEN"), icon = ICON.screen },
+			tool(active("KERNEL","sharpscale.skprx"),"INSTALLP_DESC_SHARPSCALE","Sharpscale",T("RT_SS_DESC"),sharp_menu),
+			tool(files.exists("ur0:tai/vitabrightex.cfg"),"INSTALLP_DESC_VITABRIGHTEX","VitaBrightEX",T("RT_VB_DESC"),bright_menu),
+			{ head = T("HUB_CAT_PERF"), icon = ICON.speed },
+			tool(active("KERNEL","cpu_tweaks.skprx"),"INSTALLP_DESC_CPUTWEAKS","CPU Tweaks",T("RT_CPU_DESC"),cpu_menu),
+		}
 	end)
 end

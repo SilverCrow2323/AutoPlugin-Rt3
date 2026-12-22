@@ -126,6 +126,18 @@ class Screens(Base):
     def test_game_plugins_have_their_page(self):
         v=self.app(); v.lua.execute('__VIEW=2'); made=[r for r in v.g.plugins.values() if r.games and not r.REMOVE]; self.assertGreater(len(made),10); self.assertTrue(all(v.g.game_only(r) for r in made))
         v.g.OSK='gravity'; v.play('games_menu()',['l','select','triangle','cancel','accept','cancel','cancel']); self.assertIn('*PCSA00011\nur0:tai/GR544P.suprx',self.cfg(v))
+    def test_scroll_steps_over_titles(self):
+        v=self.app(); v.lua.execute('R={{head="A"},{t=1},{t=2},{head="B"},{t=3},{head="C"},{t=4},{t=5},{t=6}} S=newScroll(R,4) LOG={} for _=1,8 do S:down() LOG[#LOG+1]=S.sel end for _=1,8 do S:up() LOG[#LOG+1]=S.sel end')
+        self.assertEqual(list(v.g.LOG.values()),[3,5,7,8,9,9,9,9,8,7,5,3,2,2,2,2]); self.assertEqual((v.g.S.ini,v.g.S.lim),(1,4))
+        v.lua.execute('S=newScroll({},4) S:down() S:up() S=newScroll({{head="x"}},4) S:down()')
+    def test_list_has_every_plugin_once_in_its_section(self):
+        for view in (2,4):
+            v=self.app(); v.lua.execute(f'__VIEW={view} local n=newScroll newScroll=function(t,l) LAST=t return n(t,l) end'); v.play('autoplugin()',['']); rows=list(v.g.LAST.values()); heads=[r.head for r in rows if r.head]; self.assertEqual(len(heads),9)
+            want=[r.KEY for r in v.g.hub_plugins().values() if not v.g.game_only(r)]; got=[r.KEY for r in rows if not r.head]; self.assertEqual(sorted(want),sorted(got))
+        v.lua.execute('__VIEW=1'); v.play('autoplugin()',['']); self.assertFalse([1 for r in v.g.LAST.values() if r.head])
+    def test_home_and_menus(self):
+        for th in ('rt','classic'):
+            v=self.app(); v.lua.execute(f'INI["LOOK/theme"]="{th}" INI["WARNING/hide"]="1" INI["TAI/auto"]="0" INI["CHECK/seen"]="x"'); self.assertEqual(v.start(['','cancel','accept','down','down','cancel']+['right' if th=='rt' else 'down','accept','cancel']*5),'open'); self.assertEqual(v.keys,[])
     def test_change_the_view(self):
         v=self.app(); v.play('autoplugin()',['select','down','accept','','cancel']); self.assertEqual(v.g['__VIEW'],1); self.assertEqual(v.g.INI['VIEW/plugins'],'1')
     def test_browsing_changes_nothing(self):
@@ -133,7 +145,7 @@ class Screens(Base):
         for lang in ('ITALIAN','ENGLISH_US','JAPANESE'):
             v.play('autoplugin()',['down']*30+['r']*11+['l']*3+['square','square','triangle','down','cancel','cancel'])
         v.play('pluginsmanager()',['r','l','down','cancel']); v.play('games_menu()',['r','accept','down','triangle','cancel','cancel','cancel']); v.play('psp_menu()',['down','r','triangle','cancel','cancel']); v.play('config_menu()',['down']*3+['accept','cancel','cancel'])
-        v.play('menu_settings()',['down']*12+['cancel']); v.play('menu_personalize()',['down']*8+['cancel']); v.play('menu_extras()',['down','cancel']); self.assertEqual(self.cfg(v).rstrip(),BASE.rstrip())
+        v.play('menu_settings()',['down']*12+['cancel']); [v.play(m,['down']*14+['up']*16+['cancel']) for m in ('plugins_menu()','apps_menu()','screen_menu()','startup_menu()','quickmenu_editor()','bootanim_menu()','config_menu()','zeppelin_menu()')]; self.assertEqual(self.cfg(v).rstrip(),BASE.rstrip())
     def test_install_with_buttons(self):
         v=self.app(); v.lua.execute('__VIEW=2'); v.g.OSK='VitaBilinear'
         v.play('autoplugin()',['select','accept','accept','down','accept','cancel','cancel'])

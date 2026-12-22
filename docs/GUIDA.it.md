@@ -4,13 +4,14 @@
 
 - [Installazione](#installazione)
 - [Primo avvio](#primo-avvio)
+- [Il menu](#il-menu)
 - [Tasti](#tasti)
 - [Plugin](#plugin)
 - [Plugin PSP](#plugin-psp)
 - [App, giochi e memoria](#app-giochi-e-memoria)
 - [Config e avvio](#config-e-avvio)
 - [Tai Zeppelin](#tai-zeppelin)
-- [Personalizza](#personalizza)
+- [Opzioni dei plugin](#opzioni-dei-plugin)
 - [Impostazioni](#impostazioni)
 - [Se qualcosa va storto](#se-qualcosa-va-storto)
 - [File e cartelle](#file-e-cartelle)
@@ -38,6 +39,17 @@ Dopo l'animazione c'è un avviso, poi l'app controlla i file di configurazione. 
 
 Chiede sempre prima per i file mancanti, i nomi di sezione insoliti, un plugin caricato da tutti e due i file e ogni modifica a `boot_config.txt`. La correzione automatica si spegne nelle Impostazioni.
 
+## Il menu
+
+| Voce | Cosa contiene |
+| --- | --- |
+| **Plugin Vita** | Lista, installer di plugin, aggiornamenti; Plugins Manager; opzioni di Quick Menu, avvio e LiveArea, schermo e velocità, SD2Vita |
+| **Plugin per i giochi** | I tuoi giochi con i loro plugin, e tutti i plugin fatti per un gioco |
+| **Plugin PSP** | Plugin per Adrenaline |
+| **App e giochi** | App e installer, PKGj; gestore di giochi e app, pulizia |
+| **Config e avvio** | Editor, controllo, conflitti; Tai Zeppelin e backup; boot_config.txt |
+| **Impostazioni** | Lingua e testo, stile, plugin, file |
+
 ## Tasti
 
 | Tasto | Uso |
@@ -57,13 +69,15 @@ Scegli un plugin e premi X. Se è per un solo gioco, l'app chiede quale. `config
 
 **Gruppi.** I plugin sullo stesso argomento stanno in una pagina sola: i Quick Menu con i loro add-on, Bluetooth Turbo con i codec, le versioni di rePatch e altri. La versione consigliata è già selezionata e sotto è spiegata la differenza.
 
+**Plugins Manager.** Ogni riga di `config.txt`, accesa o spenta, anche dei plugin che l'app non conosce.
+
 **Conflitti.** Se due plugin non devono stare accesi insieme, lo sai prima di installare. Quelli già presenti nei tuoi file sono in *Config e avvio > Conflitti*.
 
 **Vista della lista.** Premi Select nella lista, oppure usa le Impostazioni. Ce ne sono quattro: lista classica, categorie, gruppi, categorie con gruppi.
 
 **I plugin per un solo gioco** non sono in questa lista. Stanno in *Plugin per i giochi*: per titolo, oppure tutti insieme nella scheda *Per plugin*.
 
-**Aggiornamenti.** Dagli Strumenti l'app legge la lista di questo repository e aggiorna solo i plugin che hai installato.
+**Aggiornamenti.** Da *Plugin Vita* l'app legge la lista di questo repository e aggiorna solo i plugin che hai installato.
 
 ## Plugin PSP
 
@@ -79,7 +93,6 @@ La **pulizia della memoria** mostra le cartelle di titoli non installati. Guarda
 
 ## Config e avvio
 
-- **Gestione plugin**: ogni riga di `config.txt`, accesa o spenta.
 - **Editor**: modifica, sposta, aggiungi o togli righe.
 - **Controllo dei config** e **Conflitti**.
 - **Ripristina il config.txt precedente**: torna al file prima dell'ultima modifica.
@@ -104,9 +117,9 @@ Se un plugin blocca l'avvio, la volta dopo il menu si apre da solo e dopo 20 sec
 
 Vede solo i plugin di `config.txt` che vengono dopo di lui, non quelli di `boot_config.txt`. Anche L lo salta. Su PlayStation TV c'è il log ma non il menu.
 
-## Personalizza
+## Opzioni dei plugin
 
-Animazione e suono di avvio, Quick Menu e QuickLauncher, VitaShade, Sharpscale, VitaBrightEX, CPU Tweaks e onda della LiveArea. Le tue animazioni vanno in `ux0:data/vbam/anims` (`.rcf`), i suoni in `ux0:data/vbam/sounds` (`.wav`, fino a 1 MB).
+Sono in *Plugin Vita*. Animazione e suono di avvio, Quick Menu e QuickLauncher, VitaShade, Sharpscale, VitaBrightEX, CPU Tweaks e onda della LiveArea. Le tue animazioni vanno in `ux0:data/vbam/anims` (`.rcf`), i suoni in `ux0:data/vbam/sounds` (`.wav`, fino a 1 MB).
 
 ## Impostazioni
 

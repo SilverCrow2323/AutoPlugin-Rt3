@@ -51,10 +51,11 @@ local function app_install(a)
 	__file = ""
 end
 
-function downloads()
+-- start: number of the tab to open on
+function downloads(start)
 	local tabs = { "ALL", "PLUGIN", "TOOL", "STORE" }
 	local names = { T("HUB_CAT_ALL"), T("RT_APPS_PLUGINS"), T("RT_APPS_TOOLS"), T("RT_APPS_STORE") }
-	local tab, list, sel, top, status = 1, {}, 1, 0, {}
+	local tab, list, sel, top, status = start or 1, {}, 1, 0, {}
 	local function build()
 		list, sel, top = {}, 1, 0
 		for i=1, #apps do

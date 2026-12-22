@@ -33,20 +33,22 @@ function menu_settings()
 	ui.menu(T("MENU_SETTINGS"), function ()
 		local warn = ini.read(__PATH_INI,"WARNING","hide","0") != "1"
 		return {
+			{ head = T("RT_S_LANGUAGE"), icon = ICON.language },
 			{ text = T("MENU_SETTINGS_CHANGE_LANGUAGE"), desc = T("MENU_SETTINGS_CHANGE_LANGUAGE_DESC"), value = __LANG, funct = change_lang },
 			{ text = T("MENU_SETTINGS_LANG_ONLINE"), desc = T("MENU_SETTINGS_LANG_ONLINE_DESC"), funct = lang_online },
 			{ text = T("MENU_SETTINGS_CHANGE_FONT"), desc = T("MENU_SETTINGS_CHANGE_FONT_DESC"), funct = change_font },
-			{ text = T("RT_SET_THEME"), desc = T("RT_SET_THEME_DESC"), value = ui.name, funct = function ()
-				local n = 1
-				for i=1, #ui.themes do if ui.themes[i].id == ui.theme then n = i % #ui.themes + 1 end end
-				ini.write(__PATH_INI,"LOOK","theme",ui.themes[n].id)
-				ui.apply(ui.themes[n].id)
-			end },
 			{ text = T("RT_SET_SIZE"), desc = T("RT_SET_SIZE_DESC"), value = ui.size.." %", funct = function ()
 				local n = 3
 				for i=1, #ui.sizes do if ui.sizes[i] == ui.size then n = i % #ui.sizes + 1 end end
 				ui.size = ui.sizes[n]
 				ini.write(__PATH_INI,"LOOK","size",tostring(ui.size))
+			end },
+			{ head = T("RT_SET_THEME"), icon = ICON.look },
+			{ text = T("RT_SET_THEME"), desc = T("RT_SET_THEME_DESC"), value = ui.name, funct = function ()
+				local n = 1
+				for i=1, #ui.themes do if ui.themes[i].id == ui.theme then n = i % #ui.themes + 1 end end
+				ini.write(__PATH_INI,"LOOK","theme",ui.themes[n].id)
+				ui.apply(ui.themes[n].id)
 			end },
 			{ text = T("RT_SET_INTRO"), desc = T("RT_SET_INTRO_DESC"), value = yes(ini.read(__PATH_INI,"LOOK","intro","1") == "1"), funct = function ()
 				ini.write(__PATH_INI,"LOOK","intro",ini.read(__PATH_INI,"LOOK","intro","1") == "1" and "0" or "1")
@@ -60,6 +62,10 @@ function menu_settings()
 				ini.write(__PATH_INI,"LOOK","snow",on and "1" or "0")
 				snow = on and month == 12 and day >= 20 and day <= 25
 			end },
+			{ text = T("RT_SET_WARNING"), desc = T("RT_SET_WARNING_DESC"), value = yes(warn), funct = function ()
+				ini.write(__PATH_INI,"WARNING","hide",warn and "1" or "0")
+			end },
+			{ head = T("RT_PLUGINS"), icon = ICON.options },
 			{ text = T("RT_VIEW"), desc = T("RT_VIEW_DESC"), value = view_name(), funct = view_next },
 			{ text = T("RT_SET_UPDATE"), desc = T("MENU_SETTINGS_AUTOUPDATE_DESC"), value = yes(__UPDATE == 1), funct = function ()
 				__UPDATE = 1 - __UPDATE
@@ -71,9 +77,7 @@ function menu_settings()
 				_autotai = yes(__AUTO == 1)
 				write_config()
 			end },
-			{ text = T("RT_SET_WARNING"), desc = T("RT_SET_WARNING_DESC"), value = yes(warn), funct = function ()
-				ini.write(__PATH_INI,"WARNING","hide",warn and "1" or "0")
-			end },
+			{ head = T("RT_S_FILES"), icon = ICON.files },
 			{ text = T("RT_ALL"), desc = T("RT_ALL_DESC"), value = here.." / "..total, funct = function ()
 				assets_all()
 				here, total = assets_count()
@@ -82,7 +86,6 @@ function menu_settings()
 				files.delete("ux0:data/AUTOPLUGRT/vpks/")
 				files.mkdir("ux0:data/AUTOPLUGRT/vpks/")
 			end },
-			{ text = T("HUB_RESTORE"), desc = T("HUB_RESTORE_DESC"), funct = restore_config },
 		}
 	end)
 end

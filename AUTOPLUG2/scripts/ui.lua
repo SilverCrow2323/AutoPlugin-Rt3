@@ -29,6 +29,7 @@ function ui.apply(id)
 	back = image.load(files.exists(dir.."back1.png") and dir.."back1.png" or "imgs/back1.png")
 	back2 = image.load(files.exists(dir.."back2.png") and dir.."back2.png" or "imgs/back2.png")
 	if wave and wave.begin then wave:begin(files.exists(dir.."wave.png") and dir.."wave.png" or "imgs/wave.png") end
+	ui.small = image.load(dir.."icons.png",28,28)
 	ui.icons = image.load(files.exists(dir.."tiles.png") and dir.."tiles.png" or "imgs/tiles.png",64,64)
 	ui.art = { frame = image.load("imgs/frame.png"), holo = image.load(dir.."holo.png",34,34), word = image.load(dir.."word.png"), off = 4, side = 42, high = 24 }
 	ui.art_big = { frame = image.load("imgs/frame_big.png"), holo = image.load(dir.."holo_big.png",54,54), word = image.load(dir.."word_big.png"), off = 5, side = 64, high = 42 }
@@ -177,17 +178,39 @@ end
 function ui.footer(keys, right, select_text)
 	draw.fillrect(0,508,960,36,ui.panel)
 	draw.fillrect(0,506,960,2,ui.line)
-	draw_keys(keys,10,516)
+	ui.keys(keys,right,select_text)
+end
+
+-- The row of buttons at the bottom. When it is too long for the screen the text gets smaller
+function ui.keys(keys, right, select_text)
+	local size, wide = 0.9, 0
+	repeat
+		wide = 20
+		for i=1, #keys do wide += 52 + screen.textwidth(keys[i][2],size) end
+		if right then wide += 55 + screen.textwidth(right,size) end
+		if select_text then wide += 55 + screen.textwidth(select_text,size) end
+		if wide > 950 then size -= 0.05 end
+	until wide <= 950 or size < 0.5
+	draw_keys(keys,10,516,size)
 	local x = 950
 	if right then
 		if buttonskey3 then buttonskey3:blitsprite(x-35,513,1) end
-		screen.print(x-40,518,right,0.85,ui.text,0x0,__ARIGHT)
-		x -= 55 + screen.textwidth(right,0.85)
+		screen.print(x-40,518,right,size,ui.text,0x0,__ARIGHT)
+		x -= 55 + screen.textwidth(right,size)
 	end
 	if select_text then
 		if buttonskey3 then buttonskey3:blitsprite(x-35,513,0) end
-		screen.print(x-40,518,select_text,0.85,ui.text,0x0,__ARIGHT)
+		screen.print(x-40,518,select_text,size,ui.text,0x0,__ARIGHT)
 	end
+end
+
+-- For the places with no room to grow: the size that text has at most at 110 %
+function ui.fit(size) return size*math.min(1,110/ui.size) end
+
+-- The size, up to this one, at which the text fits in the width
+function ui.fit_width(text, size, width)
+	local w = screen.textwidth(text,size)
+	return w > width and math.max(size*width/w,size*0.7) or size
 end
 
 function ui.row(x, y, w, h, selected)
@@ -255,7 +278,19 @@ function ui.say(text, ms)
 	os.delay(ms or 900)
 end
 
--- Generic menu. items: a table or a function that builds it, each { text, desc, value, funct }
+-- Position of the small icons in imgs/themes/<look>/icons.png
+ICON = { install = 0, vita = 1, options = 2, quickmenu = 3, start = 4, screen = 5, speed = 6, memory = 7, file = 8, recovery = 9, language = 10,
+	look = 11, files = 12, essential = 13, home = 14, controls = 15, network = 16, games = 17, system = 18, sound = 19, log = 20, disc = 21 }
+
+-- Title of a section inside a list
+function ui.section(x, y, w, h, row)
+	if ui.small and row.icon then ui.small:blitsprite(x+8,y+math.floor((h-28)/2),row.icon) end
+	screen.print(x+46,y+math.floor((h-20)/2),row.head,0.95,ui.cyan,0x0,__ALEFT,w-60)
+	local tw = math.min(screen.textwidth(row.head,0.95),w-60)
+	draw.fillrect(x+60+tw,y+math.floor(h/2),w-70-tw,1,ui.line)
+end
+
+-- Generic menu. items: a table or a function that builds it, each { text, desc, value, funct } or { head, icon } for the title of a section
 function ui.menu(title, items)
 	local build = type(items) == "function" and items or function () return items end
 	local list = build()
@@ -268,9 +303,10 @@ function ui.menu(title, items)
 		local y = 66
 		for i=scroll.ini, scroll.lim do
 			local it = list[i]
-			if it then
+			if it and it.head then ui.section(20,y,920,38,it)
+			elseif it then
 				ui.row(20,y,920,38,i == scroll.sel)
-				screen.print(40,y+10,it.text or "",1.0,it.tint or ui.text,0x0,__ALEFT,620)
+				screen.print(list[1].head and 66 or 40,y+10,it.text or "",1.0,it.tint or ui.text,0x0,__ALEFT,620)
 				if it.value then screen.print(925,y+11,tostring(it.value),0.9,ui.cyan,0x0,__ARIGHT) end
 			end
 			y += 42
@@ -289,7 +325,7 @@ function ui.menu(title, items)
 			local sel, ini, lim = scroll.sel, scroll.ini, scroll.lim
 			list = build()
 			scroll = newScroll(list,limit)
-			if lim <= #list then scroll.sel, scroll.ini, scroll.lim = sel, ini, lim end
+			if lim <= #list then scroll.sel, scroll.ini, scroll.lim = sel, ini, lim scroll:settle() end
 		end
 		vol_mp3()
 	end

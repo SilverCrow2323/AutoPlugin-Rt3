@@ -32,7 +32,7 @@ You need a console with HENkaku or Ensō, and *Enable Unsafe Homebrew* turned on
 - **Games and app manager.** Sizes, saves, updates and mods on or off, copy, move, uninstall, VPK of a homebrew.
 - **Config and boot.** Editors for `config.txt` and `boot_config.txt`. At every start the files are checked and simple mistakes are repaired, after a backup.
 - **[Tai Zeppelin](zeppelin/README.md)** (new, experimental). Hold Square (text) or R + Square (graphics) at start for a recovery menu: start without plugins, leave out or turn off those with problems, choose what goes on `ux0:`. It logs every plugin that loads and finds the one that stops the Vita.
-- **Customize.** Boot animation and sound, Quick Menu, QuickLauncher, VitaShade, Sharpscale, LiveArea wave.
+- **Options of the plugins.** Boot animation and sound, Quick Menu, QuickLauncher, VitaShade, Sharpscale, LiveArea wave.
 - **Clean the memory.** Folders left behind by titles that are not installed any more.
 
 Menus and guides are in 11 languages. Some plugin descriptions are only in English.
@@ -40,7 +40,8 @@ Menus and guides are in 11 languages. Some plugin descriptions are only in Engli
 | | |
 | --- | --- |
 | ![Home](docs/images/home-rt.png) | ![Plugin list](docs/images/plugins.png) |
-| ![Quick Menu group](docs/images/group.png) | ![Apps and installers](docs/images/apps.png) |
+| ![Vita plugins menu](docs/images/menu.png) | ![Quick Menu group](docs/images/group.png) |
+| ![Settings](docs/images/settings.png) | ![Apps and installers](docs/images/apps.png) |
 | ![Tai Zeppelin](docs/images/zeppelin.png) | ![Tai Zeppelin, text version](docs/images/zeppelin-text.png) |
 
 There are four looks: Rt, Megastructure, AutoPlugin 2 and Classic.

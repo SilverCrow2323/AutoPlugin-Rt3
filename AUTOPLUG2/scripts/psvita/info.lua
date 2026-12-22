@@ -4,11 +4,12 @@
 ]]
 
 -- Row of button hints: { {sprite, text}, ... }  (sprites: 0 O, 1 X, 2 triangle, 3 square)
-function draw_keys(keys, x, y)
+function draw_keys(keys, x, y, size)
+	size = size or 0.9
 	for i=1, #keys do
 		if buttonskey then buttonskey:blitsprite(x, y, keys[i][1]) end
-		screen.print(x+26, y+2, keys[i][2], 0.9, ui.text, color.black, __ALEFT)
-		x += 26 + screen.textwidth(keys[i][2], 0.9) + 26
+		screen.print(x+26, y+2, keys[i][2], size, ui.text, color.black, __ALEFT)
+		x += 26 + screen.textwidth(keys[i][2], size) + 26
 	end
 	return x
 end

@@ -37,9 +37,9 @@ function status_panel(s, x, y, w, h, tall)
 	draw.fillrect(x,y,w,h,ui.panel)
 	ui.frame(x,y,w,h,ui.line)
 	draw.fillrect(x,y,w,26,ui.sel)
-	screen.print(x+12,y+5,T("RT_ST_TITLE"),0.8,ui.cyan,0x0,__ALEFT,w/2)
+	screen.print(x+12,y+5,T("RT_ST_TITLE"),ui.fit(0.8),ui.cyan,0x0,__ALEFT,w/2)
 	local bad = s.errors + s.conflicts
-	screen.print(x+w-12,y+5,bad == 0 and T("RT_CK_OK") or T("RT_ST_LOOK"),0.8,bad == 0 and ui.cyan or ui.red,0x0,__ARIGHT,w/2-20)
+	screen.print(x+w-12,y+5,bad == 0 and T("RT_CK_OK") or T("RT_ST_LOOK"),ui.fit(0.8),bad == 0 and ui.cyan or ui.red,0x0,__ARIGHT,w/2-20)
 
 	local big = {
 		{ s.total, "RT_ST_TOTAL", ui.text }, { s.active, "RT_ST_ACTIVE", ui.cyan }, { s.off, "RT_ST_OFF", ui.dim },
@@ -60,34 +60,34 @@ function status_panel(s, x, y, w, h, tall)
 	if tall then
 		local ty = y+38
 		for i=1, #big do
-			screen.print(x+16,ty+2,T(big[i][2]),0.9,ui.text,0x0,__ALEFT,w-110)
-			screen.print(x+w-16,ty-2,tostring(big[i][1]),1.15,big[i][3],0x0,__ARIGHT)
+			screen.print(x+16,ty+2,T(big[i][2]),ui.fit(0.9),ui.text,0x0,__ALEFT,w-110)
+			screen.print(x+w-16,ty-2,tostring(big[i][1]),ui.fit(1.15),big[i][3],0x0,__ARIGHT)
 			ty += 29
 		end
 		bar(ty+2)
 		ty += 20
 		for i=1, #small do
-			screen.print(x+16,ty,small[i][1],0.75,ui.dim,0x0,__ALEFT,w-110)
-			screen.print(x+w-16,ty,tostring(small[i][2]),0.8,ui.text,0x0,__ARIGHT)
+			screen.print(x+16,ty,small[i][1],ui.fit(0.75),ui.dim,0x0,__ALEFT,w-110)
+			screen.print(x+w-16,ty,tostring(small[i][2]),ui.fit(0.8),ui.text,0x0,__ARIGHT)
 			ty += 20
 		end
 		for i=1, math.min(#s.free,3) do
 			if ty > y+h-20 then break end
-			screen.print(x+16,ty+4,T("RT_AM_FREE",s.free[i]),0.75,ui.cyan,0x0,__ALEFT,w-32)
+			screen.print(x+16,ty+4,T("RT_AM_FREE",s.free[i]),ui.fit(0.75),ui.cyan,0x0,__ALEFT,w-32)
 			ty += 20
 		end
 	else
 		local cw = w/#big
 		for i=1, #big do
 			local cx = x+cw*(i-0.5)
-			screen.print(cx,y+31,tostring(big[i][1]),1.35,big[i][3],0x0,__ACENTER)
-			screen.print(cx,y+57,T(big[i][2]),0.8,ui.dim,0x0,__ACENTER,cw-10)
+			screen.print(cx,y+31,tostring(big[i][1]),ui.fit(1.35),big[i][3],0x0,__ACENTER)
+			screen.print(cx,y+57,T(big[i][2]),ui.fit(0.8),ui.dim,0x0,__ACENTER,cw-10)
 			if i > 1 then draw.fillrect(x+cw*(i-1),y+36,1,36,ui.line) end
 		end
 		bar(y+78)
 		local text = ""
 		for i=1, #small do text = text..(i > 1 and "   " or "")..small[i][1].." "..small[i][2] end
-		screen.print(x+12,y+89,text,0.72,ui.text,0x0,__ALEFT,w*0.62)
-		screen.print(x+w-12,y+89,T("RT_AM_FREE",table.concat(s.free,"   ",1,math.min(#s.free,2))),0.72,ui.cyan,0x0,__ARIGHT,w*0.36)
+		screen.print(x+12,y+89,text,ui.fit(0.72),ui.text,0x0,__ALEFT,w*0.62)
+		screen.print(x+w-12,y+89,T("RT_AM_FREE",table.concat(s.free,"   ",1,math.min(#s.free,2))),ui.fit(0.72),ui.cyan,0x0,__ARIGHT,w*0.36)
 	end
 end

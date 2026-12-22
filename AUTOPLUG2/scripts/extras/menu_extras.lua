@@ -16,24 +16,47 @@ dofile("scripts/extras/customsplash.lua")
 dofile("scripts/extras/translate.lua")
 dofile("scripts/extras/autoboot.lua")
 
-function menu_extras()
-	ui.menu(T("RT_TOOLS"), function ()
+function reset_config()
+	if os.message(T("MENU_EXTRAS_QUESTION_RESET_CONFIG"),1) != 1 then return end
+	files.write("ur0:tai/config.txt.bak",files.read("ur0:tai/config.txt") or "")
+	files.copy("resources/config/config.txt","ur0:tai/")
+	tai.load()
+	change = true
+end
+
+-- Vita plugins: the list, what is on this Vita, the options of the plugins
+function plugins_menu()
+	ui.menu(T("RT_PLUGINS"), function ()
+		local news = tonumber(cont_global:get())
 		local sd = tai.find("KERNEL","storagemgr.skprx") and "MENU_PSVITA_CONFIGURE_SD2VITA" or "MENU_PSVITA_INSTALL_SD2VITA"
-		local items = {
-			{ text = T("MENU_PSVITA_CHECK_ONLINE_PLUGINS"), desc = T("MENU_PSVITA_CHECK_ONLINE_PLUGINS_DESC"), value = tonumber(cont_global:get()) > 0 and cont_global:get() or nil, funct = psvita_plugins_online },
+		return {
+			{ head = T("HUB_INSTALL"), icon = ICON.install },
+			{ text = T("RT_VIEW"), desc = T("HUB_MENU_DESC"), value = T("RT_N_PLUGINS",hub_count()), funct = autoplugin },
+			{ text = T("RT_APPS_PLUGINS"), desc = T("RT_APPS_DESC"), funct = function () downloads(2) end },
+			{ text = T("MENU_PSVITA_CHECK_ONLINE_PLUGINS"), desc = T("MENU_PSVITA_CHECK_ONLINE_PLUGINS_DESC"), value = news > 0 and "+"..news or nil, funct = psvita_plugins_online },
+			{ head = T("RT_S_HERE"), icon = ICON.vita },
+			{ text = T("UNINSTALLP_TITLE"), desc = T("HUB_MANAGER_DESC"), value = "config.txt", funct = pluginsmanager },
+			{ head = T("RT_S_OPTIONS"), icon = ICON.options },
+			{ text = T("RT_QUICKMENU"), desc = T("RT_QUICKMENU_DESC"), funct = quickmenu_editor },
+			{ text = T("RT_S_START"), desc = T("RT_S_START_DESC"), funct = startup_menu },
+			{ text = T("RT_S_SCREEN"), desc = "Sharpscale, VitaBrightEX, CPU Tweaks", funct = screen_menu },
 			{ text = T(sd), desc = T("MENU_PSVITA_INSTALL_SD2VITA_DESC"), funct = sd2vita },
+		}
+	end)
+end
+
+-- Apps and games: get them, then look after what is on the memory
+function apps_menu()
+	ui.menu(T("RT_APPGAMES"), function ()
+		local items = {
+			{ head = T("HUB_INSTALL"), icon = ICON.install },
+			{ text = T("RT_APPS"), desc = T("RT_APPS_DESC"), value = tostring(#apps), funct = function () downloads() end },
 			{ text = T("MENU_EXTRAS_DOWNLOAD_TSV"), desc = T("MENU_EXTRAS_INSTALL_DESC_DOWNLOAD_TSV"), funct = downloadtsv_callback },
 		}
 		if game.exists("PKGJ00000") then items[#items+1] = { text = T("MENU_EXTRAS_PKGJ_TITLE"), desc = T("MENU_EXTRAS_CUSTOM_PKG_CONFIG_DESC"), funct = config_pkgj } end
-		items[#items+1] = { text = T("MENU_EXTRAS_RESET_CONFIG"), desc = T("MENU_EXTRAS_INSTALL_DESC_RESET_CONFIG"),
-			funct = function ()
-				if os.message(T("MENU_EXTRAS_QUESTION_RESET_CONFIG"),1) == 1 then
-					files.write("ur0:tai/config.txt.bak",files.read("ur0:tai/config.txt") or "")
-					files.copy("resources/config/config.txt","ur0:tai/")
-					tai.load()
-					change = true
-				end
-			end }
+		items[#items+1] = { head = T("RT_S_HERE"), icon = ICON.vita }
+		items[#items+1] = { text = T("RT_AM"), desc = T("RT_AM_DESC"), funct = app_manager }
+		items[#items+1] = { text = T("RT_CLEAN"), desc = T("RT_CLEAN_DESC"), funct = cleaner }
 		return items
 	end)
 end
