@@ -92,7 +92,7 @@ function pluginsmanager()
 	buttons.interval(10,6)
 	while true do
 		buttons.read()
-		if change or ReloadConfig then buttons.homepopup(0) else buttons.homepopup(1) end
+		ps_button()
 
 		local items = sections[over].items
 		local item = items[scroll.sel]

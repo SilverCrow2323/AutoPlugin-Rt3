@@ -68,8 +68,8 @@ Every plugin of the list is installed and removed on a simulated console. What i
 ## Build
 
 ```sh
-python3 scripts/release/build_vpk.py --version 3.0.1 --edition standard --output dist
-python3 scripts/release/build_vpk.py --version 3.0.1 --edition full --output dist
+python3 scripts/release/build_vpk.py --version 3.0.2 --edition standard --output dist
+python3 scripts/release/build_vpk.py --version 3.0.2 --edition full --output dist
 ```
 
 The Standard edition leaves out the plugin files listed in `AUTOPLUG2/plugins/files.lua` and downloads them from the `master` branch: publish the sources before a Standard VPK. `sce_sys/package` must not exist, because a `head.bin` with another Title ID stops the install at 99%.

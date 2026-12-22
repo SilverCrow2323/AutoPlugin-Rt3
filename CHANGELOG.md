@@ -1,5 +1,11 @@
 # Changelog
 
+## 3.0.2
+
+- **PS button**: it works again. It waits only while config.txt is really different from the one found at the start.
+- **PSP2XMB** is installed whole: `psp2xmb.rco`, the file with its pages, was missing. Who already has it: open it and choose *Install again*.
+- **Information of a plugin**: pages written for the web are cleaned of HTML, badges and signs the font does not have. RtLiveArea and Tai Zeppelin show their guide, in the language of the app, with preview pictures.
+
 ## 3.0.1
 
 - **Snow and backgrounds.** The snow draws 30 small pictures instead of 100 circles, so it weighs much less. Six animated backgrounds (specks of light, stars, puzzle pieces, scanner, wave, none), now behind every page and in every look: *Settings > Animated background*.

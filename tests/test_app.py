@@ -469,12 +469,12 @@ class Look(Base):
     def test_boot_config(self):
         v=self.app(files=['ur0:tai/my.skprx']); v.write('ur0:tai/boot_config.txt','# x\n- load\tur0:tai/my.skprx\nload\tos0:kd/a.skprx\n'); v.play('config_menu()',['down']*6+['accept','down','cancel','cancel']); self.assertIn('os0:kd/a.skprx',v.read('ur0:tai/boot_config.txt'))
 class Updates(Base):
-    API='https://api.github.com/repos/SilverCrow2323/AutoPlugin-Rt3/releases?per_page=5'
+    API='https://api.github.com/repos/SilverCrow2323/AutoPlugin-Rt3/releases?per_page=20'
     def releases(self,*r):
         # shaped like the answer of GitHub, with a text that tries to confuse
         import json
         return json.dumps([dict(tag_name=t,prerelease='-' in t,assets=[dict(name=x[0],uploader=dict(id=1),size=x[1],digest='sha256:'+(x[3] if len(x)>3 else '0'*64),browser_download_url=x[2]) for x in f],body='"tag_name": "v99" "browser_download_url": "http://x/y-full.vpk"') for t,f in r],indent=1).encode()
-    def package(self,v,ver='3.0.2',spoil=None):
+    def package(self,v,ver='9.0.2',spoil=None):
         import io,zipfile,zlib; b=io.BytesIO(); z=zipfile.ZipFile(b,'w'); rows=[]
         for d,_,fs in os.walk(ROOT+'/AUTOPLUG2'):
             for f in fs:
@@ -488,8 +488,8 @@ class Updates(Base):
         self.list=''.join(rows).encode(); z.writestr('git/files.txt',self.list); z.close(); return b.getvalue()
     def ready(self,sha=None,**k):
         import hashlib
-        v=self.app(); v.run('scripts/update.lua'); d=self.package(v,**k); n='AutoPluginRt3-v3.0.2-full.vpk'; u='https://github.com/x/releases/download/v3.0.2/'+n
-        v.answers={self.API:self.releases(('v3.0.3-beta.1',[(n.replace('3.0.2','3.0.3-beta.1'),9,u+'x')]),('v3.0.2',[(n,len(d),u),(n+'.files.txt',9,u+'.files.txt',sha or hashlib.sha256(self.list).hexdigest()),(n+'.sha256',9,u+'.sha256')]),('v3.0.0-beta.9',[])),u:d}
+        v=self.app(); v.run('scripts/update.lua'); d=self.package(v,**k); n='AutoPluginRt3-v9.0.2-full.vpk'; u='https://github.com/x/releases/download/v9.0.2/'+n
+        v.answers={self.API:self.releases(('v9.0.3-beta.1',[(n.replace('9.0.2','9.0.3-beta.1'),9,u+'x')]),('v9.0.2',[(n,len(d),u),(n+'.files.txt',9,u+'.files.txt',sha or hashlib.sha256(self.list).hexdigest()),(n+'.sha256',9,u+'.sha256')]),('v3.0.0-beta.9',[])),u:d}
         for f in ('script.lua','eboot.bin','git/shared.lua','plugins/files.lua'): v.write('ux0:app/RTAP00001/'+f,'old')
         v.write('ux0:app/RTAP00001/resources/plugins/engram.suprx','old'); v.lua.execute('RESTART=0 os.restart=function() RESTART=RESTART+1 error("RESTART",0) end'); return v
     def go(self,v,call):
@@ -503,8 +503,8 @@ class Updates(Base):
         yml=open(ROOT+'/.github/workflows/release-vita.yml').read(); self.assertEqual(re.search(r'VERSION: (\S+)',yml)[1],v.g.APP_RELEASE)
     def test_the_app_replaces_itself(self):
         v=self.ready(); self.go(v,'update_now()'); app='ux0:app/RTAP00001/'; self.assertEqual(v.g.RESTART,1,v.msgs)
-        self.assertIn('"3.0.2"',v.read(app+'git/shared.lua')); self.assertEqual(os.path.getsize(v.path(app+'eboot.bin')),os.path.getsize(ROOT+'/AUTOPLUG2/eboot.bin')); self.assertFalse(v.exists_(app+'resources/plugins/engram.suprx') if hasattr(v,'exists_') else os.path.exists(v.path(app+'resources/plugins/engram.suprx')))
-        self.assertFalse(os.path.exists(v.path('ux0:data/AUTOPLUGRT/updates/ready.txt'))); self.assertEqual(v.g.INI['UPDATE/done'],'v3.0.2')
+        self.assertIn('"9.0.2"',v.read(app+'git/shared.lua')); self.assertEqual(os.path.getsize(v.path(app+'eboot.bin')),os.path.getsize(ROOT+'/AUTOPLUG2/eboot.bin')); self.assertFalse(v.exists_(app+'resources/plugins/engram.suprx') if hasattr(v,'exists_') else os.path.exists(v.path(app+'resources/plugins/engram.suprx')))
+        self.assertFalse(os.path.exists(v.path('ux0:data/AUTOPLUGRT/updates/ready.txt'))); self.assertEqual(v.g.INI['UPDATE/done'],'v9.0.2')
     def test_a_bad_package_changes_nothing(self):
         for k in (dict(spoil='menu.lua'),dict(ver='3.0.1'),dict(sha='a'*64)):
             v=self.ready(**k); self.go(v,'update_now()'); self.assertEqual((v.g.RESTART,v.read('ux0:app/RTAP00001/script.lua')),(0,'old')); self.assertFalse(os.path.exists(v.path('ux0:data/AUTOPLUGRT/updates/ready.txt')))
@@ -516,12 +516,12 @@ class Updates(Base):
         v=self.ready(); app='ux0:app/RTAP00001/'; v.write(app+'git/files.txt','3 0 script.lua\n'); self.go(v,'update_now()'); self.assertTrue(os.path.exists(v.path(app+'new/thing.lua')))
         self.assertTrue(v.g.self_can_go_back()); self.go(v,'self_go_back()'); self.assertEqual((v.g.RESTART,v.read(app+'script.lua'),v.read(app+'eboot.bin'),v.read(app+'git/files.txt')),(2,'old','old','3 0 script.lua\n')); self.assertFalse(os.path.exists(v.path(app+'new/thing.lua'))); self.assertFalse(v.g.self_can_go_back())
         # and it does not come back by itself
-        v.g.INI['UPDATE/tried']=''; v.run('scripts/update.lua'); v.g.release_ask('SilverCrow2323/AutoPlugin-Rt3','releases?per_page=5','self.json'); v.write('ux0:data/AUTOPLUGRT/updates/self.txt','1'); self.go(v,'update_poll()'); self.assertEqual(v.g.RESTART,2)
-        v.g.update_welcome(); self.assertIn('v3.0.2',v.msgs[-1]); n=len(v.msgs); v.g.update_welcome(); self.assertEqual(len(v.msgs),n)
+        v.g.INI['UPDATE/tried']=''; v.run('scripts/update.lua'); v.g.release_ask('SilverCrow2323/AutoPlugin-Rt3','releases?per_page=20','self.json'); v.write('ux0:data/AUTOPLUGRT/updates/self.txt','1'); self.go(v,'update_poll()'); self.assertEqual(v.g.RESTART,2)
+        v.g.update_welcome(); self.assertIn('v9.0.2',v.msgs[-1]); n=len(v.msgs); v.g.update_welcome(); self.assertEqual(len(v.msgs),n)
     def test_a_version_that_does_not_start(self):
         v=self.ready(); app='ux0:app/RTAP00001/'; self.go(v,'update_now()'); one='dofile("ux0:data/AUTOPLUGRT/updates/apply.lua") R=update_resume()'
         for want in (False,False,True): v.lua.execute(one); self.assertEqual(v.g.R,want)
-        self.assertEqual((v.read(app+'script.lua'),v.read('ux0:data/AUTOPLUGRT/updates/bad.txt')),('old','v3.0.2'))
+        self.assertEqual((v.read(app+'script.lua'),v.read('ux0:data/AUTOPLUGRT/updates/bad.txt')),('old','v9.0.2'))
         v=self.ready(); self.go(v,'update_now()')
         for _ in range(5): v.lua.execute(one+' update_works()'); self.assertFalse(v.g.R)
     def test_the_way_back_goes_on_after_a_stop(self):
@@ -535,7 +535,7 @@ class Updates(Base):
             for n in (0,3,55,56,63,64,65,1000): t=''.join(chr((i*7+n)%256) for i in range(n)); self.assertEqual(v.g.sha256(t),hashlib.sha256(t.encode('latin-1')).hexdigest(),(lib,n))
     def test_by_itself_once_a_day_and_not_when_off(self):
         for on in ('1','0'):
-            v=self.ready(); v.lua.execute(f'INI["UPDATE/self"]="{on}"'); v.run('scripts/update.lua'); v.g.release_ask('SilverCrow2323/AutoPlugin-Rt3','releases?per_page=5','self.json'); v.write('ux0:data/AUTOPLUGRT/updates/self.txt','1'); self.go(v,'update_poll()'); self.assertEqual(v.g.RESTART,int(on))
+            v=self.ready(); v.lua.execute(f'INI["UPDATE/self"]="{on}"'); v.run('scripts/update.lua'); v.g.release_ask('SilverCrow2323/AutoPlugin-Rt3','releases?per_page=20','self.json'); v.write('ux0:data/AUTOPLUGRT/updates/self.txt','1'); self.go(v,'update_poll()'); self.assertEqual(v.g.RESTART,int(on))
             v.run('scripts/update.lua'); self.go(v,'update_poll()'); self.assertEqual(v.g.RESTART,int(on))
     def test_apps(self):
         v=self.app(); v.run('scripts/update.lua'); a=next(x for x in v.g.apps.values() if x.id=='XYZZ00002'); url='https://github.com/xyzz/vita-moonlight/releases/download/%s/moonlight.vpk'
@@ -548,7 +548,7 @@ class Updates(Base):
             if v.g.app_can_follow(x): self.assertIsNotNone(v.g.app_file(x,v.lua.table_from(dict(files=v.lua.table_from([v.lua.table_from(dict(name=x.url.rsplit('/',1)[1],size=1,url=x.url))])))),x.name)
 class Report(Base):
     def test_an_error_does_not_close_the_app(self):
-        v=self.app(); v.lua.execute('N=0 function exit_bye_bye() BYE=true end ui.still=true report_guard(function() N=N+1 if N<3 then local x=nil; x.y=1 end end)'); self.assertEqual((v.g.N,v.g.BYE,v.g.ui.still),(3,None,None)); self.assertIn('ERROR 3.0.1',v.read('ux0:data/AUTOPLUGRT/log.txt'))
+        v=self.app(); v.lua.execute('N=0 function exit_bye_bye() BYE=true end ui.still=true report_guard(function() N=N+1 if N<3 then local x=nil; x.y=1 end end)'); self.assertEqual((v.g.N,v.g.BYE,v.g.ui.still),(3,None,None)); self.assertIn('ERROR '+v.g.APP_RELEASE,v.read('ux0:data/AUTOPLUGRT/log.txt'))
         v.lua.execute('N=0 report_guard(function() N=N+1 error("x") end)'); self.assertEqual((v.g.N,v.g.BYE),(3,True))
     def test_report(self):
         for lang in ('ITALIAN','JAPANESE'):
@@ -621,6 +621,19 @@ class Storage(Base):
         self.assertTrue(v.g.yamt_turn(False)); self.assertEqual(v.read('ur0:tai/yamt.cfg'),'4012'); self.assertEqual(v.g.sd_look().yamt,'idle'); self.assertEqual(v.read('ur0:tai/boot_config.txt'),self.BOOT); v.g.yamt_turn(True); self.assertEqual(v.g.sd_look().yamt,'on')
         # with YAMT on, StorageMgr takes its place only if the user says so
         v.answer=0; v.play('sd2vita()',['up','accept','','cancel']); self.assertNotIn('storagemgr',self.cfg(v)); v.answer=1; v.play('sd2vita()',['up','accept','cancel','','cancel']); self.assertIn('storagemgr',self.cfg(v)); s=v.g.sd_look(); self.assertEqual((s.yamt,s.by,s.clash),('idle','StorageMgr',False))
+    def test_psp2xmb_has_all_its_files(self):
+        v=self.app(); v.answer=1; o=[p for p in v.g.plugins.values() if p.path=='psp2xmb.suprx'][0]; v.lua.eval('function(o) return plugins_installation(o) end')(o)
+        self.assertTrue(os.path.exists(v.path('ur0:data/psp2xmb/psp2xmb.rco'))); self.assertTrue(os.path.exists(v.path('ur0:tai/psp2xmb.suprx'))); self.assertIn('psp2xmb.suprx',self.cfg(v))
+    def test_readmes_are_readable(self):
+        v=self.app(); f=v.g.markdown_plain
+        t=f('<h1 align="center">\n  <img src="x.png"\n   width="80%">\n Name</h1>\n[![b](https://img.shields.io/x)](https://y)\n<!-- a\nb -->\nUno &amp; **due** [link](https://z) [ref][1]\n\n[1]: https://q\n```\n<keep> &amp;\n```\n'+'\U0001F600 fine'.encode().decode('latin-1'))
+        self.assertNotIn('<h1',t); self.assertNotIn('shields',t); self.assertNotIn('https://q',t); self.assertIn('Uno & **due**',t); self.assertIn('<keep> &amp;',t); self.assertIn('fine',t); self.assertNotIn('\xf0',t)
+        self.assertIsNone(f('\n<!DOCTYPE html>\n<html lang="en">'))
+        for p in v.g.plugins.values():
+            if p.path in ('taizeppelin.skprx','rtlivearea.suprx'): self.assertIsNone(p.link); self.assertGreaterEqual(len(list(p.shots.values())),2); [self.assertTrue(os.path.exists(os.path.join(os.path.dirname(__file__),'../screenshots',n))) for n in p.shots.values()]
+    def test_ps_button(self):
+        """It waits only while config.txt differs from the one found at the start"""
+        v=self.app(); v.lua.execute('CONFIG_START=table.concat(tai.raw,"\\n") change=true ReloadConfig=false'); self.assertFalse(v.g.config_touched()); v.lua.execute('tai.put("main","ur0:tai/x.suprx")'); self.assertTrue(v.g.config_touched()); v.lua.execute('change=false'); self.assertFalse(v.g.config_touched())
     def test_yamt_needs_its_firmware(self):
         v=self.app(fw='3.73'); v.play('sd2vita()',['down','accept','','cancel']); self.assertEqual(len(list(v.g.INSTALLED.values())),0); self.assertIn('3.60 / 3.65',v.msgs[-1])
 if __name__=='__main__': unittest.main()

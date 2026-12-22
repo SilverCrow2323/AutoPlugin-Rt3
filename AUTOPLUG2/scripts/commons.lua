@@ -16,6 +16,23 @@ SYMBOL_CIRCLE	= string.char(0xe2)..string.char(0x97)..string.char(0x8b)
 
 change,ReloadConfig = false,false
 
+-- The PS button waits only while config.txt is not the one found at the start: the app has to be left with
+-- its own key then, which writes the file and restarts. Any other change leaves the button alone.
+CONFIG_START = nil
+local ps_wait, ps_locked = 0, nil
+function config_touched()
+	if not (change or ReloadConfig) or not CONFIG_START or not tai or type(tai.raw) != "table" then return false end
+	return table.concat(tai.raw,"\n") != CONFIG_START
+end
+function ps_button()
+	ps_wait = ps_wait - 1
+	if ps_wait > 0 then return end
+	ps_wait = 15
+	local lock = config_touched()
+	if lock != ps_locked or not lock then buttons.homepopup(lock and 0 or 1) end
+	ps_locked = lock
+end
+
 --snd:vol
 vol = 0
 if snd then vol = snd:vol() end

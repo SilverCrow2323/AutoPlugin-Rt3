@@ -59,7 +59,7 @@ function release_read(path)
 	return list
 end
 
--- what: "releases?per_page=5" or "releases/latest"
+-- what: "releases?per_page=20" or "releases/latest"
 function release_ask(repo, what, name)
 	files.mkdir(UPDATES)
 	files.delete(UPDATES..name)

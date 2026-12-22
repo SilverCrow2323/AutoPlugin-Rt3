@@ -74,6 +74,44 @@ local function add_wrapped(rows, value, kind, size, max_width)
     end
 end
 
+-- A README written for a web page, made ready for the lines below: HTML, badges, references and signs the
+-- font does not have go away. What is inside a code block stays as it is. nil when it is a web page.
+local ENTITY = { amp = "&", lt = "<", gt = ">", quot = '"', apos = "'", nbsp = " ", copy = "(c)", reg = "(R)", trade = "TM", mdash = "-", ndash = "-", hellip = "...", middot = "-", bull = "-", rarr = "->", larr = "<-", times = "x" }
+local function plain_part(t)
+    t = t:gsub("<!%-%-.-%-%->","")
+    t = t:gsub("<(https?://[^>%s]+)>","%1")
+    t = t:gsub("<[bB][rR]%s*/?>","\n"):gsub("<[hH]%d[^>]*>%s*","\n\n# "):gsub("<[lL][iI][^>]*>%s*","\n- ")
+    t = t:gsub("</[hH]%d>","\n\n"):gsub("</[pP]>","\n\n"):gsub("</[dD][iI][vV]>","\n"):gsub("</[tT][rR]>","\n"):gsub("</[tT][dDhH]>","  ")
+    t = t:gsub("</?%a[^>]*>","")
+    t = t:gsub("%[!%[[^%]]*%]%([^%)]*%)%]%([^%)]*%)",""):gsub("%[!%[[^%]]*%]%[[^%]]*%]%]%([^%)]*%)",""):gsub("%[!%[[^%]]*%]%[[^%]]*%]%]%[[^%]]*%]","")
+    t = t:gsub("!%[[^%]]*%]%(https?://[^%)]*%)",""):gsub("!%[[^%]]*%]%[[^%]]*%]","")
+    t = t:gsub("%[([^%]]+)%]%[[^%]]*%]","%1")
+    t = ("\n"..t):gsub("\n%s*%[[^%]\n]+%]:%s*%S[^\n]*",""):sub(1)
+    t = t:gsub("&(%a+);",function (n) return ENTITY[n:lower()] or "" end)
+    t = t:gsub("&#(%d+);",function (n) n = tonumber(n) return n and n >= 32 and n < 127 and string.char(n) or "" end)
+    t = t:gsub("\226\156[\133\147\148]\239?\184?\143?","OK"):gsub("\226\157\140",T("NO")):gsub("\226\156[\149-\152]",T("NO"))
+    t = t:gsub("[\240-\247][\128-\191]+",""):gsub("\239\184\143",""):gsub("\226\128\141",""):gsub("\226[\152-\159\172\173][\128-\191]","")
+    return t
+end
+function markdown_plain(text)
+    if type(text) != "string" then return nil end
+    text = text:gsub("^\239\187\191",""):gsub("\r\n","\n"):gsub("\r","\n")
+    local head = text:sub(1,600):lower()
+    if head:find("<!doctype",1,true) or head:find("<html",1,true) or text:sub(1,1) == "{" then return nil end
+    local fence = string.char(96)..string.char(96)..string.char(96)
+    local out, at = "", 1
+    while true do
+        local a = text:find(fence,at,true)
+        local b = a and text:find(fence,a+3,true)
+        if not b then out = out..plain_part(text:sub(at)) break end
+        out = out..plain_part(text:sub(at,a-1))..text:sub(a,b+2)
+        at = b+3
+    end
+    -- lines with nothing left but marks, and too many empty ones
+    out = out:gsub("\n[ \t|%-:#>·•]+\n","\n\n"):gsub("\n[ \t]+\n","\n\n"):gsub("\n\n\n+","\n\n"):gsub("^%s+","")
+    return out
+end
+
 local function markdown_rows(markdown, base_dir)
     local rows = {}
     if type(markdown) != "string" or markdown == "" then return rows end
@@ -143,7 +181,7 @@ local function markdown_rows(markdown, base_dir)
                         guide_image:resize(700,394)
                         rows[#rows+1] = {kind="image",image=guide_image,alt=alt,height=408}
                     else
-                        add_wrapped(rows,"["..(alt or source).."]","muted",0.62,850)
+                        if base_dir != "" then add_wrapped(rows,"["..(alt or source).."]","muted",0.62,850) end
                     end
                 else
                     add_wrapped(rows,"["..(alt or source).."]","muted",0.62,850)
@@ -383,7 +421,7 @@ local function make_plugin_rows(obj, screenshot)
 	local rows = {}
 	add_wrapped(rows, obj.desc or "", "green", 0.8, 850)
 	add_wrapped(rows, "", "text")
-	if screenshot then rows[#rows+1] = {kind="image",image=screenshot,height=408} end
+	for i=1, #(screenshot or {}) do rows[#rows+1] = {kind="image",image=screenshot[i],height=408} end
 
 	add_wrapped(rows, T("HUB_INFO"), "heading", 0.85, 850)
 	add_wrapped(rows, T("HUB_STATE")..": "..state_text(plugin_look(obj)), "text", 0.8, 850)
@@ -448,26 +486,34 @@ end
 local function load_details(obj)
 	local onNetGetFileOld = onNetGetFile
 	onNetGetFile = nil
-	local screenshot = nil
-	if obj.id then
-		screenshot = image.load(screenshots..obj.id)
-		if not screenshot and wlan.isconnected() then
-			if http_file(string.format("https://raw.githubusercontent.com/%s/%s/master/screenshots/%s",APP_REPO,APP_PROJECT,obj.id), screenshots..obj.id) then
-				screenshot = image.load(screenshots..obj.id)
+	-- the picture of the catalogue and the ones of the plugin itself, one under the other
+	local names, shots = {}, {}
+	if obj.id then names[1] = obj.id end
+	for i=1, #(obj.shots or {}) do names[#names+1] = obj.shots[i] end
+	for i=1, #names do
+		local shot = image.load(screenshots..names[i])
+		if not shot and wlan.isconnected() then
+			if http_file(string.format("https://raw.githubusercontent.com/%s/%s/master/screenshots/%s",APP_REPO,APP_PROJECT,names[i]), screenshots..names[i]) then
+				shot = image.load(screenshots..names[i])
 			end
 		end
-		if screenshot then
-			screenshot:resize(700,394)
-			screenshot:setfilter(__IMG_FILTER_LINEAR,__IMG_FILTER_LINEAR)
+		if shot then
+			shot:resize(700,394)
+			shot:setfilter(__IMG_FILTER_LINEAR,__IMG_FILTER_LINEAR)
+			shots[#shots+1] = shot
 		end
 	end
+	-- its README; the project page of GitHub is not one. Ours have their guide, in the language of the app
 	if obj.link and not obj.readme and wlan.isconnected() then
-		local tmp = "ux0:data/AUTOPLUGRT/tmp.txt"
-		if http_file(obj.link, tmp) then obj.readme = files.read(tmp) end
+		local tmp, url = "ux0:data/AUTOPLUGRT/tmp.txt", obj.link
+		local who, what = url:match("^https://github%.com/([^/]+)/([^/]+)/?$")
+		if who then url = "https://raw.githubusercontent.com/"..who.."/"..what.."/HEAD/README.md" end
+		if http_file(url, tmp) then obj.readme = markdown_plain(files.read(tmp)) end
 		files.delete(tmp)
 	end
+	if not obj.readme and plugin_guide_path(obj) then obj.readme = files.read(plugin_guide_path(obj)) end
 	onNetGetFile = onNetGetFileOld
-	return screenshot
+	return shots
 end
 
 -- Where the source is: https://github.com/<who>/<what>, or nil

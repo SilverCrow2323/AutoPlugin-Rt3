@@ -97,7 +97,7 @@ function customimgsplash()
 	local install = false
 	while true do
 		buttons.read()
-		if change or ReloadConfig then buttons.homepopup(0) else buttons.homepopup(1) end
+		ps_button()
 
 		if back2 then back2:blit(0,0) end
 		motion.draw()

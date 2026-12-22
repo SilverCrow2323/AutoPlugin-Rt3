@@ -23,7 +23,7 @@ local function said(name)
 end
 local function look_self()
 	dofile("git/release.lua")
-	if ini.read(INI,"UPDATE","self","1") == "1" then release_ask(APP_REPO.."/"..APP_PROJECT,"releases?per_page=5","self.json") end
+	if ini.read(INI,"UPDATE","self","1") == "1" then release_ask(APP_REPO.."/"..APP_PROJECT,"releases?per_page=20","self.json") end
 	files.mkdir(UPDATES)
 	said("self.txt")
 end

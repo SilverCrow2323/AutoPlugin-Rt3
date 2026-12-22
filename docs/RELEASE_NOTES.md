@@ -9,6 +9,9 @@ Same app, same Title ID `RTAP00001`: one replaces the other. [User guide](https:
 
 ## New
 
+- **PS button**: it works again. It waits only while config.txt is really different from the one found at the start.
+- **PSP2XMB** is installed whole: `psp2xmb.rco`, the file with its pages, was missing. Who already has it: open it and choose *Install again*.
+- **Information of a plugin**: pages written for the web are cleaned of HTML, badges and signs the font does not have. RtLiveArea and Tai Zeppelin show their guide, in the language of the app, with preview pictures.
 - **Snow and backgrounds.** The snow draws 30 small pictures instead of 100 circles, so it weighs much less. Six animated backgrounds (specks of light, stars, puzzle pieces, scanner, wave, none), now behind every page and in every look: *Settings > Animated background*.
 - **Windows**: they open from the row they belong to, with the title going to its place, and close the same way. Menus unroll over the page instead of hiding it. The time is fixed, also when the page behind is heavy.
 - **Text stays inside**: every text knows the window it is in and gets smaller, then shorter, before it can go out of it.

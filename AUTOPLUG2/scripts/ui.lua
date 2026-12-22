@@ -339,7 +339,7 @@ function ui.up() return buttons.up or buttons.analogly < -60 end
 function ui.down() return buttons.down or buttons.analogly > 60 end
 function ui.read()
 	buttons.read()
-	if change or ReloadConfig then buttons.homepopup(0) else buttons.homepopup(1) end
+	ps_button()
 end
 
 -- What there is to do, for the percentage of the waiting box: ui.step(done, total, text) before each part,

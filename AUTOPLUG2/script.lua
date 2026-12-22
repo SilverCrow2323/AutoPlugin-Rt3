@@ -128,6 +128,7 @@ write_config()
 
 dofile("scripts/tai.lua")
 tai.load()
+CONFIG_START = table.concat(tai.raw or {},"\n")
 
 if tai.find("KERNEL", "sharpscale.skprx") and not tai.check("!AKRK00005") then
 	tai.putBeforeSection("ALL","*!AKRK00005")

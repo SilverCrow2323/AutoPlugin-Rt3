@@ -305,7 +305,7 @@ end
 function update_now()
 	ui.back()
 	ui.wait(T("RT_UP_LOOK"),"AutoPlugin Rt",0)
-	if not wlan.isconnected() or not release_ask(APP_REPO.."/"..APP_PROJECT,"releases?per_page=5","self.json") then os.message(T("RT_UP_NET")) return end
+	if not wlan.isconnected() or not release_ask(APP_REPO.."/"..APP_PROJECT,"releases?per_page=20","self.json") then os.message(T("RT_UP_NET")) return end
 	local new = self_newest(release_read(UPDATES.."self.json"))
 	local list, unknown = apps_newer(true)
 	adopt(unknown, list)

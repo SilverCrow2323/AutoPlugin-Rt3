@@ -374,7 +374,7 @@ function autoplugin()
 
 	while true do
 		buttons.read()
-		if change or ReloadConfig then buttons.homepopup(0) else buttons.homepopup(1) end
+		ps_button()
 
 		paint()
 		local obj = list[scroll.sel]
