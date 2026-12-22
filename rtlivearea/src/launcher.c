@@ -12,6 +12,7 @@ enum { BROWSE, MENU, MOVE };
 enum { MENU_CELL, MENU_PAGE, MENU_APPS, MENU_WIDGETS, MENU_DRAWER };
 enum { DO_OPEN, DO_APP, DO_WIDGET, DO_MOVE, DO_REMOVE, DO_PAGE, DO_HOME, DO_HIDE, DO_LEFT, DO_RIGHT, DO_TURN, DO_MAIN, DO_DROP };
 
+extern Config *home_config;
 char board_text[BOARD_TEXT];
 volatile int board_changed;
 static Board board;
@@ -150,7 +151,7 @@ static void widget(Widget *layer, int parity, int k, const Item *t, const Config
 		line(layer, parity, k, 0, "", x, y, 1, wide, color);
 		line(layer, parity, k, 1, say("Opened lately", "Aperte di recente"), x, y + 48.0f, 0.62f, wide, color);
 		line(layer, parity, k, 2, board.recent[0][0] ? "" : "-", x, y - 10.0f, 0.8f, wide, color);
-		for (int i = 0; i < RECENT; i++) tile_show(-1, names, name_of(names, board.recent[i]), c->shape ? c->shape : SHAPE_ROUND, ox + x + 130.0f * (float)(i - 1), oy + y - 14.0f, 0.66f, shown);
+		for (int i = 0; i < 3; i++) tile_show(-1, names, name_of(names, board.recent[i]), c->shape ? c->shape : SHAPE_ROUND, ox + x + 130.0f * (float)(i - 1), oy + y - 14.0f, 0.66f, shown);
 		break;
 	}
 
@@ -254,7 +255,7 @@ static const char *widget_text(int kind) {
 static const char *note = 0; // a line in the menu when something can't be done
 static void go(int to) { page = to < 0 ? 0 : to >= board.pages ? board.pages - 1 : to; }
 
-static void choose(Config *cfg, const Names *names, const uint16_t *apps, int sel) {
+static void choose(const Names *names, const uint16_t *apps, int sel) {
 	Page *p = &board.page[page];
 	int item = p->drawer ? -1 : board_at(p, col, row);
 	mode = BROWSE;
@@ -280,7 +281,7 @@ static void choose(Config *cfg, const Names *names, const uint16_t *apps, int se
 		for (int i = 0; i < board.pages && !ok; i++) ok = board_add_free(&board.page[i], W_APP, app);
 		break;
 	}
-	case DO_HIDE: ok = config_hide(cfg, app, true); if (ok) home_config_changed = 1; break;
+	case DO_HIDE: ok = config_hide(home_config, app, true); if (ok) home_config_changed = 1; break;
 	case DO_LEFT: ok = board_new_page(&board, page, false); if (ok) at += 1; break;
 	case DO_RIGHT: ok = board_new_page(&board, page + 1, false); if (ok) page++; break;
 	case DO_TURN: ok = board_turn_page(&board, page); break;
@@ -368,7 +369,7 @@ static void drop_moving(void) {
 	changed();
 }
 
-static void touch(const Input *in, Config *cfg, const Names *names, const uint16_t *apps, Part *part) {
+static void touch(const Input *in, const Names *names, const uint16_t *apps, Part *part) {
 	float x = in->tx, y = in->ty + 16.0f;
 	int c = (int)((x + 450.0f) / 150.0f), r = (int)((234.0f - y) / 156.0f);
 	c = c < 0 ? 0 : c >= COLUMNS ? COLUMNS - 1 : c;
@@ -424,7 +425,7 @@ static void touch(const Input *in, Config *cfg, const Names *names, const uint16
 		float down = menu_top() - 16.0f - y;
 		int i = (int)(down / ROW_H);
 		if (absf(x) > 230.0f || absf(y) > (float)menu.rows * ROW_H / 2 + 46.0f) mode = BROWSE;
-		else if (down >= 0 && i < menu.rows && menu.top + i < menu.count) { menu.sel = menu.top + i; choose(cfg, names, apps, menu.sel); }
+		else if (down >= 0 && i < menu.rows && menu.top + i < menu.count) { menu.sel = menu.top + i; choose(names, apps, menu.sel); }
 		return;
 	}
 	if (drawer) return; // desk.c's
@@ -444,6 +445,24 @@ static void touch(const Input *in, Config *cfg, const Names *names, const uint16
 	else if (item >= 0 && board.page[page].item[item].kind == W_RECENT) open_app(board.recent[c - board.page[page].item[item].c]);
 }
 
+static void load(const Names *names, const uint16_t *apps, int total) {
+	if (loaded) return;
+	int len = 0;
+	while (board_text[len]) len++;
+	if (!board_parse(&board, board_text, len)) { board_default(&board, names, apps, total); changed(); }
+	loaded = true;
+	page = board.main;
+	at = (float)page;
+}
+int launcher_recent(const Names *names, uint32_t gen, const Name **out, int most) {
+	const uint16_t *apps;
+	int total = desk_apps(home_config, names, gen, &apps), n = 0;
+	if (total) load(names, apps, total);
+	for (int i = 0; loaded && i < RECENT && n < most; i++) { const Name *a = name_of(names, board.recent[i]); if (a && !config_hidden(home_config, a->id)) out[n++] = a; }
+	return n;
+}
+void launcher_opened(const char *id) { if (loaded) { board_recent(&board, id); changed(); } }
+
 void launcher_frame(Config *cfg, const Names *names, uint32_t gen, const Input *in, Widget *holder, bool on, bool front, float ox, float oy) {
 	Widget *layer[2] = {layer_of(holder, BOARD_LAYER, on, 0), layer_of(holder, BOARD_LAYER + 1, on, 1)};
 	if (on) desk_ready(holder);
@@ -461,14 +480,7 @@ void launcher_frame(Config *cfg, const Names *names, uint32_t gen, const Input *
 	const uint16_t *apps;
 	int total = desk_apps(cfg, names, gen, &apps);
 	if (!total) return;
-	if (!loaded) {
-		int len = 0;
-		while (board_text[len]) len++;
-		if (!board_parse(&board, board_text, len)) { board_default(&board, names, apps, total); changed(); }
-		loaded = true;
-		page = board.main;
-		at = (float)page;
-	}
+	load(names, apps, total);
 	if (page >= board.pages) go(page);
 	uint32_t pressed = in->buttons & ~pad_was;
 	bool ok = in->ok && !ok_was, back = in->back && !back_was, select = in->buttons & 1;
@@ -493,7 +505,7 @@ void launcher_frame(Config *cfg, const Names *names, uint32_t gen, const Input *
 			if (menu.sel >= menu.top + MENU_ROWS) menu.top = menu.sel - MENU_ROWS + 1;
 			if (dir != DIR_NONE) note = 0;
 			if (back) { mode = BROWSE; note = 0; }
-			else if (ok && menu.sel < menu.count) choose(cfg, names, apps, menu.sel);
+			else if (ok && menu.sel < menu.count) choose(names, apps, menu.sel);
 		} else {
 			if (dir != DIR_NONE && !step_cell(dir) && mode == BROWSE) turn(dir == DIR_RIGHT ? 1 : -1);
 			int item = board_at(&board.page[page], col, row);
@@ -505,7 +517,7 @@ void launcher_frame(Config *cfg, const Names *names, uint32_t gen, const Input *
 		}
 	} else if (front && back && page != board.main) go(board.main);
 	if (front && mode == BROWSE && !select && pressed & 0x300) turn(pressed & 0x200 ? 1 : -1);
-	if (front) touch(in, cfg, names, apps, &part);
+	if (front) touch(in, names, apps, &part);
 
 	bool dragging = finger.down && finger.across;
 	if (!dragging) { at += ((float)page - at) * 0.22f; if (absf((float)page - at) < 0.002f) at = (float)page; }

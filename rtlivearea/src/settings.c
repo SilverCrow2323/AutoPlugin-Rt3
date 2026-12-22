@@ -120,7 +120,7 @@ static int get_int(const char *category, const char *name, int *value) {
 	if (!same(category, CATEGORY)) return TAI_CONTINUE(int, refs[GET], category, name, value);
 	int most, *field = name ? config_field(&cfg, name, &most) : 0;
 	const char *hidden = after(name, "hide");
-	if (value) *value = hidden ? config_hidden(&cfg, hidden) : same(name, "enabled") ? !exists(DISABLED_PATH) : same(name, "preset") ? config_which_preset(&cfg) : field ? *field : 0;
+	if (value) *value = hidden ? config_hidden(&cfg, hidden) : same(name, "enabled") ? !exists(DISABLED_PATH) : field ? *field : 0;
 	return 0;
 }
 static int set_int(const char *category, const char *name, int value) {
@@ -139,7 +139,6 @@ static int set_int(const char *category, const char *name, int value) {
 	int most, *field = name ? config_field(&cfg, name, &most) : 0;
 	id = after(name, "hide");
 	if (id) config_hide(&cfg, id, value != 0);
-	else if (same(name, "preset")) config_preset(&cfg, value);
 	else if (field && value >= 0 && value <= most) *field = value;
 	else return 0;
 	save_config();

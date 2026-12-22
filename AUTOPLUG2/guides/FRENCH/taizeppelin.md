@@ -12,7 +12,7 @@ Si un plugin bloque le démarrage, le menu s'ouvre seul la fois suivante et cont
 
 ## Attention
 
-Pas encore essayé sur une vraie Vita. Il ne voit que les plugins de config.txt placés après lui, pas ceux de boot_config.txt. L l'ignore aussi. Sur PlayStation TV il n'y a pas de menu : il ignore seulement le plugin qui a arrêté le dernier démarrage.
+Essayé sur une PS Vita 1000, 3.65 Ensō. Il ne voit que les plugins de config.txt placés après lui, pas ceux de boot_config.txt. L l'ignore aussi. Sur PlayStation TV il n'y a pas de menu : il ignore seulement le plugin qui a arrêté le dernier démarrage.
 
 Si la Vita ne démarre pas, allume-la en maintenant L : les plugins de config.txt sont ignorés.
 

@@ -1,5 +1,5 @@
 --[[
-	AutoPlugin Rt - RtLiveArea: pictures of the views, names of the pages, one's own sources for Vita Discover.
+	AutoPlugin Rt - RtLiveArea: its styles, news and descriptions downloaded for it, names of the pages, one's own sources.
 	All the options are in Sony's Settings > Theme & Background > Home Screen, added there by the plugin itself
 	(source in /rtlivearea). Both write the same file, which the plugin reads again every second.
 	Licensed by Creative Commons Attribution-ShareAlike 4.0
@@ -36,33 +36,43 @@ end
 function livearea_view()
 	local v = livearea_get("view")
 	for i=1, #LIVEAREA_VIEWS do if LIVEAREA_VIEWS[i] == v then return v end end
-	return "labels"
+	return "vita"
+end
+LIVEAREA_STYLES = { "original", "custom", "android", "vitaflix", "ps2bbn" }
+-- 1 to 5. A file from before 1.3 has no style: the plugin works it out in the same way
+function livearea_style()
+	local v = tonumber(livearea_get("style") or "")
+	if v and LIVEAREA_STYLES[v+1] then return v+1 end
+	if (livearea_get("pages") or "0") != "0" then return 3 end
+	return (livearea_view() != "vita" or (livearea_get("shape") or "0") != "0") and 2 or 1
 end
 
 local function name(id) return T("RT_LA_"..id:upper()) end
 
--- The list of the views, with a picture of the one under the cursor
-local function views_menu()
+-- A list with a picture of the one under the cursor
+local function pictures_menu(title, desc, list, now, folder, use)
 	local limit = 9
-	local now, scroll = livearea_view(), newScroll(LIVEAREA_VIEWS,limit)
-	while LIVEAREA_VIEWS[scroll.sel] != now and scroll:down() do end
+	local scroll = newScroll(list,limit)
+	while list[scroll.sel] != now and scroll:down() do end
 	buttons.interval(10,6)
 	while true do
 		ui.read()
-		ui.header(T("RT_LA_VIEW"))
+		ui.header(title)
 		for i=scroll.ini, scroll.lim do
-			local id, y = LIVEAREA_VIEWS[i], 62 + (i-scroll.ini)*44
+			local id, y = list[i], 62 + (i-scroll.ini)*44
 			ui.row(20,y,410,40,i == scroll.sel)
 			if id == now then ui.led(38,y+20,"on") end
 			screen.print(56,y+11,name(id),1.0,id == now and ui.cyan or ui.text,0x0,__ALEFT,360)
 		end
-		local all = limit*44
-		draw.fillrect(434,62,4,all,ui.line)
-		draw.fillrect(434,62+all*(scroll.ini-1)/#LIVEAREA_VIEWS,4,all*limit/#LIVEAREA_VIEWS,ui.cyan)
-		local img = ui.picture("imgs/livearea/"..LIVEAREA_VIEWS[scroll.sel]..".png",480,272)
+		if #list > limit then
+			local all = limit*44
+			draw.fillrect(434,62,4,all,ui.line)
+			draw.fillrect(434,62+all*(scroll.ini-1)/#list,4,all*limit/#list,ui.cyan)
+		end
+		local img = ui.picture("imgs/livearea/"..folder..list[scroll.sel]..".png",480,272)
 		draw.fillrect(454,114,484,276,ui.line)
 		if img then img:blit(456,116) end
-		ui.desc(470,T("RT_LA_VIEW_DESC"))
+		ui.desc(470,desc(list[scroll.sel]))
 		ui.footer({ {scancel,T("STRING_BACK")}, {saccept,T("RT_LA_USE")} }, T("STRING_CLOSE"))
 		screen.flip()
 
@@ -70,9 +80,16 @@ local function views_menu()
 		if ui.down() then scroll:down() end
 		if buttons.cancel then return end
 		if buttons.start then exit_bye_bye() end
-		if buttons.accept and livearea_set("view",LIVEAREA_VIEWS[scroll.sel]) then now = LIVEAREA_VIEWS[scroll.sel] end
+		if buttons.accept and use(list[scroll.sel],scroll.sel) then now = list[scroll.sel] end
 		vol_mp3()
 	end
+end
+
+local function views_menu()
+	pictures_menu(T("RT_LA_VIEW"), function () return T("RT_LA_VIEW_DESC") end, LIVEAREA_VIEWS, livearea_view(), "", function (id) return livearea_set("view",id) and livearea_set("style","1") end)
+end
+local function styles_menu()
+	pictures_menu(T("RT_LA_STYLE"), function (id) return T("RT_LA_S_"..id:upper()) end, LIVEAREA_STYLES, LIVEAREA_STYLES[livearea_style()], "style-", function (_, n) return livearea_set("style",tostring(n-1)) end)
 end
 
 -- 24 bytes at most, without cutting a letter in half
@@ -149,9 +166,115 @@ local function feeds_menu()
 	end)
 end
 
+------------------------------------------------------------------ news and descriptions, for a Vita that can't get them by itself
+-- The same list as FEED in rtlivearea/src/news.c
+LIVEAREA_FEEDS = { "ANSA", "https://www.ansa.it/sito/ansait_rss.xml", "Multiplayer.it", "https://multiplayer.it/feed/rss/articoli/", "Eurogamer", "https://www.eurogamer.net/feed",
+	"BBC News", "https://feeds.bbci.co.uk/news/rss.xml", "BBC Technology", "https://feeds.bbci.co.uk/news/technology/rss.xml", "Wololo", "https://wololo.net/feed/",
+	"BiteYourConsole", "https://www.biteyourconsole.net/feed/", "PSX-Place", "https://www.psx-place.com/forums/-/index.rss", "GBAtemp", "https://gbatemp.net/forums/-/index.rss",
+	"AnimeClick", "https://www.animeclick.it/rss", "Anime News Network", "https://www.animenewsnetwork.com/all/rss.xml", "Siliconera", "https://www.siliconera.com/feed/",
+	"Il Post", "https://www.ilpost.it/feed/", "HDblog", "https://www.hdblog.it/feed/" }
+local FEED_ON = { [1] = true, [7] = true, [8] = true, [10] = true }	-- as in config_defaults
+local function get_page(url, path)
+	files.delete(path)
+	local res = http.download(url,path)
+	local ok = res and res.headers and res.headers.status_code == 200 and file_size(path) > 200
+	if not ok then files.delete(path) end
+	return ok
+end
+function livearea_news()
+	files.mkdir(DIR.."feeds/")
+	local list = {}
+	for i=1, #LIVEAREA_FEEDS/2 do
+		local on = livearea_get("feed"..i)
+		if on == "1" or (on == nil and FEED_ON[i]) then list[#list+1] = { name = LIVEAREA_FEEDS[i*2-1], url = LIVEAREA_FEEDS[i*2] } end
+	end
+	local own = feeds_read()
+	for i=1, #own do list[#list+1] = own[i] end
+	local done = 0
+	for i=1, #list do
+		ui.step(i-1,#list,list[i].name)
+		if get_page(list[i].url,DIR.."feeds/"..list[i].name:gsub("[^%w]","_")..".xml") then done = done + 1 end
+	end
+	ui.step()
+	return done, #list
+end
+
+-- A text of JSON as it is read
+local function json_text(s)
+	s = s:gsub("\\u(%x%x%x%x)",function (h)
+		local n = tonumber(h,16)
+		if n < 128 then return string.char(n) elseif n < 2048 then return string.char(192+math.floor(n/64),128+n%64) end
+		if n >= 55296 and n < 57344 then return "" end
+		return string.char(224+math.floor(n/4096),128+math.floor(n/64)%64,128+n%64)
+	end)
+	return (s:gsub("\\n"," "):gsub("\\t"," "):gsub("\\(.)","%1"):gsub("%s+"," "))
+end
+-- The answer of Wikipedia -> title, text. nil when it speaks of something else: no word of the name is in the title
+function wiki_read(text, name)
+	local title, extract = (text or ""):match('"title":"(.-[^\\])"'), (text or ""):match('"extract":"(.-[^\\])"')
+	if not title or not extract then return nil end
+	title, extract = json_text(title), json_text(extract)
+	local low, same = title:lower(), false
+	for w in name:lower():gmatch("%w+") do if (#w > 3 or (#w > 0 and #name < 6)) and low:find(w,1,true) then same = true break end end
+	if not same or #extract < 40 then return nil end
+	return title, extract
+end
+local function plain_name(name) return (name:gsub("\226\132\162",""):gsub("\194\174",""):gsub("[\r\n]"," "):gsub("%s+"," ")) end
+local function url_text(s) return (s:gsub("[^%w%-%._~]",function (c) return string.format("%%%02X",c:byte()) end)) end
+local WIKI = { ITALIAN = "it", FRENCH = "fr", GERMAN = "de", SPANISH = "es", PORTUGUESE_BR = "pt", RUSSIAN = "ru", POLISH = "pl", JAPANESE = "ja", KOREAN = "ko", CHINESE_S = "zh" }
+-- One file for each app that has none yet: a short line, then the description. What the user wrote is left alone
+function livearea_infos()
+	files.mkdir(DIR.."info/")
+	local list, tmp, done = {}, "ux0:data/AUTOPLUGRT/tmp.txt", 0
+	local all = game.list(__GAME_LIST_ALL) or {}
+	for i=1, #all do
+		local a = all[i]
+		if a.id and a.id:match("^PCS%u%d%d%d%d%d$") and not files.exists(DIR.."info/"..a.id..".txt") then list[#list+1] = a end
+	end
+	for i=1, #list do
+		local name = plain_name(list[i].title or "")
+		ui.step(i-1,#list,name)
+		local title, text = nil, nil
+		local langs = { WIKI[__LANG] or "en", "en" }
+		for k=1, #langs do
+			if name != "" and not title and (k == 1 or langs[1] != "en") then
+				local ask = "https://"..langs[k]..".wikipedia.org/w/api.php?action=query&format=json&formatversion=2&generator=search&gsrlimit=1&prop=extracts&exintro=1&explaintext=1&exchars=600&gsrsearch="..url_text(name.." video game")
+				if langs[k] == "it" then ask = ask:gsub("video%%20game$","videogioco") end
+				if get_page(ask,tmp) then title, text = wiki_read(files.read(tmp),name) end
+			end
+		end
+		if title then
+			while #text > 620 do text = text:sub(1,-2) end
+			text = text:gsub("[\194-\244][\128-\191]*$","")
+			files.write(DIR.."info/"..list[i].id..".txt","Wikipedia\n"..text)
+			done = done + 1
+		end
+		if buttons.cancel then break end
+	end
+	files.delete(tmp)
+	ui.step()
+	return done, #list
+end
+local function downloads_menu()
+	local function go(what)
+		if not wlan.isconnected() then os.message(T("RT_LA_NO_NET")) return end
+		local old = onNetGetFile
+		onNetGetFile = nil
+		local done, all = what()
+		onNetGetFile = old
+		os.message(T("RT_LA_GOT",done,all))
+	end
+	ui.menu(T("RT_LA_GET"), function ()
+		return { { text = T("RT_LA_GET_NEWS"), desc = T("RT_LA_GET_NEWS_DESC"), funct = function () go(livearea_news) end },
+			{ text = T("RT_LA_GET_INFO"), desc = T("RT_LA_GET_INFO_DESC"), funct = function () go(livearea_infos) end } }
+	end)
+end
+
 function livearea_menu()
 	ui.menu(T("RT_LA_NAME"), function ()
 		local items = {
+			{ text = T("RT_LA_STYLE"), value = name(LIVEAREA_STYLES[livearea_style()]), desc = T("RT_LA_STYLE_DESC"), funct = styles_menu },
+			{ text = T("RT_LA_GET"), desc = T("RT_LA_GET_DESC"), funct = downloads_menu },
 			{ text = T("RT_LA_VIEW"), value = name(livearea_view()), desc = T("RT_LA_VIEW_DESC"), funct = views_menu },
 			{ text = T("RT_LA_TITLES"), desc = T("RT_LA_TITLES_DESC"), funct = titles_menu },
 			{ text = "Vita Discover", desc = T("RT_LA_FEED_DESC"), value = #feeds_read().." / 6", funct = feeds_menu },

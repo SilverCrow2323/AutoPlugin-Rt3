@@ -4,7 +4,7 @@
 #include <stdlib.h>
 #include <string.h>
 #include "../src/rla.h"
-struct Widget { uint32_t id, style; int events, focus_on, own_len; uint16_t own[64]; void *pic; float pos[4], scale[4], size[4], rot[4], alpha; int visible, busy, n, freed, focused; float color[4]; Widget *up, *kids[600]; uint16_t text[160]; int len; };
+struct Widget { uint32_t id, style; int events, focus_on; void *pic, *px; int wide, font; float pos[4], scale[4], size[4], rot[4], alpha; int visible, busy, n, freed, focused; float color[4]; Widget *up, *kids[600]; uint16_t text[160]; int len; };
 static Widget *root;
 int touched_freed, texts_set;
 char log_text[20000];
@@ -48,18 +48,16 @@ uint32_t w_deaf(Widget *w) { uint32_t h = ok(w)->events; w->events = 0; return h
 void w_hear(Widget *w, uint32_t had) { ok(w)->events |= had; }
 int overlay, pictures;
 bool w_overlay(void) { return overlay; }
-bool w_picture(Widget *w, const uint8_t *png, int size) { ok(w); if (png && (size < 100 || png[1] != 'P')) return false; pictures += (png != 0) - (w->pic != 0); free(w->pic); w->pic = png ? memcpy(malloc(9000 > size ? 9000 : size), png, size) : 0; return true; }
+bool w_wide(Widget *w, const uint16_t *px, int width, int height) { ok(w); free(w->px); w->px = memcpy(malloc((size_t)(width * height) * 2), px, (size_t)(width * height) * 2); w->wide = width << 16 | height; return true; }
+int h_wide(Widget *w) { return w->wide; }
+void *h_px(Widget *w) { return w->px; }
+uint32_t h_style(Widget *w) { return w->style; }
+const void *h_card(void) { return &card; }
+int h_font(Widget *w) { return w->font; }
+void w_font(Widget *w, int family, int len) { (void)len; ok(w)->font = family; }
+bool w_picture(Widget *w, const uint8_t *png, int size) { ok(w); if (png && (size < 100 || png[1] != 'P')) return false; pictures += (png != 0) - (w->pic != 0); free(w->pic); w->pic = png ? memcpy(malloc(TILE_FILE + 64 > size ? TILE_FILE + 64 : size), png, size) : 0; return true; }
 void *h_pic(Widget *w) { return w->pic; }
-int titles = 1; // 0: SceShell's names can't be found
-int w_title_hide(Widget *w, const Name *n, int *where, uint16_t *text, int most) {
-	(void)most; ok(w);
-	if (!titles || !n) { if (!*where) *where = -1; return 0; }
-	if (!w->own_len) return 0;
-	memcpy(text, w->own, w->own_len * 2); int l = w->own_len; w->own_len = 0; *where = 1; return l;
-}
-void w_title_show(Widget *w, const Name *n, int *where, const uint16_t *text, int len) { (void)n; memcpy(ok(w)->own, text, len * 2); w->own_len = len; *where = 0; }
-void h_own(Widget *w, const char *s) { w->own_len = 0; while (*s) w->own[w->own_len++] = *s++; }
-int h_state(Widget *w, int k) { return k == 0 ? w->events : k == 1 ? w->focus_on : k == 2 ? w->own_len : k == 3 ? w->pic != 0 : w->focused; }
+int h_state(Widget *w, int k) { return k == 0 ? w->events : k == 1 ? w->focus_on : k == 2 ? 0 : k == 3 ? w->pic != 0 : w->focused; }
 // Paf's search as it seems to be: the nearest that lies wholly beyond the selected one, by sizes without their scale
 static void collect(Widget *w, float x, float y, Widget **out, float (*at)[2], int *n) {
 	x += w->pos[0]; y += w->pos[1];

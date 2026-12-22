@@ -1,5 +1,14 @@
 # Changelog
 
+## 3.0.3
+
+- **RtLiveArea 1.3**, made again after the first try on a console. Five styles that change everything, background, layout, colours, writing: *Original*, *Custom* (goes with Engram), *Android*, *VitaFlix*, *PS2 BBN*. Each has its own options. SELECT + left or right changes style. Icons, shapes and names are drawn in a new way: this part has not been on a console yet.
+- *VitaFlix* shows a large picture with the description of the game; *PS2 BBN* puts the apps in channels.
+- *Vita Discover*: fourteen sources, Italian ones too, each on or off in *Theme & Background > Home Screen*. AutoPlugin can download news and descriptions when the Vita cannot.
+- **Care of the console** (*Vita tools*): battery and memories; useless files (crashes, logs, empty folders, archives that are there twice); start blocks, the files left by a start that went wrong. `VitaShade.pending`, which stops the Vita at the logo, is taken away by itself when AutoPlugin opens.
+- **Information of a plugin**: a coloured sheet with state, version, sections, firmware and restart, and of the author's page only how to use it.
+- Tai Zeppelin and RtLiveArea also have releases of their own.
+
 ## 3.0.2
 
 - **PS button**: it works again. It waits only while config.txt is really different from the one found at the start.

@@ -8,51 +8,45 @@ const char *const VIEW_KEYS[VIEW_COUNT] = {"vita", "labels", "tidy", "list2", "l
 #define F(name, most) {#name, offsetof(Config, name), most}
 const Field FIELDS[] = {F(view, VIEW_COUNT - 1), F(size, 2), F(labels, 1), F(text, 2), F(color, 7), F(zoom, 2), F(dim, 2),
 	F(dots, 1), F(combo, 1),
-	F(pages, 2), F(shape, SHAPE_COUNT - 1), F(sort, 1),
+	F(shape, SHAPE_COUNT - 1), F(sort, 1), F(style, STYLE_COUNT - 1), F(menu, 1),
+	F(a_pages, 1), F(a_shape, SHAPE_COUNT - 2), F(a_size, 2), F(a_labels, 1), F(a_text, 2), F(a_color, 7), F(a_back, 4), F(a_font, 8),
+	F(f_accent, 4), F(f_art, 1), F(f_info, 1), F(f_size, 2), F(f_font, 8),
+	F(b_color, 3), F(b_lights, 1), F(b_start, 1), F(b_info, 1), F(b_font, 8),
 	F(shade, 1), F(tall, 1), F(glass, 2), F(music, 1), F(launch, 1), F(power, 1), F(day, 1), F(q1, 7), F(q2, 7), F(q3, 7), F(q4, 7),
-	F(news, 1), F(feed1, 1), F(feed2, 1), F(feed3, 1), F(feed4, 1), F(feed5, 1), F(feed6, 1)};
+	F(news, 1), F(feed1, 1), F(feed2, 1), F(feed3, 1), F(feed4, 1), F(feed5, 1), F(feed6, 1),
+	F(feed7, 1), F(feed8, 1), F(feed9, 1), F(feed10, 1), F(feed11, 1), F(feed12, 1), F(feed13, 1), F(feed14, 1)};
 const int FIELD_COUNT = sizeof FIELDS / sizeof *FIELDS;
-
-// What makes a look: view, size, labels, text, color, zoom, dim, dots, pages, shape. The rest is habit
-#define LOOKS 10
-static const uint8_t LOOK[LOOKS] = {0, 1, 2, 3, 4, 5, 6, 7, 9, 10};
-static const uint8_t PRESETS[PRESET_COUNT][LOOKS] = {
-	{VIEW_VITA, 1, 1, 1, 0, 0, 0, 0, 0, SHAPE_VITA},       // Vita
-	{VIEW_LABELS, 1, 1, 1, 0, 1, 0, 0, 0, SHAPE_VITA},     // with names
-	{VIEW_LABELS, 1, 1, 1, 0, 1, 0, 1, 2, SHAPE_CIRCLE},   // Android
-	{VIEW_BROWSER, 1, 1, 1, 6, 0, 0, 1, 0, SHAPE_ROUND},   // PS2 PSBBN
-	{VIEW_CROSS, 1, 1, 1, 0, 0, 1, 1, 0, SHAPE_VITA},      // PS3 XMB
-	{VIEW_STRIP, 1, 1, 1, 0, 0, 0, 1, 0, SHAPE_SQUARE},    // PS4
-	{VIEW_CARDS, 1, 1, 1, 0, 0, 0, 1, 0, SHAPE_ROUND},     // PS5
-	{VIEW_SHELVES, 1, 1, 2, 0, 0, 1, 1, 0, SHAPE_SQUARE},  // Vitaflix
-	{VIEW_TILES, 1, 1, 1, 1, 0, 0, 1, 0, SHAPE_SQUARE},    // Switchvita
-	{VIEW_TIDY, 1, 0, 1, 1, 2, 0, 1, 0, SHAPE_ROUND},      // Wiivita
-	{VIEW_FLOW, 1, 1, 1, 0, 0, 1, 1, 0, SHAPE_VITA},       // cinema
-	{VIEW_RING, 1, 1, 1, 2, 1, 1, 0, 0, SHAPE_VITA},       // arcade
-	{VIEW_LIST1, 0, 1, 0, 0, 0, 0, 1, 0, SHAPE_VITA},      // minimal
-	{VIEW_LIST2, 1, 1, 1, 1, 1, 1, 1, 0, SHAPE_CUT},       // Sector K
-	{VIEW_CLOCK, 1, 1, 1, 0, 1, 0, 1, 0, SHAPE_VITA},      // clock
-};
 
 static int *at(Config *c, int i) { return (int *)((char *)c + FIELDS[i].offset); }
 
 void config_defaults(Config *c) {
-	*c = (Config){.view = VIEW_LABELS, .size = 1, .labels = 1, .text = 1, .zoom = 1, .combo = 1,
-		.shade = 1, .glass = 1, .music = 1, .launch = 1, .power = 1, .day = 1, .q1 = 1, .q2 = 2, .q3 = 3, .q4 = 4, .news = 1, .feed1 = 1};
+	*c = (Config){.view = VIEW_VITA, .size = 1, .labels = 1, .text = 1, .zoom = 1, .combo = 1, .menu = 1,
+		.a_pages = 1, .a_shape = SHAPE_CIRCLE - 1, .a_size = 1, .a_labels = 1, .a_text = 1, .a_back = 1,
+		.f_art = 1, .f_info = 1, .f_size = 1, .b_lights = 1, .b_info = 1,
+		.shade = 1, .glass = 1, .music = 1, .launch = 1, .power = 1, .day = 1, .q1 = 1, .q2 = 2, .q3 = 3, .q4 = 4, .news = 1, .feed1 = 1, .feed7 = 1, .feed8 = 1, .feed10 = 1};
 }
-void config_preset(Config *c, int p) {
-	if (p < 1 || p > PRESET_COUNT) return;
-	for (int i = 0; i < LOOKS; i++) *at(c, LOOK[i]) = PRESETS[p - 1][i];
-	for (int i = 0; i < PAGE_VIEWS; i++) c->page[i] = 0;
-}
-int config_which_preset(const Config *c) {
-	for (int i = 0; i < PAGE_VIEWS; i++) if (c->page[i]) return 0;
-	for (int p = 0; p < PRESET_COUNT; p++) {
-		int same = 0;
-		while (same < LOOKS && *at((Config *)c, LOOK[same]) == PRESETS[p][same]) same++;
-		if (same == LOOKS) return p + 1;
+void config_style(const Config *c, Config *e) {
+	*e = *c;
+	e->pages = PAGES_SONY;
+	if (c->style == STYLE_CUSTOM) return;
+	for (int i = 0; i < PAGE_VIEWS; i++) e->page[i] = 0;
+	e->view = VIEW_VITA;
+	e->shape = SHAPE_VITA;
+	e->dots = e->zoom = e->dim = 0;
+	switch (c->style) {
+	case STYLE_ANDROID:
+		e->pages = c->a_pages ? PAGES_BOARD : PAGES_ONE;
+		e->view = VIEW_LABELS;
+		e->shape = c->a_shape + 1;
+		e->size = c->a_size;
+		e->labels = c->a_labels;
+		e->text = c->a_text;
+		e->color = c->a_color;
+		e->zoom = 1;
+		break;
+	case STYLE_FLIX: e->pages = PAGES_FLIX; break;
+	case STYLE_BBN: e->pages = PAGES_BBN; break;
 	}
-	return 0;
 }
 
 static bool same_id(const char *a, const char *b) {
@@ -105,7 +99,8 @@ int *config_field(Config *c, const char *key, int *most) {
 }
 
 void config_parse(Config *c, const char *t, int len) {
-	int p = 0;
+	int p = 0, old = 0; // of 1.2 and before, without a style: 1 pages of ours, 2 something changed
+	bool style = false;
 	while (p < len) {
 		int end = p;
 		while (end < len && t[end] != '\n') end++;
@@ -118,6 +113,8 @@ void config_parse(Config *c, const char *t, int len) {
 			while (v < e && space(t[v])) v++;
 			while (e > v && space(t[e - 1])) e--;
 			int page = numbered(t + a, b - a, "page"), title = numbered(t + a, b - a, "title"), app = numbered(t + a, b - a, "app"), view = view_of(t + v, e - v);
+			if (is(t + a, b - a, "style")) style = true;
+			if (is(t + a, b - a, "pages") && t[v] > '0') { old = 1; c->a_pages = t[v] == '2'; }
 			if (is(t + a, b - a, "view")) { if (view >= 0) c->view = view; }
 			else if (is(t + a, b - a, "hide")) {
 				char id[ID_SIZE] = {0};
@@ -138,6 +135,8 @@ void config_parse(Config *c, const char *t, int len) {
 		}
 		p = end + 1;
 	}
+	if (!style && old) c->style = STYLE_ANDROID;
+	else if (!style && len > 0 && (c->view != VIEW_VITA || c->shape)) c->style = STYLE_CUSTOM;
 }
 
 typedef struct { char *out; int n, size; } Out;

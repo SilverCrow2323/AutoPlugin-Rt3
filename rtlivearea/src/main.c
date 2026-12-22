@@ -95,6 +95,7 @@ static void their_frame(int k, void *arg) {
 	Frame f = theirs[k].f;
 	if (!f) return;
 	if (k != their_main || !started || finished) { f(arg); return; }
+	if (home_ours && home_showing && !w_quick()) { our_frame(); return; } // our page covers the bubbles: Engram rests until Sony's come back
 	home_release();
 	f(arg);
 	our_frame();
@@ -283,8 +284,35 @@ static bool a_picture(void) { // one the home screen waits for
 	job.size = n ? image_tile(image_work, n, job.shape, job.png) : 0;
 	__sync_synchronize();
 	job.state = job.size ? JOB_DONE : JOB_FAILED;
-	if (++count == 40) sceIoRemove(TRYING_PATH);
+	if (++count == 6) sceIoRemove(TRYING_PATH);
 	return true;
+}
+static int from_file(void *file, uint32_t at, void *out, int size) { return sceIoPread(*(SceUID *)file, out, size, at); }
+static void a_card(void) { // version, year and description of the app the home screen has chosen, and its large picture
+	static uint8_t sfo[4096];
+	static char text[1024];
+	if (card.state != JOB_ASKED) return;
+	char path[80];
+	sceClibSnprintf(path, sizeof path, "ur0:appmeta/%s/param.sfo", card.id);
+	int size = read_file(path, (char *)sfo, sizeof sfo);
+	if (size <= 0) { sceClibSnprintf(path, sizeof path, "ux0:app/%s/sce_sys/param.sfo", card.id); size = read_file(path, (char *)sfo, sizeof sfo); }
+	sceClibSnprintf(path, sizeof path, INFO_DIR "/%s.txt", card.id);
+	int len = read_file(path, text, sizeof text);
+	info_read(&card.info, card.id, sfo, size, text, len);
+	card.has_art = false;
+	if (card.art && !home_no_pictures) {
+		static const char *const FROM[4] = {"ur0:appmeta/%s/pic0.png", "ux0:app/%s/sce_sys/pic0.png", "ur0:appmeta/%s/livearea/contents/bg0.png", "ur0:appmeta/%s/livearea/contents/bg.png"};
+		if (!image_work) image_work = take_memory("rtlivearea_icons", IMAGE_WORK, &image_block);
+		for (int i = 0; i < 4 && image_work && !card.has_art; i++) {
+			sceClibSnprintf(path, sizeof path, FROM[i], card.id);
+			SceUID f = sceIoOpen(path, SCE_O_RDONLY, 0);
+			if (f < 0) continue;
+			card.has_art = image_wide(from_file, &f, image_work, WIDE_W, WIDE_H, card.back, card.px);
+			sceIoClose(f);
+		}
+	}
+	__sync_synchronize();
+	card.state = JOB_DONE;
 }
 // Sony's apps, for the page in Settings: apps.txt with their names, and a picture each
 static void sony_apps(const Names *list) {
@@ -324,8 +352,9 @@ static int worker(SceSize n, void *arg) {
 	for (int i = 0; running && !first_frame && i < 3000; i++) { meet_engram(); sceKernelDelayThread(20 * 1000); } // it may be loaded after us
 	for (int tick = 0; running; tick++) {
 		if (first_frame) { look_around(); Config now = cfg; sys_step(&now, app_in_front); }
+		a_card();
 		while (running && a_picture()) { sceKernelDelayThread(2 * 1000); look_around(); }
-		if (tick % 5) { sceKernelDelayThread(100 * 1000); continue; } // the rest every half second
+		if (tick % 5) { for (int i = 0; i < 5 && job.state != JOB_ASKED && card.state != JOB_ASKED; i++) sceKernelDelayThread(20 * 1000); continue; } // the rest every half second
 		if (!stable && first_frame && sceKernelGetProcessTimeWide() - first_frame > 30 * 1000 * 1000ull) {
 			stable = true;
 			sceIoRemove(BOOTING_PATH);
@@ -366,7 +395,7 @@ static int worker(SceSize n, void *arg) {
 			sceClibMemcpy(board, board_text, sizeof board);
 			write_file(BOARD_PATH, board, sceClibStrnlen(board, sizeof board));
 		}
-		if (cfg.pages == 2 && tick % 50 == 0) {
+		if (cfg.style == STYLE_ANDROID && tick % 50 == 0) {
 			uint64_t most = 0, left = 0;
 			battery = scePowerGetBatteryLifePercent();
 			charging = scePowerIsBatteryCharging();
@@ -407,6 +436,7 @@ int module_start(SceSize n, const void *arg) {
 		log_line("two starts did not finish: off\n");
 		return SCE_KERNEL_START_SUCCESS;
 	}
+	if (exists(TRYING_PATH) && tries < '1') sceIoRemove(TRYING_PATH); // turned off early, not stopped
 	if (exists(TRYING_PATH)) { // the Vita stopped while the first pictures went in
 		sceIoRemove(TRYING_PATH);
 		home_no_pictures = true;

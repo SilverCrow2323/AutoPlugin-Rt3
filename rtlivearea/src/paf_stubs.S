@@ -19,11 +19,12 @@
 	paf_stub _ZN3paf6Plugin4FindEPKc, 0x4D9A9DD0, 0x004D98CC
 	paf_stub _ZN3paf6Plugin12CreateWidgetEPNS_2ui6WidgetEPKcRKNS_7IDParamES8_, 0x4D9A9DD0, 0x923F763A
 	.section .vitalink.fstubs.ScePafGraphics,"ax",%progbits
-	paf_stub _ZN3paf5graph7Surface4LoadEPNS0_11SurfacePoolEPvxPNS1_10LoadOptionE, 0xA070D6A7, 0x9BF8E94C
+	paf_stub _ZN3paf5graph7SurfaceC1EPNS0_11SurfacePoolEii9ImageMode10ImageOrderiib, 0xA070D6A7, 0x7C8B2A63
+	paf_stub _ZN3paf5graph7Surface4CopyEiPKv10ImageOrderii, 0xA070D6A7, 0xE57728C4
+	paf_stub _ZN3paf5graph7Surface6AddRefEv, 0xA070D6A7, 0x29FC820B
+	paf_stub _ZN3paf5graph11SurfacePool7GetPoolEi, 0xA070D6A7, 0x0AED177D
 	paf_stub _ZN3paf5graph7Surface7ReleaseEv, 0xA070D6A7, 0x9FAF51CF
 	paf_stub _ZN3paf5gutil21GetDefaultSurfacePoolEv, 0xA070D6A7, 0xCDE30B64
-	paf_stub _ZN3paf5graph7TextObj15GetStringBufferERPKwRj, 0xA070D6A7, 0x67094D42
-	paf_stub _ZNK3paf5graph7TextObj14GetDrawObjTypeEv, 0xA070D6A7, 0x2467B7D7
 	.section .vitalink.fstubs.ScePafMisc,"ax",%progbits
 	paf_stub _ZN3paf11inputdevice3pad16SetDeviceHandlerEPFvPNS1_4DataEE, 0x3D643CE8, 0x7F98B644
 	.section .vitalink.fstubs.ScePafWidget,"ax",%progbits
@@ -35,4 +36,9 @@
 	paf_stub _ZN3paf2ui6Widget6SetRotERKNS_4math2v4EiPNS_5TimerEiifPFvS7_PNS0_12AnimListenerEPvSA_SA_ESA_, 0x073F8C68, 0xF50BF15B
 	paf_stub _ZN3paf2ui6Widget12SetMetaAlphaEfPNS_5TimerEiifPFvS3_PNS0_12AnimListenerEPvS6_S6_ES6_, 0x073F8C68, 0x543F0959
 	paf_stub _ZN3paf2ui6Widget8SetColorERKNS_4math2v4EPNS_5TimerEiifPFvS7_PNS0_12AnimListenerEPvSA_SA_ESA_, 0x073F8C68, 0x627CDA4E
+	paf_stub _ZN3paf2ui5Plane10SetTextureERKNS_13intrusive_ptrINS_5graph7SurfaceEEEij, 0x073F8C68, 0x440A9334
+	paf_stub _ZN3paf2ui4Text17SetStyleAttributeENS_5graph18TextStyleAttributeEjji, 0x073F8C68, 0x56739225
+	paf_stub _ZN3paf2ui4Text18SetLayoutAttributeENS_5graph19TextLayoutAttributeEb, 0x073F8C68, 0x88AAD8BC
+	.section .vitalink.fstubs.ScePafStdc,"ax",%progbits
+	paf_stub _Znwj, 0xA7D28DAE, 0xFC5CD359
 	.section .note.GNU-stack,"",%progbits

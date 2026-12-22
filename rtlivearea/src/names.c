@@ -256,3 +256,37 @@ int names_fit(const Name *n, float most, uint16_t *out) {
 	}
 	return len;
 }
+
+// Which channel an app belongs to: Sony's by their id, games by theirs, the others by a word in the name
+static bool has_word(const Name *a, const char *w) {
+	for (int i = 0; i < a->len; i++) {
+		int k = 0;
+		while (w[k] && i + k < a->len && (a->text[i + k] >= 'A' && a->text[i + k] <= 'Z' ? a->text[i + k] + 32 : a->text[i + k]) == (uint8_t)w[k]) k++;
+		if (!w[k]) return true;
+	}
+	return false;
+}
+int name_group(const Name *a) {
+	static const struct { const char *id; uint8_t group; } SONY[] = {{"10009", GROUP_MUSIC}, {"10010", GROUP_VIDEO}, {"10004", GROUP_PHOTO}, {"10007", GROUP_GAMES}, {"10000", GROUP_NET},
+		{"10001", GROUP_NET}, {"10002", GROUP_NET}, {"10003", GROUP_NET}, {"10006", GROUP_NET}, {"10014", GROUP_NET}, {"10072", GROUP_NET}, {"10012", GROUP_NET}, {"10098", GROUP_NET}};
+	static const struct { const char *word; uint8_t group; } WORDS[] = {{"youtube", GROUP_VIDEO}, {"netflix", GROUP_VIDEO}, {"crunchyroll", GROUP_VIDEO}, {"infinity", GROUP_VIDEO}, {"twitch", GROUP_VIDEO}, {"hulu", GROUP_VIDEO},
+		{"video", GROUP_VIDEO}, {"movie", GROUP_VIDEO}, {"media center", GROUP_VIDEO}, {"kodi", GROUP_VIDEO}, {"plex", GROUP_VIDEO}, {"anime", GROUP_VIDEO}, {"music", GROUP_MUSIC}, {"elevenmpv", GROUP_MUSIC}, {"spotify", GROUP_MUSIC},
+		{"radio", GROUP_MUSIC}, {"photo", GROUP_PHOTO}, {"album", GROUP_PHOTO}, {"comic", GROUP_PHOTO}, {"manga", GROUP_PHOTO}, {"twitter", GROUP_NET}, {"livetweet", GROUP_NET}, {"facebook", GROUP_NET}, {"skype", GROUP_NET},
+		{"browser", GROUP_NET}, {"moonlight", GROUP_NET}, {"pkgj", GROUP_NET}, {"vitadb", GROUP_NET}, {"downloader", GROUP_NET}, {"vitashell", GROUP_SYSTEM}, {"autoplugin", GROUP_SYSTEM}, {"henkaku", GROUP_SYSTEM}, {"molecular", GROUP_SYSTEM},
+		{"registry", GROUP_SYSTEM}, {"savemgr", GROUP_SYSTEM}, {"save manager", GROUP_SYSTEM}, {"identity", GROUP_SYSTEM}};
+	const char *d = a->id;
+	if (d[0] == 'N' && d[1] == 'P' && d[2] == 'X' && d[3] == 'S') {
+		for (unsigned i = 0; i < sizeof SONY / sizeof *SONY; i++) { int k = 0; while (k < 5 && SONY[i].id[k] == d[4 + k]) k++; if (k == 5) return SONY[i].group; }
+		return GROUP_SYSTEM;
+	}
+	bool pcs = d[0] == 'P' && d[1] == 'C' && d[2] == 'S';
+	for (unsigned i = 0; i < sizeof WORDS / sizeof *WORDS; i++) {
+		if (pcs && WORDS[i].group != GROUP_VIDEO && WORDS[i].group != GROUP_NET) continue; // a game can have any word in its name
+		if (pcs && WORDS[i].word[0] == 'v') continue;
+		if (has_word(a, WORDS[i].word)) return WORDS[i].group;
+	}
+	if (pcs) return GROUP_GAMES;
+	static const char *const PSP[] = {"ULU", "ULE", "ULJ", "ULK", "ULA", "UCU", "UCE", "UCJ", "UCA", "UCK", "NPU", "NPE", "NPJ", "NPH", "NPK", "SLU", "SLE", "SLP", "SCU", "SCE", "SCP"};
+	for (unsigned i = 0; i < sizeof PSP / sizeof *PSP; i++) if (d[0] == PSP[i][0] && d[1] == PSP[i][1] && d[2] == PSP[i][2] && d[4] >= '0' && d[4] <= '9') return GROUP_GAMES;
+	return GROUP_HOMEBREW;
+}

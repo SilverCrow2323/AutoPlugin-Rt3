@@ -12,7 +12,7 @@ Se um plugin parar a inicialização, na próxima vez o menu abre sozinho e depo
 
 ## Atenção
 
-Ainda não foi testado em um Vita real. Vê só os plugins do config.txt que vêm depois dele, não os do boot_config.txt. L também o ignora. No PlayStation TV não há menu: ele só ignora o plugin que parou a última inicialização.
+Testado em um PS Vita 1000, 3.65 Ensō. Vê só os plugins do config.txt que vêm depois dele, não os do boot_config.txt. L também o ignora. No PlayStation TV não há menu: ele só ignora o plugin que parou a última inicialização.
 
 Se o Vita não iniciar, ligue segurando L: os plugins do config.txt são ignorados.
 

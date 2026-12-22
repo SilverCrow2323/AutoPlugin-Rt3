@@ -17,6 +17,12 @@
 #define STYLE_LEFT 0x19CBEC9Cu   // 20 px, with a 20 px margin of its own
 #define STYLE_BIG 0x6CD0050Bu    // 42.7 px, centred
 #define KIDS_MAX 64
+#define BACK_LAYER 0x524C4138u
+#define BACK_ID 0x524C4900u
+#define SHOW_LAYER 0x524C4139u
+#define SHOW_ID 0x524C4A00u
+#define PILL_LAYER 0x524C413Au
+#define PILL_ID 0x524C4B00u
 #define OVER_LAYER 0x524C4137u
 #define OVER_ID 0x524C4800u
 #define STYLE_QUICK_PLANE 0xE5AFF5EAu // styles of power_manage_plugin, as Engram (MIT) names them
@@ -30,6 +36,21 @@ void put_alpha(Widget *w, float a); // only when it changes
 float absf(float v);
 // Returns a direction when a press or a hold asks for a step
 int steps(const Input *in, bool fresh);
+
+extern int text_font; // the family of what is written, see w_font
+
+// back.c: what lies behind a page of ours
+#define ORBS 5
+void back_ready(Widget *holder); // under everything else of ours
+void back_frame(const Config *c, Widget *holder, bool on, float ox, float oy);
+bool back_art(const char *id, float x, float y, float w, float h, float a); // the large picture of that app, when it is the one on the card
+void back_forget(void);
+
+// show.c: VitaFlix and PS2 BBN
+void show_frame(const Config *c, const Names *names, uint32_t gen, const Input *in, Widget *holder, bool on, bool front, float ox, float oy);
+void show_forget(void);
+int launcher_recent(const Names *names, uint32_t gen, const Name **out, int most); // opened lately, the last first
+void launcher_opened(const char *id);
 
 // tiles.c
 #define TILES 24

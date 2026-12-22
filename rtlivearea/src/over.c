@@ -12,6 +12,7 @@ enum { NOTHING, SHADE, NEWS, TORCH };
 enum { A_NONE, A_QUICK, A_BRIGHT, A_VOLUME, A_PREV, A_PLAY, A_NEXT, A_APP, A_SLEEP, A_RESTART, A_OFF, A_CLOSE, A_ARTICLE, A_AGAIN };
 enum { Q_MUTE, Q_AWAKE, Q_TORCH, Q_NEWS, Q_SETTINGS, Q_PLAY, Q_SLEEP, Q_PHOTOS, Q_COUNT };
 
+const char *const STYLE_NAMES[2][STYLE_COUNT] = {{"Original", "Custom", "Android", "VitaFlix", "PS2 BBN"}, {"Originale", "Custom", "Android", "VitaFlix", "PS2 BBN"}};
 Sys sys = {.bright = -1, .volume = -1, .battery = -1};
 volatile int news_state, news_gen;
 News news_shown, news_ready;
@@ -109,7 +110,14 @@ static void show(Widget *p, float x, float y, float w, float h, float r, float g
 }
 static void box(float x, float y, float w, float h, float radius, float r, float g, float b, float a) {
 	int k = 1;
-	while ((w / (float)k) * (h / (float)k) > 7000.0f) k++;
+	if (radius <= 1) { // plain: the same small white one for all
+		bool write;
+		Widget *p = next_plane(1, &write);
+		if (p && write && !w_picture(p, 0, 0)) plane_key[plane_n - 1] = 0;
+		if (p) show(p, x, y, w, h, r, g, b, a);
+		return;
+	}
+	while ((w / (float)k) * (h / (float)k) > 7000.0f || w / (float)k > 250) k++;
 	int pw = (int)(w / (float)k), ph = (int)(h / (float)k);
 	if (pw < 2) pw = 2;
 	if (ph < 2) ph = 2;
@@ -119,17 +127,18 @@ static void box(float x, float y, float w, float h, float radius, float r, float
 	if (write) {
 		static const uint8_t WHITE[4] = {255, 255, 255, 255};
 		int size = image_panel(pw, ph, radius / (float)k < 0.6f ? 0.6f : radius / (float)k, WHITE, png);
-		if (size) w_picture(p, png, size);
+		if (size && !w_picture(p, png, size)) plane_key[plane_n - 1] = 0;
 	}
 	show(p, x, y, w, h, r, g, b, a);
 }
+static bool dark; // words and pictures on a light button
 static void glyph(int g, float x, float y, float side, float a) {
 	static const uint8_t WHITE[3] = {255, 255, 255};
 	bool write;
 	Widget *p = next_plane((uint32_t)g + 2, &write);
 	if (!p) return;
 	if (write) { int size = image_glyph(g, WHITE, png); if (size) w_picture(p, png, size); }
-	show(p, x, y, side, side, 1, 1, 1, a);
+	if (dark) show(p, x, y, side, side, 0.03f, 0.12f, 0.22f, a); else show(p, x, y, side, side, 1, 1, 1, a);
 }
 static bool picture(int app, float x, float y, float side) {
 	bool write;
@@ -142,11 +151,11 @@ static bool picture(int app, float x, float y, float side) {
 static void put(int i, uint32_t key, const uint16_t *s, int len, float x, float y, float scale, float width, float high, float a, bool blue) {
 	Widget *t = piece(PLANES + i);
 	if (!t) return;
-	key = mix(mix(key, (uint32_t)(width / scale)), blue) | 1;
+	key = mix(mix(key, (uint32_t)(width / scale)), blue | dark << 1) | 1;
 	if (text_key[i] != key) {
+		w_set_size(t, width / scale + (high < 48 ? 0 : 60), high + 4); // before the text, which is laid out in it
 		w_set_text(t, s, len);
-		w_set_size(t, width / scale, high);
-		w_set_color(t, blue ? 0.45f : 1, blue ? 0.8f : 1, 1, 1);
+		if (dark) w_set_color(t, 0.03f, 0.12f, 0.22f, 1); else w_set_color(t, blue ? 0.55f : 1, blue ? 0.8f : 1, 1, 1);
 		text_key[i] = key;
 	}
 	drawn[PLANES + i] = true;
@@ -208,28 +217,36 @@ static void area(float x, float y, float w, float h, int act, int arg, int r) {
 }
 static int in_row(int r) { int n = 0; for (int i = 0; i < hits; i++) n += hit[i].row == r; return n; }
 static int find_hit(int r, int c) { for (int i = 0; i < hits; i++) if (hit[i].row == r && c-- == 0) return i; return -1; }
-static void ring(float x, float y, float w, float h, bool on) { if (on) box(x, y, w + 8, h + 8, 14, 0.45f, 0.8f, 1, 0.95f); }
+static void ring(float x, float y, float w, float h, float radius, bool on) { if (on) box(x, y, w + 8, h + 8, radius + 4, 1, 1, 1, 0.95f); }
 static void button(float x, float y, float w, float h, int g, const char *s, bool lit, int act, int arg, int r) { // its glass, a small picture and a word
-	ring(x, y, w, h, chosen(r, in_row(r)));
-	if (lit) box(x, y, w, h, 10, 0.10f, 0.45f, 0.75f, 1); else box(x, y, w, h, 10, 0.17f, 0.20f, 0.27f, 1);
-	glyph(g, s ? x - w / 2 + 32 : x, y, 32, 1);
-	if (s) words(s, x + 24, y, 0.72f, w - 60, 1, false);
+	float radius = (w < h ? w : h) / 2;
+	ring(x, y, w, h, radius, chosen(r, in_row(r)));
+	if (lit) box(x, y, w, h, radius, 0.55f, 0.80f, 1, 1); else box(x, y, w, h, radius, 0.19f, 0.22f, 0.29f, 1);
+	dark = lit;
+	glyph(g, s ? x - w / 2 + 36 : x, y, 30, 1);
+	if (s) words(s, x + 24, y, 0.72f, w - 66, 1, false);
+	dark = false;
 	area(x, y, w, h, act, arg, r);
 }
 #define BAR 350.0f
-static void bar(float x, float y, int g, int value, int most, int act, int r) {
+static void bar(float x, float y, int g, int value, int most, int act, int r) { // thick, with its picture inside
 	float at = value < 0 ? 0 : (float)value / (float)most, left = x - BAR / 2;
 	if (at > 1) at = 1;
-	glyph(g, left - 42, y, 32, 0.9f);
-	box(x, y, BAR, 8, 4, 0.35f, 0.38f, 0.45f, 1);
-	if (at > 0.02f) { // stretched, not made anew at every step
+	ring(x, y, BAR + 24, 40, 20, chosen(r, in_row(r)));
+	box(x, y, BAR + 24, 40, 20, 0.19f, 0.22f, 0.29f, 1);
+	float full = 40 + (BAR - 16) * at; // never less than round
+	{ // the light part: two round ends and what is between them, so that nothing is made anew while it moves
+		float l = left - 12;
+		box(l + 20, y, 40, 40, 20, 0.55f, 0.80f, 1, value < 0 ? 0.4f : 1);
+		box(l + full - 20, y, 40, 40, 20, 0.55f, 0.80f, 1, value < 0 ? 0.4f : 1);
 		bool write;
 		Widget *p = next_plane(1, &write);
-		if (p && write) { static const uint8_t WHITE[4] = {255, 255, 255, 255}; int size = image_panel(8, 8, 0.6f, WHITE, png); if (size) w_picture(p, png, size); }
-		if (p) show(p, left + BAR * at / 2, y, BAR * at, 8, 0.45f, 0.8f, 1, 1);
+		if (p && write) w_picture(p, 0, 0);
+		if (p) show(p, l + full / 2, y, full - 39 > 1 ? full - 39 : 1, 40, 0.55f, 0.80f, 1, value < 0 ? 0.4f : 1);
 	}
-	ring(left + BAR * at, y, 26, 26, chosen(r, in_row(r)));
-	box(left + BAR * at, y, 24, 24, 12, 1, 1, 1, value < 0 ? 0.4f : 1);
+	dark = true;
+	glyph(g, left + 10, y, 26, 1);
+	dark = false;
 	area(x, y, BAR + 24, 46, act, 0, r);
 }
 
@@ -269,10 +286,10 @@ static void draw_shade(const Config *c, const Names *names, const Input *in) {
 	{ // the glass: one picture for every height
 		bool write;
 		Widget *p = next_plane(1, &write);
-		if (p && write) { static const uint8_t WHITE[4] = {255, 255, 255, 255}; int size = image_panel(8, 8, 0.6f, WHITE, png); if (size) w_picture(p, png, size); }
+		if (p && write) w_picture(p, 0, 0);
 		if (p) show(p, 0, 272 - high / 2, 960, high, 0.045f, 0.06f, 0.095f, GLASS[c->glass]);
 	}
-	box(0, 272 - high, 960, 2, 1, 0.45f, 0.8f, 1, 0.8f);
+	box(0, 272 - high, 960, 2, 1, 0.55f, 0.8f, 1, 0.35f);
 	char a[160], t[128], *o;
 	o = digits(a, c->day ? in->hour : (in->hour + 11) % 12 + 1, c->day ? 2 : 1); *o++ = ':'; o = digits(o, in->minute, 2);
 	if (!c->day) join(o, in->hour < 12 ? " AM" : " PM");
@@ -293,7 +310,7 @@ static void draw_shade(const Config *c, const Names *names, const Input *in) {
 	float y = 84;
 	if (long_ > 0.6f && c->music) {
 		y -= 78;
-		box(0, y, 896, 62, 10, 0.10f, 0.12f, 0.17f, 1);
+		box(0, y, 896, 62, 24, 0.10f, 0.12f, 0.17f, 1);
 		o = copy(a, sys.title, 64);
 		if (sys.artist[0]) copy(join(o, "  -  "), sys.artist, 64);
 		words(sys.track ? a : say("No music", "Nessun brano"), -120, y, 0.85f, 600, sys.track ? 1 : 0.6f, false);
@@ -306,8 +323,8 @@ static void draw_shade(const Config *c, const Names *names, const Input *in) {
 		for (int i = 0; i < SHADE_APPS; i++) {
 			float x = -380 + 152 * (float)i;
 			const Name *n = name_of(names, c->app[i]);
-			ring(x, y + 14, 72, 72, chosen(r, i) || picking == i);
-			if (!n || !picture(i, x, y + 14, 72)) { box(x, y + 14, 72, 72, 14, 0.17f, 0.20f, 0.27f, 1); if (!n) glyph(G_PLUS, x, y + 14, 32, 0.7f); }
+			ring(x, y + 14, 72, 72, 20, chosen(r, i) || picking == i);
+			if (!n || !picture(i, x, y + 14, 72)) { box(x, y + 14, 72, 72, 20, 0.17f, 0.20f, 0.27f, 1); if (!n) glyph(G_PLUS, x, y + 14, 32, 0.7f); }
 			text_of_name(n, t, sizeof t);
 			words(n ? t : say("Choose", "Scegli"), x, y - 40, 0.62f, 142, picking >= 0 && picking != i ? 0.4f : 0.85f, picking == i);
 			area(x, y, 140, 112, A_APP, i, r);
@@ -325,7 +342,7 @@ static void draw_shade(const Config *c, const Names *names, const Input *in) {
 		quick_key(WISHES[other], 342, y, 212, 54, r++);
 	}
 	int now = find_hit(row, col);
-	const char *hint = picking >= 0 ? say("Up and down: the app   L R: faster   OK: take it", "Su e giù: l'app   L R: più veloce   OK: prendila") :
+	const char *hint = picking >= 0 ? say("Up and down: the app · L R: faster · OK: take it", "Su e giù: l'app · L R: più veloce · OK: prendila") :
 		now >= 0 && hit[now].act == A_APP && !finger.down ? say("Square: another app", "Quadrato: un'altra app") : "";
 	if (hint[0]) words(hint, 0, 272 - high + 14, 0.6f, 700, 0.8f, true);
 	else box(0, 272 - high + 18, 64, 5, 2, 0.6f, 0.65f, 0.72f, 0.9f);
@@ -346,7 +363,7 @@ static void draw_news(const Input *in) {
 	case NEWS_NO_FEEDS: s = say("Turn on a source in Settings", "Accendi una fonte nelle Impostazioni"); break;
 	case NEWS_BLOCKED: s = say("Off: the last time the Vita stopped here", "Spento: l'ultima volta la Vita si è fermata qui"); break;
 	}
-	words(s, 60, 224, 0.75f, 520, 0.8f, false);
+	if (news_shown.count) words(s, 60, 224, 0.75f, 520, 0.8f, false);
 	button(368, 224, 56, 44, G_RESTART, 0, false, A_AGAIN, 0, 0);
 	button(436, 224, 56, 44, G_CLOSE, 0, false, A_CLOSE, 0, 0);
 	int n = news_shown.count, sel = row - 1;
@@ -358,7 +375,7 @@ static void draw_news(const Input *in) {
 	for (int i = 0; i < SHOWN && news_top + i < n; i++) {
 		const Article *e = &news_shown.a[news_top + i];
 		float y = 164 - 58 * (float)i;
-		if (news_top + i == sel) box(0, y, 912, 54, 10, 0.10f, 0.45f, 0.75f, 1); else box(0, y, 912, 54, 10, 0.10f, 0.12f, 0.17f, 1);
+		if (news_top + i == sel) box(0, y, 912, 54, 16, 0.16f, 0.36f, 0.58f, 1); else box(0, y, 912, 54, 16, 0.10f, 0.12f, 0.17f, 1);
 		lines(e->title, -440, y + 10, 0, 0.98f, 880, 1, 1);
 		char a[64], *o = join(a, e->source);
 		if (e->when && now + 900 > e->when) { // the articles' time is UTC, the Vita's is its own: near enough
@@ -372,11 +389,24 @@ static void draw_news(const Input *in) {
 		lines(a, -440, y - 14, 0, 0.68f, 700, 1, 0.7f);
 	}
 	for (int i = 0; i < n; i++) area(0, i >= news_top && i < news_top + SHOWN ? 164 - 58 * (float)(i - news_top) : -2000, 912, 56, A_ARTICLE, i, i + 1); // out of sight: only for the buttons
-	if (!n && news_state != NEWS_BUSY) words(say("Triangle: read the news", "Triangolo: leggi le notizie"), 0, 40, 1, 800, 0.8f, false);
+	if (!n) {
+		const char *what = "";
+		switch (news_state) {
+		case NEWS_NO_NET: what = say("Turn on Wi-Fi, then press Triangle", "Accendi il Wi-Fi, poi premi Triangolo"); break;
+		case NEWS_NO_TLS: what = say("Install iTLS-Enso, or download the news from AutoPlugin Rt: RtLiveArea, News and descriptions", "Installa iTLS-Enso, o scarica le notizie da AutoPlugin Rt: RtLiveArea, Notizie e descrizioni"); break;
+		case NEWS_FAILED: what = say("Try later, or download the news from AutoPlugin Rt: RtLiveArea, News and descriptions", "Riprova più tardi, o scarica le notizie da AutoPlugin Rt: RtLiveArea, Notizie e descrizioni"); break;
+		case NEWS_NO_FEEDS: what = say("Settings, Theme and Background, Home Screen, Vita Discover", "Impostazioni, Tema e sfondo, Schermata principale, Vita Discover"); break;
+		case NEWS_BUSY: break;
+		default: what = say("Triangle: read the news", "Triangolo: leggi le notizie");
+		}
+		glyph(G_NEWS, 0, 96, 64, 0.8f);
+		words(s[0] ? s : say("No news yet", "Ancora nessuna notizia"), 0, 30, 1.1f, 860, 1, false);
+		words(what, 0, -14, 0.72f, 900, 0.8f, true);
+	}
 	if (sel >= 0 && sel < n) {
 		const Article *e = &news_shown.a[sel];
 		lines(e->text[0] ? e->text : e->title, -440, -132, 27, 0.92f, 880, 4, 0.9f);
-		words(say("OK: open in the browser   Triangle: refresh", "OK: apri nel browser   Triangolo: aggiorna"), 0, -252, 0.62f, 800, 0.8f, true);
+		words(say("OK: open in the browser · Triangle: refresh", "OK: apri nel browser · Triangolo: aggiorna"), 0, -252, 0.62f, 800, 0.8f, true);
 	}
 }
 
@@ -556,6 +586,98 @@ static void faces(const Config *c, const Names *names) {
 	}
 }
 
+// ---- a few words at the bottom; two buttons beside the quick menu's own list ----
+static char toast_text[48];
+static int toast_left;
+void over_toast(const char *s) { copy(toast_text, s, sizeof toast_text); toast_left = 100; }
+static void toast(void) { // a plate and a text of their own: the panel's pieces are many
+	Widget *l = quick ? 0 : kid(host, PILL_LAYER);
+	if (!l && toast_left && !quick) {
+		l = w_new(host, "plane", PILL_LAYER, STYLE_PLANE);
+		if (!l) { toast_left = 0; return; }
+		w_set_size(l, 0, 0);
+		w_set_pos(l, 0, 0);
+		w_set_alpha(l, 0);
+		w_deaf(l);
+		Widget *p = w_new(l, "plane", PILL_ID, STYLE_PLANE), *t = w_new(l, "text", PILL_ID + 1, STYLE_CENTRE);
+		if (!p || !t) { toast_left = 0; return; }
+		w_deaf(p);
+		w_deaf(t);
+		static const uint8_t DARK[4] = {18, 22, 34, 235};
+		int size = image_panel(90, 26, 13, DARK, png);
+		if (size) w_picture(p, png, size);
+		w_set_size(p, 180, 52);
+		w_set_size(p, 270, 56);
+	}
+	if (!l) return;
+	static uint32_t said;
+	Widget *t = kid(l, PILL_ID + 1), *p = kid(l, PILL_ID);
+	if (!toast_left) { if (w_alpha(l) > 0) put_alpha(l, w_alpha(l) > 0.1f ? w_alpha(l) - 0.1f : 0); said = 0; return; }
+	if (t && said != sum(toast_text)) {
+		uint16_t s[LINE + 8];
+		int n = cut(toast_text, s, 300);
+		s[n] = 0;
+		w_set_size(t, 360, 54);
+		w_set_text(t, s, n);
+		w_set_color(t, 1, 1, 1, 1);
+		said = sum(toast_text);
+	}
+	if (p) place_text(p, 0, -200, 1, 1);
+	if (t) place_text(t, 0, -200, 1, 1);
+	put_alpha(l, 1);
+	toast_left--;
+}
+#define PILL_X (-428.0f)
+static const float PILL_Y[2] = {-96, -196};
+static void pills(Config *c, const Input *in) { // the quick menu makes its page anew each time: so do we
+	static bool was, moved;
+	static float x0, y0;
+	static int said;
+	Widget *l = kid(host, PILL_LAYER);
+	if (!l) {
+		static const uint8_t WHITE[4] = {255, 255, 255, 255}, WHITE3[3] = {255, 255, 255};
+		said = 0;
+		l = w_new_quick(host, "plane", PILL_LAYER, STYLE_QUICK_PLANE);
+		if (!l) return;
+		w_set_size(l, 0, 0);
+		w_set_pos(l, 0, 0);
+		for (int i = 0; i < 6; i++) { // plate, picture and word, twice. The plates keep the finger from what is under them
+			int kind = i % 3, k = i / 3;
+			Widget *p = w_new_quick(l, kind == 2 ? "text" : "plane", PILL_ID + (uint32_t)i, kind == 2 ? STYLE_QUICK_TEXT : STYLE_QUICK_PLANE);
+			if (!p) return;
+			if (kind) w_deaf(p);
+			if (kind == 0) { int size = image_panel(56, 56, 28, WHITE, png); if (size) w_picture(p, png, size); w_set_size(p, 60, 60); w_set_color(p, 0.19f, 0.22f, 0.29f, 1); place_text(p, PILL_X, PILL_Y[k], 1, 1); }
+			if (kind == 1) { int size = image_glyph(k ? G_DOWN : G_STYLE, WHITE3, png); if (size) w_picture(p, png, size); w_set_size(p, 32, 32); w_set_color(p, 1, 1, 1, 1); place_text(p, PILL_X, PILL_Y[k], 1, 1); }
+			if (kind == 2) place_text(p, PILL_X, PILL_Y[k] - 44, 0.5f, 1);
+		}
+	}
+	int now = c->style + 1;
+	if (said != now) {
+		for (int k = 0; k < 2; k++) {
+			Widget *t = kid(l, PILL_ID + (uint32_t)k * 3 + 2);
+			uint16_t s[LINE + 8];
+			int n = cut(k ? say("Panel", "Pannello") : STYLE_NAMES[text_language ? 1 : 0][c->style], s, 200);
+			s[n] = 0;
+			if (!t) continue;
+			w_set_size(t, 240, 52);
+			w_set_text(t, s, n);
+			w_set_color(t, 1, 1, 1, 1);
+		}
+		said = now;
+	}
+	Widget *second = kid(l, PILL_ID + 3), *picture2 = kid(l, PILL_ID + 4), *word2 = kid(l, PILL_ID + 5);
+	if (second && picture2 && word2) { put_alpha(second, c->shade); put_alpha(picture2, c->shade); put_alpha(word2, c->shade); }
+	put_alpha(l, what == NOTHING && c->menu);
+	if (what != NOTHING || !c->menu) { was = in->touch; moved = true; return; }
+	if (in->touch && !was) { x0 = in->tx; y0 = in->ty; moved = false; }
+	if (in->touch && (absf(in->tx - x0) > 20 || absf(in->ty - y0) > 20)) moved = true;
+	if (!in->touch && was && !moved) for (int k = 0; k < 2; k++) if (absf(x0 - PILL_X) < 44 && absf(y0 - PILL_Y[k]) < 48) {
+		if (k && c->shade) up(SHADE);
+		if (!k) { c->style = (c->style + 1) % STYLE_COUNT; home_config_changed = 1; }
+	}
+	was = in->touch;
+}
+
 static void seen(const Input *in) { pad_was = in->buttons; was_ok = in->ok; was_back = in->back; }
 void over_frame(Config *c, const Names *names, uint32_t gen, const Input *in) {
 	static struct { bool down, bad; float x, y; } edge; // a finger that comes in from the top
@@ -570,6 +692,7 @@ void over_frame(Config *c, const Names *names, uint32_t gen, const Input *in) {
 		drop_layer();
 	}
 	faces(c, names);
+	if (host && !in->stop) { if (quick) pills(c, in); else toast(); }
 	if (rest) rest--;
 	uint32_t pressed = in->buttons & ~pad_was;
 	if (what == NOTHING && host && !in->stop && (menu || home_front)) {

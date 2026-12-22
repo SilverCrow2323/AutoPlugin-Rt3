@@ -119,17 +119,24 @@ La **pulizia della memoria** mostra le cartelle di titoli non installati. Guarda
 
 ## RtLiveArea
 
-Un plugin che cambia la schermata principale: quindici stili, ventuno viste, forme per le icone, dashboard con widget e un cassetto app. Ha anche un pannello rapido (scorri giù dal bordo alto o SELECT + Giù; in un gioco tieni premuto PS, poi SELECT) e Vita Discover, una pagina di notizie (SELECT + Su). Va insieme a Engram, che muove le icone. **Le novità dopo la 1.0 non sono ancora state provate su una console vera.** Solo firmware 3.65. Le opzioni sono nelle Impostazioni della Vita, *Tema e sfondo > Schermata principale*, e valgono subito. In quest'app, *Plugin Vita > Avvio e LiveArea > Schermata principale* ha le immagini delle viste, i nomi delle pagine e le tue fonti di notizie.
+Un plugin che cambia la schermata principale (solo firmware 3.65). Cinque stili, ognuno con sfondo, disposizione, colori e opzioni sue: *Originale*, *Custom* (convive con Engram), *Android*, *VitaFlix*, *PS2 BBN*. Le opzioni sono nelle Impostazioni della Vita, *Tema e sfondo > Schermata principale*, e valgono subito. **La 1.2 funziona su una console vera; i nuovi stili della 1.3 non sono ancora stati provati.**
 
-![Stili, pannello rapido e notizie](images/styles.png)
+| Tasti | Cosa fanno |
+| --- | --- |
+| SELECT + sinistra / destra | Cambia stile |
+| SELECT + giù, o un dito dall'alto | Pannello rapido |
+| In un gioco: tieni PS, poi SELECT | Pannello rapido sopra il gioco |
+| SELECT + su | Vita Discover, le notizie |
 
-![Le viste di RtLiveArea](images/livearea.png)
+In questa app, *Plugin Vita > Avvio e LiveArea > Schermata principale* ha le immagini degli stili, e scarica notizie e descrizioni.
 
-![Dashboard, cassetto e menu](images/launcher.png)
+![Stili](images/styles.png)
+
+![Android](images/launcher.png)
 
 ## Tai Zeppelin
 
-Un plugin fatto per quest'app. **Non è ancora stato provato su una console vera**: tieni una copia di `config.txt` sul PC prima di installarlo. È in *Config e avvio > Tai Zeppelin*.
+Un plugin fatto per quest'app. Funziona su PS Vita 1000, 3.65 Ensō. Tieni una copia di `config.txt` sul PC prima di installarlo. È in *Config e avvio > Tai Zeppelin*.
 
 ![Tai Zeppelin](images/zeppelin.png)
 

@@ -7,7 +7,7 @@
 extern "C" {
 #endif
 
-#define RLA_VERSION "1.2"
+#define RLA_VERSION "1.3"
 #define DIR "ur0:data/rtlivearea"
 #define CONFIG_PATH DIR "/config.txt"
 #define LOG_PATH DIR "/log.txt"
@@ -26,16 +26,24 @@ enum { VIEW_VITA, VIEW_LABELS, VIEW_TIDY, VIEW_LIST2, VIEW_LIST1, VIEW_HERO, VIE
 	VIEW_STRIP, VIEW_CARDS, VIEW_TILES, VIEW_SHELVES, VIEW_BROWSER, VIEW_COUNT };
 #define PAGE_VIEWS 10
 #define TITLE_SIZE 25
-#define CONFIG_TEXT 2048
+#define CONFIG_TEXT 3072
 #define ID_SIZE 10
 #define HIDES 40
 #define SHADE_APPS 6
 #define SETTINGS_ID "NPXS10015" // the one app that can't be hidden
 enum { SHAPE_VITA, SHAPE_SQUARE, SHAPE_ROUND, SHAPE_CIRCLE, SHAPE_HEX, SHAPE_CUT, SHAPE_COUNT };
+// A style is a whole home screen with options of its own. Original is Sony's, untouched; Custom keeps Sony's
+// bubbles, with our places and shapes, and is the one that goes with Engram. The other three are pages of ours
+enum { STYLE_ORIGINAL, STYLE_CUSTOM, STYLE_ANDROID, STYLE_FLIX, STYLE_BBN, STYLE_COUNT };
+enum { PAGES_SONY, PAGES_ONE, PAGES_BOARD, PAGES_FLIX, PAGES_BBN }; // pages: not in the file, it follows from the style
 typedef struct {
-	int view, size, labels, text, color, zoom, dim, dots, combo, pages, shape, sort;
+	int view, size, labels, text, color, zoom, dim, dots, combo, pages, shape, sort; // Custom's own, but for combo and sort
+	int style, menu; // menu: our two buttons in the quick menu
+	int a_pages, a_shape, a_size, a_labels, a_text, a_color, a_back, a_font; // Android
+	int f_accent, f_art, f_info, f_size, f_font;                              // VitaFlix
+	int b_color, b_lights, b_start, b_info, b_font;                           // PS2 BBN
 	int shade, tall, glass, music, launch, power, day, q1, q2, q3, q4;    // the panel from above
-	int news, feed1, feed2, feed3, feed4, feed5, feed6;                   // Vita Discover
+	int news, feed1, feed2, feed3, feed4, feed5, feed6, feed7, feed8, feed9, feed10, feed11, feed12, feed13, feed14;                   // Vita Discover
 	int page[PAGE_VIEWS]; // 0 as the others, else a view + 1
 	char title[PAGE_VIEWS][TITLE_SIZE];
 	char hide[HIDES][ID_SIZE]; // apps left out of the home screen, "" where free
@@ -45,13 +53,11 @@ typedef struct { const char *key; int offset, most; } Field;
 extern const Field FIELDS[];
 extern const int FIELD_COUNT;
 extern const char *const VIEW_KEYS[VIEW_COUNT];
-#define PRESET_COUNT 15
 void config_defaults(Config *c);
 void config_parse(Config *c, const char *text, int len);
 int config_print(const Config *c, char *out, int size); // the length
 int *config_field(Config *c, const char *key, int *most);
-void config_preset(Config *c, int preset); // 1..PRESET_COUNT
-int config_which_preset(const Config *c);  // 0: none of them
+void config_style(const Config *c, Config *out); // what the home screen has to follow, with the options of its style in the common fields
 bool config_hidden(const Config *c, const char *id);
 bool config_hide(Config *c, const char *id, bool hide);
 
@@ -84,6 +90,8 @@ int desk_next(const Config *c, int total, int cursor, int dir);
 float fsin(float x);
 
 // ---- names.c ----
+// The channels of PS2 BBN and the rows of VitaFlix
+enum { GROUP_GAMES, GROUP_HOMEBREW, GROUP_VIDEO, GROUP_MUSIC, GROUP_PHOTO, GROUP_NET, GROUP_SYSTEM, GROUP_COUNT };
 #define NAME_MAX 40
 #define NAMES_MAX 400
 #define PATHS_SIZE 2048
@@ -96,6 +104,7 @@ const Name *names_find(const Names *n, int page, int slot);
 float text_width(uint16_t letter); // about, at 20 px
 int names_fit(const Name *n, float width, uint16_t *out); // cut with "..." at that many px of 20 px text
 int names_apps(const Names *n, const Config *c, uint16_t *order, int most); // every app once, in the order of the home screen
+int name_group(const Name *a);
 void name_icon(const Names *n, const Name *name, char *out, int size);
 int utf16_to_8(const uint16_t *s, int len, char *out, int size);
 int utf8_to_16(const char *s, int len, uint16_t *out, int most);
@@ -103,26 +112,33 @@ int utf8_to_16(const char *s, int len, uint16_t *out, int most);
 // ---- image.c: an app's icon, cut to a shape ----
 #define ICON_SIDE 128 // the largest taken
 #define IMAGE_WORK (96 * 1024 + (ICON_SIDE * 4 + 1) * ICON_SIDE + 1024)
-#define TILE_SIDE 88
+#define TILE_SIDE 96  // a square one, without see-through points: two bytes each on the console
+#define ROUND_SIDE 72 // the others: four
 #define TILE_FILE (57 + 780 + 268 + (TILE_SIDE + 1) * TILE_SIDE + 11 + 12 + 12)
 #define GIM_SIDE 80
 #define GIM_FILE 7632
 // file: a PNG in work[], which is also used to work. Returns the size, 0 if it can't be done.
 int image_tile(uint8_t *work, int file, int shape, uint8_t *png); // TILE_FILE
 int image_panel(int w, int h, float radius, const uint8_t colour[4], uint8_t *png); // a plain one with round corners
+// A large picture (pic0.png), read a piece at a time, made w x h, fading into colour at the left and below
+int image_wide(ReadAt read, void *file, uint8_t *work, int w, int h, const uint8_t colour[3], uint16_t *out); // 1, 0 if it can't be done
+#define WIDE_W 256
+#define WIDE_H 145
+int image_light(uint8_t *png);
 int image_glyph(int glyph, const uint8_t colour[3], uint8_t *png);              // one of ours, 32 x 32
 int image_gim(uint8_t *work, int file, uint8_t *gim);             // GIM_FILE, for Settings
 
-enum { G_MUTE, G_AWAKE, G_TORCH, G_NEWS, G_GEAR, G_PLAY, G_MOON, G_CAMERA, G_PAUSE, G_PREV, G_NEXT, G_RESTART, G_POWER, G_VOLUME, G_SUN, G_PLUS, G_CLOSE, G_COUNT };
+enum { G_MUTE, G_AWAKE, G_TORCH, G_NEWS, G_GEAR, G_PLAY, G_MOON, G_CAMERA, G_PAUSE, G_PREV, G_NEXT, G_RESTART, G_POWER, G_VOLUME, G_SUN, G_PLUS, G_CLOSE,
+	G_PAD, G_NOTE, G_FILM, G_GLOBE, G_TOOLS, G_BOX, G_STYLE, G_DOWN, G_COUNT };
 extern const uint8_t GLYPHS[G_COUNT][512];
 
 // ---- news.c: Vita Discover's articles, from RSS and Atom ----
-#define FEEDS 6     // built in, a switch each
+#define FEEDS 14    // built in, a switch each
 #define FEEDS_OWN 6 // from feeds.txt: "Name|address"
 #define FEEDS_PATH DIR "/feeds.txt"
 #define NEWS_PATH DIR "/news.bin"
-#define NEWS_MAX 40
-#define NEWS_EACH 12 // of a source
+#define NEWS_MAX 48
+#define NEWS_EACH 8 // of a source
 typedef struct { char name[24], url[160]; } Feed;
 extern const Feed FEED[FEEDS];
 typedef struct { uint32_t when; char title[160], text[320], link[200], source[24]; } Article; // when: minutes, 0 unknown
@@ -131,6 +147,14 @@ typedef struct { uint32_t magic; int count; Article a[NEWS_MAX]; } News;
 void news_parse(News *n, const char *xml, int size, const char *source); // adds, the latest first
 int news_feeds(const Config *c, const char *own, int len, Feed *out);      // those in use, FEEDS + FEEDS_OWN at most
 uint32_t minutes_of(int year, int month, int day, int hour, int minute);
+
+// ---- info.c: what there is to know about an app ----
+#define INFO_DIR DIR "/info" // <title id>.txt, by AutoPlugin or by hand: a short line, then the description
+typedef struct { char id[ID_SIZE], version[8], year[5], line[64], text[640]; } Info;
+void info_read(Info *i, const char *id, const uint8_t *sfo, int size, const char *text, int len);
+// One at a time: the home screen asks, the worker thread answers
+typedef struct { volatile int state; char id[ID_SIZE]; bool art; Info info; bool has_art; uint16_t px[WIDE_W * WIDE_H]; uint8_t back[3]; } Card;
+extern Card card;
 
 // ---- rco.c: Settings' own pictures, and ours ----
 uint32_t name_hash(const char *name); // the first 4 bytes of its SHA-1
@@ -161,6 +185,7 @@ void home_release(void); // before Engram, or before home_frame: the bubbles as 
 extern int home_config_changed; // the buttons changed the view: save it
 extern bool home_showing;       // the home screen is in front
 extern char home_open[ID_SIZE]; // the app to open
+extern bool home_ours;          // a page of ours covers Sony's: Engram has nothing to move
 extern bool home_front;         // it has the buttons and the finger
 
 // ---- over.c: the panel from above and Vita Discover ----
@@ -175,6 +200,8 @@ extern volatile int news_gen;    // a new one in news_ready
 extern News news_ready;
 extern char news_link[200];      // for ASK_LINK
 void over_frame(Config *c, const Names *names, uint32_t names_gen, const Input *in);
+void over_toast(const char *s); // a few words at the bottom, for a moment
+extern const char *const STYLE_NAMES[2][STYLE_COUNT];
 bool over_up(void); // it has the buttons and the finger
 
 extern bool over_asked;
@@ -219,10 +246,9 @@ bool w_focus_is_on(Widget *w);
 uint32_t w_deaf(Widget *w);                 // no more touches for it: what it had
 void w_hear(Widget *w, uint32_t had);
 bool w_overlay(void);                       // quick menu, start screen or keyboard above the home screen
-bool w_picture(Widget *w, const uint8_t *png, int size); // NULL: none
-// The bubble's own name. *where: 0 not looked for, else where it is. Returns its length
-int w_title_hide(Widget *w, const Name *name, int *where, uint16_t *text, int most);
-void w_title_show(Widget *w, const Name *name, int *where, const uint16_t *text, int len);
+bool w_picture(Widget *w, const uint8_t *png, int size); // one of image.c's; NULL: none
+bool w_wide(Widget *w, const uint16_t *px, int width, int height); // 5 bits blue, 6 green, 5 red
+void w_font(Widget *w, int family, int len); // after its text
 Widget *w_new(Widget *parent, const char *type, uint32_t id, uint32_t style);
 void log_line(const char *fmt, ...) __attribute__((format(printf, 1, 2)));
 

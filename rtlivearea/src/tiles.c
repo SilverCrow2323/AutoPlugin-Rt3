@@ -93,13 +93,17 @@ bool tile_show(int k, const Names *names, const Name *name, int shape, float x, 
 	return true;
 }
 
+int tiles_missing(void) { int n = 0; for (int i = 0; i < TILES; i++) n += tiles[i].used == now && !tiles[i].set; return n; }
 void tiles_end(void) {
 	if (tile_asked >= 0 && (job.state == JOB_DONE || job.state == JOB_FAILED)) {
 		Tile *t = &tiles[tile_asked];
 		Widget *w = layer ? kid(layer, TILE_ID + (uint32_t)tile_asked) : 0;
 		bool ok = w && job.state == JOB_DONE && w_picture(w, job.png, job.size);
 		t->set = ok;
-		if (!ok) { bad[bad_next++ % 32] = t->key; t->key = 0; log_line("no picture from %s\n", job.path); }
+		if (!ok && w && job.state == JOB_DONE) { // no room: the ones nobody has seen for longest give theirs back
+			for (int i = 0; i < TILES; i++) if (tiles[i].set && !tiles[i].shown) { w_picture(kid(layer, TILE_ID + (uint32_t)i), 0, 0); tiles[i] = (Tile){0}; }
+			t->key = 0;
+		} else if (!ok) { bad[bad_next++ % 32] = t->key; t->key = 0; log_line("no picture from %s\n", job.path); }
 		tile_asked = -1;
 		__sync_synchronize();
 		job.state = JOB_NONE;

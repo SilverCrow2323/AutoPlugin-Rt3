@@ -8,10 +8,18 @@ const Feed FEED[FEEDS] = {
 	{"BBC News", "https://feeds.bbci.co.uk/news/rss.xml"},
 	{"BBC Technology", "https://feeds.bbci.co.uk/news/technology/rss.xml"},
 	{"Wololo", "https://wololo.net/feed/"},
+	{"BiteYourConsole", "https://www.biteyourconsole.net/feed/"},
+	{"PSX-Place", "https://www.psx-place.com/forums/-/index.rss"},
+	{"GBAtemp", "https://gbatemp.net/forums/-/index.rss"},
+	{"AnimeClick", "https://www.animeclick.it/rss"},
+	{"Anime News Network", "https://www.animenewsnetwork.com/all/rss.xml"},
+	{"Siliconera", "https://www.siliconera.com/feed/"},
+	{"Il Post", "https://www.ilpost.it/feed/"},
+	{"HDblog", "https://www.hdblog.it/feed/"},
 };
 
 int news_feeds(const Config *c, const char *own, int len, Feed *out) {
-	const int on[FEEDS] = {c->feed1, c->feed2, c->feed3, c->feed4, c->feed5, c->feed6};
+	const int on[FEEDS] = {c->feed1, c->feed2, c->feed3, c->feed4, c->feed5, c->feed6, c->feed7, c->feed8, c->feed9, c->feed10, c->feed11, c->feed12, c->feed13, c->feed14};
 	int n = 0, mine = 0;
 	for (int i = 0; i < FEEDS; i++) if (on[i]) out[n++] = FEED[i];
 	for (int p = 0; p < len && mine < FEEDS_OWN;) {

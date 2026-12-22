@@ -154,6 +154,7 @@ dofile("scripts/extras/downloads.lua")
 dofile("scripts/extras/apps.lua")
 dofile("scripts/update.lua")
 dofile("scripts/extras/appmanager.lua")
+dofile("scripts/extras/care.lua")
 
 -- Shown after the logo until the user asks not to see it again
 if ini.read(__PATH_INI,"WARNING","hide","0") != "1" then
@@ -174,6 +175,7 @@ if ini.read(__PATH_INI,"WARNING","hide","0") != "1" then
 	end
 end
 
+care_start()
 check_start()
 conflicts_start()
 zeppelin_start()

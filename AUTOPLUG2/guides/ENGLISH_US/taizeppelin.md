@@ -12,7 +12,7 @@ If a plugin stops the start, the next time the menu opens by itself and after 20
 
 ## Watch out
 
-It has not been tried on a real Vita yet. It sees only the plugins of config.txt that come after it, not those of boot_config.txt. L skips it too. On PlayStation TV there is no menu: it only leaves out the plugin that stopped the last start.
+Tried on a PS Vita 1000, 3.65 Ensō. It sees only the plugins of config.txt that come after it, not those of boot_config.txt. L skips it too. On PlayStation TV there is no menu: it only leaves out the plugin that stopped the last start.
 
 If the Vita does not start, turn it on holding L: the plugins in config.txt are skipped.
 

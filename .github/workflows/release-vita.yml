@@ -10,7 +10,7 @@ permissions:
   contents: write
 
 env:
-  VERSION: 3.0.2
+  VERSION: 3.0.3
 
 concurrency:
   group: vita-vpk-release
@@ -59,3 +59,23 @@ jobs:
           make_latest: ${{ !contains(env.VERSION, '-') }}
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+  # The plugins made here, each with a release of its own. Never the latest: the app looks there for itself
+  plugins:
+    needs: build-and-release
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build and publish
+        run: |
+          python3 scripts/release/build_plugins.py out > list.json
+          python3 -c "import json; [print(x['tag'],x['zip'],x['notes'],x['name'],sep='|') for x in json.load(open('list.json'))]" > list.txt
+          while IFS='|' read -r tag zip notes name; do
+            if gh release view "$tag" > /dev/null 2>&1; then
+              echo "$tag is already there"
+            else
+              gh release create "$tag" "out/$zip" --title "$name" --notes-file "out/$notes" --target "$GITHUB_SHA" --latest=false
+            fi
+          done < list.txt
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}

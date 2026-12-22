@@ -107,6 +107,14 @@ static int fetch(int template, const char *url, bool *tls) { // bytes in page, o
 	sceHttpDeleteConnection(c);
 	return n;
 }
+// What AutoPlugin Rt has downloaded for us, when the Vita itself can't
+static int fetched(const char *name) {
+	char path[96];
+	int o = sceClibSnprintf(path, sizeof path, DIR "/feeds/");
+	for (int i = 0; name[i] && o < 90; i++) path[o++] = (name[i] >= '0' && name[i] <= '9') || (name[i] >= 'A' && name[i] <= 'Z') || (name[i] >= 'a' && name[i] <= 'z') ? name[i] : '_';
+	sceClibStrncpy(path + o, ".xml", 5);
+	return read_file(path, page, sizeof page - 1);
+}
 static int news_thread(SceSize size, void *arg) {
 	(void)size; (void)arg;
 	static Feed feed[FEEDS + FEEDS_OWN];
@@ -117,7 +125,11 @@ static int news_thread(SceSize size, void *arg) {
 	bool tls = false;
 	fresh = (News){0};
 	if (!count) state = NEWS_NO_FEEDS;
-	else if (sceNetCtlInetGetState(&net) < 0 || net != 3) state = NEWS_NO_NET;
+	else if (sceNetCtlInetGetState(&net) < 0 || net != 3) {
+		state = NEWS_NO_NET;
+		for (int i = 0; i < count; i++) { int n = fetched(feed[i].name); if (n > 0) news_parse(&fresh, page, n, feed[i].name); }
+		if (fresh.count) state = NEWS_IDLE;
+	}
 	else {
 		write_file(NEWS_TRYING, "", 0);
 		int m = sceSysmoduleLoadModule(SCE_SYSMODULE_HTTPS), s = sceSslInit(256 * 1024), h = sceHttpInit(64 * 1024); // SceShell may have them up already
@@ -131,6 +143,15 @@ static int news_thread(SceSize size, void *arg) {
 			for (int i = 0; i < count; i++) {
 				int n = fetch(t, feed[i].url, &tls);
 				log_line("news: %s %d (%08X)\n", feed[i].name, n, (unsigned)n);
+				if (n <= 0 && feed[i].url[4] == 's') { // the same page without the lock, where there is one
+					static char plain[160];
+					bool no = false;
+					sceClibStrncpy(plain, "http", 5);
+					sceClibStrncpy(plain + 4, feed[i].url + 5, sizeof plain - 5);
+					n = fetch(t, plain, &no);
+					log_line("news: %s without TLS %d (%08X)\n", feed[i].name, n, (unsigned)n);
+				}
+				if (n <= 0) n = fetched(feed[i].name);
 				if (n > 0) news_parse(&fresh, page, n, feed[i].name);
 			}
 			sceHttpDeleteTemplate(t);

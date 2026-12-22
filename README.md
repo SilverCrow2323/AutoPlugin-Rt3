@@ -32,7 +32,7 @@ You need a console with HENkaku or Ensō, and *Enable Unsafe Homebrew* turned on
 - **Games and app manager.** Sizes, saves, updates and mods on or off, copy, move, uninstall, VPK of a homebrew.
 - **Config and boot.** Editors for `config.txt` and `boot_config.txt`. At every start the files are checked and simple mistakes are repaired, after a backup.
 - **[Tai Zeppelin](zeppelin/README.md)** (new, experimental). Hold Square (text) or R + Square (graphics) at start for a recovery menu: start without plugins, leave out or turn off those with problems, choose what goes on `ux0:`. It logs every plugin that loads and finds the one that stops the Vita.
-- **[RtLiveArea](rtlivearea/README.md)** (new, experimental). The home screen in the style you like (Android, PS2, PS3, PS4, PS5 and others), a quick panel from the top, also in games, and a page of news. It goes together with Engram. Set in the Vita's own Settings.
+- **[RtLiveArea](rtlivearea/README.md)** (new, experimental). The home screen in five styles (Original, Custom, Android, VitaFlix, PS2 BBN), a quick panel from the top, also in games, and a page of news. Custom goes together with Engram. Set in the Vita's own Settings.
 - **Options of the plugins.** Home screen (RtLiveArea), boot animation and sound, Quick Menu, QuickLauncher, Sharpscale, LiveArea wave.
 - **Clean the memory.** Folders left behind by titles that are not installed any more.
 

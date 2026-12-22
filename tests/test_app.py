@@ -377,11 +377,19 @@ class Look(Base):
         v=self.app(BASE,files=['ur0:tai/mine.skprx']); self.assertTrue(self.add(v,'ZEPPELIN')); self.assertIn('*KERNEL\nur0:tai/taizeppelin.skprx\nur0:tai/mine',self.cfg(v)); self.assertEqual(v.read('ur0:tai/zeppelin/lang.txt'),'it')
     def test_livearea(self):
         F='ur0:data/rtlivearea/config.txt'; v=self.app(BASE,files=['ur0:tai/mine.skprx']); v.g['__VERSION']='3.65'; self.assertTrue(self.add(v,'RTLIVEAREA')); c=self.cfg(v); self.assertEqual(c.count('ur0:tai/henkaku.suprx\nur0:tai/rtlivearea.suprx'),3)
-        v.write(F,'view=x\nsize=2\npage3=ring\n'); self.assertEqual(v.g.livearea_view(),'labels'); v.play('livearea_menu()',['accept','down','down','accept','cancel','cancel']); self.assertEqual(v.read(F),'size=2\npage3=ring\nview=list2\n')
-        v.play('livearea_menu()',['accept']+['down']*25+['accept','cancel','cancel']); self.assertEqual(v.g.livearea_view(),'browser')
-        v.g.OSK='Giochi = più belli di tutti gli altri'; v.play('livearea_menu()',['down','accept','accept','cancel','cancel']); t=v.g.livearea_get('title1'); self.assertTrue(t.startswith('Giochi') and '=' not in t and len(t.encode('latin-1','replace'))<=24,t); self.assertIn('size=2',v.read(F))
+        v.write(F,'view=x\nsize=2\npage3=ring\na_back=2\n'); self.assertEqual(v.g.livearea_view(),'vita'); v.play('livearea_menu()',['down','down','accept','down','down','accept','cancel','cancel']); self.assertEqual(v.read(F),'size=2\npage3=ring\na_back=2\nview=tidy\nstyle=1\n')
+        for old,n in (('view=labels\npages=2\n',3),('view=ring\n',2),('view=vita\npages=0\n',1),('style=4\n',5),('',1)): v.write(F,old); self.assertEqual(v.g.livearea_style(),n,old)
+        v.play('livearea_menu()',['accept','down','down','down','accept','cancel','cancel']); self.assertEqual(v.g.livearea_get('style'),'3')
+        v.g.OSK='Giochi = più belli di tutti gli altri'; v.play('livearea_menu()',['down']*3+['accept','accept','cancel','cancel']); t=v.g.livearea_get('title1'); self.assertTrue(t.startswith('Giochi') and '=' not in t and len(t.encode('latin-1','replace'))<=24,t)
         v.write('ur0:data/rtlivearea/disabled',''); v.play('livearea_menu()',['accept','cancel']); self.assertFalse(v.lua.eval('files.exists("ur0:data/rtlivearea/disabled")'))
         for x in v.g.LIVEAREA_VIEWS.values(): self.assertTrue(os.path.exists(ROOT+'/AUTOPLUG2/imgs/livearea/'+x+'.png')); self.assertFalse(v.g.T('RT_LA_'+x.upper()).startswith('RT_'))
+        for x in v.g.LIVEAREA_STYLES.values(): self.assertTrue(os.path.exists(ROOT+'/AUTOPLUG2/imgs/livearea/style-'+x+'.png')); self.assertFalse(v.g.T('RT_LA_'+x.upper()).startswith('RT_')); self.assertFalse(v.g.T('RT_LA_S_'+x.upper()).startswith('RT_'))
+        # the same sources as the plugin
+        src=open(ROOT+'/rtlivearea/src/news.c',encoding='utf-8').read(); self.assertEqual([x for p in re.findall(r'\{"([^"]+)", "(https://[^"]+)"\}',src) for x in p],list(v.g.LIVEAREA_FEEDS.values()))
+    def test_livearea_downloads(self):
+        v=self.app(BASE); F='ur0:data/rtlivearea/'; feed=b'<rss><item><title>x</title></item></rss>'*9; v.answers={u:feed for u in list(v.g.LIVEAREA_FEEDS.values())[1::2]}; r=v.g.livearea_news(); self.assertEqual(r,(4,4)); self.assertTrue(v.read(F+'feeds/PSX_Place.xml')); self.assertTrue(v.read(F+'feeds/ANSA.xml'))
+        wiki='{"batchcomplete":true,"query":{"pages":[{"pageid":1,"ns":0,"title":"Persona 4","index":1,"extract":"Persona 4 \\u00e8 un \\"gioco\\"\\ndi ruolo del 2008, ambientato a Inaba, che continua per molte righe."}]}}'
+        self.assertEqual(v.g.wiki_read(wiki,'Persona 4 Golden'),('Persona 4','Persona 4 è un "gioco" di ruolo del 2008, ambientato a Inaba, che continua per molte righe.'.encode().decode('latin-1'))); self.assertIsNone(v.g.wiki_read(wiki,'Uncharted: Golden Abyss')); self.assertIsNone(v.g.wiki_read('<html>','Persona'))
     def test_livearea_takes_the_place_of_vitashade_and_stays_with_engram(self):
         old=BASE.replace('*KERNEL\n','*KERNEL\nur0:tai/VitaShade.skprx\n').replace('ur0:tai/henkaku.suprx\n','ur0:tai/henkaku.suprx\nur0:tai/VitaShadeAudio.suprx\nur0:tai/engram.suprx\n',1); self.assertIn('engram',old)
         v=self.app(old,files=['ur0:tai/mine.skprx','ur0:tai/engram.suprx','ur0:tai/VitaShade.skprx']); v.g['__VERSION']='3.65'; self.assertTrue(self.add(v,'RTLIVEAREA')); c=self.cfg(v)
@@ -634,6 +642,14 @@ class Storage(Base):
     def test_ps_button(self):
         """It waits only while config.txt differs from the one found at the start"""
         v=self.app(); v.lua.execute('CONFIG_START=table.concat(tai.raw,"\\n") change=true ReloadConfig=false'); self.assertFalse(v.g.config_touched()); v.lua.execute('tai.put("main","ur0:tai/x.suprx")'); self.assertTrue(v.g.config_touched()); v.lua.execute('change=false'); self.assertFalse(v.g.config_touched())
+    def test_care(self):
+        v=self.app(); g=v.g; v.lua.execute('files.mkdir("ux0:data/vuota/") files.mkdir("ux0:data/piena/")'); v.write('ux0:data/piena/a.txt','x'); v.write('ux0:data/psp2core-1-x.psp2dmp','d'*50); v.write('ux0:data/app.log','l'); v.write('ux0:data/save.bin','s'); v.write('ux0:a.vpk','PK same'); v.write('ux0:data/b.vpk','PK same'); v.write('ux0:c.vpk','PK diff')
+        v.lua.execute('files.crc32=function(p) return files.read(p) end'); l={(x.path,x.why) for x in g.care_junk().values()}; self.assertTrue({('ux0:data/psp2core-1-x.psp2dmp','RT_CARE_J_DUMP'),('ux0:data/app.log','RT_CARE_J_LOG'),('ux0:data/b.vpk','RT_CARE_J_TWICE')}<=l,l); self.assertTrue(any(p.rstrip('/')=='ux0:data/vuota' for p,w in l)); self.assertFalse(any('piena' in p or 'save' in p or 'c.vpk' in p for p,w in l))
+        v.write('ur0:data/VitaShade.pending',''); v.write('ux0:data/psp2xmb.boot',''); self.assertEqual(len(list(g.care_guards().values())),2); g.care_start(); self.assertFalse(os.path.exists(v.path('ur0:data/VitaShade.pending'))); v.play('care_menu()',['down','down','down','accept','down','accept','cancel','cancel']); self.assertFalse(os.path.exists(v.path('ux0:data/psp2xmb.boot')))
+        self.assertEqual(g.care_battery().say,'RT_CARE_FINE'); v.lua.execute('batt={lifepercent=function() return 80 end,volt=function() return 3450 end,temp=function() return 31 end,charging=function() return false end}'); b=g.care_battery(); self.assertEqual((b.say,b.volt,b.percent),('RT_CARE_WORN',3.45,80)); v.play('care_menu()',['accept','down','accept','cancel','cancel'])
+    def test_readme_keeps_what_serves(self):
+        f=self.app().g.readme_useful; r=f('# Nome\nUna riga.\n## Building\ncmake\n### Usage of cmake\nno\n## Usage\nPremi L\n### Combos\n| a | b |\n## License\nMIT\n## Configuration\nfile.txt\n'); self.assertEqual(r,'## Usage\nPremi L\n### Combos\n| a | b |\n## Configuration\nfile.txt')
+        self.assertEqual(f('# Nome\nUna riga.\n## Building\ncmake\n'),'Una riga.'); self.assertIsNone(f('')); self.assertIsNone(f(None))
     def test_yamt_needs_its_firmware(self):
         v=self.app(fw='3.73'); v.play('sd2vita()',['down','accept','','cancel']); self.assertEqual(len(list(v.g.INSTALLED.values())),0); self.assertIn('3.60 / 3.65',v.msgs[-1])
 if __name__=='__main__': unittest.main()

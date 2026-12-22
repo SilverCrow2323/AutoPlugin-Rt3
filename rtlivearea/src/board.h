@@ -5,7 +5,7 @@
 #define ROWS 3
 #define CELLS (COLUMNS * ROWS)
 #define WIDGETS 6 // on a page
-#define RECENT 3
+#define RECENT 8 // a widget shows the first three
 #define BOARD_TEXT 4096
 enum { W_APP, W_CLOCK, W_BIGCLOCK, W_DATE, W_BATTERY, W_STORAGE, W_RECENT, W_KINDS };
 typedef struct { uint8_t kind, c, r; char id[ID_SIZE]; } Item;

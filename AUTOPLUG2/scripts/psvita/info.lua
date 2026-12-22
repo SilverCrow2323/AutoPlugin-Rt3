@@ -112,14 +112,46 @@ function markdown_plain(text)
     return out
 end
 
+-- Of a README only what serves to use the plugin: buttons, settings, how to use it. Not how it is built,
+-- who is thanked or what changed. Without such a part, its first lines.
+local USE = { "usage", "how to use", "how it works", "control", "button", "combo", "shortcut", "keys", "hotkey", "config", "setting", "option", "feature", "menu", "use ", "using", "note", "compatib", "limit", "faq", "trouble", "known issue" }
+local NOT = { "build", "compil", "credit", "licen", "thank", "changelog", "change log", "todo", "to do", "contribut", "source", "develop", "depend", "donat", "support me", "requirement", "download", "install" }
+function readme_useful(text)
+    if type(text) != "string" then return nil end
+    local function has_word(title, list) title = title:lower().." " for i=1, #list do if title:find(list[i],1,true) then return true end end return false end
+    local first, out, now, level, keep, drop, fence = {}, {}, "", 0, false, false, false
+    for line in (text.."\n"):gmatch("(.-)\n") do
+        if line:match("^%s*"..string.char(96,96,96)) then fence = not fence end
+        local marks, title = line:match("^%s*(#+)%s*(.-)%s*#*%s*$")
+        if marks and not fence then
+            -- a part inside one that is kept, or left out, follows it
+            if level == 0 or #marks <= level or not keep and not drop then
+                drop = has_word(title,NOT)
+                keep = not drop and has_word(title,USE)
+                level = #marks
+            elseif keep and has_word(title,NOT) then keep = false drop = true level = #marks end
+            now = "in"
+            if keep then out[#out+1] = line end
+        elseif now == "" or #out == 0 and not keep and #first < 12 and not (now == "in" and level > 1) then
+            if #first < 12 then first[#first+1] = line end
+        elseif keep then out[#out+1] = line end
+    end
+    if #out < 2 then out = first end
+    while #out > 90 do table.remove(out) end
+    local result = table.concat(out,"\n"):gsub("^%s+",""):gsub("%s+$","")
+    return result != "" and result or nil
+end
+
 local function markdown_rows(markdown, base_dir)
     local rows = {}
     if type(markdown) != "string" or markdown == "" then return rows end
     local in_code = false
     local chart_data = nil
     local fence = string.char(96)..string.char(96)..string.char(96)
+    local in_table, table_n = false, 0
     for raw_line in (markdown:gsub("\r\n","\n"):gsub("\r","\n").."\n"):gmatch("(.-)\n") do
         local line = raw_line
+        if not line:match("^%s*|") then in_table, table_n = false, 0 end
         if chart_data then
             if line:match("^%s*:::%s*$") then
                 rows[#rows+1] = {kind="chart",chart=chart_data,height=158}
@@ -150,7 +182,9 @@ local function markdown_rows(markdown, base_dir)
                         cells[c] = ui.lines(cells[c],doc_size("table"),width)
                         most = math.max(most,#cells[c])
                     end
-                    rows[#rows+1] = {kind="table",cells=cells,height=most*doc_step("table")+10}
+                    table_n = in_table and table_n+1 or 1
+                    in_table = true
+                    rows[#rows+1] = {kind="table",cells=cells,n=table_n,height=most*doc_step("table")+10}
                 end
             end
         else
@@ -233,12 +267,21 @@ local function draw_rows(rows, scroll_y, body_x, body_y, body_w, body_h)
                 local table_w = body_w-14
                 local column_count = #row.cells
                 local column_w = table_w/math.max(1,column_count)
-                draw.fillrect(table_x,current_y-2,table_w,row_h-2,color.new(35,55,75):a(170))
+                local head = row.n == 1
+                draw.fillrect(table_x,current_y-2,table_w,row_h-2,head and color.new(10,92,98):a(230) or (row.n or 0)%2 == 0 and color.new(16,34,52):a(200) or color.new(26,48,70):a(200))
+                if not head then draw.fillrect(table_x,current_y-2,4,row_h-2,ui.cyan) end
                 for cell_index=1,column_count do
                     local cell_x = table_x+(cell_index-1)*column_w
                     if cell_index > 1 then draw.fillrect(cell_x,current_y,1,row_h-4,color.shine:a(70)) end
-                    for k=1, #row.cells[cell_index] do screen.print(cell_x+8,current_y+2+(k-1)*doc_step("table"),row.cells[cell_index][k],doc_size("table"),ui.text,0x0,__ALEFT) end
+                    for k=1, #row.cells[cell_index] do screen.print(cell_x+8,current_y+2+(k-1)*doc_step("table"),row.cells[cell_index][k],doc_size("table"),head and color.white or cell_index == 1 and column_count > 1 and ui.cyan or ui.text,0x0,__ALEFT) end
                 end
+            elseif row.kind == "pair" then
+                -- a coloured edge, the name in a darker cell
+                draw.fillrect(body_x+7,current_y-2,body_w-14,row_h-2,color.new(16,34,52):a(200))
+                draw.fillrect(body_x+7,current_y-2,206,row_h-2,color.new(10,64,74):a(200))
+                draw.fillrect(body_x+7,current_y-2,4,row_h-2,row.tint or ui.cyan)
+                for k=1, #row.cells[1] do screen.print(body_x+20,current_y+2+(k-1)*doc_step("table"),row.cells[1][k],doc_size("table"),ui.cyan,0x0,__ALEFT) end
+                for k=1, #row.cells[2] do screen.print(body_x+224,current_y+2+(k-1)*doc_step("table"),row.cells[2][k],doc_size("table"),row.tint or ui.text,0x0,__ALEFT) end
             elseif row.kind == "chart" then
                 local chart = row.chart or {}
                 local values = chart.values or {}
@@ -424,7 +467,13 @@ local function make_plugin_rows(obj, screenshot)
 	for i=1, #(screenshot or {}) do rows[#rows+1] = {kind="image",image=screenshot[i],height=408} end
 
 	add_wrapped(rows, T("HUB_INFO"), "heading", 0.85, 850)
-	add_wrapped(rows, T("HUB_STATE")..": "..state_text(plugin_look(obj)), "text", 0.8, 850)
+	-- a sheet, two columns: what and its value
+	local function pair(what, value, tint)
+		local left, right = ui.lines(what,doc_size("table"),190), ui.lines(value,doc_size("table"),650)
+		rows[#rows+1] = { kind = "pair", cells = { left, right }, tint = tint, height = math.max(#left,#right)*doc_step("table")+10 }
+	end
+	pair(T("HUB_STATE"), (state_text(plugin_look(obj))), select(2,state_text(plugin_look(obj))))
+	if obj.v and obj.v != "" then pair(T("RT_I_VERSION"), obj.v) end
 	local lines = plugin_lines(obj)
 	for i=1, #lines do
 		local where = {}
@@ -433,14 +482,18 @@ local function make_plugin_rows(obj, screenshot)
 			if obj.games and section == "?" then section = table.concat(obj.games, ", ") elseif section == "?" then section = T("HUB_PICK_GAME") elseif section == "?*" then section = T("HUB_PICK_ANY") else section = "*"..section end
 			where[#where+1] = section
 		end
-		add_wrapped(rows, lines[i].file.."  -  "..table.concat(where, ", "), "text", 0.8, 850)
+		pair(lines[i].file, table.concat(where, ", "))
 	end
 	local games = plugin_games(obj)
-	if #games > 0 then add_wrapped(rows, T("HUB_ACTIVE_IN")..": "..table.concat(games, ", "), "text", 0.8, 850) end
-	if obj.needs then add_wrapped(rows, T("HUB_NEEDS")..": "..table.concat(obj.needs, ", "), "text", 0.8, 850) end
-	if obj.clash then add_wrapped(rows, T("HUB_NOT_WITH")..": "..table.concat(obj.clash, ", "), "text", 0.8, 850) end
+	if #games > 0 then pair(T("HUB_ACTIVE_IN"), table.concat(games, ", ")) end
+	pair(T("RT_I_FW"), obj.fw and table.concat(obj.fw, ", ") or T("RT_I_ANY"))
+	local kernel = false
+	for i=1, #lines do for k=1, #lines[i].sections do local w = lines[i].sections[k]:upper() if w == "KERNEL" or w == "MAIN" then kernel = true end end end
+	pair(T("RT_I_RESTART"), T(kernel and "RT_I_RESTART_YES" or "RT_I_RESTART_NO"))
+	if obj.needs then pair(T("HUB_NEEDS"), table.concat(obj.needs, ", "), ui.amber) end
+	if obj.clash then pair(T("HUB_NOT_WITH"), table.concat(obj.clash, ", "), ui.amber) end
 	add_wrapped(rows, "", "text")
-	add_wrapped(rows, "README", "heading", 0.85, 850)
+	add_wrapped(rows, T("RT_I_USE"), "heading", 0.85, 850)
 	if obj.readme then
 		local readme = markdown_rows(obj.readme, "")
 		for i=1, #readme do rows[#rows+1] = readme[i] end
@@ -504,14 +557,18 @@ local function load_details(obj)
 		end
 	end
 	-- its README; the project page of GitHub is not one. Ours have their guide, in the language of the app
+	-- our own guide comes first
+	if not obj.readme and plugin_guide_path(obj) then
+		obj.readme = files.read(plugin_guide_path(obj))
+		if obj.readme then obj.readme = obj.readme:gsub("^#[^\n]*\n+","") end
+	end
 	if obj.link and not obj.readme and wlan.isconnected() then
 		local tmp, url = "ux0:data/AUTOPLUGRT/tmp.txt", obj.link
 		local who, what = url:match("^https://github%.com/([^/]+)/([^/]+)/?$")
 		if who then url = "https://raw.githubusercontent.com/"..who.."/"..what.."/HEAD/README.md" end
-		if http_file(url, tmp) then obj.readme = markdown_plain(files.read(tmp)) end
+		if http_file(url, tmp) then obj.readme = readme_useful(markdown_plain(files.read(tmp))) end
 		files.delete(tmp)
 	end
-	if not obj.readme and plugin_guide_path(obj) then obj.readme = files.read(plugin_guide_path(obj)) end
 	onNetGetFile = onNetGetFileOld
 	return shots
 end

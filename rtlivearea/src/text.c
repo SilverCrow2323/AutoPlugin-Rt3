@@ -7,8 +7,8 @@ typedef struct { const char *key, *title[2], *hint[2]; const char *const *items[
 #define PAIR(n, ...) static const char *const n[] = {__VA_ARGS__}
 #define T(x) {x##_EN, x##_IT}
 
-PAIR(PRESET_EN, "Your own", "Vita", "With names", "Android", "PS2 PSBBN", "PS3 XMB", "PS4", "PS5", "Vitaflix", "Switchvita", "Wiivita", "Cinema", "Arcade", "Minimal", "Sector K", "Clock");
-PAIR(PRESET_IT, "Personalizzato", "Vita", "Con etichette", "Android", "PS2 PSBBN", "PS3 XMB", "PS4", "PS5", "Vitaflix", "Switchvita", "Wiivita", "Cinema", "Sala giochi", "Minimale", "Sector K", "Orologio");
+PAIR(STYLE_EN, "Original", "Custom", "Android", "VitaFlix", "PS2 BBN");
+PAIR(STYLE_IT, "Originale", "Custom", "Android", "VitaFlix", "PS2 BBN");
 PAIR(VIEW_EN, "Vita grid", "Grid with names", "Tidy grid, 5 x 2", "List, two columns", "Compact list", "One big bubble", "Honeycomb", "Ring",
 	"Cross", "Carousel", "Wheel", "Dock", "Clock", "Stairs", "Edges", "Wave", "Row of tiles", "Row along the top", "Large tiles", "Shelves", "Browser");
 PAIR(VIEW_IT, "Griglia Vita", "Griglia con etichette", "Griglia ordinata, 5 x 2", "Elenco a due colonne", "Elenco compatto", "Bolla in primo piano", "Nido d'ape", "Anello",
@@ -17,8 +17,18 @@ PAIR(PAGE_EN, "Like the others", "Vita grid", "Grid with names", "Tidy grid, 5 x
 	"Cross", "Carousel", "Wheel", "Dock", "Clock", "Stairs", "Edges", "Wave", "Row of tiles", "Row along the top", "Large tiles", "Shelves", "Browser");
 PAIR(PAGE_IT, "Come le altre", "Griglia Vita", "Griglia con etichette", "Griglia ordinata, 5 x 2", "Elenco a due colonne", "Elenco compatto", "Bolla in primo piano", "Nido d'ape", "Anello",
 	"Croce", "Carosello", "Ruota", "Dock", "Orologio", "Scala", "Ai bordi", "Onda", "Fila di riquadri", "Fila in alto", "Riquadri grandi", "Scaffali", "Browser");
-PAIR(PAGES_EN, "As on the Vita", "All on one page", "Dashboards and drawer");
-PAIR(PAGES_IT, "Come sulla Vita", "Tutto in una pagina", "Dashboard e cassetto");
+PAIR(APAGES_EN, "All on one page", "Dashboards and drawer");
+PAIR(APAGES_IT, "Tutto in una pagina", "Dashboard e cassetto");
+PAIR(ASHAPE_EN, "Square", "Rounded square", "Circle", "Hexagon", "Cut corners");
+PAIR(ASHAPE_IT, "Quadrato", "Quadrato smussato", "Cerchio", "Esagono", "Angoli tagliati");
+PAIR(ABACK_EN, "The theme's own", "Dusk", "Teal", "Coral", "Black");
+PAIR(ABACK_IT, "Quello del tema", "Crepuscolo", "Petrolio", "Corallo", "Nero");
+PAIR(ACCENT_EN, "Red", "Blue", "Green", "Orange", "Violet");
+PAIR(ACCENT_IT, "Rosso", "Blu", "Verde", "Arancio", "Viola");
+PAIR(BBN_EN, "Blue", "Silver", "Violet", "Black");
+PAIR(BBN_IT, "Blu", "Argento", "Viola", "Nero");
+PAIR(FONT_EN, "Sony's", "Font A", "Font B", "Font C", "Font D", "Font E", "Font F", "Font G", "Font H");
+PAIR(FONT_IT, "Quello di Sony", "Carattere A", "Carattere B", "Carattere C", "Carattere D", "Carattere E", "Carattere F", "Carattere G", "Carattere H");
 PAIR(SORT_EN, "As on the home screen", "From A to Z");
 PAIR(SORT_IT, "Come nella home", "Dalla A alla Z");
 PAIR(SHAPE_EN, "Vita bubble", "Square", "Rounded square", "Flat circle", "Hexagon", "Cut corners");
@@ -29,25 +39,50 @@ PAIR(COLOR_EN, "White", "Cyan", "Magenta", "Amber", "Green", "Red", "Blue", "Gre
 PAIR(COLOR_IT, "Bianco", "Ciano", "Magenta", "Ambra", "Verde", "Rosso", "Blu", "Grigio");
 PAIR(LEVEL_EN, "Off", "Light", "Strong");
 PAIR(LEVEL_IT, "Spento", "Leggero", "Forte");
+#define FONT_HINT {"The other fonts Sony has put in the console. Letters one of them lacks come from the usual font.", "Gli altri caratteri che Sony ha messo nella console. Le lettere che a uno mancano vengono dal solito."}
 static const Row LOOK[] = {
-	{"preset", {"Style", "Stile"}, {"A complete look: it sets the view and all the options below.", "Un aspetto completo: imposta la vista e tutte le opzioni qui sotto."}, T(PRESET), PRESET_COUNT + 1},
-	{"view", {"View", "Vista"}, {"How the bubbles are laid out: animations are Engram's. Cross, Carousel, Wheel and Dock turn around the bubble selected with the buttons.",
-		"Come sono disposte le bolle: le animazioni sono di Engram. Croce, Carosello, Ruota e Dock girano intorno alla bolla selezionata con i tasti."}, T(VIEW), VIEW_COUNT},
-	{"pages", {"Pages", "Pagine"}, {"All on one page: every app in a page that scrolls. Dashboards and drawer: pages side by side, as on a phone, with the apps and widgets you choose; Square or a long touch opens the menu.",
-		"Tutto in una pagina: ogni app in una pagina che scorre. Dashboard e cassetto: pagine affiancate come su un telefono, con le app e i widget che scegli; Quadrato o un tocco lungo apre il menu."}, T(PAGES), 3},
-	{"sort", {"Order of the Apps", "Ordine delle app"}, {"On the page with all the apps and in the drawer.", "Nella pagina con tutte le app e nel cassetto."}, T(SORT), 2},
+	{"style", {"Style", "Stile"}, {"A whole home screen, each with options of its own below. On the home screen: SELECT with right and left. Original is the Vita's, Custom goes with Engram; with the others Engram rests.",
+		"Una schermata principale intera, ognuna con le sue opzioni qui sotto. Dalla home: SELECT con destra e sinistra. Originale è quella della Vita, Custom convive con Engram; con gli altri Engram si mette in pausa."}, T(STYLE), STYLE_COUNT},
+	{"sort", {"Order of the Apps", "Ordine delle app"}, {"In the pages of Android, VitaFlix and PS2 BBN.", "Nelle pagine di Android, VitaFlix e PS2 BBN."}, T(SORT), 2},
 };
-static const Row BUBBLE_ROWS[] = {
-	{"shape", {"Shape", "Forma"}, {"The Vita's round bubbles, or the icon alone cut to a shape. Folders stay as they are.",
-		"Le bolle rotonde della Vita, oppure la sola icona ritagliata. Le cartelle restano come sono."}, T(SHAPE), 6},
-	{"size", {"Size", "Grandezza"}, {"It applies to every view but the Vita grid.", "Vale per tutte le viste tranne la griglia Vita."}, T(SIZE), 3},
+static const Row ANDROID_ROWS[] = {
+	{"a_pages", {"Pages", "Pagine"}, {"Dashboards and drawer: pages side by side, with the apps and widgets you choose. Square or a long touch opens the menu.",
+		"Dashboard e cassetto: pagine affiancate, con le app e i widget che scegli. Quadrato o un tocco lungo apre il menu."}, T(APAGES), 2},
+	{"a_back", {"Background", "Sfondo"}, {"Behind the icons.", "Dietro le icone."}, T(ABACK), 5},
+	{"a_shape", {"Icons", "Icone"}, {"The shape they are cut to.", "La forma in cui sono ritagliate."}, T(ASHAPE), 5},
+	{"a_size", {"Icon Size", "Grandezza icone"}, {"In the dashboards and in the drawer.", "Nelle dashboard e nel cassetto."}, T(SIZE), 3},
+	{"a_labels", {"Names", "Nomi"}, {"Under the icons.", "Sotto le icone."}, {0, 0}, 0},
+	{"a_text", {"Text Size", "Grandezza del testo"}, {"Of the names.", "Dei nomi."}, T(SIZE), 3},
+	{"a_color", {"Text Colour", "Colore del testo"}, {"Of names and widgets.", "Di nomi e widget."}, T(COLOR), 8},
+	{"a_font", {"Font", "Carattere"}, FONT_HINT, T(FONT), 9},
+};
+static const Row FLIX_ROWS[] = {
+	{"f_accent", {"Colour", "Colore"}, {"Of the title.", "Del titolo."}, T(ACCENT), 5},
+	{"f_art", {"Large Picture", "Immagine grande"}, {"The start picture of the chosen app, behind its name.", "L'immagine di avvio dell'app scelta, dietro il suo nome."}, {0, 0}, 0},
+	{"f_info", {"Description", "Descrizione"}, {"AutoPlugin Rt downloads them, in the page of RtLiveArea. You can write your own in ur0:data/rtlivearea/info/<title id>.txt",
+		"Le scarica AutoPlugin Rt, nella pagina di RtLiveArea. Puoi scrivere le tue in ur0:data/rtlivearea/info/<title id>.txt"}, {0, 0}, 0},
+	{"f_size", {"Icon Size", "Grandezza icone"}, {"Of the rows.", "Delle file."}, T(SIZE), 3},
+	{"f_font", {"Font", "Carattere"}, FONT_HINT, T(FONT), 9},
+};
+static const Row BBN_ROWS[] = {
+	{"b_color", {"Colour", "Colore"}, {"Of the background and its lights.", "Dello sfondo e delle sue luci."}, T(BBN), 4},
+	{"b_lights", {"Lights", "Luci"}, {"They move slowly behind the channels.", "Si muovono piano dietro i canali."}, {0, 0}, 0},
+	{"b_start", {"Start in the First Channel", "Parti dal primo canale"}, {"Without this it starts from the list of the channels.", "Se è spento si parte dall'elenco dei canali."}, {0, 0}, 0},
+	{"b_info", {"Description", "Descrizione"}, {"Two lines under the name, when there is one.", "Due righe sotto il nome, quando c'è."}, {0, 0}, 0},
+	{"b_font", {"Font", "Carattere"}, FONT_HINT, T(FONT), 9},
+};
+static const Row CUSTOM_ROWS[] = {
+	{"view", {"Places of the Bubbles", "Disposizione delle bolle"}, {"SELECT with R and L on the home screen. Animations are Engram's.",
+		"SELECT con R e L dalla home. Le animazioni sono di Engram."}, T(VIEW), VIEW_COUNT},
+	{"shape", {"Shape", "Forma"}, {"The Vita's bubbles, or the icon alone cut to a shape. Folders stay as they are.",
+		"Le bolle della Vita, oppure la sola icona ritagliata. Le cartelle restano come sono."}, T(SHAPE), 6},
+	{"size", {"Size", "Grandezza"}, {"It applies to every arrangement but the Vita grid.", "Vale per tutte le disposizioni tranne la griglia Vita."}, T(SIZE), 3},
 	{"zoom", {"Enlarge the Selected One", "Ingrandisci la selezionata"}, {"The bubble selected with the buttons grows.", "La bolla selezionata con i tasti cresce."}, T(LEVEL), 3},
 	{"dim", {"Dim the Others", "Attenua le altre"}, {"The bubbles that are not selected fade a little.", "Le bolle non selezionate si affievoliscono un po'."}, T(LEVEL), 3},
-};
-static const Row TEXT_ROWS[] = {
-	{"labels", {"Names", "Etichette"}, {"The names of the apps, where the view has room for them. They take the place of the Vita's own.", "I nomi delle app, dove la vista ha posto. Prendono il posto di quelli della Vita."}, {0, 0}, 0},
+	{"labels", {"Names", "Etichette"}, {"Beside the icons cut to a shape. Sony's bubbles keep their own.", "Accanto alle icone ritagliate. Le bolle di Sony tengono i loro."}, {0, 0}, 0},
 	{"text", {"Text Size", "Grandezza del testo"}, {"The size of names and page titles.", "La grandezza di etichette e titoli delle pagine."}, T(SIZE), 3},
-	{"color", {"Colour", "Colore"}, {"The colour of names, clock and page titles.", "Il colore di etichette, orologio e titoli delle pagine."}, T(COLOR), 8},
+	{"color", {"Text Colour", "Colore del testo"}, {"The colour of names, clock and page titles.", "Il colore di etichette, orologio e titoli delle pagine."}, T(COLOR), 8},
+	{"dots", {"Hide the Page Dots", "Nascondi i puntini delle pagine"}, {"The column of dots beside the pages.", "La colonna di puntini accanto alle pagine."}, {0, 0}, 0},
 };
 PAIR(QUICK_EN, "Mute", "Stay Awake", "Torch", "Vita Discover", "Settings", "Music", "Standby", "Photos");
 PAIR(QUICK_IT, "Muto", "Resta acceso", "Torcia", "Vita Discover", "Impostazioni", "Musica", "Standby", "Foto");
@@ -69,21 +104,23 @@ static const Row PANEL_ROWS[] = {
 static const Row NEWS_ROWS[] = {
 	{"news", {"Vita Discover", "Vita Discover"}, {"A page of news: SELECT + Up on the home screen, or its button in the quick panel. Most sources need iTLS-Enso.",
 		"Una pagina di notizie: SELECT + Su nella schermata principale, o il suo tasto nel pannello rapido. Quasi tutte le fonti richiedono iTLS-Enso."}, {0, 0}, 0},
-	FEED_ROW(1), FEED_ROW(2), FEED_ROW(3), FEED_ROW(4), FEED_ROW(5), FEED_ROW(6),
+	FEED_ROW(1), FEED_ROW(2), FEED_ROW(3), FEED_ROW(4), FEED_ROW(5), FEED_ROW(6), FEED_ROW(7), FEED_ROW(8), FEED_ROW(9), FEED_ROW(10), FEED_ROW(11), FEED_ROW(12), FEED_ROW(13), FEED_ROW(14),
 };
 static const Row MORE_ROWS[] = {
-	{"dots", {"Hide the Page Dots", "Nascondi i puntini delle pagine"}, {"The column of dots beside the pages.", "La colonna di puntini accanto alle pagine."}, {0, 0}, 0},
-	{"combo", {"Change View with Buttons", "Cambia vista con i tasti"}, {"On the home screen, SELECT + R for the next view and SELECT + L for the one before.", "Dalla home, SELECT + R per la vista dopo e SELECT + L per quella prima."}, {0, 0}, 0},
+	{"menu", {"Buttons in the Quick Menu", "Tasti nel menu rapido"}, {"Style and Panel, beside the list you see while holding PS.", "Stile e Pannello, accanto all'elenco che vedi tenendo premuto PS."}, {0, 0}, 0},
+	{"combo", {"Change with SELECT", "Cambia con SELECT"}, {"SELECT with right and left: the style. In Custom, SELECT with R and L: the places of the bubbles.", "SELECT con destra e sinistra: lo stile. In Custom, SELECT con R e L: la disposizione delle bolle."}, {0, 0}, 0},
 	{"enabled", {"Personalised Home Screen", "Schermata personalizzata"}, {"It turns itself off after two starts that did not finish. Turn it on again and restart the Vita. The reason may be in ur0:data/rtlivearea/log.txt",
 		"Si spegne da solo dopo due avvii non finiti. Riaccendilo e riavvia la Vita. Il motivo può essere in ur0:data/rtlivearea/log.txt"}, {0, 0}, 0},
 };
 static const struct { const char *id, *title[2]; const Row *rows; int count; } SECTIONS[] = {
-	{"look", {"", ""}, LOOK, 4},
-	{"bubbles", {"Bubbles", "Bolle"}, BUBBLE_ROWS, 4},
-	{"text", {"Text", "Testo"}, TEXT_ROWS, 3},
-	{"pages", {"A View for Each Page", "Una vista per pagina"}, 0, PAGE_VIEWS},
+	{"look", {"", ""}, LOOK, 2},
+	{"android", {"Android: Options", "Android: opzioni"}, ANDROID_ROWS, 8},
+	{"flix", {"VitaFlix: Options", "VitaFlix: opzioni"}, FLIX_ROWS, 5},
+	{"bbn", {"PS2 BBN: Options", "PS2 BBN: opzioni"}, BBN_ROWS, 5},
+	{"custom", {"Custom: Options", "Custom: opzioni"}, CUSTOM_ROWS, 9},
+	{"pages", {"Custom: Places for Each Page", "Custom: disposizione per pagina"}, 0, PAGE_VIEWS},
 	{"panel", {"Quick Panel", "Pannello rapido"}, PANEL_ROWS, 11},
-	{"news", {"Vita Discover", "Vita Discover"}, NEWS_ROWS, FEEDS + 1},
+	{"news", {"Vita Discover: Sources", "Vita Discover: fonti"}, NEWS_ROWS, FEEDS + 1},
 	{"more", {"Other", "Altro"}, MORE_ROWS, 3},
 };
 #define SECTION_COUNT ((int)(sizeof SECTIONS / sizeof *SECTIONS))

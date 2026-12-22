@@ -1,27 +1,41 @@
-# RtLiveArea v1.2 beta
+# RtLiveArea 1.3
 
-## O que faz
+## Para que serve
 
-Mostra as bolhas da tela inicial de outras formas: grade com nomes, grade 5 x 2, listas, bolha grande, favo de mel, anel. Só mudam o lugar e o tamanho.
+Muda toda a tela inicial. Escolha um estilo; cada um tem suas opções nas Configurações do Vita: **Tema e plano de fundo > Home Screen**. Não precisa reiniciar.
 
-## Como usar
+## Os estilos
 
-Escolha a vista em Início e LiveArea > RtLiveArea, sem reiniciar. Na tela inicial, SELECT + R ou L muda a vista.
+| Estilo | Como é |
+| --- | --- |
+| Original | A do Vita, intacta |
+| Custom | As bolhas da Sony, com forma e disposição à escolha. Funciona com o Engram |
+| Android | Painéis com widgets e gaveta de apps |
+| VitaFlix | Fileiras de apps, imagem grande e descrição |
+| PS2 BBN | Canais: jogos, filmes, música, fotos, internet, homebrew, sistema |
 
-Todas as opções, com dezesseis vistas (cruz, carrossel, roda, dock, relógio...), estão nas Configurações da Vita, na página de tema e plano de fundo.
+## Controles
 
-Novo na 1.1: todos os apps em uma página, ou painéis com widgets e gaveta de apps como em um celular (Quadrado ou toque longo: menu); ícones quadrados, redondos ou hexagonais; *Aplicativos oficiais* em Tema e fundo para abrir ou ocultar os apps da Sony.
+| Onde | Botões | O que faz |
+| --- | --- | --- |
+| Início | SELECT + direita / esquerda | Próximo estilo ou anterior |
+| Início | SELECT + Baixo, ou dedo a partir da borda superior | Painel rápido |
+| Início | SELECT + Cima | Notícias (Vita Discover) |
+| Custom | SELECT + R / L | Muda a disposição das bolhas |
+| Android | Quadrado, ou toque longo | Menu: apps, widgets, páginas |
+| Android | L / R | Muda de página |
+| VitaFlix | Direcional, X | Escolher e iniciar. L e R pulam sete apps |
+| PS2 BBN | X / Círculo | Entrar no canal, voltar |
+| PS2 BBN | L / R | Outro canal |
+| Em um jogo | Segure PS, depois SELECT | Painel rápido |
+| Menu rápido | Toque em Style ou Panel | À esquerda da lista |
+| Painel | Analógicos | Esquerdo brilho, direito volume |
+| Painel | Quadrado em um app | Colocar outro |
 
-**Novo na 1.2:** quinze estilos (Android, PS2, PS3, PS4, PS5...); um painel rápido que desce do topo (deslizar ou SELECT + Baixo; no jogo, segure PS e depois SELECT), no lugar do VitaShade; *Vita Discover*, uma página de notícias (SELECT + Cima, quase sempre com iTLS-Enso). As animações ficam com o Engram: os dois funcionam juntos, com a disposição de ícones do Engram em grade.
+## Descrições e notícias
+
+No AutoPlugin: Plugins Vita > Home screen > **News and descriptions**. Baixa as descrições dos jogos e as notícias, mesmo sem iTLS-Enso.
 
 ## Atenção
 
-A 1.0 foi testada em uma Vita; as novidades da 1.1 e da 1.2, ainda não. Só firmware 3.65. Não pode ficar com PSP2XMB. Nas listas, toque na bolha, não no nome.
-
-Depois de duas inicializações incompletas ele se desliga. Se a Vita não iniciar, ligue segurando L.
-
-## Arquivos
-
-| Arquivos | Seção |
-| --- | --- |
-| ur0:tai/rtlivearea.suprx | *main, *NPXS10015, *NPXS10016 |
+Somente firmware 3.65. Com Android, VitaFlix e PS2 BBN o Engram descansa na tela inicial. Depois de duas inicializações incompletas o plugin se desliga. Se o Vita não ligar, segure **L** ao ligar.

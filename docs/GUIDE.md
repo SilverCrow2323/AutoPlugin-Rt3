@@ -117,17 +117,24 @@ Saves are copied to `ux0:data/AUTOPLUGRT/saves` and work on the same Vita.
 
 ## RtLiveArea
 
-A plugin that changes the home screen: fifteen styles, twenty-one views, shapes for the icons, dashboards with widgets and an app drawer. It also has a quick panel (swipe down from the top or SELECT + Down; in a game hold PS, then SELECT) and Vita Discover, a page of news (SELECT + Up). It goes together with Engram, which moves the icons. **What is new since 1.0 has not been tried on a real console yet.** Firmware 3.65 only. Its options are in the Settings app of the Vita, *Theme & Background > Home Screen*, and apply at once. In this app, *Vita plugins > Start and LiveArea > Home screen* has the pictures of the views, the names of the pages and your own news sources.
+A plugin that changes the home screen (firmware 3.65 only). Five styles, each with its own background, layout, colours and options: *Original*, *Custom* (goes with Engram), *Android*, *VitaFlix*, *PS2 BBN*. The options are in the Settings app of the Vita, *Theme & Background > Home Screen*, and apply at once. **1.2 works on a real console; the new styles of 1.3 have not been tried on one yet.**
 
-![Styles, quick panel and news](images/styles.png)
+| Buttons | What they do |
+| --- | --- |
+| SELECT + left / right | Another style |
+| SELECT + down, or a finger down from the top | Quick panel |
+| In a game: hold PS, then SELECT | Quick panel over the game |
+| SELECT + up | Vita Discover, the news |
 
-![The views of RtLiveArea](images/livearea.png)
+In this app, *Vita plugins > Start and LiveArea > Home screen* has the pictures of the styles, and downloads news and descriptions.
 
-![Dashboards, drawer and menu](images/launcher.png)
+![Styles](images/styles.png)
+
+![Android](images/launcher.png)
 
 ## Tai Zeppelin
 
-A plugin made for this app. **It has not been tried on a real console yet**: keep a copy of `config.txt` on a PC before you install it. It is in *Config & boot > Tai Zeppelin*.
+A plugin made for this app. It works on a PS Vita 1000, 3.65 Ensō. Keep a copy of `config.txt` on a PC before you install it. It is in *Config & boot > Tai Zeppelin*.
 
 ![Tai Zeppelin](images/zeppelin.png)
 

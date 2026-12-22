@@ -12,7 +12,7 @@ Se un plugin blocca l'avvio, la volta dopo il menu si apre da solo e dopo 20 sec
 
 ## Attenzione
 
-Non è ancora stato provato su una Vita vera. Vede solo i plugin di config.txt che vengono dopo di lui, non quelli di boot_config.txt. Anche L lo salta. Su PlayStation TV non c'è il menu: salta soltanto il plugin che ha fermato l'ultimo avvio.
+Provato su PS Vita 1000, 3.65 Ensō. Vede solo i plugin di config.txt che vengono dopo di lui, non quelli di boot_config.txt. Anche L lo salta. Su PlayStation TV non c'è il menu: salta soltanto il plugin che ha fermato l'ultimo avvio.
 
 Se la Vita non si avvia, accendila tenendo premuto L: i plugin di config.txt vengono saltati.
 

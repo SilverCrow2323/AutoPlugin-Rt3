@@ -12,7 +12,7 @@ Stoppt ein Plugin den Start, öffnet sich das Menü beim nächsten Mal von selbs
 
 ## Achtung
 
-Noch nicht auf einer echten Vita getestet. Es sieht nur Plugins aus config.txt, die nach ihm kommen, nicht die aus boot_config.txt. Auch L überspringt es. Auf PlayStation TV gibt es kein Menü: es lässt nur das Plugin aus, das den letzten Start gestoppt hat.
+Auf einer PS Vita 1000 mit 3.65 Ensō getestet. Es sieht nur Plugins aus config.txt, die nach ihm kommen, nicht die aus boot_config.txt. Auch L überspringt es. Auf PlayStation TV gibt es kein Menü: es lässt nur das Plugin aus, das den letzten Start gestoppt hat.
 
 Wenn die Vita nicht startet, schalte sie mit gedrücktem L ein: Die Plugins der config.txt werden übersprungen.
 

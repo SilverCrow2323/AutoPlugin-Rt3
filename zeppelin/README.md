@@ -1,6 +1,6 @@
 # Tai Zeppelin
 
-A kernel plugin for AutoPlugin Rt:3rd: a menu before the other plugins start, and a log of what loads. **Not tried on a real console yet.**
+A kernel plugin for AutoPlugin Rt:3rd: a menu before the other plugins start, and a log of what loads. Tried by its author on a PS Vita 1000 (OLED), firmware 3.65 Ensō, also during the start.
 
 ![Main page](../docs/images/zeppelin.png)
 

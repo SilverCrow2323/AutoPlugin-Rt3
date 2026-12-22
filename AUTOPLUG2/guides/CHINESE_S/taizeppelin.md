@@ -12,7 +12,7 @@ Vita 启动时按住 □（文本版）或 R + □（图形版）。菜单中可
 
 ## 注意
 
-尚未在真机上测试。它只能看到 config.txt 中排在它后面的插件，看不到 boot_config.txt 中的插件。按住 L 也会跳过它。PlayStation TV 上没有菜单，只会跳过让上次启动停住的插件。
+已在 PS Vita 1000（3.65 Ensō）上测试。它只能看到 config.txt 中排在它后面的插件，看不到 boot_config.txt 中的插件。按住 L 也会跳过它。PlayStation TV 上没有菜单，只会跳过让上次启动停住的插件。
 
 如果 Vita 无法启动，请按住 L 开机：会跳过 config.txt 中的插件。
 

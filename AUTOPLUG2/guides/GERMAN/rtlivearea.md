@@ -1,27 +1,41 @@
-# RtLiveArea v1.2 beta
+# RtLiveArea 1.3
 
-## Was es macht
+## Wofür es da ist
 
-Zeigt die Blasen des Startbildschirms anders an: Raster mit Namen, Raster 5 x 2, Listen, eine große Blase, Wabe, Ring. Nur Platz und Größe ändern sich.
+Ändert den ganzen Startbildschirm. Wähle einen Stil; jeder hat eigene Optionen in den Einstellungen der Vita: **Design und Hintergrund > Home Screen**. Kein Neustart nötig.
 
-## Benutzung
+## Die Stile
 
-Ansicht unter Start und LiveArea > RtLiveArea wählen, ohne Neustart. Auf dem Startbildschirm wechselt SELECT + R oder L die Ansicht.
+| Stil | Wie er ist |
+| --- | --- |
+| Original | Der der Vita, unverändert |
+| Custom | Sonys Blasen, Form und Anordnung nach Wahl. Läuft mit Engram |
+| Android | Dashboards mit Widgets und App-Übersicht |
+| VitaFlix | App-Reihen, großes Bild und Beschreibung |
+| PS2 BBN | Kanäle: Spiele, Filme, Musik, Fotos, Internet, Homebrew, System |
 
-Alle Optionen und sechzehn Ansichten (Kreuz, Karussell, Rad, Dock, Uhr...) stehen in den Einstellungen der Vita auf der Seite für Design und Hintergrund.
+## Steuerung
 
-Neu in 1.1: alle Apps auf einer Seite, oder Dashboards mit Widgets und App-Schublade wie auf einem Handy (Quadrat oder langes Drücken: Menü); eckige, runde oder sechseckige Symbole; *Offizielle Anwendungen* unter Design und Hintergrund, um Sonys Apps zu öffnen oder auszublenden.
+| Wo | Tasten | Wirkung |
+| --- | --- | --- |
+| Start | SELECT + rechts / links | Nächster oder voriger Stil |
+| Start | SELECT + Runter, oder Finger vom oberen Rand | Schnellmenü |
+| Start | SELECT + Hoch | Nachrichten (Vita Discover) |
+| Custom | SELECT + R / L | Anordnung der Blasen ändern |
+| Android | Quadrat, oder lange berühren | Menü: Apps, Widgets, Seiten |
+| Android | L / R | Seite wechseln |
+| VitaFlix | Steuerkreuz, X | Wählen und starten. L und R springen sieben Apps |
+| PS2 BBN | X / Kreis | In den Kanal, zurück zu den Kanälen |
+| PS2 BBN | L / R | Anderer Kanal |
+| Im Spiel | PS halten, dann SELECT | Schnellmenü |
+| Kurzmenü | Style oder Panel berühren | Links neben der Liste |
+| Schnellmenü | Sticks | Links Helligkeit, rechts Lautstärke |
+| Schnellmenü | Quadrat auf einer App | Eine andere einsetzen |
 
-**Neu in 1.2:** fünfzehn Stile (Android, PS2, PS3, PS4, PS5 ...); ein Schnellmenü von oben (Wischen oder SELECT + Unten; im Spiel PS halten, dann SELECT), das VitaShade ersetzt; *Vita Discover*, eine Seite mit Nachrichten (SELECT + Oben, meist mit iTLS-Enso). Animationen überlässt es Engram: beide laufen zusammen, die Symbolanordnung von Engram bleibt auf Raster.
+## Beschreibungen und Nachrichten
+
+In AutoPlugin: Vita-Plugins > Home screen > **News and descriptions**. Lädt Spielbeschreibungen und Nachrichten, auch ohne iTLS-Enso.
 
 ## Achtung
 
-Version 1.0 wurde auf einer Vita getestet, das Neue in 1.1 und 1.2 noch nicht. Nur Firmware 3.65. Nicht zusammen mit PSP2XMB. In den Listen die Blase berühren, nicht den Namen.
-
-Nach zwei unvollständigen Starts schaltet es sich ab. Startet die Vita nicht, beim Einschalten L halten.
-
-## Dateien
-
-| Dateien | Abschnitt |
-| --- | --- |
-| ur0:tai/rtlivearea.suprx | *main, *NPXS10015, *NPXS10016 |
+Nur Firmware 3.65. Bei Android, VitaFlix und PS2 BBN pausiert Engram auf dem Startbildschirm. Nach zwei abgebrochenen Starts schaltet sich das Plugin ab. Startet die Vita nicht, beim Einschalten **L** halten.

@@ -41,18 +41,15 @@ typedef struct {
 	bool ours, dimmed;
 	float la;
 	// What it has been told not to do: see veil()
-	bool faint, mute, off, untitled;
+	bool faint, mute, off;
 	uint32_t had;
-	int where;      // where its own name is, -1: it hasn't been found
-	uint32_t asked; // when it was last looked for
-	uint16_t title[64];
-	int title_len;
 } Track;
 
 int home_config_changed;
 char home_open[ID_SIZE];
 volatile uint32_t pad_strip, pad_inject;
-bool home_showing, home_front;
+bool home_showing, home_front, home_ours;
+int text_font;
 static Track tracks[TRACKS];
 static int track_count, logs;
 static uint32_t frame, pad_was;
@@ -146,27 +143,21 @@ static void light(Track *t, float a) {
 }
 
 // A bubble that is there but not to be seen (its picture is ours, or it was hidden), not to be touched, not
-// to be selected, or whose own name would come twice. All of it is given back when it isn't wanted any more.
-enum { V_FAINT = 1, V_MUTE = 2, V_OFF = 4, V_UNTITLED = 8 };
-static bool veiled(const Track *t) { return t->faint || t->mute || t->off || t->untitled; }
-static void veil(Widget *w, int how, const Name *name) {
+// to be selected. All of it is given back when it isn't wanted any more.
+enum { V_FAINT = 1, V_MUTE = 2, V_OFF = 4 };
+static bool veiled(const Track *t) { return t->faint || t->mute || t->off; }
+static void veil(Widget *w, int how) {
 	Track *t = track(w);
 	if (!how && (!t || !veiled(t))) return;
 	if (!t && !(t = track_new(w))) return;
 	t->seen = frame;
-	bool faint = how & V_FAINT, mute = how & V_MUTE, off = how & V_OFF, untitled = how & V_UNTITLED;
+	bool faint = how & V_FAINT, mute = how & V_MUTE, off = how & V_OFF;
 	if (faint && w_alpha(w) > 0.015f) { w_set_alpha(w, 0.01f); t->faint = true; }
 	if (!faint && t->faint) { w_set_alpha(w, 1); t->faint = false; }
 	if (mute) { uint32_t had = w_deaf(w); if (!t->mute) t->had = 0; t->had |= had; t->mute = true; }
 	else if (t->mute) { w_hear(w, t->had); t->mute = false; }
 	if (off && w_focus_is_on(w)) { w_focus_on(w, false); t->off = true; }
 	if (!off && t->off) { w_focus_on(w, true); t->off = false; }
-	if (untitled && (!t->asked || frame - t->asked >= 30)) { // again and again: SceShell may write it back
-		t->asked = frame;
-		int len = w_title_hide(w, name, &t->where, t->title, 64);
-		if (len > 0) { t->title_len = len; t->untitled = true; }
-	}
-	if (!untitled && t->untitled) { w_title_show(w, name, &t->where, t->title, t->title_len); t->untitled = false; t->asked = 0; }
 }
 
 // Not ours any more: back to SceShell's place, or as far from it as Engram has it
@@ -269,6 +260,8 @@ static void forget(void) {
 	tiles_forget();
 	desk_forget();
 	launcher_forget();
+	show_forget();
+	back_forget();
 	track_count = 0;
 	edit = box_was_small = false;
 	zoom_frames = calm_frames = 0;
@@ -333,8 +326,9 @@ void write_text(Widget *t, const Name *name, float width, float s, bool side, in
 	uint16_t text[NAME_MAX + 4];
 	int len = names_fit(name, width / (s * (side ? 1.08f : 1.4f)), text);
 	text[len] = 0;
+	w_set_size(t, width / s + (side ? 60.0f : 120.0f), side ? 40.0f : 54.0f); // before the text, which is laid out in it
 	w_set_text(t, text, len);
-	w_set_size(t, width / s + (side ? 60.0f : 80.0f), side ? 38.0f : 48.0f);
+	w_font(t, text_font, len);
 	w_set_color(t, COLORS[color][0], COLORS[color][1], COLORS[color][2], 1);
 }
 void write_plain(Widget *t, const char *s, float width, float height, int color) {
@@ -343,8 +337,9 @@ void write_plain(Widget *t, const char *s, float width, float height, int color)
 	while (s[len]) len++;
 	len = utf8_to_16(s, len, text, 60);
 	text[len] = 0;
-	w_set_text(t, text, len);
 	w_set_size(t, width, height);
+	w_set_text(t, text, len);
+	w_font(t, text_font, len);
 	w_set_color(t, COLORS[color][0], COLORS[color][1], COLORS[color][2], 1);
 }
 char *digits(char *o, int v, int least) {
@@ -418,8 +413,7 @@ static void texts_step(const Scene *v, const Names *names, uint32_t gen, const I
 				float s = w_scale(text)[0], y = t->ly + l.y;
 				if (shown.cursor < 0) s = l.s; else s += (l.s - s) * 0.25f;
 				if (absf(l.s - s) < 0.004f) s = l.s;
-				Track *own_name = track(w);
-				if (!l.side && own_name->where < 0) { w_set_alpha(text, 0); continue; } // Sony's is still there, in the same place
+				if (!t->faint) { w_set_alpha(text, 0); continue; } // Sony's bubble is there, and its name with it: never two
 				float wide = (full.w / full.s + 20.0f) * s; // the box shrinks with the text: keep its left edge still
 				float x = t->lx + l.x + (l.side ? wide / 2 : 0);
 				float lit = v->has && c->dim && index_of(c, v->mask, slot) != v->cursor ? 1 - 0.3f * c->dim : 1;
@@ -585,11 +579,22 @@ static void stand(Widget *own, int n) {
 
 // ---- a frame ----
 
+static bool anew; // another style, or font: everything of ours goes away and is written again
 static void desk_frame_or_launcher(Config *cfg, const Names *names, uint32_t gen, const Input *in, Widget *holder, bool on, bool front, float ox, float oy) {
-	bool launcher = cfg->pages == 2;
-	if (!launcher) desk_frame(cfg, names, gen, in, holder, on, front, ox, oy, 0);
+	bool launcher = cfg->pages == PAGES_BOARD, one = cfg->pages == PAGES_ONE, show = cfg->pages == PAGES_FLIX || cfg->pages == PAGES_BBN;
+	if (anew) {
+		static const uint32_t OURS[5] = {DESK_LAYER, BOARD_LAYER, BOARD_LAYER + 1, MENU_LAYER, SHOW_LAYER};
+		for (int i = 0; i < 5; i++) if (kid(holder, OURS[i])) w_set_alpha(kid(holder, OURS[i]), 0);
+		for (int i = 0; i < PANELS; i++) if (panel(i)) put_alpha(panel(i), 0);
+		launcher_forget();
+		desk_forget();
+		show_forget();
+		shown_valid = anew = false;
+	}
+	back_frame(cfg, holder, on, ox, oy);
+	if (!launcher || !on) desk_frame(cfg, names, gen, in, holder, on && one, front, ox, oy, 0); // else launcher.c calls it
 	launcher_frame(cfg, names, gen, in, holder, on && launcher, front, ox, oy);
-	if (launcher && !on) desk_frame(cfg, names, gen, in, holder, false, false, ox, oy, 0);
+	show_frame(cfg, names, gen, in, holder, on && show, front, ox, oy);
 }
 
 static Config for_page(const Config *c, int page) {
@@ -638,13 +643,30 @@ void home_release(void) {
 // What Engram, or nobody, has done since
 static void look_inside(void) { for (int i = 0; i < track_count; i++) if (tracks[i].there) { inner(&tracks[i]); left(&tracks[i]); } }
 
-void home_frame(Config *cfg, const Names *names, uint32_t gen, const Input *in) {
+Config *home_config;
+void home_frame(Config *own, const Names *names, uint32_t gen, const Input *given) {
+	static Config effective;
+	static Input calm_in;
+	static int style_was = -1, font_was;
+	const Input *in = given;
+	Config *cfg = &effective;
+	home_config = own;
+	config_style(own, cfg);
 	frame++;
+	text_font = own->style == STYLE_ANDROID ? own->a_font : own->style == STYLE_FLIX ? own->f_font : own->style == STYLE_BBN ? own->b_font : 0;
+	text_font = text_font ? text_font + 1 : 0;
+	if (style_was != own->style || font_was != text_font) { // everything is written and placed again
+		if (style_was >= 0) anew = true;
+		style_was = own->style;
+		font_was = text_font;
+	}
+	home_ours = false;
+	if (own->combo && (in->buttons & PAD_SELECT)) { calm_in = *in; calm_in.dir = DIR_NONE; calm_in.buttons &= ~0xF0u; in = &calm_in; } // these are for us
 	home_front = false;
 	Widget *scene = w_home();
 	if (scene != home) { forget(); home = scene; if (scene) LOG("home page found\n"); }
-	uint32_t pressed = in->buttons & ~pad_was;
-	pad_was = in->buttons;
+	uint32_t pressed = given->buttons & ~pad_was;
+	pad_was = given->buttons;
 	home_showing = scene && w_visible(scene);
 	// SceShell reads the buttons also with a game in front: nothing is kept from it then
 	if (!home_showing || in->covered || in->stop) pad_strip = pad_inject = 0;
@@ -677,10 +699,10 @@ void home_frame(Config *cfg, const Names *names, uint32_t gen, const Input *in) 
 	int front_index = front ? (int)((top - w_pos(front)[1]) / PAGE_H + 0.5f) : 0;
 	watch_edit(holder, plane, front);
 
-	if (cfg->combo && !in->stop && !edit && (in->buttons & PAD_SELECT) && (pressed & (PAD_L | PAD_R))) {
+	if (own->combo && own->style == STYLE_CUSTOM && !in->stop && !edit && (in->buttons & PAD_SELECT) && (pressed & (PAD_L | PAD_R))) {
 		int step = pressed & PAD_R ? 1 : VIEW_COUNT - 1;
-		if (front_index < PAGE_VIEWS && cfg->page[front_index]) cfg->page[front_index] = (cfg->page[front_index] - 1 + step) % VIEW_COUNT + 1;
-		else cfg->view = (cfg->view + step) % VIEW_COUNT;
+		if (front_index < PAGE_VIEWS && own->page[front_index]) own->page[front_index] = (own->page[front_index] - 1 + step) % VIEW_COUNT + 1;
+		else own->view = (own->view + step) % VIEW_COUNT;
 		home_config_changed = 1;
 	}
 	// Is it the home screen that has the buttons and the finger?
@@ -691,6 +713,11 @@ void home_frame(Config *cfg, const Names *names, uint32_t gen, const Input *in) 
 	static int calm;
 	calm = in_front ? calm + 1 : 0;
 	home_front = in_front = calm > 8;
+	if (own->combo && home_front && (given->buttons & PAD_SELECT) && (pressed & (0x20 | 0x80))) { // SELECT + right or left: the next style
+		own->style = (own->style + (pressed & 0x20 ? 1 : STYLE_COUNT - 1)) % STYLE_COUNT;
+		home_config_changed = 1;
+		over_toast(STYLE_NAMES[text_language ? 1 : 0][own->style]);
+	}
 	bool desk = cfg->pages && names && names->count && !edit && !folder && !in->stop;
 
 	if (frame % 15 == 0 || in->stop) {
@@ -700,7 +727,9 @@ void home_frame(Config *cfg, const Names *names, uint32_t gen, const Input *in) 
 		if (!hide && now && now == dots) w_set_alpha(now, 1);
 		dots = hide ? now : 0;
 	}
-	if (cfg->shape || desk) tiles_layer(holder, true);
+	home_ours = desk;
+	back_ready(holder);
+	if (cfg->shape || desk || cfg->view > VIEW_TIDY) tiles_layer(holder, true);
 	tiles_begin();
 
 	// All the apps on one page: SceShell's pages wait underneath, unseen and untouched
@@ -733,7 +762,7 @@ void home_frame(Config *cfg, const Names *names, uint32_t gen, const Input *in) 
 				Widget *w = w_child(own, b);
 				if (!is_bubble(w)) continue;
 				give_back(w);
-				veil(w, desk ? V_MUTE | V_OFF : 0, 0);
+				veil(w, desk ? V_MUTE | V_OFF : 0);
 			}
 			continue;
 		}
@@ -741,6 +770,7 @@ void home_frame(Config *cfg, const Names *names, uint32_t gen, const Input *in) 
 		if (in->engram == ENGRAM_LOOSE) { c.view = VIEW_VITA; c.shape = 0; }   // two would write the same places
 		else if (in->engram_places && in->engram) c.view = VIEW_VITA; // Icon Placement lays them out already
 		bool calm_page = !edit && !in->stop, on = (c.view != VIEW_VITA || c.shape) && calm_page;
+		if (!c.shape && c.view > VIEW_TIDY) c.shape = SHAPE_CIRCLE; // names of ours need pictures of ours: Sony's come with their name under them
 		uint32_t mask = 0, gone = 0, ids[SLOTS] = {0};
 		int lost = 0, focused = -1;
 		bool busy = false, twins = false;
@@ -800,7 +830,7 @@ void home_frame(Config *cfg, const Names *names, uint32_t gen, const Input *in) 
 			float x, y;
 			resting(w, &x, &y);
 			int slot = grid_slot(x, y), how = 0;
-			if (slot >= 0 && gone >> slot & 1 && !busy) { give_back(w); veil(w, V_FAINT | V_MUTE | V_OFF, 0); continue; }
+			if (slot >= 0 && gone >> slot & 1 && !busy) { give_back(w); veil(w, V_FAINT | V_MUTE | V_OFF); continue; }
 			const Name *name = names && slot >= 0 ? names_find(names, index, slot) : 0;
 			if (place) {
 				all = move(&v, w) && all;
@@ -811,10 +841,9 @@ void home_frame(Config *cfg, const Names *names, uint32_t gen, const Input *in) 
 					Track *t = track(w);
 					if (t && tile_show((index & 1) * SLOTS + slot, names, name, c.shape, px, py, w_scale(w)[0], t->dimmed ? t->la : 1)) { how |= V_FAINT; tile_turn(w_rot(w)); }
 				}
-				if (c.view != VIEW_VITA && name && !(how & V_FAINT)) how |= V_UNTITLED;
 				if (step && slot != nav.from && slot != nav.to) how |= V_OFF;
 			} else give_back(w);
-			veil(w, how, name);
+			veil(w, how);
 		}
 		if (step && nav.to >= 0) stand(own, n);
 		if (page == front) {
@@ -828,7 +857,8 @@ void home_frame(Config *cfg, const Names *names, uint32_t gen, const Input *in) 
 	}
 	if (!walked) { Scene none = {.c = &front_config}; walk(&none, -1, in, false); }
 	desk_was = desk;
-	f.ready = f.ready && !folder;
+	if (in_front && own->combo && (given->buttons & PAD_SELECT)) { pad_strip |= PAF_DPAD; pad_inject = 0; }
+	f.ready = f.ready && !folder && !desk;
 	texts_step(&shot, names, gen, in, &f);
 	float ox = w_pos(box)[0], oy = w_pos(box)[1];
 	desk_frame_or_launcher(cfg, names, gen, in, holder, desk, in_front, ox, oy);

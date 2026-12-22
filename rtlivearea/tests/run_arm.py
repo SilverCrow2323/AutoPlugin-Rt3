@@ -115,13 +115,26 @@ def cmp(a, b): return (a > b) - (a < b)
 def copy(a): uc.mem_write(a[0], bytes(uc.mem_read(a[1], a[2]))); return a[0]
 def pad(a): uc.mem_write(a[1] + 8, struct.pack('<IBBBB', state['pad'], 128, 128, 128, 128)); return 1
 opened, surfaces = [], {}
+def stack(n): return struct.unpack(f'<{n}I', uc.mem_read(uc.reg_read(UC_ARM_REG_SP), 4 * n))
+def ctor(a): w, h = a[2], a[3]; mode, order, x, y, z = stack(5); assert a[1] == 0x91234560 and 1 <= w <= 256 and 1 <= h <= 256 and mode in (0, 4) and (order, x, y, z & 255) == (1, 1, 1, 0), (w, h, mode, order); surfaces[a[0]] = 0; shapes[a[0]] = (w, h, mode); return a[0]
+def points(a): w, h, mode = shapes[a[0]]; line, level = stack(2); assert surfaces[a[0]] == 1 and a[1] == 0 and a[3] == 1 and line == w * (4 if mode == 4 else 2) and level == 0; uc.mem_read(a[2], line * h); return 0
+def texture(a): x = u32(uc.mem_read(a[1], 4), 0); assert surfaces[x] >= 1 and a[2] == 0 and a[3] == 0; pictures[a[0]] = shapes[x]; return 0
+def snprintf(a):
+    out, i, s, args = '', 0, cstr(a[2]), [a[3], *stack(6)]
+    while i < len(s):
+        if s[i] == '%': i += 1; assert s[i] == 's'; out += cstr(args.pop(0))
+        else: out += s[i]
+        i += 1
+    uc.mem_write(a[0], out.encode()[:a[1] - 1] + b'\0'); return len(out)
+shapes = {}
 def load(a): buf, n = a[2], struct.unpack('<Q', uc.mem_read(uc.reg_read(UC_ARM_REG_SP), 8))[0]; assert a[1] == 0x91234560; unpng(bytes(uc.mem_read(buf, n))); x = alloc(64); surfaces[x] = 1; uc.mem_write(a[0], struct.pack('<I', x)); return a[0]
 def buffer(a): t = next(v[1] for v in own.values() if v[0] == a[0]); p = alloc(len(t) * 2 + 2); uc.mem_write(p, t.encode('utf-16le')); uc.mem_write(a[1], struct.pack('<I', p)); uc.mem_write(a[2], struct.pack('<I', len(t))); return 0
 def touch(a): uc.mem_write(a[1] + 12, struct.pack('<I', 0)); return 1
 ROT, regs, log_, web = 0x58, {'brightness': 32779}, [], {}
 def did(*a): log_.append(a); return 0
 def web_read(a): b = T.RSS[web['at']:web['at'] + min(a[2], 300)]; uc.mem_write(a[1], b); web['at'] += len(b); return len(b)
-CALLS = {0x5E86319A: lambda a: uc.mem_write(a[0], struct.pack('<III', 0, 0, state.get('over', 0))) or 0, 0xBF4213A3: lambda a: (uc.mem_write(a[1] + 56, struct.pack('<I', 1)) or 0) if state.get('game') and a[0] == 0xFFFFFFFD else 0x80802012, 0x2085D15D: lambda a: 87, 0x1E490401: lambda a: 0, 0x67705391: lambda a: uc.mem_write(a[1], struct.pack("<Q", 57 << 30)) or uc.mem_write(a[2], struct.pack("<Q", 12900 << 20)) or 0, 0xFF082DF0: touch, 0x6412F2D4: lambda a: opened.append(cstr(a[0])) or 0x50004, 0x003C634F: lambda a: opened.append(cstr(a[1])) or 0, 0xA91E15EE: lambda a: 0, 0x9BF8E94C: load, 0x9FAF51CF: lambda a: surfaces.update({a[0]: 0}) or 0, 0xCDE30B64: lambda a: 0x91234560, 0x67094D42: buffer, 0x2467B7D7: lambda a: 0, 0x7F98B644: lambda a: (state.get('pads', old_pad), state.update(pads=a[0]))[0],
+CALLS = {0x5E86319A: lambda a: uc.mem_write(a[0], struct.pack('<III', 0, 0, state.get('over', 0))) or 0, 0xBF4213A3: lambda a: (uc.mem_write(a[1] + 56, struct.pack('<I', 1)) or 0) if state.get('game') and a[0] == 0xFFFFFFFD else 0x80802012, 0x2085D15D: lambda a: 87, 0x1E490401: lambda a: 0, 0x67705391: lambda a: uc.mem_write(a[1], struct.pack("<Q", 57 << 30)) or uc.mem_write(a[2], struct.pack("<Q", 12900 << 20)) or 0, 0xFF082DF0: touch, 0x6412F2D4: lambda a: opened.append(cstr(a[0])) or 0x50004, 0x003C634F: lambda a: opened.append(cstr(a[1])) or 0, 0xA91E15EE: lambda a: 0, 0xFC5CD359: lambda a: alloc(a[0]), 0x0AED177D: lambda a: 0, 0x7C8B2A63: ctor, 0xE57728C4: points, 0x29FC820B: lambda a: surfaces.update({a[0]: surfaces[a[0]] + 1}) or 1, 0x440A9334: texture, 0x56739225: lambda a: 0, 0x88AAD8BC: lambda a: 0,
+    0x8CBA03D5: lambda a: snprintf(a), 0x9FAF51CF: lambda a: surfaces.update({a[0]: surfaces[a[0]] - 1}) or 0, 0xCDE30B64: lambda a: 0x91234560, 0x67094D42: buffer, 0x2467B7D7: lambda a: 0, 0x7F98B644: lambda a: (state.get('pads', old_pad), state.update(pads=a[0]))[0],
     0x627CDA4E: color, 0x0572EDDC: clock, 0xBDB32767: motion, 0x28034AC9: lambda a: 0, 0xAF32CB1D: lambda a: 0, 0x917EA390: lambda a: 0, 0x112E0EAE: lambda a: 1, 0x16DDF3DC: reg, 0xE265498B: strstr, 0xB9D5EBDE: block, 0xB8EF5818: lambda a: uc.mem_write(a[1], struct.pack('<I', state['block'])) or 0,
     0xFDB32293: read, 0x34EFD876: write, 0xC70B8886: lambda a: 0, 0x6C60AC61: open_, 0x52315AD7: pread, 0xBCA5B623: stat, 0x9670D39F: lambda a: 0, 0xE20ED0F3: lambda a: files.pop(cstr(a[0]), 0) and 0, 0xA9C3CED6: pad,
     0x14E9DBD7: copy, 0x632980D7: lambda a: uc.mem_write(a[0], bytes([a[1] & 255]) * a[2]) or a[0], 0x9CC2BFDF: lambda a: cmp(bytes(uc.mem_read(a[0], a[2])), bytes(uc.mem_read(a[1], a[2]))), 0xA2FB4D9D: lambda a: cmp(cstr(a[0]), cstr(a[1])), 0xAC595E68: lambda a: min(a[1], len(cstr(a[0], a[1]).encode())), 0xC458D60A: lambda a: uc.mem_write(a[0], cstr(a[1]).encode()[:a[2]].ljust(a[2], b'\0')) or a[0], 0xFA6BE467: fmt,
@@ -136,12 +149,9 @@ assert set(stubs.values()) <= set(CALLS), [hex(x) for x in set(stubs.values()) -
 used = set()
 def on_vt(_, at, size, __):
     a = [uc.reg_read(x) for x in R]
-    if at == draw_obj: uc.reg_write(R[0], own[a[0]][0] if a[0] in own and a[1] == 1 else 0)
-    elif at == set_text_of: assert a[2] == 1; ptr, n = struct.unpack('<II', uc.mem_read(a[1], 8)); own[a[0]][1] = bytes(uc.mem_read(ptr, n * 2)).decode('utf-16le')
-    elif at == set_picture: x = u32(uc.mem_read(a[1], 4), 0); pictures[a[0]] = x; assert not x or surfaces[x]
-    elif at == enable_focus: e = u32(uc.mem_read(a[0] + 8, 4), 0); uc.mem_write(a[0] + 8, struct.pack('<I', e | FOCUS if a[1] & 255 else e & ~FOCUS))
+    if at == enable_focus: e = u32(uc.mem_read(a[0] + 8, 4), 0); uc.mem_write(a[0] + 8, struct.pack('<I', e | FOCUS if a[1] & 255 else e & ~FOCUS))
     elif at == old_pad: state['last_pad'] = a[0]
-for f_ in (draw_obj, set_text_of, set_picture, enable_focus, old_pad): uc.hook_add(UC_HOOK_CODE, on_vt, begin=f_, end=f_)
+for f_ in (enable_focus, old_pad): uc.hook_add(UC_HOOK_CODE, on_vt, begin=f_, end=f_)
 def on_code(_, at, size, __):
     if at == set_text: a = [uc.reg_read(r) for r in R]; ptr, n = struct.unpack('<II', uc.mem_read(a[1], 8)); texts[a[0]] = bytes(uc.mem_read(ptr, n * 2)).decode('utf-16le'); return
     if at in stubs:
@@ -184,9 +194,9 @@ if SETTINGS:
     assert ours.parentNode.getAttribute('id') == 'theme_settings' and body.replace(ours.toxml().replace('&quot;', '"'), '') != body or True
     other = xml_('<a plugin="sound_settings_plugin"/>'); assert cstr(other[1]).startswith('<a plugin="sound')
     get = lambda k, c='/CONFIG/RTLA': (lambda p: (call(hooked[0x16DDF3DC][0], text_at(c), text_at(k), p), u32(uc.mem_read(p, 4), 0)))(alloc(4)); put_ = lambda k, v: call(hooked[0xD72EA399][0], text_at('/CONFIG/RTLA'), text_at(k), v)
-    FILE = 'ur0:data/rtlivearea/config.txt'; assert get('view') == (0, 1) and get('enabled') == (0, 1) and get('x', '/CONFIG/OTHER')[0] == 0x1234
-    put_('preset', 5); assert files[FILE].startswith(b'view=cross\n') and get('preset') == (0, 5) and get('dots') == (0, 1)
-    put_('page2', 8); put_('view', 99); assert b'page2=ring' in files[FILE] and b'view=cross' in files[FILE] and get('preset') == (0, 0)
+    FILE = 'ur0:data/rtlivearea/config.txt'; assert get('view') == (0, 0) and get('enabled') == (0, 1) and get('x', '/CONFIG/OTHER')[0] == 0x1234
+    put_('style', 1); put_('view', 8); assert files[FILE].startswith(b'view=cross\n') and get('style') == (0, 1) and get('a_shape') == (0, 2)
+    put_('page2', 8); put_('view', 99); assert b'page2=ring' in files[FILE] and b'view=cross' in files[FILE]
     files[FILE] += b'title1=Giochi\n'; put_('size', 2); assert b'title1=Giochi' in files[FILE] and b'size=2' in files[FILE]
     put_('enabled', 0); assert 'ur0:data/rtlivearea/disabled' in files and get('enabled') == (0, 0); put_('enabled', 1); assert 'ur0:data/rtlivearea/disabled' not in files
     def word(i): p = alloc(4); uc.mem_write(p, struct.pack('<I', text_at(i))); r = call(hooked[0x19CEFDA7][0], 0, p); return r if r == 0x1234 else bytes(uc.mem_read(r, 640)).decode('utf-16le', 'replace').split('\0')[0]
@@ -194,6 +204,7 @@ if SETTINGS:
     assert word('rla_a_NPXS10015') == 'Impostazioni' and word('rla_s_apps') == 'Applicazioni ufficiali'; put_('hideNPXS10003', 1); assert get('hideNPXS10003') == (0, 1) and b'hide=NPXS10003' in files[FILE]; put_('hideNPXS10015', 1); assert get('hideNPXS10015') == (0, 0); put_('hideNPXS10003', 0); assert b'hide' not in files[FILE]; put_('openNPXS10003', 1); assert files[D + 'open'] == b'NPXS10003' and get('openNPXS10003') == (0, 0)
     p = alloc(16); call(hooked[0x58421DD1][0], text_at('/CONFIG/RTLA'), p, 0); assert u32(uc.mem_read(p + 8, 4), 0) == 0x40000
     print('in Settings: page added to Theme & Background, values, words and pass-through ok'); sys.exit()
+files['ur0:data/rtlivearea/config.txt'] = bytearray(b'style=1\nview=labels\nshape=1\n')
 assert call(exports[0x935CD196], 0, 0) == 0 and state['hook'] and state['thread']
 print(f'{count} relocations, module_start ok, config: {bytes(files["ur0:data/rtlivearea/config.txt"])}')
 state['hook'] = hooked[0xFB5E3E74][0]
@@ -214,8 +225,8 @@ else:
         for _ in range(n): state['time'] += 16667; call(state['frame_cb'], 0)
     call(state['hook'], 1, 2)
 assert state['frame_cb']
-def worker(turns, each=6):
-    for _ in range(turns * 5):
+def worker(turns, each=2):
+    for _ in range(turns * 11):
         state['delay'] = 0
         if 'ctx' not in state: call(state['thread'], 0, 0, sp=0x7001FF00)
         else: uc.context_restore(state['ctx']); start(state['pc'])
@@ -228,16 +239,15 @@ def check(view):
     c.view = T.VIEWS.index(view)
     for i, w in enumerate(bub[0]): q = lib.layout_place(T.C.byref(c), i, 10, 0); want = (q.x, q.y, q.s); assert all(abs(a - b) < .02 for a, b in zip(P(w), want)), (view, i, P(w), want)
     assert all(P(w) == GRID[i] + (1.0,) and tint[w][3] == 1 for i, w in enumerate(bub[1])); assert all(getf(w + 0x28, 4)[2:] == (5.0, 1.0) for w in bub[0])
-check('labels'); layer = [w for w in kids[holder] if w != box][0]; seen = {texts[t] for t in kids[layer] if meta[t] > .5}; assert meta[layer] == 1 and seen == {f'Game 0-{k}' for k in range(10)}, (meta[layer], seen)
+worker(12); check('labels'); layer = [w for w in kids[holder] if u32(uc.mem_read(w + 0x14C, 4), 0) == 0x524C4131][0]; seen = {texts[t] for t in kids[layer] if meta[t] > .5}; assert meta[layer] == 1 and seen == {f'Game 0-{k}' for k in range(10)}, (meta[layer], seen)
 if ENGRAM:
     home_ = P(bub[0][3]); state['seen'].clear(); frames(3); assert all(abs(x - home_[0]) < .2 and abs(y - home_[1]) < .2 for x, y in state['seen']), (state['seen'], home_)
     turn[0] = 1; frames(1); p_ = P(bub[0][3]); assert abs(p_[0] - home_[0] - 50) < .1 and abs(p_[1] - home_[1] + 20) < .1, (p_, home_); turn[0] = 0
     turn[0] = 0; assert P(bub[0][4]) == P(bub[0][4]); print('beside Engram: it finds the bubbles where our view has them, and what it does is kept'); sys.exit()
-for v in T.VIEWS[1:] + ['vita']:
-    files['ur0:data/rtlivearea/config.txt'] = bytearray(f'view={v}\n'.encode()); worker(8); check(v)
+for v in ('tidy', 'list1', 'cross', 'clock', 'vita'):
+    files['ur0:data/rtlivearea/config.txt'] = bytearray(f'style=1\nshape=1\nview={v}\n'.encode()); worker(8); check(v)
     if v == 'clock': assert '21:47' in texts.values() and '22 dicembre 2026' in texts.values()
 state['pad'] = 1; frames(1); state['pad'] = 0x201; frames(1); state['pad'] = 0; worker(3); check('labels'); assert files['ur0:data/rtlivearea/config.txt'].startswith(b'view=labels')
-assert all(own[w][1] == '' for w in bub[0]) and all(own[w][1] for w in bub[1])  # Sony's name has made room for ours
 state['time'] += 31_000_000; worker(4); assert 'ur0:data/rtlivearea/booting' not in files
 D = 'ur0:data/rtlivearea/'; assert bytes(files[D + 'apps.txt']) == b'NPXS10003 Game 0-2\n' and bytes(files[D + 'icons/NPXS10003.gim'][:3]) == b'MIG' and len(files[D + 'icons/NPXS10003.gim']) == 7632
 files[D + 'open'] = bytearray(b'NPXS10003'); worker(2); assert opened == ['NPXS10003'] and D + 'open' not in files
@@ -245,16 +255,21 @@ files[D + 'open'] = bytearray(b'NPXS10003'); worker(2); assert opened == ['NPXS1
 def reading(bits, x=128, y=128): p = alloc(20); uc.mem_write(p, struct.pack('<III4H', 0, 0, bits, x, y, 128, 128)); call(state['pads'], p); assert state['last_pad'] == p; return struct.unpack_from('<I4H', uc.mem_read(p + 8, 12))
 def focus(w, on): b = uc.mem_read(w + 0x192, 1)[0]; uc.mem_write(w + 0x192, bytes([b | 8 if on else b & ~8]))
 assert reading(0x13, 10) == (0x13, 10, 128, 128, 128)
-files[D + 'config.txt'] = bytearray(b'view=list1\n'); worker(6); focus(bub[0][0], 1); frames(30); assert reading(0x12, 10)[:2] == (0x10, 128)
+files[D + 'config.txt'] = bytearray(b'style=1\nview=list1\n'); worker(6); focus(bub[0][0], 1); frames(30); assert reading(0x12, 10)[:2] == (0x10, 128)
 state['pad'] = 0x40; frames(2); assert reading(0)[0] == 2; ev = lambda w: u32(uc.mem_read(w + 8, 4), 0) & FOCUS; assert ev(bub[0][1]) and not ev(bub[0][2]); focus(bub[0][0], 0); focus(bub[0][1], 1); state['pad'] = 0; frames(20); assert ev(bub[0][2]) and reading(0)[0] == 0
-files[D + 'config.txt'] = bytearray(b'view=tidy\nshape=2\nhide=PCSE00004\n'); worker(14); assert sum(map(bool, pictures.values())) == 9 and all(meta[w] < .02 for w in bub[0]) and not ev(bub[0][4]); assert not any(surfaces.values())
+files[D + 'config.txt'] = bytearray(b'style=1\nview=tidy\nshape=2\nhide=PCSE00004\n'); worker(14); assert sum(m == (72, 72, 4) for m in pictures.values()) >= 9 and all(meta[w] < .02 for w in bub[0]) and not ev(bub[0][4]), (pictures, [meta[w] for w in bub[0]]); assert not any(surfaces.values()), surfaces
 focus(bub[0][1], 0); files[D + 'config.txt'] = bytearray(b'view=labels\npages=1\n'); worker(16); desk = [w for w in kids[holder] if u32(uc.mem_read(w + 0x14C, 4), 0) == 0x524C4133][0]; assert {texts[t] for t in kids[desk] if meta[t] > .5} >= {'Game 0-0', 'Game 1-7'} and meta[desk] == 1; assert reading(0x3F)[0] == 0
 for b_ in (0x40, 0x4000): state['pad'] = b_; frames(3); state['pad'] = 0; frames(3)
 assert opened[-1] == 'psgm:open?titleid=PCSE00000', opened
 files[D + 'config.txt'] = bytearray(b'view=labels\npages=2\n'); worker(24); layers = [w for w in kids[holder] if u32(uc.mem_read(w + 0x14C, 4), 0) in (0x524C4134, 0x524C4135)]; said = {texts[t] for l in layers if meta[l] > .9 for t in kids[l] if meta[t] > .5}
 assert {'21:47', '87%', 'Game 0-0'} <= said and any('dicembre' in t or 'marted' in t for t in said), said; assert files[D + 'desk.txt'].startswith(b'main=1\npage=dashboard\nwidget=0,0,date'), bytes(files[D + 'desk.txt'])
 for k_ in ('over', 'game'): state[k_] = 1; worker(1); assert reading(0x3F)[0] == 0x3F, k_; state[k_] = 0; worker(3); assert reading(0x3F)[0] == 0
-files[D + 'config.txt'] = bytearray(b'view=vita\n'); worker(8); assert all(P(w) == GRID[i] + (1.0,) and meta[w] == 1 and own[w][1] for i, w in enumerate(bub[0])) and reading(0x1F)[0] == 0x1F
+files[D + 'config.txt'] = bytearray(b'style=0\n'); worker(8); assert all(P(w) == GRID[i] + (1.0,) and meta[w] == 1 for i, w in enumerate(bub[0])) and reading(0x1F)[0] == 0x1F
+for st_, word_, back_ in ((3, 'VITAFLIX', 1), (4, 'BB Navigator', 1)):  # the two styles of ours, and their large picture
+    files[D + 'config.txt'] = bytearray(f'style={st_}\n'.encode()); files['ur0:appmeta/PCSE00000/pic0.png'] = png(960, 544, filters=True)[0]; files['ur0:appmeta/PCSE00000/param.sfo'] = b'\0PSF'; files[D + 'info/PCSE00000.txt'] = b'Riga\nUna descrizione.'
+    worker(30); w_ = [w for w in kids[holder] if u32(uc.mem_read(w + 0x14C, 4), 0) == 0x524C4139][0]; said = {texts[t] for t in kids[w_] if t in texts and meta[t] > .3}; assert word_ in said, said; assert reading(0x3F)[0] == 0
+    if st_ == 3: assert 'Una descrizione.' in said and (256, 145, 0) in pictures.values(), (said, set(pictures.values()))
+files[D + 'config.txt'] = bytearray(b'style=0\nfeed7=0\nfeed8=0\nfeed10=0\n'); worker(8)
 # the panel, from the home screen
 def press(b): state['pad'] = b; frames(2); state['pad'] = 0; frames(14)
 state['pad'] = 1; frames(2); state['pad'] = 0x41; frames(1); state['pad'] = 0; frames(40); worker(3); panel = [w for w in kids[root] if u32(uc.mem_read(w + 0x14C, 4), 0) == 0x524C4137][0]; said = {texts[t] for t in kids[panel] if t in texts and meta[t] > .5}
@@ -263,6 +278,6 @@ press(0x40); press(0x20); worker(2); assert ('bright', 21 + 65515 * 55 // 100) i
 state['pad'] = 0x2000; frames(2); state['pad'] = 0; frames(60); assert meta[panel] == 0 and reading(0x1F)[0] == 0x1F
 # Vita Discover: its thread, a page from a pretend network, and the article in the browser
 state['pad'] = 1; frames(2); state['pad'] = 0x11; frames(1); state['pad'] = 0; frames(40); worker_ = state['thread']; worker(1); assert state['thread'] != worker_; call(state['thread'], 0, 0, sp=0x7002FF00); frames(6); said = {texts[t] for t in kids[panel] if t in texts and meta[t] > .5}
-assert "Perché l'acqua & il vento" in said and len(files[D + 'news.bin']) == 8 + 40 * 708, (said, len(files.get(D + 'news.bin', b''))); press(0x40); press(0x4000); worker(1); assert opened[-1].startswith('https://x.it/a'), opened; assert D + 'trying-news' not in files
+assert "Perché l'acqua & il vento" in said and len(files[D + 'news.bin']) == 8 + 48 * 708, (said, len(files.get(D + 'news.bin', b''))); press(0x40); press(0x4000); worker(1); assert opened[-1].startswith('https://x.it/a'), opened; assert D + 'trying-news' not in files
 for m_ in ('--settings', '--engram'): subprocess.run([sys.executable, __file__, sys.argv[1], m_], check=True)
 print('views, names, one name at a time, buttons, pictures, one page, hidden apps, opening, live settings and start guard ok;', len(used), 'of', len(set(stubs.values())), 'imports used'); print(bytes(files['ur0:data/rtlivearea/log.txt']).decode())

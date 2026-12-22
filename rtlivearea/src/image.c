@@ -2,13 +2,13 @@
 // or a GIM for Settings. One worker thread uses it, in a block of memory taken only when it is needed.
 #include "rla.h"
 
-typedef struct { const uint8_t *p, *end; uint32_t bits; int have; bool bad; } In;
+typedef struct In { const uint8_t *p, *end; uint32_t bits; int have; bool bad; bool (*more)(struct In *); } In;
 typedef struct { uint16_t count[16], sym[288]; } Tree;
 
 static uint32_t be32(const uint8_t *p) { return (uint32_t)p[0] << 24 | (uint32_t)p[1] << 16 | (uint32_t)p[2] << 8 | p[3]; }
 static int bits(In *in, int n) {
 	while (in->have < n) {
-		if (in->p >= in->end) { in->bad = true; return 0; }
+		if (in->p >= in->end && !(in->more && in->more(in))) { in->bad = true; return 0; }
 		in->bits |= (uint32_t)*in->p++ << in->have;
 		in->have += 8;
 	}
@@ -40,65 +40,71 @@ static int symbol(In *in, const Tree *t) {
 	in->bad = true;
 	return -1;
 }
-static int inflate(const uint8_t *src, int size, uint8_t *out, int most) {
-	static const uint16_t LEN[29] = {3, 4, 5, 6, 7, 8, 9, 10, 11, 13, 15, 17, 19, 23, 27, 31, 35, 43, 51, 59, 67, 83, 99, 115, 131, 163, 195, 227, 258};
-	static const uint8_t LEN_MORE[29] = {0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 2, 2, 2, 2, 3, 3, 3, 3, 4, 4, 4, 4, 5, 5, 5, 5, 0};
-	static const uint16_t FAR[30] = {1, 2, 3, 4, 5, 7, 9, 13, 17, 25, 33, 49, 65, 97, 129, 193, 257, 385, 513, 769, 1025, 1537, 2049, 3073, 4097, 6145, 8193, 12289, 16385, 24577};
-	static const uint8_t ORDER[19] = {16, 17, 18, 0, 8, 7, 9, 6, 10, 5, 11, 4, 12, 3, 13, 2, 14, 1, 15};
+// What comes out goes to give(), one byte at a time; what is copied is looked up in the last 32 KB of it, kept by its owner
+static uint8_t *back_window;
+static uint32_t back_mask, back_out;
+static const uint16_t LEN[29] = {3, 4, 5, 6, 7, 8, 9, 10, 11, 13, 15, 17, 19, 23, 27, 31, 35, 43, 51, 59, 67, 83, 99, 115, 131, 163, 195, 227, 258};
+static const uint8_t LEN_MORE[29] = {0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 2, 2, 2, 2, 3, 3, 3, 3, 4, 4, 4, 4, 5, 5, 5, 5, 0};
+static const uint16_t FAR[30] = {1, 2, 3, 4, 5, 7, 9, 13, 17, 25, 33, 49, 65, 97, 129, 193, 257, 385, 513, 769, 1025, 1537, 2049, 3073, 4097, 6145, 8193, 12289, 16385, 24577};
+static const uint8_t ORDER[19] = {16, 17, 18, 0, 8, 7, 9, 6, 10, 5, 11, 4, 12, 3, 13, 2, 14, 1, 15};
+static bool unpack(In *in, bool (*give)(uint8_t)) {
 	static Tree codes, fars;
-	In in = {src, src + size, 0, 0, false};
-	int n = 0, last;
+	int last;
 	do {
-		last = bits(&in, 1);
-		int kind = bits(&in, 2);
+		last = bits(in, 1);
+		int kind = bits(in, 2);
 		uint8_t len[320];
 		if (kind == 0) {
-			in.bits = 0;
-			in.have = 0;
-			if (in.end - in.p < 4) return -1;
-			int count = in.p[0] | in.p[1] << 8;
-			in.p += 4;
-			if (count > in.end - in.p || count > most - n) return -1;
-			while (count--) out[n++] = *in.p++;
+			bits(in, in->have & 7);
+			int count = bits(in, 16);
+			bits(in, 16);
+			while (count-- && !in->bad) if (!give((uint8_t)bits(in, 8))) return false;
 			continue;
 		}
-		if (kind == 3) return -1;
+		if (kind == 3) return false;
 		if (kind == 1) {
 			for (int i = 0; i < 288; i++) len[i] = i < 144 ? 8 : i < 256 ? 9 : i < 280 ? 7 : 8;
 			tree(&codes, len, 288);
 			for (int i = 0; i < 30; i++) len[i] = 5;
 			tree(&fars, len, 30);
 		} else {
-			int nl = bits(&in, 5) + 257, nd = bits(&in, 5) + 1, nc = bits(&in, 4) + 4, i = 0;
-			if (nl > 286 || nd > 30) return -1;
-			for (; i < 19; i++) len[ORDER[i]] = i < nc ? (uint8_t)bits(&in, 3) : 0;
+			int nl = bits(in, 5) + 257, nd = bits(in, 5) + 1, nc = bits(in, 4) + 4, i = 0;
+			if (nl > 286 || nd > 30) return false;
+			for (; i < 19; i++) len[ORDER[i]] = i < nc ? (uint8_t)bits(in, 3) : 0;
 			tree(&codes, len, 19);
 			for (i = 0; i < nl + nd;) {
-				int s = symbol(&in, &codes), again, value = 0;
-				if (s < 0) return -1;
+				int s = symbol(in, &codes), again, value = 0;
+				if (s < 0) return false;
 				if (s < 16) { len[i++] = (uint8_t)s; continue; }
-				if (s == 16) { if (!i) return -1; value = len[i - 1]; again = 3 + bits(&in, 2); }
-				else again = s == 17 ? 3 + bits(&in, 3) : 11 + bits(&in, 7);
-				if (i + again > nl + nd) return -1;
+				if (s == 16) { if (!i) return false; value = len[i - 1]; again = 3 + bits(in, 2); }
+				else again = s == 17 ? 3 + bits(in, 3) : 11 + bits(in, 7);
+				if (i + again > nl + nd) return false;
 				while (again--) len[i++] = (uint8_t)value;
 			}
 			tree(&codes, len, nl);
 			tree(&fars, len + nl, nd);
 		}
 		for (;;) {
-			int s = symbol(&in, &codes);
-			if (s < 0 || in.bad) return -1;
+			int s = symbol(in, &codes);
+			if (s < 0 || in->bad) return false;
 			if (s == 256) break;
-			if (s < 256) { if (n >= most) return -1; out[n++] = (uint8_t)s; continue; }
-			if ((s -= 257) >= 29) return -1;
-			int count = LEN[s] + bits(&in, LEN_MORE[s]), d = symbol(&in, &fars);
-			if (d < 0 || d >= 30) return -1;
-			int far = FAR[d] + bits(&in, d < 4 ? 0 : d / 2 - 1);
-			if (in.bad || far > n || count > most - n) return -1;
-			for (; count--; n++) out[n] = out[n - far];
+			if (s < 256) { if (!give((uint8_t)s)) return false; continue; }
+			if ((s -= 257) >= 29) return false;
+			int count = LEN[s] + bits(in, LEN_MORE[s]), d = symbol(in, &fars);
+			if (d < 0 || d >= 30) return false;
+			uint32_t far = FAR[d] + (uint32_t)bits(in, d < 4 ? 0 : d / 2 - 1);
+			if (in->bad || far > back_out) return false;
+			for (; count; count--) if (!give(back_window[(back_out - far) & back_mask])) return false;
 		}
-	} while (!last && !in.bad);
-	return in.bad ? -1 : n;
+	} while (!last && !in->bad);
+	return !in->bad;
+}
+static int back_most;
+static bool give_all(uint8_t v) { if ((int)back_out >= back_most) return false; back_window[back_out++] = v; return true; }
+static int inflate(const uint8_t *src, int size, uint8_t *out, int most) {
+	In in = {src, src + size, 0, 0, false, 0};
+	back_window = out; back_mask = 0xFFFFFFFFu; back_out = 0; back_most = most;
+	return unpack(&in, give_all) ? (int)back_out : -1;
 }
 
 typedef struct { int w, h, type, depth, row; const uint8_t *px; uint8_t pal[256][4]; } Picture;
@@ -179,6 +185,7 @@ static void cut(const Picture *p, int side, int shape, uint8_t *out, uint8_t pal
 	int last_index = -1;
 	for (int i = 0; i < 256; i++) for (int k = 0; k < 4; k++) pal[i][k] = k == 3 ? 255 : 0;
 	for (int i = COLOURS; i < 256; i++) { pal[i][0] = 24; pal[i][1] = 26; pal[i][2] = 32; pal[i][3] = (uint8_t)((255 - i) * 32); }
+	unsigned rim[4] = {0, 0, 0, 0}; // the colour of the soft edge: what is there, on the whole
 	for (int y = 0; y < side; y++) for (int x = 0; x < side; x++) {
 		int c[4], sum[4] = {0, 0, 0, 0}, n = 0;
 		int x0 = x * p->w / side, x1 = ((x + 1) * p->w - 1) / side, y0 = y * p->h / side, y1 = ((y + 1) * p->h - 1) / side;
@@ -189,6 +196,7 @@ static void cut(const Picture *p, int side, int shape, uint8_t *out, uint8_t pal
 		}
 		float in = inside(shape, ((float)x + 0.5f) * 2 / (float)side - 1, ((float)y + 0.5f) * 2 / (float)side - 1, 2.0f / (float)side);
 		uint8_t *o = out + y * side + x;
+		if (in > 0 && in < 0.95f) { for (int k = 0; k < 3; k++) rim[k] += (unsigned)(sum[k] / n); rim[3]++; }
 		if (in < 0.95f) { *o = (uint8_t)(255 - (int)(in * 7.99f)); continue; }
 		uint8_t q[4];
 		for (int k = 0; k < 3; k++) q[k] = (uint8_t)(sum[k] / n);
@@ -208,6 +216,7 @@ static void cut(const Picture *p, int side, int shape, uint8_t *out, uint8_t pal
 		last_index = best;
 		*o = (uint8_t)best;
 	}
+	if (rim[3]) for (int i = COLOURS; i < 256; i++) for (int k = 0; k < 3; k++) pal[i][k] = (uint8_t)(rim[k] / rim[3]);
 }
 
 static uint8_t *put32(uint8_t *o, uint32_t v) { o[0] = (uint8_t)(v >> 24); o[1] = (uint8_t)(v >> 16); o[2] = (uint8_t)(v >> 8); o[3] = (uint8_t)v; return o + 4; }
@@ -256,8 +265,9 @@ int image_tile(uint8_t *work, int file, int shape, uint8_t *png) {
 	static uint8_t pal[256][4];
 	Picture p;
 	if (!open_png(work, file, &p)) return 0;
-	cut(&p, TILE_SIDE, shape, work, pal); // the file isn't needed any more
-	return write_png(work, TILE_SIDE, TILE_SIDE, pal, png);
+	int side = shape == SHAPE_SQUARE ? TILE_SIDE : ROUND_SIDE;
+	cut(&p, side, shape, work, pal); // the file isn't needed any more
+	return write_png(work, side, side, pal, png);
 }
 int image_panel(int w, int h, float r, const uint8_t colour[4], uint8_t *png) {
 	static uint8_t pal[256][4], px[TILE_SIDE * TILE_SIDE];
@@ -273,6 +283,15 @@ int image_panel(int w, int h, float r, const uint8_t colour[4], uint8_t *png) {
 	return write_png(px, w, h, pal, png);
 }
 
+int image_light(uint8_t *png) { // a soft round light
+	static uint8_t pal[256][4], px[48 * 48];
+	for (int i = 0; i < 256; i++) { pal[i][0] = pal[i][1] = pal[i][2] = 255; pal[i][3] = (uint8_t)i; }
+	for (int y = 0; y < 48; y++) for (int x = 0; x < 48; x++) {
+		float dx = ((float)x - 23.5f) / 24, dy = ((float)y - 23.5f) / 24, d = 1 - dx * dx - dy * dy;
+		px[y * 48 + x] = (uint8_t)(d <= 0 ? 0 : d * d * 255);
+	}
+	return write_png(px, 48, 48, pal, png);
+}
 int image_glyph(int glyph, const uint8_t c[3], uint8_t *png) {
 	static uint8_t pal[256][4], px[32 * 32];
 	for (int i = 0; i < 256; i++) for (int k = 0; k < 4; k++) pal[i][k] = k < 3 ? c[k] : (uint8_t)(i > 15 ? 0 : 17 * i);
@@ -293,4 +312,121 @@ int image_gim(uint8_t *work, int file, uint8_t *gim) {
 	for (unsigned i = 0; i < sizeof HEAD / sizeof *HEAD; i++) for (int k = 0; k < 4; k++) gim[HEAD[i].at + k] = (uint8_t)(HEAD[i].v >> k * 8);
 	cut(&p, GIM_SIDE, SHAPE_ROUND, gim + 0x80, (uint8_t (*)[4])(gim + 0x19D0));
 	return GIM_FILE;
+}
+
+// ---- a large picture, in little memory ----
+// The file is read 8 KB at a time, unpacked through a window of 32 KB, and each of its lines is added to the
+// small picture as soon as it is whole.
+#define PIECE 8192
+#define WIDE_MOST 1024
+static struct {
+	ReadAt read; void *file; uint32_t at, left; // of this piece of the picture in the file
+	uint8_t *piece, *line, *before;
+	uint32_t *sum; // of the small line that is being made
+	int x, y, small, w, h, row, step; bool bad;
+	const uint8_t *colour; uint16_t *to; Picture p;
+} wide;
+static bool more_of(In *in) {
+	while (!wide.left) { // the next piece of the picture; what is between two is a sum of 4 bytes and 8 of head
+		uint8_t head[8];
+		wide.at += 4;
+		if (wide.read(wide.file, wide.at, head, 8) != 8 || be32(head + 4) != 0x49444154) return false;
+		wide.left = be32(head);
+		wide.at += 8;
+	}
+	int n = wide.read(wide.file, wide.at, wide.piece, wide.left < PIECE ? (int)wide.left : PIECE);
+	if (n <= 0) return false;
+	wide.at += (uint32_t)n;
+	wide.left -= (uint32_t)n;
+	in->p = wide.piece;
+	in->end = wide.piece + n;
+	return true;
+}
+static void small_line(void) {
+	static const uint8_t DITHER[4][4] = {{0, 8, 2, 10}, {12, 4, 14, 6}, {3, 11, 1, 9}, {15, 7, 13, 5}};
+	int y = wide.small, w = wide.w;
+	float fy = (float)(wide.h - 1 - y) / ((float)wide.h * 0.45f);
+	fy = fy > 1 ? 1 : fy;
+	for (int x = 0; x < w; x++) {
+		uint32_t n = wide.sum[x * 4 + 3] ? wide.sum[x * 4 + 3] : 1;
+		float fx = (float)x / ((float)w * 0.5f), k = (fx > 1 ? 1 : fx) * fy;
+		k = k * k * (3 - 2 * k);
+		int v[3];
+		for (int i = 0; i < 3; i++) v[i] = (int)((float)(wide.sum[x * 4 + i] / n) * k + (float)wide.colour[i] * (1 - k));
+		int d = DITHER[y & 3][x & 3], r = v[0] + d / 2, g = v[1] + d / 4, b = v[2] + d / 2;
+		r = r > 255 ? 255 : r; g = g > 255 ? 255 : g; b = b > 255 ? 255 : b;
+		wide.to[y * w + x] = (uint16_t)((b >> 3) << 11 | (g >> 2) << 5 | r >> 3);
+	}
+	for (int i = 0; i < w * 4; i++) wide.sum[i] = 0;
+	wide.small++;
+}
+static void whole_line(void) {
+	uint8_t *line = wide.line + 1, *up = wide.before + 1;
+	int kind = wide.line[0];
+	for (int x = 0; x < wide.row; x++) {
+		int a = x >= wide.step ? line[x - wide.step] : 0, b = wide.y ? up[x] : 0, c = wide.y && x >= wide.step ? up[x - wide.step] : 0, add = 0;
+		if (kind == 1) add = a;
+		else if (kind == 2) add = b;
+		else if (kind == 3) add = (a + b) / 2;
+		else if (kind == 4) {
+			int q = a + b - c, pa = q > a ? q - a : a - q, pb = q > b ? q - b : b - q, pc = q > c ? q - c : c - q;
+			add = pa <= pb && pa <= pc ? a : pb <= pc ? b : c;
+		} else if (kind) wide.bad = true;
+		line[x] = (uint8_t)(line[x] + add);
+	}
+	int to = wide.y * wide.h / wide.p.h;
+	while (wide.small < to) small_line();
+	wide.p.px = wide.line;
+	for (int x = 0; x < wide.p.w; x++) {
+		int c[4];
+		pixel(&wide.p, x, 0, c);
+		uint32_t *sum = wide.sum + x * wide.w / wide.p.w * 4;
+		for (int k = 0; k < 3; k++) sum[k] += (uint32_t)(c[k] * c[3] / 255);
+		sum[3]++;
+	}
+	uint8_t *t = wide.line; wide.line = wide.before; wide.before = t;
+	wide.y++;
+	wide.x = 0;
+}
+static bool give(uint8_t v) {
+	back_window[back_out++ & 32767] = v;
+	if (wide.y >= wide.p.h) return !wide.bad;
+	wide.line[wide.x++] = v;
+	if (wide.x > wide.row) whole_line();
+	return !wide.bad;
+}
+int image_wide(ReadAt read, void *file, uint8_t *work, int w, int h, const uint8_t colour[3], uint16_t *out) {
+	Picture *p = &wide.p;
+	uint8_t *head = work; // the start of the file: size, colours
+	uint32_t at = 8;
+	for (unsigned i = 0; i < sizeof wide; i++) ((uint8_t *)&wide)[i] = 0;
+	if (read(file, 0, head, 33) != 33 || be32(head) != 0x89504E47 || be32(head + 12) != 0x49484452) return 0;
+	p->w = (int)be32(head + 16); p->h = (int)be32(head + 20); p->depth = head[24]; p->type = head[25];
+	int parts = p->type == 6 ? 4 : p->type == 2 ? 3 : p->type == 3 ? 1 : 0;
+	if (p->w < 64 || p->h < 36 || p->w > WIDE_MOST || p->h > WIDE_MOST || !parts || head[28] || p->depth > 8 || (p->depth != 8 && p->type != 3) || w > p->w * 4) return 0;
+	for (int i = 0; i < 256; i++) { p->pal[i][0] = p->pal[i][1] = p->pal[i][2] = 0; p->pal[i][3] = 255; }
+	for (int i = 0; i < 64; i++) {
+		if (read(file, at, head, 8) != 8) return 0;
+		uint32_t len = be32(head), kind = be32(head + 4);
+		if (kind == 0x49444154) { wide.left = len; at += 8; break; }
+		if (kind == 0x49454E44 || len > 0x1000000) return 0;
+		if ((kind == 0x504C5445 && len <= 768) || (kind == 0x74524E53 && p->type == 3 && len <= 256)) {
+			if (read(file, at + 8, head, (int)len) != (int)len) return 0;
+			for (uint32_t k = 0; k < len; k++) if (kind == 0x504C5445) p->pal[k / 3][k % 3] = head[k]; else p->pal[k][3] = head[k];
+		}
+		at += 12 + len;
+	}
+	if (!wide.left) return 0;
+	wide.read = read; wide.file = file; wide.at = at;
+	back_window = work; back_mask = 32767; back_out = 0; wide.piece = work + 32768; wide.line = wide.piece + PIECE; wide.before = wide.line + WIDE_MOST * 4 + 8;
+	wide.sum = (uint32_t *)(wide.before + WIDE_MOST * 4 + 8);
+	wide.colour = colour; wide.to = out; wide.w = w; wide.h = h;
+	wide.row = (p->w * parts * p->depth + 7) / 8;
+	wide.step = parts * p->depth / 8 ? parts * p->depth / 8 : 1;
+	for (int i = 0; i < w * 4; i++) wide.sum[i] = 0;
+	In in = {0, 0, 0, 0, false, more_of};
+	bits(&in, 8); bits(&in, 8);
+	if (!unpack(&in, give) || wide.y < p->h) return 0;
+	while (wide.small < h) small_line();
+	return 1;
 }
