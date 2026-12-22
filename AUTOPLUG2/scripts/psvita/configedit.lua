@@ -1,5 +1,5 @@
 --[[
-	AutoPlugin Rt - editor for config.txt and boot_config.txt.
+	AutoPlugin Rt - editor for config.txt and boot_config.txt, and profiles of config.txt.
 	Licensed by Creative Commons Attribution-ShareAlike 4.0
 	Every line of the file is shown. Nothing is written until the user saves.
 ]]
@@ -211,11 +211,198 @@ local function boot_toggles()
 	end)
 end
 
+local function lines_of(text)
+	local out = {}
+	for line in (text:gsub("\r","").."\n"):gmatch("(.-)\n") do out[#out+1] = line end
+	while #out > 0 and out[#out] == "" do out[#out] = nil end
+	return out
+end
+
+-- Only to read. The lines that config.txt hasn't now are marked. keys: more of them, for the caller
+local function view_text(title, text, keys)
+	local lines, now, limit = lines_of(text), {}, 13
+	for i=1, #tai.raw do now[tai.raw[i]:gsub("%s+$","")] = true end
+	if #lines == 0 then lines[1] = "" end
+	local scroll = newScroll(lines,limit)
+	buttons.interval(10,6)
+	while true do
+		ui.read()
+		ui.header(title, scroll.sel.." / "..#lines)
+		local y = 56
+		for i=scroll.ini, scroll.lim do
+			local line = lines[i]
+			if line then
+				ui.row(10,y,932,32,i == scroll.sel)
+				screen.print(48,y+7,tostring(i),0.75,ui.dim,0x0,__ARIGHT)
+				local tint = ui.text
+				if not now[line:gsub("%s+$","")] then tint = ui.amber elseif line:match("^%s*#") then tint = ui.dim elseif line:match("^%s*%*") then tint = ui.magenta end
+				screen.print(60,y+7,(line:gsub("\t","    ")),0.95,tint,0x0,__ALEFT,870)
+			end
+			y += 33
+		end
+		ui.scrollbar(56,limit*33,scroll,limit)
+		screen.print(480,488,T("RT_VIEW_HINT"),0.8,ui.dim,0x0,__ACENTER)
+		ui.footer({ {scancel,T("STRING_BACK")}, {__TRIANGLE,T("RT_PF_RESTORE")} },T("STRING_CLOSE"))
+		screen.flip()
+		if ui.up() then scroll:up() end
+		if ui.down() then scroll:down() end
+		if buttons.released.l then for i=1, limit do scroll:up() end elseif buttons.released.r then for i=1, limit do scroll:down() end end
+		if buttons.cancel then return false end
+		if buttons.start then exit_bye_bye() end
+		if buttons.released.triangle and keys() then return true end
+		vol_mp3()
+	end
+end
+local function view_last()
+	local bak = tai.path..".bak"
+	local text = files.exists(bak) and files.read(bak)
+	if not text or text == "" then os.message(T("HUB_RESTORE_NONE")) return end
+	view_text(T("RT_VIEW_LAST"),text,function () restore_config() return true end)
+end
+
+---------------------------------------------------------------- profiles: whole copies of config.txt, by name
+PROFILES = "ur0:data/AUTOPLUGRT/profiles/"
+local PROFILES_MOST = 20
+
+-- A file name out of what was typed: letters without accents, figures, space, - and _
+function profile_name(text)
+	text = (text or ""):gsub("[^%w _%-]",""):gsub("%s+"," "):gsub("^ ",""):sub(1,24):gsub(" $","")
+	return text != "" and text or nil
+end
+function profiles_list()
+	local out, found = {}, files.exists(PROFILES) and files.list(PROFILES) or {}
+	for i=1, #found do
+		local n = (found[i].name or ""):match("^(.+)%.txt$")
+		if n then out[#out+1] = n end
+	end
+	table.sort(out,function (a,b) return a:lower() < b:lower() end)
+	return out
+end
+local function profile_text(name)
+	local f = PROFILES..name..".txt"
+	return files.exists(f) and files.read(f) or nil
+end
+function profile_save(name)
+	files.mkdir(PROFILES)
+	local text, f = table.concat(tai.raw,"\n").."\n", PROFILES..name..".txt"
+	files.write(f,text)
+	if files.read(f) != text then
+		files.delete(f)
+		os.message(T("RT_WRITE_FAILED",f))
+		return false
+	end
+	return true
+end
+-- Plugins that a text turns on and that are not on this Vita
+function profile_missing(text)
+	local out, seen = {}, {}
+	local lines = lines_of(text)
+	for i=1, #lines do
+		local path = lines[i]:match("^%s*(u%w+0:%S+%.[sS][kKuU][pP][rR][xX])%s*$")
+		if path and not seen[path:lower()] and not files.exists(path) then
+			seen[path:lower()] = true
+			out[#out+1] = files.nopath(path)
+		end
+	end
+	return out
+end
+-- The file goes through the same door as every other change: a backup first, and nothing taiHEN can't read
+function profile_restore(name)
+	local text = profile_text(name)
+	if not text or not text:find("*",1,true) then os.message(T("RT_PF_BAD",name)) return false end
+	local gone, ask = profile_missing(text), T("RT_PF_RESTORE_Q",name)
+	if #gone > 0 then
+		local most = {}
+		for i=1, math.min(#gone,6) do most[i] = gone[i] end
+		ask = ask.."\n\n"..T("RT_PF_MISSING",#gone).."\n"..table.concat(most,"\n")..(#gone > 6 and "\n..." or "")
+	end
+	if os.message(ask,1) != 1 then return false end
+	local old = tai.raw
+	tai.raw = lines_of(text)
+	tai.parse()
+	if tai.sync() != false then
+		change = true
+		ui.say(T("RT_PF_DONE",name))
+		return true
+	end
+	tai.raw = old
+	tai.parse()
+	os.message(T("RT_WRITE_FAILED",tai.path))
+	return false
+end
+local function ask_name(now)
+	local typed = osk.init(T("RT_PF_NAME"),now or "",24)
+	if not typed then return nil end
+	local name = profile_name(typed)
+	if not name then os.message(T("RT_PF_NAME_BAD")) end
+	return name
+end
+local function taken(name, but)
+	local list = profiles_list()
+	for i=1, #list do if list[i]:lower() == name:lower() and list[i] != but then return list[i] end end
+	return nil
+end
+local function profile_new()
+	local name = ask_name(T("RT_PF_DEFAULT").." "..(#profiles_list()+1))
+	if not name then return end
+	local same = taken(name)
+	if same then
+		if os.message(T("RT_PF_OVER",same),1) != 1 then return end
+		name = same
+	end
+	if profile_save(name) then ui.say(T("RT_PF_SAVED",name)) end
+end
+local function profile_menu(name)
+	local n = popup_menu(name, { T("RT_PF_RESTORE"), T("RT_PF_VIEW"), T("RT_PF_UPDATE"), T("RT_PF_RENAME"), T("RT_LINE_DELETE") })
+	if n == 1 then profile_restore(name)
+	elseif n == 2 then view_text(name,profile_text(name) or "",function () return profile_restore(name) end)
+	elseif n == 3 then if os.message(T("RT_PF_OVER",name),1) == 1 and profile_save(name) then ui.say(T("RT_PF_SAVED",name)) end
+	elseif n == 4 then
+		local new, text = ask_name(name), profile_text(name)
+		if not new or new == name or not text then return end
+		if taken(new,name) then os.message(T("RT_PF_TAKEN",new)) return end
+		-- the memory does not tell capitals apart: the old one goes first when only they change
+		if new:lower() == name:lower() then files.delete(PROFILES..name..".txt") end
+		files.write(PROFILES..new..".txt",text)
+		if files.read(PROFILES..new..".txt") != text then files.write(PROFILES..name..".txt",text) os.message(T("RT_WRITE_FAILED",new)) return end
+		if new:lower() != name:lower() then files.delete(PROFILES..name..".txt") end
+	elseif n == 5 then if os.message(name.."\n\n"..T("RT_LINE_DELETE").."?",1) == 1 then files.delete(PROFILES..name..".txt") end end
+end
+function profiles_menu()
+	ui.menu(T("RT_PF"), function ()
+		local list, items, now = profiles_list(), {}, table.concat(tai.raw,"\n").."\n"
+		if #list < PROFILES_MOST then items[1] = { text = T("RT_PF_NEW"), desc = T("RT_PF_NEW_DESC"), value = #list.." / "..PROFILES_MOST, funct = profile_new } end
+		if #list > 0 then items[#items+1] = { head = T("RT_PF"), icon = ICON.files } end
+		for i=1, #list do
+			local text = profile_text(list[i]) or ""
+			local on = 0
+			for line in text:gmatch("[^\r\n]+") do if line:match("^%s*%w+0:%S+%.[sS][kKuU][pP][rR][xX]") then on = on + 1 end end
+			items[#items+1] = { text = list[i], value = text == now and T("RT_PF_NOW") or T("RT_N_PLUGINS",on), tint = text == now and ui.cyan or nil, desc = T("RT_PF_ITEM"), funct = function () profile_menu(list[i]) end }
+		end
+		return items
+	end)
+end
+
+local function lines_on()
+	local on, all, list = 0, 0, config_sections()
+	for i=1, #list do
+		for j=1, #list[i].items do
+			all = all + 1
+			if list[i].items[j].on then on = on + 1 end
+		end
+	end
+	return on.." / "..all
+end
+
 function config_menu()
 	ui.menu(T("RT_CONFIG"), function ()
 		local items = {
+			{ head = T("RT_S_MANAGE"), icon = ICON.options },
+			{ text = T("RT_TOGGLES"), desc = T("RT_TOGGLES_DESC"), value = lines_on(), funct = pluginsmanager },
+			{ text = T("RT_PF"), desc = T("RT_PF_DESC"), value = tostring(#profiles_list()), funct = profiles_menu },
 			{ head = "config.txt", icon = ICON.file },
-			{ text = T("RT_EDIT_FILE"), desc = T("RT_EDIT_DESC"), funct = function () edit_lines("tai") end },
+			{ text = T("RT_EDIT_DIRECT"), desc = T("RT_EDIT_DESC"), funct = function () edit_lines("tai") end },
+			{ text = T("RT_VIEW_LAST"), desc = T("RT_VIEW_LAST_DESC"), funct = view_last },
 			{ text = T("RT_CK"), desc = T("RT_CK_DESC"), value = tostring(#config_check()), funct = check_menu },
 			{ text = T("RT_CF"), desc = T("RT_CF_DESC"), value = tostring(#config_conflicts()), funct = conflicts_menu },
 			{ head = T("RT_S_RECOVERY"), icon = ICON.recovery },

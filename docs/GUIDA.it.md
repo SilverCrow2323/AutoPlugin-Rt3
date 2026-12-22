@@ -47,7 +47,7 @@ Chiede sempre prima per i file mancanti, i nomi di sezione insoliti, un plugin c
 | **Plugin Vita** | Lista, installer di plugin, aggiornamenti; Plugins Manager; opzioni di Quick Menu, avvio e LiveArea, schermo e velocità, SD2Vita |
 | **Plugin per i giochi** | I tuoi giochi con i loro plugin, e tutti i plugin fatti per un gioco |
 | **Plugin PSP** | Plugin per Adrenaline |
-| **App e giochi** | App e installer, 661.PBP per Adrenaline, PKGj; gestore di giochi e app, pulizia |
+| **Strumenti Vita** | App e installer, 661.PBP per Adrenaline, PKGj; gestore di giochi e app, pulizia |
 | **Config e avvio** | Editor, controllo, conflitti; Tai Zeppelin e backup; boot_config.txt |
 | **Impostazioni** | Lingua e testo, stile, plugin, file |
 
@@ -96,7 +96,9 @@ La **pulizia della memoria** mostra le cartelle di titoli non installati. Guarda
 
 ## Config e avvio
 
-- **Editor**: modifica, sposta, aggiungi o togli righe.
+- **Accendi e spegni le righe**: ogni plugin di config.txt con il suo interruttore.
+- **Profili**: copie intere di config.txt con un nome, fino a 20, in `ur0:data/AUTOPLUGRT/profiles`. Ripristinandone uno il file di adesso resta come ultimo salvato, e ti dice quali plugin non sono più sulla Vita.
+- **Editor diretto**: modifica, sposta, aggiungi o togli righe. **Visualizza l'ultimo config salvato** mostra il file prima dell'ultima modifica.
 - **Controllo dei config** e **Conflitti**.
 - **Ripristina il config.txt precedente**: torna al file prima dell'ultima modifica.
 - **boot_config.txt**: plugin caricati prima, con Ensō. Le righe di sistema sono bloccate. Un errore qui non si salta tenendo premuto L: aggiungi un plugin alla volta.

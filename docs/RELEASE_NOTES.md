@@ -14,8 +14,10 @@ Same app, same Title ID `RTAP00001`: one replaces the other. [User guide](https:
 - *Quick panel* from the top of the home screen, and over the quick menu in games: brightness, volume, music, stay awake, torch, six apps, standby, restart. It takes the place of **VitaShade**, which is no longer in the list: installing RtLiveArea takes its lines out of config.txt.
 - *Vita Discover*: a page of news from RSS and Atom sources, the ready ones or your own.
 - *Theme & Background > Official Applications*: Sony's apps with their icons, to open or to hide from the home screen.
-- **Adrenaline**: both the last official one (7, TheFloW) and isage's 8, with Epinephrine or ARK; **FasterARK** to put ARK in it. *Apps & games > 661.PBP for Adrenaline* downloads the PSP firmware when Adrenaline's own download fails.
+- **Adrenaline**: both the last official one (7, TheFloW) and isage's 8, with Epinephrine or ARK; **FasterARK** to put ARK in it. *Vita tools > 661.PBP for Adrenaline* downloads the PSP firmware when Adrenaline's own download fails.
 - New among the apps: Moonlight, VitaSSH, PSV Cleaner, PS Vita Recovery Menu, VitaUSBStream, Tailvita MCP, PSP2 GameOS, LinuxOnVita, Accessory Mount Plugin. New plugins: Console Dock Input Receiver (for VITA4 on PS4 and VITA5 on PS5), PluginRPC.
+- *Config & boot* starts with a manager: every plugin of config.txt on or off, and **profiles**, whole copies of config.txt with a name to restore when you like. Below, the direct editor and a view of the last saved config.
+- *Apps & games* is now *Vita tools*.
 - The plugin list has round lights: green installed, yellow turned off in config.txt, orange when a part is missing. In the AutoPlugin 2 and Classic looks names and descriptions take the same colour.
 - **Select** on an installed plugin turns it on or off, without uninstalling. The same in the *Actions* menu, which now has the guide too, and for all the marked plugins at once. On the other rows Select still searches.
 - Everything you have to wait for has the same box, with a percentage when it can be known and a moving light when it cannot.

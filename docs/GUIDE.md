@@ -45,7 +45,7 @@ It always asks about missing files, unusual section names, a plugin loaded by bo
 | **Vita plugins** | List, plugin installers, updates; plugins manager; options of the Quick Menu, start and LiveArea, screen and speed, SD2Vita |
 | **Plugins by game** | Your games with their plugins, and all the plugins made for a game |
 | **PSP plugins** | Plugins for Adrenaline |
-| **Apps & games** | Apps and installers, 661.PBP for Adrenaline, PKGj; games and app manager, cleaning |
+| **Vita tools** | Apps and installers, 661.PBP for Adrenaline, PKGj; games and app manager, cleaning |
 | **Config & boot** | Editors, check, conflicts; Tai Zeppelin and backups; boot_config.txt |
 | **Settings** | Language and text, look, plugins, files |
 
@@ -94,7 +94,9 @@ Saves are copied to `ux0:data/AUTOPLUGRT/saves` and work on the same Vita.
 
 ## Config and boot
 
-- **Edit the file**: change, move, add or remove lines.
+- **Turn lines on and off**: every plugin of config.txt with its switch.
+- **Profiles**: whole copies of config.txt with a name, up to 20, in `ur0:data/AUTOPLUGRT/profiles`. Restoring one keeps the present file as the last saved, and says which plugins are no longer on the Vita.
+- **Direct editor**: change, move, add or remove lines. **See the last saved config** shows the file before the last change.
 - **Check the config files** and **Conflicts**.
 - **Restore the previous config.txt**: back to the file before the last change.
 - **boot_config.txt**: plugins loaded earlier, with Ensō. System lines are locked. A mistake here cannot be skipped by holding L, so add one plugin at a time.

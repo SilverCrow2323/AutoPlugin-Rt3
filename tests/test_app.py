@@ -344,6 +344,17 @@ class Look(Base):
         old=BASE.replace('*KERNEL\n','*KERNEL\nur0:tai/VitaShade.skprx\n').replace('ur0:tai/henkaku.suprx\n','ur0:tai/henkaku.suprx\nur0:tai/VitaShadeAudio.suprx\nur0:tai/engram.suprx\n',1); self.assertIn('engram',old)
         v=self.app(old,files=['ur0:tai/mine.skprx','ur0:tai/engram.suprx','ur0:tai/VitaShade.skprx']); v.g['__VERSION']='3.65'; self.assertTrue(self.add(v,'RTLIVEAREA')); c=self.cfg(v)
         self.assertNotIn('VitaShade',c); self.assertIn('ur0:tai/engram.suprx\nur0:tai/rtlivearea.suprx',c)
+    def test_profiles(self):
+        v=self.app(BASE,files=['ur0:tai/mine.skprx']); g=v.g; one=self.cfg(v); P='ur0:data/AUTOPLUGRT/profiles/'
+        for a,b in (('Giochi PSP','Giochi PSP'),('  a//b..\\c  ','abc'),('../../x','x'),('',None),('***',None),('x'*40,'x'*24)): self.assertEqual(g.profile_name(a),b,a)
+        g.OSK='Base'; v.play('config_menu()',['down','accept','accept','cancel','cancel']); self.assertEqual(v.read(P+'Base.txt').rstrip(),one.rstrip()); self.assertEqual(list(g.profiles_list().values()),['Base'])
+        v.lua.execute('tai.put("KERNEL","ur0:tai/new.skprx") tai.sync()'); two=self.cfg(v); self.assertNotEqual(one,two); g.OSK='Con nuovo'; v.play('profiles_menu()',['accept','cancel'])
+        v.answer=0; self.assertFalse(g.profile_restore('Base')); self.assertEqual(self.cfg(v),two); v.answer=1
+        self.assertTrue(g.profile_restore('Base')); self.assertEqual(self.cfg(v).rstrip(),one.rstrip()); self.assertEqual(v.read('ur0:tai/config.txt.bak').rstrip(),two.rstrip())
+        self.assertIn('new.skprx',list(g.profile_missing(two).values())); v.write(P+'Rotto.txt','niente'); self.assertFalse(g.profile_restore('Rotto')); self.assertEqual(self.cfg(v).rstrip(),one.rstrip())
+        g.OSK='Mio'; v.play('profiles_menu()',['down','accept','down','down','down','accept','cancel']); self.assertEqual(sorted(g.profiles_list().values()),['Con nuovo','Mio','Rotto'])
+        v.play('profiles_menu()',['down','down','accept']+['down']*4+['accept','cancel']); self.assertEqual(sorted(g.profiles_list().values()),['Con nuovo','Rotto'])
+        v.play('config_menu()',['down','down','down','accept','down','triangle','cancel']); self.assertEqual(self.cfg(v).rstrip(),two.rstrip())  # the last saved, seen and put back
     def test_feeds(self):
         F='ur0:data/rtlivearea/feeds.txt'; v=self.app(); g=v.g
         for a,b in (('example.it/feed','https://example.it/feed'),(' http://a.b.org/rss.xml?x=1&y=2 ','http://a.b.org/rss.xml?x=1&y=2'),('pippo',None),('',None),('ftp://a.it/x',None),('https://a|b.it/x',None),('https://a.it/'+'x'*160,None)): self.assertEqual(g.feed_url(a),b,a)
@@ -414,5 +425,5 @@ class Look(Base):
     def test_home_numbers(self):
         v=self.app(BASE); s=v.g.config_stats(); self.assertEqual((s.total,s.active,s.off,s.kernel,s.main,s.settings,s.all),(7,6,1,1,1,3,1))
     def test_boot_config(self):
-        v=self.app(files=['ur0:tai/my.skprx']); v.write('ur0:tai/boot_config.txt','# x\n- load\tur0:tai/my.skprx\nload\tos0:kd/a.skprx\n'); v.play('config_menu()',['down']*4+['accept','down','cancel','cancel']); self.assertIn('os0:kd/a.skprx',v.read('ur0:tai/boot_config.txt'))
+        v=self.app(files=['ur0:tai/my.skprx']); v.write('ur0:tai/boot_config.txt','# x\n- load\tur0:tai/my.skprx\nload\tos0:kd/a.skprx\n'); v.play('config_menu()',['down']*6+['accept','down','cancel','cancel']); self.assertIn('os0:kd/a.skprx',v.read('ur0:tai/boot_config.txt'))
 if __name__=='__main__': unittest.main()
