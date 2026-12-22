@@ -43,7 +43,7 @@ function menu_settings()
 				ui.apply(ui.themes[n].id)
 			end },
 			{ text = T("RT_SET_SIZE"), desc = T("RT_SET_SIZE_DESC"), value = ui.size.." %", funct = function ()
-				local n = 2
+				local n = 3
 				for i=1, #ui.sizes do if ui.sizes[i] == ui.size then n = i % #ui.sizes + 1 end end
 				ui.size = ui.sizes[n]
 				ini.write(__PATH_INI,"LOOK","size",tostring(ui.size))

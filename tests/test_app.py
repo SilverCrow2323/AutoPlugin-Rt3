@@ -1,13 +1,17 @@
 """Whole app on a fake Vita: every plugin of the catalogue is installed and removed."""
 import os,re,subprocess,sys,unittest
 from vita_ui import App
+import taihen_real as real
 ROOT=os.path.join(os.path.dirname(os.path.abspath(__file__)),'..')
 BASE="*KERNEL\nur0:tai/mine.skprx\n#ur0:tai/off.skprx\n\n*main\nur0:tai/henkaku.suprx\n\n*NPXS10015\nur0:tai/henkaku.suprx\nur0:tai/yamt.suprx\n\n*NPXS10016\nur0:tai/henkaku.suprx\n\n*ALL\nur0:tai/other.suprx\n"
 GAMES=[('PCSB00245','Persona 4 Golden'),('PCSA00011','Gravity Rush')]
 MARK=re.compile(r'\*!(AKRK00005|PSPEMUCFW)\n\n')
 class Base(unittest.TestCase):
     def app(self,cfg=BASE,**k): v=App(cfg,games=GAMES,**k); self.addCleanup(v.close); return v
-    def cfg(self,v): v.lua.execute('tai.sync()'); return v.read('ur0:tai/config.txt')
+    def cfg(self,v):
+        # what the app writes has to be good for the real taiHEN, and to load what the app says
+        v.lua.execute('tai.sync()'); c=v.read('ur0:tai/config.txt'); self.assertTrue(real.valid(c),c)
+        self.assertEqual([x.lower() for x in real.loads(c,'KERNEL')],[x.path for x in v.g.tai.gameid['KERNEL'].prx.values()]); return c
     def rec(self,v,key): return next(r for r in v.g.plugins.values() if r.KEY=='INSTALLP_DESC_'+key)
     def add(self,v,key,**o): return v.g.plugins_installation(self.rec(v,key),v.lua.table_from(dict(quiet=True,**o)))
 class Every(Base):
@@ -26,6 +30,7 @@ class Every(Base):
                 before=self.cfg(v)
                 self.assertTrue(v.g.plugins_installation(rec,v.lua.table_from(dict(quiet=True,app=False,section='PCSB00245'))),v.msgs)
                 self.assertEqual(v.log,[]); after=self.cfg(v)
+                for sec in ('main','NPXS10015'): self.assertEqual(sorted(x.lower() for x in real.loads(after,sec) if x not in real.loads(after,'ALL')),sorted(x.path for x in v.g.tai.gameid[sec].prx.values() if x.path not in [y.lower() for y in real.loads(after,'ALL')]))
                 self.assertNotIn('*?',after); self.assertIn('#ur0:tai/off.skprx',after)
                 for line in after.split('\n'):
                     if line.startswith('ur0:') and not re.search('mine|other|henkaku|yamt',line) and line not in before: self.assertTrue(os.path.isfile(v.path(line)),line)
@@ -103,7 +108,26 @@ class Rules(Base):
         v=self.app(); self.add(v,'TURBOPAD'); self.add(v,'WALK',section='ALL'); v.g.plugin_uninstall_record(self.rec(v,'TURBOPAD')); self.assertIn('ioplus',self.cfg(v))
     def test_user_settings_survive(self):
         v=self.app(); v.write('ur0:tai/cpu_tweaks.ini','mine'); self.add(v,'CPUTWEAKS'); self.assertEqual(v.read('ur0:tai/cpu_tweaks.ini'),'mine')
+    def test_conflicts_take_the_whole_plugin(self):
+        v=self.app(); self.assertTrue(self.add(v,'TURBOSTORAGE')); self.assertEqual(self.cfg(v).count('storageturbo'),3); v.answer=0; self.assertFalse(self.add(v,'VITAMEMIO')); self.assertEqual(self.cfg(v).count('storageturbo'),3)
+        v.answer=1; self.assertTrue(self.add(v,'VITAMEMIO')); c=self.cfg(v); self.assertNotIn('storageturbo',c); self.assertIn('vitamemio_kernel',c)
+        self.assertTrue(self.add(v,'TURBOSTORAGE')); self.assertNotIn('vitamemio',self.cfg(v))
+    def test_conflicts_at_start(self):
+        for left in ('ur0:tai/storageturbo_kernel.skprx','ur0:tai/storageturbo.suprx'):
+            sec='KERNEL' if left.endswith('skprx') else 'main'
+            v=self.app(BASE.replace('*KERNEL\n','*KERNEL\nur0:tai/vitamemio_kernel.skprx\n').replace(f'*{sec}\n',f'*{sec}\n{left}\n')); self.assertEqual(len(v.g.config_conflicts()),1)
+            v.play('conflicts_start()',['','accept']); c=v.read('ur0:tai/config.txt'); self.assertNotEqual('storageturbo' in c,'vitamemio' in c); self.assertEqual(len(v.g.config_conflicts()),0)
+            v.play('conflicts_start()',[]); self.assertEqual(v.read('ur0:tai/config.txt'),c)
+    def test_file_taihen_refuses_is_repaired(self):
+        good='ur0:tai/mine.skprx'
+        for bad in ('\xef\xbb\xbf'+BASE,'ur0:tai/lost.skprx\n'+BASE,BASE+'#'+'n'*300+'\n',BASE+'*ALL\nur0:tai/\xe8.suprx\n',BASE.replace(good,good+' # note')):
+            v=self.app(bad,files=['ur0:tai/mine.skprx','ur0:tai/henkaku.suprx','ur0:tai/yamt.suprx','ur0:tai/other.suprx']); v.lua.execute('__AUTO=1'); v.play('check_start()',['']*3); c=v.read('ur0:tai/config.txt'); self.assertTrue(real.valid(c),c); self.assertEqual(real.loads(c,'KERNEL'),[good],bad); self.assertEqual(v.g.tai.broken(v.g.tai.raw),None)
 class Screens(Base):
+    def test_game_plugins_have_their_page(self):
+        v=self.app(); v.lua.execute('__VIEW=2'); made=[r for r in v.g.plugins.values() if r.games and not r.REMOVE]; self.assertGreater(len(made),10); self.assertTrue(all(v.g.game_only(r) for r in made))
+        v.g.OSK='gravity'; v.play('games_menu()',['l','select','triangle','cancel','accept','cancel','cancel']); self.assertIn('*PCSA00011\nur0:tai/GR544P.suprx',self.cfg(v))
+    def test_change_the_view(self):
+        v=self.app(); v.play('autoplugin()',['select','down','accept','','cancel']); self.assertEqual(v.g['__VIEW'],1); self.assertEqual(v.g.INI['VIEW/plugins'],'1')
     def test_browsing_changes_nothing(self):
         v=self.app()
         for lang in ('ITALIAN','ENGLISH_US','JAPANESE'):
@@ -112,7 +136,7 @@ class Screens(Base):
         v.play('menu_settings()',['down']*12+['cancel']); v.play('menu_personalize()',['down']*8+['cancel']); v.play('menu_extras()',['down','cancel']); self.assertEqual(self.cfg(v).rstrip(),BASE.rstrip())
     def test_install_with_buttons(self):
         v=self.app(); v.lua.execute('__VIEW=2'); v.g.OSK='VitaBilinear'
-        v.play('autoplugin()',['select','accept','down','accept','cancel','cancel'])
+        v.play('autoplugin()',['select','accept','accept','down','accept','cancel','cancel'])
         self.assertIn('*PCSA00011\nur0:tai/VitaBilinear.suprx',self.cfg(v))
         v.play('autoplugin()',['r','accept','down','down','accept','cancel']); self.assertEqual(self.cfg(v).rstrip(),BASE.rstrip())
     def test_batch(self):

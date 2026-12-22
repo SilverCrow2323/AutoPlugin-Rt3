@@ -45,6 +45,10 @@ function plugin_has_guide(obj)
     return plugin_guide_path(obj) != nil
 end
 
+-- Sizes of the text in the details and in the guides
+local function doc_size(kind) return kind == "heading" and 1.05 or kind == "code" and 0.85 or kind == "table" and 0.9 or 1.0 end
+local function doc_step(kind) return math.floor((kind == "heading" and 34 or kind == "code" and 23 or kind == "table" and 23 or 26)*ui.size/100) end
+
 local function add_wrapped(rows, value, kind, size, max_width)
     value = tostring(value or ""):gsub("\r\n","\n"):gsub("\r","\n")
     if value == "" then
@@ -52,10 +56,10 @@ local function add_wrapped(rows, value, kind, size, max_width)
         return
     end
     -- measured at the size it is drawn with
-    size = kind == "heading" and 0.85 or (kind == "code" and 0.7 or 0.8)
+    size = doc_size(kind)
     local lines = ui.lines(value, size, max_width or 850)
     for i=1, #lines do
-        rows[#rows+1] = {kind=kind or "text",text=lines[i],height=lines[i] == "" and 16 or math.floor((kind == "heading" and 28 or 22)*math.max(ui.size,100)/100)}
+        rows[#rows+1] = {kind=kind or "text",text=lines[i],height=lines[i] == "" and 16 or doc_step(kind)}
     end
 end
 
@@ -90,7 +94,15 @@ local function markdown_rows(markdown, base_dir)
                     cell = cell:gsub("^%s+",""):gsub("%s+$","")
                     cells[#cells+1] = cell
                 end
-                if #cells > 0 then rows[#rows+1] = {kind="table",cells=cells,height=30} end
+                if #cells > 0 then
+                    -- every cell on as many lines as it needs
+                    local most, width = 1, math.floor(874/#cells)-16
+                    for c=1, #cells do
+                        cells[c] = ui.lines(cells[c],doc_size("table"),width)
+                        most = math.max(most,#cells[c])
+                    end
+                    rows[#rows+1] = {kind="table",cells=cells,height=most*doc_step("table")+10}
+                end
             end
         else
             local alt, source = line:match("!%[(.-)%]%((.-)%)")
@@ -163,8 +175,6 @@ local function draw_document_frame(title, rows, scroll_y, footer, modal)
 
     draw.fillrect(x,y,w,h,color.black:a(modal and 230 or 205))
     draw.rect(x,y,w,h,ui.text)
-    draw.fillrect(x,y,w,43,color.shine:a(90))
-    screen.print(x+w/2,y+12,title,0.94,ui.text,0x0,__ACENTER)
 
     local body_x = x+18
     local body_y = y+55
@@ -179,8 +189,8 @@ local function draw_document_frame(title, rows, scroll_y, footer, modal)
         local row_h = row.height or 20
         if current_y+row_h >= body_y and current_y <= body_y+body_h then
             if row.kind == "heading" then
-                draw.fillrect(body_x+7,current_y-2,body_w-14,24,color.shine:a(45))
-                screen.print(body_x+16,current_y+2,row.text,0.85,ui.text,0x0,__ALEFT,body_w-32)
+                draw.fillrect(body_x+7,current_y-2,body_w-14,row_h-6,color.shine:a(45))
+                screen.print(body_x+16,current_y+2,row.text,doc_size("heading"),ui.text,0x0,__ALEFT,body_w-32)
             elseif row.kind == "table" then
                 local table_x = body_x+7
                 local table_w = body_w-14
@@ -190,13 +200,13 @@ local function draw_document_frame(title, rows, scroll_y, footer, modal)
                 for cell_index=1,column_count do
                     local cell_x = table_x+(cell_index-1)*column_w
                     if cell_index > 1 then draw.fillrect(cell_x,current_y,1,row_h-4,color.shine:a(70)) end
-                    screen.print(cell_x+8,current_y+4,row.cells[cell_index],0.62,ui.text,0x0,__ALEFT,column_w-16)
+                    for k=1, #row.cells[cell_index] do screen.print(cell_x+8,current_y+2+(k-1)*doc_step("table"),row.cells[cell_index][k],doc_size("table"),ui.text,0x0,__ALEFT) end
                 end
             elseif row.kind == "chart" then
                 local chart = row.chart or {}
                 local values = chart.values or {}
                 if chart.title and chart.title != "" then
-                    screen.print(body_x+15,current_y+2,chart.title,0.70,ui.cyan,0x0,__ALEFT,body_w-30)
+                    screen.print(body_x+15,current_y+2,chart.title,0.90,ui.cyan,0x0,__ALEFT,body_w-30)
                 end
                 local max_value = 1
                 for j=1,#values do
@@ -213,8 +223,8 @@ local function draw_document_frame(title, rows, scroll_y, footer, modal)
                     local bar_w = math.max(12,slot_w*0.58)
                     local bar_x = chart_x+(j-1)*slot_w+(slot_w-bar_w)/2
                     draw.fillrect(bar_x,base_y-bar_h,bar_w,bar_h,color.new(65,145,215))
-                    screen.print(bar_x+bar_w/2,base_y-bar_h-15,tostring(values[j].value),0.56,ui.text,0x0,__ACENTER)
-                    screen.print(bar_x+bar_w/2,base_y+5,tostring(values[j].label),0.55,ui.dim,0x0,__ACENTER,slot_w-3)
+                    screen.print(bar_x+bar_w/2,base_y-bar_h-15,tostring(values[j].value),0.75,ui.text,0x0,__ACENTER)
+                    screen.print(bar_x+bar_w/2,base_y+5,tostring(values[j].label),0.75,ui.dim,0x0,__ACENTER,slot_w-3)
                 end
             elseif row.kind == "image" and row.image then
                 draw.fillrect(body_x+8,current_y-2,body_w-16,row_h-3,color.black:a(130))
@@ -225,11 +235,18 @@ local function draw_document_frame(title, rows, scroll_y, footer, modal)
                 local text_color = ui.text
                 if row.kind == "code" then text_color = color.new(170,205,225)
                 elseif row.kind == "muted" then text_color = ui.dim end
-                screen.print(body_x+15,current_y+1,row.text or "",row.kind == "code" and 0.7 or 0.8,text_color,0x0,__ALEFT,body_w-30)
+                screen.print(body_x+15,current_y+1,row.text or "",doc_size(row.kind),text_color,0x0,__ALEFT,body_w-30)
             end
         end
         current_y += row_h
     end
+
+    -- drawn after the rows, so that a row half way out does not cover the title or the buttons
+    draw.fillrect(x+1,y+1,w-2,body_y-y-1,color.new(6,10,20))
+    draw.fillrect(x+1,body_y+body_h,w-2,y+h-body_y-body_h-1,color.new(6,10,20))
+    draw.fillrect(x,y,w,43,ui.sel)
+    draw.fillrect(x,y+42,w,2,ui.cyan)
+    screen.print(x+w/2,y+11,title,1.05,ui.text,0x0,__ACENTER,w-40)
 
     local total = document_height(rows)
     local max_scroll = math.max(0,total-body_h+18)
@@ -242,15 +259,14 @@ local function draw_document_frame(title, rows, scroll_y, footer, modal)
         draw.fillrect(x+w-9,thumb_y,4,thumb_h,color.new(0,220,110))
     end
 
-    draw.fillrect(x,y+h-42,w,42,color.black:a(220))
     draw_keys(footer,x+18,y+h-31)
     screen.flip()
     return max_scroll
 end
 
 local function update_document_scroll(scroll_y, max_scroll)
-    if buttons.up then scroll_y -= 22 end
-    if buttons.down then scroll_y += 22 end
+    if buttons.up then scroll_y -= 32 end
+    if buttons.down then scroll_y += 32 end
     if buttons.analogly < -60 then scroll_y -= math.max(9,math.floor(math.abs(buttons.analogly)/3)) end
     if buttons.analogly > 60 then scroll_y += math.max(9,math.floor(math.abs(buttons.analogly)/3)) end
     if scroll_y < 0 then scroll_y = 0 end

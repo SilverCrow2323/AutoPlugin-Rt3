@@ -83,7 +83,7 @@ function downloads()
 			local icon = ui.picture("imgs/apps/"..a.id..".png",80,80) or ui.picture("imgs/nocover.png",80,80)
 			if icon then icon:blit(x+12,y+14) end
 			screen.print(x+104,y+18,a.name,0.95,ui.text,0x0,__ALEFT,186)
-			screen.print(x+104,y+44,a.author,0.75,ui.dim,0x0,__ALEFT,186)
+			screen.print(x+104,y+44,a.author,0.8,ui.dim,0x0,__ALEFT,186)
 			if status[a.id] then screen.print(x+104,y+74,T("RT_INSTALLED_V",status[a.id]),0.8,ui.cyan,0x0,__ALEFT,186)
 			else screen.print(x+104,y+74,T("HUB_STATE_OFF"),0.8,ui.dim,0x0,__ALEFT,186) end
 		end

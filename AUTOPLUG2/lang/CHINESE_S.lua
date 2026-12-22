@@ -927,3 +927,10 @@ CHINESE_S["RT_PS_ERROR"] = "错误"
 CHINESE_S["RT_PS_ASK_OFF"] = "在 config.txt 中关闭 %s 吗?"
 CHINESE_S["RT_PS_NOT_IN"] = "这个插件不在 config.txt 中"
 CHINESE_S["INSTALLP_DESC_PITSTOP"] = "启动时的恢复菜单（按住 R + □）和每个已加载插件的日志，可找出让 Vita 停住的插件。"
+
+-- 3.0 beta 7
+CHINESE_S["RT_CK_FILE"] = "config.txt 含有隐藏字节，taiHEN 会跳过其中一部分。修复会去掉它们并重写。"
+CHINESE_S["RT_CK_NOTE"] = "插件后面有备注，taiHEN 会把它当作名称的一部分: %s\n修复会删除备注。"
+CHINESE_S["RT_CK_BYTES"] = "这一行太长或含有 taiHEN 不接受的字符: %s\n它下面的插件可能不会加载。修复会用 # 将其关闭。"
+CHINESE_S["RT_GAME_LIST"] = "按插件"
+CHINESE_S["RT_SEARCH_VIEW"] = "搜索 / 视图"

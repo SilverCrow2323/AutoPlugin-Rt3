@@ -927,3 +927,10 @@ GERMAN["RT_PS_ERROR"] = "Fehler"
 GERMAN["RT_PS_ASK_OFF"] = "%s in config.txt abschalten?"
 GERMAN["RT_PS_NOT_IN"] = "Dieses Plugin steht nicht in config.txt"
 GERMAN["INSTALLP_DESC_PITSTOP"] = "Ein Rettungsmenü beim Start (R + Quadrat halten) und ein Protokoll jedes geladenen Plugins. Es findet das, das die Vita stoppt."
+
+-- 3.0 beta 7
+GERMAN["RT_CK_FILE"] = "config.txt enthält versteckte Bytes, deshalb überspringt taiHEN einen Teil. Die Korrektur schreibt sie ohne diese neu."
+GERMAN["RT_CK_NOTE"] = "Hinter dem Plugin steht eine Notiz, die taiHEN als Teil des Namens liest: %s\nDie Korrektur entfernt die Notiz."
+GERMAN["RT_CK_BYTES"] = "Zeile zu lang oder mit Zeichen, die taiHEN nicht annimmt: %s\nPlugins darunter laden vielleicht nicht. Die Korrektur schaltet sie mit # ab."
+GERMAN["RT_GAME_LIST"] = "Nach Plugin"
+GERMAN["RT_SEARCH_VIEW"] = "Suche / Ansicht"

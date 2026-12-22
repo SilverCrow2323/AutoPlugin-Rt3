@@ -135,7 +135,7 @@ local function edit_lines(mode)
 			y += 33
 		end
 		ui.scrollbar(56,limit*33,scroll,limit)
-		screen.print(480,488,locked(scroll.sel) and T("RT_BOOT_LOCKED") or T("RT_EDIT_HINT"),0.75,ui.dim,0x0,__ACENTER)
+		screen.print(480,488,locked(scroll.sel) and T("RT_BOOT_LOCKED") or T("RT_EDIT_HINT"),0.8,ui.dim,0x0,__ACENTER)
 		local keys = { {scancel,T("STRING_BACK")} }
 		if not locked(scroll.sel) then keys[2] = {saccept,"# "..T("HUB_TURN_ON").." / "..T("HUB_TURN_OFF")} end
 		keys[#keys+1] = {__TRIANGLE,T("HUB_ACTIONS")}

@@ -219,13 +219,13 @@ function config_conflicts()
 	local out, seen = {}, {}
 	local function add(a, b)
 		a, b = a:lower(), b:lower()
-		if a == b or #tai.findALL(a) == 0 or #tai.findALL(b) == 0 then return end
+		if a == b or not plugin_file_active(a) or not plugin_file_active(b) then return end
 		local key = a < b and a.."|"..b or b.."|"..a
 		if not seen[key] then seen[key] = true out[#out+1] = { a = a, b = b } end
 	end
 	for i=1, #plugins do
 		local p = plugins[i]
-		if p.path and #tai.findALL(p.path) > 0 then
+		if p.path and plugin_file_active(p.path) then
 			for j=1, #(p.clash or {}) do add(p.path, p.clash[j]) end
 			-- two versions of one plugin; second files of the same package are not a conflict
 			for j=1, #(p.replaces or {}) do
@@ -257,16 +257,33 @@ function config_conflicts()
 	return out
 end
 
+-- Asks which of the two stays
+local function settle(c)
+	local n = popup_menu(T("RT_CF_KEEP"), { c.a, c.b })
+	if not n then return false end
+	if c.oa then plugin_uninstall_record(n == 1 and c.ob or c.oa) else plugin_drop(n == 1 and c.b or c.a) end
+	return true
+end
+
+-- When the app opens: each pair is asked about once
+function conflicts_start()
+	local list, names = config_conflicts(), {}
+	for i=1, #list do names[i] = list[i].a.."+"..list[i].b end
+	table.sort(names)
+	local mark = table.concat(names,",")
+	if mark == ini.read(__PATH_INI,"CHECK","conflicts","") then return end
+	ini.write(__PATH_INI,"CHECK","conflicts",mark)
+	local done = false
+	for i=1, #list do if settle(list[i]) then done = true end end
+	if done then tai.sync() end
+end
+
 function conflicts_menu()
 	ui.menu(T("RT_CF"), function ()
 		local items, list = {}, config_conflicts()
 		for i=1, #list do
 			local c = list[i]
-			items[i] = { text = c.a.."   x   "..c.b, desc = T("RT_CF_PAIR"), tint = ui.amber, funct = function ()
-				local n = popup_menu(T("RT_CF_KEEP"), { c.a, c.b })
-				if n and c.oa then plugin_uninstall_record(n == 1 and c.ob or c.oa)
-				elseif n then remove_line(n == 1 and c.b or c.a) end
-			end }
+			items[i] = { text = c.a.."   x   "..c.b, desc = T("RT_CF_PAIR"), tint = ui.amber, funct = function () settle(c) end }
 		end
 		if #items == 0 then items[1] = { text = T("RT_CF_NONE"), desc = T("RT_CF_DESC"), tint = ui.cyan } end
 		return items

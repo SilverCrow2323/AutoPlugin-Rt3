@@ -678,7 +678,7 @@ function cleaner()
 				ui.row(20,y,920,44,i == scroll.sel)
 				if marked[x.path] then draw.fillrect(38,y+16,12,12,ui.magenta) else draw.rect(38,y+16,12,12,ui.dim) end
 				screen.print(64,y+4,x.name,1.0,ui.text,0x0,__ALEFT,420)
-				screen.print(64,y+25,x.path,0.7,ui.dim,0x0,__ALEFT,420)
+				screen.print(64,y+25,x.path,0.8,ui.dim,0x0,__ALEFT,420)
 				local text, tint = describe(x)
 				screen.print(800,y+13,text,0.85,tint,0x0,__ARIGHT,300)
 				if sizes[x.path] != nil then screen.print(925,y+13,am_text(am_size(x.path)),0.85,ui.text,0x0,__ARIGHT)

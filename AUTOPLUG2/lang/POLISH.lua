@@ -927,3 +927,10 @@ POLISH["RT_PS_ERROR"] = "błąd"
 POLISH["RT_PS_ASK_OFF"] = "Wyłączyć %s w config.txt?"
 POLISH["RT_PS_NOT_IN"] = "Tej wtyczki nie ma w config.txt"
 POLISH["INSTALLP_DESC_PITSTOP"] = "Menu ratunkowe przy starcie (przytrzymaj R + Kwadrat) i dziennik każdej wczytanej wtyczki. Znajduje tę, która zatrzymuje Vitę."
+
+-- 3.0 beta 7
+POLISH["RT_CK_FILE"] = "config.txt zawiera ukryte bajty, więc taiHEN pomija jego część. Naprawa zapisze go bez nich."
+POLISH["RT_CK_NOTE"] = "Po wtyczce jest notatka, którą taiHEN traktuje jako część nazwy: %s\nNaprawa usuwa notatkę."
+POLISH["RT_CK_BYTES"] = "Linia jest za długa lub ma litery, których taiHEN nie przyjmuje: %s\nWtyczki poniżej mogą się nie wczytać. Naprawa wyłącza ją znakiem #."
+POLISH["RT_GAME_LIST"] = "Według wtyczki"
+POLISH["RT_SEARCH_VIEW"] = "Szukaj / widok"

@@ -98,14 +98,36 @@ function config_check()
 	-- auto: safe to repair without asking. The others depend on what the user wants
 	local function add(file, section, text, fix, auto) out[#out+1] = { file = file, section = section, text = text, fix = fix, auto = auto } end
 
+	-- the file as it is on the memory: marks at its start or empty bytes do not show in the lines
+	local file = files.exists(tai.path) and files.read(tai.path)
+	if file and (file:sub(1,3) == "\239\187\191" or file:find("%z")) then
+		add("config.txt", "-", T("RT_CK_FILE"), function ()
+			change = true
+			tai.sync()
+		end, true)
+	end
+
 	local section, seen, kernel = nil, {}, {}
 	for i=1, #tai.raw do
 		local line = tai.raw[i]
+		local _, wrong = tai.broken({ "*x", line })
+		if wrong then
+			add(line:sub(1,60), section or "-", T(wrong == "name" and "RT_CK_SECTION" or "RT_CK_BYTES",line:sub(1,60)), function ()
+				tai.raw[i] = tai.mute(tai.raw[i])
+				tai.parse()
+			end, true)
+		elseif tai.classify(line) and line:find("#",1,true) then
+			-- taiHEN takes the note as part of the name
+			add(line:sub(1,60), section or "-", T("RT_CK_NOTE",line:sub(1,60)), function ()
+				tai.raw[i] = tai.raw[i]:gsub("%s*#.*$","")
+				tai.parse()
+			end, true)
+		end
 		local clean = line:gsub("^%s+",""):gsub("%s+$","")
 		local kind, value = tai.classify(line)
 		if kind == "section" then section = value
-			if value == "" or value:find("%s") then add(clean, "-", T("RT_CK_SECTION",clean), comment(i)) end
-		elseif clean != "" and clean:sub(1,1) != "#" then
+			if not wrong and value:find("%s") then add(clean, "-", T("RT_CK_SECTION",clean), comment(i)) end
+		elseif not wrong and clean != "" and clean:sub(1,1) != "#" then
 			local low = (value or clean):lower()
 			local ext = low:match("%.(s[ku]prx)$")
 			local mem = low:match("^(%w+:)")

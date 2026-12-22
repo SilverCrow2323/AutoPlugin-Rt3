@@ -61,13 +61,13 @@ cd tests && python3 -m unittest test_tai test_app test_upstream
 python3 ../pitstop/tests/test_pitstop.py
 ```
 
-Every plugin of the list is installed and removed on a simulated console. This does not replace a test on a real one.
+Every plugin of the list is installed and removed on a simulated console. What it writes in `config.txt` is read back by the real taiHEN parser (`tests/taihen-parser`, MIT, by Davee). This does not replace a test on a real console.
 
 ## Build
 
 ```sh
-python3 scripts/release/build_vpk.py --version 3.0.0-beta.6 --edition standard --output dist
-python3 scripts/release/build_vpk.py --version 3.0.0-beta.6 --edition full --output dist
+python3 scripts/release/build_vpk.py --version 3.0.0-beta.7 --edition standard --output dist
+python3 scripts/release/build_vpk.py --version 3.0.0-beta.7 --edition full --output dist
 ```
 
 The Standard edition leaves out the plugin files listed in `AUTOPLUG2/plugins/files.lua` and downloads them from the `master` branch: publish the sources before a Standard VPK. `sce_sys/package` must not exist, because a `head.bin` with another Title ID stops the install at 99%.

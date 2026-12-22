@@ -33,6 +33,7 @@ Dopo l'animazione c'è un avviso, poi l'app controlla i file di configurazione. 
 - lo stesso plugin scritto due volte in una sezione
 - plugin nella sezione sbagliata
 - `henkaku.suprx` mancante
+- righe troppo lunghe, byte nascosti e note dopo un plugin, che taiHEN legge male
 - ordine di caricamento, solo dove lo chiede l'autore del plugin
 
 Chiede sempre prima per i file mancanti, i nomi di sezione insoliti, un plugin caricato da tutti e due i file e ogni modifica a `boot_config.txt`. La correzione automatica si spegne nelle Impostazioni.
@@ -45,7 +46,7 @@ Chiede sempre prima per i file mancanti, i nomi di sezione insoliti, un plugin c
 | Triangolo | Dettagli |
 | Quadrato | Seleziona più voci |
 | L / R | Cambia scheda |
-| Select | Cerca |
+| Select | Cerca; nella lista plugin anche la vista |
 | Start | Chiude l'app |
 
 La barra in basso mostra sempre i tasti validi nella pagina. Se qualcosa nel config è cambiato, la console si riavvia quando chiudi l'app.
@@ -58,7 +59,9 @@ Scegli un plugin e premi X. Se è per un solo gioco, l'app chiede quale. `config
 
 **Conflitti.** Se due plugin non devono stare accesi insieme, lo sai prima di installare. Quelli già presenti nei tuoi file sono in *Config e avvio > Conflitti*.
 
-**Vista della lista.** Nelle Impostazioni ce ne sono quattro: lista classica, categorie, gruppi, categorie con gruppi.
+**Vista della lista.** Premi Select nella lista, oppure usa le Impostazioni. Ce ne sono quattro: lista classica, categorie, gruppi, categorie con gruppi.
+
+**I plugin per un solo gioco** non sono in questa lista. Stanno in *Plugin per i giochi*: per titolo, oppure tutti insieme nella scheda *Per plugin*.
 
 **Aggiornamenti.** Dagli Strumenti l'app legge la lista di questo repository e aggiorna solo i plugin che hai installato.
 

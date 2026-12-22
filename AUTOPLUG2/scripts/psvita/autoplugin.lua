@@ -41,6 +41,12 @@ function view_next()
 	ini.write(__PATH_INI,"VIEW","plugins",tostring(__VIEW))
 end
 
+function game_only(obj)
+	if not obj.isgroup then return obj.games != nil end
+	for i=1, #obj.group.members do if not obj.group.members[i].obj.games then return false end end
+	return true
+end
+
 function autoplugin()
 
 	local TABS = (__VIEW == 1 or __VIEW == 3) and { "ALL", "ON" } or ALL_TABS
@@ -63,6 +69,8 @@ function autoplugin()
 		for i=1, #all do
 			local obj, key = all[i], TABS[tab]
 			local ok = key == "ALL" or obj.cat == key or (key == "ON" and states[obj.KEY] != "off")
+			-- the ones for single games: only when they are active or searched for
+			if game_only(obj) and key != "ON" and q == "" then ok = false end
 			if ok and q != "" then
 				local text = (plugin_title(obj).." "..(obj.name or "").." "..(obj.path or "").." "..(obj.path2 or "").." "..(obj.desc or "")):lower()
 				ok = text:find(q, 1, true) != nil
@@ -142,9 +150,10 @@ function autoplugin()
 				local state, tint = state_text(states[obj.KEY])
 				if i == scroll.sel then ui.row(5,y-7,938,36,true) end
 				if marked[obj.KEY] then draw.fillrect(5,y-7,5,36,ui.cyan) end
-				if states[obj.KEY] != "off" then draw.fillrect(20,y+5,10,10,tint) else draw.rect(20,y+5,10,10,ui.dim) end
-				screen.print(42,y,plugin_title(obj),1.0,ui.text,0x0,__ALEFT,560)
-				screen.print(735,y+2,obj.old and (T("RT_OLD").."  "..(obj.v or "")) or obj.v or "",0.8,ui.dim,0x0,__ARIGHT,150)
+				if obj.isgroup then ui.folder(14,y+2,states[obj.KEY] != "off")
+				elseif states[obj.KEY] != "off" then draw.fillrect(20,y+5,10,10,tint) else draw.rect(20,y+5,10,10,ui.dim) end
+				screen.print(46,y,plugin_title(obj),1.0,ui.text,0x0,__ALEFT,560)
+				screen.print(735,y+2,obj.isgroup and T("RT_N_PLUGINS",#obj.group.members) or obj.old and (T("RT_OLD").."  "..(obj.v or "")) or obj.v or "",0.85,ui.dim,0x0,__ARIGHT,150)
 				if states[obj.KEY] != "off" then screen.print(930,y+2,state,0.8,tint,0x0,__ARIGHT) end
 			end
 			y += 38
@@ -191,7 +200,7 @@ function autoplugin()
 		screen.print(910,518,nmarked > 0 and T("HUB_ACTIONS") or LANGUAGE["STRING_CLOSE"],0.9,ui.text,0x0,__ARIGHT)
 		local xs = 910 - screen.textwidth(nmarked > 0 and T("HUB_ACTIONS") or LANGUAGE["STRING_CLOSE"],0.9) - 50
 		if buttonskey3 then buttonskey3:blitsprite(xs,513,0) end
-		screen.print(xs-5,518,T("HUB_SEARCH"),0.9,ui.text,0x0,__ARIGHT)
+		screen.print(xs-5,518,T("RT_SEARCH_VIEW"),0.9,ui.text,0x0,__ARIGHT)
 
 		screen.flip()
 
@@ -205,11 +214,6 @@ function autoplugin()
 		elseif buttons.released.r or buttons.released.right then
 			tab = tab + 1 if tab > #TABS then tab = 1 end
 			rebuild()
-		end
-
-		if buttons.released.select then
-			local text = osk.init(T("HUB_SEARCH"), query)
-			if text != nil then query = text rebuild() end
 		end
 
 		if buttons.cancel then
@@ -236,6 +240,21 @@ function autoplugin()
 			plugin_info(obj)
 			refresh_states()
 			rebuild(true)
+		end
+
+		-- last: the button that closes the popup must not act on the list too
+		if buttons.released.select then
+			local items = { T("HUB_SEARCH") }
+			for i=1, 4 do items[i+1] = T("RT_VIEW")..": "..T("RT_VIEW_"..i)..(i == __VIEW and "  <" or "") end
+			local n = popup_menu(T("RT_SEARCH_VIEW"), items)
+			if n == 1 then
+				local text = osk.init(T("HUB_SEARCH"), query)
+				if text != nil then query = text rebuild() end
+			elseif n and n-1 != __VIEW then
+				__VIEW = n-1
+				ini.write(__PATH_INI,"VIEW","plugins",tostring(__VIEW))
+				return autoplugin()
+			end
 		end
 
 		vol_mp3()

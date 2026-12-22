@@ -927,3 +927,10 @@ PORTUGUESE_BR["RT_PS_ERROR"] = "erro"
 PORTUGUESE_BR["RT_PS_ASK_OFF"] = "Desligar %s no config.txt?"
 PORTUGUESE_BR["RT_PS_NOT_IN"] = "Este plugin não está no config.txt"
 PORTUGUESE_BR["INSTALLP_DESC_PITSTOP"] = "Um menu de recuperação na inicialização (segure R + Quadrado) e um registro de cada plugin que carrega. Encontra o que trava o Vita."
+
+-- 3.0 beta 7
+PORTUGUESE_BR["RT_CK_FILE"] = "O config.txt tem bytes ocultos e o taiHEN pula uma parte. A correção o grava sem eles."
+PORTUGUESE_BR["RT_CK_NOTE"] = "Há uma nota depois do plugin e o taiHEN a lê como parte do nome: %s\nA correção remove a nota."
+PORTUGUESE_BR["RT_CK_BYTES"] = "Linha longa demais ou com letras que o taiHEN não aceita: %s\nOs plugins abaixo podem não carregar. A correção a desliga com um #."
+PORTUGUESE_BR["RT_GAME_LIST"] = "Por plugin"
+PORTUGUESE_BR["RT_SEARCH_VIEW"] = "Buscar / visão"

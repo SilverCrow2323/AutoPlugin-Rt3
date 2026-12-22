@@ -1,5 +1,6 @@
 """config.txt handling: python3 -m unittest discover tests  (needs: pip install lupa)"""
-import os,tempfile,unittest
+import os,random,tempfile,unittest
+import taihen_real as real
 from vita_sim import Vita
 APP=os.path.join(os.path.dirname(os.path.abspath(__file__)),'..','AUTOPLUG2')
 BASE="*KERNEL\nur0:tai/a.skprx\n*main\nur0:tai/henkaku.suprx\n"
@@ -9,7 +10,8 @@ class Tai(unittest.TestCase):
         if cfg is not None: v.write('ur0:tai/config.txt',cfg)
         for p,t in (extra or {}).items(): v.write(p,t)
         v.run('scripts/tai.lua'); v.lua.execute('tai.load()'); return v
-    def do(self,code): self.v.lua.execute(code+' tai.sync()'); return self.v.read('ur0:tai/config.txt')
+    def do(self,code):
+        self.v.lua.execute(code+' tai.sync()'); c=self.v.read('ur0:tai/config.txt'); self.assertTrue(real.valid(c),c); return c
     def test_untouched(self):
         c="# mio *main commento\n*KERNEL\n\nur0:tai/a.skprx\n\n\n#ur0:tai/off.skprx\n*!AKRK00005\n\n*PCSB00245\n\nur0:tai/GR544P.suprx\n*EMPTY0001\n*main\nur0:tai/henkaku.suprx\n"
         v=self.boot(c); self.assertEqual(self.do(''),c)
@@ -54,4 +56,16 @@ class Tai(unittest.TestCase):
         self.assertIsNone(v.lua.eval('tai.find("KERNEL","bad.skprx")'))
     def test_henkaku_repair(self):
         self.boot("*KERNEL\nur0:tai/a.skprx\n"); self.assertEqual(self.do('').count('henkaku.suprx'),3)
+    def test_never_writes_what_taihen_refuses(self):
+        for bad in ('ur0:tai/x.skprx\n'+BASE, BASE+'*\nur0:tai/x.suprx\n', BASE+'#'+'x'*300+'\n', BASE+'*ALL\nur0:tai/caff\xe8.suprx\n', BASE+'*ALL\nur0:tai/'+'y'*300+'.suprx\n', BASE+'*!\n'):
+            self.assertFalse(real.valid(bad)); self.boot(bad); c=self.do('tai.put("KERNEL","ur0:tai/new.skprx")'); self.assertEqual(real.loads(c,'KERNEL'),['ur0:tai/a.skprx','ur0:tai/new.skprx']); self.assertIn('ur0:tai/henkaku.suprx',real.loads(c,'main'))
+    def test_long_line_hides_the_rest(self):
+        t=BASE.replace('*main','#'+'x'*300+'\n*main'); self.assertEqual(real.loads(t,'main'),[]); self.boot(t); self.assertEqual(real.loads(self.do(''),'main'),['ur0:tai/henkaku.suprx'])
+    def test_random_files_against_taihen(self):
+        R=random.Random(11); bits=['*KERNEL','*main','*ALL','* KERNEL','*','*!','*!AKRK00005','*PCSB00245','ur0:tai/a.skprx','ur0:tai/b.suprx','  ux0:tai/c.suprx ','#ur0:tai/off.suprx','# caff\xe8','ur0:tai/\xe8.suprx','ur0:tai/\xc3\xa8.suprx','','\t','z'*255,'z'*256,'#'+'z'*400,'*NPXS10015']
+        n=0
+        for i in range(400):
+            t='\n'.join(R.choice(bits) for _ in range(R.randint(1,9)))+'\n'; v=self.boot(BASE); v.g.T1=t; self.assertEqual(v.lua.eval('tai.broken(tai.split(T1)) == nil'),real.valid(t),t); n+=not real.valid(t)
+            self.boot(t); c=self.do('tai.put("main","ur0:tai/new.suprx")'); self.assertIn('ur0:tai/new.suprx',real.loads(c,'main'))
+        self.assertGreater(n,50)
 if __name__=='__main__': unittest.main()

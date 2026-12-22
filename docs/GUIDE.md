@@ -31,6 +31,7 @@ After the animation there is a warning, then the app checks the config files. It
 - the same plugin written twice in a section
 - plugins in the wrong section
 - a missing `henkaku.suprx`
+- lines too long, hidden bytes and notes after a plugin, which taiHEN reads wrongly
 - load order, only where the author of a plugin asks for it
 
 It always asks about missing files, unusual section names, a plugin loaded by both files, and every change to `boot_config.txt`. Automatic repair can be turned off in Settings.
@@ -43,7 +44,7 @@ It always asks about missing files, unusual section names, a plugin loaded by bo
 | Triangle | Details |
 | Square | Mark several entries |
 | L / R | Change tab |
-| Select | Search |
+| Select | Search; in the plugin list also the view |
 | Start | Close the app |
 
 The bar at the bottom always shows what works on the page you are on. When something in the config has changed, the console restarts as you close the app.
@@ -56,7 +57,9 @@ Choose a plugin and press Cross. If it is for one game, the app asks which. `con
 
 **Conflicts.** If two plugins should not be on together, you are told before the install. Those already in your files are in *Config & boot > Conflicts*.
 
-**List view.** Settings has four: classic list, categories, groups, categories with groups.
+**List view.** Press Select in the list, or use Settings. There are four: classic list, categories, groups, categories with groups.
+
+**Plugins for single games** are not in this list. They are in *Plugins by game*: by title, or all together in the tab *By plugin*.
 
 **Updates.** *Tools > Plugin updates* reads the list of this repository and updates only what you have installed.
 

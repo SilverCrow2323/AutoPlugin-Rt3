@@ -35,8 +35,8 @@ function ui.apply(id)
 end
 
 -- Text size: every text of the app goes through these two functions
-ui.sizes = { 85, 100, 110, 120 }
-ui.size = 100
+ui.sizes = { 90, 100, 110, 120, 130 }
+ui.size = 110
 local real_print, real_width = screen.print, screen.textwidth
 function screen.textwidth(text, size) return real_width(tostring(text), (size or 1)*ui.size/100) end
 
@@ -111,7 +111,7 @@ function ui.wrap(x, y, text, size, tint, align, width, most)
 end
 
 function ui.load()
-	ui.size = tonumber(ini.read(__PATH_INI,"LOOK","size","100")) or 100
+	ui.size = tonumber(ini.read(__PATH_INI,"LOOK","size","110")) or 110
 	ui.nowave = ini.read(__PATH_INI,"LOOK","wave","1") != "1"
 	ui.apply(ini.read(__PATH_INI,"LOOK","theme","rt"))
 end
@@ -229,6 +229,17 @@ function ui.tabs(y, names, tab)
 		xr += screen.textwidth(names[n],0.8) + 24
 	end
 	if buttonskey2 then buttonskey2:blitsprite(10,y-1,2) buttonskey2:blitsprite(930,y-1,3) end
+end
+
+-- A small folder, 22 x 17: full when something inside is active
+function ui.folder(x, y, full)
+	local tint = full and ui.cyan or ui.amber
+	draw.fillrect(x,y,10,4,tint)
+	if full then draw.fillrect(x,y+4,22,13,tint)
+	else
+		draw.rect(x,y+4,22,13,tint)
+		draw.fillrect(x+1,y+4,20,3,tint)
+	end
 end
 
 function ui.up() return buttons.up or buttons.analogly < -60 end

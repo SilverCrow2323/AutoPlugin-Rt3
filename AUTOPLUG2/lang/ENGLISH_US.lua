@@ -1058,3 +1058,10 @@ ENGLISH_US["RT_PS_ERROR"] = "error"
 ENGLISH_US["RT_PS_ASK_OFF"] = "Turn off %s in config.txt?"
 ENGLISH_US["RT_PS_NOT_IN"] = "This plugin is not in config.txt"
 ENGLISH_US["INSTALLP_DESC_PITSTOP"] = "A recovery menu at boot (hold R + Square) and a log of every plugin that loads. It finds the one that stops the Vita."
+
+-- 3.0 beta 7
+ENGLISH_US["RT_CK_FILE"] = "config.txt has hidden bytes, so taiHEN skips a part of it. The fix writes it again without them."
+ENGLISH_US["RT_CK_NOTE"] = "There is a note after the plugin, and taiHEN takes it as part of the name: %s\nThe fix removes the note."
+ENGLISH_US["RT_CK_BYTES"] = "This line is too long or has letters that taiHEN does not accept: %s\nThe plugins below it may not load. The fix turns it off with a #."
+ENGLISH_US["RT_GAME_LIST"] = "By plugin"
+ENGLISH_US["RT_SEARCH_VIEW"] = "Search / view"

@@ -224,7 +224,7 @@ function psp_menu()
 			ui.desc(440,p.desc)
 			screen.print(480,466,plugin_author(p)..(p.ids and "   "..p.ids or ""),0.8,ui.dim,0x0,__ACENTER,920)
 		end
-		screen.print(480,486,T("RT_PSP_RESTART"),0.75,ui.dim,0x0,__ACENTER)
+		screen.print(480,486,T("RT_PSP_RESTART"),0.8,ui.dim,0x0,__ACENTER)
 		local keys = { {scancel,T("STRING_BACK")} }
 		if p and lines then
 			keys[2] = {saccept,p.on and T("HUB_TURN_OFF") or T("HUB_TURN_ON")}

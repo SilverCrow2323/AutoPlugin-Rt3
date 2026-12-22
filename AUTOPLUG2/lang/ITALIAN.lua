@@ -1057,3 +1057,10 @@ ITALIAN["RT_PS_ERROR"] = "errore"
 ITALIAN["RT_PS_ASK_OFF"] = "Spengo %s in config.txt?"
 ITALIAN["RT_PS_NOT_IN"] = "Questo plugin non è in config.txt"
 ITALIAN["INSTALLP_DESC_PITSTOP"] = "Un menu di recupero all'avvio (tieni R + Quadrato) e un log di ogni plugin che si carica. Trova quello che blocca la Vita."
+
+-- 3.0 beta 7
+ITALIAN["RT_CK_FILE"] = "config.txt contiene byte nascosti, quindi taiHEN ne salta una parte. La correzione lo riscrive senza."
+ITALIAN["RT_CK_NOTE"] = "C'è una nota dopo il plugin e taiHEN la prende come parte del nome: %s\nLa correzione toglie la nota."
+ITALIAN["RT_CK_BYTES"] = "Riga troppo lunga o con lettere che taiHEN non accetta: %s\nI plugin sotto potrebbero non caricarsi. La correzione la spegne con un #."
+ITALIAN["RT_GAME_LIST"] = "Per plugin"
+ITALIAN["RT_SEARCH_VIEW"] = "Cerca / vista"

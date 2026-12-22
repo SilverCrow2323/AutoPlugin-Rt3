@@ -81,7 +81,7 @@ function status_panel(s, x, y, w, h, tall)
 		for i=1, #big do
 			local cx = x+cw*(i-0.5)
 			screen.print(cx,y+31,tostring(big[i][1]),1.35,big[i][3],0x0,__ACENTER)
-			screen.print(cx,y+57,T(big[i][2]),0.75,ui.dim,0x0,__ACENTER,cw-10)
+			screen.print(cx,y+57,T(big[i][2]),0.8,ui.dim,0x0,__ACENTER,cw-10)
 			if i > 1 then draw.fillrect(x+cw*(i-1),y+36,1,36,ui.line) end
 		end
 		bar(y+78)

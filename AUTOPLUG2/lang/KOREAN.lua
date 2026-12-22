@@ -927,3 +927,10 @@ KOREAN["RT_PS_ERROR"] = "오류"
 KOREAN["RT_PS_ASK_OFF"] = "config.txt에서 %s 을(를) 끌까요?"
 KOREAN["RT_PS_NOT_IN"] = "이 플러그인은 config.txt에 없습니다"
 KOREAN["INSTALLP_DESC_PITSTOP"] = "부팅 복구 메뉴(R + □ 누르고 있기)와 불러온 모든 플러그인의 로그. Vita를 멈추는 플러그인을 찾아 줍니다."
+
+-- 3.0 beta 7
+KOREAN["RT_CK_FILE"] = "config.txt에 숨은 바이트가 있어 taiHEN이 일부를 건너뜁니다. 수정하면 그것 없이 다시 씁니다."
+KOREAN["RT_CK_NOTE"] = "플러그인 뒤에 메모가 있어 taiHEN이 이름의 일부로 읽습니다: %s\n수정하면 메모를 지웁니다."
+KOREAN["RT_CK_BYTES"] = "줄이 너무 길거나 taiHEN이 받지 않는 글자가 있습니다: %s\n아래 플러그인이 불러와지지 않을 수 있습니다. 수정하면 #으로 끕니다."
+KOREAN["RT_GAME_LIST"] = "플러그인별"
+KOREAN["RT_SEARCH_VIEW"] = "검색 / 보기"

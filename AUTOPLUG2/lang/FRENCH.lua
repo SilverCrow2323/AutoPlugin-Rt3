@@ -927,3 +927,10 @@ FRENCH["RT_PS_ERROR"] = "erreur"
 FRENCH["RT_PS_ASK_OFF"] = "Couper %s dans config.txt ?"
 FRENCH["RT_PS_NOT_IN"] = "Ce plugin n'est pas dans config.txt"
 FRENCH["INSTALLP_DESC_PITSTOP"] = "Un menu de secours au démarrage (maintenir R + Carré) et un journal de chaque plugin chargé. Il trouve celui qui bloque la Vita."
+
+-- 3.0 beta 7
+FRENCH["RT_CK_FILE"] = "config.txt contient des octets cachés, taiHEN en saute donc une partie. La correction le réécrit sans eux."
+FRENCH["RT_CK_NOTE"] = "Une note suit le plugin et taiHEN la prend pour une partie du nom : %s\nLa correction retire la note."
+FRENCH["RT_CK_BYTES"] = "Ligne trop longue ou avec des lettres refusées par taiHEN : %s\nLes plugins en dessous risquent de ne pas se charger. La correction la coupe avec un #."
+FRENCH["RT_GAME_LIST"] = "Par plugin"
+FRENCH["RT_SEARCH_VIEW"] = "Chercher / vue"

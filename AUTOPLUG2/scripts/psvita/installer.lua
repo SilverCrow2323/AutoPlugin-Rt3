@@ -297,6 +297,18 @@ end
 
 ---------------------------------------------------------------- checks
 
+-- True when another active plugin of the catalogue uses this file
+local function used_by_others(obj, file)
+	for i=1, #plugins do
+		local other = plugins[i]
+		if other.KEY != obj.KEY and other.path and other.path:lower() != file:lower() and other.path:lower() != obj.path:lower() then
+			local uses = has(other.needs, file) or has({ other.path2 or "", other.path3 or "" }, file)
+			if uses and #tai.findALL(other.path) > 0 then return true end
+		end
+	end
+	return false
+end
+
 -- First reason why the plugin cannot run on this console, or nil
 function plugin_blocked(obj)
 	if obj.hw and hw.model() != obj.hw then return T("HUB_ONLY_HW", obj.hw) end
@@ -309,19 +321,44 @@ function plugin_blocked(obj)
 	return nil
 end
 
+-- The plugin of the list whose main file is this one
+local function record_of(file)
+	for i=1, #plugins do
+		if plugins[i].path and plugins[i].path:lower() == file:lower() and not is_addon(plugins[i]) then return plugins[i] end
+	end
+end
+
+-- True also when only its settings page or its second file has been left in config.txt
+function plugin_file_active(file)
+	if #tai.findALL(file) > 0 then return true end
+	local obj = record_of(file)
+	local lines = obj and plugin_lines(obj) or {}
+	for i=2, #lines do
+		if #tai.findALL(lines[i].file) > 0 and not used_by_others(obj, lines[i].file) then return true end
+	end
+	return false
+end
+
+-- Takes a plugin out of config.txt with all its lines
+function plugin_drop(file)
+	local obj = record_of(file)
+	if obj and plugin_uninstall_record(obj) then return true end
+	return remove_line(file)
+end
+
 -- Active plugins that cannot run together with this one, whichever of the two says so
 function plugin_clashes(obj)
 	local found = {}
 	local function add(file)
 		file = file:lower()
-		if #tai.findALL(file) > 0 and not has(found, file) then found[#found+1] = file end
+		if plugin_file_active(file) and not has(found, file) then found[#found+1] = file end
 	end
 	for i=1, #(obj.clash or {}) do add(obj.clash[i]) end
 	local own = tai_files(obj)
 	for i=1, #own do own[i] = own[i]:lower() end
 	for i=1, #plugins do
 		local other = plugins[i]
-		if other.clash and other.KEY != obj.KEY and other.path != QMR and not has(own, other.path:lower()) and #tai.findALL(other.path) > 0 then
+		if other.clash and other.KEY != obj.KEY and other.path != QMR and not has(own, other.path:lower()) and plugin_file_active(other.path) then
 			for j=1, #other.clash do
 				if has(own, other.clash[j]:lower()) then add(other.path) end
 			end
@@ -588,7 +625,7 @@ function plugins_installation(obj, opts)
 	if not ok then return fail(bad) end
 
 	-- 3. config.txt
-	for i=1, #clashes do remove_line(clashes[i]) end
+	for i=1, #clashes do plugin_drop(clashes[i]) end
 	for i=1, #rivals do plugin_uninstall_record(rivals[i]) end
 	for i=1, #(obj.replaces or {}) do remove_line(obj.replaces[i]) end
 	settle(obj)
@@ -645,18 +682,6 @@ function plugin_remove_from(obj, id)
 		end
 	end
 	if #plugin_games(obj) == 0 then plugin_uninstall_record(obj) end
-end
-
--- True when another active plugin of the catalogue uses this file
-local function used_by_others(obj, file)
-	for i=1, #plugins do
-		local other = plugins[i]
-		if other.KEY != obj.KEY and other.path and other.path:lower() != file:lower() and other.path:lower() != obj.path:lower() then
-			local uses = has(other.needs, file) or has({ other.path2 or "", other.path3 or "" }, file)
-			if uses and #tai.findALL(other.path) > 0 then return true end
-		end
-	end
-	return false
 end
 
 -- Takes the lines out of config.txt. Plugin files and user settings stay on the Vita.

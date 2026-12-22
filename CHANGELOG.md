@@ -1,5 +1,15 @@
 # Changelog
 
+## 3.0.0-beta.7
+
+- Bigger text: the usual size is one step up, details and guides more than that, with tables that no longer cut the words. Settings goes up to 130 %.
+- Groups have a small folder in the plugin list, and say how many plugins are inside.
+- Select in the plugin list opens *Search / view*: the four views can be changed without leaving the page.
+- Plugins made for single games are no longer in the main list. They are all in *Plugins by game*, which has a new tab, *By plugin*, also for games that are not installed. The search and *Installed* still find them.
+- vita-memio and Turbo Storage: installing one now takes out every line of the other. Before, the second file and the settings page of Turbo Storage stayed. This goes for all plugins that cannot stay together.
+- If two plugins in config.txt should not be together, the app asks which one to keep as soon as it opens, once.
+- config.txt is checked against taiHEN's own reader. New problems found and repaired: lines of 256 characters or more (taiHEN skips everything below them), hidden bytes, notes written after a plugin on the same line, letters that are not allowed. The app never writes a file with these.
+
 ## 3.0.0-beta.6
 
 - Boot Pit-Stop, a new plugin (experimental): hold R + Square at start for a recovery menu. Start without plugins or with storage drivers only, leave out or turn off single plugins, choose what goes on ux0: for that start, read the logs, restart, turn off.

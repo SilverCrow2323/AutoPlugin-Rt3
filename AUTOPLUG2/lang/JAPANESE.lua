@@ -927,3 +927,10 @@ JAPANESE["RT_PS_ERROR"] = "エラー"
 JAPANESE["RT_PS_ASK_OFF"] = "config.txtで %s をオフにしますか?"
 JAPANESE["RT_PS_NOT_IN"] = "このプラグインはconfig.txtにありません"
 JAPANESE["INSTALLP_DESC_PITSTOP"] = "起動時のリカバリーメニュー(R + □を押し続ける)と、読み込まれた全プラグインのログ。Vitaを止めるプラグインを見つけます。"
+
+-- 3.0 beta 7
+JAPANESE["RT_CK_FILE"] = "config.txtに見えないバイトがあり、taiHENが一部を読み飛ばします。修正すると、それを除いて書き直します。"
+JAPANESE["RT_CK_NOTE"] = "プラグインの後ろにメモがあり、taiHENは名前の一部とみなします: %s\n修正するとメモを削除します。"
+JAPANESE["RT_CK_BYTES"] = "行が長すぎるか、taiHENが受け付けない文字があります: %s\nこれより下のプラグインは読み込まれない場合があります。修正すると#でオフにします。"
+JAPANESE["RT_GAME_LIST"] = "プラグイン別"
+JAPANESE["RT_SEARCH_VIEW"] = "検索 / 表示"

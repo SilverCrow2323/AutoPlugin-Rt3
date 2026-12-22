@@ -90,10 +90,58 @@ end
 
 tai.classify = classify
 
+-- The format of config.txt as the author of the taiHEN parser describes it. A line of 256 bytes or more, comments
+-- too, makes taiHEN stop there: nothing below it is loaded. An empty section name, a path above the first section and
+-- letters that are not UTF-8 are not allowed either.
+local function utf8(s)
+	local i = 1
+	while i <= #s do
+		local c = s:byte(i)
+		local n = c < 128 and 0 or c >= 192 and c < 224 and 1 or c >= 224 and c < 240 and 2 or c >= 240 and c < 248 and 3 or nil
+		if not n or i + n > #s then return false end
+		for k=1, n do
+			local d = s:byte(i+k)
+			if d < 128 or d > 191 then return false end
+		end
+		i = i + n + 1
+	end
+	return true
+end
+
+-- First line that is not allowed: its number and why ("long", "name", "first", "bytes"); nil when the file is fine
+function tai.broken(lines)
+	local section = false
+	for i=1, #lines do
+		local s = trim(lines[i])
+		if #lines[i] >= 256 then return i, "long" end
+		local first = s:sub(1,1)
+		if first != "" and first != "#" then
+			if first == "*" then
+				if trim((s:gsub("^%*%s*!?", ""))) == "" then return i, "name" end
+				section = true
+			elseif not section then return i, "first" end
+			if not utf8(s) then return i, "bytes" end
+		end
+	end
+	return nil
+end
+
+function tai.split(text)
+	local lines = {}
+	for line in (text:gsub("\r\n", "\n"):gsub("\r", "\n").."\n"):gmatch("(.-)\n") do lines[#lines+1] = line end
+	return lines
+end
+
+-- A line that is not allowed becomes a comment that fits
+function tai.mute(line)
+	if trim(line):sub(1,1) != "#" then line = "#"..line end
+	return line:sub(1,250)
+end
+
 local function read_lines(path)
 	local data = files.read(path)
 	if not data then return nil end
-	data = data:gsub("^\239\187\191", ""):gsub("\r\n", "\n"):gsub("\r", "\n")
+	data = data:gsub("^\239\187\191", ""):gsub("%z", ""):gsub("\r\n", "\n"):gsub("\r", "\n")
 	local lines = {}
 	for line in (data.."\n"):gmatch("(.-)\n") do lines[#lines+1] = line end
 	while #lines > 0 and lines[#lines] == "" do lines[#lines] = nil end
@@ -288,6 +336,16 @@ function tai.sync(path)
 		tai.put("NPXS10016", "ur0:tai/henkaku.suprx", 1)
 		tai.del("KERNEL",    "ur0:tai/henkaku.skprx")
 		os.message(LANGUAGE["REPAIR_CONFIG_TXT"])
+	end
+
+	-- never write a file that taiHEN cannot read to the end
+	local bad = tai.broken(tai.raw)
+	if bad then
+		while bad do
+			tai.raw[bad] = tai.mute(tai.raw[bad])
+			bad = tai.broken(tai.raw)
+		end
+		tai.parse()
 	end
 
 	local target = path or tai.path
