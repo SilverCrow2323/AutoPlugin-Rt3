@@ -1,0 +1,408 @@
+# Changelog
+
+## 3.0.0-beta.5
+
+- Two editions: Standard downloads the plugin files when they are needed, Full has them inside. *Settings > Download all the files* turns the first into the second.
+- New logo, Rt:3rd: at start the first AutoPlugin screen breaks up into it. Any button skips it, Settings turns it off. A holographic puzzle piece turns in the title bar.
+- Home page: plugins in the config files, how many are on, off, wrong or in conflict, and the free space.
+- Once a day the repository takes new and newer plugins from AutoPlugin2.
+- Fixed: changing the language stopped the app with an error.
+- Fixed: with updates on at start, new plugin versions were counted but never offered.
+- Removed what nobody used any more: the old self-updater, 172 texts, files and images without a use.
+- New README, guides in English and Italian, plugin list and notes for developers.
+
+## 3.0.0-beta.3
+
+- Fixed the install stopping at 99% with error 0x80870005: the package still held a head.bin with the old Title ID.
+- Safe repairs of config.txt are automatic, after a backup. Settings turns them off. Missing files are always asked about.
+
+## 3.0.0-beta.2
+
+- At every start the config files are checked: lines written badly, missing files, duplicates, wrong section, load order asked for by the authors.
+- QuickLauncher editor: choose and order the apps of the Quick Menu.
+
+## 3.0.0-beta.1
+
+- New name and new Title ID RTAP00001: it installs next to AutoPlugin 2, with its own folder ux0:data/AUTOPLUGRT.
+- Fixed an error at every start with Wi-Fi on.
+- Plugins by game: your titles with cover, title ID and the plugins made for each.
+- PSP plugins for Adrenaline: one list, with new plugins and their lines in vsh, game and pops.
+- Groups: Quick Menu and its add-ons, Bluetooth Turbo and its codecs, versions of rePatch, PSVshell, VitaBright and others on one page, with the differences and a recommended choice. Four ways to show the list.
+- Conflicts are shown before an install and listed in Config & boot.
+- Games & app manager: sizes, saves, updates and mods on and off, VPK of a homebrew, copy, move, uninstall.
+- Clean the memory: folders left by titles that are not installed, and data folders with no known owner.
+- Apps & installers, with icons and new entries.
+- Config & boot: editor for config.txt, plugins and editor for boot_config.txt with the system lines locked.
+- Customize: boot animation and sound, Quick Menu, VitaShade, Sharpscale, LiveArea wave, VitaBrightEX, CPU Tweaks.
+- Four looks, text size, fonts, 11 languages for menus and guides, a warning at start.
+- 17 plugins that were in the app but not in its list are back, marked as older.
+
+## 2.23.0-beta.1
+
+- config.txt is never rearranged any more: comments, order, folders and unknown lines stay as they are. Backups: config.txt.original (first ever) and config.txt.bak (previous); "Restore the previous config.txt" in Settings.
+- Files are downloaded, copied and checked before config.txt is touched. Without a connection nothing changes.
+- One catalogue instead of two: the plugins that were only online are now in the list (except the ones named in the release notes), with their sections corrected, plus new ones.
+- Plugins for a single game ask which game. Conflicts and needed helpers are handled for you.
+- Back to a plain list: X installs, Triangle shows the details, Square marks several, Select searches, L/R changes category.
+- Plugins manager is back: turn single lines of config.txt on and off, also of plugins AutoPlugin2 does not know.
+- The online check refreshes the list and updates only what you have installed.
+- User settings (cpu_tweaks.ini, custom_warning.txt, ...) are kept when a plugin is reinstalled.
+- Menus of the plugin list translated (English and Italian; other languages show them in English).
+- vita-turbo-wifi 0.7.2, PSP2XMB 0.4.1.
+
+## 2.22.0-beta.1
+
+- Redesigned Vita Plugin Center cards into compact three-line layouts with significantly larger, clearer text.
+- Added coloured category tabs, category-specific puzzle-piece icon treatments, L/R navigation and Square selection.
+- Fixed START batch actions and added clearer install, partial and not-installed component states.
+- Grouped AutoBoot and BootSound in BOOT; grouped QuickMenu, reVita, PSVshell, VitaCheat and related overlays in OVERLAY MENU.
+- Added VitaStream 2.5, PSP2XMB 0.3.4, PadUnlock 1.0.2, Start Screen Music 1.1.5, UnityTweaks 1.0, VitaFlux 0.0.5 and Bluetooth Turbo 0.2.0 with optional codecs.
+- Added CPU Tweaks, coldboot, VitaSaver, VitaShade 0.5.1, vita-memio 1.6.0 and VitaCompanion 1.13 to the hub catalogue.
+- Added download-on-demand and file verification for the new plugin packages, including multi-component archives and QuickMenu assets.
+- Added guides and component status handling for new multi-file plugins, QuickMenu payloads and PSP2XMB data.
+- Added dependency and conflict checks for Bluetooth Turbo codec modules, VitaFlux, VitaCompanion / FTP Everywhere and other relevant plugin pairs.
+
+## 2.21.0-beta.1
+
+- Prepared as GitHub prerelease `v2.21.0-beta.1` (package integrity checked by the release workflow; hardware validation pending).
+- Introduced Vita Plugin Center as the unified Vita plugin management portal.
+- Added numbered plugin cards with icons, category, author, version, install status, companion-app and guide indicators.
+- Added multi-selection for install/reinstall and uninstall.
+- Added detailed plugin sheets with destinations, descriptions, README and screenshots.
+- Added animated Markdown guide overlays and eight initial plugin guides.
+- Added optional companion-app confirmation and plugin-only installation.
+- Improved QuickMenuReborn add-on path and uninstall safety.
+- Added fork-aware update sources and disabled the upstream ONElua app updater for this fork.
+- Added reproducible VPK packaging and GitHub prerelease automation.
+
+## 2.20
+
+### New Plugins
+- **vita-turbo-wifi** by juanjsebgarcia (v0.7.0) — kernel + main + NPXS10015 settings
+- **LiveArea NoLimits** by devnoname120 (v2.1.0) — raises LiveArea limits (50 pages, 500 top-level icons, 4000 apps)
+
+### Fixes
+- **Multi-section plugins**: install/uninstall support for plugins with 3 paths (path/path2/path3) and for plugins that reuse path2 in a third section
+- **ioplus dependency**: uninstalling ioplus shows dependents and asks to remove them; uninstalling a dependent keeps ioplus if another plugin still needs it
+- **NoPspEmuDrm mutual exclusion**: fixed incorrect path (`mod_NoPspEmuDrm_user_mod.suprx` → `NoPspEmuDrm_user_mod.suprx`); uninstalling one version removes the other
+- **README**: no longer loads automatically on plugin info; press Triangle to show it
+- **Atomic config write**: `tai.sync()` writes to a temp file, verifies, then replaces (prevents corrupted config.txt on power loss)
+- **tai.repair**: converted from recursive to loop (same result, safer on large configs)
+
+### Improvements
+- **Autoboot**: "Current:" label now uses language string (`AUTOBOOT_CURRENT`)
+- **README indicator**: triangle button shows "Show README" (translated in all langs)
+
+## 2.19
+
+- NoNpDrm Unofficial: `v1.4` → `v1.5` — now credited to SuleMareVientu (current maintainer of the fork).
+- noled: `v1.1` → `v2.2` — now credited to falkenhawk (current maintainer of the fork)..
+- vixen: `v1.5` → `v2.0` (major update).
+- Vitacompanion: `v1.00` → `v1.06` — now includes a second file (`vitacompanion_kernel.skprx`), adding kernel-level support.
+- USBDisable: `v3.02` → `v3.03`.
+- ioplus.skprx (shared file, a dependency for several plugins): standardized on the FAPS Team / CelesteBlue version (ioPlus 0.1)
+- VPKs: fixed a bug in the downloads section that prevented `.vpk` files from downloading correctly.
+
+## 2.18
+
+- Search plugin option for TheHeroGAC
+- Updated NoPspEmuDrm mod for ARK-V (Acid_Snake)
+- Added GR544P plugin by junminlee2004 (Miscellaneous plugins section)
+
+## 2.17
+
+- Added ARK-4's ef2uma and ef2xmc plugins.
+- Updated Quick Menu Plus v3.0.0 plugin by GrayJack (Original by Cuevavirus)
+
+## 2.16
+
+- Fixed error Portuguese language
+
+## 2.15
+
+- Default pvf font for Polish.
+- Added PSVshell mod by RaanGi.
+- Added NoPspEmuDrm mod by Kethen.
+
+## 2.14
+
+- Removed IOStaging plugin by bythos14.
+
+## 2.13
+
+- FIX LittleBigPlanet cartridge detection.
+
+## 2.12
+
+- Update Allefresher to v1.0.1 (custom servers for lbp)
+
+## 2.11
+
+- Added Miscellaneous plugins section, available High-Def enhancer, DLC enabler & LBP server access plugins.
+
+## 2.10
+
+- Fixed error when you do not have the games installed: Persona 4 Golden, Catherine and Alien Shooter
+
+## 2.09
+
+- Fix Vitacheat plugins for 3.65/3.60
+- Added Iostaging, vitapad and alienhook plugins
+- Section HD patches and DLC Unlocker: Here you will find the HD plugins for persona 4 golden and catherine. Also the Alien Shooter DLC Unlocker plugin.
+- Section Customize plugins: Here you can customize some plugins that you have installed: Autoboot, Custom Warning, Custom Boot Splash, Quickmenu Plus, Trimpose
+
+## 2.08
+
+- Re-Added plugins updates for autoplugin II v2.00+.
+- Fix plugins updates with the Catherine: Full Body HD, Persona 4 Golden HD and Vita Nearest Neighbour.
+
+## 2.07
+
+- Fixed error when installing the Quicklauncher plugin
+
+## 2.06
+
+- Added pspdoc plugin by qwikrazor87
+- Removed MikuAR v1.0 plugin by Avellea
+
+## 2.05
+
+- Fixed bug with online download of plugins for psp
+- Added tvikey by Isagi
+- Added adrenaline_usb_enabler by Isagi
+- Added NoPspEmuDrm by LiEnby
+- Added psp_gta_trophies by Freakler
+
+## 2.04
+
+- Re-Added Vita Nearest Neighbour plugin by MuxaJlbl4
+- Added MikuAR v1.0 plugin by Avellea
+- Updated Vixen v1.4 plugin by isage
+
+## 2.03
+
+- Added support for QuickmenuReborn addons
+- Added Dolcewifi plugin (PSVita TV)
+- Updated QuickLauncher plugin
+- Updated VolLightbarCtrlWithDS4 plugin
+
+## 2.02
+
+- Added npdrm free mod and nploader mod (psp plugins)
+- Updated vixen and psp2wpp plugins
+
+## 2.01
+
+- Goodbye snow (only at late december)
+
+## 2.00
+
+- Now the installed plugins will display their installed version, for older plugin versions will be displayed as unknown.
+- Automatic plugins updates will happen only if the newest Autoplugin2 version is installed.
+- Sharkf00d replaced by ShaRKBR33D.
+- Added ONEMenu for psvita in the download section.
+
+## 1.29
+
+- Fixed error when updating languages.
+- Added korean language support.
+
+## 1.28
+
+- Multiselection for bundle plugin installation has been disabled.
+- When installing a plugin, the corresponding readme file will be shown if it has one at github.
+- Autoplugin2 will download plugin updates (if nedeed) when the app is started.
+- Download section works again.
+
+## 1.27
+
+- Added PSVshellPlus v1.2 by GrapheneCt
+- Fixed Revita v1.08 by MERLev
+
+## 1.26
+
+- Added QuickLauncher v1.3 (QuickMenuReborn) by Ibrahim778
+- Added CapUnlocker v1.4 by GrapheneCt
+- Added PasteUnlock v1.0 by GrapheneCt
+- Added Repatch reLoaded v1.2 Hotfix by SonicMastr
+- Updated VitaBright v2.0 by devnoname120
+
+## 1.25
+
+- Delete ds5vita.skprx
+- Another useless system update
+
+## 1.24
+
+- Added option "Downloads"
+- Added ReSavedata plugin by Princess of Sleeping v1.0
+- Added option to install Yamt vpk (Downloads option)
+- Removed Lolicon plugin
+
+## 1.23
+
+- Added option to configure Vita Nearest Neighbour plugin by gameid or in section ALL
+- Updated Music Premium plugin to v1.06
+- Turbopad plugin got replaced by Turbopad mod by yoti
+- Updated Ref00d plugin to v1.1
+- Added Fruitpeel plugin
+- Warning message on how to boot the psvita disabling all plugins just in case
+- Added option to download tsv files for pkgj
+
+## 1.22
+
+- Added option to install sharkF00d.
+- Added Kubridge plugin for TheOfficialFloW
+- Fixed bug that will close the app after changing mount points for sd2vita and pressing triangle.
+
+## 1.21
+
+- Fixed error when downloading plugins and languages updates
+
+## 1.20
+
+- Added option in Extras section: Install Vitashell
+- Some plugins corrections thanks to Yoti
+
+## 1.19
+
+- Only some inner corrections.
+- Support for http.download (without ITLs enso)
+
+## 1.18
+
+- Update VitaBright v1.1 and vitabright-lut-editor-1.1.vpk
+- [Fix] Plugins duplicates in Plugins Manager (PSP)
+
+## 1.17
+
+- Added support to show pics of selected plugin function (will be uploaded eventually)
+- Update DoubleTap2Sleep by Joel v1.1
+- Added reVita plugin for MERLEV v1.07
+- Added ds34vita plugin for MERLEV v1.0.1
+
+## 1.16
+
+- Added new option at Extras for Autoboot plugin
+- Added support to show pics of selected plugin function (will be uploaded eventually)
+- HonRipper by GrapheneCt v1.0
+- Added DoubleTap2Sleep by Joel v1.0
+
+## 1.15
+
+- Added FdFix by TheOfficialFloW v1.0 (Required for GTA3)
+- Added PVF Font as option to change font
+- Fix Sharpscale Config Crash (so hope)
+
+## 1.14
+
+- Added Catherine Full Body HD 1280x720 (Vita Plugins).
+
+## 1.13
+
+- If you don't want to have background music, delete bg.mp3 file from ux0: data/autoplugin2/bg
+- Background music controls: Right analog up/down for volume up/down and left/right for stop/play
+- Update ds4touch by MERLev v1.1.3
+- Update GE Patch plugin by TheOfficialFloW v0.2
+
+## 1.12
+
+- Added Background Music (put your bg.mp3 in ux0:data/Autoplugin2/bg/bg.mp3)
+- Added VolLightbarCtrlWithDS4 by CallmeBK v1.1
+- Added LCD Colour Space Changer by cuevavirus 1.1.0
+- Update ds4touch by MERLev v1.1.2
+- Update TrophyShot v1.1.1 by FMudanyali
+- Update GE Patch plugin by TheOfficialFloW v0.19
+
+## 1.11
+
+- Update GE Patch plugin by TheOfficialFloW v0.18.1
+- Update GTA Native Resolution Patch by TheOfficialFloW v0.3
+- Update BetterTrackPlug by fmudanyali v1.0.3.1
+- Update udcd_uvc by xerpi v1.7
+- Update ds4touch by MERLev v1.1.1
+- Added new function PSP Plugin Manager
+
+## 1.10
+
+- Added Ge patch plugin from TheOfficialFloW in PSP plugins for Adrenaline section
+- Added plugins from CBPS: QuickMenu Plus
+- Update Sysident v1.1
+- Added ds4touch from MERLev
+- Added the new option Configuration for QuicMenu Plus to Extras section
+
+## 1.09
+
+- Fix Updater Plugins Online
+- Added missing plugin CoreUnlocker80000H by GrapheneCt
+
+## 1.08
+
+- Added MiniVitaTV by TheOfficialFloW beta 0.4
+- Added more plugins from CBPS: EmergencyMount, MAFUinput, TrophyShot, BootSound, ScoreHax, Sysident, DePlayEnabler.
+- Added Persona 4 Golden HD plugin (Vita Plugins).
+- Fix VitaGrafix PatchList.
+
+## 1.07
+
+- Minnor fix sharpscale install.
+
+## 1.06
+
+- Lib tai updated.
+- Reimplemented the new tai library in all parts of the application.
+- Re-implemented plugin manager.
+- Added support to update plugins of PSP.
+- Now the plugins will be installed in ur0 only.
+- If you have a config.txt in some other partition, this will be unified with ur0.
+- If you have a config.txt with any fault, such as an error of lowercase and capital letters or lack of parts of the system or absence of it, it will be repaired / written.
+
+## 1.05
+
+- Reverted changes and fix bugs in the v1.04
+- Added option "Reset config.txt in ur0:tai" in the section Extras.
+- Removed Option (Now plugins list can be sorted by: alfabetic or section, by pressing L/R).
+- Removed Option (Now plugins will only be installed to ur0:tai/config.txt)
+
+## 1.04
+
+- Fixed missing string in Chinese and Turkish Systems (Again)
+- Now plugins will only be installed to ur0:tai/config.txt
+- Added support to Reload config.txt for userland plugins (Only for plugins which not require reboot).
+- Now the section where each plugin would be installed to config.txt is added at plugins list, under plugin description.
+- Now plugins list can be sorted by: alfabetic or section, by pressing L/R.
+
+## 1.03
+
+- Added support to install extra applications that require some plugins.
+
+## 1.02
+
+- Fixed missing string in Chinese and Turkish Systems
+- Fixed buggy vitacheat installation (vitacheat font issue)
+- Update Russian by Yoti
+- Update Italian by TheHeroGAC
+- Update Chinese by yexun1995
+
+## 1.01
+
+- Chinese font download path error fixed.
+- New option to switch between custom fonts
+- Fix missing config.txt for pkgj (no folder found) and removed line for PSM Games
+- New Languages:
+ - Yoti/Aleksandr112 for translation in Russian
+ - Chronoss09 for translation in French
+ - Schn1ek3 for translation in German
+ - Kouchan for translation in Japanese
+- Update Spanish by gvaldebenit
+- Update English_us by Gadgetoid
+
+## 1.00
+
+- Update plugins Online
+- Update Languages Online
+- Now you can check yhe readme file online for most of the included plugins
+- Download/Install ITLS-Enso and Battery fixer (vpk)
+- Set a Custom Image (Custom Boot Splash is required)
+- Set a Custom Warning Message (Custom Warning is required)
+- Set Level Transparent (Transparent Impose is required)

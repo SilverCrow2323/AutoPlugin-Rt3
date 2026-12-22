@@ -9,8 +9,8 @@ function save_translation()
             t = t..table..string.rep("\t", tabs).."\""..v.."\"\n"
         end
     end
-    files.write("ux0:data/AUTOPLUGIN2/lang/"..__LANG..".lua", t)
-    os.message("\n"..LANGUAGE["TRANSLATION_SAVED_1"].."\n\nux0:data/AUTOPLUGIN2/lang/"..__LANG..".lua\n\n"..LANGUAGE["TRANSLATION_SAVED_2"])
+    files.write("ux0:data/AUTOPLUGRT/lang/"..__LANG..".lua", t)
+    os.message("\n"..LANGUAGE["TRANSLATION_SAVED_1"].."\n\nux0:data/AUTOPLUGRT/lang/"..__LANG..".lua\n\n"..LANGUAGE["TRANSLATION_SAVED_2"])
 end
 
 function update_translations(orig,dest)
@@ -110,10 +110,10 @@ function translate()
         buttons.read()
         if back2 then back2:blit(0, 0) end
 
-        screen.print(480, 18, LANGUAGE["MENU_EXTRAS_TRANSLATE"], 1.2, color.white, 0x0, __ACENTER)
+        screen.print(480, 18, LANGUAGE["MENU_EXTRAS_TRANSLATE"], 1.2, ui.text, 0x0, __ACENTER)
 
         if #t_need == 0 then
-            screen.print(480, 75, LANGUAGE["NOTHING_TO_TRANSLATE"], 1, color.white,0x0, __ACENTER)
+            screen.print(480, 75, LANGUAGE["NOTHING_TO_TRANSLATE"], 1, ui.text,0x0, __ACENTER)
         end
 
         local y = 75
@@ -125,25 +125,25 @@ function translate()
 
 				if i==scroll.sel and (screen.textwidth(LANGUAGE["TRANSLATE_ENGLISH_TITLE"]..string.gsub(ENGLISH_US[t_need[i]],"\n","\\n")) > 935) then
 					if xscr1[i] == nil then xscr1[i] = 5 end
-					xscr1[i] = screen.print(xscr1[i], y,LANGUAGE["TRANSLATE_ENGLISH_TITLE"]..string.gsub(ENGLISH_US[t_need[i]],"\n","\\n"),1,color.white,0x0,__SLEFT,935)
+					xscr1[i] = screen.print(xscr1[i], y,LANGUAGE["TRANSLATE_ENGLISH_TITLE"]..string.gsub(ENGLISH_US[t_need[i]],"\n","\\n"),1,ui.text,0x0,__SLEFT,935)
 				else
-					screen.print(5, y,LANGUAGE["TRANSLATE_ENGLISH_TITLE"]..string.gsub(ENGLISH_US[t_need[i]],"\n","\\n"),1,color.white,0x0,__ALEFT)
+					screen.print(5, y,LANGUAGE["TRANSLATE_ENGLISH_TITLE"]..string.gsub(ENGLISH_US[t_need[i]],"\n","\\n"),1,ui.text,0x0,__ALEFT)
 				end
 
 				if CURRENT_TRANSLATION[t_need[i]] == nil then CURRENT_TRANSLATION[t_need[i]] = "" end
 				if i==scroll.sel and (screen.textwidth(LANGUAGE["TRANSLATE_CURRENT_TITLE"]..string.gsub(CURRENT_TRANSLATION[t_need[i]],"\n","\\n")) > 935) then
 					if xscr2[i] == nil then xscr2[i] = 5 end
-					xscr2[i] = screen.print(xscr2[i], y+30,LANGUAGE["TRANSLATE_CURRENT_TITLE"]..string.gsub(CURRENT_TRANSLATION[t_need[i]],"\n","\\n"),1,color.white,0x0,__SLEFT,935)
+					xscr2[i] = screen.print(xscr2[i], y+30,LANGUAGE["TRANSLATE_CURRENT_TITLE"]..string.gsub(CURRENT_TRANSLATION[t_need[i]],"\n","\\n"),1,ui.text,0x0,__SLEFT,935)
 				else
-					screen.print(5, y+30,LANGUAGE["TRANSLATE_CURRENT_TITLE"]..string.gsub(CURRENT_TRANSLATION[t_need[i]],"\n","\\n"),1,color.white,0x0,__ALEFT)
+					screen.print(5, y+30,LANGUAGE["TRANSLATE_CURRENT_TITLE"]..string.gsub(CURRENT_TRANSLATION[t_need[i]],"\n","\\n"),1,ui.text,0x0,__ALEFT)
 				end
 
 				if CUSTOM_TRANSLATION[t_need[i]] == nil then CUSTOM_TRANSLATION[t_need[i]] = "" end
 				if i==scroll.sel and (screen.textwidth(LANGUAGE["TRANSLATE_YOUR_TITLE"]..string.gsub(CUSTOM_TRANSLATION[t_need[i]],"\n","\\n")) > 935) then
 					if xscr3[i] == nil then xscr3[i] = 5 end
-					xscr3[i] = screen.print(xscr3[i], y+60,LANGUAGE["TRANSLATE_YOUR_TITLE"]..string.gsub(CUSTOM_TRANSLATION[t_need[i]],"\n","\\n"),1,color.white,0x0,__SLEFT,935)
+					xscr3[i] = screen.print(xscr3[i], y+60,LANGUAGE["TRANSLATE_YOUR_TITLE"]..string.gsub(CUSTOM_TRANSLATION[t_need[i]],"\n","\\n"),1,ui.text,0x0,__SLEFT,935)
 				else
-					screen.print(5, y+60,LANGUAGE["TRANSLATE_YOUR_TITLE"]..string.gsub(CUSTOM_TRANSLATION[t_need[i]],"\n","\\n"),1,color.white,0x0,__ALEFT)
+					screen.print(5, y+60,LANGUAGE["TRANSLATE_YOUR_TITLE"]..string.gsub(CUSTOM_TRANSLATION[t_need[i]],"\n","\\n"),1,ui.text,0x0,__ALEFT)
 				end
 
 			screen.clip()
@@ -157,17 +157,17 @@ function translate()
         --if scroll.maxim >= limit then
             local pos_height = math.max(hbar/scroll.maxim, limit)
             --Bar Scroll
-            draw.fillrect(950, ybar-2 + ((hbar-pos_height)/(scroll.maxim-1))*(scroll.sel-1), 8, pos_height, color.new(0,255,0))
+            draw.fillrect(950, ybar-2 + ((hbar-pos_height)/(scroll.maxim-1))*(scroll.sel-1), 8, pos_height, ui.cyan)
         --end
 
         if buttonskey then buttonskey:blitsprite(5, 448, saccept) end
-        screen.print(30, 450, LANGUAGE["MENU_EXTRAS_TRANSLATE"], 1, color.white, color.black, __ALEFT)
+        screen.print(30, 450, LANGUAGE["MENU_EXTRAS_TRANSLATE"], 1, ui.text, color.black, __ALEFT)
 
         if buttonskey then buttonskey:blitsprite(5, 473, scancel) end
-        screen.print(30, 475, LANGUAGE["SD2VITA_CONFIG_CANCEL"], 1, color.white, color.black, __ALEFT)
+        screen.print(30, 475, LANGUAGE["SD2VITA_CONFIG_CANCEL"], 1, ui.text, color.black, __ALEFT)
 
         if buttonskey then buttonskey:blitsprite(5, 498, __TRIANGLE) end
-        screen.print(30, 500, LANGUAGE["SAVE_TRANSLATIONS"], 1, color.white, color.black, __ALEFT)
+        screen.print(30, 500, LANGUAGE["SAVE_TRANSLATIONS"], 1, ui.text, color.black, __ALEFT)
 
         screen.flip()
 

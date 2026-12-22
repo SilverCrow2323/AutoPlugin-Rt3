@@ -9,7 +9,6 @@
 	Collaborators: BaltazaR4 & Wzjk.
 ]]
 
-files.mkdir("ux0:CustomBootsplash/")
 
 function img_fixed(img)
     local w,h = img:getw(), img:geth()
@@ -48,7 +47,7 @@ function img2splashbin(img,flag)
 				fp:close()
 
 				if copy then
-					files.copy("resources/plugins/custom_boot_splash.skprx", "ur0:tai/")
+					files.copy(plug("custom_boot_splash.skprx"), "ur0:tai/")
 				end
 
 				if flag then
@@ -67,6 +66,7 @@ function img2splashbin(img,flag)
 end
 
 function customimgsplash()
+	files.mkdir("ux0:CustomBootsplash/")
 
 	local png, custom_boot = files.listfiles("ux0:CustomBootsplash/"), {}
 
@@ -103,9 +103,9 @@ function customimgsplash()
 		if snow then stars.render() end
 		wave:blit(0.7,50)
 
-		draw.fillrect(0,0,960,55,color.shine:a(15))
+		ui.bar(55)
 		--draw.offsetgradrect(0,0,960,55,color.black:a(85),color.black:a(135),0x0,0x0,20)
-		screen.print(480,20,LANGUAGE["CUSTOMBOOTSPLASH_TITLE"],1.0,color.white,color.blue,__ACENTER)
+		screen.print(480,20,LANGUAGE["CUSTOMBOOTSPLASH_TITLE"],1.0,ui.text,0x0,__ACENTER)
 
 		if scroll.maxim > 0 then
 
@@ -113,10 +113,10 @@ function customimgsplash()
 			for i=scroll.ini, scroll.lim do
 
 				if i == scroll.sel then
-					draw.offsetgradrect(15,y-5,680,33,color.shine:a(75),color.shine:a(135),0x0,0x0,21)
+					ui.row(15,y-5,680,33,true)
 					if custom_boot[scroll.sel].img then custom_boot[scroll.sel].img:blit(700,74) end
 				end
-				screen.print(24,y,custom_boot[i].name,1.0,color.white,color.blue,__ALEFT)
+				screen.print(24,y,custom_boot[i].name,1.0,ui.text,0x0,__ALEFT)
 				y+=35
 			end
 
@@ -125,24 +125,24 @@ function customimgsplash()
 			draw.fillrect(3, ybar-2, 8, h, color.shine)
 			--if scroll.maxim >= limit then -- Draw Scroll Bar
 				local pos_height = math.max(h/scroll.maxim, limit)
-				draw.fillrect(3, ybar-2 + ((h-pos_height)/(scroll.maxim-1))*(scroll.sel-1), 8, pos_height, color.new(0,255,0))
+				draw.fillrect(3, ybar-2 + ((h-pos_height)/(scroll.maxim-1))*(scroll.sel-1), 8, pos_height, ui.cyan)
 			--end
 
 			if buttonskey then buttonskey:blitsprite(10,448,saccept) end
-			screen.print(45,450, LANGUAGE["CUSTOMBOOTSPLASH_CONVERT"], 1,color.white,color.blue, __ALEFT)
+			screen.print(45,450, LANGUAGE["CUSTOMBOOTSPLASH_CONVERT"], 1,ui.text,0x0, __ALEFT)
 
 			if buttonskey3 then buttonskey3:blitsprite(5,472,0) end
-			screen.print(45,475, LANGUAGE["CUSTOMBOOTSPLASH_IMPORT"], 1,color.white,color.blue, __ALEFT)
+			screen.print(45,475, LANGUAGE["CUSTOMBOOTSPLASH_IMPORT"], 1,ui.text,0x0, __ALEFT)
 
 		else
-			screen.print(480,230, LANGUAGE["CUSTOMBOOTSPLASH_NOPNG_FOUND"], 1, color.white, color.red, __ACENTER)
+			screen.print(480,230, LANGUAGE["CUSTOMBOOTSPLASH_NOPNG_FOUND"], 1, ui.text, ui.red, __ACENTER)
 		end
 
 		if buttonskey then buttonskey:blitsprite(10,523,scancel) end
-		screen.print(35,525,LANGUAGE["STRING_BACK"],1,color.white,color.blue, __ALEFT)
+		screen.print(35,525,LANGUAGE["STRING_BACK"],1,ui.text,0x0, __ALEFT)
 
 		if buttonskey3 then buttonskey3:blitsprite(920,518,1) end
-		screen.print(915,522,LANGUAGE["STRING_CLOSE"],1,color.white,color.blue, __ARIGHT)
+		screen.print(915,522,LANGUAGE["STRING_CLOSE"],1,ui.text,0x0, __ARIGHT)
 
 		screen.flip()
 
@@ -170,7 +170,7 @@ function customimgsplash()
 
 			if buttons.accept then
 				if os.message(LANGUAGE["CUSTOMBOOTSPLASH_QUESTION"],1) == 1 then
-					files.copy("resources/plugins/custom_boot_splash.skprx",path_tai)
+					files.copy(plug("custom_boot_splash.skprx"),path_tai)
 					if img2splashbin(custom_boot[scroll.sel].img,true) == 1 then
 						if os.message(LANGUAGE["RESTART_QUESTION"],1) == 1 then
 							change = true
@@ -197,7 +197,7 @@ function customimgsplash()
 					screen.flip()
 					os.delay(1500)
 					if os.message(LANGUAGE["CUSTOMBOOTSPLASH_QUESTION"],1) == 1 then
-						files.copy("resources/plugins/custom_boot_splash.skprx",path_tai)
+						files.copy(plug("custom_boot_splash.skprx"),path_tai)
 						tmpimg:reset()
 						if img2splashbin(tmpimg,true) == 1 then
 							if os.message(LANGUAGE["RESTART_QUESTION"],1) == 1 then

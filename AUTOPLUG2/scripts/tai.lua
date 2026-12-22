@@ -1,37 +1,26 @@
---[[ 
-	Tai Config Library.
-	Search, Insert, Delete your plugins fast!.
-	
-	Licensed by Creative Commons Attribution-NoDerivs 2.0 Generic
-	https://creativecommons.org/licenses/by-nd/2.0/
-	
-	Designed By DevDavisNunez (https://twitter.com/DevDavisNunez).
-	v1.0 - 12/07/2017 at 06:40 pm
-	- Initial Library
-	v1.1 - 14/03/2019 at 05:05 pm
-	- Added option to blend config's.
-	v1.2 - 15/04/2020 at 08:50 pm
-	- Fix the 'repair' method to contain a single plugin equal per GAMEID.
-	v1.3 - 17/04/2020 at 01:02 pm
-	- Fix the 'parse' method to contain a single plugin equal per GAMEID.
-	- Added default config txt load.
-	- Added Always Safe Plugins Henkaku.
-	v1.4 - 18/04/2020 at 07:08 am
-	- Improved multiple file mixing.
-	v1.5 - 28/10/2020 at 09:24 pm
-	- tai.check(id) add by gdl(Iteración de tai.raw en busqueda de "!AKRK00005"
+--[[
+	taiHEN config.txt library for AutoPlugin2 (v2, written from scratch).
+
+	Licensed by Creative Commons Attribution-ShareAlike 4.0
+	http://creativecommons.org/licenses/by-sa/4.0/
+
+	One rule: the user's file is never reorganised. Blank lines, comments, disabled
+	plugins ("#ur0:..."), empty sections and "*!TITLEID" stop markers stay where they
+	are; only the lines a call asks for are added, replaced or removed.
+
+	tai.raw          lines of the file
+	tai.gameid[ID]   { section=ID, line={header lines}, prx={ {path, line, is_sys} } }
 ]]
 
--- Write a file.
 function files.write(path, data, mode)
 	local fp = io.open(path, mode or "w+")
-	if fp == nil then return end
+	if fp == nil then return false end
 	fp:write(data)
 	fp:flush()
 	fp:close()
+	return true
 end
 
--- Read a file.
 function files.read(path, mode)
 	local fp = io.open(path, mode or "r")
 	if not fp then return nil end
@@ -45,479 +34,297 @@ __TAI_PATH_UX0 = "ux0:tai/config.txt"
 __TAI_PATH_UMA0 = "uma0:tai/config.txt"
 __TAI_PATH_IMC0 = "imc0:tai/config.txt"
 
-tai = {} -- Lib TAI
+tai = { raw = {}, gameid = {}, path = __TAI_PATH_UR0 }
+tai.mix_path = { __TAI_PATH_UX0, __TAI_PATH_UMA0, __TAI_PATH_IMC0 }
 
-tai.mix_path = {__TAI_PATH_UX0, __TAI_PATH_UMA0, __TAI_PATH_IMC0}
+-- First run only: what taiHEN itself ships.
+local DEFAULT_CONFIG = {
+	"# For users plugins, you must refresh taiHEN from HENkaku Settings for",
+	"# changes to take place.",
+	"# For kernel plugins, you must reboot for changes to take place.",
+	"*KERNEL",
+	"# henkaku.skprx is hard-coded to load and is not listed here",
+	"*main",
+	"# main is a special titleid for SceShell",
+	"ur0:tai/henkaku.suprx",
+	"*NPXS10015",
+	"# this is for modifying the version string",
+	"ur0:tai/henkaku.suprx",
+	"*NPXS10016",
+	"# this is for modifying the version string in settings widget",
+	"ur0:tai/henkaku.suprx",
+}
 
+-- Never removed, even when they hold no plugins.
+local CORE_SECTIONS = { KERNEL = true, main = true, ALL = true, NPXS10015 = true, NPXS10016 = true }
 
---[[
-	NIL tai.load()
-	When executing this function, the txt is loaded completely to ram, 
-	thus allowing the native parse, quickly and easily and work in a virtual way its contents.
-]]
-function tai.load(path, mix_path)
-	tai.raw = {}
-	tai.path = path or __TAI_PATH_UR0
-	if files.exists(tai.path) and not files.info(tai.path).directory then
-		--print(string.format("Loading taiCfg from %s", tai.path))
-		for line in io.lines(tai.path) do
-			if line:byte(#line) == 13 then line = line:sub(1,#line-1) end --Remove CR == 13
-			table.insert(tai.raw, line)
-		end
-		tai.parse()
-		--tai.debug()
-		tai.repair()
-		tai.debug()
-	else
-		tai.raw = {
-		"# This file is used as an alternative if ux0:tai/config.txt is not found.",
-		"# For users plugins, you must refresh taiHEN from HENkaku Settings for",
-		"# changes to take place.",
-		"# For kernel plugins, you must reboot for changes to take place.",
-		"*KERNEL",
-		"# henkaku.skprx is hard-coded to load and is not listed here",
-		"*main",
-		"# main is a special titleid for SceShell",
-		"ur0:tai/henkaku.suprx",
-		"*NPXS10015",
-		"# this is for modifying the version string",
-		"ur0:tai/henkaku.suprx",
-		"*NPXS10016",
-		"# this is for modifying the version string in settings widget",
-		"ur0:tai/henkaku.suprx",
-		}
-		tai.parse()
-		tai.sync()
-		--print("Error loading taiCfg from %s, use default\n", tai.path)
-	end
-	local other_txt = mix_path or tai.mix_path
-	local ismix = false;
-	for i=1, #other_txt do
-		if files.exists(other_txt[i]) and not files.info(other_txt[i]).directory then -- checar en otras particiones como uma0, imc0?
-			local ux_raw = {}
-			for line in io.lines(other_txt[i]) do
-				if line:byte(#line) == 13 then line = line:sub(1,#line-1) end --Remove CR == 13
-				table.insert(ux_raw, line)
-			end
-			tai.parse(ux_raw, true)
-			tai.debug()
-			files.delete(other_txt[i]) -- Delete 4 ever :D
-			ismix = true
-		end
-	end
-	if ismix then -- for test disable!!!
-		tai.sync()
-	end
+local function trim(s)
+	return (s:gsub("^%s+", ""):gsub("%s+$", ""))
 end
 
-
---[[
-	NIL tai.parse()
-	When executing this function, the txt is parsed to native arrays and can work by index direct.
-]]
-function tai.parse(data, blend)
-	local raw = data or tai.raw
-	if raw then
-		local game_id = {}
-		local nr = {}
-		local id_sect = nil
-		local len = #raw
-		for i=1, len do
-			local line = raw[i]
-			if not line then continue end
-			if #line == 0 and raw[i+1] and (raw[i+1]:find(":",1,true) or #raw[i+1] == 0) then
-				table.remove(raw, i) -- We remove empty lines if continue plugs in the same section only.
-				--print("remove ln empty "..i.."\n")
-			end
-			if line:find("*",1,true) then -- Secction Found.
-				id_sect = line:sub(2)
-				if id_sect:lower() == "kernel" then raw[i] = "*KERNEL"
-				elseif id_sect:lower() == "main" then raw[i] = "*main"
-				elseif id_sect:lower() == "all" then raw[i] = "*ALL" end
-				line = raw[i]
-				id_sect = line:sub(2)
-				--print(string.format("Section found %s", id_sect))
-				-- TO-DO: add support to section´s with ! is a section will be no load by taihen, but how to handle with tai?
-				if not game_id[id_sect] then game_id[id_sect] = { line = {}, prx = {}, section = id_sect }; nr[id_sect] = {} end
-				table.insert(game_id[id_sect].line, i)
-				continue
-			end
-
-			if id_sect and not line:find("#",1,true) and line:find(":",1,true) then -- Is a path and not a comment. TODO  afect delete_sect method.
-				if not nr[id_sect][line:lower()] then
-					nr[id_sect][line:lower()] = true;
-					--print(string.format("[%s]: %s", id_sect, line:lower()))
-
-					local lower_line = line:lower()
-					table.insert(game_id[id_sect].prx, {
-						path = lower_line,
-						line = i,
-						is_sys = lower_line:find("henkaku") and lower_line:find("%.suprx$") or false -- skip in your app if the subtable have is_sys, example if list[i].is_sys
-					})
-					--table.insert(game_id[id_sect].prx, { path=line:lower(), line=i, is_sys = line:find("henkaku.suprx",1,true)}) 
-					if blend then tai.put(id_sect, line:lower()) end
-				else
-					--print(string.format("Repeated [%s]: %s", id_sect, line:lower()))
-					--print(i)
-					table.remove(raw, i)
-					--len -= 1
-				end
-			end
-
-		end
-		if not blend then tai.gameid = game_id end
-	end
+local function basename(path)
+	return (path:match("([^/:]+)$") or path):lower()
 end
 
---[[
-	NIL tai.repair()
-	When executing this function, a massive scan is done in the txt, of scattered GAMEID?s,
-	concentrating these into a single one, and preserving the first id found in the txt, or if section is void, delete.
-	Useful to repair previous errors in the use of the same.
-]]
-function tai.repair()
-	if not tai.raw or not tai.gameid then return end
-
-	local changed = true
-	while changed do
-		changed = false
-		for k,v in pairs(tai.gameid) do
-			local len = #v.line
-			if len > 1 then
-				tai.delete_sect(v)
-				local h = {}
-				table.insert(tai.raw, v.line[1], "*"..k)
-				local s = 1
-				for a=1, #v.prx do
-					if not h[v.prx[a].path] then
-						h[v.prx[a].path] = true
-						table.insert(tai.raw, v.line[1]+s, v.prx[a].path)
-						s = s + 1
-					end
-				end
-				tai.parse()
-				changed = true
-				break
-			elseif #v.prx < 1 then
-				local id = tai.gameid[k].section
-				if id[1] != "!" and id != "KERNEL" and id != "main" and id != "ALL" and id != "NPXS10015" and id != "NPXS10016" then
-					tai.delete_sect(v)
-					tai.parse()
-					changed = true
-					break
-				end
-			end
-		end
-	end
+local function is_file(path)
+	return files.exists(path) and not files.info(path).directory
 end
 
-function tai.delete_sect(v) -- Internal use...
-
-	local len = #v.line
-
-	for a=len, 1, -1 do
-		for b=#v.prx, 1, -1 do
-			if v.prx[b].line > v.line[a] and not v.prx[b].rv then
-				--print(string.format("ILine: %d - Removed: %s\n", v.prx[b].line, tai.raw[v.prx[b].line]))
-				table.remove(tai.raw, v.prx[b].line)--)
-				v.prx[b].rv = true
-			end
-		end
-
-		--print(string.format("OLine: %d - Removed: %s\n",v.line[a], tai.raw[v.line[a]]))
-		table.remove(tai.raw, v.line[a])--)
-
+-- What a line means to taiHEN: "section",id / "plugin",path / nil for anything else.
+local function classify(line)
+	local s = trim(line)
+	local first = s:sub(1,1)
+	if first == "*" then
+		local id = trim((s:sub(2):gsub("#.*$", "")))
+		local low = id:lower()
+		if low == "kernel" then id = "KERNEL"
+		elseif low == "main" then id = "main"
+		elseif low == "all" then id = "ALL" end
+		return "section", id
 	end
-
-end
-
---[[
-	NUMBER tai.find(id, path)
-	Search a filename in the list of plugin of the id.
-	return nil in case of error, index in success.
-]]
-function tai.find(id, path)
-
-	if not tai.gameid[id] then return nil end
-
-	local fname = files.nopath(path:lower())
-
-	for i=1, #tai.gameid[id].prx do
-		local x1,x2 = string.find(tai.gameid[id].prx[i].path:lower(), fname, 1, true)
-		if x1 then
-			return i
-		end
-	end
-
+	if first == "" or first == "#" then return nil end
+	s = trim((s:gsub("#.*$", "")))
+	if s:find(":", 1, true) then return "plugin", s end
 	return nil
 end
 
---[[
-	NUMBER tai.findALL(path)
-	Search a filename in the list of plugins
-	return nil in case of error, table in success
-]]
-function tai.findALL(path)
+tai.classify = classify
 
-	local fname = files.nopath(path:lower())
+local function read_lines(path)
+	local data = files.read(path)
+	if not data then return nil end
+	data = data:gsub("^\239\187\191", ""):gsub("\r\n", "\n"):gsub("\r", "\n")
+	local lines = {}
+	for line in (data.."\n"):gmatch("(.-)\n") do lines[#lines+1] = line end
+	while #lines > 0 and lines[#lines] == "" do lines[#lines] = nil end
+	return lines
+end
 
-	local ids = {}
-	for k,v in pairs(tai.gameid) do
-		for a=1, #v.prx do
-			--os.message(tai.gameid[k].prx[a].path)
-			local x1,x2 = string.find(tai.gameid[k].prx[a].path:lower(), fname, 1, true)
-			if x1 then
-				local tmp = {}
-				tmp.section = k
-				tmp.index = a
-				table.insert(ids,tmp)
+-- Rebuilds tai.gameid from tai.raw. The only edit it makes is the spelling of the three
+-- special section names, which taiHEN compares case-sensitively.
+function tai.parse()
+	local found, current = {}, nil
+	for i=1, #tai.raw do
+		local kind, value = classify(tai.raw[i])
+		if kind == "section" then
+			if CORE_SECTIONS[value] and tai.raw[i]:sub(2, #value+1) != value then tai.raw[i] = "*"..value end
+			if not found[value] then found[value] = { section = value, line = {}, prx = {} } end
+			current = found[value]
+			current.line[#current.line+1] = i
+		elseif kind == "plugin" and current then
+			local low = value:lower()
+			current.prx[#current.prx+1] = {
+				path = low,
+				line = i,
+				is_sys = basename(low):find("^henkaku.*%.suprx$") != nil,
+			}
+		end
+	end
+	tai.gameid = found
+end
+
+function tai.load(path, mix_path)
+	tai.path = path or __TAI_PATH_UR0
+	local lines = is_file(tai.path) and read_lines(tai.path) or nil
+	if lines and #lines > 0 then
+		tai.raw = lines
+		tai.parse()
+	else
+		tai.raw = {}
+		for i=1, #DEFAULT_CONFIG do tai.raw[i] = DEFAULT_CONFIG[i] end
+		tai.parse()
+		tai.sync()
+	end
+
+	-- A config.txt on another partition would hide the one on ur0: bring its plugins
+	-- in, then set the file aside instead of deleting it.
+	local others = mix_path or tai.mix_path
+	for i=1, #others do
+		if is_file(others[i]) then
+			local extra = read_lines(others[i]) or {}
+			local section = nil
+			for n=1, #extra do
+				local kind, value = classify(extra[n])
+				if kind == "section" then
+					section = value
+					if value:sub(1,1) == "!" and not tai.gameid[value] then
+						tai.raw[#tai.raw+1] = "*"..value
+						tai.parse()
+					end
+				elseif kind == "plugin" and section and section:sub(1,1) != "!" and not tai.find(section, value) then
+					tai.put(section, value)
+				end
+			end
+			if files.write(others[i]..".merged.bak", table.concat(extra, "\n").."\n") != false and tai.sync() then
+				files.delete(others[i])
 			end
 		end
 	end
+end
 
+-- Index of a plugin in a section, by exact file name whatever its folder.
+function tai.find(id, path)
+	if not path or not tai.gameid[id] then return nil end
+	local name, prx = basename(path), tai.gameid[id].prx
+	for i=1, #prx do
+		if basename(prx[i].path) == name then return i end
+	end
+	return nil
+end
+
+function tai.findALL(path)
+	local ids = {}
+	for id in pairs(tai.gameid) do
+		local index = tai.find(id, path)
+		if index then ids[#ids+1] = { section = id, index = index } end
+	end
 	return ids
 end
 
---[[
-	NUMBER tai.put(id, path)
-	Add a filename in the list of plugin of the id, if the id no exists, then create a id or if exists id and path then nothing do!
-	return false in case of error, true in success.
-]]
+-- Adds a plugin; with pos, that many lines below the section header. If the plugin is
+-- already there under another folder, its line is pointed at the new one.
 function tai.put(id, path, pos)
+	local sect = tai.gameid[id]
+	if not sect then
+		if #tai.raw > 0 and trim(tai.raw[#tai.raw]) != "" then tai.raw[#tai.raw+1] = "" end
+		tai.raw[#tai.raw+1] = "*"..id
+		tai.raw[#tai.raw+1] = path
+		tai.parse()
+		return true
+	end
 
 	local idx = tai.find(id, path)
+	if idx then
+		if sect.prx[idx].path == path:lower() then return false end
+		tai.raw[sect.prx[idx].line] = path
+		tai.parse()
+		return true
+	end
 
-	if idx then -- Nothing to do... :O ?
-		--tai.gameid[id].prx[idx].path =
+	local at = sect.line[1] + (pos or 1)
+	if not pos then
+		-- After the last plugin of the first block with this name.
+		local limit = sect.line[2] or #tai.raw + 1
+		for i=1, #sect.prx do
+			if sect.prx[i].line < limit then at = sect.prx[i].line + 1 end
+		end
+	end
+	table.insert(tai.raw, at, path)
+	tai.parse()
+	return true
+end
 
-	elseif tai.gameid[id] then -- Exists the id then have any prx!
+-- Removes a plugin, and its section too when nothing else at all was written in it.
+function tai.del(id, path)
+	local removed = false
+	local idx = tai.find(id, path)
+	while idx do
+		table.remove(tai.raw, tai.gameid[id].prx[idx].line)
+		tai.parse()
+		removed = true
+		idx = tai.find(id, path)
+	end
+	if not removed then return false end
 
-		idx = #tai.gameid[id].prx
-
-		if pos then
-			table.insert(tai.raw, tai.gameid[id].line[1]+pos, path)
-		else
-			if idx > 0 then
-				table.insert(tai.raw, tai.gameid[id].prx[idx].line+1, path)
-			else
-				table.insert(tai.raw, tai.gameid[id].line[1] + 1, path)
+	local sect = tai.gameid[id]
+	if not CORE_SECTIONS[id] and #sect.prx == 0 then
+		for n=#sect.line, 1, -1 do
+			local first = sect.line[n]
+			local last, empty = first, true
+			while last < #tai.raw and classify(tai.raw[last+1]) != "section" do
+				last = last + 1
+				if trim(tai.raw[last]) != "" then empty = false end
+			end
+			if empty then
+				for _=first, last do table.remove(tai.raw, first) end
 			end
 		end
-
-		tai.parse() -- Refresh all ids lines etc..
-		--tai.debug()
-		return true
-
-	else -- New ID new path!
-		table.insert(tai.raw, "*"..id)
-		table.insert(tai.raw, path)
-		tai.parse() -- Refresh all ids lines etc..
-		--tai.debug()
-		return true
-	end
-
-	return false
-
-end
-
-function tai.check(id)
-	local len = #tai.raw
-	for i=1, len do
-		local line = tai.raw[i]
-		if line:find(id, 1, true) then
-			return true
-		end
-	end
-	return false
-
-end
-
-function tai.putBeforeSection(section, id, path, pos)
-	if tai.gameid[id] then
-		tai.delete_sect(tai.gameid[id])
 		tai.parse()
 	end
-	if tai.gameid[section] then
-		--search
-		local len = #tai.raw
-		for i=1, len do
-			local line = tai.raw[i]
-			if line:sub(2) == section then
-				table.insert(tai.raw, i, path)
-				table.insert(tai.raw, i, id)
-				tai.parse() -- Refresh all ids lines etc..
-				--tai.debug()
-				return true
-			end
-		end
-		return false
-	else
-		return tai.put(id, path, pos)
-	end
+	return true
 end
 
---[[
-	NUMBER tai.del(id, path)
-	Remove a filename in the list of plugin of the id, if the id no have more prx, its erase!
-	return false in case of error, true in success.
-]]
-function tai.del(id, path)
-
-	local idx = tai.find(id, path)
-
-	if idx then
-		table.remove(tai.raw, tai.gameid[id].prx[idx].line)
-		if #tai.gameid[id].prx == 1 and (id != "KERNEL" and id != "main" and id != "NPXS10015" and id != "NPXS10016") then -- remove section if not have nothing more prx! and id != "ALL"
-			table.remove(tai.raw, tai.gameid[id].line[1])
-		end
-		tai.parse() -- Refresh all ids lines etc..
-		--tai.debug()
-		return true
+-- True when a line that is not a comment mentions id (used for "!TITLEID" markers).
+function tai.check(id)
+	for i=1, #tai.raw do
+		if classify(tai.raw[i]) and tai.raw[i]:find(id, 1, true) then return true end
 	end
-
 	return false
 end
 
---[[
-	NIL tai.sync([path])
-	Can send a path to sync or use the default.
-	Synchronize all the changes made so far with the library.
-]]
--- =============================================
--- tai.sync() - Versión SafeGuards
--- =============================================
-function tai.sync(path)
-    if not tai.raw or type(tai.raw) != "table" then
-        return false  -- Safeguard
-    end
-
-	if not tai.hasHenkakuVariant() then
-		tai.put("main",       "ur0:tai/henkaku.suprx", 1)
-		tai.put("NPXS10015",  "ur0:tai/henkaku.suprx", 1)
-		tai.put("NPXS10016",  "ur0:tai/henkaku.suprx", 1)
-		tai.del("KERNEL",     "ur0:tai/henkaku.skprx")
-		os.message(LANGUAGE["REPAIR_CONFIG_TXT"])
+-- Adds a marker such as "*!AKRK00005" right above a section, or at the end without it.
+function tai.putBeforeSection(section, id)
+	if tai.gameid[id:gsub("^%*", "")] then return false end
+	local sect = tai.gameid[section]
+	if sect then
+		table.insert(tai.raw, sect.line[1], "")
+		table.insert(tai.raw, sect.line[1], id)
+	else
+		tai.raw[#tai.raw+1] = id
+		tai.raw[#tai.raw+1] = "*"..section
 	end
-		
-    if __AUTO == 1 then
-
-		local force_path = {
-			--  { path = "ur0:tai/custom_warning.suprx", section = "main" },
-			{ path = "ur0:tai/ds34vita.skprx", section = "KERNEL" },
-			{ path = "ur0:tai/ds4touch.skprx", section = "KERNEL" },
-			{ path = "ur0:tai/reVita.skprx", section = "KERNEL" },
-			{ path = "ur0:tai/udcd_uvc_lcd_off.skprx", section = "KERNEL" },
-			{ path = "ur0:tai/udcd_uvc_oled_off.skprx", section = "KERNEL" },
-			{ path = "ur0:tai/udcd_uvc.skprx", section = "KERNEL" },
-			{ path = "ur0:tai/custom_boot_splash.skprx", section = "KERNEL" },
-			{ path = "ur0:tai/repatch_ex.skprx", section = "KERNEL" },
-			{ path = "ur0:tai/repatch_4.skprx", section = "KERNEL" },
-			{ path = "ur0:tai/repatch.skprx", section = "KERNEL" },
-			{ path = "ur0:tai/reF00D.skprx", section = "KERNEL" },
-			{ path = "ur0:tai/NoPspEmuDrm_kern.skprx", section = "KERNEL" },
-			{ path = "ur0:tai/nonpdrm_un.skprx", section = "KERNEL" },
-			{ path = "ur0:tai/nonpdrm.skprx", section = "KERNEL" },
-			{ path = "ur0:tai/0syscall6.skprx", section = "KERNEL" },
-			{ path = "ur0:tai/gamesd.skprx", section = "KERNEL" },
-			{ path = "ur0:tai/storagemgr.skprx", section = "KERNEL" },
-			{ path = "ur0:tai/EmergencyMount.skprx", section = "KERNEL" },
-		}
-        
-        local force_state = {}
-        for i = 1, #force_path do
-            force_state[i] = tai.del(force_path[i].section, force_path[i].path)
-        end
-        for i = 1, #force_path do
-            if force_state[i] then
-                tai.put(force_path[i].section, force_path[i].path, 1)
-            end
-        end
-    end
-
-    local write_path = path or tai.path
-    local content = table.concat(tai.raw, '\n')
-    local bak = write_path .. ".bak"
-    local tmp = write_path .. ".tmp"
-
-    -- Backup once per session
-    if not files.exists(bak) then
-        local orig = files.read(write_path)
-        if orig then files.write(bak, orig) end
-    end
-
-    -- Write to temp first
-    files.write(tmp, content)
-
-    -- Verify temp
-    local check = files.read(tmp)
-    if not check or check != content then
-        files.delete(tmp)
-        return false
-    end
-
-    -- Write directly (files.copy does not overwrite existing)
-    files.write(write_path, content)
-    files.delete(tmp)
-    return true
+	tai.parse()
+	return true
 end
 
-function tai.debug()
-	return nil
-	--[[print("### CONFIG.TXT ###")
-	if tai.raw then
-		for i=1,#tai.raw do
-			print(string.format("#%03d: %s",i,tai.raw[i]))
+function tai.hasHenkakuVariant()
+	for _, id in ipairs({"main", "NPXS10015", "NPXS10016"}) do
+		local prx = tai.gameid[id] and tai.gameid[id].prx or {}
+		for i=1, #prx do
+			if prx[i].is_sys then return true end
 		end
 	end
-	print("##################\n")]]
+	return false
 end
 
--- =============================================
--- Función mejorada: detecta si existe alguna variante de henkaku
--- SOLO en secciones críticas (main, NPXS10015, NPXS10016, KERNEL)
--- Retorna true si hay al menos una, false si no hay ninguna
--- =============================================
-function tai.hasHenkakuVariant()
---    os.message("DEBUG: Entrando a hasHenkakuVariant")
+-- Writes the file only when something changed. config.txt.original keeps the file as it
+-- was before AutoPlugin2 first touched it, config.txt.bak the version before this one.
+function tai.sync(path)
+	if type(tai.raw) != "table" or #tai.raw == 0 then return false end
 
-    if not tai.gameid or type(tai.gameid) != "table" then
-  --      os.message("DEBUG: tai.gameid no válido")
-        return false
-    end
+	if not tai.hasHenkakuVariant() then
+		tai.put("main",      "ur0:tai/henkaku.suprx", 1)
+		tai.put("NPXS10015", "ur0:tai/henkaku.suprx", 1)
+		tai.put("NPXS10016", "ur0:tai/henkaku.suprx", 1)
+		tai.del("KERNEL",    "ur0:tai/henkaku.skprx")
+		os.message(LANGUAGE["REPAIR_CONFIG_TXT"])
+	end
 
-    local critical_sections = {"main", "NPXS10015", "NPXS10016"}
+	local target = path or tai.path
+	local content = table.concat(tai.raw, "\n").."\n"
+	local previous = files.exists(target) and files.read(target) or nil
+	if previous == content then return true end
 
+	if previous and previous != "" then
+		if not files.exists(target..".original") then files.write(target..".original", previous) end
+		files.write(target..".bak", previous)
+	end
 
---for i=1, #tai.gameid[id].prx do
---		local x1,x2 = string.find(tai.gameid[id].prx[i].path:lower(), fname, 1, true)
-
-    for _, sect in ipairs(critical_sections) do
-        local plugins = tai.gameid[sect] and tai.gameid[sect].prx or {}
-    --    os.message("DEBUG: Sección " .. sect .. ": " .. #plugins .. " plugins")
-
-        for j, plugin in ipairs(plugins) do
-            local path = plugin.path or "NIL"
-            local lower = string.lower(files.nopath(path))
-      --      os.message("DEBUG: Plugin #" .. j .. ": " .. lower)
-
-            if lower:find("henkaku") and lower:find("%.suprx$") then
-        --        os.message("DEBUG: DETECTADO HENKAKU en " .. lower .. " → TRUE")
-                return true
-            end
-        end
-    end
-
-    --os.message("DEBUG: NO detectado → FALSE")
-    return false
+	-- Prove the storage takes the whole file before touching the real one.
+	local tmp = target..".tmp"
+	files.write(tmp, content)
+	local ok = files.read(tmp) == content
+	files.delete(tmp)
+	if not ok then return false end
+	files.write(target, content)
+	if files.read(target) == content then return true end
+	if previous then files.write(target, previous) end
+	return false
 end
 
--- ## Simple test ##
---tai.load()
---[[print("Find: %s\n",tostring(tai.find("KERNEL", "ux0:cheDs4vita.skprx")))
-print("Put: %s\n",tostring(tai.put("main", "ur0:tai/pngshot.suprx")))
-print("Put: %s\n",tostring(tai.put("ONELUA4R0", "ur0:tai/functions.suprx")))
-print("Del: %s\n",tostring(tai.del("CNPEZ0002", "ux0:algunamadre.suprx")))
-print("Del: %s\n",tostring(tai.del("NPUG80318", "ux0:adrenaline/adrenaline.suprx")))
-tai.sync()]]
---buttons.waitforkey()
---err()
+-- Swaps config.txt with its last backup; running it twice goes back.
+function tai.restore_backup()
+	local bak = tai.path..".bak"
+	local saved = files.exists(bak) and files.read(bak) or nil
+	if not saved or not saved:find("*", 1, true) then return false end
+	local current = files.read(tai.path)
+	files.write(tai.path, saved)
+	if files.read(tai.path) != saved then
+		if current then files.write(tai.path, current) end
+		return false
+	end
+	if current then files.write(bak, current) end
+	tai.raw = read_lines(tai.path) or {}
+	tai.parse()
+	return true
+end

@@ -1,0 +1,109 @@
+# User guide
+
+[Home](../README.md) · [Guida in italiano](GUIDA.it.md) · [Plugin list](PLUGINS.md)
+
+- [Install](#install)
+- [First start](#first-start)
+- [Buttons](#buttons)
+- [Plugins](#plugins)
+- [PSP plugins](#psp-plugins)
+- [Apps, games and memory](#apps-games-and-memory)
+- [Config and boot](#config-and-boot)
+- [Customize](#customize)
+- [Settings](#settings)
+- [If something goes wrong](#if-something-goes-wrong)
+- [Files and folders](#files-and-folders)
+
+## Install
+
+1. Copy `ur0:tai/config.txt` to a PC. Copy `ur0:tai/boot_config.txt` too, if it exists.
+2. Download the Standard or the Full VPK from [Releases](https://github.com/SilverCrow2323/AutoPlugin-Rt3/releases).
+3. Copy it to the console and install it with VitaShell.
+
+The bubble is *AutoPlugin Rt:3rd*, Title ID `RTAP00001`. The original AutoPlugin2 is not changed; you can remove it when you want.
+
+## First start
+
+After the animation there is a warning, then the app checks the config files. It repairs these by itself, after a backup, and tells you what it changed:
+
+- lines written badly or outside a section
+- the same plugin written twice in a section
+- plugins in the wrong section
+- a missing `henkaku.suprx`
+- load order, only where the author of a plugin asks for it
+
+It always asks about missing files, unusual section names, a plugin loaded by both files, and every change to `boot_config.txt`. Automatic repair can be turned off in Settings.
+
+## Buttons
+
+| Button | Use |
+| --- | --- |
+| Cross / Circle | Open or confirm / go back (swapped where the console swaps them) |
+| Triangle | Details |
+| Square | Mark several entries |
+| L / R | Change tab |
+| Select | Search |
+| Start | Close the app |
+
+The bar at the bottom always shows what works on the page you are on. When something in the config has changed, the console restarts as you close the app.
+
+## Plugins
+
+Choose a plugin and press Cross. If it is for one game, the app asks which. `config.txt` is written only after every file has been downloaded and copied.
+
+**Groups.** Plugins about the same thing share a page: the Quick Menus and their add-ons, Bluetooth Turbo and its codecs, the versions of rePatch and others. The recommended version is already marked, and the difference between the versions is written under it.
+
+**Conflicts.** If two plugins should not be on together, you are told before the install. Those already in your files are in *Config & boot > Conflicts*.
+
+**List view.** Settings has four: classic list, categories, groups, categories with groups.
+
+**Updates.** *Tools > Plugin updates* reads the list of this repository and updates only what you have installed.
+
+## PSP plugins
+
+These go into `pspemu/seplugins` for Adrenaline. The app edits single lines in `vsh.txt`, `game.txt` and `pops.txt` and leaves the others as they are. Close and reopen Adrenaline to apply the changes.
+
+## Apps, games and memory
+
+**Games & app manager** lists games, apps and PSP/PSM titles with their size. For each one you can back up or restore saves, turn an update or a mod off without deleting it, copy or move it to another memory, and uninstall it. For homebrew you can also make a VPK.
+
+Saves are copied to `ux0:data/AUTOPLUGRT/saves` and work on the same Vita.
+
+**Clean the memory** shows folders of titles that are not installed. Look before you delete: a save may belong to a game you play from a cartridge, and a data folder may belong to an app the list does not know. Triangle links a folder to its app.
+
+## Config and boot
+
+- **Plugins manager**: every line of `config.txt`, on or off.
+- **Edit the file**: change, move, add or remove lines.
+- **Check the config files** and **Conflicts**.
+- **Restore the previous config.txt**: back to the file before the last change.
+- **boot_config.txt**: plugins loaded earlier, with Ensō. System lines are locked. A mistake here cannot be skipped by holding L, so add one plugin at a time.
+
+## Customize
+
+Boot animation and sound, Quick Menu and QuickLauncher, VitaShade, Sharpscale, VitaBrightEX, CPU Tweaks and the LiveArea wave. Your own boot animations go in `ux0:data/vbam/anims` (`.rcf`) and sounds in `ux0:data/vbam/sounds` (`.wav`, up to 1 MB).
+
+## Settings
+
+Language, font, text size, look, animated wave, start animation, list view, automatic repair, update check, warning at start, *Download all the files* and *Clear downloads*.
+
+## If something goes wrong
+
+| Problem | What to do |
+| --- | --- |
+| The Vita stops or restarts while starting | Turn it on holding **L**, open the app, *Config & boot > Restore the previous config.txt* |
+| L does not help | The cause may be in `boot_config.txt`. Hold **Triangle** at start if EmergencyMount is installed, or use Safe Mode |
+| Safe Mode | Console off, then hold **R + PS + power** for 5 seconds. Do not format the memory card unless you have a copy |
+| Install stops at 99% with `0x80870005` | Fixed in 3.0.0-beta.3. Use the latest VPK |
+| A plugin cannot be downloaded | Check Wi-Fi. A few files are only on Brewology and their links can stop working. Nothing is written to the config when a download fails |
+
+To report a problem, open an [issue](https://github.com/SilverCrow2323/AutoPlugin-Rt3/issues) with the model, the firmware, a photo of the error and your `config.txt`.
+
+## Files and folders
+
+| Path | Content |
+| --- | --- |
+| `ux0:data/AUTOPLUGRT/` | Settings, backups, saves, downloads |
+| `ux0:data/AUTOPLUGRT/guides/` | Your own guides; they replace those of the app |
+| `ux0:data/AUTOPLUGRT/links.txt` | Data folders you have linked to an app |
+| `ur0:tai/` | Plugins and config files |

@@ -9,7 +9,6 @@
 	Collaborators: BaltazaR4 & Wzjk.
 ]]
 
-files.mkdir("ur0:/data/quickmenuplus/")
 
 function update_config_quickmenu(tb)
 	--Update config.txt
@@ -68,6 +67,7 @@ local background_gradient_callback = function (obj)
 end
 
 function config_quickmenu()
+	files.mkdir("ur0:data/quickmenuplus/")
 
 	--Path
 	path_config_quickmenu = "ur0:/data/quickmenuplus/"
@@ -97,56 +97,56 @@ function config_quickmenu()
 		if snow then stars.render() end
 		wave:blit(0.7,50)
 
-		draw.fillrect(0,0,960,55,color.shine:a(15))
+		ui.bar(55)
 		--draw.offsetgradrect(0,0,960,55,color.black:a(85),color.black:a(135),0x0,0x0,20)
-		screen.print(480,20,LANGUAGE["MENU_EXTRAS_QUICKMENU_PLUS"],1.0,color.white,color.blue,__ACENTER)
+		screen.print(480,20,LANGUAGE["MENU_EXTRAS_QUICKMENU_PLUS"],1.0,ui.text,0x0,__ACENTER)
 
 		draw.fillrect(0,64,960,322,color.shine:a(25))
 
 		local y = 110
 		for i=scroll.ini, scroll.lim do
 
-			if i == scroll.sel then draw.offsetgradrect(3,y-10,952,38,color.shine:a(75),color.shine:a(135),0x0,0x0,21) end
+			if i == scroll.sel then ui.row(3,y-10,952,38,true) end
 
 			screen.print(25,y, menuext[i].text)
 			
 			if i == 2 then
 				if menuext[i].status == 1 then
-					screen.print(945,y,LANGUAGE["QUICKMENU_STANDBYRESTART_ENABLE"],1,color.white,color.blue, __ARIGHT)
+					screen.print(945,y,LANGUAGE["QUICKMENU_STANDBYRESTART_ENABLE"],1,ui.text,0x0, __ARIGHT)
 				else
-					screen.print(945,y,LANGUAGE["QUICKMENU_STANDBYRESTART_DISABLE"],1,color.white,color.blue, __ARIGHT)
+					screen.print(945,y,LANGUAGE["QUICKMENU_STANDBYRESTART_DISABLE"],1,ui.text,0x0, __ARIGHT)
 				end
 			elseif i == 3 then
 				if menuext[i].status == 1 then
-					screen.print(945,y,LANGUAGE["QUICKMENU_BACKGROUNDSTYLE_TRANSLUCENT"],1,color.white,color.blue, __ARIGHT)
+					screen.print(945,y,LANGUAGE["QUICKMENU_BACKGROUNDSTYLE_TRANSLUCENT"],1,ui.text,0x0, __ARIGHT)
 				elseif menuext[i].status == 2 then
-					screen.print(945,y,LANGUAGE["QUICKMENU_BACKGROUNDSTYLE_BLACK"],1,color.white,color.blue, __ARIGHT)
+					screen.print(945,y,LANGUAGE["QUICKMENU_BACKGROUNDSTYLE_BLACK"],1,ui.text,0x0, __ARIGHT)
 				else
-					screen.print(945,y,LANGUAGE["QUICKMENU_BACKGROUNDSTYLE_ORIGINAL"],1,color.white,color.blue, __ARIGHT)
+					screen.print(945,y,LANGUAGE["QUICKMENU_BACKGROUNDSTYLE_ORIGINAL"],1,ui.text,0x0, __ARIGHT)
 				end
 			else
-				screen.print(945,y,menuext[i].status,1,color.white,color.blue, __ARIGHT)
+				screen.print(945,y,menuext[i].status,1,ui.text,0x0, __ARIGHT)
 			end
 			
 			y+=35
 		end
 
-		screen.print(480, 360, menuext[scroll.sel].path,1.2,color.white,color.blue,__ACENTER)
+		screen.print(480, 360, menuext[scroll.sel].path,1.2,ui.text,0x0,__ACENTER)
 
 		if screen.textwidth(menuext[scroll.sel].desc) > 925 then
-			xscroll = screen.print(xscroll, 400, menuext[scroll.sel].desc,1,color.green,0x0,__SLEFT,935)
+			xscroll = screen.print(xscroll, 400, menuext[scroll.sel].desc,1,ui.cyan,0x0,__SLEFT,935)
 		else
-			screen.print(480, 400, menuext[scroll.sel].desc,1,color.green,0x0,__ACENTER)
+			screen.print(480, 400, menuext[scroll.sel].desc,1,ui.cyan,0x0,__ACENTER)
 		end
 
 		if buttonskey then buttonskey:blitsprite(10, 498, __TRIANGLE) end
-        screen.print(40, 500, LANGUAGE["QUICKMENU_MENU_UPDATE_CONFIG"], 1, color.white, color.black, __ALEFT)
+        screen.print(40, 500, LANGUAGE["QUICKMENU_MENU_UPDATE_CONFIG"], 1, ui.text, color.black, __ALEFT)
 
 		if buttonskey then buttonskey:blitsprite(10,523,scancel) end
-		screen.print(40,525,LANGUAGE["STRING_BACK"],1,color.white,color.black, __ALEFT)
+		screen.print(40,525,LANGUAGE["STRING_BACK"],1,ui.text,0x0, __ALEFT)
 
 		if buttonskey3 then buttonskey3:blitsprite(920,518,1) end
-		screen.print(915,522,LANGUAGE["STRING_CLOSE"],1,color.white,color.blue, __ARIGHT)
+		screen.print(915,522,LANGUAGE["STRING_CLOSE"],1,ui.text,0x0, __ARIGHT)
 
 		screen.flip()
 

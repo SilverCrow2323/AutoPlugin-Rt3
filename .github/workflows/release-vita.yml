@@ -9,6 +9,9 @@ on:
 permissions:
   contents: write
 
+env:
+  VERSION: 3.0.0-beta.5
+
 concurrency:
   group: vita-vpk-release
   cancel-in-progress: false
@@ -26,16 +29,25 @@ jobs:
         with:
           python-version: '3.12'
 
-      - name: Build and validate VPK
-        run: python3 scripts/release/build_vpk.py --version 2.22.0-beta.1 --output dist
+      - name: Test the app and the catalogue
+        run: |
+          pip install lupa pillow
+          python3 scripts/release/sync_catalog.py --check
+          python3 scripts/release/make_docs.py --check
+          cd tests && python3 -W ignore -m unittest test_tai test_app test_upstream
+
+      - name: Build and validate both editions
+        run: |
+          python3 scripts/release/build_vpk.py --version "$VERSION" --edition standard --output dist
+          python3 scripts/release/build_vpk.py --version "$VERSION" --edition full --output dist
 
       - name: Publish GitHub prerelease
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: v2.22.0-beta.1
-          name: AutoPlugin2 v2.22.0-beta.1 — Vita Plugin Center
+          tag_name: v${{ env.VERSION }}
+          name: AutoPlugin Rt:3rd v${{ env.VERSION }}
           target_commitish: ${{ github.sha }}
-          body_path: RELEASE_NOTES_v2.22.0-beta.1.md
+          body_path: docs/RELEASE_NOTES.md
           files: |
             dist/*.vpk
             dist/*.vpk.sha256

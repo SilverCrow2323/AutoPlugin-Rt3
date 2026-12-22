@@ -1,0 +1,118 @@
+--[[
+	AutoPlugin Rt - apps and installers (VPK).
+	Licensed by Creative Commons Attribution-ShareAlike 4.0
+]]
+
+dofile("plugins/apps.lua")
+
+local function app_status(a)
+	if not game.exists(a.id) then return nil end
+	local d = game.details(a.id)
+	return d and d.version or "?"
+end
+
+-- Installers that put an add-on in QuickMenuReborn
+local APP_ADDON = { FTPV00001 = "INSTALLP_DESC_FTPFORVITA", CFNE00001 = "INSTALLP_DESC_CAFFEINE" }
+
+-- The installer does not know what is already there: ask before two plugins fight
+local function app_clash(a)
+	for i=1, #plugins do
+		if plugins[i].KEY == APP_ADDON[a.id] then
+			local rivals, lines = plugin_rivals(plugins[i]), plugin_clashes(plugins[i])
+			if #rivals + #lines == 0 then return true end
+			local names = table.concat(lines,"\n")
+			for j=1, #rivals do names = names.."\n"..plugin_title(rivals[j]) end
+			if os.message(T("HUB_CLASH",a.name,names),1) != 1 then return false end
+			for j=1, #rivals do plugin_uninstall_record(rivals[j]) end
+			for j=1, #lines do remove_line(lines[j]) end
+		end
+	end
+	return true
+end
+
+local function app_install(a)
+	if not app_clash(a) then return end
+	local dir = "ux0:data/AUTOPLUGRT/vpks/"
+	files.mkdir(dir)
+	__file = a.name
+	local vpk = dir..a.id..".vpk"
+	-- the newest release first, then the one this list was tested with
+	local ok = a.latest and http_file("https://github.com/"..a.repo.."/releases/latest/download/"..a.latest, vpk)
+	if not ok then ok = http_file(a.url, vpk) end
+	if not ok then os.message(T("HUB_DOWNLOAD_FAILED",a.name,files.nopath(a.url)))
+	else
+		__icon = image.load("imgs/apps/"..a.id..".png")
+		if __icon then __icon:center() end
+		game.install(vpk,false)
+		__icon = nil
+		if game.exists(a.id) then ui.say(a.name.."\n\n"..T("STRING_INSTALLED")) else os.message(T("RT_APP_FAILED",a.name)) end
+	end
+	files.delete(vpk)
+	__file = ""
+end
+
+function downloads()
+	local tabs = { "ALL", "PLUGIN", "TOOL", "STORE" }
+	local names = { T("HUB_CAT_ALL"), T("RT_APPS_PLUGINS"), T("RT_APPS_TOOLS"), T("RT_APPS_STORE") }
+	local tab, list, sel, top, status = 1, {}, 1, 0, {}
+	local function build()
+		list, sel, top = {}, 1, 0
+		for i=1, #apps do
+			if tab == 1 or apps[i].cat == tabs[tab] then list[#list+1] = apps[i] end
+		end
+	end
+	local function refresh() for i=1, #apps do status[apps[i].id] = app_status(apps[i]) or false end end
+	refresh()
+	build()
+	buttons.interval(10,6)
+	while true do
+		ui.read()
+		ui.header(T("RT_APPS"), sel.." / "..#list)
+		ui.tabs(58,names,tab)
+		-- three columns, three rows on screen
+		local row = math.floor((sel-1)/3)
+		if row < top then top = row elseif row > top+2 then top = row-2 end
+		for i=top*3+1, math.min(#list,top*3+9) do
+			local a = list[i]
+			local x, y = 20 + ((i-1)%3)*310, 92 + (math.floor((i-1)/3)-top)*116
+			draw.fillrect(x,y,300,108,ui.panel)
+			if i == sel then
+				draw.fillrect(x,y,300,108,ui.sel)
+				draw.rect(x,y,300,108,ui.cyan)
+			else draw.rect(x,y,300,108,ui.line) end
+			local icon = ui.picture("imgs/apps/"..a.id..".png",80,80) or ui.picture("imgs/nocover.png",80,80)
+			if icon then icon:blit(x+12,y+14) end
+			screen.print(x+104,y+18,a.name,0.95,ui.text,0x0,__ALEFT,186)
+			screen.print(x+104,y+44,a.author,0.75,ui.dim,0x0,__ALEFT,186)
+			if status[a.id] then screen.print(x+104,y+74,T("RT_INSTALLED_V",status[a.id]),0.8,ui.cyan,0x0,__ALEFT,186)
+			else screen.print(x+104,y+74,T("HUB_STATE_OFF"),0.8,ui.dim,0x0,__ALEFT,186) end
+		end
+		local a = list[sel]
+		if a then ui.desc(462,T(a.desc)) end
+		local keys = { {scancel,T("STRING_BACK")}, {saccept,(a and status[a.id]) and T("RT_UPDATE_APP") or T("HUB_INSTALL")} }
+		if a and status[a.id] then keys[3] = {__TRIANGLE,T("RT_OPEN")} end
+		ui.footer(keys, T("STRING_CLOSE"))
+		screen.flip()
+
+		if buttons.left and sel > 1 then sel -= 1 end
+		if buttons.right and sel < #list then sel += 1 end
+		if ui.up() and sel > 3 then sel -= 3 end
+		if ui.down() then
+			if sel+3 <= #list then sel += 3 elseif math.floor((sel-1)/3) < math.floor((#list-1)/3) then sel = #list end
+		end
+		if buttons.released.l then tab = (tab-2) % #tabs + 1 build() elseif buttons.released.r then tab = tab % #tabs + 1 build() end
+		if buttons.cancel then return end
+		if buttons.start then exit_bye_bye() end
+		if a and buttons.accept then
+			if not a.warn or os.message(T(a.warn),1) == 1 then app_install(a) refresh() end
+		end
+		if a and status[a.id] and buttons.released.triangle then
+			-- leaving the app without this would lose the changes to config.txt
+			if os.message(T("RT_LAUNCH",a.name),1) == 1 then
+				if change or ReloadConfig then tai.sync() end
+				game.launch(a.id)
+			end
+		end
+		vol_mp3()
+	end
+end

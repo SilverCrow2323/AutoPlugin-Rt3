@@ -1,0 +1,111 @@
+# Guida
+
+[Home](../README.md) · [English guide](GUIDE.md) · [Lista dei plugin](PLUGINS.md)
+
+- [Installazione](#installazione)
+- [Primo avvio](#primo-avvio)
+- [Tasti](#tasti)
+- [Plugin](#plugin)
+- [Plugin PSP](#plugin-psp)
+- [App, giochi e memoria](#app-giochi-e-memoria)
+- [Config e avvio](#config-e-avvio)
+- [Personalizza](#personalizza)
+- [Impostazioni](#impostazioni)
+- [Se qualcosa va storto](#se-qualcosa-va-storto)
+- [File e cartelle](#file-e-cartelle)
+
+## Installazione
+
+1. Copia `ur0:tai/config.txt` su un PC. Se esiste, copia anche `ur0:tai/boot_config.txt`.
+2. Scarica il VPK Standard o Full dalle [Release](https://github.com/SilverCrow2323/AutoPlugin-Rt3/releases).
+3. Copialo sulla console e installalo con VitaShell.
+
+**Standard** (circa 8 MB) scarica i file di un plugin quando lo installi. **Full** (circa 20 MB) li ha già dentro. Sono la stessa app: una sostituisce l'altra. Con la Standard puoi scaricare tutto in una volta da *Impostazioni > Scarica tutti i file*.
+
+La bolla si chiama *AutoPlugin Rt:3rd*, Title ID `RTAP00001`. AutoPlugin2 originale non viene toccato.
+
+## Primo avvio
+
+Dopo l'animazione c'è un avviso, poi l'app controlla i file di configurazione. Questi errori li corregge da sola, dopo un backup, e ti dice cosa ha cambiato:
+
+- righe scritte male o fuori da ogni sezione
+- lo stesso plugin scritto due volte in una sezione
+- plugin nella sezione sbagliata
+- `henkaku.suprx` mancante
+- ordine di caricamento, solo dove lo chiede l'autore del plugin
+
+Chiede sempre prima per i file mancanti, i nomi di sezione insoliti, un plugin caricato da tutti e due i file e ogni modifica a `boot_config.txt`. La correzione automatica si spegne nelle Impostazioni.
+
+## Tasti
+
+| Tasto | Uso |
+| --- | --- |
+| X / O | Apre o conferma / torna indietro (invertiti dove li inverte la console) |
+| Triangolo | Dettagli |
+| Quadrato | Seleziona più voci |
+| L / R | Cambia scheda |
+| Select | Cerca |
+| Start | Chiude l'app |
+
+La barra in basso mostra sempre i tasti validi nella pagina. Se qualcosa nel config è cambiato, la console si riavvia quando chiudi l'app.
+
+## Plugin
+
+Scegli un plugin e premi X. Se è per un solo gioco, l'app chiede quale. `config.txt` viene scritto solo quando tutti i file sono stati scaricati e copiati.
+
+**Gruppi.** I plugin sullo stesso argomento stanno in una pagina sola: i Quick Menu con i loro add-on, Bluetooth Turbo con i codec, le versioni di rePatch e altri. La versione consigliata è già selezionata e sotto è spiegata la differenza.
+
+**Conflitti.** Se due plugin non devono stare accesi insieme, lo sai prima di installare. Quelli già presenti nei tuoi file sono in *Config e avvio > Conflitti*.
+
+**Vista della lista.** Nelle Impostazioni ce ne sono quattro: lista classica, categorie, gruppi, categorie con gruppi.
+
+**Aggiornamenti.** Dagli Strumenti l'app legge la lista di questo repository e aggiorna solo i plugin che hai installato.
+
+## Plugin PSP
+
+Vanno in `pspemu/seplugins` per Adrenaline. L'app modifica singole righe di `vsh.txt`, `game.txt` e `pops.txt` e lascia le altre come sono. Chiudi e riapri Adrenaline per applicare.
+
+## App, giochi e memoria
+
+Il **gestore di giochi e app** elenca giochi, app e titoli PSP/PSM con il loro peso. Per ognuno puoi salvare o ripristinare i salvataggi, spegnere un aggiornamento o una mod senza cancellarli, copiarlo o spostarlo su un'altra memoria e disinstallarlo. Degli homebrew puoi anche creare il VPK.
+
+I salvataggi vengono copiati in `ux0:data/AUTOPLUGRT/saves` e valgono sulla stessa Vita.
+
+La **pulizia della memoria** mostra le cartelle di titoli non installati. Guarda bene prima di cancellare: un salvataggio può essere di un gioco che usi da cartuccia, e una cartella dati può essere di un'app che la lista non conosce. Con Triangolo colleghi una cartella alla sua app.
+
+## Config e avvio
+
+- **Gestione plugin**: ogni riga di `config.txt`, accesa o spenta.
+- **Editor**: modifica, sposta, aggiungi o togli righe.
+- **Controllo dei config** e **Conflitti**.
+- **Ripristina il config.txt precedente**: torna al file prima dell'ultima modifica.
+- **boot_config.txt**: plugin caricati prima, con Ensō. Le righe di sistema sono bloccate. Un errore qui non si salta tenendo premuto L: aggiungi un plugin alla volta.
+
+## Personalizza
+
+Animazione e suono di avvio, Quick Menu e QuickLauncher, VitaShade, Sharpscale, VitaBrightEX, CPU Tweaks e onda della LiveArea. Le tue animazioni vanno in `ux0:data/vbam/anims` (`.rcf`), i suoni in `ux0:data/vbam/sounds` (`.wav`, fino a 1 MB).
+
+## Impostazioni
+
+Lingua, font, dimensione del testo, stile, onda animata, animazione iniziale, vista della lista, correzione automatica, ricerca aggiornamenti, avviso iniziale, *Scarica tutti i file* e *Svuota i download*.
+
+## Se qualcosa va storto
+
+| Problema | Cosa fare |
+| --- | --- |
+| La Vita si blocca o si riavvia all'accensione | Accendila tenendo premuto **L**, apri l'app e ripristina il `config.txt` precedente da *Config e avvio* |
+| L non basta | La causa può essere in `boot_config.txt`. Tieni premuto **Triangolo** all'avvio se hai EmergencyMount, oppure usa la Safe Mode |
+| Safe Mode | A console spenta tieni premuti **R + PS + accensione** per 5 secondi. Non formattare la memoria se non ne hai una copia |
+| L'installazione si ferma al 99% con `0x80870005` | Corretto nella 3.0.0-beta.3. Usa l'ultimo VPK |
+| Un plugin non si scarica | Controlla il Wi-Fi. Alcuni file sono solo su Brewology e i link possono smettere di funzionare. Se un download fallisce, il config non viene toccato |
+
+Per segnalare un problema apri una [issue](https://github.com/SilverCrow2323/AutoPlugin-Rt3/issues) con modello, firmware, una foto dell'errore e il tuo `config.txt`.
+
+## File e cartelle
+
+| Percorso | Contenuto |
+| --- | --- |
+| `ux0:data/AUTOPLUGRT/` | Impostazioni, backup, salvataggi, download |
+| `ux0:data/AUTOPLUGRT/guides/` | Le tue guide; sostituiscono quelle dell'app |
+| `ux0:data/AUTOPLUGRT/links.txt` | Le cartelle dati che hai collegato a un'app |
+| `ur0:tai/` | Plugin e file di configurazione |

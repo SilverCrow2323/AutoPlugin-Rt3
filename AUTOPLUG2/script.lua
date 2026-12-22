@@ -12,8 +12,12 @@
 --Activamos Paleta de Colores Precargados
 color.loadpalette()
 
-snd = sound.load("ux0:data/AUTOPLUGIN2/bg/bg.mp3",1) or sound.load("ux0:data/AUTOPLUGIN2/bg/bg.ogg")
-splash.zoom("imgs/splash.png")
+snd = sound.load("ux0:data/AUTOPLUGRT/bg/bg.mp3",1) or sound.load("ux0:data/AUTOPLUGRT/bg/bg.ogg")
+-- An error in the intro must never keep the app from starting
+if ini.read("ux0:data/AUTOPLUGRT/config.ini","LOOK","intro","1") == "1" then
+	pcall(dofile,"scripts/intro.lua")
+	collectgarbage("collect")	-- gives back the memory of its pictures
+else splash.zoom("imgs/splash.png") end
 
 --Imagen de Fondo
 back = image.load("imgs/back1.png")
@@ -30,15 +34,13 @@ if files.exists("ux0:/app/ONEUPDATE") then
 end
 
 --Creamos nuestra carpeta principal de Trabajo
-files.mkdir("ux0:data/AUTOPLUGIN2/")
-__PATH_INI    = "ux0:data/AUTOPLUGIN2/config.ini"
+files.mkdir("ux0:data/AUTOPLUGRT/")
+__PATH_INI    = "ux0:data/AUTOPLUGRT/config.ini"
 
 --Sprites para Botones
 buttonskey = image.load("imgs/buttons.png",20,20)
 buttonskey2 = image.load("imgs/buttons2.png",20,20)
 buttonskey3 = image.load("imgs/buttons3.png",35,25)
-dotg = image.load("imgs/dot_green.png")
-doty = image.load("imgs/dot_yellow.png")
 
 __LANG = ini.read(__PATH_INI,"LANGUAGE","lang","")
 if __LANG == "" then __LANG = os.language() end
@@ -52,9 +54,11 @@ end
 dofile("addons/stars.lua")
 dofile("scripts/commons.lua")
 dofile("scripts/scroll.lua")
+dofile("scripts/ui.lua")
+ui.load()
 
 -- Loading font
-files.mkdir("ux0:data/AUTOPLUGIN2/font/")
+files.mkdir("ux0:data/AUTOPLUGRT/font/")
 fnt,type_fnt = nil, __FONT_TYPE_PGF
 __FONT = ini.read(__PATH_INI,"FONT","font","")
 
@@ -63,7 +67,7 @@ if __FONT != "" then
 		font.setdefault(__FONT_TYPE_PVF)
 		type_fnt = __FONT_TYPE_PVF
 	else
-		fnt = font.load("ux0:data/AUTOPLUGIN2/font/"..__FONT)
+		fnt = font.load("ux0:data/AUTOPLUGRT/font/"..__FONT)
 		if fnt then
 			font.setdefault(fnt)
 			type_fnt = font.type(fnt)
@@ -77,16 +81,16 @@ else
 end
 
 if __LANG == "CHINESE_T" or __LANG == "CHINESE_S" or __LANG == "TURKISH" then
-	if not files.exists("ux0:data/AUTOPLUGIN2/font/font.pgf") then
+	if not files.exists("ux0:data/AUTOPLUGRT/font/font.pgf") then
 		if back then back:blit(0,0) end
 			message_wait(LANGUAGE["CHINESE_FONT_DOWNLOAD"])
 		os.delay(500)
 		__file = "font.pgf"
-			http.download(string.format("https://raw.githubusercontent.com/%s/%s/master/font/font.pgf", APP_REPO, APP_PROJECT), "ux0:data/AUTOPLUGIN2/font/font.pgf")
+			http.download(string.format("https://raw.githubusercontent.com/%s/%s/master/font/font.pgf", APP_REPO, APP_PROJECT), "ux0:data/AUTOPLUGRT/font/font.pgf")
 		__file = ""
 	end
 	if not fnt then
-		fnt, __FONT = font.load("ux0:data/AUTOPLUGIN2/font/font.pgf"), "font.pgf"
+		fnt, __FONT = font.load("ux0:data/AUTOPLUGRT/font/font.pgf"), "font.pgf"
 		if fnt then
 			font.setdefault(fnt)
 			type_fnt = font.type(fnt)
@@ -108,7 +112,6 @@ __UPDATE = tonumber(ini.read(__PATH_INI,"UPDATE","update","1"))
 _update = LANGUAGE["NO"]
 if __UPDATE == 1 then
 	_update = LANGUAGE["YES"]
-	dofile("git/updater.lua")
 end
 write_config()
 
@@ -116,7 +119,7 @@ dofile("scripts/tai.lua")
 tai.load()
 
 if tai.find("KERNEL", "sharpscale.skprx") and not tai.check("!AKRK00005") then
-	tai.putBeforeSection("ALL","*!AKRK00005","")
+	tai.putBeforeSection("ALL","*!AKRK00005")
 	tai.sync()
 	change = true
 	if back then back:blit(0,0) end
@@ -124,19 +127,41 @@ if tai.find("KERNEL", "sharpscale.skprx") and not tai.check("!AKRK00005") then
 	os.message(LANGUAGE["REPAIR_CONFIG_SHARPSCALE"])
 end
 
--- Repair henkaku: tai,sync() with safeguards
+-- A config.txt without HENkaku is repaired by tai.sync(), which tells the user
 if not tai.hasHenkakuVariant() then
-    tai.sync()  -- <-- ahora es la versión con safeguards
-    if back then back:blit(0,0) end
-    screen.flip()
-    os.message(LANGUAGE["REPAIR_CONFIG_TXT"])
+	if back then back:blit(0,0) end
+	screen.flip()
+	if tai.sync() then change = true end
 end
 
- dofile("scripts/psvita/menu_psvita.lua")
-dofile("scripts/psp/menu_psp.lua")
+dofile("scripts/psvita/menu_psvita.lua")
+dofile("scripts/psp/psp.lua")
 dofile("scripts/extras/menu_extras.lua")
 dofile("scripts/settings/menu_settings.lua")
 dofile("scripts/extras/downloads.lua")
+dofile("scripts/extras/apps.lua")
+dofile("scripts/extras/appmanager.lua")
+
+-- Shown after the logo until the user asks not to see it again
+if ini.read(__PATH_INI,"WARNING","hide","0") != "1" then
+	buttons.interval(10,6)
+	while true do
+		ui.read()
+		ui.back()
+		draw.fillrect(110,70,740,404,ui.panel)
+		draw.rect(110,70,740,404,ui.magenta)
+		draw.fillrect(110,70,740,46,ui.magenta)
+		screen.print(480,84,T("RT_WARN_TITLE"),1.1,color.white,0x0,__ACENTER)
+		local y = 126
+		for i=1, 6 do y += ui.wrap(130,y,T("RT_WARN_"..i),0.95,i == 6 and ui.amber or ui.text,__ALEFT,700,3) + (ui.size > 100 and 6 or 16) end
+		draw_keys({ {saccept,T("RT_WARN_OK")}, {__SQUARE,T("RT_WARN_HIDE")} },150,436)
+		screen.flip()
+		if buttons.accept then break end
+		if buttons.square then ini.write(__PATH_INI,"WARNING","hide","1") break end
+	end
+end
+
+check_start()
 
 --Main Cycle
 dofile("menu.lua")

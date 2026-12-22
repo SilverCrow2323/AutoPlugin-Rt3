@@ -57,16 +57,16 @@ function change_lang()
 		if snow then stars.render() end
 		wave:blit(0.7,50)
 
-		draw.fillrect(0,0,960,55,color.shine:a(15))
+		ui.bar(55)
 		--draw.offsetgradrect(0,0,960,55,color.black:a(85),color.black:a(135),0x0,0x0,20)
-        screen.print(480,20,LANGUAGE["MENU_TITLE_LANGUAGE"],1.0,color.white,color.blue,__ACENTER)
+        screen.print(480,20,LANGUAGE["MENU_TITLE_LANGUAGE"],1.0,ui.text,0x0,__ACENTER)
 
 		if scroll.maxim > 0 then
 
 			local y = y1
 			for i=scroll.ini,scroll.lim do
-				if i == scroll.sel then draw.offsetgradrect(17,y-12,938,40,color.shine:a(75),color.shine:a(135),0x0,0x0,21) end
-				screen.print(30,y,tb[i].name,1.2,color.white,0x0)
+				if i == scroll.sel then ui.row(17,y-12,938,40,true) end
+				screen.print(30,y,tb[i].name,1.2,ui.text,0x0)
 				y += 45
 			end--for
 
@@ -74,28 +74,28 @@ function change_lang()
 			local ybar, h = y1-10, (maxim*45)-4
 			draw.fillrect(3, ybar-3, 8, h, color.shine)
 			local pos_height = math.max(h/scroll.maxim, maxim)
-			draw.fillrect(3, ybar-2 + ((h-pos_height)/(scroll.maxim-1))*(scroll.sel-1), 8, pos_height, color.new(0,255,0))
+			draw.fillrect(3, ybar-2 + ((h-pos_height)/(scroll.maxim-1))*(scroll.sel-1), 8, pos_height, ui.cyan)
 
 			if screen.textwidth(LANGUAGE["TRANSLATE_CURRENT_TITLE"]..tostring(os.language())) > 925 then
-				xcroll2 = screen.print(xcroll2, 445, LANGUAGE["TRANSLATE_CURRENT_TITLE"]..tostring(os.language()), 1, color.white, color.blue, __SLEFT,935)
+				xcroll2 = screen.print(xcroll2, 445, LANGUAGE["TRANSLATE_CURRENT_TITLE"]..tostring(os.language()), 1, ui.text, 0x0, __SLEFT,935)
 			else
-				screen.print(10, 445,LANGUAGE["TRANSLATE_CURRENT_TITLE"]..tostring(os.language()),1,color.white,color.blue,__ALEFT)
+				screen.print(10, 445,LANGUAGE["TRANSLATE_CURRENT_TITLE"]..tostring(os.language()),1,ui.text,0x0,__ALEFT)
 			end
 			if screen.textwidth(LANGUAGE["TRANSLATE_CURRENT_AUTOPLUGIN"]..current_lang) > 925 then
-				xscroll = screen.print(xscroll, 475, LANGUAGE["TRANSLATE_CURRENT_AUTOPLUGIN"]..current_lang, 1, color.white, color.blue, __SLEFT,935)
+				xscroll = screen.print(xscroll, 475, LANGUAGE["TRANSLATE_CURRENT_AUTOPLUGIN"]..current_lang, 1, ui.text, 0x0, __SLEFT,935)
 			else
-				screen.print(10, 475,LANGUAGE["TRANSLATE_CURRENT_AUTOPLUGIN"]..current_lang,1,color.white,color.blue,__ALEFT)
+				screen.print(10, 475,LANGUAGE["TRANSLATE_CURRENT_AUTOPLUGIN"]..current_lang,1,ui.text,0x0,__ALEFT)
 			end
 
 		else
-			screen.print(480,230, LANGUAGE["LANGUAGE_FAILED"], 1, color.white, color.blue, __ACENTER)
+			screen.print(480,230, LANGUAGE["LANGUAGE_FAILED"], 1, ui.text, 0x0, __ACENTER)
 		end
 
 		if buttonskey then buttonskey:blitsprite(10,523,scancel) end
-		screen.print(45,525,LANGUAGE["STRING_BACK"],1,color.white,color.black, __ALEFT)
+		screen.print(45,525,LANGUAGE["STRING_BACK"],1,ui.text,0x0, __ALEFT)
 
 		if buttonskey3 then buttonskey3:blitsprite(920,518,1) end
-		screen.print(915,522,LANGUAGE["STRING_CLOSE"],1,color.white,color.blue, __ARIGHT)
+		screen.print(915,522,LANGUAGE["STRING_CLOSE"],1,ui.text,0x0, __ARIGHT)
 
 		screen.flip()
 
@@ -128,13 +128,13 @@ function change_lang()
 				end
 
 				-- User Translations
-				if files.exists("ux0:data/AUTOPLUGIN2/lang/"..tb[scroll.sel].file..".lua") then
-					user,s = loadfile("ux0:data/AUTOPLUGIN2/lang/"..tb[scroll.sel].file..".lua")
+				if files.exists("ux0:data/AUTOPLUGRT/lang/"..tb[scroll.sel].file..".lua") then
+					user,s = loadfile("ux0:data/AUTOPLUGRT/lang/"..tb[scroll.sel].file..".lua")
 					if not user then
 						if s then
 							os.dialog("\n"..s.."\n\n\n"..LANGUAGE["SYSTEM_ERROR_REPO"].."\n\n"..LANGUAGE["SYSTEM_ERROR_FIX"], LANGUAGE["SYSTEM_ERROR"])
 						else
-							os.dialog(LANGUAGE["ERROR_LOADING_FILE"].."\n\n".."ux0:data/AUTOPLUGIN2/lang/"..tb[scroll.sel].file..".lua".."\n\n\n"..LANGUAGE["SYSTEM_ERROR_REPO"], LANGUAGE["SYSTEM_ERROR"])
+							os.dialog(LANGUAGE["ERROR_LOADING_FILE"].."\n\n".."ux0:data/AUTOPLUGRT/lang/"..tb[scroll.sel].file..".lua".."\n\n\n"..LANGUAGE["SYSTEM_ERROR_REPO"], LANGUAGE["SYSTEM_ERROR"])
 						end
 						break
 					end
@@ -156,6 +156,7 @@ function change_lang()
 				end
 
 				dofile("plugins/plugins.lua")
+				groups_build()
 				if #plugins > 0 then table.sort(plugins, function (a,b) return string.lower(a.name)<string.lower(b.name) end) end
 
 				if __UPDATE == 0 then _update = LANGUAGE["NO"] else	_update = LANGUAGE["YES"] end
@@ -169,7 +170,7 @@ function change_lang()
 						font.setdefault(__FONT_TYPE_PVF)
 						type_fnt = __FONT_TYPE_PVF
 					else
-						fnt = font.load("ux0:data/AUTOPLUGIN2/font/"..__FONT)
+						fnt = font.load("ux0:data/AUTOPLUGRT/font/"..__FONT)
 						if fnt then
 							font.setdefault(fnt)
 							type_fnt = font.type(fnt)
@@ -178,16 +179,16 @@ function change_lang()
 				end
 
 				if __LANG == "CHINESE_T" or __LANG == "CHINESE_S" or __LANG == "TURKISH" then
-					if not files.exists("ux0:data/AUTOPLUGIN2/font/font.pgf") then
+					if not files.exists("ux0:data/AUTOPLUGRT/font/font.pgf") then
 						if back2 then back2:blit(0,0) end
 							message_wait(LANGUAGE["CHINESE_FONT_DOWNLOAD"])
 						os.delay(500)
 						__file = "font.pgf"
-							http.download(string.format("https://raw.githubusercontent.com/%s/%s/master/font/font.pgf", APP_REPO, APP_PROJECT), "ux0:data/AUTOPLUGIN2/font/font.pgf")
+							http.download(string.format("https://raw.githubusercontent.com/%s/%s/master/font/font.pgf", APP_REPO, APP_PROJECT), "ux0:data/AUTOPLUGRT/font/font.pgf")
 						__file = ""
 					end
 					if not fnt then
-						fnt, __FONT = font.load("ux0:data/AUTOPLUGIN2/font/font.pgf"), "font.pgf"
+						fnt, __FONT = font.load("ux0:data/AUTOPLUGRT/font/font.pgf"), "font.pgf"
 						if fnt then
 							font.setdefault(fnt)
 							type_fnt = font.type(fnt)
@@ -200,8 +201,8 @@ function change_lang()
 					message_wait(LANGUAGE["LANGUAGE_RELOAD"])
 				os.delay(1500)
 
-				--Pendiente update para plugins PSP
-				dofile("plugins/plugins_psp.lua")
+				dofile("plugins/psp.lua")
+				psp_sort()
 
 				write_config()
 				dofile("menu.lua")

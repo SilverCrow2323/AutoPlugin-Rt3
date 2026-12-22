@@ -1,8 +1,8 @@
 -- Constants
 APP_REPO = "SilverCrow2323"
-APP_PROJECT = "Rt-AutoPlugin2"
+APP_PROJECT = "AutoPlugin-Rt3"
 APP_FOLDER = "AUTOPLUG2"
 
-APP_VERSION_MAJOR = 0x02 -- major.minor
-APP_VERSION_MINOR = 0x22
+APP_VERSION_MAJOR = 0x03 -- major.minor
+APP_VERSION_MINOR = 0x00
 APP_VERSION = ((APP_VERSION_MAJOR << 0x18) | (APP_VERSION_MINOR << 0x10)) -- Union Binary

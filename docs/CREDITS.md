@@ -1,0 +1,35 @@
+# Credits
+
+[Home](../README.md)
+
+**AutoPlugin Rt:3rd** is based on [AutoPlugin2](https://github.com/ONElua/AutoPlugin2). Rintromped by sirpips [SPDW Factory Lab].
+
+## Original app
+
+TheHeroGAC, gdljjrod and DevDavisNunez, with BaltazaR4, Wzjk, HAM and RG (ONElua Team). To support them: [Ko-fi](https://ko-fi.com/R6R6XDBE).
+
+Testers: NanospeedGamer, HAM, BaltazaR4.
+
+## Translations of the original app
+
+| Language | By |
+| --- | --- |
+| Spanish | HAM, NanospeedGamer, gvaldebenit |
+| Japanese | Kouchan |
+| Chinese | yexun1995 |
+| Italian | theheroGAC |
+| French | Chronoss09, Axce |
+| German | Schn1ek3 |
+| Portuguese (Brazil) | allanaln2009 |
+| Korean | DDinghoya |
+| Russian | Yoti, Aleksandr112 |
+| Polish | HackZy01 |
+| English | Yoti, Gadgetoid |
+
+The texts and guides added in this fork were not reviewed by these translators.
+
+## Thanks
+
+TheFloW, yifanlu, qwikrazor87, CelesteBlue, FAPS Team, devnoname120, bamhm182, nowrep, frangarcj, xyzz, xerpi, Rinnegatamante, Applelo, joel16, dots-tb, Princess of Sleeping, Hack-Usagi, Li, OperationNT414C, Electry, SKGleba, chronoss09, Yoti, teakhanirons, MERLev, and all the authors in the [plugin list](PLUGINS.md).
+
+Fonts: Exo 2, Rubik and JetBrains Mono, SIL Open Font License 1.1.

@@ -39,7 +39,8 @@ function exit_bye_bye()
 	error("usb error")
 	os.exit()
 ]]
-	tai.sync() --Write Test
+	-- opening and closing the app never writes config.txt
+	if change or ReloadConfig then tai.sync() end
 
 	if change then ReloadConfig = false end
 
@@ -73,8 +74,8 @@ function onNetGetFile(size,written,speed)
 
 	l = (written*940)/size
 		screen.print(3+l,495,math.floor((written*100)/size).."%",0.8,0xFFFFFFFF,0x0,__ACENTER)
-			draw.fillrect(10,524,l,6,color.new(0,255,0))
-				draw.circle(10+l,526,6,color.new(0,255,0),30)
+			draw.fillrect(10,524,l,6,ui.cyan)
+				draw.circle(10+l,526,6,ui.cyan,30)
 	screen.flip()
 
 	return 1
@@ -103,8 +104,8 @@ function onAppInstall(step, size_argv, written, file, totalsize, totalwritten)
 
 		l = (totalwritten*940)/totalsize
 		screen.print(3+l,495,math.floor((totalwritten*100)/totalsize).."%",0.8,0xFFFFFFFF,0x0,__ACENTER)
-			draw.fillrect(10,524,l,6,color.new(0,255,0))
-				draw.circle(10+l,526,6,color.new(0,255,0),30)
+			draw.fillrect(10,524,l,6,ui.cyan)
+				draw.circle(10+l,526,6,ui.cyan,30)
 
 	elseif step == 4 then											-- Promote or install
 		screen.print(10,12,LANGUAGE["UPDATER_INSTALLING"].."   "..tostring(__file))
@@ -123,8 +124,8 @@ function onExtractFiles(size,written,file,totalsize,totalwritten)
 	if written != 0 then
 		l = (written*940)/size
 			screen.print(3+l,495,math.floor((written*100)/size).."%",0.8,0xFFFFFFFF,0x0,__ACENTER)
-				draw.fillrect(10,524,l,6,color.new(0,255,0))
-					draw.circle(10+l,526,6,color.new(0,255,0),30)
+				draw.fillrect(10,524,l,6,ui.cyan)
+					draw.circle(10+l,526,6,ui.cyan,30)
 	end
 
 	if totalwritten != 0 then

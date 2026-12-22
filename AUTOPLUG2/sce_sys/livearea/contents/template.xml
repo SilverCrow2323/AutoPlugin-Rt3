@@ -12,7 +12,7 @@
 	<frame id="frame2">
 		<liveitem>
 			<text valign="bottom" align="left" text-align="left" text-valign="bottom" line-space="3" ellipsis="on">
-				<str color="#ffffff" size="34" bold="on" shadow="on">Autoplugin II</str>
+				<str color="#ffffff" size="34" bold="on" shadow="on">AutoPlugin Rt:3rd</str>
 			</text>
 		</liveitem>
 	</frame>
@@ -20,7 +20,7 @@
 	<frame id="frame3">
 		<liveitem>
 			<text align="left" text-align="left" word-wrap="off" ellipsis="on">
-				<str size="26" color="#ffffff" shadow="on">v2.20</str>
+				<str size="26" color="#ffffff" shadow="on">v3.00</str>
 			</text>
 		</liveitem>
 	</frame>
@@ -28,7 +28,7 @@
 	<frame id="frame4">
 		<liveitem>
 			<text valign="top" align="left" text-align="left" text-valign="top" line-space="2" ellipsis="on">
-				<str size="22" shadow="on">theheroGAC / gdljjrod Team ONElua® 2026</str>
+				<str size="18" shadow="on">by theheroGAC / gdljjrod - Rintromped by sirpips [SPDW Factory Lab]</str>
 			</text>
 		</liveitem>
 	</frame>

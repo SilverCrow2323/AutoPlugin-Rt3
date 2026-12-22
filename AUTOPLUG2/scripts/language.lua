@@ -1,5 +1,5 @@
 -- Loading language file
-files.mkdir("ux0:data/AUTOPLUGIN2/lang/")
+files.mkdir("ux0:data/AUTOPLUGRT/lang/")
 LANGUAGE = {}
 
 function update_language(table_lang)
@@ -36,7 +36,7 @@ end
 
 function load_translates()
 
-	LANGUAGE = {}
+	LANGUAGE = setmetatable({}, { __index = function (_, k) return tostring(k) end })
 
 	dofile("lang/ENGLISH_US.lua")
 	update_language(ENGLISH_US)
@@ -58,8 +58,8 @@ function load_translates()
 	end
 
 	-- User Translations
-	if files.exists("ux0:data/AUTOPLUGIN2/lang/"..__LANG..".lua") then
-		t,s = loadfile("ux0:data/AUTOPLUGIN2/lang/"..__LANG..".lua")
+	if files.exists("ux0:data/AUTOPLUGRT/lang/"..__LANG..".lua") then
+		t,s = loadfile("ux0:data/AUTOPLUGRT/lang/"..__LANG..".lua")
 		if t then
 			t()
 			load_language(__LANG)
@@ -67,7 +67,7 @@ function load_translates()
 			if s then
 				os.dialog("\n"..s.."\n\n\n"..LANGUAGE["SYSTEM_ERROR_REPO"].."\n\n"..LANGUAGE["SYSTEM_ERROR_FIX"], LANGUAGE["SYSTEM_ERROR"])
 			else
-				os.dialog(LANGUAGE["ERROR_LOADING_FILE"].."\n\n".."ux0:data/AUTOPLUGIN2/lang/"..__LANG..".lua".."\n\n\n"..LANGUAGE["SYSTEM_ERROR_REPO"], LANGUAGE["SYSTEM_ERROR"])
+				os.dialog(LANGUAGE["ERROR_LOADING_FILE"].."\n\n".."ux0:data/AUTOPLUGRT/lang/"..__LANG..".lua".."\n\n\n"..LANGUAGE["SYSTEM_ERROR_REPO"], LANGUAGE["SYSTEM_ERROR"])
 			end
 		end
 	end

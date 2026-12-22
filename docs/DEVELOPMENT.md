@@ -1,0 +1,86 @@
+# Development
+
+[Home](../README.md) · [Plugin list](PLUGINS.md)
+
+The app is written in Lua and runs on [ONElua](https://github.com/ONElua) (`eboot.bin`), a Lua 5.1 with a few additions such as `+=`, `!=` and `continue`.
+
+## Folders
+
+| Folder | Content |
+| --- | --- |
+| `AUTOPLUG2/` | The app: everything here goes into the VPK |
+| `AUTOPLUG2/plugins/` | Lists: plugins, PSP plugins, apps, groups, load order, data folders |
+| `AUTOPLUG2/scripts/` | Code. `ui.lua` draws, `psvita/installer.lua` installs, `psvita/check.lua` checks the config, `psvita/assets.lua` finds or downloads files |
+| `AUTOPLUG2/resources/` | Plugin files |
+| `AUTOPLUG2/lang/`, `AUTOPLUG2/guides/` | Texts and guides, one per language. English is used when one is missing |
+| `plugins/` | Copies of the lists that the app reads online. Generated |
+| `screenshots/`, `font/`, `vpks/`, `Translations/` | Read online by the app, not in the VPK |
+| `scripts/release/` | Build, checks, daily sync |
+| `tests/` | The app on a simulated Vita |
+
+## Change the lists
+
+Edit `AUTOPLUG2/plugins/plugins.lua` or `psp.lua`, then run:
+
+```sh
+pip install lupa pillow
+python3 scripts/release/sync_catalog.py   # online copies and list of files
+python3 scripts/release/make_docs.py      # docs/PLUGINS.md
+```
+
+Raise `version` when the files of a plugin change: that is what offers the update to people who have it.
+
+| Field | Meaning |
+| --- | --- |
+| `name`, `KEY`, `desc`, `v`, `cat` | Name "by" author, text key, description, version shown, category |
+| `path` + `section`, `path2` + `section2`, `path3` + `section3` | File and taiHEN section. `"?"`: the user picks a game; `"?*"`: a game or `*ALL` |
+| `sections` | More sections for `path` |
+| `path_url`, `path2_url`, ... | Direct link. Without it the file comes from `AUTOPLUG2/resources/plugins` |
+| `archive`, `archive_url`, `archive_dirs` | Zip with the files, and the folders inside it |
+| `extra` | Other files: `{file, to, keep}`; `keep` never overwrites the user's copy |
+| `dir` | Subfolder of `ur0:tai/` |
+| `needs` | Kernel helpers added first (`ioplus.skprx`, `kuio.skprx`, `ds3.skprx`) |
+| `requires` | Plugin the user must install first |
+| `clash`, `hard` | Plugins that cannot be active together; `hard` never offers to remove them |
+| `replaces` | Variants of the same plugin, taken out on install |
+| `top`, `after`, `before` | Position in the section |
+| `hw`, `fw` | Only this model / these firmware versions |
+| `qm`, `qm_required` | File for QuickMenuReborn, copied when it is installed |
+| `REMOVE` | Not in the list: it has a menu of its own |
+| `games` | Title IDs the plugin is made for: it appears in Plugins by game |
+| `note` | Text key shown before the install |
+| `old` | Marked as older in the list |
+
+`groups.lua` joins plugins about the same thing, `order.lua` holds the load orders asked for by authors, `datafolders.lua` says who owns the folders in `ux0:data`, `apps.lua` lists apps and installers.
+
+## Test
+
+```sh
+cd tests && python3 -m unittest test_tai test_app test_upstream
+```
+
+Every plugin of the list is installed and removed on a simulated console. This does not replace a test on a real one.
+
+## Build
+
+```sh
+python3 scripts/release/build_vpk.py --version 3.0.0-beta.5 --edition standard --output dist
+python3 scripts/release/build_vpk.py --version 3.0.0-beta.5 --edition full --output dist
+```
+
+The Standard edition leaves out the plugin files listed in `AUTOPLUG2/plugins/files.lua` and downloads them from the `master` branch: publish the sources before a Standard VPK. `sce_sys/package` must not exist, because a `head.bin` with another Title ID stops the install at 99%.
+
+## Release
+
+Set `VERSION` in `.github/workflows/release-vita.yml`, write `docs/RELEASE_NOTES.md` and push to `master` with `[release]` in the commit message, or start the workflow by hand. It tests, builds both editions and publishes them as a prerelease.
+
+## Daily sync with AutoPlugin2
+
+`.github/workflows/sync-upstream.yml` runs `sync_upstream.py` once a day:
+
+- a plugin missing here is added;
+- one that is here is updated only if theirs is newer, or if they rebuilt the same version;
+- what is the same or newer here is left alone;
+- records with a menu of their own, or files that are missing, are only listed in the report.
+
+It commits only when the tests pass. `scripts/release/upstream.json` remembers what has been seen, so a plugin removed here does not come back.

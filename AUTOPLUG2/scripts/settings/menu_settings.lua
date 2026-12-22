@@ -14,111 +14,75 @@ dofile("scripts/settings/lang_online.lua")
 dofile("scripts/settings/change_lang.lua")
 dofile("scripts/settings/change_font.lua")
 
-function menu_settings()
-
-	local lang_online_callback = function ()
-		lang_online()
-	end
-
-	local autoupdate_callback = function ()
-		local tmp = __UPDATE
-		if __UPDATE == 1 then
-			_update = LANGUAGE["NO"]
-			__UPDATE = 0
-		else
-			_update = LANGUAGE["YES"]
-			__UPDATE = 1
-		end
-
-		if __UPDATE != tmp then write_config() os.delay(150) end
-	end
-
-	local change_lang_callback = function ()
-		change_lang()
-	end
-
-	local change_font_callback = function ()
-		change_font()
-	end
-	
-	local auto_tai_callback = function ()
-		local tmp = __AUTO
-		if __AUTO == 1 then
-			_autotai = LANGUAGE["NO"]
-			__AUTO = 0
-		else
-			_autotai = LANGUAGE["YES"]
-			__AUTO = 1
-		end
-
-		if __AUTO != tmp then write_config() os.delay(150) end
-	end
-
-	local menu = {
-		{ text = LANGUAGE["MENU_SETTINGS_LANG_ONLINE"],			desc = LANGUAGE["MENU_SETTINGS_LANG_ONLINE_DESC"],			funct = lang_online_callback },
-		{ text = LANGUAGE["MENU_SETTINGS_ENABLE_AUTOUPDATE"].._update,	desc = LANGUAGE["MENU_SETTINGS_AUTOUPDATE_DESC"],	funct = autoupdate_callback },
-		{ text = LANGUAGE["MENU_SETTINGS_CHANGE_LANGUAGE"],		desc = LANGUAGE["MENU_SETTINGS_CHANGE_LANGUAGE_DESC"],		funct = change_lang_callback },
-		{ text = LANGUAGE["MENU_SETTINGS_CHANGE_FONT"],			desc = LANGUAGE["MENU_SETTINGS_CHANGE_FONT_DESC"],			funct = change_font_callback },
-		{ text = LANGUAGE["MENU_SETTINGS_AUTO_FIX"].._autotai,	desc = LANGUAGE["MENU_SETTINGS_AUTO_FIX_DESC"],				funct = auto_tai_callback },
-	}
-	local scroll = newScroll(menu,#menu)
-
-	local xscroll = 10
-	while true do
-
-		--Reload Menu for LANGUAGE
-		menu = {
-			{ text = LANGUAGE["MENU_SETTINGS_LANG_ONLINE"],			desc = LANGUAGE["MENU_SETTINGS_LANG_ONLINE_DESC"],			funct = lang_online_callback },
-			{ text = LANGUAGE["MENU_SETTINGS_CHANGE_LANGUAGE"],		desc = LANGUAGE["MENU_SETTINGS_CHANGE_LANGUAGE_DESC"],		funct = change_lang_callback },
-			{ text = LANGUAGE["MENU_SETTINGS_CHANGE_FONT"],			desc = LANGUAGE["MENU_SETTINGS_CHANGE_FONT_DESC"],			funct = change_font_callback },
-			{ text = LANGUAGE["MENU_SETTINGS_AUTO_FIX"].._autotai,	desc = LANGUAGE["MENU_SETTINGS_AUTO_FIX_DESC"],				funct = auto_tai_callback },
-			{ text = LANGUAGE["MENU_SETTINGS_ENABLE_AUTOUPDATE"].._update,	desc = LANGUAGE["MENU_SETTINGS_AUTOUPDATE_DESC"],	funct = autoupdate_callback },
-		}
-
-		buttons.read()
-		if change or ReloadConfig then buttons.homepopup(0) else buttons.homepopup(1) end
-
-		if back then back:blit(0,0) end
-		if snow then stars.render() end
-		wave:blit(0.7,50)
-
-		draw.fillrect(0,0,960,55,color.shine:a(15))
-		--draw.offsetgradrect(0,0,960,55,color.black:a(85),color.black:a(135),0x0,0x0,20)
-		screen.print(480,20,LANGUAGE["MENU_SETTINGS"],1.0,color.white,color.blue,__ACENTER)
-
-		local y = 145
-		for i=scroll.ini, scroll.lim do
-			if i == scroll.sel then draw.offsetgradrect(5,y-15,950,45,color.shine:a(65),color.shine:a(40),0x0,color.shine:a(5),21) end
-			--	tam = 1.4
-			--else tam = 1.2 end
-
-			screen.print(480,y,menu[i].text,1.0,color.white,color.blue,__ACENTER)
-			y += 45
-		end
-
-		if screen.textwidth(menu[scroll.sel].desc) > 925 then
-			xscroll = screen.print(xscroll, 520, menu[scroll.sel].desc,1,color.white,color.blue,__SLEFT,935)
-		else
-			screen.print(480, 520, menu[scroll.sel].desc,1,color.white,color.blue,__ACENTER)
-		end
-
-		screen.flip()
-
-		--Controls
-		if buttons.left or buttons.right then xscroll = 10 end
-
-		if buttons.up or buttons.analogly < -60 then
-			if scroll:up() then xscroll = 10 end
-		end
-		if buttons.down or buttons.analogly > 60 then
-			if scroll:down() then xscroll = 10 end
-		end
-
-		if buttons.cancel then break end
-		if buttons.accept then menu[scroll.sel].funct() end
-
-		vol_mp3()
-
+function restore_config()
+	if os.message(T("HUB_RESTORE_QUESTION"),1) != 1 then return end
+	if tai.restore_backup() then
+		change = true
+		os.message(T("HUB_RESTORE_DONE"))
+	else
+		os.message(T("HUB_RESTORE_NONE"))
 	end
 end
 
+local function yes(on) return on and T("YES") or T("NO") end
+
+function menu_settings()
+	ui.back()
+	message_wait()
+	local here, total = assets_count()
+	ui.menu(T("MENU_SETTINGS"), function ()
+		local warn = ini.read(__PATH_INI,"WARNING","hide","0") != "1"
+		return {
+			{ text = T("MENU_SETTINGS_CHANGE_LANGUAGE"), desc = T("MENU_SETTINGS_CHANGE_LANGUAGE_DESC"), value = __LANG, funct = change_lang },
+			{ text = T("MENU_SETTINGS_LANG_ONLINE"), desc = T("MENU_SETTINGS_LANG_ONLINE_DESC"), funct = lang_online },
+			{ text = T("MENU_SETTINGS_CHANGE_FONT"), desc = T("MENU_SETTINGS_CHANGE_FONT_DESC"), funct = change_font },
+			{ text = T("RT_SET_THEME"), desc = T("RT_SET_THEME_DESC"), value = ui.name, funct = function ()
+				local n = 1
+				for i=1, #ui.themes do if ui.themes[i].id == ui.theme then n = i % #ui.themes + 1 end end
+				ini.write(__PATH_INI,"LOOK","theme",ui.themes[n].id)
+				ui.apply(ui.themes[n].id)
+			end },
+			{ text = T("RT_SET_SIZE"), desc = T("RT_SET_SIZE_DESC"), value = ui.size.." %", funct = function ()
+				local n = 2
+				for i=1, #ui.sizes do if ui.sizes[i] == ui.size then n = i % #ui.sizes + 1 end end
+				ui.size = ui.sizes[n]
+				ini.write(__PATH_INI,"LOOK","size",tostring(ui.size))
+			end },
+			{ text = T("RT_SET_INTRO"), desc = T("RT_SET_INTRO_DESC"), value = yes(ini.read(__PATH_INI,"LOOK","intro","1") == "1"), funct = function ()
+				ini.write(__PATH_INI,"LOOK","intro",ini.read(__PATH_INI,"LOOK","intro","1") == "1" and "0" or "1")
+			end },
+			{ text = T("RT_SET_WAVE"), value = yes(not ui.nowave), funct = function ()
+				ui.nowave = not ui.nowave
+				ini.write(__PATH_INI,"LOOK","wave",ui.nowave and "0" or "1")
+			end },
+			{ text = T("RT_SET_SNOW"), value = yes(ini.read(__PATH_INI,"LOOK","snow","1") == "1"), funct = function ()
+				local on = ini.read(__PATH_INI,"LOOK","snow","1") != "1"
+				ini.write(__PATH_INI,"LOOK","snow",on and "1" or "0")
+				snow = on and month == 12 and day >= 20 and day <= 25
+			end },
+			{ text = T("RT_VIEW"), desc = T("RT_VIEW_DESC"), value = view_name(), funct = view_next },
+			{ text = T("RT_SET_UPDATE"), desc = T("MENU_SETTINGS_AUTOUPDATE_DESC"), value = yes(__UPDATE == 1), funct = function ()
+				__UPDATE = 1 - __UPDATE
+				_update = yes(__UPDATE == 1)
+				write_config()
+			end },
+			{ text = T("RT_SET_FIX"), desc = T("RT_SET_FIX_DESC"), value = yes(__AUTO == 1), funct = function ()
+				__AUTO = 1 - __AUTO
+				_autotai = yes(__AUTO == 1)
+				write_config()
+			end },
+			{ text = T("RT_SET_WARNING"), desc = T("RT_SET_WARNING_DESC"), value = yes(warn), funct = function ()
+				ini.write(__PATH_INI,"WARNING","hide",warn and "1" or "0")
+			end },
+			{ text = T("RT_ALL"), desc = T("RT_ALL_DESC"), value = here.." / "..total, funct = function ()
+				assets_all()
+				here, total = assets_count()
+			end },
+			{ text = T("RT_SET_CACHE"), desc = T("RT_SET_CACHE_DESC"), value = am_text(tonumber((files.size("ux0:data/AUTOPLUGRT/vpks"))) or 0), funct = function ()
+				files.delete("ux0:data/AUTOPLUGRT/vpks/")
+				files.mkdir("ux0:data/AUTOPLUGRT/vpks/")
+			end },
+			{ text = T("HUB_RESTORE"), desc = T("HUB_RESTORE_DESC"), funct = restore_config },
+		}
+	end)
+end

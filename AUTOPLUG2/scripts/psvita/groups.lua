@@ -1,0 +1,274 @@
+--[[
+	AutoPlugin Rt - one page for plugins about the same thing, and the check for plugins that fight each other.
+	Licensed by Creative Commons Attribution-ShareAlike 4.0
+]]
+
+dofile("plugins/groups.lua")
+
+local function find(key)
+	for i=1, #plugins do
+		if plugins[i].KEY == key or plugins[i].KEY == "INSTALLP_DESC_"..key then return plugins[i] end
+	end
+	return nil
+end
+
+-- Links the records of the list to their group; run again when the list changes
+function groups_build()
+	for i=1, #plugins do plugins[i].group = nil end
+	for g=1, #GROUPS do
+		local group = GROUPS[g]
+		group.members, group.row = {}, nil
+		for i=1, #group.items do
+			local it = group.items[i]
+			local obj = find(it.key)
+			-- of the two "screen off" builds only the one for this console
+			local oled = hw.model() == "Vita Fat"
+			local other = obj and ((obj.path == "udcd_uvc_lcd_off.skprx" and oled) or (obj.path == "udcd_uvc_oled_off.skprx" and not oled))
+			if obj and not obj.REMOVE and not other then
+				obj.group = group
+				group.members[#group.members+1] = { key = it.key, obj = obj, x = it.x, needs = it.needs, alone = it.alone, no = it.no, note = it.note }
+			end
+		end
+	end
+end
+
+function group_name(group) return group.name:sub(1,3) == "RT_" and T(group.name) or group.name end
+
+-- What the group looks like in the main list
+function group_row(group)
+	if group.row then return group.row end
+	local first, text = nil, {}
+	local best = group.best and group.best[1]
+	for i=1, #group.members do
+		local m = group.members[i]
+		if m.key == best or not first then first = m.obj end
+		text[#text+1] = m.obj.name.." "..m.obj.path
+	end
+	group.row = { group = group, isgroup = true, KEY = "GROUP_"..group.id, name = group_name(group), path = table.concat(text," "),
+		cat = first.cat, desc = first.desc, v = "+"..(#group.members-1) }
+	return group.row
+end
+
+function group_state(group)
+	local best = "off"
+	for i=1, #group.members do
+		local s = plugin_state(group.members[i].obj)
+		if s == "on" then return "on" elseif s != "off" then best = s end
+	end
+	return best
+end
+
+local function member(group, key)
+	for i=1, #group.members do if group.members[i].key == key then return group.members[i] end end
+end
+
+-- Keeps a choice free of conflicts: want is { key = true }
+function group_choose(group, want, key, on)
+	local m = member(group, key)
+	if not on then
+		want[key] = nil
+		for i=1, #group.members do if group.members[i].needs == key then want[group.members[i].key] = nil end end
+		return
+	end
+	for i=1, #group.members do
+		local o = group.members[i]
+		if o.key != key and (m.alone or o.alone or (m.x and m.x == o.x) or m.no == o.key or o.no == key) then want[o.key] = nil end
+	end
+	if m.needs then want[m.needs] = true end
+	want[key] = true
+	for i=1, #group.members do
+		local o = group.members[i]
+		if o.needs and not want[o.needs] then want[o.key] = nil end
+	end
+end
+
+function group_start(group)
+	local want, any = {}, false
+	for i=1, #group.members do
+		if plugin_state(group.members[i].obj) != "off" then want[group.members[i].key] = true any = true end
+	end
+	if not any then
+		local best = __VERSION == "3.60" and group.best360 or group.best or {}
+		for i=1, #best do if member(group, best[i]) then want[best[i]] = true end end
+	end
+	return want
+end
+
+local function is_best(group, key)
+	local best = __VERSION == "3.60" and group.best360 or group.best or {}
+	for i=1, #best do if best[i] == key then return true end end
+	return false
+end
+
+-- Installs and removes what is needed to reach the choice. New files come first: without them nothing changes.
+function group_apply(group, want)
+	local add, drop = {}, {}
+	for i=1, #group.members do
+		local m = group.members[i]
+		local state = plugin_state(m.obj)
+		if want[m.key] and state != "on" then add[#add+1] = m elseif not want[m.key] and state != "off" then drop[#drop+1] = m end
+	end
+	if #add == 0 and #drop == 0 then return true end
+	for i=1, #add do
+		local reason = plugin_blocked(add[i].obj)
+		if reason and not add[i].needs and not add[i].obj.requires then os.message(plugin_title(add[i].obj).."\n\n"..reason) return false end
+		ui.back()
+		message_wait(plugin_title(add[i].obj))
+		local ok, bad = ensure_plugin_assets(add[i].obj)
+		if not ok then os.message(T("HUB_DOWNLOAD_FAILED",plugin_title(add[i].obj),bad or "?")) return false end
+	end
+	-- add-ons leave before the plugin they need, and arrive after it
+	for pass=1, 2 do
+		for i=1, #drop do
+			if (pass == 1) == (drop[i].needs != nil) then
+				local ok, why = plugin_uninstall_record(drop[i].obj)
+				if not ok and why then os.message(why) return false end
+			end
+		end
+	end
+	local failed = {}
+	for pass=1, 2 do
+		for i=1, #add do
+			if (pass == 2) == (add[i].needs != nil) then
+				if not plugins_installation(add[i].obj, { quiet = true }) then failed[#failed+1] = plugin_title(add[i].obj) end
+			end
+		end
+	end
+	if #failed > 0 then os.message(T("HUB_BATCH_SKIPPED").."\n"..table.concat(failed,"\n")) return false end
+	ui.say(T("RT_AM_DONE"))
+	return true
+end
+
+function group_page(group)
+	local want = group_start(group)
+	local scroll, limit = newScroll(group.members,7), 7
+	for i=1, #group.members do if is_best(group, group.members[i].key) then for _=2, i do scroll:down() end break end end
+	buttons.interval(10,6)
+	while true do
+		ui.read()
+		ui.header(group_name(group), T("RT_G_TITLE"))
+		local pending = false
+		local y = 58
+		for i=scroll.ini, scroll.lim do
+			local m = group.members[i]
+			if m then
+				local state, indent = plugin_state(m.obj), m.needs and 26 or 0
+				local on = want[m.key] == true
+				if on != (state == "on") then pending = true end
+				ui.row(20,y,920,38,i == scroll.sel)
+				if m.x then
+					draw.circle(48+indent,y+19,8,on and ui.cyan or ui.dim,24)
+					if not on then draw.circle(48+indent,y+19,6,color.new(8,14,30),24) end
+				else
+					draw.rect(40+indent,y+11,16,16,on and ui.cyan or ui.dim)
+					if on then draw.fillrect(43+indent,y+14,10,10,ui.cyan) end
+				end
+				screen.print(72+indent,y+10,(plugin_title(m.obj):gsub("^%(QuickMenuReborn%)%s*(.+)$","%1"):gsub("^%((.+)%)$","%1")),1.0,on and ui.text or ui.dim,0x0,__ALEFT,450)
+				screen.print(690,y+12,m.obj.v or "",0.8,ui.dim,0x0,__ARIGHT,150)
+				local tag, tint = "", ui.cyan
+				if state != "off" then tag = T(state == "on" and "HUB_STATE_ON" or "HUB_STATE_PART")
+				elseif is_best(group, m.key) then tag, tint = T("RT_G_BEST"), ui.magenta
+				elseif m.needs then tag, tint = T("RT_G_ADDON"), ui.dim
+				elseif m.obj.old then tag, tint = T("RT_OLD"), ui.dim end
+				screen.print(930,y+12,tag,0.8,tint,0x0,__ARIGHT)
+			end
+			y += 40
+		end
+		ui.scrollbar(58,limit*40,scroll,limit)
+		local m = group.members[scroll.sel]
+		if m then
+			-- why this one and not the others, then what it does, then who it fights with
+			draw.fillrect(20,346,920,150,ui.panel)
+			local note = m.note and rawget(LANGUAGE,m.note) or ""
+			local ty = 354
+			if note != "" then ty += ui.wrap(34,ty,note,0.95,ui.cyan,__ALEFT,890,2) + 6 end
+			ui.wrap(34,ty,m.obj.desc or "",0.85,ui.text,__ALEFT,890,note != "" and 3 or 5)
+			local fights = plugin_clashes(m.obj)
+			local out = {}
+			local rivals = plugin_rivals(m.obj)
+			for i=1, #rivals do out[i] = plugin_title(rivals[i]) end
+			for i=1, #fights do
+				local inside = false
+				for j=1, #group.members do if group.members[j].obj.path:lower() == fights[i]:lower() then inside = true end end
+				if not inside then out[#out+1] = fights[i] end
+			end
+			if #out > 0 then screen.print(34,474,T("HUB_NOT_WITH")..": "..table.concat(out,", "),0.85,ui.red,0x0,__ALEFT,890) end
+		end
+		ui.footer({ {scancel,T("STRING_BACK")}, {saccept,T("RT_G_SELECT")}, {__TRIANGLE,T("HUB_DETAILS")}, {__SQUARE,T("RT_G_APPLY")} }, T("STRING_CLOSE"))
+		screen.flip()
+
+		if ui.up() then scroll:up() end
+		if ui.down() then scroll:down() end
+		if buttons.cancel then
+			if not pending or group_state(group) == "off" or os.message(T("RT_G_LEAVE"),1) == 1 then return end
+		end
+		if m and buttons.accept then group_choose(group, want, m.key, not want[m.key]) end
+		if m and buttons.released.triangle then plugin_info(m.obj) end
+		if buttons.released.square and pending then
+			group_apply(group, want)
+			want = group_start(group)
+		end
+		if buttons.start then exit_bye_bye() end
+		vol_mp3()
+	end
+end
+
+------------------------------------------------------------------ conflicts
+-- Pairs of active plugins that should not be together: { a = file, b = file }
+function config_conflicts()
+	local out, seen = {}, {}
+	local function add(a, b)
+		a, b = a:lower(), b:lower()
+		if a == b or #tai.findALL(a) == 0 or #tai.findALL(b) == 0 then return end
+		local key = a < b and a.."|"..b or b.."|"..a
+		if not seen[key] then seen[key] = true out[#out+1] = { a = a, b = b } end
+	end
+	for i=1, #plugins do
+		local p = plugins[i]
+		if p.path and #tai.findALL(p.path) > 0 then
+			for j=1, #(p.clash or {}) do add(p.path, p.clash[j]) end
+			-- two versions of one plugin; second files of the same package are not a conflict
+			for j=1, #(p.replaces or {}) do
+				local r = p.replaces[j]:lower()
+				if r != (p.path2 or ""):lower() then add(p.path, r) end
+			end
+		end
+	end
+	for i=1, #plugins do
+		if plugin_state(plugins[i]) != "off" then
+			local rivals = plugin_rivals(plugins[i])
+			for j=1, #rivals do
+				local a, b = plugins[i], rivals[j]
+				local key = a.KEY < b.KEY and a.KEY..b.KEY or b.KEY..a.KEY
+				if not seen[key] then seen[key] = true out[#out+1] = { a = plugin_title(a), b = plugin_title(b), oa = a, ob = b } end
+			end
+		end
+	end
+	for g=1, #GROUPS do
+		local ms = GROUPS[g].members or {}
+		for i=1, #ms do
+			for j=i+1, #ms do
+				if (ms[i].x and ms[i].x == ms[j].x) or ms[i].alone or ms[j].alone or ms[i].no == ms[j].key or ms[j].no == ms[i].key then
+					if plugin_state(ms[i].obj) != "off" and plugin_state(ms[j].obj) != "off" then add(ms[i].obj.path, ms[j].obj.path) end
+				end
+			end
+		end
+	end
+	return out
+end
+
+function conflicts_menu()
+	ui.menu(T("RT_CF"), function ()
+		local items, list = {}, config_conflicts()
+		for i=1, #list do
+			local c = list[i]
+			items[i] = { text = c.a.."   x   "..c.b, desc = T("RT_CF_PAIR"), tint = ui.amber, funct = function ()
+				local n = popup_menu(T("RT_CF_KEEP"), { c.a, c.b })
+				if n and c.oa then plugin_uninstall_record(n == 1 and c.ob or c.oa)
+				elseif n then remove_line(n == 1 and c.b or c.a) end
+			end }
+		end
+		if #items == 0 then items[1] = { text = T("RT_CF_NONE"), desc = T("RT_CF_DESC"), tint = ui.cyan } end
+		return items
+	end)
+end

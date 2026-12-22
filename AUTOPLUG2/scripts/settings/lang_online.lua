@@ -13,15 +13,15 @@ dofile("lang/Langdatabase.lua")--Official
 
 function update_lang(tb)
 
-	local res = http.download(string.format("https://raw.githubusercontent.com/%s/%s/master/Translations/Langdatabase.lua", APP_REPO, APP_PROJECT), "ux0:data/AUTOPLUGIN2/lang/Langdatabase.lua")
-	if res.headers and res.headers.status_code == 200 and files.exists("ux0:data/AUTOPLUGIN2/lang/Langdatabase.lua") then
-		dofile("ux0:data/AUTOPLUGIN2/lang/Langdatabase.lua")
+	local res = http.download(string.format("https://raw.githubusercontent.com/%s/%s/master/Translations/Langdatabase.lua", APP_REPO, APP_PROJECT), "ux0:data/AUTOPLUGRT/lang/Langdatabase.lua")
+	if res.headers and res.headers.status_code == 200 and files.exists("ux0:data/AUTOPLUGRT/lang/Langdatabase.lua") then
+		dofile("ux0:data/AUTOPLUGRT/lang/Langdatabase.lua")
 	else
 		os.message(LANGUAGE["LANG_ONLINE_FAILDB"].."\n\n"..LANGUAGE["UPDATE_WIFI_IS_ON"])
 		return
 	end
 
-	local tmpdir = "ux0:data/AUTOPLUGIN2/lang/"
+	local tmpdir = "ux0:data/AUTOPLUGRT/lang/"
 
 	local __flag = false
 	if #Online_Langs > 0 then
@@ -100,7 +100,7 @@ end
 
 function lang_online()
 
-	files.delete("ux0:data/AUTOPLUGIN2/lang/")
+	files.delete("ux0:data/AUTOPLUGRT/lang/")
 
 	if back then back:blit(0,0) end
 		message_wait()
@@ -109,7 +109,7 @@ function lang_online()
 	__file = "Langdatabase.lua"
 	local tmpss = {}
 	update_lang(tmpss)
-	files.delete("ux0:data/AUTOPLUGIN2/lang/")
+	files.delete("ux0:data/AUTOPLUGRT/lang/")
 
 	local maxim,y1 = 8,85
 	local scroll = newScroll(tmpss,maxim)
@@ -123,23 +123,23 @@ function lang_online()
 		if snow then stars.render() end
 		wave:blit(0.7,50)
 
-		draw.fillrect(0,0,960,55,color.shine:a(15))
+		ui.bar(55)
 		--draw.offsetgradrect(0,0,960,55,color.black:a(85),color.black:a(135),0x0,0x0,20)
-        screen.print(480,20,LANGUAGE["MENU_TITLE_LANG_ONLINE"],1.0,color.white,color.blue,__ACENTER)
+        screen.print(480,20,LANGUAGE["MENU_TITLE_LANG_ONLINE"],1.0,ui.text,0x0,__ACENTER)
 
 		if scroll.maxim > 0 then
 
 			local y = y1
 			for i=scroll.ini,scroll.lim do
 
-				if i == scroll.sel then draw.offsetgradrect(17,y-12,938,40,color.shine:a(75),color.shine:a(135),0x0,0x0,21) end
+				if i == scroll.sel then ui.row(17,y-12,938,40,true) end
 
-				screen.print(30,y, tmpss[i].id.." v "..tmpss[i].version, 1.2, color.white,0x0)
+				screen.print(30,y, tmpss[i].id.." v "..tmpss[i].version, 1.2, ui.text,0x0)
 				
 				if tmpss[i].new then
-					screen.print(945,y,LANGUAGE["LANG_FILE_NEW"],1.0,color.green,0x0,__ARIGHT)
+					screen.print(945,y,LANGUAGE["LANG_FILE_NEW"],1.0,ui.cyan,0x0,__ARIGHT)
 				else
-					screen.print(945,y,LANGUAGE["LANG_FILE_UPDATE"],1.0,color.green,0x0,__ARIGHT)
+					screen.print(945,y,LANGUAGE["LANG_FILE_UPDATE"],1.0,ui.cyan,0x0,__ARIGHT)
 				end
 
 				y+= 45
@@ -151,18 +151,18 @@ function lang_online()
 			if scroll.maxim >= maxim then -- Draw Scroll Bar
 				draw.fillrect(3, ybar-3, 8, h, color.shine)
 				local pos_height = math.max(h/scroll.maxim, maxim)
-				draw.fillrect(3, ybar-2 + ((h-pos_height)/(scroll.maxim-1))*(scroll.sel-1), 8, pos_height, color.new(0,255,0))
+				draw.fillrect(3, ybar-2 + ((h-pos_height)/(scroll.maxim-1))*(scroll.sel-1), 8, pos_height, ui.cyan)
 			end
 
 		else
-			screen.print(480,230, LANGUAGE["LANGUAGE_NO_UPDATE"], 1, color.white, color.red, __ACENTER)
+			screen.print(480,230, LANGUAGE["LANGUAGE_NO_UPDATE"], 1, ui.text, ui.red, __ACENTER)
 		end
 
 		if buttonskey then buttonskey:blitsprite(10,523,scancel) end
-		screen.print(45,525,LANGUAGE["STRING_BACK"],1,color.white,color.black, __ALEFT)
+		screen.print(45,525,LANGUAGE["STRING_BACK"],1,ui.text,0x0, __ALEFT)
 
 		if buttonskey3 then buttonskey3:blitsprite(920,518,1) end
-		screen.print(915,522,LANGUAGE["STRING_CLOSE"],1,color.white,color.blue, __ARIGHT)
+		screen.print(915,522,LANGUAGE["STRING_CLOSE"],1,ui.text,0x0, __ARIGHT)
 
 		screen.flip()
 

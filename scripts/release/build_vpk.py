@@ -10,6 +10,8 @@ import struct
 import zipfile
 from pathlib import Path
 
+from sync_catalog import stripped
+
 ROOT = Path(__file__).resolve().parents[2]
 APP_DIR = ROOT / "AUTOPLUG2"
 SHARED_LUA = APP_DIR / "git" / "shared.lua"
@@ -75,6 +77,7 @@ def validate_version(major: int, minor: int, expected_sfo: str) -> None:
 def main() -> None:
     parser = argparse.ArgumentParser()
     parser.add_argument("--version", required=True, help="Versione release, es. 2.21.0-beta.1")
+    parser.add_argument("--edition", choices=("standard", "full"), default="full", help="standard: i file dei plugin si scaricano quando servono")
     parser.add_argument("--output", default="dist", help="Cartella output")
     args = parser.parse_args()
 
@@ -90,22 +93,39 @@ def main() -> None:
         "script.lua",
         "scripts/psvita/autoplugin.lua",
         "scripts/psvita/info.lua",
-        "guides/README.md",
+        "scripts/ui.lua",
+        "scripts/intro.lua",
+        "scripts/psvita/assets.lua",
+        "plugins/files.lua",
+        "scripts/extras/appmanager.lua",
+        "guides/ENGLISH_US/repatch.md",
     ]
     missing = [item for item in required if not (APP_DIR / item).is_file()]
     if missing:
         raise SystemExit("File necessari mancanti: " + ", ".join(missing))
 
+    # head.bin carries the Title ID: a stale one makes the install stop at 99% with 0x80870005.
+    # The installer makes it when it is not there.
+    if (APP_DIR / "sce_sys/package").exists():
+        raise SystemExit("sce_sys/package non deve essere nel VPK: contiene il Title ID dell'app precedente.")
+    title_id, *_ = read_sfo_string(SFO_PATH.read_bytes(), "TITLE_ID")
+    if not re.fullmatch(r"[A-Z]{4}[0-9]{5}", title_id):
+        raise SystemExit(f"TITLE_ID non valido: {title_id}")
+
     output_dir = (ROOT / args.output).resolve()
     output_dir.mkdir(parents=True, exist_ok=True)
     safe_version = args.version if args.version.startswith("v") else "v" + args.version
-    vpk_path = output_dir / f"AutoPlugin2-{safe_version}.vpk"
+    vpk_path = output_dir / f"AutoPluginRt3-{safe_version}-{args.edition}.vpk"
     if vpk_path.exists():
         vpk_path.unlink()
 
     with zipfile.ZipFile(vpk_path, "w", compression=zipfile.ZIP_DEFLATED, compresslevel=9) as archive:
         for source in sorted(APP_DIR.rglob("*")):
             if not source.is_file():
+                continue
+            if source.name.startswith(".") or source.suffix in (".new", ".bak"):
+                continue
+            if args.edition == "standard" and stripped(source):
                 continue
             relative = source.relative_to(APP_DIR).as_posix()
             info = zipfile.ZipInfo.from_file(source, relative)

@@ -1,0 +1,44 @@
+name: Plugins from AutoPlugin2
+
+# Every day: what the original app has added or updated comes here too, unless this one already has it
+# as new or newer. Nothing is published when a test fails.
+on:
+  schedule:
+    - cron: '23 4 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: sync-upstream
+  cancel-in-progress: false
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Compare with the original
+        run: |
+          pip install lupa pillow
+          git clone --depth 1 https://github.com/ONElua/AutoPlugin2 "$RUNNER_TEMP/upstream"
+          python3 scripts/release/sync_upstream.py "$RUNNER_TEMP/upstream" "$RUNNER_TEMP/report.txt"
+          python3 scripts/release/sync_catalog.py
+          python3 scripts/release/make_docs.py
+          cat "$RUNNER_TEMP/report.txt" >> "$GITHUB_STEP_SUMMARY"
+      - name: Test
+        run: |
+          if git diff --quiet; then exit 0; fi
+          cd tests && python3 -W ignore -m unittest test_tai test_app
+      - name: Publish the new list
+        run: |
+          git add -A AUTOPLUG2 plugins docs/PLUGINS.md scripts/release/upstream.json
+          if git diff --cached --quiet; then echo "Niente di nuovo"; exit 0; fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          if [ -s "$RUNNER_TEMP/report.txt" ]; then git commit -F "$RUNNER_TEMP/report.txt"; else git commit -m "Plugin da AutoPlugin2: controllo aggiornato"; fi
+          git push

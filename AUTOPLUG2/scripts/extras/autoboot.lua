@@ -9,10 +9,10 @@
 	Collaborators: BaltazaR4 & Wzjk.
 ]]
 
-files.mkdir("ux0:data/AutoBoot/")
 Autoboot_path = "ux0:data/AutoBoot/boot.cfg"
 
 function autoboot()
+	files.mkdir("ux0:data/AutoBoot/")
 
 	if not files.exists(Autoboot_path) then
 		files.new(Autoboot_path)
@@ -46,19 +46,19 @@ function autoboot()
 
 		draw.fillrect(0,0,960,55,color.black:a(100))
 		draw.offsetgradrect(0,0,960,55,color.black:a(85),color.black:a(135),0x0,0x0,20)
-		screen.print(480,20,LANGUAGE["MENU_AUTOBOOT_TITLE"],1.0,color.white,color.blue,__ACENTER)
+		screen.print(480,20,LANGUAGE["MENU_AUTOBOOT_TITLE"],1.0,ui.text,0x0,__ACENTER)
 
 		local y = 65
 		for i=scroll.ini, scroll.lim do
-			if i == scroll.sel then draw.offsetgradrect(5,y-12,943,40,color.shine:a(75),color.shine:a(135),0x0,0x0,21) end
+			if i == scroll.sel then ui.row(5,y-12,943,40,true) end
 			
 			if screen.textwidth(list_tmp[i].title) > 925 then
-				xscroll = screen.print(xscroll, y, list_tmp[i].title,1,color.white,color.blue,__SLEFT,935)
+				xscroll = screen.print(xscroll, y, list_tmp[i].title,1,ui.text,0x0,__SLEFT,935)
 			else
-				screen.print(13, y, list_tmp[i].title,1,color.white,color.blue,__ALEFT)
+				screen.print(13, y, list_tmp[i].title,1,ui.text,0x0,__ALEFT)
 			end
 			
-			screen.print(938,y,list_tmp[i].id,1.2,color.white,0x0,__ARIGHT)
+			screen.print(938,y,list_tmp[i].id,1.2,ui.text,0x0,__ARIGHT)
 			y += 45
 		end
 
@@ -68,17 +68,17 @@ function autoboot()
 		--if scroll.maxim >= limit then
 			local pos_height = math.max(hbar/scroll.maxim, limit)
 			--Bar Scroll
-			draw.fillrect(950, ybar-2 + ((hbar-pos_height)/(scroll.maxim-1))*(scroll.sel-1), 8, pos_height, color.new(0,255,0))
+			draw.fillrect(950, ybar-2 + ((hbar-pos_height)/(scroll.maxim-1))*(scroll.sel-1), 8, pos_height, ui.cyan)
 		--end
 
 		--Current
-		screen.print(13,475,LANGUAGE["CURRENT"]..current,1.0,color.green, 0x0, __ALEFT)
+		screen.print(13,475,LANGUAGE["CURRENT"]..current,1.0,ui.cyan, 0x0, __ALEFT)
 
 		if buttonskey then buttonskey:blitsprite(10,523,scancel) end
-		screen.print(45,525,LANGUAGE["STRING_BACK"],1.0,color.white,color.black, __ALEFT)
+		screen.print(45,525,LANGUAGE["STRING_BACK"],1.0,ui.text,0x0, __ALEFT)
 
 		if buttonskey3 then buttonskey3:blitsprite(920,518,1) end
-		screen.print(915,522,LANGUAGE["STRING_CLOSE"],1.0,color.white,color.blue, __ARIGHT)
+		screen.print(915,522,LANGUAGE["STRING_CLOSE"],1.0,ui.text,0x0, __ARIGHT)
 
 		screen.flip()
 

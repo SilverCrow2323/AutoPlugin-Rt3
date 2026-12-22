@@ -117,29 +117,29 @@ function downloadtsv_callback()
 		if snow then stars.render() end
 		wave:blit(0.7,50)
 
-		draw.fillrect(0,0,960,55,color.shine:a(15))
+		ui.bar(55)
 		--draw.offsetgradrect(0,0,960,55,color.black:a(85),color.black:a(135),0x0,0x0,20)
-		screen.print(480,20,LANGUAGE["MENU_EXTRAS_DOWNLOAD_TSV"],1.0,color.white,color.blue,__ACENTER)
+		screen.print(480,20,LANGUAGE["MENU_EXTRAS_DOWNLOAD_TSV"],1.0,ui.text,0x0,__ACENTER)
 
 		draw.fillrect(0,64,960,322,color.shine:a(25))
 
 		local y = 83
 		for i=scroll.ini, scroll.lim do
-			if i == scroll.sel then draw.offsetgradrect(3,y-10,952,38,color.shine:a(75),color.shine:a(135),0x0,0x0,21) end
-			screen.print(25,y, tsv[i].sname,1.1,color.white,color.black, __ALEFT)
+			if i == scroll.sel then ui.row(3,y-10,952,38,true) end
+			screen.print(25,y, tsv[i].sname,1.1,ui.text,0x0, __ALEFT)
 			if tsv[i].info then
-				screen.print(940,y, tsv[i].info.mtime,1.2,color.white,color.black, __ARIGHT)
+				screen.print(940,y, tsv[i].info.mtime,1.2,ui.text,0x0, __ARIGHT)
 			end
 			y += 38
 		end
 
-		screen.print(480, 408, path_configtxt..tsv[scroll.sel].name,1.2,color.green,0x0,__ACENTER)
+		screen.print(480, 408, path_configtxt..tsv[scroll.sel].name,1.2,ui.cyan,0x0,__ACENTER)
 
 		if buttonskey then buttonskey:blitsprite(10,523,scancel) end
-		screen.print(40,525,LANGUAGE["STRING_BACK"],1,color.white,color.black, __ALEFT)
+		screen.print(40,525,LANGUAGE["STRING_BACK"],1,ui.text,0x0, __ALEFT)
 
 		if buttonskey3 then buttonskey3:blitsprite(920,518,1) end
-		screen.print(915,522,LANGUAGE["STRING_CLOSE"],1,color.white,color.blue, __ARIGHT)
+		screen.print(915,522,LANGUAGE["STRING_CLOSE"],1,ui.text,0x0, __ARIGHT)
 
 		screen.flip()
 
@@ -241,46 +241,46 @@ function config_pkgj()
 		if snow then stars.render() end
 		wave:blit(0.7,50)
 
-		draw.fillrect(0,0,960,55,color.shine:a(15))
+		ui.bar(55)
 		--draw.offsetgradrect(0,0,960,55,color.black:a(85),color.black:a(135),0x0,0x0,20)
-		screen.print(480,20,LANGUAGE["MENU_EXTRAS_PKGJ_TITLE"],1.0,color.white,color.blue,__ACENTER)
+		screen.print(480,20,LANGUAGE["MENU_EXTRAS_PKGJ_TITLE"],1.0,ui.text,0x0,__ACENTER)
 
 		draw.fillrect(0,64,960,322,color.shine:a(25))
 
 		local y = 110
 		for i=scroll.ini, scroll.lim do
 
-			if i == scroll.sel then draw.offsetgradrect(3,y-10,952,38,color.shine:a(75),color.shine:a(135),0x0,0x0,21) end
+			if i == scroll.sel then ui.row(3,y-10,952,38,true) end
 
 			screen.print(25,y, menuext[i].text)
 
 			if menuext[i].status == true then
-				screen.print(945,y,LANGUAGE["YES"],1,color.white,color.blue, __ARIGHT)
+				screen.print(945,y,LANGUAGE["YES"],1,ui.text,0x0, __ARIGHT)
 			elseif menuext[i].status == false then
-				screen.print(945,y,LANGUAGE["NO"],1,color.white,color.blue, __ARIGHT)
+				screen.print(945,y,LANGUAGE["NO"],1,ui.text,0x0, __ARIGHT)
 			else
-				screen.print(945,y,menuext[i].status,1,color.white,color.blue, __ARIGHT)
+				screen.print(945,y,menuext[i].status,1,ui.text,0x0, __ARIGHT)
 			end
 
 			y+=35
 		end
 
-		screen.print(480, 360, path_configtxt,1.2,color.green,0x0,__ACENTER)
+		screen.print(480, 360, path_configtxt,1.2,ui.cyan,0x0,__ACENTER)
 
 		if screen.textwidth(menuext[scroll.sel].desc) > 925 then
-			xscroll = screen.print(xscroll, 400, menuext[scroll.sel].desc,1,color.white,color.blue,__SLEFT,935)
+			xscroll = screen.print(xscroll, 400, menuext[scroll.sel].desc,1,ui.text,0x0,__SLEFT,935)
 		else
-			screen.print(480, 400, menuext[scroll.sel].desc,1,color.white,color.blue,__ACENTER)
+			screen.print(480, 400, menuext[scroll.sel].desc,1,ui.text,0x0,__ACENTER)
 		end
 
 		if buttonskey then buttonskey:blitsprite(10, 498, __TRIANGLE) end
-        screen.print(40, 500, LANGUAGE["PKGJ_UPDATE_CONFIG"], 1, color.white, color.black, __ALEFT)
+        screen.print(40, 500, LANGUAGE["PKGJ_UPDATE_CONFIG"], 1, ui.text, color.black, __ALEFT)
 
 		if buttonskey then buttonskey:blitsprite(10,523,scancel) end
-		screen.print(40,525,LANGUAGE["STRING_BACK"],1,color.white,color.black, __ALEFT)
+		screen.print(40,525,LANGUAGE["STRING_BACK"],1,ui.text,0x0, __ALEFT)
 
 		if buttonskey3 then buttonskey3:blitsprite(920,518,1) end
-		screen.print(915,522,LANGUAGE["STRING_CLOSE"],1,color.white,color.blue, __ARIGHT)
+		screen.print(915,522,LANGUAGE["STRING_CLOSE"],1,ui.text,0x0, __ARIGHT)
 
 		screen.flip()
 

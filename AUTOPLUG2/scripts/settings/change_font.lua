@@ -11,15 +11,25 @@
 
 function change_font()
 
-	local fonts = files.listfiles("ux0:data/AUTOPLUGIN2/font/")
+	-- the fonts of the app go next to those of the user, where they have the letters of this language
+	local folder = "ux0:data/AUTOPLUGRT/font/"
+	if __LANG != "JAPANESE" and __LANG != "KOREAN" and __LANG != "CHINESE_S" and __LANG != "CHINESE_T" then
+		local own = files.listfiles("resources/fonts/") or {}
+		for i=1, #own do
+			local latin = own[i].name:find("latin",1,true)
+			if own[i].name:lower():find("%.ttf$") and not (latin and __LANG == "RUSSIAN") and not files.exists(folder..own[i].name) then files.copy("resources/fonts/"..own[i].name, folder) end
+		end
+	end
+
+	local fonts = files.listfiles(folder) or {}
 
 	local current_font = nil
 
 	local tb = { { name = LANGUAGE["FONT_DEFAULT"], ext = "pgf" }, { name = LANGUAGE["FONT_DEFAULT_PVF"], ext = "pvf" }, }
 
 	for i=1,#fonts do
-		if __FONT:lower() == fonts[i].name:lower() and files.exists("ux0:data/AUTOPLUGIN2/font/"..fonts[i].name) and not current_font then current_font = fonts[i].name end
-		if files.exists("ux0:data/AUTOPLUGIN2/font/"..fonts[i].name) and (fonts[i].ext:upper() == "PGF" or fonts[i].ext:upper() == "PVF" or fonts[i].ext:upper() == "TTF") then
+		if __FONT:lower() == fonts[i].name:lower() and files.exists("ux0:data/AUTOPLUGRT/font/"..fonts[i].name) and not current_font then current_font = fonts[i].name end
+		if files.exists("ux0:data/AUTOPLUGRT/font/"..fonts[i].name) and (fonts[i].ext:upper() == "PGF" or fonts[i].ext:upper() == "PVF" or fonts[i].ext:upper() == "TTF") then
 			table.insert(tb, fonts[i])
 		end
 	end
@@ -44,16 +54,16 @@ function change_font()
 		if snow then stars.render() end
 		wave:blit(0.7,50)
 
-		draw.fillrect(0,0,960,55,color.shine:a(15))
+		ui.bar(55)
 		--draw.offsetgradrect(0,0,960,55,color.black:a(85),color.black:a(135),0x0,0x0,20)
-        screen.print(480,20,LANGUAGE["MENU_TITLE_FONT"],1.0,color.white,color.blue,__ACENTER)
+        screen.print(480,20,LANGUAGE["MENU_TITLE_FONT"],1.0,ui.text,0x0,__ACENTER)
 
 		if scroll.maxim > 0 then
 
 			local y = y1
 			for i=scroll.ini,scroll.lim do
-				if i == scroll.sel then draw.offsetgradrect(17,y-12,938,40,color.shine:a(75),color.shine:a(135),0x0,0x0,21) end
-				screen.print(30,y,tb[i].name,1.2,color.white,0x0)
+				if i == scroll.sel then ui.row(17,y-12,938,40,true) end
+				screen.print(30,y,tb[i].name,1.2,ui.text,0x0)
 				y += 45
 			end--for
 
@@ -61,23 +71,23 @@ function change_font()
 			local ybar, h = y1-10, (maxim*45)-4
 			draw.fillrect(3, ybar-3, 8, h, color.shine)
 			local pos_height = math.max(h/scroll.maxim, maxim)
-			draw.fillrect(3, ybar-2 + ((h-pos_height)/(scroll.maxim-1))*(scroll.sel-1), 8, pos_height, color.new(0,255,0))
+			draw.fillrect(3, ybar-2 + ((h-pos_height)/(scroll.maxim-1))*(scroll.sel-1), 8, pos_height, ui.cyan)
 
 			if screen.textwidth(LANGUAGE["MENU_CURRENT_FONT"]..current_font) > 925 then
-				xscroll = screen.print(xscroll, 445, LANGUAGE["MENU_CURRENT_FONT"]..current_font, 1, color.white, color.blue, __SLEFT,935)
+				xscroll = screen.print(xscroll, 445, LANGUAGE["MENU_CURRENT_FONT"]..current_font, 1, ui.text, 0x0, __SLEFT,935)
 			else
-				screen.print(10, 445,LANGUAGE["MENU_CURRENT_FONT"]..current_font,1,color.white,color.blue,__ALEFT)
+				screen.print(10, 445,LANGUAGE["MENU_CURRENT_FONT"]..current_font,1,ui.text,0x0,__ALEFT)
 			end
 
 		else
-			screen.print(480,230, LANGUAGE["FONT_FAILED"], 1, color.white, color.blue, __ACENTER)
+			screen.print(480,230, LANGUAGE["FONT_FAILED"], 1, ui.text, 0x0, __ACENTER)
 		end
 
 		if buttonskey then buttonskey:blitsprite(10,523,scancel) end
-		screen.print(45,525,LANGUAGE["STRING_BACK"],1,color.white,color.black, __ALEFT)
+		screen.print(45,525,LANGUAGE["STRING_BACK"],1,ui.text,0x0, __ALEFT)
 
 		if buttonskey3 then buttonskey3:blitsprite(920,518,1) end
-		screen.print(915,522,LANGUAGE["STRING_CLOSE"],1,color.white,color.blue, __ARIGHT)
+		screen.print(915,522,LANGUAGE["STRING_CLOSE"],1,ui.text,0x0, __ARIGHT)
 
 		screen.flip()
 
@@ -110,7 +120,7 @@ function change_font()
 
 				else
 
-					fnt = font.load("ux0:data/AUTOPLUGIN2/font/"..tb[scroll.sel].name)
+					fnt = font.load("ux0:data/AUTOPLUGRT/font/"..tb[scroll.sel].name)
 
 					if fnt then
 						type_fnt, __FONT = font.type(fnt), tb[scroll.sel].name
