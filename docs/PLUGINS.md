@@ -14,9 +14,9 @@ every firmware or model: the app checks the known limits and conflicts before it
 - [Display](#display) (21)
 - [Performance](#performance) (22)
 - [Controls](#controls) (42)
-- [Network and USB](#network-and-usb) (35)
+- [Network and USB](#network-and-usb) (33)
 - [Storage](#storage) (6)
-- [Games](#games) (41)
+- [Games](#games) (43)
 - [System](#system) (21)
 
 ### Essentials
@@ -218,7 +218,6 @@ every firmware or model: the app checks the known limits and conflicts before it
 | [ps-vita-mqtt by hudsonbrendon](https://github.com/hudsonbrendon/ps-vita-mqtt-plugin) | Publishes battery, Wi-Fi and system information to a user-configured MQTT broker for Home Assistant. Requires a manual config file; traffic is plain HTTP without TLS. | `ps-vita-mqtt.suprx` |
 | [psvita-usb-audio-midi by intermynd-instruments](https://github.com/intermynd-instruments/psvita-usb-audio-midi) | Makes the Vita act as a USB MIDI and USB audio device for a computer, intended for the DS-8 Drumstream groovebox. | `psvita_usb_audio_midi.skprx` |
 | [randomize-mac by shoui520](https://github.com/shoui520/vita-randomize-mac) | Assigns a new random MAC address at every boot. This can affect Wi-Fi authentication, router reservations and network services. | `randomize_mac.skprx` |
-| [reSkype by Li](https://silica.codes/Li/reskype) | Just a simple plugin to enable the Skype app on 3.65+ | `reSkype.suprx` |
 | [uac-pstv by SJK132](https://github.com/SJK132/uac-pstv-host) | USB audio output for a PS TV: send system audio to a USB sound card, DAC or USB headphone adapter. PS TV only; output only. | `uac_pstv.skprx` |
 | [udcd_uvc by xerpi](https://github.com/xerpi/vita-udcd-uvc) | Stream your Vita screen to your PC over USB (OFFICIAL) | `udcd_uvc.skprx` |
 | [udcd_uvc LCD by xerpi](https://github.com/xerpi/vita-udcd-uvc) | (LCD only) Stream your Vita screen to your PC over USB with the screen off, which the official plugin is not able to do | `udcd_uvc_lcd_off.skprx` |
@@ -234,7 +233,6 @@ every firmware or model: the app checks the known limits and conflicts before it
 | [VitaPresence by Electry](https://github.com/Electry/VitaPresence) | Change your Discord rich presence to your currently playing PS Vita game! | `VitaPresence.skprx` |
 | VitaStream by devnoname120 & xerpi | USB UVC webcam and capture-card streaming from the Vita, with lossless audio. Do not load it together with another USB video-streaming plugin such as VitaCam. | `vitastream.skprx` |
 | [Vitc by MainSilent](https://github.com/MainSilent/Vitc) | Experimental low-resolution Wi-Fi screen streamer (480x272, no audio) with a Python viewer for PC. | `vitc.skprx` |
-| [YTRevive by HarommelRabbid](https://github.com/HarommelRabbid/YTRevive) | Brings the official YouTube app (2.30) back to life: search, channels, comments, sign in, up to 720p. Choose the YouTube app when asked. | `ytrevive.suprx` |
 
 ### Storage
 
@@ -281,6 +279,7 @@ every firmware or model: the app checks the known limits and conflicts before it
 | [Ratchet & Clank Collection Patches by zm2283145](https://github.com/zm2283145/ratchet-and-clank-vita-patchs) | Fixes and 60 FPS for Ratchet & Clank Collection and the three European games. Loads only in those games. | `rc_collection_fixes.suprx` |
 | [ReHomeArcade by technicaljicama](https://github.com/technicaljicama/ReHomeArcade) | A plugin for the psv to get all games in ps home arcade for free. European version only. | `ReHomeArcade.suprx` |
 | [reSavedata by Princess of Sleeping](https://github.com/Princess-of-Sleeping/reSavedata) | Plugin that redirects savedata such as games to ux0:resavedata without pfs encryption. | `resavedata.skprx` |
+| [reSkype by Li](https://silica.codes/Li/reskype) | Lets the official Skype app start on 3.65 and later. It only starts it: Microsoft closed Skype in May 2025 | `reSkype.suprx` |
 | [ScoreHax by Li](https://github.com/KuromeSan/ScoreHax) | Instant pro at any game! | `ScoreHax.suprx` |
 | [TouchOnVita by WolffsRoom](https://github.com/WolffsRoom/DD-TouchOnVita) | Touch controls for Darkest Dungeon. Start + L opens its panel. US version, update 1.17. | `DDTouchUI.suprx` |
 | [TrackPlug by Rinnegatamante](https://github.com/Rinnegatamante/TrackPlug) *(older)* | Counts the hours played. BetterTrackPlug is its newer version. | `TrackPlug.suprx` |
@@ -292,6 +291,7 @@ every firmware or model: the app checks the known limits and conflicts before it
 | [Walk by pathway27](https://github.com/pathway27/walk) | In-game text walkthrough reader. Put walk.txt in ux0:data/walks/TITLEID/ and open it with SELECT + R. Requires ioplus. | `walk.suprx` |
 | WDNF by EchoDev & Rinnegatamante | Disable front touchscreen. | `WDNF.suprx` |
 | [WDNR by Rinnegatamante](https://github.com/Rinnegatamante/WDNR) | Rear touchpad disabler for PSVITA. | `WDNR.suprx` |
+| [YTRevive by HarommelRabbid](https://github.com/HarommelRabbid/YTRevive) | Brings the official YouTube app (2.30) back to life, if it is installed already: search, channels, comments, sign in, up to 720p. | `ytrevive.suprx` |
 
 ### System
 

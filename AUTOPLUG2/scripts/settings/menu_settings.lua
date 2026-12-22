@@ -55,9 +55,16 @@ function menu_settings()
 			{ text = T("RT_SET_INTRO"), desc = T("RT_SET_INTRO_DESC"), value = yes(ini.read(__PATH_INI,"LOOK","intro","1") == "1"), funct = function ()
 				ini.write(__PATH_INI,"LOOK","intro",ini.read(__PATH_INI,"LOOK","intro","1") == "1" and "0" or "1")
 			end },
-			{ text = T("RT_SET_WAVE"), value = yes(not ui.nowave), funct = function ()
-				ui.nowave = not ui.nowave
-				ini.write(__PATH_INI,"LOOK","wave",ui.nowave and "0" or "1")
+			{ text = T("RT_SET_WAVE"), desc = T("RT_MOTION_DESC"), value = T("RT_MOTION_"..motion.kind:upper()), funct = function ()
+				local n = 1
+				for i=1, #motion.kinds do if motion.kinds[i] == motion.kind then n = i % #motion.kinds + 1 end end
+				motion.set(motion.kinds[n])
+				ini.write(__PATH_INI,"LOOK","motion",motion.kind)
+			end },
+			{ text = T("RT_SFX"), desc = T("RT_SFX_DESC"), value = T("RT_SFX_"..sfx.level), funct = function ()
+				sfx.set((sfx.level+1) % 4)
+				ini.write(__PATH_INI,"LOOK","sfx",tostring(sfx.level))
+				sfx.play("ok")
 			end },
 			{ text = T("RT_SET_SNOW"), value = yes(ini.read(__PATH_INI,"LOOK","snow","1") == "1"), funct = function ()
 				local on = ini.read(__PATH_INI,"LOOK","snow","1") != "1"

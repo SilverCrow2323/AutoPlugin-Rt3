@@ -54,8 +54,7 @@ function change_lang()
 		if change or ReloadConfig then buttons.homepopup(0) else buttons.homepopup(1) end
 
 		if back2 then back2:blit(0,0) end
-		if snow then stars.render() end
-		wave:blit(0.7,50)
+		motion.draw()
 
 		ui.bar(55)
 		--draw.offsetgradrect(0,0,960,55,color.black:a(85),color.black:a(135),0x0,0x0,20)

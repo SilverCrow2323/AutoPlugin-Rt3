@@ -31,7 +31,7 @@ function ui.apply(id)
 	local dir = "imgs/themes/"..t.id.."/"
 	back = image.load(files.exists(dir.."back1.png") and dir.."back1.png" or "imgs/back1.png")
 	back2 = image.load(files.exists(dir.."back2.png") and dir.."back2.png" or "imgs/back2.png")
-	if wave and wave.begin then wave:begin(files.exists(dir.."wave.png") and dir.."wave.png" or "imgs/wave.png") end
+	motion.reset()
 	ui.small = image.load(dir.."icons.png",28,28)
 	ui.puzzle = image.load(files.exists(dir.."puzzle.png") and dir.."puzzle.png" or "imgs/themes/rt/puzzle.png")
 	ui.icons = image.load(files.exists(dir.."tiles.png") and dir.."tiles.png" or "imgs/tiles.png",64,64)
@@ -42,8 +42,37 @@ end
 -- Text size: every text of the app goes through these two functions
 ui.sizes = { 90, 100, 110, 120, 130 }
 ui.size = 110
-local real_print, real_width = screen.print, screen.textwidth
-function screen.textwidth(text, size) return real_width(tostring(text), (size or 1)*ui.size/100) end
+local real_print, real_width, real_flip = screen.print, screen.textwidth, screen.flip
+-- a little more than the engine says: some fonts are drawn wider than they are measured
+local SAFE = 1.04
+function screen.textwidth(text, size) return real_width(tostring(text), (size or 1)*ui.size/100)*SAFE end
+
+-- The windows drawn in this frame: every text stays inside the last one drawn around it, or inside the screen
+local boxes, nboxes = {}, 0
+function ui.box(x, y, w, h)
+	nboxes += 1
+	local b = boxes[nboxes]
+	if not b then b = {} boxes[nboxes] = b end
+	b.x, b.y, b.r, b.b = x, y, x+w, y+h
+end
+function screen.flip()
+	nboxes = 0
+	motion.next_frame()
+	return real_flip()
+end
+-- left and right edge for a text that starts, ends or is centred here
+function ui.edges(x, y)
+	for i=nboxes, 1, -1 do
+		local b = boxes[i]
+		if x >= b.x and x <= b.r and y >= b.y and y < b.b then return b.x+6, b.r-6 end
+	end
+	return 4, 956
+end
+local function room(x, y, align)
+	local l, r = ui.edges(x, y)
+	if align == __ACENTER then return 2*math.min(x-l,r-x) elseif align == __ARIGHT then return x-l end
+	return r-x
+end
 
 -- Text cut to a width, remembered because it is asked again at every frame
 local cuts, ncuts = {}, 0
@@ -67,10 +96,29 @@ local function cut(text, size, width)
 	return out
 end
 
+-- The size, not under 80 %, at which a text stays in a width
+local sizes, nsizes = {}, 0
+local function fits(text, size, width)
+	local key = size.."|"..width.."|"..ui.size.."|"..text
+	if not sizes[key] then
+		if nsizes > 400 then sizes, nsizes = {}, 0 end
+		local w = screen.textwidth(text,size)
+		sizes[key] = w > width and math.max(size*width/w,size*0.8) or size
+		nsizes += 1
+	end
+	return sizes[key]
+end
+
 function screen.print(x, y, text, size, tint, shadow, align, width)
 	size, text = size or 1, tostring(text)
 	if align == __SLEFT then return real_print(x, y, text, size*ui.size/100, tint, shadow, align, width) end
-	if width then text = cut(text, size, width) end
+	-- first a little smaller, then cut
+	local most = math.floor(room(x, y, align))
+	if width and width < most then text = cut(text, size, width)
+	elseif most > 0 then
+		local small = fits(text, size, most)
+		text, size = cut(text, small, most), small
+	end
 	if align then return real_print(x, y, text, size*ui.size/100, tint or color.white, shadow or 0x0, align) end
 	if shadow then return real_print(x, y, text, size*ui.size/100, tint, shadow) end
 	if tint then return real_print(x, y, text, size*ui.size/100, tint) end
@@ -117,20 +165,23 @@ end
 
 function ui.load()
 	ui.size = tonumber(ini.read(__PATH_INI,"LOOK","size","110")) or 110
-	ui.nowave = ini.read(__PATH_INI,"LOOK","wave","1") != "1"
+	-- who had turned the wave off keeps a still background
+	motion.set(ini.read(__PATH_INI,"LOOK","motion",ini.read(__PATH_INI,"LOOK","wave","1") == "1" and "dots" or "off"))
+	sfx.set(tonumber(ini.read(__PATH_INI,"LOOK","sfx","0")) or 0)
 	ui.apply(ini.read(__PATH_INI,"LOOK","theme","rt"))
 end
 
 function ui.back()
 	local img = ui.main and back or back2
 	if img then img:blit(0,0) end
-	if snow and not ui.still then stars.render() end
+	motion.draw()
 end
 
 -- ui.still: nothing moves by itself (background, snow, logo), for the pages that have enough to draw
 
 -- A frame; in the ink theme two lines that do not quite meet
 function ui.frame(x, y, w, h, tint)
+	if w >= 120 and h >= 40 then ui.box(x,y,w,h) end
 	draw.rect(x,y,w,h,tint)
 	if ui.ink then draw.rect(x-2,y+2,w+3,h-3,ui.line) end
 end
@@ -323,8 +374,7 @@ function ui.wait(text, detail, part, noflip)
 	local small = math.floor(21*0.8*ui.size/100+0.5)
 	local h = 24 + math.min(#lines,most)*step + (detail and small+8 or 0) + 16 + 10 + (part and step+8 or 0) + 18
 	local x, y = 480-wide/2, 272-h/2
-	draw.fillrect(x,y,wide,h,color.new(6,10,20,235))
-	draw.rect(x,y,wide,h,ui.cyan)
+	ui.window(x,y,wide,h)
 	local ty = y + 20
 	ty += ui.wrap(480,ty,tostring(text),1.0,ui.text,__ACENTER,780,most)
 	if detail then
@@ -351,36 +401,75 @@ end
 function ui.note(text)
 	local lines, wide = ui.lines(tostring(text),1.0,780), 260
 	for i=1, #lines do wide = math.max(wide, screen.textwidth(lines[i],1.0)+60) end
-	local h = #lines*math.floor(21*ui.size/100+0.5) + 40
-	draw.fillrect(480-wide/2,272-h/2,wide,h,color.new(6,10,20,235))
-	draw.rect(480-wide/2,272-h/2,wide,h,ui.cyan)
-	ui.wrap(480,272-h/2+20,tostring(text),1.0,ui.text,__ACENTER,780)
+	local step = math.floor(21*ui.size/100+0.5)
+	local most = math.min(#lines,math.floor(480/step))
+	local h = most*step + 40
+	ui.window(480-wide/2,272-h/2,wide,h)
+	ui.wrap(480,272-h/2+20,tostring(text),1.0,ui.text,__ACENTER,780,most)
 	screen.flip()
 end
 
 function ui.say(text, ms)
+	sfx.play("done")
 	ui.back()
 	ui.note(text)
 	os.delay(ms or 900)
 end
 
+-- The box of a window: dark, with its shadow and the corners of the look. light: 0 to 1, for the ones that are opening
+function ui.window(x, y, w, h, light)
+	light = light or 1
+	ui.box(x,y,w,h)
+	draw.fillrect(x+5,y+6,w,h,color.new(0,0,0,math.floor(90*light)))
+	draw.fillrect(x,y,w,h,color.new(6,10,20,math.floor(150+90*light)))
+	draw.rect(x,y,w,h,ui.line)
+	local c = math.min(22,w/4,h/3)
+	draw.fillrect(x,y,c,2,ui.cyan)
+	draw.fillrect(x,y,2,c,ui.cyan)
+	draw.fillrect(x+w-c,y+h-2,c,2,ui.cyan)
+	draw.fillrect(x+w-2,y+h-c,2,c,ui.cyan)
+end
+
+-- Runs f(t) with t from 0 to 1, fast at first and then slower. The time counts, not the frames: a heavy page
+-- behind makes fewer steps, not a longer wait
+local function glide(ms, f)
+	local start, most = os.clock(), math.ceil(ms/16)
+	for i=1, most do
+		local t = math.min(1,math.max(i/most,(os.clock()-start)*1000/ms))
+		local left = 1-t
+		f(1-left*left*left)
+		screen.flip()
+		if t >= 1 then return end
+	end
+end
+
 -- A page that opens from the row it was chosen on, and closes on it. from: { x, y, w, h, paint = what is behind }
--- to: where the window ends up, the whole screen when it is not said
+-- to: where the window ends up, the whole screen when it is not said; tx, ty, ts: where its title is and how large
 function ui.zoom(from, title, closing, to)
-	to = to or { x = 0, y = 0, w = 960, h = 544 }
-	local frames = 10
-	for i=1, frames do
-		local t = i/frames
-		t = 1-(1-t)*(1-t)
+	to = to or { x = 0, y = 0, w = 960, h = 544, tx = 22, ty = 13 }
+	local tx, ty, ts = to.tx or to.x+20, to.ty or to.y+14, to.ts or 1.0
+	glide(closing and 130 or 190, function (t)
 		if closing then t = 1-t end
 		from.paint()
+		draw.fillrect(0,0,960,544,color.new(0,0,0,math.floor(110*t)))
 		local x, y = from.x+(to.x-from.x)*t, from.y+(to.y-from.y)*t
 		local w, h = from.w+(to.w-from.w)*t, from.h+(to.h-from.h)*t
-		draw.fillrect(x,y,w,h,color.new(6,10,20,math.floor(150+100*t)))
-		ui.frame(x,y,w,h,ui.cyan)
-		screen.print(x+w/2,y+h/2-10,title,1.0,ui.cyan,0x0,__ACENTER,w-40)
-		screen.flip()
-	end
+		ui.window(x,y,w,h,t)
+		-- the title goes from the row to its place in the window
+		local size = math.floor((1+(ts-1)*t)*20+0.5)/20
+		local px, py = from.x+40+(tx-from.x-40)*t, from.y+9+(ty-from.y-9)*t
+		screen.print(px,py,title,size,ui.cyan,0x0,__ALEFT,math.max(60,math.floor((x+w-px-10)/20)*20))
+	end)
+end
+
+-- A small window that unrolls from its middle, and rolls up again
+function ui.unroll(x, y, w, h, paint, closing)
+	glide(closing and 90 or 140, function (t)
+		if closing then t = 1-t end
+		paint()
+		local hh = math.max(4,h*t)
+		ui.window(x+w*0.06*(1-t),y+(h-hh)/2,w*(0.88+0.12*t),hh,t)
+	end)
 end
 
 -- Position of the small icons in imgs/themes/<look>/icons.png

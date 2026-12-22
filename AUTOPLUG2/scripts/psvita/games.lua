@@ -14,7 +14,7 @@ end
 function game_plugins(id)
 	local list = {}
 	for i=1, #plugins do
-		if in_list(plugins[i].games, id) then list[#list+1] = plugins[i] end
+		if in_list(plugins[i].games, id) or (plugins[i].revived and in_list(app_ids(plugins[i]), id)) then list[#list+1] = plugins[i] end
 	end
 	return list
 end
@@ -138,7 +138,7 @@ function games_menu()
 	-- the whole catalogue first: what exists, also for games that are not here
 	local names, tab, query = { T("RT_GAME_LIST"), T("RT_WITH_PLUGINS"), T("HUB_CAT_ALL") }, 1, ""
 	local made = {}
-	for i=1, #plugins do if plugins[i].games and not plugins[i].REMOVE then made[#made+1] = plugins[i] end end
+	for i=1, #plugins do if game_only(plugins[i]) and not plugins[i].REMOVE then made[#made+1] = plugins[i] end end
 	table.sort(made, function (a,b)
 		local x, y = (a.game or plugin_title(a)):lower(), (b.game or plugin_title(b)):lower()
 		if x == y then return plugin_title(a):lower() < plugin_title(b):lower() end
@@ -147,7 +147,7 @@ function games_menu()
 	local function one_here(ids) for i=1, #ids do if game.exists(ids[i]) then return ids[i] end end end
 	local grafix = nil
 	for i=1, #plugins do if plugins[i].path == "VitaGrafix.suprx" then grafix = plugins[i] end end
-	for i=1, #made do made[i].here = one_here(made[i].games) end
+	for i=1, #made do made[i].here = app_ids(made[i])[1] end
 	for i=1, #VITAGRAFIX_GAMES do VITAGRAFIX_GAMES[i].here = one_here(VITAGRAFIX_GAMES[i].ids) end
 	local list, scroll, limit = {}, nil, 6
 	local function build(keep)
@@ -159,15 +159,16 @@ function games_menu()
 				local first = true
 				for i=1, #from do
 					local r = from[i]
-					local text = r.ids and r.name.." "..table.concat(r.ids," ") or plugin_title(r).." "..(r.game or "").." "..table.concat(r.games," ")
+					local text = r.ids and r.name.." "..table.concat(r.ids," ") or plugin_title(r).." "..(r.game or "").." "..table.concat(r.games or {}," ").." "..(r.revived or "")
 					if want(r) and (q == "" or text:lower():find(q,1,true)) then
 						if first then list[#list+1] = { head = title, icon = icon } first = false end
 						list[#list+1] = r
 					end
 				end
 			end
-			part(T("RT_GM_HERE"), ICON.vita, made, function (r) return r.here != nil end)
-			part(T("RT_GM_OTHER"), ICON.games, made, function (r) return r.here == nil end)
+			part("Official Apps Revived", ICON.network, made, function (r) return r.revived != nil end)
+			part(T("RT_GM_HERE"), ICON.vita, made, function (r) return r.here != nil and not r.revived end)
+			part(T("RT_GM_OTHER"), ICON.games, made, function (r) return r.here == nil and not r.revived end)
 			part(T("RT_GM_GRAFIX"), ICON.screen, VITAGRAFIX_GAMES, function () return true end)
 		end
 		for i=1, tab == 1 and 0 or #all do
@@ -206,7 +207,7 @@ function games_menu()
 				local cover = game_cover(here or "-",52)
 				if cover then cover:blit(32,y+4) end
 				screen.print(100,y+9,plugin_title(g),1.0,ui.text,0x0,__ALEFT,600)
-				screen.print(100,y+34,(g.game and g.game.."   " or "")..table.concat(g.games,"  "),0.8,here and ui.cyan or ui.dim,0x0,__ALEFT,600)
+				screen.print(100,y+34,((g.revived or g.game) and (g.revived or g.game).."   " or "")..(g.revived and g.here or table.concat(g.games or {},"  ")),0.8,here and ui.cyan or ui.dim,0x0,__ALEFT,600)
 				screen.print(925,y+9,state,0.9,tint,0x0,__ARIGHT)
 				ui.led(915-screen.textwidth(state,0.9),y+18,plugin_look(g))
 				screen.print(925,y+34,g.v or "",0.8,ui.dim,0x0,__ARIGHT)

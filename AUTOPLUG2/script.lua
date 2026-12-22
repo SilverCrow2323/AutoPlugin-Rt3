@@ -60,11 +60,12 @@ if snd then
 	snd:play(1)
 end
 
-dofile("addons/stars.lua")
+dofile("addons/motion.lua")
 dofile("scripts/commons.lua")
 dofile("scripts/report.lua")
 dofile("scripts/scroll.lua")
 dofile("scripts/ui.lua")
+dofile("scripts/sfx.lua")
 ui.load()
 
 -- Loading font

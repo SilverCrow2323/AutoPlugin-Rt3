@@ -95,8 +95,7 @@ function psvita_plugins_online()
 		buttons.read()
 		if change or ReloadConfig then buttons.homepopup(0) else buttons.homepopup(1) end
 		if back then back:blit(0,0) end
-		if snow then stars.render() end
-		wave:blit(0.7,50)
+		motion.draw()
 
 		ui.bar(55)
 		screen.print(480,20,LANGUAGE["MENU_TITLE_PLUGINS_ONLINE"].." ("..#changes..")",1.0,ui.text,0x0,__ACENTER)

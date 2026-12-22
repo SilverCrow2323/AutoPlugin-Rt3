@@ -1,5 +1,14 @@
 # Changelog
 
+## 3.0.1
+
+- **Snow and backgrounds.** The snow draws 30 small pictures instead of 100 circles, so it weighs much less. Six animated backgrounds (specks of light, stars, puzzle pieces, scanner, wave, none), now behind every page and in every look: *Settings > Animated background*.
+- **Windows**: they open from the row they belong to, with the title going to its place, and close the same way. Menus unroll over the page instead of hiding it. The time is fixed, also when the page behind is heavy.
+- **Text stays inside**: every text knows the window it is in and gets smaller, then shorter, before it can go out of it.
+- **Sounds** for the buttons, short and soft, off until you turn them on: *Settings > Sounds*.
+- **Official Apps Revived**: a group of its own in the plugins for games, with YTRevive (YouTube), LiveSky (LiveTweet) and reSkype. The app is found by its name in every region.
+- **Updates**: when one fails the message says why. Beta 10 cannot update by itself to 3.x: install this version once by hand.
+
 ## 3.0.0
 
 - **RtLiveArea** 1.2, a new plugin (experimental, firmware 3.65). It changes the home screen from the Vita's own Settings, *Theme & Background > Home Screen*: fifteen styles (Android, PS2 PSBBN, PS3 XMB, PS4, PS5, Vitaflix, Switchvita, Wiivita and others), twenty-one views, icons in six shapes, a view for each page, dashboards with widgets and an app drawer, or every app on one page.

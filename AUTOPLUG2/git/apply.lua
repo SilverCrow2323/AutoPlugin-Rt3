@@ -47,7 +47,9 @@ local function show(done, total)
 	end
 end
 local function app_folder()
+	-- an emulator can answer nothing
 	local id = os.titleid()
+	if not id or id == "" then id = "RTAP00001" end
 	for _, mem in ipairs({ "ux0:", "ur0:", "uma0:", "imc0:", "xmc0:" }) do
 		if files.exists(mem.."app/"..id.."/eboot.bin") then return mem.."app/"..id.."/" end
 	end

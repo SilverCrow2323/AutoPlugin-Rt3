@@ -161,8 +161,27 @@ class Screens(Base):
         v=self.app(); v.lua.execute('__VIEW=2 local n=newScroll newScroll=function(t,l) S=n(t,l) return S end'); go=lambda k:(v.play('autoplugin()',k+['cancel']),v.g.S.sel)[1]
         self.assertEqual([go(k) for k in (['right'],['down'],['down','down','left'],['up'],['left'])],[2,4,6,1,1]); self.assertGreaterEqual(go(['down']*400),v.g.S.maxim-2)
     def test_a_folder_opens_and_nothing_moves_inside(self):
-        v=self.app(); v.lua.execute('snow=true MOVED=0 stars={render=function() MOVED=MOVED+1 end} Z={} local z=ui.zoom ui.zoom=function(f,t,c) Z[#Z+1]=c and "close" or "open" STILL=ui.still z(f,t,c) end local l=ui.logo ui.logo=function(...) return l(...) end')
+        v=self.app(); v.lua.execute('snow=true MOVED=0 local d=motion.draw motion.draw=function() if not ui.still then MOVED=MOVED+1 end d() end Z={} local z=ui.zoom ui.zoom=function(f,t,c) Z[#Z+1]=c and "close" or "open" STILL=ui.still z(f,t,c) end local l=ui.logo ui.logo=function(...) return l(...) end')
         v.play('group_page(GROUPS[3])',['down']*5+['cancel']); self.assertEqual((list(v.g.Z.values()),v.g.STILL,v.g.MOVED,v.g.ui.still),(['open','close'],True,0,None)); v.play('autoplugin()',['','cancel']); self.assertGreater(v.g.MOVED,0)
+    def test_backgrounds(self):
+        v=self.app(); v.lua.execute('N=0 local i=getmetatable(image.load("imgs/snow1.png")).__index local b=i.blit i.blit=function(...) N=N+1 return b(...) end snow=true motion.draw() SNOW=N motion.draw() AGAIN=N snow=false screen.flip()'); self.assertEqual((v.g.SNOW,v.g.AGAIN),(30,30))
+        for th in ('rt','classic','ap2','mega'):
+            for k in v.g.motion.kinds.values(): v.lua.execute(f'ui.apply("{th}") motion.set("{k}") for i=1,1500 do screen.flip() motion.draw() end N=0 screen.flip() motion.draw()'); self.assertLessEqual(v.g.N,30)
+        v=self.app(); v.lua.execute('INI["LOOK/wave"]="0" ui.load()'); self.assertEqual(v.g.motion.kind,'off'); v.lua.execute('INI["LOOK/motion"]="scan" ui.load()'); self.assertEqual(v.g.motion.kind,'scan')
+    def test_sounds(self):
+        v=self.app(); v.lua.execute('P={} sound.load=function(p) if not files.exists(p) then error(p) end return {vol=function() end,stop=function() end,play=function(s,c) P[#P+1]=p:match("(%w+)%.wav")..c end} end'); keys=['down','','accept','cancel','square']+['down']*20
+        v.play('while true do buttons.read() end',list(keys)); self.assertEqual(len(v.g.P),0); v.lua.execute('INI["LOOK/sfx"]="2" ui.load()'); v.play('while true do buttons.read() end',list(keys)); p=list(v.g.P.values()); self.assertEqual(p[:4],['move2','ok2','back2','tap2']); self.assertLess(len(p),8)
+        v=self.app(); v.lua.execute('sound.load=function() error("no") end INI["LOOK/sfx"]="3" ui.load()'); v.play('while true do buttons.read() end',list(keys))
+        v.lua.execute('sound=nil INI["LOOK/sfx"]="3"'); v.play('while true do buttons.read() end',list(keys))
+    def test_text_never_leaves_its_window(self):
+        v=self.app(); v.lua.execute('local p=UI.text W=0 UI.text=function(x,y,t,z,c,al,w) local tw=UI.width(t,z) local l=al==1 and x-tw/2 or al==2 and x-tw or x if l<LEFT or l+tw>RIGHT then W=W+1 end end LONG=("parola "):rep(60)')
+        for size in (90,130):
+            v.lua.execute(f'ui.size={size} LEFT,RIGHT=0,960 for a=0,2 do screen.print(300,10,LONG,1.2,nil,nil,a) end LEFT,RIGHT=200,500 ui.window(200,100,300,200) for a=0,2 do screen.print(340,120,LONG,1,nil,nil,a) screen.print(340,140,LONG,1,nil,nil,a,900) end draw_keys({{{{1,"Una scritta"}},{{2,"Un\'altra scritta"}},{{3,"La terza"}}}},210,250) screen.flip()')
+        self.assertEqual(v.g.W,0)
+    def test_official_apps(self):
+        v=App(BASE,games=[('PCSE00999','YouTube'),('PCSA00044','Skype')]); self.addCleanup(v.close); yt=self.rec(v,'YTREVIVE'); sk=self.rec(v,'RESKYPE'); self.assertEqual((list(v.g.app_ids(yt).values()),list(v.g.app_ids(sk).values())),(['PCSE00999'],['PCSA00044'])); self.assertTrue(v.g.game_only(sk) and v.g.game_only(yt) and v.g.game_only(self.rec(v,'LIVESKY')))
+        v.play('games_menu()',['','accept']+['']*12+['cancel']); self.add(v,'YTREVIVE'); self.assertIn('*PCSE00999\nur0:tai/ytrevive.suprx',self.cfg(v)); self.assertTrue(self.add(v,'RESKYPE')); self.assertIn('ur0:tai/reSkype.suprx',self.cfg(v))
+        v=self.app(); self.assertFalse(self.add(v,'YTREVIVE')); self.assertIn('PCSF00150',v.msgs[-1])
     def test_browsing_changes_nothing(self):
         v=self.app()
         for lang in ('ITALIAN','ENGLISH_US','JAPANESE'):
@@ -455,7 +474,7 @@ class Updates(Base):
         # shaped like the answer of GitHub, with a text that tries to confuse
         import json
         return json.dumps([dict(tag_name=t,prerelease='-' in t,assets=[dict(name=x[0],uploader=dict(id=1),size=x[1],digest='sha256:'+(x[3] if len(x)>3 else '0'*64),browser_download_url=x[2]) for x in f],body='"tag_name": "v99" "browser_download_url": "http://x/y-full.vpk"') for t,f in r],indent=1).encode()
-    def package(self,v,ver='3.0.1',spoil=None):
+    def package(self,v,ver='3.0.2',spoil=None):
         import io,zipfile,zlib; b=io.BytesIO(); z=zipfile.ZipFile(b,'w'); rows=[]
         for d,_,fs in os.walk(ROOT+'/AUTOPLUG2'):
             for f in fs:
@@ -469,8 +488,8 @@ class Updates(Base):
         self.list=''.join(rows).encode(); z.writestr('git/files.txt',self.list); z.close(); return b.getvalue()
     def ready(self,sha=None,**k):
         import hashlib
-        v=self.app(); v.run('scripts/update.lua'); d=self.package(v,**k); n='AutoPluginRt3-v3.0.1-full.vpk'; u='https://github.com/x/releases/download/v3.0.1/'+n
-        v.answers={self.API:self.releases(('v3.0.2-beta.1',[(n.replace('3.0.1','3.0.2-beta.1'),9,u+'x')]),('v3.0.1',[(n,len(d),u),(n+'.files.txt',9,u+'.files.txt',sha or hashlib.sha256(self.list).hexdigest()),(n+'.sha256',9,u+'.sha256')]),('v3.0.0-beta.9',[])),u:d}
+        v=self.app(); v.run('scripts/update.lua'); d=self.package(v,**k); n='AutoPluginRt3-v3.0.2-full.vpk'; u='https://github.com/x/releases/download/v3.0.2/'+n
+        v.answers={self.API:self.releases(('v3.0.3-beta.1',[(n.replace('3.0.2','3.0.3-beta.1'),9,u+'x')]),('v3.0.2',[(n,len(d),u),(n+'.files.txt',9,u+'.files.txt',sha or hashlib.sha256(self.list).hexdigest()),(n+'.sha256',9,u+'.sha256')]),('v3.0.0-beta.9',[])),u:d}
         for f in ('script.lua','eboot.bin','git/shared.lua','plugins/files.lua'): v.write('ux0:app/RTAP00001/'+f,'old')
         v.write('ux0:app/RTAP00001/resources/plugins/engram.suprx','old'); v.lua.execute('RESTART=0 os.restart=function() RESTART=RESTART+1 error("RESTART",0) end'); return v
     def go(self,v,call):
@@ -479,15 +498,15 @@ class Updates(Base):
             if 'RESTART' not in str(e) and 'OFF' not in str(e): raise
     def test_versions(self):
         v=self.app(); v.run('git/release.lua'); n=v.g.release_newer
-        for a,b in (('v3.0.0-beta.10','3.0.0-beta.9'),('3.0.0','v3.0.0-beta.10'),('v1.10','1.9.9'),('v2','v1.9'),('v3.0.1-beta.1','3.0.0')): self.assertTrue(n(a,b),a); self.assertFalse(n(b,a),a)
+        for a,b in (('v3.0.0-beta.10','3.0.0-beta.9'),('3.0.0','v3.0.0-beta.10'),('v1.10','1.9.9'),('v2','v1.9'),('v3.0.2-beta.1','3.0.0')): self.assertTrue(n(a,b),a); self.assertFalse(n(b,a),a)
         self.assertFalse(n('v1.0','1.0.0'))
         yml=open(ROOT+'/.github/workflows/release-vita.yml').read(); self.assertEqual(re.search(r'VERSION: (\S+)',yml)[1],v.g.APP_RELEASE)
     def test_the_app_replaces_itself(self):
         v=self.ready(); self.go(v,'update_now()'); app='ux0:app/RTAP00001/'; self.assertEqual(v.g.RESTART,1,v.msgs)
-        self.assertIn('"3.0.1"',v.read(app+'git/shared.lua')); self.assertEqual(os.path.getsize(v.path(app+'eboot.bin')),os.path.getsize(ROOT+'/AUTOPLUG2/eboot.bin')); self.assertFalse(v.exists_(app+'resources/plugins/engram.suprx') if hasattr(v,'exists_') else os.path.exists(v.path(app+'resources/plugins/engram.suprx')))
-        self.assertFalse(os.path.exists(v.path('ux0:data/AUTOPLUGRT/updates/ready.txt'))); self.assertEqual(v.g.INI['UPDATE/done'],'v3.0.1')
+        self.assertIn('"3.0.2"',v.read(app+'git/shared.lua')); self.assertEqual(os.path.getsize(v.path(app+'eboot.bin')),os.path.getsize(ROOT+'/AUTOPLUG2/eboot.bin')); self.assertFalse(v.exists_(app+'resources/plugins/engram.suprx') if hasattr(v,'exists_') else os.path.exists(v.path(app+'resources/plugins/engram.suprx')))
+        self.assertFalse(os.path.exists(v.path('ux0:data/AUTOPLUGRT/updates/ready.txt'))); self.assertEqual(v.g.INI['UPDATE/done'],'v3.0.2')
     def test_a_bad_package_changes_nothing(self):
-        for k in (dict(spoil='menu.lua'),dict(ver='3.0.0'),dict(sha='a'*64)):
+        for k in (dict(spoil='menu.lua'),dict(ver='3.0.1'),dict(sha='a'*64)):
             v=self.ready(**k); self.go(v,'update_now()'); self.assertEqual((v.g.RESTART,v.read('ux0:app/RTAP00001/script.lua')),(0,'old')); self.assertFalse(os.path.exists(v.path('ux0:data/AUTOPLUGRT/updates/ready.txt')))
     def test_goes_on_after_a_stop(self):
         v=self.ready(); v.lua.execute('local m,n=files.move,0 files.move=function(a,b) n=n+1 if n==30 then files.move=m error("OFF",0) end return m(a,b) end')
@@ -498,11 +517,11 @@ class Updates(Base):
         self.assertTrue(v.g.self_can_go_back()); self.go(v,'self_go_back()'); self.assertEqual((v.g.RESTART,v.read(app+'script.lua'),v.read(app+'eboot.bin'),v.read(app+'git/files.txt')),(2,'old','old','3 0 script.lua\n')); self.assertFalse(os.path.exists(v.path(app+'new/thing.lua'))); self.assertFalse(v.g.self_can_go_back())
         # and it does not come back by itself
         v.g.INI['UPDATE/tried']=''; v.run('scripts/update.lua'); v.g.release_ask('SilverCrow2323/AutoPlugin-Rt3','releases?per_page=5','self.json'); v.write('ux0:data/AUTOPLUGRT/updates/self.txt','1'); self.go(v,'update_poll()'); self.assertEqual(v.g.RESTART,2)
-        v.g.update_welcome(); self.assertIn('v3.0.1',v.msgs[-1]); n=len(v.msgs); v.g.update_welcome(); self.assertEqual(len(v.msgs),n)
+        v.g.update_welcome(); self.assertIn('v3.0.2',v.msgs[-1]); n=len(v.msgs); v.g.update_welcome(); self.assertEqual(len(v.msgs),n)
     def test_a_version_that_does_not_start(self):
         v=self.ready(); app='ux0:app/RTAP00001/'; self.go(v,'update_now()'); one='dofile("ux0:data/AUTOPLUGRT/updates/apply.lua") R=update_resume()'
         for want in (False,False,True): v.lua.execute(one); self.assertEqual(v.g.R,want)
-        self.assertEqual((v.read(app+'script.lua'),v.read('ux0:data/AUTOPLUGRT/updates/bad.txt')),('old','v3.0.1'))
+        self.assertEqual((v.read(app+'script.lua'),v.read('ux0:data/AUTOPLUGRT/updates/bad.txt')),('old','v3.0.2'))
         v=self.ready(); self.go(v,'update_now()')
         for _ in range(5): v.lua.execute(one+' update_works()'); self.assertFalse(v.g.R)
     def test_the_way_back_goes_on_after_a_stop(self):
@@ -529,7 +548,7 @@ class Updates(Base):
             if v.g.app_can_follow(x): self.assertIsNotNone(v.g.app_file(x,v.lua.table_from(dict(files=v.lua.table_from([v.lua.table_from(dict(name=x.url.rsplit('/',1)[1],size=1,url=x.url))])))),x.name)
 class Report(Base):
     def test_an_error_does_not_close_the_app(self):
-        v=self.app(); v.lua.execute('N=0 function exit_bye_bye() BYE=true end ui.still=true report_guard(function() N=N+1 if N<3 then local x=nil; x.y=1 end end)'); self.assertEqual((v.g.N,v.g.BYE,v.g.ui.still),(3,None,None)); self.assertIn('ERROR 3.0.0',v.read('ux0:data/AUTOPLUGRT/log.txt'))
+        v=self.app(); v.lua.execute('N=0 function exit_bye_bye() BYE=true end ui.still=true report_guard(function() N=N+1 if N<3 then local x=nil; x.y=1 end end)'); self.assertEqual((v.g.N,v.g.BYE,v.g.ui.still),(3,None,None)); self.assertIn('ERROR 3.0.1',v.read('ux0:data/AUTOPLUGRT/log.txt'))
         v.lua.execute('N=0 report_guard(function() N=N+1 error("x") end)'); self.assertEqual((v.g.N,v.g.BYE),(3,True))
     def test_report(self):
         for lang in ('ITALIAN','JAPANESE'):

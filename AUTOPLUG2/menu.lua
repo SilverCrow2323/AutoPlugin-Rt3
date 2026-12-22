@@ -9,12 +9,6 @@
 	Collaborators: BaltazaR4 & Wzjk.
 ]]
 
-dofile("addons/wave.lua")
-wave = newWave()
-wave:begin(files.exists("imgs/themes/"..ui.theme.."/wave.png") and "imgs/themes/"..ui.theme.."/wave.png" or "imgs/wave.png")
-local wave_blit = wave.blit
-function wave:blit(...) if not ui.nowave and not ui.still then return wave_blit(self,...) end end
-
 function menu_gral()
 
 	-- icon: position in imgs/tiles.png; small: the one of the looks with a list
@@ -37,7 +31,6 @@ function menu_gral()
 		ui.read()
 
 		ui.home_header("v"..APP_RELEASE, hw.model().."   "..__VERSION)
-		wave:blit(0.7,50)
 
 		local news = tonumber(cont_global:get())
 		if ui.layout == "list" then

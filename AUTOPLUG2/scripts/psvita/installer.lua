@@ -95,6 +95,21 @@ local function tai_files(obj)
 end
 
 -- "?" lets the user choose a game, "?*" a game or *ALL
+-- The titles of a plugin that are on this console. An official app has another ID in each region: its name counts too
+function app_ids(obj)
+	local out, seen = {}, {}
+	local function add(id)
+		if not seen[id] then seen[id] = true out[#out+1] = id end
+	end
+	for i=1, #(obj.games or {}) do if game.exists(obj.games[i]) then add(obj.games[i]) end end
+	local list = obj.revived and game.list(__GAME_LIST_APP) or {}
+	for i=1, #list do
+		local id = list[i].id
+		if id and id:match("^PCS") and (list[i].title or ""):lower():find(obj.revived:lower(),1,true) then add(id) end
+	end
+	return out
+end
+
 function plugin_pick(obj)
 	if obj.games then return "list" end
 	if obj.section == "?*" or obj.section2 == "?*" then return "all" end
@@ -575,12 +590,11 @@ function plugins_installation(obj, opts)
 		if pick == "list" then
 			-- made for some titles only: no question when one of them is here
 			local here, names = {}, {}
-			for i=1, #obj.games do
-				if game.exists(obj.games[i]) then
-					local d = game.details(obj.games[i])
-					here[#here+1] = obj.games[i]
-					names[#names+1] = ((d and d.title) or obj.games[i]).."  "..obj.games[i]
-				end
+			local ids = app_ids(obj)
+			for i=1, #ids do
+				local d = game.details(ids[i])
+				here[#here+1] = ids[i]
+				names[#names+1] = ((d and d.title) or ids[i]).."  "..ids[i]
 			end
 			if #here == 0 then os.message(T("RT_GAME_MISSING", title, table.concat(obj.games, "  "))) return false end
 			target = here[#here == 1 and 1 or (popup_menu(title, names) or 0)]

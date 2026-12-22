@@ -98,8 +98,7 @@ function pluginsmanager()
 		local item = items[scroll.sel]
 
 		if back2 then back2:blit(0,0) end
-		if snow then stars.render() end
-		wave:blit(0.7,50)
+		motion.draw()
 
 		ui.bar(44)
 		screen.print(400,13,LANGUAGE["UNINSTALLP_TITLE"],1.0,ui.text,0x0,__ACENTER)

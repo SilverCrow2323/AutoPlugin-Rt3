@@ -197,7 +197,7 @@ plugins = {
   crc = 0x15662801, v = "v1.3", version = "0001", link = "https://raw.githubusercontent.com/xyzz/pngshot/master/README.md", },
 { name = "Vflux by Applelo", id = "VFLUX.png", path = "vflux.suprx", section = "main", desc = LANGUAGE["INSTALLP_DESC_VFLUX"], KEY = "INSTALLP_DESC_VFLUX", cat = "SCREEN",
   crc = 0xf3fd6b34, v = "v0.5", version = "0001", link = "https://raw.githubusercontent.com/Applelo/vFlux/master/README.md", },
-{ name = "reSkype by Li", id = "RESKYPE.png", path = "reSkype.suprx", section = "main", desc = LANGUAGE["INSTALLP_DESC_RESKYPE"], KEY = "INSTALLP_DESC_RESKYPE", cat = "NETWORK",
+{ name = "reSkype by Li", id = "RESKYPE.png", path = "reSkype.suprx", section = "main", revived = "Skype", desc = LANGUAGE["INSTALLP_DESC_RESKYPE"], KEY = "INSTALLP_DESC_RESKYPE", cat = "GAMES",
   crc = 0x0baab9ab, v = "v1.0", version = "0001", link = "https://silica.codes/Li/reskype/raw/branch/master/README.md", },
 { name = "Autoboot by Rinnegatamante (only for 3.60/3.65)", repo = "Rinnegatamante/AutoBoot", id = "AUTOBOOT.png", path = "AutoBoot.suprx", section = "main", desc = LANGUAGE["INSTALLP_DESC_AUTOBOOT"], KEY = "INSTALLP_DESC_AUTOBOOT", cat = "HOME",
   crc = 0x96aca7bb, v = "v1.2",  version = "0001", },
@@ -324,7 +324,9 @@ plugins = {
   crc = 0x2cb0f15f, v = "v1.2", version = "0001", link = "https://raw.githubusercontent.com/dots-tb/reScreeny/master/README.md", },
 --NPXS10010
 --PCSA00045
-{ name = "LiveSky by Li", id = "LIVESKY.png", path = "LiveSky.suprx", game = "LiveTweet", section = "?", games = {"PCSA00045"}, desc = LANGUAGE["INSTALLP_DESC_LIVESKY"], KEY = "INSTALLP_DESC_LIVESKY", cat = "GAMES",
+{ name = "YTRevive by HarommelRabbid", path = "ytrevive.suprx", game = "YouTube", revived = "YouTube", section = "?", games = {"PCSF00150"}, path_url = "https://github.com/HarommelRabbid/YTRevive/releases/download/26-11-30/ytrevive.suprx", cat = "GAMES", link = "https://raw.githubusercontent.com/HarommelRabbid/YTRevive/HEAD/README.md",
+  desc = LANGUAGE["INSTALLP_DESC_YTREVIVE"], KEY = "INSTALLP_DESC_YTREVIVE", v = "26-11-30", version = "0001", },
+{ name = "LiveSky by Li", id = "LIVESKY.png", path = "LiveSky.suprx", game = "LiveTweet", revived = "LiveTweet", section = "?", games = {"PCSA00045"}, desc = LANGUAGE["INSTALLP_DESC_LIVESKY"], KEY = "INSTALLP_DESC_LIVESKY", cat = "GAMES",
   crc = 0xAD60494D, v = "v0.2", version = "0001", link = "https://silica.codes/Li/LiveSky/raw/branch/main/README.md", },
 
 { name = "Allefresher plugin by Beyley", repo = "LittleBigRefresh/Allefresher", id = "LBP.png", path = "Allefresher_vita.suprx", game = "LittleBigPlanet", section = "?", games = {"PCSA22018", "PCSA00017", "PCSA00549", "PCSF00021", "PCSF00516", "PCSA22106", "PCSD00006", "VCAS32010", "PCSC00013", "VCJS10006", "VCKS62003"}, desc = LANGUAGE["LBP_ALLEFRESHER_DESC"], KEY = "LBP_ALLEFRESHER_DESC", note = "INSTALLING_LBP_VERSION", fw = {"3.60", "3.65"}, cat = "GAMES",
@@ -576,7 +578,5 @@ plugins = {
   desc = LANGUAGE["INSTALLP_DESC_PSO2BYPASS"], KEY = "INSTALLP_DESC_PSO2BYPASS", v = "v2.0", version = "0001", },
 { name = "ColorfulDebug by Avellea", path = "ColorfulDebug.suprx", game = "IA/VT Colorful", section = "?", games = {"PCSG00355"}, path_url = "https://github.com/Avellea/ColorfulDebug/releases/download/1.0/ColorfulDebug.suprx", cat = "GAMES", link = "https://raw.githubusercontent.com/Avellea/ColorfulDebug/HEAD/README.md",
   desc = LANGUAGE["INSTALLP_DESC_COLORFULDEBUG"], KEY = "INSTALLP_DESC_COLORFULDEBUG", v = "v1.0", version = "0001", },
-{ name = "YTRevive by HarommelRabbid", path = "ytrevive.suprx", section = "?*", path_url = "https://github.com/HarommelRabbid/YTRevive/releases/download/26-11-30/ytrevive.suprx", cat = "NETWORK", link = "https://raw.githubusercontent.com/HarommelRabbid/YTRevive/HEAD/README.md",
-  desc = LANGUAGE["INSTALLP_DESC_YTREVIVE"], KEY = "INSTALLP_DESC_YTREVIVE", v = "26-11-30", version = "0001", },
 
 }

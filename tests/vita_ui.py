@@ -74,7 +74,7 @@ class App(Vita):
           textwidth=function(t,sz) return UI.width(tostring(t),sz or 1) end,flip=function() UI.flip() end,clear=function() end,buffertoimage=function() end}
         draw={fillrect=function(x,y,w,h,c) UI.rect(x,y,w,h,c,true) end,rect=function(x,y,w,h,c) UI.rect(x,y,w,h,c,false) end,
           gradrect=function(x,y,w,h,a,b,c,d) UI.grad(x,y,w,h,a or 0,b or 0,c or 0,d or 0) end,circle=function(x,y,r,c) UI.circ(x,y,r,c) end,line=function() end}
-        local IM={__index={blit=function(s,x,y,sx,sy,w,h,a) if sx then UI.part(s.p,x,y,sx,sy,w,h,a or 255) else UI.blit(s.p,x,y,-1,s.w,s.h) end end,blitsprite=function(s,x,y,n) UI.blit(s.p,x,y,n,s.w,s.h) end,
+        local IM={__index={blit=function(s,x,y,sx,sy,w,h,a) if sy then UI.part(s.p,x,y,sx,sy,w,h,a or 255) else UI.blit(s.p,x,y,-1,s.w,s.h,sx or 255) end end,blitsprite=function(s,x,y,n) UI.blit(s.p,x,y,n,s.w,s.h) end,
           resize=function(s,w,h) s.w,s.h=w,h end,flipv=function() end,setfilter=function() end,center=function() end}}
         image={load=function(p,w,h) if PY.exists(p) then return setmetatable({p=p,w=w,h=h},IM) end end}
         buttons={released={},analogly=0,analogry=0,homepopup=function() end,interval=function() end,assign=function() return 1 end}
@@ -101,9 +101,9 @@ class App(Vita):
         s.lua.execute('loadfile=function(p) return loadstring(CONVERT(p),"@"..p) end')
         s.run('git/shared.lua'); s.lua.execute('cont_global=atomic.new(0) __LANG=LANG_ __AUTO=0 __UPDATE=0 _update,_autotai="",""')
         s.lua.execute('back,back2=image.load("imgs/back1.png"),image.load("imgs/back2.png") buttonskey=image.load("imgs/buttons.png",20,20) buttonskey2=image.load("imgs/buttons2.png",20,20) buttonskey3=image.load("imgs/buttons3.png",35,25)')
-        for f in ('scripts/language.lua','scripts/commons.lua','scripts/report.lua','scripts/scroll.lua','scripts/ui.lua','addons/wave.lua','addons/stars.lua','scripts/tai.lua'):
+        for f in ('scripts/language.lua','scripts/commons.lua','scripts/report.lua','scripts/scroll.lua','addons/motion.lua','scripts/ui.lua','scripts/sfx.lua','scripts/tai.lua'):
             s.run(f)
-        s.lua.execute('__PATH_INI="ux0:data/AUTOPLUGRT/config.ini" ui.load() wave={blit=function() end} snow=false tai.load()')
+        s.lua.execute('__PATH_INI="ux0:data/AUTOPLUGRT/config.ini" ui.load() snow=false tai.load()')
         for f in ('scripts/psvita/menu_psvita.lua','scripts/extras/menu_extras.lua','scripts/psp/psp.lua','scripts/settings/menu_settings.lua','scripts/extras/downloads.lua','scripts/extras/apps.lua','scripts/update.lua','scripts/extras/appmanager.lua'): s.run(f)
         s.lua.execute('snow=false img2splashbin=function() end')
     def start(s,keys=()):
@@ -176,11 +176,12 @@ class App(Vita):
         if a<255: im.putalpha(im.getchannel('A').point(lambda v:int(v*a/255)))
         if s.img is None: s.img=Image.new('RGBA',(960,544))
         l=Image.new('RGBA',(960,544)); l.paste(im,(int(x),int(y))); s.img.alpha_composite(l)
-    def blit(s,p,x,y,n,w,h):
+    def blit(s,p,x,y,n,w,h,a=255):
         if not(s.draw and s.want): return
         from PIL import Image
         im=s.pic(p)
         if n>=0: im=im.crop((n*w,0,n*w+w,h))
         elif w: im=im.resize((int(w),int(h)))
+        if a<255: im=im.copy(); im.putalpha(im.getchannel('A').point(lambda v:int(v*a/255)))
         if s.img is None: s.img=Image.new('RGBA',(960,544))
         l=Image.new('RGBA',(960,544)); l.paste(im,(int(x),int(y))); s.img.alpha_composite(l)

@@ -6,6 +6,15 @@
 -- Row of button hints: { {sprite, text}, ... }  (sprites: 0 O, 1 X, 2 triangle, 3 square)
 function draw_keys(keys, x, y, size)
 	size = size or 0.9
+	-- smaller when the row would go out of its window
+	local _, edge = ui.edges(x, y)
+	local over = true
+	while over and size > 0.5 do
+		local wide = -26
+		for i=1, #keys do wide += 52 + screen.textwidth(keys[i][2], size) end
+		over = x+wide > edge
+		if over then size -= 0.05 end
+	end
 	for i=1, #keys do
 		if buttonskey then buttonskey:blitsprite(x, y, keys[i][1]) end
 		screen.print(x+26, y+2, keys[i][2], size, ui.text, color.black, __ALEFT)
@@ -252,11 +261,9 @@ local function draw_document_frame(title, rows, scroll_y, footer, modal)
     local x,y,w,h = 0,0,960,544
     if modal then x,y,w,h = 24,20,912,504 end
     if back2 then back2:blit(0,0) end
-    if snow and not ui.still then stars.render() end
-    wave:blit(0.7,50)
+    motion.draw()
 
-    draw.fillrect(x,y,w,h,color.black:a(modal and 230 or 205))
-    draw.rect(x,y,w,h,ui.text)
+    ui.window(x,y,w,h)
 
     local body_x = x+18
     local body_y = y+55
@@ -298,26 +305,18 @@ local function open_guide_overlay(obj)
     local rows = markdown_rows(guide_text,base_dir.."/")
     if #rows == 0 then add_wrapped(rows,T("HUB_NO_README"),"text",0.7,850) end
 
-    for step=1,9 do
-        buttons.read()
-        if back2 then back2:blit(0,0) end
-        if snow and not ui.still then stars.render() end
-        wave:blit(0.7,50)
-        local ww = 912*step/9
-        local hh = 504*step/9
-        draw.fillrect(480-ww/2,272-hh/2,ww,hh,color.black:a(225))
-        draw.rect(480-ww/2,272-hh/2,ww,hh,ui.text)
-        screen.flip()
-        os.delay(12)
-    end
+    local title = T("HUB_GUIDE").." - "..plugin_title(obj)
+    local from = { x = 330, y = 250, w = 300, h = 44, paint = ui.back }
+    local place = { x = 24, y = 20, w = 912, h = 504, tx = 44, ty = 31, ts = 1.05 }
+    ui.zoom(from, title, false, place)
 
     local scroll_y = 0
     buttons.interval(10,6)
     while true do
         buttons.read()
-        local max_scroll = draw_document_frame(T("HUB_GUIDE").." - "..plugin_title(obj),rows,scroll_y,{ {scancel,T("STRING_BACK")} },true)
+        local max_scroll = draw_document_frame(title,rows,scroll_y,{ {scancel,T("STRING_BACK")} },true)
         scroll_y = update_document_scroll(scroll_y,max_scroll)
-        if buttons.cancel then os.delay(100) return end
+        if buttons.cancel then ui.zoom(from, title, true, place) return end
         vol_mp3()
     end
 end
@@ -326,8 +325,8 @@ function plugin_open_guide(obj)
     return open_guide_overlay(obj)
 end
 
--- Small list over the current screen. Returns the index chosen, or nil.
-function popup_menu(title, items)
+-- Small list over the current screen. behind: draws what is under it. Returns the index chosen, or nil.
+function popup_menu(title, items, behind)
 	-- as wide as the longest text needs, and a list that scrolls when it is taller than the screen
 	local most = math.min(#items,9)
 	local w = math.max(420, screen.textwidth(title,1.0)+60)
@@ -339,14 +338,25 @@ function popup_menu(title, items)
 	local h = top + most*40 + 14
 	local x, y = 480-w/2, 272-h/2
 	local sel, first = 1, 1
+	local before = ui.still
+	local function under()
+		if not behind then ui.back() return end
+		behind()
+		draw.fillrect(0,0,960,544,color.new(0,0,0,110))
+	end
+	local function leave(n)
+		ui.unroll(x, y, w, h, under, true)
+		ui.still = before
+		return n
+	end
+	-- with a page behind there is enough to draw
+	if behind then ui.still = true end
+	ui.unroll(x, y, w, h, under)
 	buttons.interval(10,6)
 	while true do
 		buttons.read()
-		if back2 then back2:blit(0,0) end
-		if snow and not ui.still then stars.render() end
-		wave:blit(0.7,50)
-		draw.fillrect(x, y, w, h, color.black:a(215))
-		draw.rect(x, y, w, h, ui.text)
+		under()
+		ui.window(x, y, w, h)
 		ui.wrap(480, y+18, title, 1.0, ui.text, __ACENTER, w-40, 3)
 		if sel < first then first = sel elseif sel > first+most-1 then first = sel-most+1 end
 		for i=first, first+most-1 do
@@ -363,8 +373,8 @@ function popup_menu(title, items)
 		screen.flip()
 		if buttons.up or buttons.analogly < -60 then sel = sel - 1 if sel < 1 then sel = #items end end
 		if buttons.down or buttons.analogly > 60 then sel = sel + 1 if sel > #items then sel = 1 end end
-		if buttons.accept then return sel end
-		if buttons.cancel then return nil end
+		if buttons.accept then return leave(sel) end
+		if buttons.cancel then return leave(nil) end
 		vol_mp3()
 	end
 end
@@ -403,7 +413,7 @@ local function make_plugin_rows(obj, screenshot)
 end
 
 -- What X does on a plugin, in the list and in the details. True when something changed.
-function plugin_action(obj)
+function plugin_action(obj, behind)
 	local look = plugin_look(obj)
 	if look == "off" then return plugins_installation(obj) end
 
@@ -415,7 +425,7 @@ function plugin_action(obj)
 	add(T("HUB_REINSTALL"), "again")
 	add(T("HUB_UNINSTALL"), "remove")
 	if plugin_has_guide(obj) then add(T("HUB_GUIDE"), "guide") end
-	local n = popup_menu(plugin_title(obj).."  -  "..state_text(look), items)
+	local n = popup_menu(plugin_title(obj).."  -  "..state_text(look), items, behind)
 	if not n then return false end
 
 	if what[n] == "switch" then return plugin_switch(obj) end
@@ -534,7 +544,7 @@ local function apply_boxes(obj, boxes)
 	return done
 end
 
-local WIN = { x = 16, y = 10, w = 928, h = 524 }
+local WIN = { x = 16, y = 10, w = 928, h = 524, tx = 128, ty = 24, ts = 1.5 }
 local HEAD, FOOT = 176, 38	-- the top of the window, with name, parts and code; the buttons
 
 -- from: what it opens from, see ui.zoom
@@ -556,6 +566,7 @@ function plugin_info(obj, from)
 		local x, y, w = WIN.x, WIN.y, WIN.w
 		ui.back()
 		draw.fillrect(x,y,w,WIN.h,color.new(6,10,20,225))
+		ui.box(x,y,w,WIN.h)
 		draw_rows(rows, scroll_y, x+12, y+HEAD, w-24, WIN.h-HEAD-FOOT)
 		-- over the rows that are half way out
 		draw.fillrect(x,y,w,HEAD,color.new(8,14,28))
@@ -623,7 +634,7 @@ function plugin_info(obj, from)
 		local b, changed = boxes[sel], false
 		if buttons.accept and b and not b.fixed then b.want = not b.want end
 		if buttons.released.square then
-			if look == "off" or boxes_changed(boxes) then changed = apply_boxes(obj, boxes) else changed = plugin_action(obj) end
+			if look == "off" or boxes_changed(boxes) then changed = apply_boxes(obj, boxes) else changed = plugin_action(obj, paint) end
 		end
 		if changed then boxes, look, rows = make_boxes(obj), plugin_look(obj), make_plugin_rows(obj, screenshot) end
 		if buttons.released.triangle and guide then plugin_open_guide(obj) end

@@ -75,7 +75,11 @@ function self_prepare(vpk, new)
 	files.mkdir(dir)
 	files.extract(vpk, dir)
 	files.delete(vpk)
-	local list = files.read(dir.."git/files.txt","rb") or ""
+	local fp, list = io.open(dir.."git/files.txt","rb"), ""
+	if fp then
+		list = fp:read("*a") or ""
+		fp:close()
+	end
 	if not new.sha or sha256(list) != new.sha then return false, "sha256" end
 	local rows, crc = {}, crc_works()
 	for size, sum, name in list:gmatch("(%d+) (%x+) ([^\r\n]+)") do rows[#rows+1] = { size = tonumber(size), sum = sum, name = name } end
@@ -147,7 +151,7 @@ function self_update(new)
 	if not ok then
 		files.delete(UPDATES.."new/")
 		rt_log("update "..new.tag.." refused: "..tostring(why))
-		os.message(T("RT_UP_FAILED",new.tag))
+		os.message(T("RT_UP_FAILED",new.tag).."\n\n"..tostring(why))
 		return false
 	end
 	-- what was changed in config.txt is written before leaving

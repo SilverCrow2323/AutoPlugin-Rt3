@@ -44,7 +44,7 @@ function credits_authors()
 	return out
 end
 
-local CARD = { x = 130, y = 62, w = 700, h = 420 }
+local CARD = { x = 130, y = 62, w = 700, h = 420, tx = 246, ty = 88, ts = 1.5 }
 
 -- p: { name, role, link, works }
 function credits_card(p, from)

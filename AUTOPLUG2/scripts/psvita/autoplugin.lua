@@ -24,7 +24,7 @@ local ALL_TABS = { "ALL", "ON", "ESSENTIAL", "HOME", "SCREEN", "PERF", "CONTROLS
 -- How many plugins the list holds, those for single games left out
 function hub_count()
 	local n = 0
-	for i=1, #plugins do if not plugins[i].REMOVE and not plugins[i].games then n += 1 end end
+	for i=1, #plugins do if not plugins[i].REMOVE and not game_only(plugins[i]) then n += 1 end end
 	return n
 end
 
@@ -87,8 +87,8 @@ function view_sort(list)
 end
 
 function game_only(obj)
-	if not obj.isgroup then return obj.games != nil end
-	for i=1, #obj.group.members do if not obj.group.members[i].obj.games then return false end end
+	if not obj.isgroup then return obj.games != nil or obj.revived != nil end
+	for i=1, #obj.group.members do if not game_only(obj.group.members[i].obj) then return false end end
 	return true
 end
 
@@ -311,8 +311,7 @@ function autoplugin()
 
 	local function paint()
 		if back2 then back2:blit(0,0) end
-		if snow and not ui.still then stars.render() end
-		wave:blit(0.7,50)
+		motion.draw()
 
 		-- Title
 		ui.bar(44)
@@ -419,7 +418,7 @@ function autoplugin()
 		end
 
 		if buttons.accept and obj then
-			if obj.isgroup then group_page(obj.group, { x = 5, y = 81+(scroll.sel-scroll.ini)*38, w = 938, h = 36, paint = paint }) else plugin_action(obj) end
+			if obj.isgroup then group_page(obj.group, { x = 5, y = 81+(scroll.sel-scroll.ini)*38, w = 938, h = 36, paint = paint }) else plugin_action(obj, paint) end
 			refresh_states()
 			rebuild(true)
 		end
@@ -441,7 +440,7 @@ function autoplugin()
 			local items = { T("HUB_SEARCH") }
 			for i=1, VIEWS do items[i+1] = T("RT_VIEW")..": "..T("RT_VIEW_"..i)..(i == __VIEW and "  <" or "") end
 			for i=1, ORDERS do items[VIEWS+1+i] = T("RT_ORDER")..": "..T("RT_ORDER_"..i)..(i == __ORDER and "  <" or "") end
-			local n = popup_menu(T("RT_SEARCH_VIEW"), items)
+			local n = popup_menu(T("RT_SEARCH_VIEW"), items, paint)
 			if n == 1 then
 				local text = osk.init(T("HUB_SEARCH"), query)
 				if text != nil then query = text rebuild() end
