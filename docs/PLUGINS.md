@@ -4,13 +4,13 @@
 
 > Written by `scripts/release/make_docs.py`: do not edit it by hand.
 
-**245** PS Vita plugins, **32** PSP plugins for Adrenaline and **26** apps and installers. A plugin in this list may not suit
+**246** PS Vita plugins, **32** PSP plugins for Adrenaline and **26** apps and installers. A plugin in this list may not suit
 every firmware or model: the app checks the known limits and conflicts before it installs anything. *Older* means that a better version is in the list too.
 
 ## PS Vita
 
 - [Essentials](#essentials) (25)
-- [Home screen](#home-screen) (42)
+- [Home screen](#home-screen) (43)
 - [Display](#display) (21)
 - [Performance](#performance) (22)
 - [Controls](#controls) (42)
@@ -85,6 +85,7 @@ every firmware or model: the app checks the known limits and conflicts before it
 | RapidMenu by cuevavirus *(older)* | Reduce quick menu open time from 2 seconds to 200 milliseconds. | `rapidmenu.skprx` |
 | [reScreeny by dots_tb](https://github.com/dots-tb/reScreeny) | Vita screenshots will be saved into a folder named after the game. | `reScreeny.suprx` |
 | [Return to Launcher by jimbob4000](https://github.com/jimbob4000/Vita-Return-to-Launcher) | Reopens your launcher when a game started from it closes. Choose it in ux0:data/ReturnToLauncher/config.txt. | `return-to-launcher.suprx`, `return-to-launcher-hide-livearea.skprx` |
+| [RtLiveArea by sirpips [SPDW Factory Lab]](https://github.com/SilverCrow2323/AutoPlugin-Rt3) | The home screen in sixteen views: names, lists, cross, carousel, wheel, dock, clock and more. Options in Settings > Theme & Background. Experimental, firmware 3.65 only. | `rtlivearea.suprx` |
 | [Screenshot NoShard by devnoname120](https://github.com/devnoname120/screenshot-noshard) | Saves screenshots directly in ux0:picture/SCREENSHOT/ without random subfolders and skips registering them in the Photos database. Uses the NPXS10036 section. | `screenshot_noshard.suprx` |
 | [Shellbat by nowrep](https://github.com/nowrep/vita-shellbat) | Battery percent in statusbar | `shellbat.suprx` |
 | [Shellbat Mod by devnoname120](https://github.com/nowrep/vita-shellbat) | Battery percent and IP address in statusbar | `shellbat_mod.suprx` |

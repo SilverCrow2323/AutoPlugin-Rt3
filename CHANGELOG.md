@@ -1,5 +1,14 @@
 # Changelog
 
+## 3.0.0-beta.10
+
+- **RtLiveArea** 1.0, a new plugin (experimental, firmware 3.65): the home screen in sixteen views, among them a cross with the pages across and the apps down, a carousel, a wheel, a dock and a clock. Eight ready styles, a view for each page, page transitions, floating, depth, colours.
+- Its options are in the Vita's own Settings, *Theme & Background > RtLiveArea*. In the app, *Vita plugins > Start and LiveArea > RtLiveArea* has a picture of each view and the names of the pages.
+- The plugin list has round lights: green installed, yellow turned off in config.txt, orange when a part is missing. In the AutoPlugin 2 and Classic looks names and descriptions take the same colour.
+- **Select** on an installed plugin turns it on or off, without uninstalling. The same in the *Actions* menu, which now has the guide too, and for all the marked plugins at once. On the other rows Select still searches.
+- Everything you have to wait for has the same box, with a percentage when it can be known and a moving light when it cannot.
+- Boxes and menus take the size of their text, in every language and text size, and long menus scroll.
+
 ## 3.0.0-beta.9
 
 - New home page: six entries instead of ten. *Vita plugins*, *Plugins by game*, *PSP plugins*, *Apps & games*, *Config & boot*, *Settings*.

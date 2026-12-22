@@ -5,13 +5,14 @@
 
 ui = {}
 
+-- state: names and descriptions take the colour of the state of the plugin
 -- layout "list": one centred column as in the first AutoPlugins; "tiles": icons
 ui.themes = {
 	{ id = "rt", name = "AutoPlugin Rt", layout = "tiles", row = "bar",
 	  cyan = {0,255,204}, magenta = {255,60,200}, text = {230,240,255}, dim = {140,155,185}, panel = {8,14,30,170} },
-	{ id = "classic", name = "AutoPlugin Classic", layout = "list", row = "shade", centre = true,
+	{ id = "classic", name = "AutoPlugin Classic", layout = "list", row = "shade", centre = true, state = true,
 	  cyan = {120,200,255}, magenta = {255,200,60}, text = {255,255,255}, dim = {160,170,180}, panel = {0,0,0,110} },
-	{ id = "ap2", name = "AutoPlugin 2", layout = "list", row = "shade", centre = true,
+	{ id = "ap2", name = "AutoPlugin 2", layout = "list", row = "shade", centre = true, state = true,
 	  cyan = {255,230,90}, magenta = {120,255,120}, text = {255,255,255}, dim = {175,205,230}, panel = {0,20,50,110} },
 	{ id = "mega", name = "Megastructure", layout = "tiles", row = "bar", ink = true,
 	  cyan = {240,186,96}, magenta = {244,110,68}, text = {244,236,218}, dim = {176,164,142}, panel = {12,13,15,205} },
@@ -22,9 +23,11 @@ function ui.apply(id)
 	for i=1, #ui.themes do if ui.themes[i].id == id then t = ui.themes[i] end end
 	local function tint(c, a) return color.new(c[1],c[2],c[3],a or c[4] or 255) end
 	ui.theme, ui.name, ui.layout, ui.style, ui.centre, ui.ink = t.id, t.name, t.layout, t.row, t.centre, t.ink
+	ui.by_state = t.state
 	ui.cyan, ui.magenta, ui.text, ui.dim, ui.panel = tint(t.cyan), tint(t.magenta), tint(t.text), tint(t.dim), tint(t.panel)
 	ui.line, ui.sel = tint(t.cyan,70), tint(t.cyan,45)
-	ui.amber, ui.red = color.new(255,190,60), color.new(255,90,90)
+	ui.amber, ui.red, ui.green = color.new(255,190,60), color.new(255,90,90), color.new(70,230,110)
+	ui.yellow, ui.orange = color.new(255,226,60), color.new(255,140,40)
 	local dir = "imgs/themes/"..t.id.."/"
 	back = image.load(files.exists(dir.."back1.png") and dir.."back1.png" or "imgs/back1.png")
 	back2 = image.load(files.exists(dir.."back2.png") and dir.."back2.png" or "imgs/back2.png")
@@ -254,6 +257,19 @@ function ui.tabs(y, names, tab)
 	if buttonskey2 then buttonskey2:blitsprite(10,y-1,2) buttonskey2:blitsprite(930,y-1,3) end
 end
 
+-- A small light: green on, yellow turned off, orange when something is missing, only the ring when it is not installed
+function ui.led(x, y, state)
+	if state == "off" then
+		draw.circle(x,y,6,ui.dim,20)
+		draw.circle(x,y,4,ui.panel,20)
+		return
+	end
+	local tint = (state == "on" and ui.green) or (state == "idle" and ui.yellow) or ui.orange
+	draw.circle(x,y,9,tint:a(60),24)
+	draw.circle(x,y,6,tint,24)
+	draw.circle(x-2,y-2,2,color.white:a(170),12)
+end
+
 -- A small folder, 22 x 17: full when something inside is active
 function ui.folder(x, y, full)
 	local tint = full and ui.cyan or ui.amber
@@ -272,9 +288,76 @@ function ui.read()
 	if change or ReloadConfig then buttons.homepopup(0) else buttons.homepopup(1) end
 end
 
+-- What there is to do, for the percentage of the waiting box: ui.step(done, total, text) before each part,
+-- ui.step() at the end. The progress of a download counts inside its part.
+local job, pulse = nil, 0
+function ui.step(done, total, text)
+	job = done and total and total > 0 and { done = done, total = total, text = text } or nil
+	if job and text then ui.back() ui.wait(text) end
+end
+-- The same for a long loop: it draws only when the number changes enough
+local last = -1
+function ui.tick(done, total, text)
+	local now = math.floor(done*20/math.max(total,1))
+	if done > 1 and now == last then return end
+	last = now
+	ui.back()
+	ui.wait(text or LANGUAGE["STRING_PLEASE_WAIT"], nil, (done-1)/math.max(total,1))
+end
+
+-- The waiting box: always as large as what is written in it. part: 0 to 1, nil when nobody can tell
+function ui.wait(text, detail, part, noflip)
+	if job then
+		if text != job.text and job.text then detail = detail and detail != "" and text.."   "..detail or text text = job.text end
+		part = (job.done + math.min(math.max(part or 0,0),1))/job.total
+	end
+	if part then part = math.min(math.max(part,0),1) end
+	local lines, most = ui.lines(tostring(text), 1.0, 780), 6
+	local wide = 420
+	for i=1, math.min(#lines,most) do wide = math.max(wide, screen.textwidth(lines[i],1.0)+60) end
+	if detail and detail != "" then wide = math.max(wide, math.min(screen.textwidth(detail,0.8)+60,840)) end
+	local step = math.floor(21*ui.size/100+0.5)
+	local small = math.floor(21*0.8*ui.size/100+0.5)
+	local h = 24 + math.min(#lines,most)*step + (detail and small+8 or 0) + 16 + 10 + (part and step+8 or 0) + 18
+	local x, y = 480-wide/2, 272-h/2
+	draw.fillrect(x,y,wide,h,color.new(6,10,20,235))
+	draw.rect(x,y,wide,h,ui.cyan)
+	local ty = y + 20
+	ty += ui.wrap(480,ty,tostring(text),1.0,ui.text,__ACENTER,780,most)
+	if detail then
+		ty += 6
+		screen.print(480,ty,detail,0.8,ui.dim,0x0,__ACENTER,wide-40)
+		ty += small + 2
+	end
+	ty += 14
+	local bx, bw = x+30, wide-60
+	draw.fillrect(bx,ty,bw,10,ui.sel)
+	if part then
+		if part > 0 then draw.fillrect(bx,ty,bw*part,10,ui.cyan) end
+		screen.print(480,ty+16,math.floor(part*100+0.5).." %",1.0,ui.cyan,0x0,__ACENTER)
+	else
+		-- a light that goes to and fro: something is running, how much is left is not known
+		pulse = (pulse + 7) % 200
+		local at = pulse < 100 and pulse or 200-pulse
+		draw.fillrect(bx+bw*0.75*at/100,ty,bw*0.25,10,ui.cyan)
+	end
+	if not noflip then screen.flip() end
+end
+
+-- A short message, without a bar
+function ui.note(text)
+	local lines, wide = ui.lines(tostring(text),1.0,780), 260
+	for i=1, #lines do wide = math.max(wide, screen.textwidth(lines[i],1.0)+60) end
+	local h = #lines*math.floor(21*ui.size/100+0.5) + 40
+	draw.fillrect(480-wide/2,272-h/2,wide,h,color.new(6,10,20,235))
+	draw.rect(480-wide/2,272-h/2,wide,h,ui.cyan)
+	ui.wrap(480,272-h/2+20,tostring(text),1.0,ui.text,__ACENTER,780)
+	screen.flip()
+end
+
 function ui.say(text, ms)
 	ui.back()
-	message_wait(text)
+	ui.note(text)
 	os.delay(ms or 900)
 end
 

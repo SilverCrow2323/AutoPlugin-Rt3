@@ -51,14 +51,8 @@ local function busy(title, work)
 	local function show(file, part)
 		power.tick(0)
 		ui.header(title)
-		screen.print(480,230,tostring(file or ""),0.9,ui.text,0x0,__ACENTER,900)
-		if part then
-			draw.rect(120,280,720,20,ui.line)
-			draw.fillrect(120,280,720*math.min(math.max(part,0),1),20,ui.cyan)
-			screen.print(480,312,math.floor(math.min(math.max(part,0),1)*100).." %",0.9,ui.cyan,0x0,__ACENTER)
-		end
-		screen.print(480,400,T("RT_AM_DONT_TURN_OFF"),0.9,ui.amber,0x0,__ACENTER)
-		screen.flip()
+		screen.print(480,440,T("RT_AM_DONT_TURN_OFF"),0.9,ui.amber,0x0,__ACENTER,900)
+		ui.wait(title,tostring(file or ""),part)
 	end
 	local oldcopy, olddel, oldzip = onCopyFiles, onDeleteFiles, onCompressZip
 	onCopyFiles = function (size, written, file) show(file, (size or 0) > 0 and written/size or nil) end
@@ -127,6 +121,7 @@ function am_list()
 	local out, list = {}, game.list(__GAME_LIST_ALL) or {}
 	for i=1, #list do
 		local a = list[i]
+		ui.tick(i,#list)
 		if a.id and a.id:sub(1,4) != "NPXS" then
 			local sdk = tonumber(a.sdk) or 0
 			local kind = "app"
@@ -554,7 +549,7 @@ function app_manager()
 			local a = all[i]
 			if a.kind == kinds[tab] and (query == "" or (a.title.." "..a.id):lower():find(query:lower(),1,true)) then list[#list+1] = a end
 		end
-		if by_size then for i=1, #list do list[i].total = total(list[i]) end end
+		if by_size then for i=1, #list do ui.tick(i,#list,T("RT_AM_MEASURING")) list[i].total = total(list[i]) end end
 		table.sort(list, function (a,b)
 			if by_size and a.total != b.total then return a.total > b.total end
 			if a.title:lower() != b.title:lower() then return a.title:lower() < b.title:lower() end

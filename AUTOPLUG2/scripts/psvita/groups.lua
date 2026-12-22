@@ -52,8 +52,8 @@ end
 function group_state(group)
 	local best = "off"
 	for i=1, #group.members do
-		local s = plugin_state(group.members[i].obj)
-		if s == "on" then return "on" elseif s != "off" then best = s end
+		local s = plugin_look(group.members[i].obj)
+		if s == "on" then return "on" elseif s == "part" or (s == "idle" and best == "off") then best = s end
 	end
 	return best
 end
@@ -112,9 +112,9 @@ function group_apply(group, want)
 	for i=1, #add do
 		local reason = plugin_blocked(add[i].obj)
 		if reason and not add[i].needs and not add[i].obj.requires then os.message(plugin_title(add[i].obj).."\n\n"..reason) return false end
-		ui.back()
-		message_wait(plugin_title(add[i].obj))
+		ui.step(i-1,#add,plugin_title(add[i].obj))
 		local ok, bad = ensure_plugin_assets(add[i].obj)
+		ui.step()
 		if not ok then os.message(T("HUB_DOWNLOAD_FAILED",plugin_title(add[i].obj),bad or "?")) return false end
 	end
 	-- add-ons leave before the plugin they need, and arrive after it
@@ -166,7 +166,7 @@ function group_page(group)
 				screen.print(72+indent,y+10,(plugin_title(m.obj):gsub("^%(QuickMenuReborn%)%s*(.+)$","%1"):gsub("^%((.+)%)$","%1")),1.0,on and ui.text or ui.dim,0x0,__ALEFT,450)
 				screen.print(690,y+12,m.obj.v or "",0.8,ui.dim,0x0,__ARIGHT,150)
 				local tag, tint = "", ui.cyan
-				if state != "off" then tag = T(state == "on" and "HUB_STATE_ON" or "HUB_STATE_PART")
+				if plugin_look(m.obj) != "off" then tag, tint = state_text(plugin_look(m.obj))
 				elseif is_best(group, m.key) then tag, tint = T("RT_G_BEST"), ui.magenta
 				elseif m.needs then tag, tint = T("RT_G_ADDON"), ui.dim
 				elseif m.obj.old then tag, tint = T("RT_OLD"), ui.dim end

@@ -22,12 +22,14 @@ function psvita_plugins_online()
 	local changes, installed, failure = {}, {}, nil
 	for s=1, #sources do
 		local src = sources[s]
+		ui.step(s-1,#sources,LANGUAGE["MENU_PSVITA_CHECK_ONLINE_PLUGINS"])
 		local text, why = catalog_download(src.file)
 		if text then
 			src.text, src.changes = text, catalog_changes(src.list, Online_Plugins)
 			for i=1, #src.changes do changes[#changes+1] = src.changes[i] end
 		else failure = why end
 	end
+	ui.step()
 	onNetGetFile = onNetGetFileOld
 	if failure then
 		os.message(failure == "app" and T("HUB_CATALOG_APP") or (LANGUAGE["LANG_ONLINE_FAILDB"].."\n\n"..LANGUAGE["UPDATE_WIFI_IS_ON"]))
@@ -76,11 +78,11 @@ function psvita_plugins_online()
 		if os.message(T("HUB_UPDATE_INSTALLED", #installed).."\n\n"..table.concat(names, "\n"), 1) == 1 then
 			for i=1, #installed do
 				local obj = installed[i]
-				if back2 then back2:blit(0,0) end
-				message_wait(LANGUAGE["UPDATE_PLUGIN"].."\n\n"..plugin_title(obj))
+				ui.step(i-1,#installed,LANGUAGE["UPDATE_PLUGIN"].."\n\n"..plugin_title(obj))
 				if plugins_installation(obj, { quiet = true, app = false, section = plugin_games(obj)[1] }) then updated[obj.KEY] = true
 				else failed[#failed+1] = plugin_title(obj) end
 			end
+			ui.step()
 		end
 	end
 	if #failed > 0 then os.message(T("HUB_BATCH_SKIPPED").."\n"..table.concat(failed, "\n")) end

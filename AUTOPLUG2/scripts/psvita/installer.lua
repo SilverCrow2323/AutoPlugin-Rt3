@@ -653,6 +653,14 @@ function plugins_installation(obj, opts)
 		end
 	end
 	if is_addon(obj) then change = true end
+	-- the same line turned off, from before: this one takes its place
+	local idle = plugin_idle_lines(obj)
+	for i=#idle, 1, -1 do
+		if tai.find(idle[i].section, idle[i].file) then
+			table.remove(tai.raw, idle[i].line)
+			tai.parse()
+		end
+	end
 	local names = tai_files(obj)
 	for i=1, #needs do names[#names+1] = needs[i] end
 	config_order_apply(names)
@@ -664,7 +672,7 @@ function plugins_installation(obj, opts)
 
 	if not opts.quiet then
 		if back2 then back2:blit(0,0) end
-		message_wait(title.."\n\n"..T("STRING_INSTALLED"))
+		ui.note(title.."\n\n"..T("STRING_INSTALLED"))
 		os.delay(1200)
 	end
 	return true
@@ -719,4 +727,123 @@ function plugin_uninstall_record(obj)
 	local qm_path, qm = quickmenu_reborn_data_path(), qm_files(obj)
 	for i=1, #qm do files.delete(qm_path..qm[i]) end
 	return removed
+end
+
+---------------------------------------------------------------- on and off, without uninstalling
+
+-- Lines of this plugin that are in config.txt behind a #: { line, path, section }
+function plugin_idle_lines(obj)
+	local out, section = {}, nil
+	local lines = plugin_lines(obj)
+	for n=1, #tai.raw do
+		local kind, id = tai.classify(tai.raw[n])
+		if kind == "section" then section = id
+		elseif section then
+			local path = tai.raw[n]:match("^%s*#+%s*(%S+%.[sS][kKuU][pP][rR][xX])%s*$")
+			local low = path and path:lower()
+			for i=1, #lines do
+				if low and low:find(":",1,true) and files.nopath(low) == lines[i].file:lower()
+				  and not (obj.dir and not low:find(obj.dir:lower(),1,true)) and not (obj.not_in and low:find(obj.not_in:lower(),1,true)) then
+					out[#out+1] = { line = n, path = path, section = section, file = lines[i].file, main = i == 1 }
+					break
+				end
+			end
+		end
+	end
+	return out
+end
+
+-- As plugin_state, with "idle" for a plugin that is installed but turned off
+function plugin_look(obj)
+	local state = plugin_state(obj)
+	if state != "off" or is_addon(obj) then return state end
+	local lines = plugin_idle_lines(obj)
+	for i=1, #lines do if lines[i].main then return "idle" end end
+	return "off"
+end
+
+-- Add-ons of QuickMenuReborn have no line of their own to turn off
+function plugin_can_switch(obj) return not is_addon(obj) and plugin_look(obj) != "off" end
+
+function plugin_switch_off(obj)
+	local lines, done = plugin_lines(obj), false
+	for i=1, #lines do
+		if i == 1 or not used_by_others(obj, lines[i].file) then
+			local places = plugin_places(obj, lines[i].file)
+			for j=1, #places do
+				local section = places[j].section
+				local n = tai.gameid[section].prx[tai.find(section, lines[i].file)].line
+				tai.raw[n] = "#"..tai.raw[n]:gsub("^%s+","")
+				tai.parse()
+				mark(section)
+				done = true
+			end
+		end
+	end
+	return done
+end
+
+local function uncomment(obj)
+	local lines = plugin_idle_lines(obj)
+	for i=#lines, 1, -1 do
+		-- a line that is already there, active, must not come twice
+		if tai.find(lines[i].section, lines[i].file) then table.remove(tai.raw, lines[i].line)
+		else tai.raw[lines[i].line] = lines[i].path end
+		tai.parse()
+		mark(lines[i].section)
+	end
+	local needs = obj.needs or {}
+	for i=1, #needs do
+		if #tai.findALL(needs[i]) == 0 and files.exists(path_tai..needs[i]) then
+			tai.put("KERNEL", path_tai..needs[i])
+			change = true
+		end
+	end
+	local names = tai_files(obj)
+	for i=1, #needs do names[#names+1] = needs[i] end
+	config_order_apply(names)
+	return #lines > 0
+end
+
+-- Turns an installed plugin on or off. True when something changed.
+function plugin_switch(obj, quiet)
+	local look, title = plugin_look(obj), plugin_title(obj)
+	if look == "off" or is_addon(obj) then return false end
+	if look != "idle" then
+		if obj.hard and (quiet or os.message(T("RT_SW_HARD", title), 1) != 1) then return false end
+		return plugin_switch_off(obj)
+	end
+	local reason = plugin_blocked(obj)
+	if reason then if not quiet then os.message(title.."\n\n"..reason) end return false end
+	-- the files were deleted by hand: only an install brings them back
+	local lines = plugin_idle_lines(obj)
+	for i=1, #lines do
+		if not files.exists(lines[i].path) then return not quiet and plugins_installation(obj, { section = lines[i].section }) or false end
+	end
+	local clashes = plugin_clashes(obj)
+	if #clashes > 0 then
+		if quiet then return false end
+		if obj.hard then os.message(T("HUB_CLASH_HARD", title, table.concat(clashes, "\n"))) return false end
+		if os.message(T("RT_SW_CLASH", title, table.concat(clashes, "\n")), 1) != 1 then return false end
+		for i=1, #clashes do
+			local other = record_of(clashes[i])
+			if not other or not plugin_switch_off(other) then remove_line(clashes[i]) end
+		end
+	end
+	return uncomment(obj)
+end
+
+-- Uninstall, also of a plugin that is turned off
+function plugin_erase(obj)
+	local lines, gone = plugin_idle_lines(obj), false
+	for i=#lines, 1, -1 do
+		if lines[i].main or not used_by_others(obj, lines[i].file) then
+			table.remove(tai.raw, lines[i].line)
+			tai.parse()
+			mark(lines[i].section)
+			gone = true
+		end
+	end
+	local removed, reason = plugin_uninstall_record(obj)
+	return removed or gone, reason
 end

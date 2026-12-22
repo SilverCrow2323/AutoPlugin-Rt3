@@ -10,6 +10,7 @@
 - [PSP plugins](#psp-plugins)
 - [Apps, games and memory](#apps-games-and-memory)
 - [Config and boot](#config-and-boot)
+- [RtLiveArea](#rtlivearea)
 - [Tai Zeppelin](#tai-zeppelin)
 - [Options of the plugins](#options-of-the-plugins)
 - [Settings](#settings)
@@ -56,7 +57,7 @@ It always asks about missing files, unusual section names, a plugin loaded by bo
 | Triangle | Details |
 | Square | Mark several entries |
 | L / R | Change tab |
-| Select | Search; in the plugin list also the view |
+| Select | In the plugin list, on an installed plugin: on or off. Elsewhere: search, and the view of the list |
 | Start | Close the app |
 
 The bar at the bottom always shows what works on the page you are on. When something in the config has changed, the console restarts as you close the app.
@@ -71,7 +72,9 @@ Choose a plugin and press Cross. If it is for one game, the app asks which. `con
 
 **Conflicts.** If two plugins should not be on together, you are told before the install. Those already in your files are in *Config & boot > Conflicts*.
 
-**List view.** Press Select in the list, or use Settings. There are four: classic list, categories, groups, categories with groups.
+**Lights.** Green: installed. Yellow: installed but turned off (its line in config.txt has a #). Orange: something is missing, reinstall it. Only a ring: not installed.
+
+**List view.** Press Select in the list on a plugin that is not installed, or use Settings. There are four: classic list, categories, groups, categories with groups.
 
 **Plugins for single games** are not in this list. They are in *Plugins by game*: by title, or all together in the tab *By plugin*.
 
@@ -95,6 +98,12 @@ Saves are copied to `ux0:data/AUTOPLUGRT/saves` and work on the same Vita.
 - **Check the config files** and **Conflicts**.
 - **Restore the previous config.txt**: back to the file before the last change.
 - **boot_config.txt**: plugins loaded earlier, with Ensō. System lines are locked. A mistake here cannot be skipped by holding L, so add one plugin at a time.
+
+## RtLiveArea
+
+A plugin that shows the home screen in sixteen views. **It has not been tried on a real console yet.** Firmware 3.65 only. Its options are in the Settings app of the Vita, *Theme & Background > RtLiveArea*, and apply at once. In this app, *Vita plugins > Start and LiveArea > RtLiveArea* has the pictures and the names of the pages.
+
+![The views of RtLiveArea](images/livearea.png)
 
 ## Tai Zeppelin
 

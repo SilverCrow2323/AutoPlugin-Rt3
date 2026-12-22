@@ -7,5 +7,5 @@ DATAFOLDERS = {
 	["vita-memio"] = { plugin = "vitamemio_kernel.skprx" }, vitajpoverlay = { plugin = "vitajpoverlay_kernel.skprx" },
 	returntolauncher = { plugin = "return-to-launcher.suprx" }, revita = { plugin = "reVita.skprx" }, vbam = { plugin = "vbanim.suprx" },
 	quickmenuplus = { plugin = "quickmenuplus.suprx" }, autoboot = { plugin = "AutoBoot.suprx" }, quickmenureborn = { plugin = "QuickMenuReborn.suprx" }, nolockscreen = { plugin = "nolockscreen.suprx" },
-	engram = { plugin = "engram.suprx" }, vitacheat = { plugin = "vitacheat.skprx" }, vitamp4recorder = { plugin = "VitaMP4Recorder.suprx" },
+	rtlivearea = { plugin = "rtlivearea.suprx" }, engram = { plugin = "engram.suprx" }, vitacheat = { plugin = "vitacheat.skprx" }, vitamp4recorder = { plugin = "VitaMP4Recorder.suprx" },
 }

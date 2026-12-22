@@ -61,82 +61,28 @@ function exit_bye_bye()
 end
 
 __file = ""
+-- ONElua calls these while it downloads, installs and unpacks. The box is ui.wait
 function onNetGetFile(size,written,speed)
-	if back then back:blit(0,0) end
-	if snow then stars.render() end
-	wave:blit(0.7,50)
-	draw.fillrect(0,0,960,40,color.black:a(100))
-	draw.offsetgradrect(0,0,960,40,color.black:a(85),color.black:a(135),0x0,0x0,20)
-
-	screen.print(480,12,tostring(__file),1.2,color.white, color.blue:a(135),__ACENTER)
-
-	screen.print(480,470,tostring(files.sizeformat(written or 0)).." / "..tostring(files.sizeformat(size or 0)),1,color.white, color.blue:a(135),__ACENTER)
-
-	l = (written*940)/size
-		screen.print(3+l,495,math.floor((written*100)/size).."%",0.8,0xFFFFFFFF,0x0,__ACENTER)
-			draw.fillrect(10,524,l,6,ui.cyan)
-				draw.circle(10+l,526,6,ui.cyan,30)
-	screen.flip()
-
+	ui.back()
+	local many = (size or 0) > 0
+	ui.wait(tostring(__file or ""), tostring(files.sizeformat(written or 0))..(many and " / "..tostring(files.sizeformat(size)) or ""), many and written/size or nil)
 	return 1
 end
 
 __icon = nil
 function onAppInstall(step, size_argv, written, file, totalsize, totalwritten)
-
-	if back then back:blit(0,0) end
-	if snow then stars.render() end
-	wave:blit(0.7,50)
-	draw.fillrect(0,0,960,40,color.black:a(100))
-	draw.offsetgradrect(0,0,960,40,color.black:a(85),color.black:a(135),0x0,0x0,20)
-
-	if __icon then __icon:blit(480,276) end
-
-    if step == 1 then -- Only msg of state
-		screen.print(10,12,LANGUAGE["UPDATER_SEARCH_UNSAFE_VPK"].."   "..tostring(__file))
-	elseif step == 2 then											-- Warning Vpk confirmation!
-		return 10 -- Ok
-	elseif step == 3 then -- Unpack :P
-
-		screen.print(10,12,LANGUAGE["UPDATER_UNPACK_VPK"])
-		screen.print(10,55,LANGUAGE["UPDATER_FILE"]..tostring(file))
-		screen.print(10,75,LANGUAGE["UPDATER_PERCENT"]..math.floor((written*100)/size_argv).." %")
-
-		l = (totalwritten*940)/totalsize
-		screen.print(3+l,495,math.floor((totalwritten*100)/totalsize).."%",0.8,0xFFFFFFFF,0x0,__ACENTER)
-			draw.fillrect(10,524,l,6,ui.cyan)
-				draw.circle(10+l,526,6,ui.cyan,30)
-
-	elseif step == 4 then											-- Promote or install
-		screen.print(10,12,LANGUAGE["UPDATER_INSTALLING"].."   "..tostring(__file))
-	end
-	screen.flip()
+	if step == 2 then return 10 end -- Warning Vpk confirmation!
+	ui.back()
+	if __icon then __icon:blit(480,60) end
+	if step == 1 then ui.wait(LANGUAGE["UPDATER_SEARCH_UNSAFE_VPK"], tostring(__file or ""))
+	elseif step == 3 then ui.wait(LANGUAGE["UPDATER_UNPACK_VPK"], tostring(file or ""), (totalsize or 0) > 0 and totalwritten/totalsize or nil)
+	elseif step == 4 then ui.wait(LANGUAGE["UPDATER_INSTALLING"], tostring(__file or "")) end
 end
 
 function onExtractFiles(size,written,file,totalsize,totalwritten)
-
-	if back then back:blit(0,0) end
-	if snow then stars.render() end
-	wave:blit(0.7,50)
-	draw.fillrect(0,0,960,40,color.black:a(100))
-	draw.offsetgradrect(0,0,960,40,color.black:a(85),color.black:a(135),0x0,0x0,20)
-
-	if written != 0 then
-		l = (written*940)/size
-			screen.print(3+l,495,math.floor((written*100)/size).."%",0.8,0xFFFFFFFF,0x0,__ACENTER)
-				draw.fillrect(10,524,l,6,ui.cyan)
-					draw.circle(10+l,526,6,ui.cyan,30)
-	end
-
-	if totalwritten != 0 then
-		screen.print(940,10,LANGUAGE["UPDATER_PERCENT"]..math.floor((totalwritten*100)/totalsize).." %",1.0,color.white, color.blue:a(135),__ARIGHT)
-	end
-	screen.print(10,10,tostring(file),1.0,color.white, color.blue:a(135))
-
-	message_wait(LANGUAGE["STRING_PLEASE_WAIT"],true)
-
-	screen.flip()
-	
+	ui.back()
+	local part = (totalsize or 0) > 0 and (totalwritten or 0)/totalsize or (size or 0) > 0 and (written or 0)/size or nil
+	ui.wait(LANGUAGE["STRING_PLEASE_WAIT"], tostring(file or ""), part)
 	buttons.read()
 	return 1
 end
@@ -154,21 +100,8 @@ function draw.offsetgradrect(x,y,sx,sy,c1,c2,c3,c4,offset)
 			draw.gradrect(x,y + sizey - offset,sx,sizey + offset,c3,c4,c1,c2)
 end
 
-function message_wait(message,noflip)
-	local mge = (message or LANGUAGE["STRING_PLEASE_WAIT"])
-	local titlew = string.format(mge)
-	local w,h = screen.textwidth(titlew,1) + 30,80
-	local x,y = 480 - (w/2), 272 - (h/2)
-
-	draw.fillrect(x,y,w,h, color.shine)
-	draw.rect(x,y,w,h,color.white)
-		screen.print(480,y+15, titlew,1,color.white,color.black,__ACENTER)
-		
-	if not noflip then
-		screen.flip()
-	end
-
-end
+-- Over what is on the screen. The percentage shows when ui.step says how much there is to do
+function message_wait(message,noflip) ui.wait(message or LANGUAGE["STRING_PLEASE_WAIT"], nil, nil, noflip) end
 
 --Variables Universales
 path_plugins = "resources/plugins/"

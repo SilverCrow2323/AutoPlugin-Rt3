@@ -150,7 +150,7 @@ class Screens(Base):
         v=self.app(); v.lua.execute('__VIEW=2'); v.g.OSK='VitaBilinear'
         v.play('autoplugin()',['select','accept','accept','down','accept','cancel','cancel'])
         self.assertIn('*PCSA00011\nur0:tai/VitaBilinear.suprx',self.cfg(v))
-        v.play('autoplugin()',['r','accept','down','down','accept','cancel']); self.assertEqual(self.cfg(v).rstrip(),BASE.rstrip())
+        v.play('autoplugin()',['r','accept','down','down','down','accept','cancel']); self.assertEqual(self.cfg(v).rstrip(),BASE.rstrip())
     def test_batch(self):
         v=self.app(); v.lua.execute('__VIEW=2'); v.play('autoplugin()',['r','r','square','square','start','accept','cancel']); self.assertTrue(v.msgs[-1].endswith(': 2'),v.msgs); self.assertNotEqual(self.cfg(v),BASE)
     def test_manager_toggle_and_remove(self):
@@ -333,6 +333,55 @@ class Look(Base):
         v=self.app(BASE.replace('*KERNEL\n','*KERNEL\nur0:tai/pitstop.skprx\n'),files=['ur0:tai/pitstop.skprx']); v.lua.execute('zeppelin_start()'); c=self.cfg(v); self.assertNotIn('pitstop',c); self.assertIn('*KERNEL\nur0:tai/taizeppelin.skprx',c)
     def test_zeppelin_goes_first(self):
         v=self.app(BASE,files=['ur0:tai/mine.skprx']); self.assertTrue(self.add(v,'ZEPPELIN')); self.assertIn('*KERNEL\nur0:tai/taizeppelin.skprx\nur0:tai/mine',self.cfg(v)); self.assertEqual(v.read('ur0:tai/zeppelin/lang.txt'),'it')
+    def test_livearea(self):
+        F='ur0:data/rtlivearea/config.txt'; v=self.app(BASE,files=['ur0:tai/mine.skprx']); v.g['__VERSION']='3.65'; self.assertTrue(self.add(v,'RTLIVEAREA')); c=self.cfg(v); self.assertEqual(c.count('ur0:tai/henkaku.suprx\nur0:tai/rtlivearea.suprx'),3)
+        v.write(F,'view=x\nsize=2\npage3=ring\n'); self.assertEqual(v.g.livearea_view(),'labels'); v.play('livearea_menu()',['accept','down','down','accept','cancel','cancel']); self.assertEqual(v.read(F),'size=2\npage3=ring\nview=list2\n')
+        v.play('livearea_menu()',['accept']+['down']*20+['accept','cancel','cancel']); self.assertEqual(v.g.livearea_view(),'wave')
+        v.g.OSK='Giochi = più belli di tutti gli altri'; v.play('livearea_menu()',['down','accept','accept','cancel','cancel']); t=v.g.livearea_get('title1'); self.assertTrue(t.startswith('Giochi') and '=' not in t and len(t.encode('latin-1','replace'))<=24,t); self.assertIn('size=2',v.read(F))
+        v.write('ur0:data/rtlivearea/disabled',''); v.play('livearea_menu()',['accept','cancel']); self.assertFalse(v.lua.eval('files.exists("ur0:data/rtlivearea/disabled")'))
+        for x in v.g.LIVEAREA_VIEWS.values(): self.assertTrue(os.path.exists(ROOT+'/AUTOPLUG2/imgs/livearea/'+x+'.png')); self.assertFalse(v.g.T('RT_LA_'+x.upper()).startswith('RT_'))
+    def test_switch(self):
+        v=self.app(files=['ur0:tai/mine.skprx']); r=self.rec(v,'VITASHADE'); self.assertTrue(self.add(v,'VITASHADE')); on=self.cfg(v); self.assertEqual(v.g.plugin_look(r),'on')
+        self.assertTrue(v.g.plugin_switch(r)); c=self.cfg(v); self.assertEqual((v.g.plugin_look(r),v.g.plugin_state(r)),('idle','off')); self.assertIn('\n#ur0:tai/VitaShade.skprx',c); self.assertIn('\n#ur0:tai/VitaShadeAudio.suprx',c)
+        self.assertTrue(v.g.plugin_switch(r)); self.assertEqual(self.cfg(v),on)
+        v.g.plugin_switch(r); self.assertTrue(self.add(v,'VITASHADE')); c=self.cfg(v); self.assertEqual((c.count('VitaShade.skprx'),c.count('#ur0:tai/VitaShade')),(1,0))
+        v.g.plugin_switch(r); self.assertTrue(v.g.plugin_erase(r)); self.assertNotIn('VitaShade',self.cfg(v)); self.assertEqual(v.g.plugin_look(r),'off'); self.assertFalse(v.g.plugin_switch(r))
+    def test_switch_shared_helper_and_clash(self):
+        v=self.app(); self.assertTrue(self.add(v,'REPATCH')if any(r.KEY=='INSTALLP_DESC_REPATCH' for r in v.g.plugins.values()) else True)
+        self.add(v,'PSP2XMB'); x=self.rec(v,'PSP2XMB'); v.g.plugin_switch(x); self.add(v,'RTLIVEAREA'); a=self.rec(v,'RTLIVEAREA'); v.answer=0; self.assertFalse(v.g.plugin_switch(x)); self.assertEqual(v.g.plugin_look(a),'on')
+        v.answer=1; self.assertTrue(v.g.plugin_switch(x)); self.assertEqual((v.g.plugin_look(x),v.g.plugin_look(a)),('on','idle')); self.assertFalse(v.g.plugin_switch(a,True))
+        os.remove(v.path('ur0:tai/rtlivearea.suprx')); self.assertTrue(v.g.plugin_switch(a)); self.assertEqual((v.g.plugin_look(x),v.g.plugin_look(a)),('off','on'))
+    def test_every_plugin_switches_and_comes_back(self):
+        v=self.app(); bad=[]
+        for r in list(v.g.plugins.values()):
+            if r.REMOVE or r.hw or r.requires or r.qm_required or r.path=='adrenaline_kernel.skprx' or 'LCDSPACE' in r.KEY: continue
+            v.write('ur0:tai/config.txt',BASE); v.lua.execute(f'__VERSION="{r.fw[1] if r.fw else "3.65"}" tai.load()')
+            if not v.g.plugins_installation(r,v.lua.table_from(dict(quiet=True,app=False,section='PCSB00245'))) or not v.g.plugin_can_switch(r): continue
+            one=self.cfg(v)
+            if not (v.g.plugin_switch(r) and v.g.plugin_look(r)=='idle' and self.cfg(v)!=one and v.g.plugin_switch(r) and self.cfg(v)==one): bad.append((r.KEY,v.g.plugin_look(r)))
+        self.assertEqual(bad,[])
+    def test_select_in_the_list(self):
+        v=self.app(); v.lua.execute('__VIEW=1'); self.add(v,'VITASHADE'); r=self.rec(v,'VITASHADE'); v.play('autoplugin()',['r','select','','cancel']); self.assertEqual(v.g.plugin_look(r),'idle')
+        v.play('autoplugin()',['r','select','accept','accept','','cancel']); self.assertEqual(v.g.plugin_look(r),'idle'); v.play('autoplugin()',['r','square','start','down','down','accept','cancel']); self.assertEqual(v.g.plugin_look(r),'on')
+    def test_overlays_hold_their_text(self):
+        """Nothing written in a box may go out of it, nor the box out of the screen"""
+        long_='Un titolo davvero molto lungo che nessuno scriverebbe mai ma che un plugin potrebbe avere (versione speciale 2026)'
+        for lang in ('ITALIAN','GERMAN','RUSSIAN','JAPANESE','ENGLISH_US'):
+            v=self.app(lang=lang); v.lua.execute('''BAD={} BOX=nil local r,p,f=draw.rect,screen.print,screen.flip
+                draw.rect=function(x,y,w,h,c) if w>200 and h>40 then BOX={x,y,w,h} if x<0 or y<0 or x+w>960 or y+h>544 then BAD[#BAD+1]="box "..x.." "..y.." "..w.." "..h end end return r(x,y,w,h,c) end
+                screen.print=function(x,y,t,s,c,b,a,w) if BOX then local tw=screen.textwidth(t,s) if w then tw=math.min(tw,w) end
+                    local l=a==__ACENTER and x-tw/2 or a==__ARIGHT and x-tw or x if l<BOX[1] or l+tw>BOX[1]+BOX[3] or y<BOX[2] or y+18*(s or 1)*ui.size/100>BOX[2]+BOX[4] then BAD[#BAD+1]=tostring(t) end end return p(x,y,t,s,c,b,a,w) end
+                screen.flip=function() BOX=nil return f() end''')
+            v.g.LONG=long_
+            for size in (90,110,130):
+                v.lua.execute(f'''ui.size={size} ui.wait(LONG,LONG,0.4) ui.wait("x") ui.note(LONG.."\\n\\n"..LONG) ui.step(1,3,LONG) ui.wait("a.zip","1 MB",0.5) ui.step()
+                    for _,k in ipairs({{"STRING_PLEASE_WAIT","UPDATER_SEARCH_UNSAFE_VPK","CHINESE_FONT_DOWNLOAD","RT_AM_MEASURING","MENU_PSVITA_CHECK_ONLINE_PLUGINS"}}) do message_wait(T(k)) end''')
+                v.play('popup_menu(LONG,{LONG,"a","b"})',['','cancel']); v.lua.execute('L={} for i=1,24 do L[i]="riga "..i end'); v.play('popup_menu("x",L)',['down']*23+['','cancel'])
+                v.play('popup_menu(T("HUB_MARKED",3),{T("HUB_INSTALL"),T("HUB_UNINSTALL"),T("HUB_TURN_ON"),T("HUB_TURN_OFF"),T("HUB_UNMARK")})',['','cancel'])
+            self.assertEqual(list(v.g.BAD.values()),[],lang)
+    def test_percentage(self):
+        v=self.app(); v.lua.execute('P={} local p=screen.print screen.print=function(x,y,t,...) if tostring(t):find(" %%$") then P[#P+1]=t end return p(x,y,t,...) end onNetGetFile(200,50,1) onNetGetFile(0,50,1) onNetGetFile(nil,nil,nil) ui.step(1,4,"a") onNetGetFile(100,50,1) onExtractFiles(10,5,"f",100,100) ui.step() onExtractFiles(0,0,"f",0,0) onAppInstall(3,1,1,"f",10,9)')
+        self.assertEqual(list(v.g.P.values()),['25 %','25 %','38 %','50 %','90 %'])
     def test_change_language(self):
         v=self.app(BASE); src=open(os.path.join(os.path.dirname(__file__),'../AUTOPLUG2/scripts/settings/change_lang.lua'),encoding='utf-8').read(); fn=re.search(r'^function (\w+)\(',src,re.M)[1]
         v.play(fn+'()',['','down','accept']+['']*3+['cancel']*3); self.assertNotEqual(v.g.__LANG,"ITALIAN"); self.assertGreater(len(v.g.psp_catalog),20); self.assertTrue(v.lua.eval('#GROUPS')>3)

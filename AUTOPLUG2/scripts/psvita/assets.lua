@@ -74,7 +74,11 @@ end
 -- How many are here, how many there are, and the bytes that are missing
 function assets_count()
 	local here, total, bytes = 0, 0, 0
+	local all, n = 0, 0
+	for _ in pairs(FILES) do all += 1 end
 	for rel, size in pairs(FILES) do
+		n += 1
+		ui.tick(n,all)
 		total += 1
 		if asset_here(rel) then here += 1 else bytes += size end
 	end
@@ -97,18 +101,17 @@ function assets_all()
 	buttons.homepopup(0)
 	for i=1, #list do
 		__file = i.." / "..#list.."   "..files.nopath(list[i])
+		ui.step(i-1,#list)
 		ui.header(T("RT_ALL"))
-		screen.print(480,230,__file,1.0,ui.text,0x0,__ACENTER,900)
-		draw.rect(120,280,720,20,ui.line)
-		draw.fillrect(120,280,720*(i-1)/#list,20,ui.cyan)
 		ui.footer({ {scancel,T("RT_ALL_STOP")} })
-		screen.flip()
+		ui.wait(__file)
 		buttons.read()
 		if buttons.cancel then stopped = true break end
 		if asset(list[i]) then done += 1 row = 0 else row += 1 end
 		-- no connection: there is no point in trying hundreds of times
 		if row == 5 then break end
 	end
+	ui.step()
 	buttons.homepopup(1)
 	__batch, __file = nil, ""
 	local left = #list-done

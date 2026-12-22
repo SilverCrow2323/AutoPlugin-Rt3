@@ -212,7 +212,7 @@ function config_pkgj()
 	local check_config = read_config(path_configtxt, tb_config)
 	if not check_config then
 		if vbuff then vbuff:blit(0,0) elseif back2 then back2:blit(0,0) end
-		message_wait(LANGUAGE["NO_CONFIG_PKGJ"])
+		ui.note(LANGUAGE["NO_CONFIG_PKGJ"])
 		os.delay(1500)
 		return
 	end

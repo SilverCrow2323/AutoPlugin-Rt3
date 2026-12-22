@@ -15,8 +15,9 @@ function draw_keys(keys, x, y, size)
 end
 
 function state_text(state)
-	if state == "on" then return T("HUB_STATE_ON"), ui.cyan
-	elseif state == "part" then return T("HUB_STATE_PART"), ui.amber end
+	if state == "on" then return T("HUB_STATE_ON"), ui.green
+	elseif state == "idle" then return T("HUB_LINE_OFF"), ui.yellow
+	elseif state == "part" then return T("HUB_STATE_PART"), ui.orange end
 	return T("HUB_STATE_OFF"), ui.dim
 end
 
@@ -315,9 +316,17 @@ end
 
 -- Small list over the current screen. Returns the index chosen, or nil.
 function popup_menu(title, items)
-	local w, h = 560, 74 + #items*40
+	-- as wide as the longest text needs, and a list that scrolls when it is taller than the screen
+	local most = math.min(#items,9)
+	local w = math.max(420, screen.textwidth(title,1.0)+60)
+	for i=1, #items do w = math.max(w, screen.textwidth(items[i],1.0)+80) end
+	w = math.min(w,900)
+	local heads = ui.lines(title,1.0,w-40)
+	local step = math.floor(21*ui.size/100+0.5)
+	local top = 20 + math.min(#heads,3)*step + 12
+	local h = top + most*40 + 14
 	local x, y = 480-w/2, 272-h/2
-	local sel = 1
+	local sel, first = 1, 1
 	buttons.interval(10,6)
 	while true do
 		buttons.read()
@@ -326,10 +335,18 @@ function popup_menu(title, items)
 		wave:blit(0.7,50)
 		draw.fillrect(x, y, w, h, color.black:a(215))
 		draw.rect(x, y, w, h, ui.text)
-		screen.print(480, y+16, title, 1.0, ui.text, 0x0, __ACENTER, w-30)
-		for i=1, #items do
-			if i == sel then draw.fillrect(x+8, y+16+i*40, w-16, 34, color.shine:a(90)) end
-			screen.print(480, y+23+i*40, items[i], 1.0, ui.text, 0x0, __ACENTER)
+		ui.wrap(480, y+18, title, 1.0, ui.text, __ACENTER, w-40, 3)
+		if sel < first then first = sel elseif sel > first+most-1 then first = sel-most+1 end
+		for i=first, first+most-1 do
+			local ry = y + top + (i-first)*40
+			if i == sel then draw.fillrect(x+8, ry, w-(#items > most and 24 or 16), 36, color.shine:a(90)) end
+			local size = ui.fit_width(items[i],1.0,w-60)
+			screen.print(480, ry+18-math.floor(step*size/2), items[i], size, ui.text, 0x0, __ACENTER, w-60)
+		end
+		if #items > most then
+			local bar = most*40
+			draw.fillrect(x+w-10, y+top, 4, bar, color.shine:a(60))
+			draw.fillrect(x+w-10, y+top+bar*(first-1)/#items, 4, bar*most/#items, ui.cyan)
 		end
 		screen.flip()
 		if buttons.up or buttons.analogly < -60 then sel = sel - 1 if sel < 1 then sel = #items end end
@@ -347,7 +364,7 @@ local function make_plugin_rows(obj, screenshot)
 	if screenshot then rows[#rows+1] = {kind="image",image=screenshot,height=408} end
 
 	add_wrapped(rows, T("HUB_INFO"), "heading", 0.85, 850)
-	add_wrapped(rows, T("HUB_STATE")..": "..state_text(plugin_state(obj)), "text", 0.8, 850)
+	add_wrapped(rows, T("HUB_STATE")..": "..state_text(plugin_look(obj)), "text", 0.8, 850)
 	if plugin_author(obj) != "" then add_wrapped(rows, T("HUB_AUTHOR")..": "..plugin_author(obj), "text", 0.8, 850) end
 	local lines = plugin_lines(obj)
 	for i=1, #lines do
@@ -379,24 +396,32 @@ end
 
 -- What X does on a plugin, in the list and in the details. True when something changed.
 function plugin_action(obj)
-	if plugin_state(obj) == "off" then return plugins_installation(obj) end
+	local look = plugin_look(obj)
+	if look == "off" then return plugins_installation(obj) end
 
-	local items, what = { T("HUB_REINSTALL"), T("HUB_UNINSTALL") }, { "again", "remove" }
+	local items, what = {}, {}
+	local function add(text, id) items[#items+1] = text what[#what+1] = id end
+	if plugin_can_switch(obj) then add(T(look == "idle" and "HUB_TURN_ON" or "HUB_TURN_OFF"), "switch") end
 	local games = plugin_games(obj)
-	if #games > 0 then
-		table.insert(items, 1, T("HUB_OTHER_GAME"))
-		table.insert(what, 1, "game")
-	end
-	local n = popup_menu(plugin_title(obj), items)
+	if #games > 0 then add(T("HUB_OTHER_GAME"), "game") end
+	add(T("HUB_REINSTALL"), "again")
+	add(T("HUB_UNINSTALL"), "remove")
+	if plugin_has_guide(obj) then add(T("HUB_GUIDE"), "guide") end
+	local n = popup_menu(plugin_title(obj).."  -  "..state_text(look), items)
 	if not n then return false end
 
+	if what[n] == "switch" then return plugin_switch(obj) end
+	if what[n] == "guide" then plugin_open_guide(obj) return false end
 	if what[n] == "game" then return plugins_installation(obj) end
-	if what[n] == "again" then return plugins_installation(obj, { section = games[1] }) end
-	local removed, reason = plugin_uninstall_record(obj)
+	if what[n] == "again" then
+		local idle = plugin_idle_lines(obj)
+		return plugins_installation(obj, { section = games[1] or (idle[1] and plugin_pick(obj) and idle[1].section) or nil })
+	end
+	local removed, reason = plugin_erase(obj)
 	if reason then os.message(reason)
 	elseif removed then
 		if back2 then back2:blit(0,0) end
-		message_wait(plugin_title(obj).."\n\n"..T("STRING_UNINSTALLED"))
+		ui.note(plugin_title(obj).."\n\n"..T("STRING_UNINSTALLED"))
 		os.delay(900)
 	end
 	return removed
@@ -436,7 +461,7 @@ function plugin_info(obj)
 	buttons.interval(10,6)
 	while true do
 		buttons.read()
-		local keys = { {scancel, T("STRING_BACK")}, {saccept, plugin_state(obj) == "off" and T("HUB_INSTALL") or T("HUB_ACTIONS")} }
+		local keys = { {scancel, T("STRING_BACK")}, {saccept, plugin_look(obj) == "off" and T("HUB_INSTALL") or T("HUB_ACTIONS")} }
 		if guide then keys[3] = {__TRIANGLE, T("HUB_GUIDE")} end
 		local max_scroll = draw_document_frame(plugin_title(obj).."   "..(obj.v or ""), rows, scroll_y, keys, false)
 		scroll_y = update_document_scroll(scroll_y, max_scroll)

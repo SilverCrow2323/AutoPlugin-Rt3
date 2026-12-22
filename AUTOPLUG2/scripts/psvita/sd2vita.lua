@@ -120,7 +120,7 @@ function install()
 	tai.sync()
 
 	if back2 then back2:blit(0,0) end
-		message_wait(LANGUAGE["MENU_PSVITA_INSTALL_SD2VITA"] .. "\n\n" .. LANGUAGE["STRING_INSTALLED"])
+		ui.note(LANGUAGE["MENU_PSVITA_INSTALL_SD2VITA"] .. "\n\n" .. LANGUAGE["STRING_INSTALLED"])
 	os.delay(2000)
 
 	configure()

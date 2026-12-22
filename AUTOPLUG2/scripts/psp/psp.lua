@@ -202,15 +202,15 @@ function psp_menu()
 			if p then
 				ui.row(10,y,932,36,i == scroll.sel)
 				if lines then
-					if p.on then draw.fillrect(28,y+13,10,10,p.exists and ui.cyan or ui.amber) else draw.rect(28,y+13,10,10,ui.dim) end
+					ui.led(33,y+18,not p.on and "idle" or p.exists and "on" or "part")
 					screen.print(50,y+9,p.path,1.0,p.on and ui.text or ui.dim,0x0,__ALEFT,700)
 					screen.print(925,y+10,p.kind..".txt",0.8,ui.dim,0x0,__ARIGHT)
 				else
 					local state = states[p.KEY]
-					if state != "off" then draw.fillrect(28,y+13,10,10,state == "on" and ui.cyan or ui.amber) else draw.rect(28,y+13,10,10,ui.dim) end
-					screen.print(50,y+9,plugin_title(p),1.0,ui.text,0x0,__ALEFT,600)
-					local text = state_text(state)
-					screen.print(925,y+10,state != "off" and text or (p.v or ""),0.8,state != "off" and ui.cyan or ui.dim,0x0,__ARIGHT)
+					ui.led(33,y+18,state)
+					local text, tint = state_text(state)
+					screen.print(50,y+9,plugin_title(p),1.0,ui.by_state and state != "off" and tint or ui.text,0x0,__ALEFT,600)
+					screen.print(925,y+10,state != "off" and text or (p.v or ""),0.8,state != "off" and tint or ui.dim,0x0,__ARIGHT)
 				end
 			end
 			y += 38

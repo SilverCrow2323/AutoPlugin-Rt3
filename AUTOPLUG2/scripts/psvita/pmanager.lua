@@ -114,9 +114,9 @@ function pluginsmanager()
 				if i == scroll.sel then ui.row(5,y-7,938,36,true) end
 				local tint = ui.text
 				if it.system then tint = ui.amber elseif not it.on then tint = ui.dim elseif not it.exists then tint = ui.amber end
-				if it.on then draw.fillrect(20,y+5,10,10,it.exists and ui.cyan or ui.amber) else draw.rect(20,y+5,10,10,ui.dim) end
+				ui.led(25,y+10,not it.on and "idle" or it.exists and "on" or "part")
 				screen.print(42,y,it.path,1.0,tint,0x0,__ALEFT,740)
-				if not it.on then screen.print(930,y+2,T("HUB_LINE_OFF"),0.8,ui.dim,0x0,__ARIGHT) end
+				if not it.on then screen.print(930,y+2,T("HUB_LINE_OFF"),0.8,ui.yellow,0x0,__ARIGHT) end
 			end
 			y += 38
 		end

@@ -52,7 +52,7 @@ function img2splashbin(img,flag)
 
 				if flag then
 					if back then back:blit(0,0) end
-						message_wait(LANGUAGE["INSTALLP_DESC_BOOTSPLASH_DONE"])
+						ui.note(LANGUAGE["INSTALLP_DESC_BOOTSPLASH_DONE"])
 					os.delay(1750)
 				end
 

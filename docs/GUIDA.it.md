@@ -10,6 +10,7 @@
 - [Plugin PSP](#plugin-psp)
 - [App, giochi e memoria](#app-giochi-e-memoria)
 - [Config e avvio](#config-e-avvio)
+- [RtLiveArea](#rtlivearea)
 - [Tai Zeppelin](#tai-zeppelin)
 - [Opzioni dei plugin](#opzioni-dei-plugin)
 - [Impostazioni](#impostazioni)
@@ -58,7 +59,7 @@ Chiede sempre prima per i file mancanti, i nomi di sezione insoliti, un plugin c
 | Triangolo | Dettagli |
 | Quadrato | Seleziona più voci |
 | L / R | Cambia scheda |
-| Select | Cerca; nella lista plugin anche la vista |
+| Select | Nella lista plugin, su uno installato: accende o spegne. Altrove: cerca, e la vista della lista |
 | Start | Chiude l'app |
 
 La barra in basso mostra sempre i tasti validi nella pagina. Se qualcosa nel config è cambiato, la console si riavvia quando chiudi l'app.
@@ -73,7 +74,9 @@ Scegli un plugin e premi X. Se è per un solo gioco, l'app chiede quale. `config
 
 **Conflitti.** Se due plugin non devono stare accesi insieme, lo sai prima di installare. Quelli già presenti nei tuoi file sono in *Config e avvio > Conflitti*.
 
-**Vista della lista.** Premi Select nella lista, oppure usa le Impostazioni. Ce ne sono quattro: lista classica, categorie, gruppi, categorie con gruppi.
+**Luci.** Verde: installato. Giallo: installato ma spento (la sua riga in config.txt ha un #). Arancione: manca qualcosa, reinstallalo. Solo un anello: non installato.
+
+**Vista della lista.** Premi Select nella lista su un plugin non installato, oppure usa le Impostazioni. Ce ne sono quattro: lista classica, categorie, gruppi, categorie con gruppi.
 
 **I plugin per un solo gioco** non sono in questa lista. Stanno in *Plugin per i giochi*: per titolo, oppure tutti insieme nella scheda *Per plugin*.
 
@@ -97,6 +100,12 @@ La **pulizia della memoria** mostra le cartelle di titoli non installati. Guarda
 - **Controllo dei config** e **Conflitti**.
 - **Ripristina il config.txt precedente**: torna al file prima dell'ultima modifica.
 - **boot_config.txt**: plugin caricati prima, con Ensō. Le righe di sistema sono bloccate. Un errore qui non si salta tenendo premuto L: aggiungi un plugin alla volta.
+
+## RtLiveArea
+
+Un plugin che mostra la home in sedici viste. **Non è ancora stato provato su una console vera.** Solo firmware 3.65. Le opzioni sono nelle Impostazioni della Vita, *Tema e sfondo > RtLiveArea*, e valgono subito. In quest'app, *Plugin Vita > Avvio e LiveArea > RtLiveArea* ha le immagini e i nomi delle pagine.
+
+![Le viste di RtLiveArea](images/livearea.png)
 
 ## Tai Zeppelin
 

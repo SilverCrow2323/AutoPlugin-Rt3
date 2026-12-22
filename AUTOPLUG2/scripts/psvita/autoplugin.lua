@@ -67,7 +67,7 @@ function autoplugin()
 	local limit, xdesc = 9, 15
 
 	local function refresh_states()
-		for i=1, #all do states[all[i].KEY] = all[i].isgroup and group_state(all[i].group) or plugin_state(all[i]) end
+		for i=1, #all do states[all[i].KEY] = all[i].isgroup and group_state(all[i].group) or plugin_look(all[i]) end
 	end
 
 	local function rebuild(keep)
@@ -115,23 +115,26 @@ function autoplugin()
 	local function clear_marks() marked, nmarked = {}, 0 end
 
 	local function batch()
-		local n = popup_menu(T("HUB_MARKED", nmarked), { T("HUB_INSTALL"), T("HUB_UNINSTALL"), T("HUB_UNMARK") })
+		local n = popup_menu(T("HUB_MARKED", nmarked), { T("HUB_INSTALL"), T("HUB_UNINSTALL"), T("HUB_TURN_ON"), T("HUB_TURN_OFF"), T("HUB_UNMARK") })
 		if not n then return end
-		if n == 3 then clear_marks() return end
-		local done, failed = 0, {}
+		if n == 5 then clear_marks() return end
+		local done, failed, at = 0, {}, 0
 		for i=1, #all do
 			local obj = all[i]
 			if marked[obj.KEY] then
-				if back2 then back2:blit(0,0) end
-				message_wait(plugin_title(obj))
+				ui.step(at,nmarked,plugin_title(obj))
+				at += 1
 				local ok
 				if n == 1 then ok = plugins_installation(obj, { quiet = true, section = plugin_games(obj)[1] })
-				else ok = plugin_uninstall_record(obj) end
+				elseif n == 2 then ok = plugin_erase(obj)
+				-- only the ones that are not that way already
+				else ok = states[obj.KEY] != "off" and (states[obj.KEY] == "idle") == (n == 3) and plugin_switch(obj, true) end
 				if ok then done += 1 else failed[#failed+1] = plugin_title(obj) end
 			end
 		end
+		ui.step()
 		clear_marks()
-		local text = T(n == 1 and "HUB_BATCH_INSTALLED" or "HUB_BATCH_REMOVED", done)
+		local text = n < 3 and T(n == 1 and "HUB_BATCH_INSTALLED" or "HUB_BATCH_REMOVED", done) or T(n == 3 and "HUB_TURN_ON" or "HUB_TURN_OFF")..": "..done
 		if #failed > 0 then text = text.."\n\n"..T("HUB_BATCH_SKIPPED").."\n"..table.concat(failed, "\n") end
 		os.message(text)
 	end
@@ -180,11 +183,13 @@ function autoplugin()
 				local state, tint = state_text(states[obj.KEY])
 				if i == scroll.sel then ui.row(5,y-7,938,36,true) end
 				if marked[obj.KEY] then draw.fillrect(5,y-7,5,36,ui.cyan) end
-				if obj.isgroup then ui.folder(14,y+2,states[obj.KEY] != "off")
-				elseif states[obj.KEY] != "off" then draw.fillrect(20,y+5,10,10,tint) else draw.rect(20,y+5,10,10,ui.dim) end
-				screen.print(46,y,plugin_title(obj),1.0,ui.text,0x0,__ALEFT,560)
+				if obj.isgroup then ui.folder(14,y+2,states[obj.KEY] != "off") else ui.led(25,y+10,states[obj.KEY]) end
+				screen.print(46,y,plugin_title(obj),1.0,ui.by_state and states[obj.KEY] != "off" and tint or ui.text,0x0,__ALEFT,530)
 				screen.print(735,y+2,obj.isgroup and T("RT_N_PLUGINS",#obj.group.members) or obj.old and (T("RT_OLD").."  "..(obj.v or "")) or obj.v or "",0.85,ui.dim,0x0,__ARIGHT,150)
-				if states[obj.KEY] != "off" then screen.print(930,y+2,state,0.8,tint,0x0,__ARIGHT) end
+				if states[obj.KEY] != "off" then
+					screen.print(930,y+2,state,0.8,tint,0x0,__ARIGHT,160)
+					if obj.isgroup then ui.led(752,y+10,states[obj.KEY]) end
+				end
 			end
 			y += 38
 		end
@@ -201,10 +206,12 @@ function autoplugin()
 		local obj = list[scroll.sel]
 		if obj then
 			local desc = obj.desc or ""
+			local tint = ui.cyan
+			if ui.by_state and states[obj.KEY] != "off" then local _, c = state_text(states[obj.KEY]) tint = c end
 			if screen.textwidth(desc) > 925 then
-				xdesc = screen.print(xdesc,440,desc,1.0,ui.cyan,0x0,__SLEFT,930)
+				xdesc = screen.print(xdesc,440,desc,1.0,tint,0x0,__SLEFT,930)
 			else
-				screen.print(480,440,desc,1.0,ui.cyan,0x0,__ACENTER)
+				screen.print(480,440,desc,1.0,tint,0x0,__ACENTER)
 			end
 			local info = obj.isgroup and T("RT_G_ROW",#obj.group.members) or plugin_author(obj)
 			local pick = not obj.isgroup and plugin_pick(obj)
@@ -216,7 +223,8 @@ function autoplugin()
 			screen.print(480,468,info,0.8,ui.dim,0x0,__ACENTER,920)
 		end
 
-		-- Buttons
+		-- Buttons. Select turns an installed plugin on or off; on the other rows it searches
+		local can = obj and not obj.isgroup and states[obj.KEY] != "off" and plugin_can_switch(obj)
 		local keys = { {scancel, T("STRING_BACK")} }
 		if obj then
 			keys[2] = {saccept, obj.isgroup and T("RT_OPEN") or states[obj.KEY] == "off" and T("HUB_INSTALL") or T("HUB_ACTIONS")}
@@ -225,7 +233,7 @@ function autoplugin()
 				keys[4] = {__SQUARE, T("HUB_MARK")}
 			end
 		end
-		ui.keys(keys,nmarked > 0 and T("HUB_ACTIONS") or LANGUAGE["STRING_CLOSE"],T("RT_SEARCH_VIEW"))
+		ui.keys(keys,nmarked > 0 and T("HUB_ACTIONS") or LANGUAGE["STRING_CLOSE"],can and T(states[obj.KEY] == "idle" and "HUB_TURN_ON" or "HUB_TURN_OFF") or T("RT_SEARCH_VIEW"))
 
 		screen.flip()
 
@@ -268,7 +276,11 @@ function autoplugin()
 		end
 
 		-- last: the button that closes the popup must not act on the list too
-		if buttons.released.select then
+		if buttons.released.select and can then
+			plugin_switch(obj)
+			refresh_states()
+			rebuild(true)
+		elseif buttons.released.select then
 			local items = { T("HUB_SEARCH") }
 			for i=1, 4 do items[i+1] = T("RT_VIEW")..": "..T("RT_VIEW_"..i)..(i == __VIEW and "  <" or "") end
 			local n = popup_menu(T("RT_SEARCH_VIEW"), items)

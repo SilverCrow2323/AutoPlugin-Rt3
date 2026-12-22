@@ -28,6 +28,7 @@ function games_installed()
 	local list, out = game.list(__GAME_LIST_APP) or {}, {}
 	for i=1, #list do
 		local id = list[i].id
+		ui.tick(i,#list)
 		if id and id != os.titleid() then
 			out[#out+1] = { id = id, title = (list[i].title or id):gsub("[\r\n]+"," "), mine = #game_plugins(id), vg = VITAGRAFIX[id] }
 		end
@@ -95,7 +96,7 @@ local function game_page(g)
 			local r = rows[i]
 			if r then
 				ui.row(20,y,920,36,i == scroll.sel)
-				if r.state != "off" then draw.fillrect(38,y+13,10,10,ui.cyan) else draw.rect(38,y+13,10,10,ui.dim) end
+				ui.led(43,y+18,r.state == "off" and "off" or "on")
 				screen.print(62,y+9,plugin_title(r.obj),1.0,ui.text,0x0,__ALEFT,560)
 				screen.print(925,y+10,r.state == "all" and T("HUB_ALL_GAMES") or r.tag,0.8,r.state == "off" and ui.dim or ui.cyan,0x0,__ARIGHT,270)
 			end
@@ -167,7 +168,7 @@ function games_menu()
 		for i=scroll.ini, scroll.lim do
 			local g = list[i]
 			if g and tab == 3 then
-				local state, tint = state_text(plugin_state(g))
+				local state, tint = state_text(plugin_look(g))
 				draw.fillrect(20,y,920,60,ui.panel)
 				ui.row(20,y,920,60,i == scroll.sel)
 				local here = nil
@@ -177,6 +178,7 @@ function games_menu()
 				screen.print(100,y+9,plugin_title(g),1.0,ui.text,0x0,__ALEFT,600)
 				screen.print(100,y+34,table.concat(g.games,"  "),0.8,here and ui.cyan or ui.dim,0x0,__ALEFT,600)
 				screen.print(925,y+9,state,0.9,tint,0x0,__ARIGHT)
+				ui.led(915-screen.textwidth(state,0.9),y+18,plugin_look(g))
 				screen.print(925,y+34,g.v or "",0.8,ui.dim,0x0,__ARIGHT)
 			elseif g then
 				draw.fillrect(20,y,920,60,ui.panel)
@@ -196,7 +198,7 @@ function games_menu()
 		ui.scrollbar(90,limit*64,scroll,limit)
 		if #list == 0 then screen.print(480,250,T("HUB_NO_GAMES"),1.0,ui.text,0x0,__ACENTER) end
 		local keys = { {scancel,T("STRING_BACK")}, {saccept,T("RT_OPEN")} }
-		if tab == 3 and list[scroll.sel] then keys = { keys[1], {saccept,plugin_state(list[scroll.sel]) == "off" and T("HUB_INSTALL") or T("HUB_ACTIONS")}, {__TRIANGLE,T("HUB_DETAILS")} } end
+		if tab == 3 and list[scroll.sel] then keys = { keys[1], {saccept,plugin_look(list[scroll.sel]) == "off" and T("HUB_INSTALL") or T("HUB_ACTIONS")}, {__TRIANGLE,T("HUB_DETAILS")} } end
 		ui.footer(keys, T("STRING_CLOSE"), T("HUB_SEARCH"))
 		screen.flip()
 

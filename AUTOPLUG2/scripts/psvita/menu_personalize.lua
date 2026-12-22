@@ -39,7 +39,7 @@ function custom_trimpose()
 		fp:close()
 
 		if back then back:blit(0,0) end
-			message_wait(LANGUAGE["TRANSIMPOSE_LEVEL"])
+			ui.note(LANGUAGE["TRANSIMPOSE_LEVEL"])
 		os.delay(1500)
 
 		if os.message(LANGUAGE["RESTART_QUESTION"],1) == 1 then
@@ -53,4 +53,5 @@ end
 dofile("scripts/psvita/bootanim.lua")
 dofile("scripts/psvita/quickedit.lua")
 dofile("plugins/waves.lua")
+dofile("scripts/psvita/livearea.lua")
 dofile("scripts/psvita/tweaks.lua")
