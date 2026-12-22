@@ -15,6 +15,32 @@ PLUGINS_PORT = channel.new("PLUGINS_PORT")
 cont_global = PLUGINS_PORT:pop()
 cont_plugins = 0
 
+-- Newer versions of this app and of the apps it follows. The home page reads the answers when the .txt is there
+local INI = "ux0:data/AUTOPLUGRT/config.ini"
+local function said(name)
+	local fp = io.open(UPDATES..name, "w")
+	if fp then fp:write("1") fp:close() end
+end
+local function look_self()
+	dofile("git/release.lua")
+	if ini.read(INI,"UPDATE","self","1") == "1" then release_ask(APP_REPO.."/"..APP_PROJECT,"releases?per_page=5","self.json") end
+	files.mkdir(UPDATES)
+	said("self.txt")
+end
+local function look_apps()
+	-- GitHub answers sixty questions an hour to who has no account: the apps once a day
+	local today = os.date("%Y%m%d")
+	if ini.read(INI,"UPDATE","apps","1") != "1" or ini.read(INI,"UPDATE","day","") == today then return end
+	dofile("plugins/apps.lua")
+	for i=1, #apps do
+		local tag = app_can_follow(apps[i]) and ini.read(INI,"APPTAG",app_key(apps[i]),"") or ""
+		if tag != "" and tag != "no" then release_ask(apps[i].repo,"releases/latest",app_key(apps[i])..".json") end
+	end
+	ini.write(INI,"UPDATE","day",today)
+	said("apps.txt")
+end
+if wlan.isconnected() then pcall(look_self) end
+
 if wlan.isconnected() then
 	LANGUAGE = {}
 	if catalog_download("plugins.lua") then
@@ -28,3 +54,4 @@ if wlan.isconnected() then
 end
 cont_global:set(cont_plugins)
 cont_global:lost()
+if wlan.isconnected() then pcall(look_apps) end

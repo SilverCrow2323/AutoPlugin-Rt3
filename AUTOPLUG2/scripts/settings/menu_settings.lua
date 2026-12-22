@@ -77,6 +77,16 @@ function menu_settings()
 				_autotai = yes(__AUTO == 1)
 				write_config()
 			end },
+			{ head = T("RT_S_UPDATES"), icon = ICON.network },
+			{ text = T("RT_SET_SELF"), desc = T("RT_SET_SELF_DESC"), value = yes(__SELF), funct = function ()
+				__SELF = not __SELF
+				update_set("self",__SELF)
+			end },
+			{ text = T("RT_SET_APPS"), desc = T("RT_SET_APPS_DESC"), value = yes(__APPS), funct = function ()
+				__APPS = not __APPS
+				update_set("apps",__APPS)
+			end },
+			{ text = T("RT_SET_NOW"), desc = T("RT_SET_NOW_DESC"), value = APP_RELEASE, funct = update_now },
 			{ head = T("RT_S_FILES"), icon = ICON.files },
 			{ text = T("RT_ALL"), desc = T("RT_ALL_DESC"), value = here.." / "..total, funct = function ()
 				assets_all()

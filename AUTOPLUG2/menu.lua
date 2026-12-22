@@ -13,7 +13,7 @@ dofile("addons/wave.lua")
 wave = newWave()
 wave:begin(files.exists("imgs/themes/"..ui.theme.."/wave.png") and "imgs/themes/"..ui.theme.."/wave.png" or "imgs/wave.png")
 local wave_blit = wave.blit
-function wave:blit(...) if not ui.nowave then return wave_blit(self,...) end end
+function wave:blit(...) if not ui.nowave and not ui.still then return wave_blit(self,...) end end
 
 function menu_gral()
 
@@ -27,7 +27,7 @@ function menu_gral()
 		{ text = "MENU_SETTINGS",	desc = "RT_SETTINGS_DESC",	icon = 7, small = ICON.system, funct = menu_settings },
 	}
 	local PLUGINS, CONFIG = 1, 5
-	local sel, asked = 1, false
+	local sel, asked, ticks = 1, false, 0
 	local stats = config_stats()
 	local fights = stats.errors + stats.conflicts
 
@@ -36,7 +36,7 @@ function menu_gral()
 		power.tick(0)
 		ui.read()
 
-		ui.home_header(string.format("v%X.%02X",APP_VERSION_MAJOR,APP_VERSION_MINOR), hw.model().."   "..__VERSION)
+		ui.home_header("v"..APP_RELEASE, hw.model().."   "..__VERSION)
 		wave:blit(0.7,50)
 
 		local news = tonumber(cont_global:get())
@@ -78,6 +78,9 @@ function menu_gral()
 		elseif news > 0 then ui.desc(472,T("MENU_PSVITA_CHECK_ONLINE_PLUGINS").."  +"..news,ui.magenta) end
 		ui.footer({ {saccept,T("RT_OPEN")} }, T("STRING_CLOSE"))
 		screen.flip()
+
+		ticks = (ticks + 1) % 30
+		if ticks == 0 then update_poll() end
 
 		if news > 0 and not asked and __UPDATE == 1 then
 			asked = true

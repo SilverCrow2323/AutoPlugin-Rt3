@@ -11,6 +11,9 @@
 - New among the apps: Moonlight, VitaSSH, PSV Cleaner, PS Vita Recovery Menu, VitaUSBStream, Tailvita MCP, PSP2 GameOS, LinuxOnVita, Accessory Mount Plugin. New plugins: Console Dock Input Receiver (for VITA4 on PS4 and VITA5 on PS5), PluginRPC.
 - *Config & boot* starts with a manager: every plugin of config.txt on or off, and **profiles**, whole copies of config.txt with a name to restore when you like. Below, the direct editor and a view of the last saved config.
 - *Apps & games* is now *Vita tools*.
+- **AutoPlugin updates itself** from the releases on GitHub, and once a day the apps installed from *Vita tools*. The back button puts a download off; *Settings > Updates* turns it off or does it now. It works from this version on: the next release arrives by itself.
+- The plugin list has eight views: the list with groups is gone, and there are now cards, list with details, by state, A to Z and by author.
+- Folders of similar plugins open and close with an animation; inside, the background and the logo stay still and the page is faster.
 - The plugin list has round lights: green installed, yellow turned off in config.txt, orange when a part is missing. In the AutoPlugin 2 and Classic looks names and descriptions take the same colour.
 - **Select** on an installed plugin turns it on or off, without uninstalling. The same in the *Actions* menu, which now has the guide too, and for all the marked plugins at once. On the other rows Select still searches.
 - Everything you have to wait for has the same box, with a percentage when it can be known and a moving light when it cannot.

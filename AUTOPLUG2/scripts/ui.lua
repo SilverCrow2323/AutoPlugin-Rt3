@@ -123,8 +123,10 @@ end
 function ui.back()
 	local img = ui.main and back or back2
 	if img then img:blit(0,0) end
-	if snow then stars.render() end
+	if snow and not ui.still then stars.render() end
 end
+
+-- ui.still: nothing moves by itself (background, snow, logo), for the pages that have enough to draw
 
 -- A frame; in the ink theme two lines that do not quite meet
 function ui.frame(x, y, w, h, tint)
@@ -135,7 +137,7 @@ end
 -- The hologram: a piece of a puzzle that turns in its metal frame, with the name of the app on its right
 local turn = 0
 function ui.logo(x, y, big)
-	turn = (turn + 0.2) % 24
+	if not ui.still then turn = (turn + 0.2) % 24 end
 	local a = big and ui.art_big or ui.art
 	if a.frame then a.frame:blit(x,y) end
 	-- a light that trembles, like a projection
@@ -359,6 +361,23 @@ function ui.say(text, ms)
 	ui.back()
 	ui.note(text)
 	os.delay(ms or 900)
+end
+
+-- A page that opens from the row it was chosen on, and closes on it. from: { x, y, w, h, paint = what is behind }
+function ui.zoom(from, title, closing)
+	local frames = 10
+	for i=1, frames do
+		local t = i/frames
+		t = 1-(1-t)*(1-t)
+		if closing then t = 1-t end
+		from.paint()
+		local x, y = from.x*(1-t), from.y*(1-t)
+		local w, h = from.w+(960-from.w)*t, from.h+(544-from.h)*t
+		draw.fillrect(x,y,w,h,color.new(6,10,20,math.floor(150+100*t)))
+		ui.frame(x,y,w,h,ui.cyan)
+		screen.print(x+w/2,y+h/2-10,title,1.0,ui.cyan,0x0,__ACENTER,w-40)
+		screen.flip()
+	end
 end
 
 -- Position of the small icons in imgs/themes/<look>/icons.png

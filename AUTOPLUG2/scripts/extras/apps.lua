@@ -37,7 +37,11 @@ local function app_install(a)
 	__file = a.name
 	local vpk = dir..a.id..".vpk"
 	-- the newest release first, then the one this list was tested with
-	local ok = a.latest and http_file("https://github.com/"..a.repo.."/releases/latest/download/"..a.latest, vpk)
+	local new = app_can_follow(a) and app_newest(a, true)
+	local tag = new and new.tag
+	local ok = new and http_file(new.file.url, vpk)
+	if not ok then tag = a.url:match("/releases/download/([^/]+)/") end
+	if not ok then ok = a.latest and http_file("https://github.com/"..a.repo.."/releases/latest/download/"..a.latest, vpk) end
 	if not ok then ok = http_file(a.url, vpk) end
 	if not ok then os.message(T("HUB_DOWNLOAD_FAILED",a.name,files.nopath(a.url)))
 	else
@@ -46,6 +50,8 @@ local function app_install(a)
 		game.install(vpk,false)
 		__icon = nil
 		if game.exists(a.id) then
+			-- from now on it is kept up to date
+			if tag then app_follow(a, tag) end
 			ui.say(a.name.."\n\n"..T("STRING_INSTALLED"))
 			if a.id == "PSPEMUCFW" and not pbp_there() and os.message(T("RT_PBP_ASK"),1) == 1 then download_pbp() end
 		else os.message(T("RT_APP_FAILED",a.name)) end

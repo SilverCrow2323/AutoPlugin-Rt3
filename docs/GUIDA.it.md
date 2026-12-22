@@ -68,7 +68,7 @@ La barra in basso mostra sempre i tasti validi nella pagina. Se qualcosa nel con
 
 Scegli un plugin e premi X. Se è per un solo gioco, l'app chiede quale. `config.txt` viene scritto solo quando tutti i file sono stati scaricati e copiati.
 
-**Gruppi.** I plugin sullo stesso argomento stanno in una pagina sola: i Quick Menu con i loro add-on, Bluetooth Turbo con i codec, le versioni di rePatch e altri. La versione consigliata è già selezionata e sotto è spiegata la differenza.
+**Cartelle.** Nella vista *Categorie + cartelle* i plugin sullo stesso argomento stanno in una pagina sola: i Quick Menu con i loro add-on, Bluetooth Turbo con i codec, le versioni di rePatch e altri. La versione consigliata è già selezionata e sotto è spiegata la differenza.
 
 **Plugins Manager.** Ogni riga di `config.txt`, accesa o spenta, anche dei plugin che l'app non conosce.
 
@@ -76,11 +76,15 @@ Scegli un plugin e premi X. Se è per un solo gioco, l'app chiede quale. `config
 
 **Luci.** Verde: installato. Giallo: installato ma spento (la sua riga in config.txt ha un #). Arancione: manca qualcosa, reinstallalo. Solo un anello: non installato.
 
-**Vista della lista.** Premi Select nella lista su un plugin non installato, oppure usa le Impostazioni. Ce ne sono quattro: lista classica, categorie, gruppi, categorie con gruppi.
+**Vista della lista.** Premi Select nella lista su un plugin non installato, oppure usa le Impostazioni. Ce ne sono otto: lista classica, categorie, categorie con cartelle, schede, elenco e dettagli, per stato, dalla A alla Z, per autore.
 
 **I plugin per un solo gioco** non sono in questa lista. Stanno in *Plugin per i giochi*: per titolo, oppure tutti insieme nella scheda *Per plugin*.
 
 **Aggiornamenti.** Da *Plugin Vita* l'app legge la lista di questo repository e aggiorna solo i plugin che hai installato.
+
+**AutoPlugin si aggiorna da sola.** All'avvio cerca su GitHub una versione più nuova. Se c'è la scarica, controlla ogni file, la installa e si riavvia. Il tasto indietro durante il download rimanda al giorno dopo. Se la console si spegne a metà, alla riapertura riprende da dove era.
+
+**Anche le app.** Una volta al giorno le app installate da *Strumenti Vita* vengono portate all'ultima versione. Per quelle che avevi già, l'app chiede una volta sola. Restano a mano Adrenaline (nella sua cartella c'è il firmware PSP) e le app che chiedono conferma prima di installarsi. Tutto si spegne in *Impostazioni > Aggiornamenti*, dove c'è anche *Aggiorna tutto adesso*.
 
 ## Plugin PSP
 

@@ -66,7 +66,7 @@ The bar at the bottom always shows what works on the page you are on. When somet
 
 Choose a plugin and press Cross. If it is for one game, the app asks which. `config.txt` is written only after every file has been downloaded and copied.
 
-**Groups.** Plugins about the same thing share a page: the Quick Menus and their add-ons, Bluetooth Turbo and its codecs, the versions of rePatch and others. The recommended version is already marked, and the difference between the versions is written under it.
+**Folders.** In the view *Categories + folders* plugins about the same thing share a page: the Quick Menus and their add-ons, Bluetooth Turbo and its codecs, the versions of rePatch and others. The recommended version is already marked, and the difference between the versions is written under it.
 
 **Plugins manager.** Every line of `config.txt`, on or off, also of plugins the app does not know.
 
@@ -74,11 +74,15 @@ Choose a plugin and press Cross. If it is for one game, the app asks which. `con
 
 **Lights.** Green: installed. Yellow: installed but turned off (its line in config.txt has a #). Orange: something is missing, reinstall it. Only a ring: not installed.
 
-**List view.** Press Select in the list on a plugin that is not installed, or use Settings. There are four: classic list, categories, groups, categories with groups.
+**List view.** Press Select in the list on a plugin that is not installed, or use Settings. There are eight: classic list, categories, categories with folders, cards, list and details, by state, A to Z, by author.
 
 **Plugins for single games** are not in this list. They are in *Plugins by game*: by title, or all together in the tab *By plugin*.
 
 **Updates.** *Vita plugins > Check for plugin updates* reads the list of this repository and updates only what you have installed.
+
+**AutoPlugin updates itself.** At start it looks for a newer version on GitHub. If there is one it downloads it, checks every file, installs it and restarts. The back button during the download puts it off to the next day. If the console goes off half way, it goes on from there the next time you open it.
+
+**The apps too.** Once a day the apps installed from *Vita tools* are brought to their latest version. About the ones you already had, the app asks once. Adrenaline (its folder holds the PSP firmware) and the apps that ask before installing are left to you. *Settings > Updates* turns all this off, and has *Update everything now*.
 
 ## PSP plugins
 

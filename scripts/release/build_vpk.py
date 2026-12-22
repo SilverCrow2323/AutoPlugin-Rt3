@@ -86,11 +86,19 @@ def main() -> None:
     major, minor, sfo_version = parse_release_version(args.version)
     validate_version(major, minor, sfo_version)
 
+    # the app compares this one with the releases: a wrong one would make it update for ever
+    release = re.search(r'APP_RELEASE\s*=\s*"([^"]+)"', SHARED_LUA.read_text(encoding="utf-8"))
+    if not release or release.group(1) != args.version.removeprefix("v"):
+        raise SystemExit(f"APP_RELEASE in git/shared.lua non è {args.version}.")
+
     required = [
         "eboot.bin",
         "sce_sys/param.sfo",
         "sce_sys/icon0.png",
         "script.lua",
+        "git/release.lua",
+        "git/apply.lua",
+        "scripts/update.lua",
         "scripts/psvita/autoplugin.lua",
         "scripts/psvita/info.lua",
         "scripts/ui.lua",
@@ -120,6 +128,7 @@ def main() -> None:
         vpk_path.unlink()
 
     with zipfile.ZipFile(vpk_path, "w", compression=zipfile.ZIP_DEFLATED, compresslevel=9) as archive:
+        listed = []
         for source in sorted(APP_DIR.rglob("*")):
             if not source.is_file():
                 continue
@@ -133,6 +142,9 @@ def main() -> None:
             mode = stat.S_IMODE(source.stat().st_mode)
             info.external_attr = (stat.S_IFREG | mode) << 16
             archive.writestr(info, source.read_bytes(), compress_type=zipfile.ZIP_DEFLATED, compresslevel=9)
+            listed.append(f"{source.stat().st_size} {relative}\n")
+        # what the app looks at before it replaces itself (AUTOPLUG2/git/apply.lua)
+        archive.writestr("git/files.txt", "".join(listed), compress_type=zipfile.ZIP_DEFLATED, compresslevel=9)
 
     with zipfile.ZipFile(vpk_path, "r") as archive:
         corrupt = archive.testzip()

@@ -34,20 +34,29 @@ function hub_plugins()
 		local obj = plugins[i]
 		local adrenaline = obj.path == "adrenaline_kernel.skprx" and not files.exists("ux0:app/PSPEMUCFW")
 		if not obj.REMOVE and not adrenaline then
-			if not obj.group or __VIEW == 1 or __VIEW == 2 then list[#list+1] = obj
+			if not obj.group or __VIEW != 3 then list[#list+1] = obj
 			elseif obj.group.members[1].obj == obj then list[#list+1] = group_row(obj.group) end
 		end
 	end
 	return list
 end
 
--- 1 one list, 2 categories, 3 one list with groups, 4 categories and groups
-__VIEW = tonumber(ini.read(__PATH_INI,"VIEW","plugins","4")) or 4
-function view_name() return T("RT_VIEW_"..__VIEW) end
-function view_next()
-	__VIEW = __VIEW % 4 + 1
-	ini.write(__PATH_INI,"VIEW","plugins",tostring(__VIEW))
+-- 1 one list, 2 categories, 3 categories with the similar ones in a folder, 4 cards, 5 list and details, 6 by state, 7 A to Z, 8 by author
+VIEWS = 8
+local SECTIONS = { "", "cat", "cat", "", "", "state", "letter", "author" }
+local BY_CATEGORY = { false, true, true, true, true, false, false, false }	-- one tab for each category
+__VIEW = tonumber(ini.read(__PATH_INI,"VIEW","list","0")) or 0
+if __VIEW < 1 or __VIEW > VIEWS then
+	-- up to beta 9: 3 was one list with groups, 4 categories with groups
+	local old = tonumber(ini.read(__PATH_INI,"VIEW","plugins","4")) or 4
+	__VIEW = old >= 3 and 3 or old
 end
+function view_name() return T("RT_VIEW_"..__VIEW) end
+function view_set(n)
+	__VIEW = n
+	ini.write(__PATH_INI,"VIEW","list",tostring(n))
+end
+function view_next() view_set(__VIEW % VIEWS + 1) end
 
 function game_only(obj)
 	if not obj.isgroup then return obj.games != nil end
@@ -55,9 +64,63 @@ function game_only(obj)
 	return true
 end
 
+-- The list again, with a title above each part
+function view_sections(list, kind, states)
+	if kind == "" then return list end
+	local names, icons, parts, order = {}, {}, {}, {}
+	local function put(key, name, icon, obj)
+		if not parts[key] then parts[key] = {} names[key], icons[key] = name, icon order[#order+1] = key end
+		parts[key][#parts[key]+1] = obj
+	end
+	for i=1, #list do
+		local obj = list[i]
+		if kind == "cat" then put(obj.cat, T("HUB_CAT_"..obj.cat), ICON[CAT_ICON[obj.cat]], obj)
+		elseif kind == "state" then
+			local st = states[obj.KEY]
+			put(st, st == "off" and T("HUB_STATE_OFF") or (state_text(st)), nil, obj)
+		elseif kind == "letter" then
+			local c = plugin_title(obj):match("%w")
+			c = c and c:upper() or "#"
+			if c:match("%d") then c = "0-9" end
+			put(c, c, nil, obj)
+		else
+			local who = plugin_author(obj)
+			-- "by A & B", "by A, mod by B": under the first one
+			who = who:gsub("%s*[,&/(].*$",""):gsub("%s+and%s.*$",""):gsub("%s+mod%s.*$","")
+			if who == "" then who = T("RT_VIEW_NOBODY") end
+			put(who:lower(), who, nil, obj)
+		end
+	end
+	local rank = { on = 1, idle = 2, part = 3, off = 4 }
+	if kind == "cat" then
+		rank = {}
+		for i=1, #ALL_TABS do rank[ALL_TABS[i]] = i end
+	end
+	local nobody = T("RT_VIEW_NOBODY"):lower()
+	table.sort(order, function (a, b)
+		if kind == "cat" or kind == "state" then return rank[a] < rank[b] end
+		if (a == nobody) != (b == nobody) then return b == nobody end
+		return a < b
+	end)
+	local rows = {}
+	for i=1, #order do
+		local part = parts[order[i]]
+		if kind != "cat" then table.sort(part, function (a, b)
+			local x, y = plugin_title(a):lower(), plugin_title(b):lower()
+			if x == y then return a.KEY < b.KEY end
+			return x < y
+		end) end
+		rows[#rows+1] = { head = names[order[i]], icon = icons[order[i]] }
+		for j=1, #part do rows[#rows+1] = part[j] end
+	end
+	return rows
+end
+
 function autoplugin()
 
-	local TABS = (__VIEW == 1 or __VIEW == 3) and { "ALL", "ON" } or ALL_TABS
+	local TABS = BY_CATEGORY[__VIEW] and ALL_TABS or { "ALL", "ON" }
+	local grid, split = __VIEW == 4, __VIEW == 5
+	local card = nil	-- what the details at the side say, made again only when the row changes
 
 	local all, states = hub_plugins(), {}
 	local tab, query = 1, ""
@@ -67,6 +130,7 @@ function autoplugin()
 	local limit, xdesc = 9, 15
 
 	local function refresh_states()
+		card = nil
 		for i=1, #all do states[all[i].KEY] = all[i].isgroup and group_state(all[i].group) or plugin_look(all[i]) end
 	end
 
@@ -86,27 +150,15 @@ function autoplugin()
 			end
 			if ok then list[#list+1] = obj end
 		end
-		-- everything together: one section for each category, when the view has them
-		if q == "" and #TABS > 2 and (TABS[tab] == "ALL" or TABS[tab] == "ON") then
-			local rows = {}
-			for c=3, #ALL_TABS do
-				local first = true
-				for i=1, #list do
-					if list[i].cat == ALL_TABS[c] then
-						if first then rows[#rows+1] = { head = T("HUB_CAT_"..ALL_TABS[c]), icon = ICON[CAT_ICON[ALL_TABS[c]]] } first = false end
-						rows[#rows+1] = list[i]
-					end
-				end
-			end
-			list = rows
-		end
+		-- everything together: the sections of the view
+		if q == "" and (TABS[tab] == "ALL" or TABS[tab] == "ON") then list = view_sections(list, SECTIONS[__VIEW], states) end
 		for i=1, #list do
 			if not list[i].head then
 				count += 1
 				place[i] = count
 			end
 		end
-		scroll = newScroll(list, limit)
+		scroll = newScroll(list, grid and math.max(#list,1) or limit)
 		-- stay on the same row when it is still there
 		if keep and sel <= #list and lim <= #list then scroll.sel, scroll.ini, scroll.lim = sel, ini, lim scroll:settle() end
 		xdesc = 15
@@ -139,42 +191,19 @@ function autoplugin()
 		os.message(text)
 	end
 
-	refresh_states()
-	rebuild()
-	buttons.interval(10,6)
-
-	while true do
-		buttons.read()
-		if change or ReloadConfig then buttons.homepopup(0) else buttons.homepopup(1) end
-
-		if back2 then back2:blit(0,0) end
-		if snow then stars.render() end
-		wave:blit(0.7,50)
-
-		-- Title
-		ui.bar(44)
-		screen.print(400,13,LANGUAGE["MENU_PSVITA_INSTALL_PLUGINS"],1.0,ui.text,0x0,__ACENTER)
-		screen.print(742,13,count > 0 and ((place[scroll.sel] or 1).." / "..count) or "0",0.9,ui.cyan,0x0,__ARIGHT)
-		if query != "" then screen.print(15,13,"\""..query.."\"",0.9,ui.cyan,0x0,__ALEFT,280)
-		elseif nmarked > 0 then screen.print(15,13,T("HUB_MARKED", nmarked),0.9,ui.cyan,0x0,__ALEFT) end
-
-		-- One row of categories, the current one always in the middle
-		screen.print(480,55,T("HUB_CAT_"..TABS[tab]),1.0,ui.cyan,0x0,__ACENTER)
-		local half = screen.textwidth(T("HUB_CAT_"..TABS[tab]),1.0)/2 + 28
-		local xl, xr = 480-half, 480+half
-		for d=1, math.min(4,#TABS-1) do
-			local prev, nxt = tab-d, tab+d
-			if prev < 1 then prev += #TABS end
-			if nxt > #TABS then nxt -= #TABS end
-			local tl, tr = T("HUB_CAT_"..TABS[prev]), T("HUB_CAT_"..TABS[nxt])
-			if xl - screen.textwidth(tl,0.8) > 40 then screen.print(xl,57,tl,0.8,ui.dim,0x0,__ARIGHT) end
-			if xr + screen.textwidth(tr,0.8) < 920 then screen.print(xr,57,tr,0.8,ui.dim,0x0,__ALEFT) end
-			xl -= screen.textwidth(tl,0.8) + 24
-			xr += screen.textwidth(tr,0.8) + 24
+	-- Who made it, and in which games it is
+	local function about(obj)
+		local info = obj.isgroup and T("RT_G_ROW",#obj.group.members) or plugin_author(obj)
+		local pick = not obj.isgroup and plugin_pick(obj)
+		if pick then
+			local games = plugin_games(obj)
+			local where = #games > 0 and (T("HUB_ACTIVE_IN")..": "..table.concat(games,", ")) or (pick == "list" and table.concat(obj.games,"  ") or T(pick == "all" and "HUB_PICK_ANY" or "HUB_PICK_GAME"))
+			info = info != "" and (info.."  -  "..where) or where
 		end
-		if buttonskey2 then buttonskey2:blitsprite(10,53,2) buttonskey2:blitsprite(930,53,3) end
+		return info
+	end
 
-		-- List
+	local function paint_rows()
 		local y = 88
 		for i=scroll.ini, scroll.lim do
 			local obj = list[i]
@@ -193,8 +222,6 @@ function autoplugin()
 			end
 			y += 38
 		end
-		if #list == 0 then screen.print(480,230,T("HUB_EMPTY"),1.0,ui.text,ui.red,__ACENTER) end
-
 		if #list > limit then
 			local ybar, h = 81, limit*38
 			draw.fillrect(950,ybar,6,h,color.shine)
@@ -202,9 +229,113 @@ function autoplugin()
 			draw.fillrect(950,ybar+(h-size)*(scroll.sel-1)/(#list-1),6,size,ui.cyan)
 		end
 
+	end
+
+	-- Cards, three in a row and four rows
+	local top = 0
+	local function paint_grid()
+		local row = math.floor((scroll.sel-1)/3)
+		if row < top then top = row elseif row > top+3 then top = row-3 end
+		for i=top*3+1, math.min(#list,top*3+12) do
+			local obj, on = list[i], i == scroll.sel
+			local x, y = 14 + ((i-1)%3)*312, 82 + (math.floor((i-1)/3)-top)*87
+			local state, tint = state_text(states[obj.KEY])
+			draw.fillrect(x,y,304,81,on and ui.sel or ui.panel)
+			ui.frame(x,y,304,81,on and ui.cyan or ui.line)
+			if marked[obj.KEY] then draw.fillrect(x,y,5,81,ui.cyan) end
+			ui.led(x+22,y+22,states[obj.KEY])
+			screen.print(x+40,y+12,plugin_title(obj),0.95,ui.by_state and states[obj.KEY] != "off" and tint or ui.text,0x0,__ALEFT,254)
+			screen.print(x+40,y+36,plugin_author(obj),0.75,ui.dim,0x0,__ALEFT,254)
+			if ui.small then ui.small:blitsprite(x+8,y+46,ICON[CAT_ICON[obj.cat]] or 0) end
+			screen.print(x+40,y+57,obj.v or "",0.75,ui.dim,0x0,__ALEFT,110)
+			if states[obj.KEY] != "off" then screen.print(x+294,y+57,state,0.75,tint,0x0,__ARIGHT,140) end
+		end
+		local lines = math.ceil(#list/3)
+		if lines > 4 then
+			local size = math.max(342*4/lines,16)
+			draw.fillrect(950,82,6,342,color.shine)
+			draw.fillrect(950,82+(342-size)*row/(lines-1),6,size,ui.cyan)
+		end
+	end
+
+	-- Names on the left, everything about the selected one on the right
+	local function paint_split()
+		local y = 88
+		for i=scroll.ini, scroll.lim do
+			local obj = list[i]
+			if obj then
+				local _, tint = state_text(states[obj.KEY])
+				if i == scroll.sel then ui.row(5,y-7,404,42,true) end
+				if marked[obj.KEY] then draw.fillrect(5,y-7,5,42,ui.cyan) end
+				ui.led(25,y+13,states[obj.KEY])
+				screen.print(44,y+4,plugin_title(obj),1.0,ui.by_state and states[obj.KEY] != "off" and tint or ui.text,0x0,__ALEFT,356)
+			end
+			y += 45
+		end
+		if #list > limit then
+			local size = math.max(405*limit/#list,16)
+			draw.fillrect(414,81,4,405,color.shine)
+			draw.fillrect(414,81+(405-size)*(scroll.sel-1)/(#list-1),4,size,ui.cyan)
+		end
+		local obj = list[scroll.sel]
+		if not obj then return end
+		if not card or card.obj != obj then
+			local clash = {}
+			for i=1, #(obj.clash or {}) do clash[i] = obj.clash[i] end
+			card = { obj = obj, about = about(obj), needs = obj.needs and T("HUB_NEEDS")..": "..table.concat(obj.needs,", "), clash = #clash > 0 and T("HUB_NOT_WITH")..": "..table.concat(clash,", ") }
+		end
+		local state, tint = state_text(states[obj.KEY])
+		draw.fillrect(428,81,518,405,ui.panel)
+		ui.frame(428,81,518,405,ui.line)
+		if ui.small then ui.small:blitsprite(442,94,ICON[CAT_ICON[obj.cat]] or 0) end
+		screen.print(480,98,plugin_title(obj),1.05,ui.cyan,0x0,__ALEFT,452)
+		screen.print(442,130,T("HUB_CAT_"..obj.cat)..(obj.v and obj.v != "" and "   "..obj.v or "")..(obj.old and "   "..T("RT_OLD") or ""),0.8,ui.dim,0x0,__ALEFT,300)
+		screen.print(932,130,states[obj.KEY] == "off" and T("HUB_STATE_OFF") or state,0.8,states[obj.KEY] == "off" and ui.dim or tint,0x0,__ARIGHT,180)
+		draw.fillrect(442,154,490,1,ui.line)
+		local ty = 166
+		ty += ui.wrap(442,ty,obj.desc or "",0.9,ui.text,__ALEFT,490,7) + 12
+		if card.about != "" then ty += ui.wrap(442,ty,card.about,0.8,ui.dim,__ALEFT,490,3) + 8 end
+		if card.needs and ty < 440 then ty += ui.wrap(442,ty,card.needs,0.8,ui.amber,__ALEFT,490,2) + 8 end
+		if card.clash and ty < 440 then ui.wrap(442,ty,card.clash,0.8,ui.red,__ALEFT,490,2) end
+	end
+
+	local function can_switch(obj) return obj and not obj.isgroup and states[obj.KEY] != "off" and plugin_can_switch(obj) end
+
+	local function paint()
+		if back2 then back2:blit(0,0) end
+		if snow and not ui.still then stars.render() end
+		wave:blit(0.7,50)
+
+		-- Title
+		ui.bar(44)
+		screen.print(400,13,LANGUAGE["MENU_PSVITA_INSTALL_PLUGINS"],1.0,ui.text,0x0,__ACENTER)
+		screen.print(742,13,count > 0 and ((place[scroll.sel] or 1).." / "..count) or "0",0.9,ui.cyan,0x0,__ARIGHT)
+		if query != "" then screen.print(15,13,"\""..query.."\"",0.9,ui.cyan,0x0,__ALEFT,280)
+		elseif nmarked > 0 then screen.print(15,13,T("HUB_MARKED", nmarked),0.9,ui.cyan,0x0,__ALEFT) end
+
+		-- One row of categories, the current one always in the middle
+		screen.print(480,55,T("HUB_CAT_"..TABS[tab]),1.0,ui.cyan,0x0,__ACENTER)
+		local half = screen.textwidth(T("HUB_CAT_"..TABS[tab]),1.0)/2 + 28
+		local xl, xr = 480-half, 480+half
+		for d=1, math.min(4,#TABS-1) do
+			local prev, nxt = tab-d, tab+d
+			if prev < 1 then prev += #TABS end
+			if nxt > #TABS then nxt -= #TABS end
+			local tl, tr = T("HUB_CAT_"..TABS[prev]), T("HUB_CAT_"..TABS[nxt])
+			if d*2 < #TABS and xl - screen.textwidth(tl,0.8) > 40 then screen.print(xl,57,tl,0.8,ui.dim,0x0,__ARIGHT) end
+			if d*2 <= #TABS and xr + screen.textwidth(tr,0.8) < 920 then screen.print(xr,57,tr,0.8,ui.dim,0x0,__ALEFT) end
+			xl -= screen.textwidth(tl,0.8) + 24
+			xr += screen.textwidth(tr,0.8) + 24
+		end
+		if buttonskey2 then buttonskey2:blitsprite(10,53,2) buttonskey2:blitsprite(930,53,3) end
+
+		if grid then paint_grid() elseif split then paint_split() else paint_rows() end
+		if #list == 0 then screen.print(480,230,T("HUB_EMPTY"),1.0,ui.text,ui.red,__ACENTER) end
+
+
 		-- Description of the selected plugin
 		local obj = list[scroll.sel]
-		if obj then
+		if obj and not split then
 			local desc = obj.desc or ""
 			local tint = ui.cyan
 			if ui.by_state and states[obj.KEY] != "off" then local _, c = state_text(states[obj.KEY]) tint = c end
@@ -213,18 +344,11 @@ function autoplugin()
 			else
 				screen.print(480,440,desc,1.0,tint,0x0,__ACENTER)
 			end
-			local info = obj.isgroup and T("RT_G_ROW",#obj.group.members) or plugin_author(obj)
-			local pick = not obj.isgroup and plugin_pick(obj)
-			if pick then
-				local games = plugin_games(obj)
-				local where = #games > 0 and (T("HUB_ACTIVE_IN")..": "..table.concat(games,", ")) or (pick == "list" and table.concat(obj.games,"  ") or T(pick == "all" and "HUB_PICK_ANY" or "HUB_PICK_GAME"))
-				info = info != "" and (info.."  -  "..where) or where
-			end
-			screen.print(480,468,info,0.8,ui.dim,0x0,__ACENTER,920)
+			screen.print(480,468,about(obj),0.8,ui.dim,0x0,__ACENTER,920)
 		end
 
 		-- Buttons. Select turns an installed plugin on or off; on the other rows it searches
-		local can = obj and not obj.isgroup and states[obj.KEY] != "off" and plugin_can_switch(obj)
+		local can = can_switch(obj)
 		local keys = { {scancel, T("STRING_BACK")} }
 		if obj then
 			keys[2] = {saccept, obj.isgroup and T("RT_OPEN") or states[obj.KEY] == "off" and T("HUB_INSTALL") or T("HUB_ACTIONS")}
@@ -235,16 +359,40 @@ function autoplugin()
 		end
 		ui.keys(keys,nmarked > 0 and T("HUB_ACTIONS") or LANGUAGE["STRING_CLOSE"],can and T(states[obj.KEY] == "idle" and "HUB_TURN_ON" or "HUB_TURN_OFF") or T("RT_SEARCH_VIEW"))
 
+	end
+
+	refresh_states()
+	rebuild()
+	buttons.interval(10,6)
+
+	while true do
+		buttons.read()
+		if change or ReloadConfig then buttons.homepopup(0) else buttons.homepopup(1) end
+
+		paint()
+		local obj = list[scroll.sel]
+		local can = can_switch(obj)
 		screen.flip()
 
 		-- Controls
-		if buttons.up or buttons.analogly < -60 then if scroll:up() then xdesc = 15 end end
-		if buttons.down or buttons.analogly > 60 then if scroll:down() then xdesc = 15 end end
+		if grid then
+			local at = scroll.sel
+			local want = at
+			if buttons.left then want = at-1 elseif buttons.right then want = at+1
+			elseif ui.up() then want = at > 3 and at-3 or at
+			elseif ui.down() then want = (at+3 <= #list or math.floor((at-1)/3) < math.floor((#list-1)/3)) and math.min(at+3,#list) or at end
+			while scroll.sel < want and scroll:down() do xdesc = 15 end
+			while scroll.sel > want and scroll:up() do xdesc = 15 end
+		else
+			if ui.up() then if scroll:up() then xdesc = 15 end end
+			if ui.down() then if scroll:down() then xdesc = 15 end end
+		end
 
-		if buttons.released.l or buttons.released.left then
+		-- among the cards left and right change card
+		if buttons.released.l or (buttons.released.left and not grid) then
 			tab = tab - 1 if tab < 1 then tab = #TABS end
 			rebuild()
-		elseif buttons.released.r or buttons.released.right then
+		elseif buttons.released.r or (buttons.released.right and not grid) then
 			tab = tab + 1 if tab > #TABS then tab = 1 end
 			rebuild()
 		end
@@ -263,7 +411,7 @@ function autoplugin()
 		end
 
 		if buttons.accept and obj then
-			if obj.isgroup then group_page(obj.group) else plugin_action(obj) end
+			if obj.isgroup then group_page(obj.group, { x = 5, y = 81+(scroll.sel-scroll.ini)*38, w = 938, h = 36, paint = paint }) else plugin_action(obj) end
 			refresh_states()
 			rebuild(true)
 		end
@@ -282,14 +430,13 @@ function autoplugin()
 			rebuild(true)
 		elseif buttons.released.select then
 			local items = { T("HUB_SEARCH") }
-			for i=1, 4 do items[i+1] = T("RT_VIEW")..": "..T("RT_VIEW_"..i)..(i == __VIEW and "  <" or "") end
+			for i=1, VIEWS do items[i+1] = T("RT_VIEW")..": "..T("RT_VIEW_"..i)..(i == __VIEW and "  <" or "") end
 			local n = popup_menu(T("RT_SEARCH_VIEW"), items)
 			if n == 1 then
 				local text = osk.init(T("HUB_SEARCH"), query)
 				if text != nil then query = text rebuild() end
 			elseif n and n-1 != __VIEW then
-				__VIEW = n-1
-				ini.write(__PATH_INI,"VIEW","plugins",tostring(__VIEW))
+				view_set(n-1)
 				return autoplugin()
 			end
 		end

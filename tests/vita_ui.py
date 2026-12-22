@@ -104,7 +104,7 @@ class App(Vita):
         for f in ('scripts/language.lua','scripts/commons.lua','scripts/scroll.lua','scripts/ui.lua','addons/wave.lua','addons/stars.lua','scripts/tai.lua'):
             s.run(f)
         s.lua.execute('__PATH_INI="ux0:data/AUTOPLUGRT/config.ini" ui.load() wave={blit=function() end} snow=false tai.load()')
-        for f in ('scripts/psvita/menu_psvita.lua','scripts/extras/menu_extras.lua','scripts/psp/psp.lua','scripts/settings/menu_settings.lua','scripts/extras/downloads.lua','scripts/extras/apps.lua','scripts/extras/appmanager.lua'): s.run(f)
+        for f in ('scripts/psvita/menu_psvita.lua','scripts/extras/menu_extras.lua','scripts/psp/psp.lua','scripts/settings/menu_settings.lua','scripts/extras/downloads.lua','scripts/extras/apps.lua','scripts/update.lua','scripts/extras/appmanager.lua'): s.run(f)
         s.lua.execute('snow=false img2splashbin=function() end')
     def start(s,keys=()):
         """Runs script.lua itself, like the Vita does; the thread gets a Lua state of its own."""

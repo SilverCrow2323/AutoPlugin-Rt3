@@ -24,6 +24,15 @@ back = image.load("imgs/back1.png")
 back2 = image.load("imgs/back2.png")
 
 dofile("git/shared.lua")
+
+-- An update that was left half way goes on from where it was
+if files.exists("ux0:data/AUTOPLUGRT/updates/ready.txt") and files.exists("ux0:data/AUTOPLUGRT/updates/apply.lua") then
+	dofile("ux0:data/AUTOPLUGRT/updates/apply.lua")
+	if update_apply() then os.restart() end
+end
+files.delete("ux0:data/AUTOPLUGRT/updates/self.txt")
+files.delete("ux0:data/AUTOPLUGRT/updates/apps.txt")
+
 PLUGINS_PORT = channel.new("PLUGINS_PORT")
 cont_global = atomic.new(0)
 PLUGINS_PORT:push(cont_global)
@@ -140,6 +149,7 @@ dofile("scripts/extras/menu_extras.lua")
 dofile("scripts/settings/menu_settings.lua")
 dofile("scripts/extras/downloads.lua")
 dofile("scripts/extras/apps.lua")
+dofile("scripts/update.lua")
 dofile("scripts/extras/appmanager.lua")
 
 -- Shown after the logo until the user asks not to see it again
@@ -164,6 +174,7 @@ end
 check_start()
 conflicts_start()
 zeppelin_start()
+update_welcome()
 
 --Main Cycle
 dofile("menu.lua")

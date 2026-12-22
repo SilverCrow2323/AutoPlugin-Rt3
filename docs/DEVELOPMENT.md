@@ -88,3 +88,7 @@ Set `VERSION` in `.github/workflows/release-vita.yml`, write `docs/RELEASE_NOTES
 - records with a menu of their own, or files that are missing, are only listed in the report.
 
 It commits only when the tests pass. `scripts/release/upstream.json` remembers what has been seen, so a plugin removed here does not come back.
+
+## Self update
+
+`git/release.lua` reads the releases of GitHub, `scripts/update.lua` downloads and checks, `git/apply.lua` puts the files in place from a copy in `ux0:data/AUTOPLUGRT/updates/`. For a new release change three things together: `VERSION` in the workflow, `APP_RELEASE` in `AUTOPLUG2/git/shared.lua` and the changelog; the build stops when the first two differ. `build_vpk.py` writes `git/files.txt` (size and name of every file), which the app checks before it replaces itself.

@@ -139,8 +139,31 @@ function group_apply(group, want)
 	return true
 end
 
-function group_page(group)
-	local want = group_start(group)
+-- What the page says about each plugin. Asking the config at every frame is what made it slow
+local function look_inside(group)
+	local seen = {}
+	for i=1, #group.members do
+		local obj = group.members[i].obj
+		local out, rivals, fights = {}, plugin_rivals(obj), plugin_clashes(obj)
+		for j=1, #rivals do out[j] = plugin_title(rivals[j]) end
+		for j=1, #fights do
+			local inside = false
+			for k=1, #group.members do if group.members[k].obj.path:lower() == fights[j]:lower() then inside = true end end
+			if not inside then out[#out+1] = fights[j] end
+		end
+		seen[i] = { state = plugin_state(obj), look = plugin_look(obj), title = (plugin_title(obj):gsub("^%(QuickMenuReborn%)%s*(.+)$","%1"):gsub("^%((.+)%)$","%1")),
+			fights = #out > 0 and T("HUB_NOT_WITH")..": "..table.concat(out,", ") or nil }
+	end
+	return seen
+end
+
+-- from: the row it opens from, see ui.zoom. Inside nothing moves in the background
+function group_page(group, from)
+	local before = ui.still
+	ui.still = true
+	from = from or { x = 20, y = 253, w = 920, h = 38, paint = ui.back }
+	ui.zoom(from, group_name(group))
+	local want, seen = group_start(group), look_inside(group)
 	local scroll, limit = newScroll(group.members,7), 7
 	for i=1, #group.members do if is_best(group, group.members[i].key) then for _=2, i do scroll:down() end break end end
 	buttons.interval(10,6)
@@ -152,7 +175,7 @@ function group_page(group)
 		for i=scroll.ini, scroll.lim do
 			local m = group.members[i]
 			if m then
-				local state, indent = plugin_state(m.obj), m.needs and 26 or 0
+				local state, indent = seen[i].state, m.needs and 26 or 0
 				local on = want[m.key] == true
 				if on != (state == "on") then pending = true end
 				ui.row(20,y,920,38,i == scroll.sel)
@@ -163,10 +186,10 @@ function group_page(group)
 					draw.rect(40+indent,y+11,16,16,on and ui.cyan or ui.dim)
 					if on then draw.fillrect(43+indent,y+14,10,10,ui.cyan) end
 				end
-				screen.print(72+indent,y+10,(plugin_title(m.obj):gsub("^%(QuickMenuReborn%)%s*(.+)$","%1"):gsub("^%((.+)%)$","%1")),1.0,on and ui.text or ui.dim,0x0,__ALEFT,450)
+				screen.print(72+indent,y+10,seen[i].title,1.0,on and ui.text or ui.dim,0x0,__ALEFT,450)
 				screen.print(690,y+12,m.obj.v or "",0.8,ui.dim,0x0,__ARIGHT,150)
 				local tag, tint = "", ui.cyan
-				if plugin_look(m.obj) != "off" then tag, tint = state_text(plugin_look(m.obj))
+				if seen[i].look != "off" then tag, tint = state_text(seen[i].look)
 				elseif is_best(group, m.key) then tag, tint = T("RT_G_BEST"), ui.magenta
 				elseif m.needs then tag, tint = T("RT_G_ADDON"), ui.dim
 				elseif m.obj.old then tag, tint = T("RT_OLD"), ui.dim end
@@ -183,16 +206,7 @@ function group_page(group)
 			local ty = 354
 			if note != "" then ty += ui.wrap(34,ty,note,0.95,ui.cyan,__ALEFT,890,2) + 6 end
 			ui.wrap(34,ty,m.obj.desc or "",0.85,ui.text,__ALEFT,890,note != "" and 3 or 5)
-			local fights = plugin_clashes(m.obj)
-			local out = {}
-			local rivals = plugin_rivals(m.obj)
-			for i=1, #rivals do out[i] = plugin_title(rivals[i]) end
-			for i=1, #fights do
-				local inside = false
-				for j=1, #group.members do if group.members[j].obj.path:lower() == fights[i]:lower() then inside = true end end
-				if not inside then out[#out+1] = fights[i] end
-			end
-			if #out > 0 then screen.print(34,474,T("HUB_NOT_WITH")..": "..table.concat(out,", "),0.85,ui.red,0x0,__ALEFT,890) end
+			if seen[scroll.sel].fights then screen.print(34,474,seen[scroll.sel].fights,0.85,ui.red,0x0,__ALEFT,890) end
 		end
 		ui.footer({ {scancel,T("STRING_BACK")}, {saccept,T("RT_G_SELECT")}, {__TRIANGLE,T("HUB_DETAILS")}, {__SQUARE,T("RT_G_APPLY")} }, T("STRING_CLOSE"))
 		screen.flip()
@@ -200,13 +214,17 @@ function group_page(group)
 		if ui.up() then scroll:up() end
 		if ui.down() then scroll:down() end
 		if buttons.cancel then
-			if not pending or group_state(group) == "off" or os.message(T("RT_G_LEAVE"),1) == 1 then return end
+			if not pending or group_state(group) == "off" or os.message(T("RT_G_LEAVE"),1) == 1 then
+				ui.zoom(from, group_name(group), true)
+				ui.still = before
+				return
+			end
 		end
 		if m and buttons.accept then group_choose(group, want, m.key, not want[m.key]) end
-		if m and buttons.released.triangle then plugin_info(m.obj) end
+		if m and buttons.released.triangle then plugin_info(m.obj) seen = look_inside(group) end
 		if buttons.released.square and pending then
 			group_apply(group, want)
-			want = group_start(group)
+			want, seen = group_start(group), look_inside(group)
 		end
 		if buttons.start then exit_bye_bye() end
 		vol_mp3()

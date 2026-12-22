@@ -66,6 +66,11 @@ function onNetGetFile(size,written,speed)
 	ui.back()
 	local many = (size or 0) > 0
 	ui.wait(tostring(__file or ""), tostring(files.sizeformat(written or 0))..(many and " / "..tostring(files.sizeformat(size)) or ""), many and written/size or nil)
+	-- the downloads that start by themselves can be put off
+	if __later then
+		buttons.read()
+		if buttons.cancel then __later = "stop" return 0 end
+	end
 	return 1
 end
 
