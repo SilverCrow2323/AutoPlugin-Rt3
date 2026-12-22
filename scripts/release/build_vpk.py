@@ -7,7 +7,9 @@ import hashlib
 import re
 import stat
 import struct
+import time
 import zipfile
+import zlib
 from pathlib import Path
 
 from sync_catalog import stripped
@@ -98,6 +100,8 @@ def main() -> None:
         "script.lua",
         "git/release.lua",
         "git/apply.lua",
+        "git/sha256.lua",
+        "scripts/report.lua",
         "scripts/update.lua",
         "scripts/qr.lua",
         "plugins/credits.lua",
@@ -144,9 +148,13 @@ def main() -> None:
             mode = stat.S_IMODE(source.stat().st_mode)
             info.external_attr = (stat.S_IFREG | mode) << 16
             archive.writestr(info, source.read_bytes(), compress_type=zipfile.ZIP_DEFLATED, compresslevel=9)
-            listed.append(f"{source.stat().st_size} {relative}\n")
+            listed.append(f"{source.stat().st_size} {zlib.crc32(source.read_bytes()):08x} {relative}\n")
         # what the app looks at before it replaces itself (AUTOPLUG2/git/apply.lua)
-        archive.writestr("git/files.txt", "".join(listed), compress_type=zipfile.ZIP_DEFLATED, compresslevel=9)
+        # a regular file like all the others, with the date of this build
+        info = zipfile.ZipInfo("git/files.txt", time.localtime()[:6])
+        info.compress_type = zipfile.ZIP_DEFLATED
+        info.external_attr = (stat.S_IFREG | 0o644) << 16
+        archive.writestr(info, "".join(listed), compress_type=zipfile.ZIP_DEFLATED, compresslevel=9)
 
     with zipfile.ZipFile(vpk_path, "r") as archive:
         corrupt = archive.testzip()
@@ -154,6 +162,9 @@ def main() -> None:
             vpk_path.unlink(missing_ok=True)
             raise SystemExit(f"VPK non integro: errore durante il test di {corrupt}")
         names = set(archive.namelist())
+        kinds = {i.external_attr >> 28 for i in archive.infolist()}
+        if kinds != {stat.S_IFREG >> 12}:
+            raise SystemExit("VPK con voci che non sono file normali.")
         missing_in_archive = sorted(set(required) - names)
         if missing_in_archive:
             vpk_path.unlink(missing_ok=True)
@@ -162,6 +173,8 @@ def main() -> None:
     digest = hashlib.sha256(vpk_path.read_bytes()).hexdigest()
     checksum_path = vpk_path.with_suffix(vpk_path.suffix + ".sha256")
     checksum_path.write_text(f"{digest}  {vpk_path.name}\n", encoding="ascii")
+    # the same list as inside: GitHub gives its SHA-256, and the app refuses a package that holds another one
+    vpk_path.with_suffix(vpk_path.suffix + ".files.txt").write_bytes("".join(listed).encode("utf-8"))
     print(f"VPK creato: {vpk_path}")
     print(f"APP_VER: {sfo_version}")
     print(f"Dimensione: {vpk_path.stat().st_size} byte")

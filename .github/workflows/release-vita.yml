@@ -10,7 +10,7 @@ permissions:
   contents: write
 
 env:
-  VERSION: 3.0.0-beta.10
+  VERSION: 3.0.0
 
 concurrency:
   group: vita-vpk-release
@@ -43,7 +43,7 @@ jobs:
           python3 scripts/release/build_vpk.py --version "$VERSION" --edition standard --output dist
           python3 scripts/release/build_vpk.py --version "$VERSION" --edition full --output dist
 
-      - name: Publish GitHub prerelease
+      - name: Publish GitHub release
         uses: softprops/action-gh-release@v2
         with:
           tag_name: v${{ env.VERSION }}
@@ -53,8 +53,9 @@ jobs:
           files: |
             dist/*.vpk
             dist/*.vpk.sha256
+            dist/*.vpk.files.txt
           fail_on_unmatched_files: true
-          prerelease: true
-          make_latest: false
+          prerelease: ${{ contains(env.VERSION, '-') }}
+          make_latest: ${{ !contains(env.VERSION, '-') }}
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

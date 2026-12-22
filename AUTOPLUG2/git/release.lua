@@ -49,7 +49,8 @@ function release_read(path)
 		while true do
 			local s, e, url = chunk:find('"browser_download_url":%s*"([^"]+)"', from)
 			if not s then break end
-			rel.files[#rel.files+1] = { name = url:match("([^/]+)$"), size = tonumber(chunk:sub(from,s):match('.*"size":%s*(%d+)')) or 0, url = url }
+			rel.files[#rel.files+1] = { name = url:match("([^/]+)$"), size = tonumber(chunk:sub(from,s):match('.*"size":%s*(%d+)')) or 0,
+				sha = chunk:sub(from,s):match('.*"digest":%s*"sha256:(%x+)"'), url = url }
 			from = e
 		end
 		list[#list+1] = rel

@@ -25,10 +25,10 @@ back2 = image.load("imgs/back2.png")
 
 dofile("git/shared.lua")
 
--- An update that was left half way goes on from where it was
-if files.exists("ux0:data/AUTOPLUGRT/updates/ready.txt") and files.exists("ux0:data/AUTOPLUGRT/updates/apply.lua") then
+-- An update that was left half way goes on from where it was; one that does not start makes way for the old version
+if files.exists("ux0:data/AUTOPLUGRT/updates/apply.lua") then
 	dofile("ux0:data/AUTOPLUGRT/updates/apply.lua")
-	if update_apply() then os.restart() end
+	if update_resume() then os.restart() os.delay(3000) end
 end
 files.delete("ux0:data/AUTOPLUGRT/updates/self.txt")
 files.delete("ux0:data/AUTOPLUGRT/updates/apps.txt")
@@ -62,6 +62,7 @@ end
 
 dofile("addons/stars.lua")
 dofile("scripts/commons.lua")
+dofile("scripts/report.lua")
 dofile("scripts/scroll.lua")
 dofile("scripts/ui.lua")
 ui.load()
@@ -177,4 +178,5 @@ zeppelin_start()
 update_welcome()
 
 --Main Cycle
-dofile("menu.lua")
+-- An error in a page does not close the app: it is written down and the home page comes back
+report_guard(function () dofile("menu.lua") end)

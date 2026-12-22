@@ -9,6 +9,8 @@ ORDER = {
 	{ section = "KERNEL", a = "reVita.skprx", b = { "ds34vita.skprx", "ds4touch.skprx", "vixen.skprx" } },
 	{ section = "KERNEL", a = "reVita_extended.skprx", b = { "ds34vita.skprx", "ds4touch.skprx", "vixen.skprx" } },
 	{ section = "KERNEL", a = "uac_pstv.skprx", b = { "storagemgr.skprx" } },
+	{ section = "KERNEL", a = "storagemgr.skprx", b = { "BootMenu.skprx" }, move = "b" },
+	{ section = "KERNEL", a = "gamesd.skprx", b = { "BootMenu.skprx" }, move = "b" },
 	{ section = "KERNEL", a = "ds3.skprx", b = { "ds3ext.skprx" } },
 	{ section = "KERNEL", a = "vita2tv_usb_fix.skprx", b = { "udcd_uvc.skprx", "udcd_uvc_oled_off.skprx", "udcd_uvc_lcd_off.skprx", "vitastream.skprx", "vitacam.skprx", "vitc.skprx", "psvita_usb_audio_midi.skprx" } },
 	{ section = "NPXS10015", first = "tweaks.suprx" },

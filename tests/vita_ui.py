@@ -101,7 +101,7 @@ class App(Vita):
         s.lua.execute('loadfile=function(p) return loadstring(CONVERT(p),"@"..p) end')
         s.run('git/shared.lua'); s.lua.execute('cont_global=atomic.new(0) __LANG=LANG_ __AUTO=0 __UPDATE=0 _update,_autotai="",""')
         s.lua.execute('back,back2=image.load("imgs/back1.png"),image.load("imgs/back2.png") buttonskey=image.load("imgs/buttons.png",20,20) buttonskey2=image.load("imgs/buttons2.png",20,20) buttonskey3=image.load("imgs/buttons3.png",35,25)')
-        for f in ('scripts/language.lua','scripts/commons.lua','scripts/scroll.lua','scripts/ui.lua','addons/wave.lua','addons/stars.lua','scripts/tai.lua'):
+        for f in ('scripts/language.lua','scripts/commons.lua','scripts/report.lua','scripts/scroll.lua','scripts/ui.lua','addons/wave.lua','addons/stars.lua','scripts/tai.lua'):
             s.run(f)
         s.lua.execute('__PATH_INI="ux0:data/AUTOPLUGRT/config.ini" ui.load() wave={blit=function() end} snow=false tai.load()')
         for f in ('scripts/psvita/menu_psvita.lua','scripts/extras/menu_extras.lua','scripts/psp/psp.lua','scripts/settings/menu_settings.lua','scripts/extras/downloads.lua','scripts/extras/apps.lua','scripts/update.lua','scripts/extras/appmanager.lua'): s.run(f)
@@ -116,6 +116,8 @@ class App(Vita):
             except Exception as e: s.thread_errors.append(str(e)[:300])
             s.count=t.lua.eval('CONT')
         s.g['SPAWN']=spawn
+        # the end of the buttons comes out of the guard of report.lua like closing the app does
+        s.lua.execute('xpcall=function(f) f() return true end')
         s.lua.execute('if INI["LOOK/intro"]==nil then INI["LOOK/intro"]="0" end files.read,files.write=nil,nil thread={new=function(p) SPAWN(p) return {geterror=function() end} end} change,ReloadConfig=nil,nil')
         return s.play('dofile("script.lua")',list(keys))
     def play(s,call,keys):

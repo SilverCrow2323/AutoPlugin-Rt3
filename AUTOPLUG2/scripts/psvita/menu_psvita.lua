@@ -16,6 +16,7 @@ plugins_sort()
 
 --Funciones PSVITA
 dofile("scripts/psvita/sd2vita.lua")
+dofile("scripts/psvita/bootmenu.lua")
 dofile("scripts/psvita/installer.lua")
 dofile("scripts/psvita/assets.lua")
 dofile("scripts/psvita/groups.lua")

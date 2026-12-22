@@ -470,7 +470,7 @@ Online_Plugins = {
   desc = LANGUAGE["INSTALLP_DESC_VMASSS"], KEY = "INSTALLP_DESC_VMASSS", v = "v1.40", version = "0001", },
 { name = "Vita-SysDualTouch by Voxel9", repo = "psv-plugins-archive/Vita-SysDualTouch", path = "SysDualTouch.skprx", section = "KERNEL", path_url = "https://store.brewology.com/dl/23923/SysDualTouch.skprx", cat = "CONTROLS",
   desc = LANGUAGE["INSTALLP_DESC_SYSDUALTOUCH"], KEY = "INSTALLP_DESC_SYSDUALTOUCH", v = "v0.1", version = "0001", },
-{ name = "BootMenu by CreepNT", path = "BootMenu.skprx", section = "KERNEL", path_url = "https://github.com/CreepNT/BootMenu/releases/download/0.2/BootMenu.skprx", cat = "SYSTEM", link = "https://raw.githubusercontent.com/CreepNT/BootMenu/HEAD/README.md",
+{ name = "BootMenu by CreepNT", path = "BootMenu.skprx", section = "KERNEL", extra = {{file="BootMenu.bmp", to="ur0:tai/", keep=true}}, parts = "bootmenu", path_url = "https://github.com/CreepNT/BootMenu/releases/download/0.2/BootMenu.skprx", cat = "SYSTEM", link = "https://raw.githubusercontent.com/CreepNT/BootMenu/HEAD/README.md",
   desc = LANGUAGE["INSTALLP_DESC_BOOTMENU"], KEY = "INSTALLP_DESC_BOOTMENU", v = "v0.2", version = "0001", },
 { name = "Trigger Remap by Emiougus", path = "TriggerRemap.suprx", section = "?*", path_url = "https://github.com/Emiougus/TriggerRemap/releases/download/v1.0/TriggerRemap.suprx", vpk = "https://store.brewology.com/dl/23625/TriggerRemap_brewology_com.vpk", cat = "CONTROLS", link = "https://raw.githubusercontent.com/Emiougus/TriggerRemap/HEAD/README.md",
   desc = LANGUAGE["INSTALLP_DESC_TRIGGERREMAP"], KEY = "INSTALLP_DESC_TRIGGERREMAP", v = "v1.0", version = "0001", },

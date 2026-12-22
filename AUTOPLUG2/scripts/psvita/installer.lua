@@ -506,6 +506,7 @@ function plugin_companion(obj)
 		return { id = "VBRIGHTTL", name = "VitaBright LUT Editor", latest = "https://github.com/devnoname120/vitabright-lut-editor/releases/latest/", vpk = "vitabright-lut-editor-1.1.vpk" }
 	elseif p == "VitaGrafix.suprx" then
 		return { id = "VGCF00001", name = "VitaGrafix Configurator", latest = "https://github.com/Kirezar/VitaGrafixConfigurator/releases/latest/", vpk = "VitaGrafixConfigurator.vpk" }
+	elseif p == "BootMenu.skprx" then return nil
 	elseif obj.down then return { id = obj.vpk_id, name = obj.name_vpk, latest = obj.down, vpk = obj.name_vpk }
 	elseif obj.vpk then return { id = obj.vpk_id, name = files.nopath(obj.vpk), url = obj.vpk } end
 	return nil
@@ -593,6 +594,8 @@ function plugins_installation(obj, opts)
 
 	local app, with_app = plugin_companion(obj), opts.app
 	if app and with_app == nil then with_app = os.message(T("HUB_APP_QUESTION", title, app.name), 1) == 1 end
+
+	if obj.path == "BootMenu.skprx" and not bootmenu_prepare() then return false end
 
 	-- 1. files
 	local ok, bad = ensure_plugin_assets(obj)
@@ -687,6 +690,7 @@ function plugins_installation(obj, opts)
 	-- 4. the app is optional: if it fails, the plugin stays
 	if app and with_app then install_companion(obj, app) end
 
+	rt_log("+ "..title.." "..(obj.v or ""))
 	if not opts.quiet then
 		if back2 then back2:blit(0,0) end
 		ui.note(title.."\n\n"..T("STRING_INSTALLED"))
@@ -862,5 +866,6 @@ function plugin_erase(obj)
 		end
 	end
 	local removed, reason = plugin_uninstall_record(obj)
+	if removed or gone then rt_log("- "..plugin_title(obj)) end
 	return removed or gone, reason
 end

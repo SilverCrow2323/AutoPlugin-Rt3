@@ -14,6 +14,11 @@ class Base(unittest.TestCase):
         self.assertEqual([x.lower() for x in real.loads(c,'KERNEL')],[x.path for x in v.g.tai.gameid['KERNEL'].prx.values()]); return c
     def rec(self,v,key): return next(r for r in v.g.plugins.values() if r.KEY=='INSTALLP_DESC_'+key)
     def add(self,v,key,**o): return v.g.plugins_installation(self.rec(v,key),v.lua.table_from(dict(quiet=True,**o)))
+    def linux(self,v,key):
+        # what BootMenu starts, already in its place
+        for f in ('ur0:tai/boot_config.txt',*('ux0:linux/'+x for x in ('payload.bin','zImage','vita.dtb','vita1000.dtb'))):
+            if key.endswith('_BOOTMENU'): v.write(f,'x')
+            elif os.path.exists(v.path(f)): os.remove(v.path(f))
 class Every(Base):
     def test_install_and_remove_every_plugin(self):
         n=0
@@ -22,6 +27,7 @@ class Every(Base):
             if n%40==0: v=self.app()
             n+=1
             with self.subTest(key):
+                self.linux(v,key)
                 v.lua.execute(f'MODEL="{hw or ("Vita Slim" if "LCDSPACE" in key else "Vita Fat")}" __VERSION="{fw or "3.65"}"')
                 base=BASE.replace('ur0:tai/yamt.suprx\n','') if 'VMASSS' in key else BASE
                 v.write('ur0:tai/config.txt',base); v.lua.execute('tai.load()'); v.msgs.clear(); v.log.clear()
@@ -50,6 +56,7 @@ class Standard(Base):
             if n%40==0: v=self.app(standard=True)
             n+=1
             with self.subTest(key):
+                self.linux(v,key)
                 v.lua.execute(f'MODEL="{hw or ("Vita Slim" if "LCDSPACE" in key else "Vita Fat")}" __VERSION="{fw or "3.65"}"'); v.write('ur0:tai/config.txt',BASE.replace('ur0:tai/yamt.suprx\n','') if 'VMASSS' in key else BASE); v.lua.execute('tai.load()'); v.msgs.clear(); v.log.clear(); v.http.clear()
                 rec=next(r for r in v.g.plugins.values() if r.KEY==key)
                 for need in filter(None,[rec.requires,'QuickMenuReborn.suprx' if rec.qm_required else None]): v.lua.execute(f'tai.put("KERNEL","ur0:tai/{need}")')
@@ -124,31 +131,34 @@ class Rules(Base):
             v=self.app(bad,files=['ur0:tai/mine.skprx','ur0:tai/henkaku.suprx','ur0:tai/yamt.suprx','ur0:tai/other.suprx']); v.lua.execute('__AUTO=1'); v.play('check_start()',['']*3); c=v.read('ur0:tai/config.txt'); self.assertTrue(real.valid(c),c); self.assertEqual(real.loads(c,'KERNEL'),[good],bad); self.assertEqual(v.g.tai.broken(v.g.tai.raw),None)
 class Screens(Base):
     def test_game_plugins_have_their_page(self):
-        v=self.app(); v.lua.execute('__VIEW=2'); made=[r for r in v.g.plugins.values() if r.games and not r.REMOVE]; self.assertGreater(len(made),10); self.assertTrue(all(v.g.game_only(r) for r in made))
+        v=self.app(); v.lua.execute('__VIEW=3'); made=[r for r in v.g.plugins.values() if r.games and not r.REMOVE]; self.assertGreater(len(made),10); self.assertTrue(all(v.g.game_only(r) for r in made))
         v.g.OSK='gravity'; v.play('games_menu()',['select','triangle','','cancel','accept','cancel','cancel']); self.assertIn('*PCSA00011\nur0:tai/GR544P.suprx',self.cfg(v))
     def test_scroll_steps_over_titles(self):
         v=self.app(); v.lua.execute('R={{head="A"},{t=1},{t=2},{head="B"},{t=3},{head="C"},{t=4},{t=5},{t=6}} S=newScroll(R,4) LOG={} for _=1,8 do S:down() LOG[#LOG+1]=S.sel end for _=1,8 do S:up() LOG[#LOG+1]=S.sel end')
         self.assertEqual(list(v.g.LOG.values()),[3,5,7,8,9,9,9,9,8,7,5,3,2,2,2,2]); self.assertEqual((v.g.S.ini,v.g.S.lim),(1,4))
         v.lua.execute('S=newScroll({},4) S:down() S:up() S=newScroll({{head="x"}},4) S:down()')
     def test_list_has_every_plugin_once_in_its_section(self):
-        for view in (2,3):
+        for view in (1,):
             v=self.app(); v.lua.execute(f'__VIEW={view} local n=newScroll newScroll=function(t,l) LAST=t return n(t,l) end'); v.play('autoplugin()',['']); rows=list(v.g.LAST.values()); heads=[r.head for r in rows if r.head]; self.assertEqual(len(heads),9)
             want=[r.KEY for r in v.g.hub_plugins().values() if not v.g.game_only(r)]; got=[r.KEY for r in rows if not r.head]; self.assertEqual(sorted(want),sorted(got))
-        v.lua.execute('__VIEW=1'); v.play('autoplugin()',['']); self.assertFalse([1 for r in v.g.LAST.values() if r.head])
+        v.lua.execute('__VIEW=3'); v.play('autoplugin()',['']); self.assertFalse([1 for r in v.g.LAST.values() if r.head])
     def test_home_and_menus(self):
         for th in ('rt','classic'):
             v=self.app(); v.lua.execute(f'INI["LOOK/theme"]="{th}" INI["WARNING/hide"]="1" INI["TAI/auto"]="0" INI["CHECK/seen"]="x"'); self.assertEqual(v.start(['','cancel','accept','down','down','cancel']+['right' if th=='rt' else 'down','accept','cancel']*5),'open'); self.assertEqual(v.keys,[])
     def test_change_the_view(self):
-        v=self.app(); v.play('autoplugin()',['select','down','accept','','cancel']); self.assertEqual(v.g['__VIEW'],1); self.assertEqual(v.g.INI['VIEW/list'],'1')
+        v=self.app(); v.play('autoplugin()',['select','down','down','accept','','cancel']); self.assertEqual(v.g['__VIEW'],2); self.assertEqual(v.g.INI['VIEW/kind'],'2')
+        v.play('autoplugin()',['select']+['down']*6+['accept','','cancel']); self.assertEqual((v.g['__VIEW'],v.g['__ORDER'],v.g.INI['VIEW/order']),(2,2,'2'))
     def test_every_view_has_every_plugin_once(self):
-        for old,new in (('1',1),('2',2),('3',3),('4',3)):
-            v=self.app(); v.lua.execute(f'INI["VIEW/plugins"]="{old}"'); v.run('scripts/psvita/autoplugin.lua'); self.assertEqual(v.g['__VIEW'],new)
-        for view in range(1,9):
-            v=self.app(); v.lua.execute(f'__VIEW={view} local n=newScroll newScroll=function(t,l) LAST=t return n(t,l) end'); v.play('autoplugin()',['','down','right','down','left','up']*2+['r','r','square','triangle','cancel','cancel']); v.play('autoplugin()',[''])
-            rows=[r for r in v.g.LAST.values()]; heads=[r.head for r in rows if r.head]; self.assertEqual(len(heads),len(set(heads)),view); self.assertEqual(bool(heads),view in (2,3,6,7,8))
-            self.assertEqual(sorted(r.KEY for r in v.g.hub_plugins().values() if not v.g.game_only(r)),sorted(r.KEY for r in rows if not r.head)); self.assertTrue(any(r.isgroup for r in rows if not r.head)==(view==3))
+        # choices of beta 9 and of beta 10
+        for key,old,new,order in [('plugins',o,n,1) for o,n in (('1',3),('2',1),('3',1),('4',1))]+[('list',str(i+1),n,o) for i,(n,o) in enumerate(((3,1),(1,1),(1,1),(2,1),(3,1),(4,1),(3,2),(3,3)))]:
+            v=self.app(); v.lua.execute(f'INI["VIEW/{key}"]="{old}"'); v.run('scripts/psvita/autoplugin.lua'); self.assertEqual((v.g['__VIEW'],v.g['__ORDER']),(new,order),(key,old))
+        for view,order in [(a,b) for a in range(1,5) for b in range(1,4)]:
+            v=self.app(); v.lua.execute(f'__VIEW={view} __ORDER={order} local n=newScroll newScroll=function(t,l) LAST=t return n(t,l) end'); v.play('autoplugin()',['','down','right','down','left','up']*2+['r','r','square','triangle','cancel','cancel']); v.play('autoplugin()',[''])
+            rows=[r for r in v.g.LAST.values()]; heads=[r.head for r in rows if r.head]; self.assertEqual(len(heads),len(set(heads)),view); self.assertEqual(bool(heads),view in (1,4))
+            self.assertEqual(sorted(r.KEY for r in v.g.hub_plugins().values() if not v.g.game_only(r)),sorted(r.KEY for r in rows if not r.head)); self.assertTrue(any(r.isgroup for r in rows if not r.head)==(view==1))
+            if view==3 and order==2: t=[re.sub(r'^[^a-z0-9]+','',v.g.plugin_title(r).lower()) for r in rows]; self.assertEqual(t,sorted(t))
     def test_cards_move_in_two_directions(self):
-        v=self.app(); v.lua.execute('__VIEW=4 local n=newScroll newScroll=function(t,l) S=n(t,l) return S end'); go=lambda k:(v.play('autoplugin()',k+['cancel']),v.g.S.sel)[1]
+        v=self.app(); v.lua.execute('__VIEW=2 local n=newScroll newScroll=function(t,l) S=n(t,l) return S end'); go=lambda k:(v.play('autoplugin()',k+['cancel']),v.g.S.sel)[1]
         self.assertEqual([go(k) for k in (['right'],['down'],['down','down','left'],['up'],['left'])],[2,4,6,1,1]); self.assertGreaterEqual(go(['down']*400),v.g.S.maxim-2)
     def test_a_folder_opens_and_nothing_moves_inside(self):
         v=self.app(); v.lua.execute('snow=true MOVED=0 stars={render=function() MOVED=MOVED+1 end} Z={} local z=ui.zoom ui.zoom=function(f,t,c) Z[#Z+1]=c and "close" or "open" STILL=ui.still z(f,t,c) end local l=ui.logo ui.logo=function(...) return l(...) end')
@@ -160,12 +170,12 @@ class Screens(Base):
         v.play('pluginsmanager()',['r','l','down','cancel']); v.play('games_menu()',['r','accept','down','triangle','cancel','cancel','cancel']); v.play('psp_menu()',['down','r','triangle','cancel','cancel']); v.play('config_menu()',['down']*3+['accept','cancel','cancel'])
         v.play('menu_settings()',['down']*12+['cancel']); [v.play(m,['down']*14+['up']*16+['cancel']) for m in ('plugins_menu()','apps_menu()','screen_menu()','startup_menu()','quickmenu_editor()','bootanim_menu()','config_menu()','zeppelin_menu()')]; self.assertEqual(self.cfg(v).rstrip(),BASE.rstrip())
     def test_install_with_buttons(self):
-        v=self.app(); v.lua.execute('__VIEW=2'); v.g.OSK='VitaBilinear'
+        v=self.app(); v.lua.execute('__VIEW=3'); v.g.OSK='VitaBilinear'
         v.play('autoplugin()',['select','accept','accept','down','accept','cancel','cancel'])
         self.assertIn('*PCSA00011\nur0:tai/VitaBilinear.suprx',self.cfg(v))
         v.play('autoplugin()',['r','accept','down','down','down','accept','cancel']); self.assertEqual(self.cfg(v).rstrip(),BASE.rstrip())
     def test_batch(self):
-        v=self.app(); v.lua.execute('__VIEW=2'); v.play('autoplugin()',['r','r','square','square','start','accept','cancel']); self.assertTrue(v.msgs[-1].endswith(': 2'),v.msgs); self.assertNotEqual(self.cfg(v),BASE)
+        v=self.app(); v.lua.execute('__VIEW=3'); v.play('autoplugin()',['r','r','square','square','start','accept','cancel']); self.assertTrue(v.msgs[-1].endswith(': 2'),v.msgs); self.assertNotEqual(self.cfg(v),BASE)
     def test_manager_toggle_and_remove(self):
         v=self.app(files=['ur0:tai/mine.skprx']); v.play('pluginsmanager()',['accept','down','accept','cancel']); c=self.cfg(v)
         self.assertIn('#ur0:tai/mine.skprx\nur0:tai/off.skprx\n',c)
@@ -289,7 +299,7 @@ class Groups(Base):
         v=self.app(); self.add(v,'VITAFLUX') or (self.add(v,'QUICKMENUREBORN') and self.add(v,'VITAFLUX')); self.assertEqual(list(v.g.plugin_clashes(self.rec(v,'VITABRIGHT')).values()),['vitaflux.skprx'])
     def test_page_and_views(self):
         v=self.app(); v.play('autoplugin()',['down']*4+['cancel']); v.play('group_page(GROUPS[3])',['down','accept','triangle','cancel','square','cancel']); self.assertIn('repatch.skprx',self.cfg(v))
-        for n in range(1,9): v.lua.execute(f'__VIEW={n}'); v.play('autoplugin()',['r','r','down','l','cancel'])
+        for n in range(1,5): v.lua.execute(f'__VIEW={n}'); v.play('autoplugin()',['r','r','down','l','cancel'])
 class Manager(Base):
     G=[('PCSB00245','Persona 4 Golden'),('VITASHELL','VitaShell'),('PSPEMUCFW','Adrenaline'),('RTAP00001','AutoPlugin Rt')]
     def vita(self,cfg=BASE,**k):
@@ -405,7 +415,7 @@ class Look(Base):
             if not (v.g.plugin_switch(r) and v.g.plugin_look(r)=='idle' and self.cfg(v)!=one and v.g.plugin_switch(r) and self.cfg(v)==one): bad.append((r.KEY,v.g.plugin_look(r)))
         self.assertEqual(bad,[])
     def test_select_in_the_list(self):
-        v=self.app(); v.lua.execute('__VIEW=1'); self.add(v,'VITACOMPA'); r=self.rec(v,'VITACOMPA'); v.play('autoplugin()',['r','select','','cancel']); self.assertEqual(v.g.plugin_look(r),'idle')
+        v=self.app(); v.lua.execute('__VIEW=3'); self.add(v,'VITACOMPA'); r=self.rec(v,'VITACOMPA'); v.play('autoplugin()',['r','select','','cancel']); self.assertEqual(v.g.plugin_look(r),'idle')
         v.play('autoplugin()',['r','select','accept','accept','','cancel']); self.assertEqual(v.g.plugin_look(r),'idle'); v.play('autoplugin()',['r','square','start','down','down','accept','cancel']); self.assertEqual(v.g.plugin_look(r),'on')
     def test_overlays_hold_their_text(self):
         """Nothing written in a box may go out of it, nor the box out of the screen"""
@@ -444,20 +454,23 @@ class Updates(Base):
     def releases(self,*r):
         # shaped like the answer of GitHub, with a text that tries to confuse
         import json
-        return json.dumps([dict(tag_name=t,prerelease='-' in t,assets=[dict(name=n,uploader=dict(id=1),size=z,browser_download_url=u) for n,z,u in f],body='"tag_name": "v99" "browser_download_url": "http://x/y-full.vpk"') for t,f in r],indent=1).encode()
-    def package(self,v,ver='3.0.0-beta.11',spoil=None):
-        import io,zipfile; b=io.BytesIO(); z=zipfile.ZipFile(b,'w'); rows=[]
+        return json.dumps([dict(tag_name=t,prerelease='-' in t,assets=[dict(name=x[0],uploader=dict(id=1),size=x[1],digest='sha256:'+(x[3] if len(x)>3 else '0'*64),browser_download_url=x[2]) for x in f],body='"tag_name": "v99" "browser_download_url": "http://x/y-full.vpk"') for t,f in r],indent=1).encode()
+    def package(self,v,ver='3.0.1',spoil=None):
+        import io,zipfile,zlib; b=io.BytesIO(); z=zipfile.ZipFile(b,'w'); rows=[]
         for d,_,fs in os.walk(ROOT+'/AUTOPLUG2'):
             for f in fs:
                 r=os.path.relpath(os.path.join(d,f),ROOT+'/AUTOPLUG2')
                 if r.startswith(('resources','imgs/','guides')): continue
                 t=open(os.path.join(d,f),'rb').read()
                 if r=='git/shared.lua': t=re.sub(rb'APP_RELEASE = "[^"]+"',b'APP_RELEASE = "'+ver.encode()+b'"',t)
-                z.writestr(r,t[:-1] if r==spoil else t); rows.append(f'{len(t)} {r}\n')
-        z.writestr('git/files.txt',''.join(rows)); z.close(); return b.getvalue()
-    def ready(self,**k):
-        v=self.app(); v.run('scripts/update.lua'); d=self.package(v,**k); u='https://github.com/x/releases/download/v3.0.0-beta.11/AutoPluginRt3-v3.0.0-beta.11-full.vpk'
-        v.answers={self.API:self.releases(('v3.0.0-beta.11',[('AutoPluginRt3-v3.0.0-beta.11-full.vpk',len(d),u),('AutoPluginRt3-v3.0.0-beta.11-full.vpk.sha256',9,u+'.sha256')]),('v3.0.0-beta.9',[])),u:d}
+                # the same size with one letter changed: only the CRC sees it
+                z.writestr(r,b'~'+t[1:] if r==spoil else t); rows.append(f'{len(t)} {zlib.crc32(t):08x} {r}\n')
+        z.writestr('new/thing.lua','x=1'); rows.append(f'3 {zlib.crc32(b"x=1"):08x} new/thing.lua\n')
+        self.list=''.join(rows).encode(); z.writestr('git/files.txt',self.list); z.close(); return b.getvalue()
+    def ready(self,sha=None,**k):
+        import hashlib
+        v=self.app(); v.run('scripts/update.lua'); d=self.package(v,**k); n='AutoPluginRt3-v3.0.1-full.vpk'; u='https://github.com/x/releases/download/v3.0.1/'+n
+        v.answers={self.API:self.releases(('v3.0.2-beta.1',[(n.replace('3.0.1','3.0.2-beta.1'),9,u+'x')]),('v3.0.1',[(n,len(d),u),(n+'.files.txt',9,u+'.files.txt',sha or hashlib.sha256(self.list).hexdigest()),(n+'.sha256',9,u+'.sha256')]),('v3.0.0-beta.9',[])),u:d}
         for f in ('script.lua','eboot.bin','git/shared.lua','plugins/files.lua'): v.write('ux0:app/RTAP00001/'+f,'old')
         v.write('ux0:app/RTAP00001/resources/plugins/engram.suprx','old'); v.lua.execute('RESTART=0 os.restart=function() RESTART=RESTART+1 error("RESTART",0) end'); return v
     def go(self,v,call):
@@ -471,15 +484,36 @@ class Updates(Base):
         yml=open(ROOT+'/.github/workflows/release-vita.yml').read(); self.assertEqual(re.search(r'VERSION: (\S+)',yml)[1],v.g.APP_RELEASE)
     def test_the_app_replaces_itself(self):
         v=self.ready(); self.go(v,'update_now()'); app='ux0:app/RTAP00001/'; self.assertEqual(v.g.RESTART,1,v.msgs)
-        self.assertIn('beta.11',v.read(app+'git/shared.lua')); self.assertEqual(os.path.getsize(v.path(app+'eboot.bin')),os.path.getsize(ROOT+'/AUTOPLUG2/eboot.bin')); self.assertFalse(v.exists_(app+'resources/plugins/engram.suprx') if hasattr(v,'exists_') else os.path.exists(v.path(app+'resources/plugins/engram.suprx')))
-        self.assertFalse(os.path.exists(v.path('ux0:data/AUTOPLUGRT/updates/ready.txt'))); self.assertEqual(v.g.INI['UPDATE/done'],'v3.0.0-beta.11')
+        self.assertIn('"3.0.1"',v.read(app+'git/shared.lua')); self.assertEqual(os.path.getsize(v.path(app+'eboot.bin')),os.path.getsize(ROOT+'/AUTOPLUG2/eboot.bin')); self.assertFalse(v.exists_(app+'resources/plugins/engram.suprx') if hasattr(v,'exists_') else os.path.exists(v.path(app+'resources/plugins/engram.suprx')))
+        self.assertFalse(os.path.exists(v.path('ux0:data/AUTOPLUGRT/updates/ready.txt'))); self.assertEqual(v.g.INI['UPDATE/done'],'v3.0.1')
     def test_a_bad_package_changes_nothing(self):
-        for k in (dict(spoil='menu.lua'),dict(ver='3.0.0-beta.10')):
+        for k in (dict(spoil='menu.lua'),dict(ver='3.0.0'),dict(sha='a'*64)):
             v=self.ready(**k); self.go(v,'update_now()'); self.assertEqual((v.g.RESTART,v.read('ux0:app/RTAP00001/script.lua')),(0,'old')); self.assertFalse(os.path.exists(v.path('ux0:data/AUTOPLUGRT/updates/ready.txt')))
     def test_goes_on_after_a_stop(self):
         v=self.ready(); v.lua.execute('local m,n=files.move,0 files.move=function(a,b) n=n+1 if n==30 then files.move=m error("OFF",0) end return m(a,b) end')
         self.go(v,'update_now()'); self.assertEqual(v.g.RESTART,0)
         self.assertTrue(os.path.exists(v.path('ux0:data/AUTOPLUGRT/updates/ready.txt'))); v.lua.execute('ui=nil update_apply=nil screen.print=function() end'); v.lua.execute('dofile("ux0:data/AUTOPLUGRT/updates/apply.lua") OK=update_apply()'); self.assertTrue(v.g.OK); self.assertIn('update_poll',v.read('ux0:app/RTAP00001/menu.lua')); self.assertIn('git/shared.lua',v.read('ux0:app/RTAP00001/script.lua'))
+    def test_goes_back(self):
+        v=self.ready(); app='ux0:app/RTAP00001/'; v.write(app+'git/files.txt','3 0 script.lua\n'); self.go(v,'update_now()'); self.assertTrue(os.path.exists(v.path(app+'new/thing.lua')))
+        self.assertTrue(v.g.self_can_go_back()); self.go(v,'self_go_back()'); self.assertEqual((v.g.RESTART,v.read(app+'script.lua'),v.read(app+'eboot.bin'),v.read(app+'git/files.txt')),(2,'old','old','3 0 script.lua\n')); self.assertFalse(os.path.exists(v.path(app+'new/thing.lua'))); self.assertFalse(v.g.self_can_go_back())
+        # and it does not come back by itself
+        v.g.INI['UPDATE/tried']=''; v.run('scripts/update.lua'); v.g.release_ask('SilverCrow2323/AutoPlugin-Rt3','releases?per_page=5','self.json'); v.write('ux0:data/AUTOPLUGRT/updates/self.txt','1'); self.go(v,'update_poll()'); self.assertEqual(v.g.RESTART,2)
+        v.g.update_welcome(); self.assertIn('v3.0.1',v.msgs[-1]); n=len(v.msgs); v.g.update_welcome(); self.assertEqual(len(v.msgs),n)
+    def test_a_version_that_does_not_start(self):
+        v=self.ready(); app='ux0:app/RTAP00001/'; self.go(v,'update_now()'); one='dofile("ux0:data/AUTOPLUGRT/updates/apply.lua") R=update_resume()'
+        for want in (False,False,True): v.lua.execute(one); self.assertEqual(v.g.R,want)
+        self.assertEqual((v.read(app+'script.lua'),v.read('ux0:data/AUTOPLUGRT/updates/bad.txt')),('old','v3.0.1'))
+        v=self.ready(); self.go(v,'update_now()')
+        for _ in range(5): v.lua.execute(one+' update_works()'); self.assertFalse(v.g.R)
+    def test_the_way_back_goes_on_after_a_stop(self):
+        v=self.ready(); app='ux0:app/RTAP00001/'; self.go(v,'update_now()'); v.lua.execute('local m,n=files.move,0 files.move=function(a,b) n=n+1 if n==2 then files.move=m error("OFF",0) end return m(a,b) end'); self.assertTrue(v.g.self_can_go_back()); self.go(v,'self_go_back()')
+        v.lua.execute('dofile("ux0:data/AUTOPLUGRT/updates/apply.lua") R=update_resume()'); self.assertTrue(v.g.R); self.assertEqual([v.read(app+f) for f in ('script.lua','eboot.bin','git/shared.lua')],['old']*3)
+    def test_sha256(self):
+        import hashlib
+        v=self.app(); v.run('git/sha256.lua'); m=2**32
+        for lib in (0,1):
+            if lib: v.g.bit=v.lua.table_from(dict(bxor=lambda *a:__import__('functools').reduce(lambda x,y:x^y,[int(i)%m for i in a]),band=lambda a,b:int(a)%m&int(b)%m,rshift=lambda a,n:int(a)%m>>int(n),ror=lambda a,n:((int(a)%m)>>int(n)|(int(a)%m)<<(32-int(n)))%m)); v.run('git/sha256.lua')
+            for n in (0,3,55,56,63,64,65,1000): t=''.join(chr((i*7+n)%256) for i in range(n)); self.assertEqual(v.g.sha256(t),hashlib.sha256(t.encode('latin-1')).hexdigest(),(lib,n))
     def test_by_itself_once_a_day_and_not_when_off(self):
         for on in ('1','0'):
             v=self.ready(); v.lua.execute(f'INI["UPDATE/self"]="{on}"'); v.run('scripts/update.lua'); v.g.release_ask('SilverCrow2323/AutoPlugin-Rt3','releases?per_page=5','self.json'); v.write('ux0:data/AUTOPLUGRT/updates/self.txt','1'); self.go(v,'update_poll()'); self.assertEqual(v.g.RESTART,int(on))
@@ -493,6 +527,38 @@ class Updates(Base):
         out('v2'); v.g.release_ask(a.repo,'releases/latest','xyzz_vita_moonlight.json'); v.write('ux0:data/AUTOPLUGRT/updates/self.txt','1'); v.write('ux0:data/AUTOPLUGRT/updates/apps.txt','1'); self.go(v,'update_poll()'); self.assertEqual((v.g.INI['APPTAG/xyzz_vita_moonlight'],len(list(v.g.INSTALLED.values()))),('v2',1)); self.assertIn('Moonlight v2',v.msgs[-1])
         for x in v.g.apps.values():
             if v.g.app_can_follow(x): self.assertIsNotNone(v.g.app_file(x,v.lua.table_from(dict(files=v.lua.table_from([v.lua.table_from(dict(name=x.url.rsplit('/',1)[1],size=1,url=x.url))])))),x.name)
+class Report(Base):
+    def test_an_error_does_not_close_the_app(self):
+        v=self.app(); v.lua.execute('N=0 function exit_bye_bye() BYE=true end ui.still=true report_guard(function() N=N+1 if N<3 then local x=nil; x.y=1 end end)'); self.assertEqual((v.g.N,v.g.BYE,v.g.ui.still),(3,None,None)); self.assertIn('ERROR 3.0.0',v.read('ux0:data/AUTOPLUGRT/log.txt'))
+        v.lua.execute('N=0 report_guard(function() N=N+1 error("x") end)'); self.assertEqual((v.g.N,v.g.BYE),(3,True))
+    def test_report(self):
+        for lang in ('ITALIAN','JAPANESE'):
+            v=self.app(lang=lang); self.add(v,'VITACOMPA'); v.play('report_menu()',['accept','down','down','cancel','down','accept','','cancel','down','accept','cancel','cancel']); t=v.read('ux0:data/AUTOPLUGRT/report.txt'); self.assertIn('ur0:tai/henkaku.suprx',t); self.assertIn('on  Vitacompanion',t); self.assertIn('Vita Fat   3.65',t); self.assertEqual(v.keys,[])
+    def test_diary_stays_small(self):
+        v=self.app(); v.lua.execute('for i=1,900 do rt_log("line "..i..("x"):rep(60)) end'); t=v.read('ux0:data/AUTOPLUGRT/log.txt'); self.assertLess(len(t),34000); self.assertIn('line 900x',t)
+class BootMenu(Base):
+    D='ux0:app/LNXONVITA/data/'
+    def linux(self,skip=(),**k):
+        v=App(BASE,games=[('LNXONVITA','LinuxOnVita')],**k); self.addCleanup(v.close); v.write('ur0:tai/boot_config.txt','x')
+        for f in ('payload.bin','zImage','vita1000.dtb','vita2000.dtb','pstv.dtb'):
+            if f not in skip: v.write(self.D+f,'data of '+f)
+        return v
+    def test_everything_it_needs(self):
+        for model,tree in (('Vita Fat','vita1000.dtb'),('Vita Slim','vita2000.dtb'),('PS Vita TV','pstv.dtb')):
+            v=self.linux(model=model); self.assertTrue(self.add(v,'BOOTMENU'),v.msgs); self.assertIn('BootMenu.skprx',self.cfg(v)); self.assertEqual([v.read('ux0:linux/'+f) for f in ('payload.bin','zImage','vita.dtb',tree)],['data of '+f for f in ('payload.bin','zImage',tree,tree)]); self.assertEqual(os.path.getsize(v.path('ur0:tai/BootMenu.bmp')),1566774)
+            self.assertTrue(all(p.ok for p in v.g.bootmenu_parts()[0].values()))
+    def test_not_put_in_when_something_is_missing(self):
+        v=self.linux(skip=('zImage',)); self.assertFalse(self.add(v,'BOOTMENU')); self.assertNotIn('BootMenu',self.cfg(v)); self.assertIn('ux0:linux/zImage',v.msgs[-1])
+        v=self.linux(); os.remove(v.path('ur0:tai/boot_config.txt')); self.assertFalse(self.add(v,'BOOTMENU')); v=self.linux(); v.answer=0; self.assertFalse(self.add(v,'BOOTMENU')); self.assertEqual(self.cfg(v),BASE)
+    def test_with_sd2vita_it_goes_on_the_sony_card(self):
+        cfg=BASE.replace('*KERNEL\n','*KERNEL\nur0:tai/storagemgr.skprx\n')
+        for card in (True,False):
+            v=self.linux(); v.write('ur0:tai/storagemgr.skprx','SCE'); v.write('ur0:tai/config.txt',cfg); v.write('ur0:tai/storage_config.txt','GCD=ux0\nMCD=uma0\n'); v.lua.execute('tai.load()'); 
+            if card: v.write('uma0:x','1')
+            self.assertEqual(bool(self.add(v,'BOOTMENU')),card,v.msgs)
+            if card: c=self.cfg(v); self.assertLess(c.index('storagemgr'),c.index('BootMenu')); self.assertTrue(v.read('uma0:linux/zImage')); self.assertFalse(os.path.exists(v.path('ux0:linux/zImage'))); self.assertTrue(v.read('ux0:linux/payload.bin'))
+    def test_window(self):
+        v=self.linux(); v.play('for i=1,#plugins do if plugins[i].path=="BootMenu.skprx" then plugin_info(plugins[i]) end end',['']+['right']*8+['','cancel']); self.assertEqual(v.keys,[])
 class Windows(Base):
     QR=[(25, 326, 857069728), (29, 429, 1115135918)]
     def test_qr(self):

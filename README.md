@@ -7,7 +7,7 @@
 <p align="center"><b><a href="https://github.com/SilverCrow2323/AutoPlugin-Rt3/releases">Download</a></b> · <a href="docs/GUIDE.md">User guide</a> · <a href="docs/GUIDA.it.md">Guida in italiano</a> · <a href="docs/PLUGINS.md">Plugin list</a> · <a href="CHANGELOG.md">Changelog</a> · <a href="docs/DEVELOPMENT.md">Development</a></p>
 
 > [!WARNING]
-> This is a beta. It passes its tests in a simulator but has **not been confirmed on a real console yet**. Copy `ur0:tai/config.txt` (and `boot_config.txt`, if you have it) to a PC before you use it.
+> Tested by its author on a PS Vita 1000 (OLED), firmware 3.65 Ensō, with SD2Vita, up to the last beta. What came after (BootMenu, the way back of an update, the error report) has only passed the tests in a simulator. Other models and firmwares are not confirmed. Copy `ur0:tai/config.txt` (and `boot_config.txt`, if you have it) to a PC before you use it.
 
 It is a fork of [AutoPlugin2](https://github.com/ONElua/AutoPlugin2). It has its own Title ID (`RTAP00001`) and its own folder, so it installs next to the original without touching it.
 

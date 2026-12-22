@@ -219,7 +219,7 @@ local function lines_of(text)
 end
 
 -- Only to read. The lines that config.txt hasn't now are marked. keys: more of them, for the caller
-local function view_text(title, text, keys)
+function view_text(title, text, keys)
 	local lines, now, limit = lines_of(text), {}, 13
 	for i=1, #tai.raw do now[tai.raw[i]:gsub("%s+$","")] = true end
 	if #lines == 0 then lines[1] = "" end
@@ -235,21 +235,21 @@ local function view_text(title, text, keys)
 				ui.row(10,y,932,32,i == scroll.sel)
 				screen.print(48,y+7,tostring(i),0.75,ui.dim,0x0,__ARIGHT)
 				local tint = ui.text
-				if not now[line:gsub("%s+$","")] then tint = ui.amber elseif line:match("^%s*#") then tint = ui.dim elseif line:match("^%s*%*") then tint = ui.magenta end
+				if keys and not now[line:gsub("%s+$","")] then tint = ui.amber elseif line:match("^%s*#") then tint = ui.dim elseif line:match("^%s*%*") then tint = ui.magenta end
 				screen.print(60,y+7,(line:gsub("\t","    ")),0.95,tint,0x0,__ALEFT,870)
 			end
 			y += 33
 		end
 		ui.scrollbar(56,limit*33,scroll,limit)
-		screen.print(480,488,T("RT_VIEW_HINT"),0.8,ui.dim,0x0,__ACENTER)
-		ui.footer({ {scancel,T("STRING_BACK")}, {__TRIANGLE,T("RT_PF_RESTORE")} },T("STRING_CLOSE"))
+		if keys then screen.print(480,488,T("RT_VIEW_HINT"),0.8,ui.dim,0x0,__ACENTER) end
+		ui.footer({ {scancel,T("STRING_BACK")}, keys and {__TRIANGLE,T("RT_PF_RESTORE")} or nil },T("STRING_CLOSE"))
 		screen.flip()
 		if ui.up() then scroll:up() end
 		if ui.down() then scroll:down() end
 		if buttons.released.l then for i=1, limit do scroll:up() end elseif buttons.released.r then for i=1, limit do scroll:down() end end
 		if buttons.cancel then return false end
 		if buttons.start then exit_bye_bye() end
-		if buttons.released.triangle and keys() then return true end
+		if buttons.released.triangle and keys and keys() then return true end
 		vol_mp3()
 	end
 end

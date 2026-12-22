@@ -5,6 +5,7 @@
 ]]
 
 dofile("git/release.lua")
+dofile("git/sha256.lua")
 
 __SELF = ini.read(__PATH_INI,"UPDATE","self","1") == "1"
 __APPS = ini.read(__PATH_INI,"UPDATE","apps","1") == "1"
@@ -37,38 +38,97 @@ function self_newest(list)
 		if (not rel.pre or APP_RELEASE:find("-",1,true)) and release_newer(rel.tag, best and best.tag or APP_RELEASE) then best = rel end
 	end
 	if not best then return nil end
-	local kind = edition()
+	local out, name = { tag = best.tag }, "-"..edition()..".vpk"
 	for i=1, #best.files do
-		if best.files[i].name:find("-"..kind..".vpk",1,true) and best.files[i].name:match("%.vpk$") then return { tag = best.tag, file = best.files[i] } end
+		local f = best.files[i]
+		if f.name:sub(-#name) == name then out.file = f
+		-- the list of what is inside: its SHA-256 comes from GitHub, not from the package
+		elseif f.name:sub(-#name-10) == name..".files.txt" then out.sha = f.sha end
 	end
-	return nil
+	return out.file and out or nil
 end
 
--- Unpacks next to the app and looks at every file before touching anything
-local function self_prepare(vpk, new)
+-- CRC of a file as eight digits, or nil when the engine answers in a way that is not understood
+local crc_ok = nil
+local function crc_of(path)
+	local ok, r = pcall(files.crc32, path)
+	if not ok or not r then return nil end
+	if type(r) == "string" then r = tonumber((r:gsub("^0x","")),16) end
+	if type(r) != "number" then return nil end
+	r = r % 4294967296
+	return string.format("%04x%04x",math.floor(r/65536),r % 65536)
+end
+local function crc_works()
+	if crc_ok == nil then
+		files.write(UPDATES.."crc.txt","123456789")
+		crc_ok = crc_of(UPDATES.."crc.txt") == "cbf43926"
+		files.delete(UPDATES.."crc.txt")
+	end
+	return crc_ok
+end
+
+-- Unpacks next to the app and looks at every file before touching anything. true, or false and why
+function self_prepare(vpk, new)
 	local dir = UPDATES.."new/"
 	files.delete(UPDATES.."ready.txt")
 	files.delete(dir)
 	files.mkdir(dir)
 	files.extract(vpk, dir)
 	files.delete(vpk)
-	local list = files.read(dir.."git/files.txt") or ""
-	local n = 0
-	for size, name in list:gmatch("(%d+) ([^\r\n]+)") do
-		n += 1
-		if file_size(dir..name) != tonumber(size) then return false end
+	local list = files.read(dir.."git/files.txt","rb") or ""
+	if not new.sha or sha256(list) != new.sha then return false, "sha256" end
+	local rows, crc = {}, crc_works()
+	for size, sum, name in list:gmatch("(%d+) (%x+) ([^\r\n]+)") do rows[#rows+1] = { size = tonumber(size), sum = sum, name = name } end
+	for i=1, #rows do
+		if i % 20 == 1 then ui.back() ui.wait(T("RT_UP_CHECK",new.tag),nil,i/#rows) end
+		local r = rows[i]
+		if file_size(dir..r.name) != r.size or (crc and r.size > 0 and crc_of(dir..r.name) != r.sum) then return false, r.name end
 	end
 	-- a release with the wrong number inside would be installed again at every start
 	local shared = files.read(dir.."git/shared.lua") or ""
 	local inside = shared:match('APP_RELEASE = "([^"]+)"')
-	if n < 20 or not inside or not release_newer(inside, APP_RELEASE) or file_size(dir.."eboot.bin") == 0 or file_size(dir.."script.lua") == 0 then return false end
+	if #rows < 20 or not inside or not release_newer(inside, APP_RELEASE) or file_size(dir.."eboot.bin") == 0 or file_size(dir.."script.lua") == 0 then return false, "git/shared.lua" end
 	files.delete(UPDATES.."apply.lua")
+	files.delete(UPDATES.."files.txt")
 	files.copy(dir.."git/apply.lua", UPDATES)
 	files.copy(dir.."git/files.txt", UPDATES)
-	if not files.exists(UPDATES.."apply.lua") or not files.exists(UPDATES.."files.txt") then return false end
+	if file_size(UPDATES.."apply.lua") != file_size(dir.."git/apply.lua") or file_size(UPDATES.."files.txt") != #list then return false, "apply.lua" end
+	-- the way back of the update before this one ends here
+	files.delete(UPDATES.."undo.txt")
+	files.delete(UPDATES.."old/")
+	files.delete(UPDATES.."trial.txt")
+	files.write(UPDATES.."tag.txt", new.tag)
 	files.write(UPDATES.."ready.txt", new.tag)
 	return files.exists(UPDATES.."ready.txt")
 end
+
+function self_restart()
+	os.restart()
+	os.delay(3000)
+	-- still here: the user opens it again
+	os.message(T("RT_UP_REOPEN"))
+	os.exit()
+end
+
+-- The version before the last update
+function self_can_go_back()
+	if not files.exists(UPDATES.."apply.lua") then return false end
+	dofile(UPDATES.."apply.lua")
+	return update_can_undo()
+end
+function self_go_back()
+	local tag = files.read(UPDATES.."tag.txt") or APP_RELEASE
+	if os.message(T("RT_UP_BACK_ASK",APP_RELEASE),1) != 1 then return end
+	if change or ReloadConfig then tai.sync() end
+	UPDATE_TEXT = T("RT_UP_BACK")
+	if not update_undo() then os.message(T("RT_UP_HALF")) return end
+	-- this one does not come back by itself
+	files.write(UPDATES.."bad.txt",tag)
+	rt_log("back from "..APP_RELEASE)
+	self_restart()
+end
+-- A version that did not start here, or that the user sent away
+local function refused(tag) return files.exists(UPDATES.."bad.txt") and files.read(UPDATES.."bad.txt") == tag end
 
 function self_update(new)
 	ini.write(__PATH_INI,"UPDATE","tried",new.tag.." "..today())
@@ -82,10 +142,11 @@ function self_update(new)
 		return false
 	end
 	buttons.homepopup(0)
-	ok = self_prepare(vpk, new)
+	ok, why = self_prepare(vpk, new)
 	buttons.homepopup(1)
 	if not ok then
 		files.delete(UPDATES.."new/")
+		rt_log("update "..new.tag.." refused: "..tostring(why))
 		os.message(T("RT_UP_FAILED",new.tag))
 		return false
 	end
@@ -93,14 +154,15 @@ function self_update(new)
 	if change or ReloadConfig then tai.sync() end
 	UPDATE_TEXT = T("RT_UP_COPY",new.tag)
 	dofile(UPDATES.."apply.lua")
-	if update_apply() != true then os.message(T("RT_UP_HALF")) return false end
+	if update_apply() != true then
+		rt_log("update "..new.tag.." not written, going back")
+		os.message(T(update_undo() and "RT_UP_FAILED" or "RT_UP_HALF",new.tag))
+		return false
+	end
+	rt_log("update "..APP_RELEASE.." -> "..new.tag)
 	ini.write(__PATH_INI,"UPDATE","done",new.tag)
 	ui.say(T("RT_UP_DONE",new.tag),1200)
-	os.restart()
-	os.delay(3000)
-	-- still here: the user opens it again
-	os.message(T("RT_UP_REOPEN"))
-	os.exit()
+	self_restart()
 end
 
 ------------------------------------------------------------------ the apps
@@ -208,7 +270,7 @@ function update_poll()
 		self_seen = true
 		local new = __SELF and self_newest(release_read(UPDATES.."self.json"))
 		-- once a day for each version: a download put off or gone wrong does not come back at every start
-		if new and ini.read(__PATH_INI,"UPDATE","tried","") != new.tag.." "..today() then self_update(new) end
+		if new and not refused(new.tag) and ini.read(__PATH_INI,"UPDATE","tried","") != new.tag.." "..today() then self_update(new) end
 	end
 	if self_seen and not apps_seen and files.exists(UPDATES.."apps.txt") then
 		apps_seen = true
@@ -222,6 +284,13 @@ end
 
 -- After the restart: what is new
 function update_welcome()
+	local bad = files.exists(UPDATES.."bad.txt") and files.read(UPDATES.."bad.txt")
+	if bad and ini.read(__PATH_INI,"UPDATE","told","") != bad then
+		ini.write(__PATH_INI,"UPDATE","told",bad)
+		ini.write(__PATH_INI,"UPDATE","done","")
+		os.message(T("RT_UP_CAME_BACK",bad,APP_RELEASE))
+		return
+	end
 	local done = ini.read(__PATH_INI,"UPDATE","done","")
 	if done == "" then return end
 	ini.write(__PATH_INI,"UPDATE","done","")

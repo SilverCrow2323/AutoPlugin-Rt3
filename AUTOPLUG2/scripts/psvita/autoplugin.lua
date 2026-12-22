@@ -34,29 +34,57 @@ function hub_plugins()
 		local obj = plugins[i]
 		local adrenaline = obj.path == "adrenaline_kernel.skprx" and not files.exists("ux0:app/PSPEMUCFW")
 		if not obj.REMOVE and not adrenaline then
-			if not obj.group or __VIEW != 3 then list[#list+1] = obj
+			if not obj.group or __VIEW != 1 then list[#list+1] = obj
 			elseif obj.group.members[1].obj == obj then list[#list+1] = group_row(obj.group) end
 		end
 	end
 	return list
 end
 
--- 1 one list, 2 categories, 3 categories with the similar ones in a folder, 4 cards, 5 list and details, 6 by state, 7 A to Z, 8 by author
-VIEWS = 8
-local SECTIONS = { "", "cat", "cat", "", "", "state", "letter", "author" }
-local BY_CATEGORY = { false, true, true, true, true, false, false, false }	-- one tab for each category
-__VIEW = tonumber(ini.read(__PATH_INI,"VIEW","list","0")) or 0
+-- 1 categories with the similar ones in a folder, 2 cards, 3 list and details, 4 by state
+VIEWS = 4
+local SECTIONS = { "cat", "", "", "state" }
+-- 1 as in the catalogue, 2 A to Z, 3 by author
+ORDERS = 3
+__VIEW = tonumber(ini.read(__PATH_INI,"VIEW","kind","0")) or 0
+__ORDER = tonumber(ini.read(__PATH_INI,"VIEW","order","1")) or 1
+if __ORDER < 1 or __ORDER > ORDERS then __ORDER = 1 end
 if __VIEW < 1 or __VIEW > VIEWS then
-	-- up to beta 9: 3 was one list with groups, 4 categories with groups
-	local old = tonumber(ini.read(__PATH_INI,"VIEW","plugins","4")) or 4
-	__VIEW = old >= 3 and 3 or old
+	-- up to beta 9 there were four, the first a plain list; beta 10 had eight
+	local ten = tonumber(ini.read(__PATH_INI,"VIEW","list","0")) or 0
+	local nine = tonumber(ini.read(__PATH_INI,"VIEW","plugins","4")) or 4
+	__VIEW = ({ 3, 1, 1, 2, 3, 4, 3, 3 })[ten] or (nine == 1 and 3 or 1)
+	if ten == 7 then __ORDER = 2 elseif ten == 8 then __ORDER = 3 end
 end
 function view_name() return T("RT_VIEW_"..__VIEW) end
 function view_set(n)
 	__VIEW = n
-	ini.write(__PATH_INI,"VIEW","list",tostring(n))
+	ini.write(__PATH_INI,"VIEW","kind",tostring(n))
 end
 function view_next() view_set(__VIEW % VIEWS + 1) end
+function order_name() return T("RT_ORDER_"..__ORDER) end
+function order_set(n)
+	__ORDER = n
+	ini.write(__PATH_INI,"VIEW","order",tostring(n))
+end
+function order_next() order_set(__ORDER % ORDERS + 1) end
+
+-- The list in the order chosen. Whoever has no author goes last
+function view_sort(list)
+	if __ORDER == 1 then return list end
+	local key, out = {}, {}
+	for i=1, #list do
+		local obj = list[i]
+		local title = plugin_title(obj):lower():gsub("^[^%w]+","")
+		if __ORDER == 3 then
+			local who = obj.isgroup and plugin_author(obj.group.members[1].obj) or plugin_author(obj)
+			title = (who == "" and "~" or who:lower()).."\1"..title
+		end
+		key[obj], out[i] = title.."\1"..obj.KEY, obj
+	end
+	table.sort(out, function (a, b) return key[a] < key[b] end)
+	return out
+end
 
 function game_only(obj)
 	if not obj.isgroup then return obj.games != nil end
@@ -75,20 +103,9 @@ function view_sections(list, kind, states)
 	for i=1, #list do
 		local obj = list[i]
 		if kind == "cat" then put(obj.cat, T("HUB_CAT_"..obj.cat), ICON[CAT_ICON[obj.cat]], obj)
-		elseif kind == "state" then
+		else
 			local st = states[obj.KEY]
 			put(st, st == "off" and T("HUB_STATE_OFF") or (state_text(st)), nil, obj)
-		elseif kind == "letter" then
-			local c = plugin_title(obj):match("%w")
-			c = c and c:upper() or "#"
-			if c:match("%d") then c = "0-9" end
-			put(c, c, nil, obj)
-		else
-			local who = plugin_author(obj)
-			-- "by A & B", "by A, mod by B": under the first one
-			who = who:gsub("%s*[,&/(].*$",""):gsub("%s+and%s.*$",""):gsub("%s+mod%s.*$","")
-			if who == "" then who = T("RT_VIEW_NOBODY") end
-			put(who:lower(), who, nil, obj)
 		end
 	end
 	local rank = { on = 1, idle = 2, part = 3, off = 4 }
@@ -96,20 +113,10 @@ function view_sections(list, kind, states)
 		rank = {}
 		for i=1, #ALL_TABS do rank[ALL_TABS[i]] = i end
 	end
-	local nobody = T("RT_VIEW_NOBODY"):lower()
-	table.sort(order, function (a, b)
-		if kind == "cat" or kind == "state" then return rank[a] < rank[b] end
-		if (a == nobody) != (b == nobody) then return b == nobody end
-		return a < b
-	end)
+	table.sort(order, function (a, b) return rank[a] < rank[b] end)
 	local rows = {}
 	for i=1, #order do
 		local part = parts[order[i]]
-		if kind != "cat" then table.sort(part, function (a, b)
-			local x, y = plugin_title(a):lower(), plugin_title(b):lower()
-			if x == y then return a.KEY < b.KEY end
-			return x < y
-		end) end
 		rows[#rows+1] = { head = names[order[i]], icon = icons[order[i]] }
 		for j=1, #part do rows[#rows+1] = part[j] end
 	end
@@ -118,8 +125,8 @@ end
 
 function autoplugin()
 
-	local TABS = BY_CATEGORY[__VIEW] and ALL_TABS or { "ALL", "ON" }
-	local grid, split = __VIEW == 4, __VIEW == 5
+	local TABS = __VIEW != 4 and ALL_TABS or { "ALL", "ON" }
+	local grid, split = __VIEW == 2, __VIEW == 3
 	local card = nil	-- what the details at the side say, made again only when the row changes
 
 	local all, states = hub_plugins(), {}
@@ -150,6 +157,7 @@ function autoplugin()
 			end
 			if ok then list[#list+1] = obj end
 		end
+		list = view_sort(list)
 		-- everything together: the sections of the view
 		if q == "" and (TABS[tab] == "ALL" or TABS[tab] == "ON") then list = view_sections(list, SECTIONS[__VIEW], states) end
 		for i=1, #list do
@@ -432,10 +440,14 @@ function autoplugin()
 		elseif buttons.released.select then
 			local items = { T("HUB_SEARCH") }
 			for i=1, VIEWS do items[i+1] = T("RT_VIEW")..": "..T("RT_VIEW_"..i)..(i == __VIEW and "  <" or "") end
+			for i=1, ORDERS do items[VIEWS+1+i] = T("RT_ORDER")..": "..T("RT_ORDER_"..i)..(i == __ORDER and "  <" or "") end
 			local n = popup_menu(T("RT_SEARCH_VIEW"), items)
 			if n == 1 then
 				local text = osk.init(T("HUB_SEARCH"), query)
 				if text != nil then query = text rebuild() end
+			elseif n and n > VIEWS+1 then
+				order_set(n-VIEWS-1)
+				rebuild()
 			elseif n and n-1 != __VIEW then
 				view_set(n-1)
 				return autoplugin()

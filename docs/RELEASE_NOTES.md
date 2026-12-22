@@ -1,4 +1,4 @@
-Tested in a simulator, **not yet confirmed on a real console**. Copy `ur0:tai/config.txt` to a PC first.
+Tested by its author on a PS Vita 1000 (OLED), firmware 3.65 Ensō, with SD2Vita, up to the last beta. What came after (BootMenu, the way back of an update, the error report) has only passed the tests in a simulator. Copy `ur0:tai/config.txt` to a PC first.
 
 | File | |
 | --- | --- |
@@ -19,7 +19,10 @@ Same app, same Title ID `RTAP00001`: one replaces the other. [User guide](https:
 - *Config & boot* starts with a manager: every plugin of config.txt on or off, and **profiles**, whole copies of config.txt with a name to restore when you like. Below, the direct editor and a view of the last saved config.
 - *Apps & games* is now *Vita tools*.
 - **AutoPlugin updates itself** from the releases on GitHub, and once a day the apps installed from *Vita tools*. The back button puts a download off; *Settings > Updates* turns it off or does it now. It works from this version on: the next release arrives by itself.
-- The plugin list has eight views: the list with groups is gone, and there are now cards, list with details, by state, A to Z and by author.
+- The plugin list has four views, each with a purpose: categories with folders, cards, list with details, by state. All of them can be sorted as in the catalogue, A to Z or by author.
+- **An update that goes wrong is undone.** The list of files is checked with the SHA-256 given by GitHub and every file with its own sum. The old version is kept: if the new one does not reach its home page twice, the old one comes back by itself. *Settings > Back to the version before* does it when you want.
+- **Error report**: an error in a page no longer closes the app. *Settings > Error report* writes one file with versions, plugins, config.txt and the last errors, to attach to a problem.
+- **BootMenu** is installed with what it needs: the loader, the kernel and the device tree from LinuxOnVita, on Sony's memory card also with SD2Vita. If something is missing it is not put in config.txt.
 - **Details of a plugin** open as a window: name, version, author, a check box for each part and for its app, the description, the README, and a QR code with the link to the source. Leave out a part, or take it away later.
 - *Plugins by game* opens on the whole catalogue, also for games that are not on the console, with the 103 games VitaGrafix can change. New: HELLDIVERS in third person, HandItems for Minecraft, touch for Darkest Dungeon, divasplit and touch emulation for Project DIVA, PSO2 without PSN, the debug menu of IA/VT Colorful. YTRevive brings the official YouTube app back.
 - **SD2Vita** made again: the memories of the console with their space and what is on each, the drivers (StorageMgr, YAMT, Accessory Mount Plugin) with which one is on and which to choose, and an editor for StorageMgr's file and for YAMT Lite.

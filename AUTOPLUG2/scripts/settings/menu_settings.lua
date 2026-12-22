@@ -31,9 +31,10 @@ function menu_settings()
 	ui.back()
 	message_wait()
 	local here, total = assets_count()
+	local back = self_can_go_back()
 	ui.menu(T("MENU_SETTINGS"), function ()
 		local warn = ini.read(__PATH_INI,"WARNING","hide","0") != "1"
-		return {
+		local rows, out = {
 			{ head = T("RT_S_LANGUAGE"), icon = ICON.language },
 			{ text = T("MENU_SETTINGS_CHANGE_LANGUAGE"), desc = T("MENU_SETTINGS_CHANGE_LANGUAGE_DESC"), value = __LANG, funct = change_lang },
 			{ text = T("MENU_SETTINGS_LANG_ONLINE"), desc = T("MENU_SETTINGS_LANG_ONLINE_DESC"), funct = lang_online },
@@ -68,6 +69,7 @@ function menu_settings()
 			end },
 			{ head = T("RT_PLUGINS"), icon = ICON.options },
 			{ text = T("RT_VIEW"), desc = T("RT_VIEW_DESC"), value = view_name(), funct = view_next },
+			{ text = T("RT_ORDER"), desc = T("RT_ORDER_DESC"), value = order_name(), funct = order_next },
 			{ text = T("RT_SET_UPDATE"), desc = T("MENU_SETTINGS_AUTOUPDATE_DESC"), value = yes(__UPDATE == 1), funct = function ()
 				__UPDATE = 1 - __UPDATE
 				_update = yes(__UPDATE == 1)
@@ -88,6 +90,7 @@ function menu_settings()
 				update_set("apps",__APPS)
 			end },
 			{ text = T("RT_SET_NOW"), desc = T("RT_SET_NOW_DESC"), value = APP_RELEASE, funct = update_now },
+			back and { text = T("RT_UP_BACK"), desc = T("RT_UP_BACK_DESC"), funct = self_go_back } or false,
 			{ head = T("RT_S_FILES"), icon = ICON.files },
 			{ text = T("RT_ALL"), desc = T("RT_ALL_DESC"), value = here.." / "..total, funct = function ()
 				assets_all()
@@ -98,7 +101,10 @@ function menu_settings()
 				files.mkdir("ux0:data/AUTOPLUGRT/vpks/")
 			end },
 			{ head = "AutoPlugin Rt", icon = ICON.look },
+			{ text = T("RT_RP"), desc = T("RT_RP_DESC"), funct = report_menu },
 			{ text = T("RT_CR"), desc = T("RT_CR_DESC"), value = APP_RELEASE, funct = credits_menu },
-		}
+		}, {}
+		for i=1, #rows do if rows[i] then out[#out+1] = rows[i] end end
+		return out
 	end)
 end

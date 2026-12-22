@@ -4,7 +4,7 @@ APP_PROJECT = "AutoPlugin-Rt3"
 APP_FOLDER = "AUTOPLUG2"
 
 -- the same as VERSION in .github/workflows/release-vita.yml: the app compares it with the releases
-APP_RELEASE = "3.0.0-beta.10"
+APP_RELEASE = "3.0.0"
 
 APP_VERSION_MAJOR = 0x03 -- major.minor
 APP_VERSION_MINOR = 0x00

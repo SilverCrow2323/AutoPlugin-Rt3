@@ -490,6 +490,11 @@ local function make_boxes(obj)
 	end
 	if #list == 0 and obj.config then list[1] = { file = obj.config, text = obj.config, on = not new, want = true, main = true } end
 	for i=1, #(obj.needs or {}) do list[#list+1] = { text = obj.needs[i], on = #tai.findALL(obj.needs[i]) > 0, want = true, fixed = true } end
+	-- what it needs and is not a plugin: files and apps, only shown
+	if obj.parts == "bootmenu" then
+		local parts = bootmenu_parts()
+		for i=1, #parts do list[#list+1] = { text = parts[i].text, on = parts[i].ok, want = true, fixed = true, icon = parts[i].icon } end
+	end
 	local app = plugin_companion(obj)
 	if app then
 		local on = app.id != nil and game.exists(app.id)

@@ -80,7 +80,10 @@ function menu_gral()
 		screen.flip()
 
 		ticks = (ticks + 1) % 30
-		if ticks == 0 then update_poll() end
+		if ticks == 0 then
+			if update_works then update_works() end
+			update_poll()
+		end
 
 		if news > 0 and not asked and __UPDATE == 1 then
 			asked = true
