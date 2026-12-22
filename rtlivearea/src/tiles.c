@@ -8,7 +8,7 @@ bool home_no_pictures; // the last start ended while it loaded one
 static Tile tiles[TILES];
 int tile_asked = -1; // which one is being made
 static int idle;
-static Widget *layer;
+static Widget *layer, *last_tile;
 static bool layer_failed;
 static uint32_t now, bad[32]; // the icons that can't be shown
 static int bad_next;
@@ -20,7 +20,7 @@ static uint32_t key_of(const Name *n, int shape) {
 }
 void tiles_forget(void) {
 	for (int i = 0; i < TILES; i++) tiles[i] = (Tile){0};
-	layer = 0;
+	layer = last_tile = 0;
 	tile_asked = -1;
 	layer_failed = false;
 }
@@ -51,6 +51,10 @@ void tiles_layer(Widget *holder, bool make) {
 Widget *panel(int k) { return layer ? kid(layer, PANEL_ID + (uint32_t)k) : 0; }
 void tiles_begin(void) { now++; for (int i = 0; i < TILES; i++) tiles[i].shown = false; }
 
+void tile_turn(const float *r) { // like the bubble under it, which Engram turns
+	const float *now = last_tile ? w_rot(last_tile) : r;
+	if (absf(now[0] - r[0]) + absf(now[1] - r[1]) + absf(now[2] - r[2]) > 0.0005f) w_set_rot(last_tile, r);
+}
 bool tile_show(int k, const Names *names, const Name *name, int shape, float x, float y, float s, float a) {
 	if (!layer || !name || !name->id[0] || !shape || home_no_pictures) return false;
 	uint32_t key = key_of(name, shape);
@@ -71,7 +75,7 @@ bool tile_show(int k, const Names *names, const Name *name, int shape, float x, 
 		t->set = t->asked = false;
 	}
 	if (!t->set) {
-		if (!t->asked && job.state == JOB_NONE && tile_asked < 0) {
+		if (!t->asked && job.state == JOB_NONE && !over_asked && tile_asked < 0) {
 			name_icon(names, name, job.path, sizeof job.path);
 			job.shape = shape;
 			__sync_synchronize();
@@ -82,6 +86,9 @@ bool tile_show(int k, const Names *names, const Name *name, int shape, float x, 
 		return false;
 	}
 	place_text(w, x, y, s, a);
+	last_tile = w;
+	static const float UPRIGHT[4] = {0, 0, 0, 0};
+	tile_turn(UPRIGHT);
 	t->shown = true;
 	return true;
 }

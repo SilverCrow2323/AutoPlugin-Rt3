@@ -1,4 +1,4 @@
-# RtLiveArea v1.1 beta
+# RtLiveArea v1.2 beta
 
 ## Was es macht
 
@@ -12,9 +12,11 @@ Alle Optionen und sechzehn Ansichten (Kreuz, Karussell, Rad, Dock, Uhr...) stehe
 
 Neu in 1.1: alle Apps auf einer Seite, oder Dashboards mit Widgets und App-Schublade wie auf einem Handy (Quadrat oder langes Drücken: Menü); eckige, runde oder sechseckige Symbole; *Offizielle Anwendungen* unter Design und Hintergrund, um Sonys Apps zu öffnen oder auszublenden.
 
+**Neu in 1.2:** fünfzehn Stile (Android, PS2, PS3, PS4, PS5 ...); ein Schnellmenü von oben (Wischen oder SELECT + Unten; im Spiel PS halten, dann SELECT), das VitaShade ersetzt; *Vita Discover*, eine Seite mit Nachrichten (SELECT + Oben, meist mit iTLS-Enso). Animationen überlässt es Engram: beide laufen zusammen, die Symbolanordnung von Engram bleibt auf Raster.
+
 ## Achtung
 
-Version 1.0 wurde auf einer Vita getestet, das Neue in 1.1 noch nicht. Nur Firmware 3.65. Nicht zusammen mit Engram oder PSP2XMB. In den Listen die Blase berühren, nicht den Namen.
+Version 1.0 wurde auf einer Vita getestet, das Neue in 1.1 und 1.2 noch nicht. Nur Firmware 3.65. Nicht zusammen mit PSP2XMB. In den Listen die Blase berühren, nicht den Namen.
 
 Nach zwei unvollständigen Starts schaltet es sich ab. Startet die Vita nicht, beim Einschalten L halten.
 

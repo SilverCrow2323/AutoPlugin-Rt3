@@ -494,7 +494,6 @@ SPANISH["INSTALLP_DESC_CPU_TWEAKS"] = "Enables the Cortex-A9/PL310 hardware pref
 SPANISH["INSTALLP_DESC_COLDBOOT"] = "Performs one automatic reset after a full power-on to work around cold-start instability on some consoles. Hold Select or R at startup to skip it once."
 SPANISH["INSTALLP_DESC_VITASAVER"] = "Animated screensaver after 30 seconds of inactivity on the LiveArea. While visible, it consumes input until the screen is touched."
 SPANISH["INSTALLP_DESC_VITAMEMIO"] = "Experimental storage I/O optimization for SD2Vita and Sony memory cards. Install all three modules together, back up your cards, and never combine it with Vita Turbo Storage."
-SPANISH["INSTALLP_DESC_VITASHADE"] = "Pull-down quick settings panel for handheld PS Vita systems. Installs a kernel module and an audio module; not intended for PS TV."
 
 -- Brewology plugin catalog additions
 SPANISH["INSTALLP_DESC_VITASTREAM"] = "USB UVC webcam and capture-card streaming from the Vita, with lossless audio. Do not load it together with another USB video-streaming plugin such as VitaCam."

@@ -3,7 +3,8 @@
 // SceShell keeps every bubble on its own grid and stays in charge of it: what opens, folders, edit
 // mode, order, saving, and which bubble the buttons have selected. We only move, scale and dim the
 // widgets, each frame, and put them back when SceShell animates them, in edit mode and when the page
-// leaves the screen. The idea, the ids of the widgets and the traps are Engram's (badmanwazzy37,
+// leaves the screen. Animations are Engram's: main.c runs it between home_release, which gives it the bubbles
+// where SceShell and it left them, and home_frame, which carries what it did over to our layout. The idea, the ids of the widgets and the traps are Engram's (badmanwazzy37,
 // MIT), see the README.
 #include "home.h"
 
@@ -14,7 +15,7 @@
 
 #define BUBBLE 138
 #define HOME_PAGES_MAX 512
-#define TRACKS 48 // two pages on screen, and some to spare
+#define TRACKS 72 // the pages SceShell keeps, and some to spare
 #define PAGES 64  // pages whose selection and order are remembered
 #define REST 0.5f
 #define SAME 0.01f
@@ -30,8 +31,11 @@ enum { T_SIDE = SLOTS, T_CAPTION = SLOTS * 2, T_CLOCK, T_DATE, T_BAR, T_COUNT = 
 typedef struct {
 	Widget *w; // only used in a frame that has found it in the tree
 	float bx, by, bsx, bsy; // as SceShell has it
+	float rs;               // and the size as it wrote it
 	float x, y, s, a;       // where it is on its way to the view
-	float vx, vy, vs;       // and its speed, when it bounces
+	float fx, fy;           // the place Engram was given to work from
+	float ix, iy, isx, isy; // and what it made of it
+	bool there;             // seen alive in this very frame
 	float lx, ly, lsx, lsy; // as we last left it
 	uint32_t seen;
 	bool ours, dimmed;
@@ -48,7 +52,7 @@ typedef struct {
 int home_config_changed;
 char home_open[ID_SIZE];
 volatile uint32_t pad_strip, pad_inject;
-bool home_showing;
+bool home_showing, home_front;
 static Track tracks[TRACKS];
 static int track_count, logs;
 static uint32_t frame, pad_was;
@@ -105,19 +109,32 @@ static Track *track(Widget *w) {
 	for (int i = 0; i < track_count; i++) if (tracks[i].w == w) return &tracks[i];
 	return 0;
 }
-static Track *track_new(Widget *w) {
-	Track *t = track(w);
-	if (t) return t;
-	if (track_count >= TRACKS) return 0;
-	t = &tracks[track_count++];
-	*t = (Track){.w = w, .bsx = 1, .bsy = 1, .s = 1, .a = 1, .la = 1};
-	return t;
-}
 static void left(Track *t) {
 	const float *p = w_pos(t->w), *s = w_scale(t->w);
 	t->lx = p[0]; t->ly = p[1]; t->lsx = s[0]; t->lsy = s[1];
 }
 static float natural(float s) { return s >= 0.95f && s <= 1.03f ? s : 1.0f; } // SceShell's own go from 98 % to 101 %
+static void inner(Track *t) { // what Engram made of it; what SceShell is animating isn't that
+	const float *p = w_pos(t->w), *s = w_scale(t->w);
+	uint32_t busy = w_busy(t->w);
+	if (!(busy & BUSY_POS)) { t->ix = p[0]; t->iy = p[1]; }
+	if (!(busy & BUSY_SCALE)) { t->isx = s[0]; t->isy = s[1]; }
+}
+static float carried(float at, float gave, float made) { return same(gave, made) ? at : at + made - gave; }
+static float grown(float now, float raw, float base) { return same_scale(now, raw) ? 1 : now / base; }
+static Track *track_new(Widget *w) {
+	Track *t = track(w);
+	if (t) return t;
+	if (track_count >= TRACKS) return 0;
+	t = &tracks[track_count++];
+	const float *p = w_pos(w), *k = w_scale(w);
+	*t = (Track){.w = w, .bx = p[0], .by = p[1], .x = p[0], .y = p[1], .fx = p[0], .fy = p[1], .ix = p[0], .iy = p[1],
+		.isx = k[0], .isy = k[1], .rs = k[0], .s = 1, .a = 1, .la = 1, .there = true};
+	t->bsx = natural(k[0]);
+	t->bsy = natural(k[1]);
+	left(t);
+	return t;
+}
 
 static void light(Track *t, float a) {
 	if (a < 0.02f) a = 0.02f; // never quite gone: a widget at 0 may stay there
@@ -131,9 +148,10 @@ static void light(Track *t, float a) {
 // A bubble that is there but not to be seen (its picture is ours, or it was hidden), not to be touched, not
 // to be selected, or whose own name would come twice. All of it is given back when it isn't wanted any more.
 enum { V_FAINT = 1, V_MUTE = 2, V_OFF = 4, V_UNTITLED = 8 };
+static bool veiled(const Track *t) { return t->faint || t->mute || t->off || t->untitled; }
 static void veil(Widget *w, int how, const Name *name) {
 	Track *t = track(w);
-	if (!t && !how) return;
+	if (!how && (!t || !veiled(t))) return;
 	if (!t && !(t = track_new(w))) return;
 	t->seen = frame;
 	bool faint = how & V_FAINT, mute = how & V_MUTE, off = how & V_OFF, untitled = how & V_UNTITLED;
@@ -150,28 +168,31 @@ static void veil(Widget *w, int how, const Name *name) {
 	}
 	if (!untitled && t->untitled) { w_title_show(w, name, &t->where, t->title, t->title_len); t->untitled = false; t->asked = 0; }
 }
-static bool veiled(const Track *t) { return t->faint || t->mute || t->off || t->untitled; }
 
-// Back to SceShell's place. What it is animating, or has changed since, is left alone.
+// Not ours any more: back to SceShell's place, or as far from it as Engram has it
 static void give_back(Widget *w) {
 	Track *t = track(w);
 	if (!t || !t->ours) return;
 	t->seen = frame;
 	uint32_t busy = w_busy(w);
+	if (!t->there) { t->ix = t->fx; t->iy = t->fy; t->isx = t->bsx; t->isy = t->bsy; } // far off in one go: Engram has let go too
 	const float *p = w_pos(w), *s = w_scale(w);
-	if (!(busy & BUSY_POS) && same(p[0], t->lx) && same(p[1], t->ly)) w_set_pos(w, t->bx, t->by);
-	if (!(busy & BUSY_SCALE) && same_scale(s[0], t->lsx) && same_scale(s[1], t->lsy)) w_set_scale(w, t->bsx, t->bsy);
+	float x = carried(t->bx, t->fx, t->ix), y = carried(t->by, t->fy, t->iy);
+	if (!(busy & BUSY_POS) && (!same(p[0], x) || !same(p[1], y))) w_set_pos(w, x, y);
+	if (!(busy & BUSY_SCALE) && (!same_scale(s[0], t->isx) || !same_scale(s[1], t->isy))) w_set_scale(w, t->isx, t->isy);
 	light(t, 1);
+	t->x = t->bx; t->y = t->by;
 	t->ours = false;
+	left(t);
 }
 
-// Where SceShell has it
+// Where SceShell has it, whatever Engram and we do with it
 static void resting(Widget *w, float *x, float *y) {
-	Track *t = track(w);
+	Track *t = track_new(w);
 	const float *p = w_pos(w);
-	bool ours = t && t->ours && same(p[0], t->lx) && same(p[1], t->ly);
-	*x = ours ? t->bx : p[0];
-	*y = ours ? t->by : p[1];
+	if (t) t->seen = frame;
+	*x = t ? t->bx : p[0];
+	*y = t ? t->by : p[1];
 }
 
 static int bits(uint32_t mask) { int n = 0; for (int i = 0; i < SLOTS; i++) n += mask >> i & 1; return n; }
@@ -191,18 +212,18 @@ static bool recover(Widget *w, int index, uint32_t used) {
 		const float *p = w_pos(w);
 		t->seen = frame;
 		grid_pos(slot, &t->bx, &t->by);
-		t->bsx = t->bsy = 1;
-		t->x = p[0]; t->y = p[1]; t->s = w_scale(w)[0];
-		t->vx = t->vy = t->vs = 0;
+		t->bsx = t->bsy = t->rs = 1;
+		t->x = t->fx = t->ix = p[0]; t->y = t->fy = t->iy = p[1]; t->s = w_scale(w)[0];
+		t->isx = t->isy = 1;
 		left(t);
 		t->ours = true;
-		LOG("a bubble was left at %d,%d: back to slot %d\n", (int)p[0], (int)p[1], slot);
+		LOG("a bubble was left at %d,%d: back to slot %d\n", (int)t->x, (int)t->y, slot);
 		return true;
 	}
 	return false;
 }
 
-typedef struct { const Config *c; uint32_t mask; int cursor; bool has, now; float progress, tilt_x, tilt_y; } Scene;
+typedef struct { const Config *c; uint32_t mask; int cursor; bool has, now; } Scene;
 
 // True once it has arrived
 static bool move(const Scene *v, Widget *w) {
@@ -210,13 +231,8 @@ static bool move(const Scene *v, Widget *w) {
 	Track *t = track_new(w);
 	if (!t) return false;
 	t->seen = frame;
-	const float *p = w_pos(w), *s = w_scale(w);
 	uint32_t busy = w_busy(w);
-	if (!t->ours || !same(p[0], t->lx) || !same(p[1], t->ly)) {
-		t->bx = p[0]; t->by = p[1];
-		if (!t->ours) { t->x = p[0]; t->y = p[1]; t->s = t->a = 1; t->vx = t->vy = t->vs = 0; }
-	}
-	if (!(busy & BUSY_SCALE) && (!t->ours || !same_scale(s[0], t->lsx) || !same_scale(s[1], t->lsy))) { t->bsx = natural(s[0]); t->bsy = natural(s[1]); }
+	if (!t->ours) t->s = t->a = 1;
 	int i = index_of(c, v->mask, grid_slot(t->bx, t->by));
 	bool selected = v->has && i == v->cursor;
 	Place to = layout_place(c, i, count_of(c, v->mask), v->cursor);
@@ -224,35 +240,19 @@ static bool move(const Scene *v, Widget *w) {
 		if (selected && !view_follows(c->view)) to.s *= 1 + 0.12f * c->zoom;
 		if (v->has && !selected) to.a *= 1 - 0.3f * c->dim;
 	}
-	if (v->now) { t->vx = t->vy = t->vs = 0; t->x = to.x; t->y = to.y; t->s = to.s; t->a = to.a; }
-	else if (c->anim == 3) {
-		t->vx = (t->vx + (to.x - t->x) * 0.16f) * 0.76f; t->x += t->vx;
-		t->vy = (t->vy + (to.y - t->y) * 0.16f) * 0.76f; t->y += t->vy;
-		t->vs = (t->vs + (to.s - t->s) * 0.16f) * 0.76f; t->s += t->vs;
-		t->a += (to.a - t->a) * 0.24f;
-	} else {
-		float k = c->anim == 2 ? 0.10f : 0.24f;
-		t->x += (to.x - t->x) * k; t->y += (to.y - t->y) * k; t->s += (to.s - t->s) * k; t->a += (to.a - t->a) * k;
-	}
-	bool there = absf(to.x - t->x) < 0.4f && absf(to.y - t->y) < 0.4f && absf(to.s - t->s) < 0.004f && absf(to.a - t->a) < 0.01f &&
-		absf(t->vx) < 0.2f && absf(t->vy) < 0.2f;
-	if (there) { t->x = to.x; t->y = to.y; t->s = to.s; t->a = to.a; t->vx = t->vy = t->vs = 0; }
+	// A new selection, or a new view: it glides there. Everything else that moves is Engram's
+	float k = v->now ? 1 : 0.24f;
+	t->x += (to.x - t->x) * k; t->y += (to.y - t->y) * k; t->s += (to.s - t->s) * k; t->a += (to.a - t->a) * k;
+	bool there = absf(to.x - t->x) < 0.4f && absf(to.y - t->y) < 0.4f && absf(to.s - t->s) < 0.004f && absf(to.a - t->a) < 0.01f;
+	if (there) { t->x = to.x; t->y = to.y; t->s = to.s; t->a = to.a; }
 
-	// What only lies on top: page transitions, floating, tilt
-	Place q = {t->x, t->y, t->s, t->a};
-	if (c->view != VIEW_VITA) {
-		if (v->progress != 0) layout_scroll(c->scroll, v->progress, i, &q);
-		else if (c->idle) {
-			float time = (float)(frame % 37699) / 60.0f, far = 3.0f * c->idle;
-			q.x += fsin(time * 1.0f + i * 1.9f) * far * 0.6f;
-			q.y += fsin(time * 1.5f + i * 1.3f) * far;
-		}
-		q.x += v->tilt_y * 60.0f * c->tilt;
-		q.y -= v->tilt_x * 60.0f * c->tilt;
-	}
-	if (!same(p[0], q.x) || !same(p[1], q.y)) w_set_pos(w, q.x, q.y);
-	if (!(busy & BUSY_SCALE) && (!same_scale(s[0], t->bsx * q.s) || !same_scale(s[1], t->bsy * q.s))) w_set_scale(w, t->bsx * q.s, t->bsy * q.s);
-	if (!(busy & BUSY_COLOR)) light(t, q.a);
+	// As far from its place, and as much larger, as Engram has just made it
+	const float *p = w_pos(w), *s = w_scale(w);
+	float px = carried(t->x, t->fx, t->ix), py = carried(t->y, t->fy, t->iy);
+	float sx = t->bsx * t->s * grown(t->isx, t->rs, t->bsx), sy = t->bsy * t->s * grown(t->isy, t->rs, t->bsy);
+	if (!same(p[0], px) || !same(p[1], py)) w_set_pos(w, px, py);
+	if (!(busy & BUSY_SCALE) && (!same_scale(s[0], sx) || !same_scale(s[1], sy))) w_set_scale(w, sx, sy);
+	if (!(busy & BUSY_COLOR) && !v->now) light(t, t->a); // while pages move, how clear they are is Engram's
 	left(t);
 	t->ours = true;
 	return there;
@@ -409,6 +409,9 @@ static void texts_step(const Scene *v, const Names *names, uint32_t gen, const I
 				if (slot < 0) continue;
 				Label l = layout_label(c, index_of(c, v->mask, slot), count, v->cursor);
 				Widget *text = kid(layer, TEXT_ID + (l.side ? T_SIDE : 0) + slot);
+				Widget *other = kid(layer, TEXT_ID + (l.side ? 0 : T_SIDE) + slot);
+				if (other) put_alpha(other, 0);
+				if (!l.shown && text) put_alpha(text, 0);
 				if (!l.shown || !text) continue;
 				if (!names_find(names, f->index, slot)) { w_set_alpha(text, 0); continue; }
 				Label full = layout_label(c, index_of(c, v->mask, slot), count, view_follows(c->view) ? index_of(c, v->mask, slot) : 0);
@@ -595,8 +598,49 @@ static Config for_page(const Config *c, int page) {
 	return p;
 }
 
+// Engram has the next word. It finds each bubble where it left it, or at its new place in our layout, which it
+// takes as the bubble's own and animates from there. A place or a size that isn't the one we wrote is SceShell's news.
+void home_release(void) {
+	for (int i = 0; i < track_count; i++) tracks[i].there = false;
+	Widget *scene = w_home();
+	if (!scene || scene != home || !box || !w_visible(scene) || w_count(box) < 1) return;
+	Widget *plane = w_child(box, 0);
+	int count = plane ? w_count(plane) : 0;
+	for (int i = 0; i < count && count <= HOME_PAGES_MAX; i++) {
+		Widget *page = w_child(plane, i), *own = page && absf(w_pos(plane)[1] + w_pos(page)[1]) < PAGE_H * 1.6f ? bubbles_of(page) : 0;
+		int n = own ? w_count(own) : 0;
+		for (int b = 0; b < n && n <= KIDS_MAX; b++) {
+			Widget *w = w_child(own, b);
+			if (!is_bubble(w)) continue;
+			Track *t = track(w);
+			if (!t) { if ((t = track_new(w))) t->seen = frame; continue; } // before Engram has touched it
+			t->there = true;
+			t->seen = frame;
+			uint32_t busy = w_busy(w);
+			const float *p = w_pos(w), *s = w_scale(w);
+			if (!same(p[0], t->lx) || !same(p[1], t->ly)) {
+				t->bx = t->fx = t->ix = p[0]; t->by = t->fy = t->iy = p[1];
+				if (!t->ours) { t->x = t->bx; t->y = t->by; }
+			} else if (!(busy & BUSY_POS)) {
+				bool moved = !same(t->x, t->fx) || !same(t->y, t->fy);
+				if (moved) { t->fx = t->x; t->fy = t->y; }
+				float x = moved ? t->x : t->ix, y = moved ? t->y : t->iy;
+				if (!same(p[0], x) || !same(p[1], y)) w_set_pos(w, x, y);
+			}
+			if (!same_scale(s[0], t->lsx) || !same_scale(s[1], t->lsy)) {
+				t->rs = t->isx = s[0]; t->isy = s[1];
+				t->bsx = natural(s[0]); t->bsy = natural(s[1]);
+			}
+			else if (!(busy & BUSY_SCALE) && (!same_scale(s[0], t->isx) || !same_scale(s[1], t->isy))) w_set_scale(w, t->isx, t->isy);
+		}
+	}
+}
+// What Engram, or nobody, has done since
+static void look_inside(void) { for (int i = 0; i < track_count; i++) if (tracks[i].there) { inner(&tracks[i]); left(&tracks[i]); } }
+
 void home_frame(Config *cfg, const Names *names, uint32_t gen, const Input *in) {
 	frame++;
+	home_front = false;
 	Widget *scene = w_home();
 	if (scene != home) { forget(); home = scene; if (scene) LOG("home page found\n"); }
 	uint32_t pressed = in->buttons & ~pad_was;
@@ -619,6 +663,7 @@ void home_frame(Config *cfg, const Names *names, uint32_t gen, const Input *in) 
 	Widget *plane = w_child(box, 0), *holder = w_parent(box);
 	int count = plane ? w_count(plane) : 0;
 	if (!holder || count < 1 || count > HOME_PAGES_MAX) return;
+	look_inside();
 
 	float offset = w_pos(plane)[1], top = -1e9f, best = PAGE_H;
 	Widget *front = 0;
@@ -645,7 +690,7 @@ void home_frame(Config *cfg, const Names *names, uint32_t gen, const Input *in) 
 	bool in_front = across && absf(w_pos(across)[0]) < 3 && w_scale(across)[0] > 0.98f && !edit && !folder && !in->stop && !in->covered && !w_overlay();
 	static int calm;
 	calm = in_front ? calm + 1 : 0;
-	in_front = calm > 8;
+	home_front = in_front = calm > 8;
 	bool desk = cfg->pages && names && names->count && !edit && !folder && !in->stop;
 
 	if (frame % 15 == 0 || in->stop) {
@@ -671,6 +716,7 @@ void home_frame(Config *cfg, const Names *names, uint32_t gen, const Input *in) 
 	held = hold;
 
 	Config front_config = for_page(cfg, front_index);
+	if (in->engram == ENGRAM_LOOSE || (in->engram_places && in->engram)) front_config.view = VIEW_VITA;
 	Scene shot = {.c = &front_config};
 	Front f = {.holder = holder, .plane = plane, .page = front, .index = front_index, .pages = count};
 	bool walked = false;
@@ -692,6 +738,8 @@ void home_frame(Config *cfg, const Names *names, uint32_t gen, const Input *in) 
 			continue;
 		}
 		Config c = for_page(cfg, index);
+		if (in->engram == ENGRAM_LOOSE) { c.view = VIEW_VITA; c.shape = 0; }   // two would write the same places
+		else if (in->engram_places && in->engram) c.view = VIEW_VITA; // Icon Placement lays them out already
 		bool calm_page = !edit && !in->stop, on = (c.view != VIEW_VITA || c.shape) && calm_page;
 		uint32_t mask = 0, gone = 0, ids[SLOTS] = {0};
 		int lost = 0, focused = -1;
@@ -742,7 +790,7 @@ void home_frame(Config *cfg, const Names *names, uint32_t gen, const Input *in) 
 			if (!focus_seen) { focus_seen = true; log_line("a bubble is selected: the views can follow it\n"); }
 		}
 		if (cursor >= total) cursor = total ? total - 1 : 0;
-		Scene v = {&c, mask, cursor, focused >= 0, d > REST || !c.anim, d > REST ? at / PAGE_H : 0, in->tilt_x, in->tilt_y};
+		Scene v = {&c, mask, cursor, focused >= 0, d > REST};
 		bool place = on && !busy && !lost, all = true;
 		if (page == front) { walked = true; walk(&v, focused, in, place && c.view != VIEW_VITA && d <= REST && in_front); }
 		bool step = page == front && nav.phase == 1;
@@ -761,17 +809,11 @@ void home_frame(Config *cfg, const Names *names, uint32_t gen, const Input *in) 
 					float px = w_pos(w)[0], py = w_pos(w)[1];
 					for (int k = 0; k < 5; k++) { px += w_pos(chain[k])[0]; py += w_pos(chain[k])[1]; }
 					Track *t = track(w);
-					if (t && tile_show((index & 1) * SLOTS + slot, names, name, c.shape, px, py, w_scale(w)[0], t->dimmed ? t->la : 1)) how |= V_FAINT;
+					if (t && tile_show((index & 1) * SLOTS + slot, names, name, c.shape, px, py, w_scale(w)[0], t->dimmed ? t->la : 1)) { how |= V_FAINT; tile_turn(w_rot(w)); }
 				}
 				if (c.view != VIEW_VITA && name && !(how & V_FAINT)) how |= V_UNTITLED;
 				if (step && slot != nav.from && slot != nav.to) how |= V_OFF;
-			} else {
-				Track *t = track(w);
-				if (!on && calm_page && !busy && !lost && c.anim && d <= REST && t && t->ours) {
-					// home again, with the same ease: the Vita's grid is a view like the others
-					if (move(&v, w)) { w_set_scale(w, t->bsx, t->bsy); w_set_pos(w, t->bx, t->by); light(t, 1); t->ours = false; }
-				} else give_back(w);
-			}
+			} else give_back(w);
 			veil(w, how, name);
 		}
 		if (step && nav.to >= 0) stand(own, n);
@@ -793,6 +835,6 @@ void home_frame(Config *cfg, const Names *names, uint32_t gen, const Input *in) 
 	tiles_end();
 
 	int kept = 0;
-	for (int i = 0; i < track_count; i++) if ((tracks[i].ours || veiled(&tracks[i])) && frame - tracks[i].seen <= 30) tracks[kept++] = tracks[i];
+	for (int i = 0; i < track_count; i++) if (frame - tracks[i].seen <= ((tracks[i].ours || veiled(&tracks[i])) ? 30 : 2)) tracks[kept++] = tracks[i];
 	track_count = kept;
 }

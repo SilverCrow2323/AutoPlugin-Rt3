@@ -25,7 +25,9 @@ int grid_slot(float x, float y) {
 void grid_pos(int slot, float *x, float *y) { *x = GRID[slot][0]; *y = GRID[slot][1]; }
 
 bool view_packs(int v) { return v != VIEW_VITA && v != VIEW_LABELS && v != VIEW_HONEY; }
-bool view_follows(int v) { return v == VIEW_CROSS || v == VIEW_FLOW || v == VIEW_WHEEL || v == VIEW_DOCK; }
+bool view_follows(int v) { return v == VIEW_CROSS || v == VIEW_FLOW || v == VIEW_WHEEL || v == VIEW_DOCK || v >= VIEW_STRIP; }
+
+bool view_across(int v) { return v == VIEW_FLOW || v == VIEW_DOCK || (v >= VIEW_STRIP && v <= VIEW_SHELVES); }
 
 float fsin(float x) {
 	const float pi = 3.14159265f;
@@ -164,6 +166,45 @@ Place layout_place(const Config *c, int i, int n, int cur) {
 		p.y = 110.0f * SIN36[i];
 		p.s = 0.66f * k;
 		break;
+	case VIEW_STRIP: { // a row that runs under the selected one, large at the left
+		int d = i - cur;
+		k = k > 1 ? 1 : k;
+		p.x = d == 0 ? -340.0f : d > 0 ? -156.0f + 136.0f * (d - 1) : -560.0f + 136.0f * (d + 1);
+		p.y = d == 0 ? 70.0f : 118.0f;
+		p.s = (d == 0 ? 1.75f : 1.0f) * k;
+		break;
+	}
+	case VIEW_CARDS: { // the same, small and along the top
+		int d = i - cur;
+		k = k > 1 ? 1 : k;
+		p.x = d == 0 ? -400.0f : d > 0 ? -289.0f + 88.0f * (d - 1) : -540.0f + 88.0f * (d + 1);
+		p.y = d == 0 ? 168.0f : 189.0f;
+		p.s = (d == 0 ? 0.95f : 0.62f) * k;
+		break;
+	}
+	case VIEW_TILES: { // large tiles, four and a bit in sight
+		int most = n - 4, first = cur - 1;
+		if (first > most) first = most;
+		if (first < 0) first = 0;
+		p.x = -360.0f + 204.0f * (i - first);
+		p.y = 16.0f;
+		p.s = (i == cur ? 1.56f : 1.48f) * (k > 1 ? 1 : k);
+		break;
+	}
+	case VIEW_SHELVES: { // the selected one on top, the others on two shelves
+		int j = i < cur ? i : i - 1;
+		k = k > 1 ? 1 : k;
+		if (i == cur) { p.x = -330.0f; p.y = 116.0f; p.s = 1.7f * k; }
+		else { p.x = -340.0f + 170.0f * (j % 5); p.y = -70.0f - 122.0f * (j / 5); p.s = 0.86f * k; }
+		break;
+	}
+	case VIEW_BROWSER: { // a list on the right, what it is on at the left
+		int d = i - cur, m = d < 0 ? -d : d;
+		k = k > 1 ? 1 : k;
+		if (d == 0) { p.x = -290.0f; p.y = 0; p.s = 2.0f * k; }
+		else { p.x = 20.0f; p.y = -47.0f * d; p.s = 0.3f * k; p.a = m > 5 ? 0.05f : 1 - 0.14f * m; }
+		break;
+	}
 	}
 	return p;
 }
@@ -194,6 +235,15 @@ Label layout_label(const Config *c, int i, int n, int cur) {
 		int d = around(i, n, cur), m = d < 0 ? -d : d;
 		return (Label){true, true, half + 22.0f, 0, 520.0f, m == 0 ? 1.45f * t : 0.95f * (t > 1 ? 1 : t), m == 0 ? 1 : m == 1 ? 0.7f : m == 2 ? 0.4f : 0};
 	}
+	case VIEW_STRIP: if (i == cur) return (Label){true, true, -half * 0.93f, -half - 30.0f, 780.0f, 1.5f * t, 1}; break;
+	case VIEW_CARDS: if (i == cur) return (Label){true, true, -half * 0.93f, -270.0f, 860.0f, 2.0f * t, 1}; break;
+	case VIEW_TILES: if (i == cur) return (Label){true, false, 0, half + 24.0f, 236.0f, 0.95f * (t > 1 ? 1 : t), 1}; break;
+	case VIEW_SHELVES: if (i == cur) return (Label){true, true, half + 22.0f, 20.0f, 640.0f, 1.6f * t, 1}; break;
+	case VIEW_BROWSER: {
+		int d = i - cur, m = d < 0 ? -d : d;
+		if (d == 0) return (Label){true, true, 300.0f, 0, 450.0f, 1.35f * t, 1};
+		return (Label){true, true, 34.0f, 0, 420.0f, 0.95f * (t > 1 ? 1 : t), m > 5 ? 0 : 0.9f - 0.13f * m};
+	}
 	}
 	return l;
 }
@@ -212,37 +262,20 @@ Spot layout_caption(const Config *c) {
 	return (Spot){0};
 }
 
-// progress: 0 at rest, 1 a whole page above the screen, -1 below
-void layout_scroll(int effect, float progress, int i, Place *p) {
-	float m = absf(progress);
-	if (m > 1) m = 1;
-	switch (effect) {
-	case 1: p->a *= m > 0.8f ? 0 : 1 - m * 1.25f; break;                                                   // fade
-	case 2: p->s *= 1 - 0.75f * m; p->x *= 1 - 0.4f * m; p->a *= 1 - 0.6f * m; break;                      // zoom
-	case 3: p->x += progress * (60.0f + 70.0f * (i % 5)); p->a *= 1 - 0.5f * m; break;                     // cascade
-	case 4: p->x += SIN36[i] * 520.0f * m; p->y += COS36[i] * 260.0f * m; p->a *= 1 - 0.8f * m; break;     // scatter
-	case 5: p->x += (i & 1 ? 760.0f : -760.0f) * m; break;                                                 // sides
-	case 6: {                                                                                             // whirl
-		float a = progress * 3.0f, s = fsin(a), c = fsin(a + 1.5708f), x = p->x, y = p->y, k = 1 - 0.8f * m;
-		p->x = (x * c - y * s) * k;
-		p->y = (x * s + y * c) * k;
-		p->s *= 1 - 0.7f * m;
-		break;
-	}
-	}
-}
-
 // ---- buttons: from one bubble to the next ----
 int nav_next(const Config *c, uint32_t have, int n, int cur, int dir) {
 	int step = dir == DIR_DOWN || dir == DIR_RIGHT ? 1 : -1;
 	bool across = dir == DIR_LEFT || dir == DIR_RIGHT;
 	switch (c->view) {
-	case VIEW_LIST1: case VIEW_CROSS: case VIEW_WHEEL:
+	case VIEW_SHELVES: // the same order, five to a shelf
+		if (!across) step *= 5;
+		break;
+	case VIEW_LIST1: case VIEW_CROSS: case VIEW_WHEEL: case VIEW_BROWSER:
 		if (across) return -1;
 		break;
 	case VIEW_FLOW:
 		return across && n > 1 ? (cur + step + n) % n : -1;
-	case VIEW_DOCK: case VIEW_WAVE:
+	case VIEW_DOCK: case VIEW_WAVE: case VIEW_STRIP: case VIEW_CARDS: case VIEW_TILES:
 		if (!across) return -1;
 		break;
 	case VIEW_STAIRS: break;
@@ -336,7 +369,7 @@ float desk_scroll(const Config *c, int total, int cur, float scroll) {
 int desk_next(const Config *c, int total, int cur, int dir) {
 	int style = desk_style(c), step = dir == DIR_DOWN || dir == DIR_RIGHT ? 1 : -1;
 	bool across = dir == DIR_LEFT || dir == DIR_RIGHT;
-	if (style == DESK_FOLLOW) { if (across != (c->view == VIEW_FLOW || c->view == VIEW_DOCK)) return -1; }
+	if (style == DESK_FOLLOW) { if (c->view == VIEW_SHELVES) step *= across ? 1 : 5; else if (across != view_across(c->view)) return -1; }
 	else {
 		int columns = TABLES[style].columns;
 		if (across && columns == 1) return -1;

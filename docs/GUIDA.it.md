@@ -47,7 +47,7 @@ Chiede sempre prima per i file mancanti, i nomi di sezione insoliti, un plugin c
 | **Plugin Vita** | Lista, installer di plugin, aggiornamenti; Plugins Manager; opzioni di Quick Menu, avvio e LiveArea, schermo e velocità, SD2Vita |
 | **Plugin per i giochi** | I tuoi giochi con i loro plugin, e tutti i plugin fatti per un gioco |
 | **Plugin PSP** | Plugin per Adrenaline |
-| **App e giochi** | App e installer, PKGj; gestore di giochi e app, pulizia |
+| **App e giochi** | App e installer, 661.PBP per Adrenaline, PKGj; gestore di giochi e app, pulizia |
 | **Config e avvio** | Editor, controllo, conflitti; Tai Zeppelin e backup; boot_config.txt |
 | **Impostazioni** | Lingua e testo, stile, plugin, file |
 
@@ -103,7 +103,9 @@ La **pulizia della memoria** mostra le cartelle di titoli non installati. Guarda
 
 ## RtLiveArea
 
-Un plugin che mostra la home in sedici viste, in una sola pagina o come un telefono: dashboard con app e widget e un cassetto app (Quadrato o un tocco lungo apre il menu). **Le novità della 1.1 non sono ancora state provate su una console vera.** Solo firmware 3.65. Le opzioni sono nelle Impostazioni della Vita, *Tema e sfondo > RtLiveArea*, e valgono subito. In quest'app, *Plugin Vita > Avvio e LiveArea > RtLiveArea* ha le immagini e i nomi delle pagine.
+Un plugin che cambia la schermata principale: quindici stili, ventuno viste, forme per le icone, dashboard con widget e un cassetto app. Ha anche un pannello rapido (scorri giù dal bordo alto o SELECT + Giù; in un gioco tieni premuto PS, poi SELECT) e Vita Discover, una pagina di notizie (SELECT + Su). Va insieme a Engram, che muove le icone. **Le novità dopo la 1.0 non sono ancora state provate su una console vera.** Solo firmware 3.65. Le opzioni sono nelle Impostazioni della Vita, *Tema e sfondo > Schermata principale*, e valgono subito. In quest'app, *Plugin Vita > Avvio e LiveArea > Schermata principale* ha le immagini delle viste, i nomi delle pagine e le tue fonti di notizie.
+
+![Stili, pannello rapido e notizie](images/styles.png)
 
 ![Le viste di RtLiveArea](images/livearea.png)
 
@@ -130,7 +132,7 @@ Vede solo i plugin di `config.txt` che vengono dopo di lui, non quelli di `boot_
 
 ## Opzioni dei plugin
 
-Sono in *Plugin Vita*. Animazione e suono di avvio, Quick Menu e QuickLauncher, VitaShade, Sharpscale, VitaBrightEX, CPU Tweaks e onda della LiveArea. Le tue animazioni vanno in `ux0:data/vbam/anims` (`.rcf`), i suoni in `ux0:data/vbam/sounds` (`.wav`, fino a 1 MB).
+Sono in *Plugin Vita*. Animazione e suono di avvio, Quick Menu e QuickLauncher, pannello rapido, Sharpscale, VitaBrightEX, CPU Tweaks e onda della LiveArea. Le tue animazioni vanno in `ux0:data/vbam/anims` (`.rcf`), i suoni in `ux0:data/vbam/sounds` (`.wav`, fino a 1 MB).
 
 ## Impostazioni
 

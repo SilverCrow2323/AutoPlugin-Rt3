@@ -1,26 +1,30 @@
-# RtLiveArea v1.1 beta
+# RtLiveArea v1.2 beta
 
 ## A cosa serve
 
-Mostra la home in sedici viste: griglia Vita, griglia con etichette, griglia ordinata, due elenchi, bolla in primo piano, nido d'ape, anello, croce (pagine in orizzontale e app in verticale), carosello, ruota, dock, orologio, scala, ai bordi, onda. Bolle, cartelle, ordine e modalità modifica restano quelli di Sony: cambiano solo posto, grandezza e luminosità.
+Cambia la schermata principale: dove stanno le icone, che forma hanno, quante pagine ci sono. In più ha un pannello rapido che scende dall'alto e una pagina di notizie. Bolle, cartelle, ordine e modalità modifica restano quelli di Sony.
 
 ## Come si usa
 
-Tutto è nelle Impostazioni della Vita: Tema e sfondo > RtLiveArea. Stile imposta un aspetto completo in un colpo. Poi ci sono vista, grandezza, etichette, colore, animazione, cambio pagina, galleggiamento, profondità, puntini delle pagine e una vista per ogni pagina. Non serve riavviare.
+Tutto è nelle Impostazioni della Vita: **Tema e sfondo > Schermata principale**. Non serve riavviare.
 
-Croce, Carosello, Ruota e Dock girano intorno alla bolla selezionata con i tasti. Dalla home SELECT + R passa alla vista dopo e SELECT + L a quella prima.
+**Stile** imposta un aspetto completo in un colpo: Vita, con etichette, Android, PS2 PSBBN, PS3 XMB, PS4, PS5, Vitaflix, Switchvita, Wiivita, Cinema, Sala giochi, Minimale, Sector K, Orologio. Poi puoi cambiare da solo vista (ventuno), forma e grandezza delle icone, etichette, colore, pagine e una vista per ogni pagina. SELECT + R passa alla vista dopo, SELECT + L a quella prima.
 
-In AutoPlugin, Plugin Vita > Avvio e LiveArea > RtLiveArea mostra un'immagine di ogni vista e i nomi delle pagine.
+**Pagine** ha tre scelte. *Come sulla Vita* tiene le pagine di Sony. *Tutto in una pagina* mette ogni app in una pagina che scorre. *Dashboard e cassetto* funziona come un telefono: pagine affiancate con le app e i widget che scegli, e un cassetto con tutte le app. Quadrato, o un dito tenuto premuto, apre il menu.
 
-**Pagine** ha tre scelte. *Come sulla Vita* tiene le pagine di Sony. *Tutto in una pagina* mette ogni app, anche quelle nelle cartelle, in una pagina che scorre. *Dashboard e cassetto* funziona come un telefono: pagine affiancate, che si cambiano strisciando, con L e R o arrivando al bordo con il D-pad. Le dashboard hanno le app e i widget che scegli (orologio, data, giorno, batteria, spazio libero, aperte di recente); i cassetti hanno tutte le app. Quadrato, o un dito tenuto premuto, apre il menu: aggiungi, sposta, togli, nuova pagina a sinistra o a destra, dashboard o cassetto, pagina di partenza. Triangolo apre ancora la modalità modifica di Sony.
+**Pannello rapido**: scorri giù dal bordo alto, o premi SELECT + Giù. In un gioco tieni premuto PS per il menu rapido, poi SELECT o lo stesso gesto. Ha ora, IP, batteria, quattro tasti a scelta, luminosità e volume (anche con le due levette). Scorri ancora, o premi Triangolo, per musica, sei app a scelta (Quadrato le cambia), standby, riavvio e spegnimento. Prende il posto di VitaShade.
 
-**Forma** trasforma le bolle in riquadri, riquadri smussati, cerchi piatti, esagoni o tessere con gli angoli tagliati. Le cartelle restano come sono.
+**Vita Discover**: SELECT + Su, o il suo tasto nel pannello. X apre la notizia nel browser, Triangolo aggiorna. Le fonti pronte si accendono nelle Impostazioni; le tue si aggiungono in AutoPlugin, Plugin Vita > Avvio e LiveArea > Schermata principale > Vita Discover.
 
-**Tema e sfondo > Applicazioni ufficiali** ha le app di Sony con le loro icone: le apri da lì o le nascondi dalla home. Impostazioni non si può nascondere. Non viene disinstallato niente.
+**Applicazioni ufficiali**, nella stessa pagina, ha le app di Sony: le apri da lì o le nascondi dalla home. Impostazioni non si può nascondere.
+
+## Con Engram
+
+Vanno insieme: RtLiveArea decide dove stanno le icone, Engram le muove. RtLiveArea non ha più animazioni sue. In Engram lascia *Icon Placement* su Grid: se lo accendi comanda lui e le viste aspettano. In *Tutto in una pagina* e *Dashboard e cassetto* le pagine sono di RtLiveArea e i cambi pagina di Engram non si vedono.
 
 ## Attenzione
 
-Le prime prove su una Vita sono state fatte con la versione 1.0; le novità della 1.1 non sono ancora state provate. Solo firmware 3.65. Non può stare con Engram o PSP2XMB, che spostano le stesse bolle. Le cartelle aperte tengono la griglia Vita. Le pagine si cambiano come sempre, su e giù. Negli elenchi tocca la bolla, non il nome.
+La 1.0 è stata provata su una Vita; le novità della 1.1 e della 1.2 non ancora. Solo firmware 3.65. Non può stare con PSP2XMB. Wi-Fi e Bluetooth si accendono ancora dal menu rapido di Sony. Quasi tutte le fonti di notizie richiedono iTLS-Enso. Le cartelle aperte tengono la griglia Vita. Negli elenchi tocca la bolla, non il nome.
 
 Se due avvii non arrivano in fondo si spegne da solo. Se la Vita non si avvia, accendila tenendo premuto L.
 

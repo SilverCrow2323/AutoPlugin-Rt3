@@ -7,16 +7,16 @@ typedef struct { const char *key, *title[2], *hint[2]; const char *const *items[
 #define PAIR(n, ...) static const char *const n[] = {__VA_ARGS__}
 #define T(x) {x##_EN, x##_IT}
 
-PAIR(PRESET_EN, "Your own", "Vita", "With names", "Cross", "Cinema", "Arcade", "Minimal", "Sector K", "Clock");
-PAIR(PRESET_IT, "Personalizzato", "Vita", "Con etichette", "Croce", "Cinema", "Sala giochi", "Minimale", "Sector K", "Orologio");
+PAIR(PRESET_EN, "Your own", "Vita", "With names", "Android", "PS2 PSBBN", "PS3 XMB", "PS4", "PS5", "Vitaflix", "Switchvita", "Wiivita", "Cinema", "Arcade", "Minimal", "Sector K", "Clock");
+PAIR(PRESET_IT, "Personalizzato", "Vita", "Con etichette", "Android", "PS2 PSBBN", "PS3 XMB", "PS4", "PS5", "Vitaflix", "Switchvita", "Wiivita", "Cinema", "Sala giochi", "Minimale", "Sector K", "Orologio");
 PAIR(VIEW_EN, "Vita grid", "Grid with names", "Tidy grid, 5 x 2", "List, two columns", "Compact list", "One big bubble", "Honeycomb", "Ring",
-	"Cross", "Carousel", "Wheel", "Dock", "Clock", "Stairs", "Edges", "Wave");
+	"Cross", "Carousel", "Wheel", "Dock", "Clock", "Stairs", "Edges", "Wave", "Row of tiles", "Row along the top", "Large tiles", "Shelves", "Browser");
 PAIR(VIEW_IT, "Griglia Vita", "Griglia con etichette", "Griglia ordinata, 5 x 2", "Elenco a due colonne", "Elenco compatto", "Bolla in primo piano", "Nido d'ape", "Anello",
-	"Croce", "Carosello", "Ruota", "Dock", "Orologio", "Scala", "Ai bordi", "Onda");
+	"Croce", "Carosello", "Ruota", "Dock", "Orologio", "Scala", "Ai bordi", "Onda", "Fila di riquadri", "Fila in alto", "Riquadri grandi", "Scaffali", "Browser");
 PAIR(PAGE_EN, "Like the others", "Vita grid", "Grid with names", "Tidy grid, 5 x 2", "List, two columns", "Compact list", "One big bubble", "Honeycomb", "Ring",
-	"Cross", "Carousel", "Wheel", "Dock", "Clock", "Stairs", "Edges", "Wave");
+	"Cross", "Carousel", "Wheel", "Dock", "Clock", "Stairs", "Edges", "Wave", "Row of tiles", "Row along the top", "Large tiles", "Shelves", "Browser");
 PAIR(PAGE_IT, "Come le altre", "Griglia Vita", "Griglia con etichette", "Griglia ordinata, 5 x 2", "Elenco a due colonne", "Elenco compatto", "Bolla in primo piano", "Nido d'ape", "Anello",
-	"Croce", "Carosello", "Ruota", "Dock", "Orologio", "Scala", "Ai bordi", "Onda");
+	"Croce", "Carosello", "Ruota", "Dock", "Orologio", "Scala", "Ai bordi", "Onda", "Fila di riquadri", "Fila in alto", "Riquadri grandi", "Scaffali", "Browser");
 PAIR(PAGES_EN, "As on the Vita", "All on one page", "Dashboards and drawer");
 PAIR(PAGES_IT, "Come sulla Vita", "Tutto in una pagina", "Dashboard e cassetto");
 PAIR(SORT_EN, "As on the home screen", "From A to Z");
@@ -27,17 +27,12 @@ PAIR(SIZE_EN, "Small", "Normal", "Large");
 PAIR(SIZE_IT, "Piccola", "Normale", "Grande");
 PAIR(COLOR_EN, "White", "Cyan", "Magenta", "Amber", "Green", "Red", "Blue", "Grey");
 PAIR(COLOR_IT, "Bianco", "Ciano", "Magenta", "Ambra", "Verde", "Rosso", "Blu", "Grigio");
-PAIR(ANIM_EN, "Off", "Normal", "Slow", "Bouncy");
-PAIR(ANIM_IT, "Spenta", "Normale", "Lenta", "Elastica");
 PAIR(LEVEL_EN, "Off", "Light", "Strong");
 PAIR(LEVEL_IT, "Spento", "Leggero", "Forte");
-PAIR(SCROLL_EN, "None", "Fade", "Zoom", "Cascade", "Scatter", "Sides", "Whirl");
-PAIR(SCROLL_IT, "Nessuno", "Dissolvenza", "Zoom", "Cascata", "Esplosione", "Dai lati", "Vortice");
-
 static const Row LOOK[] = {
-	{"preset", {"Style", "Stile"}, {"A complete look: it sets the view and all the options below.", "Un aspetto completo: imposta la vista e tutte le opzioni qui sotto."}, T(PRESET), 9},
-	{"view", {"View", "Vista"}, {"How the bubbles are laid out. Cross, Carousel, Wheel and Dock turn around the bubble selected with the buttons.",
-		"Come sono disposte le bolle. Croce, Carosello, Ruota e Dock girano intorno alla bolla selezionata con i tasti."}, T(VIEW), 16},
+	{"preset", {"Style", "Stile"}, {"A complete look: it sets the view and all the options below.", "Un aspetto completo: imposta la vista e tutte le opzioni qui sotto."}, T(PRESET), PRESET_COUNT + 1},
+	{"view", {"View", "Vista"}, {"How the bubbles are laid out: animations are Engram's. Cross, Carousel, Wheel and Dock turn around the bubble selected with the buttons.",
+		"Come sono disposte le bolle: le animazioni sono di Engram. Croce, Carosello, Ruota e Dock girano intorno alla bolla selezionata con i tasti."}, T(VIEW), VIEW_COUNT},
 	{"pages", {"Pages", "Pagine"}, {"All on one page: every app in a page that scrolls. Dashboards and drawer: pages side by side, as on a phone, with the apps and widgets you choose; Square or a long touch opens the menu.",
 		"Tutto in una pagina: ogni app in una pagina che scorre. Dashboard e cassetto: pagine affiancate come su un telefono, con le app e i widget che scegli; Quadrato o un tocco lungo apre il menu."}, T(PAGES), 3},
 	{"sort", {"Order of the Apps", "Ordine delle app"}, {"On the page with all the apps and in the drawer.", "Nella pagina con tutte le app e nel cassetto."}, T(SORT), 2},
@@ -54,24 +49,41 @@ static const Row TEXT_ROWS[] = {
 	{"text", {"Text Size", "Grandezza del testo"}, {"The size of names and page titles.", "La grandezza di etichette e titoli delle pagine."}, T(SIZE), 3},
 	{"color", {"Colour", "Colore"}, {"The colour of names, clock and page titles.", "Il colore di etichette, orologio e titoli delle pagine."}, T(COLOR), 8},
 };
-static const Row MOVE_ROWS[] = {
-	{"anim", {"Animation", "Animazione"}, {"How the bubbles go from one place to the other.", "Come le bolle passano da un posto all'altro."}, T(ANIM), 4},
-	{"scroll", {"Page Change", "Cambio pagina"}, {"What the bubbles do while you scroll from a page to the next.", "Cosa fanno le bolle mentre scorri da una pagina all'altra."}, T(SCROLL), 7},
-	{"idle", {"Floating", "Galleggiamento"}, {"The bubbles sway gently on their own.", "Le bolle ondeggiano piano da sole."}, T(LEVEL), 3},
-	{"tilt", {"Depth", "Profondità"}, {"Tilt the Vita and the bubbles shift over the wallpaper. It uses a little more battery.", "Inclina la Vita e le bolle si spostano sopra lo sfondo. Consuma un po' di batteria in più."}, T(LEVEL), 3},
+PAIR(QUICK_EN, "Mute", "Stay Awake", "Torch", "Vita Discover", "Settings", "Music", "Standby", "Photos");
+PAIR(QUICK_IT, "Muto", "Resta acceso", "Torcia", "Vita Discover", "Impostazioni", "Musica", "Standby", "Foto");
+PAIR(GLASS_EN, "Solid", "Glass", "Clear Glass");
+PAIR(GLASS_IT, "Pieno", "Vetro", "Vetro chiaro");
+#define QUICK_ROW(n) {"q" #n, {"Button " #n, "Tasto " #n}, {"One of the four buttons always in sight.", "Uno dei quattro tasti sempre in vista."}, T(QUICK), 8}
+static const Row PANEL_ROWS[] = {
+	{"shade", {"Quick Panel", "Pannello rapido"}, {"Swipe down from the top of the home screen, or press SELECT + Down. In a game: hold PS, then SELECT or the same swipe.",
+		"Scorri giù dal bordo alto della schermata principale, o premi SELECT + Giù. In un gioco: tieni premuto PS, poi SELECT o lo stesso gesto."}, {0, 0}, 0},
+	{"tall", {"Always Open in Full", "Apri sempre intero"}, {"Without this, swipe again, press Down or Triangle to see the rest.", "Se è spento, scorri ancora, premi Giù o Triangolo per vedere il resto."}, {0, 0}, 0},
+	{"glass", {"Background", "Sfondo"}, {"How much of what is behind shows through.", "Quanto si vede di quello che c'è dietro."}, T(GLASS), 3},
+	QUICK_ROW(1), QUICK_ROW(2), QUICK_ROW(3), QUICK_ROW(4),
+	{"music", {"Music", "Musica"}, {"The song that is playing and its buttons.", "Il brano in ascolto e i suoi tasti."}, {0, 0}, 0},
+	{"launch", {"Applications", "Applicazioni"}, {"Six of your choice. Choose them in the panel itself, with Square.", "Sei a tua scelta. Si scelgono nel pannello stesso, con Quadrato."}, {0, 0}, 0},
+	{"power", {"Power", "Alimentazione"}, {"Standby, restart and turn off.", "Standby, riavvio e spegnimento."}, {0, 0}, 0},
+	{"day", {"24-Hour Clock", "Orologio 24 ore"}, {"For the time in the panel.", "Per l'ora nel pannello."}, {0, 0}, 0},
+};
+#define FEED_ROW(n) {"feed" #n, {0, 0}, {"The latest headlines of this source. Add your own in AutoPlugin Rt.", "Gli ultimi titoli di questa fonte. Le tue si aggiungono da AutoPlugin Rt."}, {0, 0}, 0}
+static const Row NEWS_ROWS[] = {
+	{"news", {"Vita Discover", "Vita Discover"}, {"A page of news: SELECT + Up on the home screen, or its button in the quick panel. Most sources need iTLS-Enso.",
+		"Una pagina di notizie: SELECT + Su nella schermata principale, o il suo tasto nel pannello rapido. Quasi tutte le fonti richiedono iTLS-Enso."}, {0, 0}, 0},
+	FEED_ROW(1), FEED_ROW(2), FEED_ROW(3), FEED_ROW(4), FEED_ROW(5), FEED_ROW(6),
 };
 static const Row MORE_ROWS[] = {
 	{"dots", {"Hide the Page Dots", "Nascondi i puntini delle pagine"}, {"The column of dots beside the pages.", "La colonna di puntini accanto alle pagine."}, {0, 0}, 0},
 	{"combo", {"Change View with Buttons", "Cambia vista con i tasti"}, {"On the home screen, SELECT + R for the next view and SELECT + L for the one before.", "Dalla home, SELECT + R per la vista dopo e SELECT + L per quella prima."}, {0, 0}, 0},
-	{"enabled", {"RtLiveArea", "RtLiveArea"}, {"It turns itself off after two starts that did not finish. Turn it on again and restart the Vita. The reason may be in ur0:data/rtlivearea/log.txt",
+	{"enabled", {"Personalised Home Screen", "Schermata personalizzata"}, {"It turns itself off after two starts that did not finish. Turn it on again and restart the Vita. The reason may be in ur0:data/rtlivearea/log.txt",
 		"Si spegne da solo dopo due avvii non finiti. Riaccendilo e riavvia la Vita. Il motivo può essere in ur0:data/rtlivearea/log.txt"}, {0, 0}, 0},
 };
 static const struct { const char *id, *title[2]; const Row *rows; int count; } SECTIONS[] = {
 	{"look", {"", ""}, LOOK, 4},
 	{"bubbles", {"Bubbles", "Bolle"}, BUBBLE_ROWS, 4},
 	{"text", {"Text", "Testo"}, TEXT_ROWS, 3},
-	{"move", {"Movement", "Movimento"}, MOVE_ROWS, 4},
 	{"pages", {"A View for Each Page", "Una vista per pagina"}, 0, PAGE_VIEWS},
+	{"panel", {"Quick Panel", "Pannello rapido"}, PANEL_ROWS, 11},
+	{"news", {"Vita Discover", "Vita Discover"}, NEWS_ROWS, FEEDS + 1},
 	{"more", {"Other", "Altro"}, MORE_ROWS, 3},
 };
 #define SECTION_COUNT ((int)(sizeof SECTIONS / sizeof *SECTIONS))
@@ -199,7 +211,7 @@ const char *text_for(const char *id) {
 	if (eq(id, "h_hide")) return l ? "Non viene disinstallata e il suo posto resta suo: spegni l'interruttore per rivederla." : "It isn't uninstalled and keeps its place: turn this off to see it again.";
 	key = after(id, "s_");
 	if (key) {
-		if (eq(key, "main")) return "RtLiveArea";
+		if (eq(key, "main")) return l ? "Schermata principale" : "Home Screen";
 		for (int s = 0; s < SECTION_COUNT; s++) if (eq(key, SECTIONS[s].id)) return SECTIONS[s].title[l];
 		return 0;
 	}
@@ -228,7 +240,7 @@ const char *text_for(const char *id) {
 				const char *x = after(item, row->key);
 				int n = x && *x == 'x' ? number(x + 1) : -1;
 				if (n >= 0 && n < row->count) return row->items[l][n];
-			} else if (eq(key, row->key)) return t ? row->title[l] : row->hint[l];
+			} else if (eq(key, row->key)) return h ? row->hint[l] : row->title[l] ? row->title[l] : FEED[number(row->key + 4) - 1].name;
 		}
 	return 0;
 }

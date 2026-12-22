@@ -4,7 +4,7 @@
 #include <stdlib.h>
 #include <string.h>
 #include "../src/rla.h"
-struct Widget { uint32_t id, style; int events, focus_on, own_len; uint16_t own[64]; void *pic; float pos[4], scale[4], size[4], alpha; int visible, busy, n, freed, focused; float color[4]; Widget *up, *kids[600]; uint16_t text[64]; int len; };
+struct Widget { uint32_t id, style; int events, focus_on, own_len; uint16_t own[64]; void *pic; float pos[4], scale[4], size[4], rot[4], alpha; int visible, busy, n, freed, focused; float color[4]; Widget *up, *kids[600]; uint16_t text[160]; int len; };
 static Widget *root;
 int touched_freed, texts_set;
 char log_text[20000];
@@ -22,7 +22,7 @@ void h_pos(Widget *w, float x, float y) { w->pos[0] = x; w->pos[1] = y; }
 void h_scale(Widget *w, float s) { w->scale[0] = w->scale[1] = s; }
 void h_busy(Widget *w, int b) { w->busy = b; }
 void h_visible(Widget *w, int v) { w->visible = v; }
-float h_get(Widget *w, int k) { return k == 0 ? w->pos[0] : k == 1 ? w->pos[1] : k == 2 ? w->scale[0] : k == 3 ? w->alpha : k == 4 ? w->size[0] : k == 5 ? (float)w->n : k == 12 ? w->size[1] : w->color[k - 6]; }
+float h_get(Widget *w, int k) { return k == 0 ? w->pos[0] : k == 1 ? w->pos[1] : k == 2 ? w->scale[0] : k == 3 ? w->alpha : k == 4 ? w->size[0] : k == 5 ? (float)w->n : k == 12 ? w->size[1] : k == 13 ? w->rot[1] : w->color[k - 6]; }
 void h_focus(Widget *w, int f) { w->focused = f; }
 void h_size(Widget *w, float x, float y) { w->size[0] = x; w->size[1] = y; }
 Widget *h_kid(Widget *w, int i) { return i < w->n ? w->kids[i] : 0; }
@@ -30,6 +30,11 @@ uint32_t h_id(Widget *w) { return w->id; }
 int h_text(Widget *w, uint16_t *out) { memcpy(out, w->text, w->len * 2); return w->len; }
 
 Widget *w_home(void) { return root; }
+static Widget *menu; int asks[64][2], ask_n;
+void h_menu(Widget *w) { menu = w; }
+Widget *w_quick(void) { return menu; }
+Widget *w_new_quick(Widget *p, const char *type, uint32_t id, uint32_t style) { return w_new(p, type, id, style); }
+void sys_ask(int what, int value) { if (ask_n < 64) { asks[ask_n][0] = what; asks[ask_n++][1] = value; } }
 Widget *w_child(Widget *w, int i) { return i >= 0 && i < ok(w)->n ? w->kids[i] : 0; }
 Widget *w_parent(Widget *w) { return ok(w)->up; }
 int w_count(Widget *w) { return ok(w)->n; }
@@ -43,7 +48,8 @@ uint32_t w_deaf(Widget *w) { uint32_t h = ok(w)->events; w->events = 0; return h
 void w_hear(Widget *w, uint32_t had) { ok(w)->events |= had; }
 int overlay, pictures;
 bool w_overlay(void) { return overlay; }
-bool w_picture(Widget *w, const uint8_t *png, int size) { ok(w); if (png && (size < 100 || png[1] != 'P')) return false; pictures += (png != 0) - (w->pic != 0); w->pic = (void *)png; return true; }
+bool w_picture(Widget *w, const uint8_t *png, int size) { ok(w); if (png && (size < 100 || png[1] != 'P')) return false; pictures += (png != 0) - (w->pic != 0); free(w->pic); w->pic = png ? memcpy(malloc(9000 > size ? 9000 : size), png, size) : 0; return true; }
+void *h_pic(Widget *w) { return w->pic; }
 int titles = 1; // 0: SceShell's names can't be found
 int w_title_hide(Widget *w, const Name *n, int *where, uint16_t *text, int most) {
 	(void)most; ok(w);
@@ -59,6 +65,34 @@ static void collect(Widget *w, float x, float y, Widget **out, float (*at)[2], i
 	x += w->pos[0]; y += w->pos[1];
 	if ((int)w->size[0] == 138 && w->focus_on) { out[*n] = w; at[*n][0] = x; at[(*n)++][1] = y; }
 	for (int i = 0; i < w->n; i++) collect(w->kids[i], x, y, out, at, n);
+}
+// Engram 2.1's way with a bubble, on a page that scrolls (animate) and on one that has come to rest (settle)
+static struct { Widget *w; float base[3], last[3], turn; bool modified; } marks[700]; static int mark_count;
+int engram_effect;
+static bool alike(float a, float b) { return a - b < 0.001f && b - a < 0.001f; }
+void h_engram(Widget *own, float d) {
+	for (int b = 0; engram_effect && b < own->n; b++) {
+		Widget *w = own->kids[b]; int k = 0;
+		if ((int)w->size[0] != 138) continue;
+		while (k < mark_count && marks[k].w != w) k++;
+		if (k == mark_count) marks[mark_count++].w = w;
+		float *base = marks[k].base, *last = marks[k].last;
+		bool still = alike(w->pos[0], last[0]) && alike(w->pos[1], last[1]), sized = alike(w->scale[0], last[2]);
+		if ((d > -0.5f && d < 0.5f) || d > 511 || d < -511) {
+			if (marks[k].modified && still) h_pos(w, base[0], base[1]);
+			if (marks[k].modified && sized) h_scale(w, base[2]);
+			if (marks[k].modified) { w->rot[1] = 0; w->color[3] = 1; }
+			marks[k].modified = false;
+			continue;
+		}
+		if (!marks[k].modified || !still) { base[0] = w->pos[0]; base[1] = w->pos[1]; }
+		if (!marks[k].modified || !sized) base[2] = w->scale[0] >= 0.95f && w->scale[0] <= 1.03f ? w->scale[0] : 1;
+		float p = d / 512, x = base[0], y = base[1] + d, g = 1;
+		if (engram_effect == 1) { g = 1 - 0.5f * (p < 0 ? -p : p); x *= g; y *= g; w->rot[1] = p; }          // shrinks towards the middle, turning
+		else { x += p * 100 * (1 + (int)(base[1] + 300) % 5); w->color[3] = 1 - 0.6f * (p < 0 ? -p : p); }   // by the place it finds the bubble in
+		h_pos(w, x, y - d); h_scale(w, base[2] * g);
+		last[0] = w->pos[0]; last[1] = w->pos[1]; last[2] = w->scale[0]; marks[k].modified = true;
+	}
 }
 void h_paf(void) { // one frame of Paf's, with the buttons it is let to see
 	static uint32_t was;
@@ -87,6 +121,9 @@ bool h_job(void) { // the worker's part
 void w_set_color(Widget *w, float r, float g, float b, float a) { ok(w)->color[0] = r; w->color[1] = g; w->color[2] = b; w->color[3] = a; }
 const float *w_pos(Widget *w) { return ok(w)->pos; }
 const float *w_scale(Widget *w) { return ok(w)->scale; }
+const float *w_rot(Widget *w) { return ok(w)->rot; }
+void w_set_rot(Widget *w, const float *r) { memcpy(ok(w)->rot, r, sizeof w->rot); }
+void h_turn(Widget *w, float a) { w->rot[1] = a; }
 const float *w_size(Widget *w) { return ok(w)->size; }
 uint32_t w_busy(Widget *w) { return ok(w)->busy; }
 void w_set_pos(Widget *w, float x, float y) { h_pos(ok(w), x, y); }

@@ -1,75 +1,11 @@
 --[[
-	AutoPlugin Rt - Quick Menu: which one is active, its buttons and VitaShade's settings.
+	AutoPlugin Rt - Quick Menu: which one is active, its buttons, and the way to the panel of the home screen.
 	Licensed by Creative Commons Attribution-ShareAlike 4.0
 ]]
-
-local SHADE = "ur0:data/VitaShade.cfg"
 
 local function by_key(key)
 	for i=1, #plugins do if plugins[i].KEY == key then return plugins[i] end end
 	return nil
-end
-
--- VitaShade.cfg: { ip, clock, apps = { {name,target} }, rest = other lines }
-function shade_read()
-	local cfg = { ip = "1", clock = "12", apps = {}, rest = {} }
-	if files.exists(SHADE) then
-		for line in io.lines(SHADE) do
-			line = line:gsub("\r","")
-			local name, target = line:match("^app=([^,]+),(.+)$")
-			if name then cfg.apps[#cfg.apps+1] = { name = name, target = target }
-			elseif line:match("^ip=") then cfg.ip = line:match("^ip=(%d+)") or "1"
-			elseif line:match("^clock=") then cfg.clock = line:match("^clock=(%d+)") or "12"
-			elseif line != "" then cfg.rest[#cfg.rest+1] = line end
-		end
-	end
-	return cfg
-end
-
-function shade_write(cfg)
-	local out = {}
-	for i=1, #cfg.rest do out[#out+1] = cfg.rest[i] end
-	out[#out+1] = "ip="..cfg.ip
-	out[#out+1] = "clock="..cfg.clock
-	for i=1, #cfg.apps do out[#out+1] = "app="..cfg.apps[i].name..","..cfg.apps[i].target end
-	local text = table.concat(out,"\n").."\n"
-	files.write(SHADE,text)
-	if files.read(SHADE) != text then os.message(T("RT_WRITE_FAILED",SHADE)) return false end
-	change = true
-	return true
-end
-
-local function shade_menu()
-	ui.menu("VitaShade", function ()
-		local cfg = shade_read()
-		local items = {
-			{ text = T("RT_SHADE_IP"), value = cfg.ip == "1" and T("YES") or T("NO"), desc = SHADE, funct = function () cfg.ip = cfg.ip == "1" and "0" or "1" shade_write(cfg) end },
-			{ text = T("RT_SHADE_CLOCK"), value = cfg.clock.."h", desc = SHADE, funct = function () cfg.clock = cfg.clock == "24" and "12" or "24" shade_write(cfg) end },
-		}
-		if #cfg.apps < 15 then
-			items[#items+1] = { text = T("RT_SHADE_ADD"), value = #cfg.apps.." / 15", desc = T("RT_SHADE_ADD_DESC"),
-				funct = function ()
-					local id = search_gameid(false,"VitaShade")
-					if not id then return end
-					local d = game.details(id)
-					local name = osk.init(T("RT_SHADE_NAME"),((d and d.title) or id):gsub("[,\r\n]"," "):sub(1,20),20)
-					if name and name != "" then
-						cfg.apps[#cfg.apps+1] = { name = name:gsub(",",""), target = id }
-						shade_write(cfg)
-					end
-				end }
-		end
-		for i=1, #cfg.apps do
-			items[#items+1] = { text = "   "..cfg.apps[i].name, value = cfg.apps[i].target, desc = T("RT_SHADE_APP_DESC"),
-				funct = function ()
-					local n = popup_menu(cfg.apps[i].name, { T("RT_LINE_UP"), T("RT_LINE_DOWN"), T("RT_LINE_DELETE") })
-					local a = cfg.apps
-					if n == 1 and i > 1 then a[i], a[i-1] = a[i-1], a[i] elseif n == 2 and i < #a then a[i], a[i+1] = a[i+1], a[i] elseif n == 3 then table.remove(a,i) else return end
-					shade_write(cfg)
-				end }
-		end
-		return items
-	end)
 end
 
 ---------------------------------------------------------------- QuickLauncher
@@ -176,19 +112,19 @@ end
 function quickmenu_editor()
 	ui.menu(T("RT_QUICKMENU"), function ()
 		local items = {}
-		local kinds = { "INSTALLP_DESC_QUICKMENU", "INSTALLP_DESC_QUICKMENUREBORN", "INSTALLP_DESC_QUICKMENUMINUS", "INSTALLP_DESC_VITASHADE" }
+		local kinds = { "INSTALLP_DESC_QUICKMENU", "INSTALLP_DESC_QUICKMENUREBORN", "INSTALLP_DESC_QUICKMENUMINUS", "INSTALLP_DESC_RTLIVEAREA" }
 		for i=1, #kinds do
 			local p = by_key(kinds[i])
 			if p then
 				local on = plugin_state(p) != "off"
-				items[#items+1] = { head = i == 2 and "QuickMenuReborn" or plugin_title(p), icon = i == 4 and ICON.options or ICON.quickmenu }
+				items[#items+1] = { head = i == 2 and "QuickMenuReborn" or i == 4 and T("RT_LA_PANEL") or plugin_title(p), icon = i == 4 and ICON.options or ICON.quickmenu }
 				items[#items+1] = { text = T("HUB_STATE"), desc = p.desc, value = on and T("HUB_STATE_ON_SHORT") or T("HUB_LINE_OFF"), funct = function () plugin_action(p) end }
 				if on and i == 1 then items[#items+1] = { text = T("RT_QM_OPTIONS"), desc = T("MENU_EXTRAS_QUICKMENU_PLUS"), funct = config_quickmenu } end
 				if i == 2 then
 					items[#items+1] = { text = T("RT_QM_BUTTONS"), desc = T("RT_QM_BUTTONS_DESC"), funct = qmr_menu }
 					items[#items+1] = { text = "QuickLauncher", desc = T("RT_QL_DESC"), value = plugin_state(by_key("INSTALLP_DESC_QUICKLAUNCHER")) != "off" and #quicklauncher_read() or T("HUB_LINE_OFF"), funct = quicklauncher_menu }
 				end
-				if on and i == 4 then items[#items+1] = { text = T("RT_QM_OPTIONS"), desc = T("RT_SHADE_DESC"), funct = shade_menu } end
+				if on and i == 4 then items[#items+1] = { text = T("RT_QM_OPTIONS"), desc = T("RT_LA_PANEL_DESC"), funct = livearea_menu } end
 			end
 		end
 		return items

@@ -5,7 +5,6 @@
 #include <psp2/io/fcntl.h>
 #include <psp2/io/stat.h>
 #include <psp2/kernel/clib.h>
-#include <psp2/motion.h>
 #include <psp2/power.h>
 #include <psp2/registrymgr.h>
 #include <psp2/rtc.h>
@@ -75,49 +74,77 @@ void find_language(void) {
 	if (sceRegMgrGetKeyInt("/CONFIG/SYSTEM", "language", &v) >= 0) text_language = v == 5; // Italian
 }
 
-// ---- depth: how far the Vita has just been turned. It leaks back to zero, so the bubbles drift home
-// when it is held still. Numbers and the deadband trick are Engram's.
-static bool sampling, sampling_ours;
-static int deadband = -1;
-static float tilt_x, tilt_y, seen_x, seen_y;
-static SceUInt64 motion_time;
-static uint32_t motion_wait;
-
-static void motion_off(void) {
-	if (sampling && sampling_ours) {
-		if (deadband >= 0) sceMotionSetDeadband(deadband);
-		sceMotionStopSampling();
-	}
-	deadband = -1;
-	sampling = sampling_ours = false;
-	motion_time = 0;
-	tilt_x = tilt_y = seen_x = seen_y = 0;
+// ---- Engram ----
+//
+// It moves the bubbles too, for its animations. It asks Paf for a call each frame, like us; we take that
+// call and make it ourselves, between giving the bubbles back and laying them out. It never sees our layout,
+// and nothing of it is changed: when we go, its call goes back to Paf.
+#define LIB_PAF_COMMON 0x3C1965CD
+#define NID_FRAME_ON 0x6735B503
+#define NID_FRAME_OFF 0x4A8115D5
+#define ENGRAM_CONFIG "ur0:data/engram/config.txt"
+typedef void (*Frame)(void *);
+static struct { Frame f; void *arg; } theirs[4];
+static volatile int their_main = -1; // the one that has the home screen: the last it asked for
+static SceUID engram_hooks[2] = {-1, -1};
+static tai_hook_ref_t engram_refs[2];
+static bool engram_there, engram_in_time;
+static volatile bool engram_places;
+static void our_frame(void);
+static void their_frame(int k, void *arg) {
+	Frame f = theirs[k].f;
+	if (!f) return;
+	if (k != their_main || !started || finished) { f(arg); return; }
+	home_release();
+	f(arg);
+	our_frame();
 }
-static float turned(float at, float speed, float dt) {
-	if (speed > -0.02f && speed < 0.02f) speed = 0;
-	at += speed * dt - at * (dt / 1.5f);
-	return at > 0.45f ? 0.45f : at < -0.45f ? -0.45f : at;
-}
-static void motion_step(void) {
-	if (motion_wait) { motion_wait--; return; }
-	if (!sampling) {
-		int r = sceMotionStartSampling();
-		if (r != 0 && r != (int)SCE_MOTION_ERROR_ALREADY_SAMPLING) { motion_wait = 600; return; }
-		sampling = true;
-		sampling_ours = r == 0;
-		if (sampling_ours && sceMotionGetDeadband() == 1) { deadband = 1; sceMotionSetDeadband(0); }
+static void their_0(void *a) { their_frame(0, a); }
+static void their_1(void *a) { their_frame(1, a); }
+static void their_2(void *a) { their_frame(2, a); }
+static void their_3(void *a) { their_frame(3, a); }
+static const Frame THEIRS[4] = {their_0, their_1, their_2, their_3};
+static void frame_on(Frame f, void *arg) {
+	for (int k = 0; k < 4; k++) if (!theirs[k].f) {
+		theirs[k].arg = arg;
+		theirs[k].f = f;
+		TAI_CONTINUE(void *, engram_refs[0], THEIRS[k], arg);
+		if (started || k) their_main = k;
+		log_line("Engram: call %d taken in\n", k);
+		return;
 	}
-	SceMotionState m;
-	sceClibMemset(&m, 0, sizeof m);
-	if (sceMotionGetState(&m) < 0) { motion_off(); motion_wait = 60; return; }
-	SceUInt64 now = sceKernelGetProcessTimeWide();
-	float dt = motion_time ? (float)(uint32_t)(now - motion_time) / 1000000.0f : 0;
-	motion_time = now;
-	if (dt > 0.1f) dt = 0.1f;
-	tilt_x = turned(tilt_x, m.angularVelocity.x, dt);
-	tilt_y = turned(tilt_y, m.angularVelocity.y, dt);
-	seen_x += (tilt_x - seen_x) * (dt * 10 > 1 ? 1 : dt * 10);
-	seen_y += (tilt_y - seen_y) * (dt * 10 > 1 ? 1 : dt * 10);
+	TAI_CONTINUE(void *, engram_refs[0], f, arg);
+}
+static void frame_off(Frame f, void *arg) {
+	for (int k = 0; k < 4; k++) if (theirs[k].f == f && theirs[k].arg == arg) {
+		if (their_main == k) their_main = -1;
+		TAI_CONTINUE(void *, engram_refs[1], THEIRS[k], arg);
+		theirs[k].f = 0;
+		return;
+	}
+	TAI_CONTINUE(void *, engram_refs[1], f, arg);
+}
+static void meet_engram(void) {
+	static volatile int busy;
+	if (engram_there || __sync_lock_test_and_set(&busy, 1)) return;
+	tai_module_info_t info;
+	info.size = sizeof info;
+	if (taiGetModuleInfo("engram", &info) >= 0) {
+		engram_hooks[1] = taiHookFunctionImport(&engram_refs[1], "engram", LIB_PAF_COMMON, NID_FRAME_OFF, frame_off);
+		if (engram_hooks[1] >= 0) engram_hooks[0] = taiHookFunctionImport(&engram_refs[0], "engram", LIB_PAF_COMMON, NID_FRAME_ON, frame_on);
+		engram_in_time = !started && engram_hooks[0] >= 0;
+		engram_there = true;
+		log_line("Engram is here: %s (%08X %08X)\n", engram_in_time ? "animations are its own, places ours" : "too late to share, the Vita's own places for this start", (unsigned)engram_hooks[0], (unsigned)engram_hooks[1]);
+	}
+	__sync_lock_release(&busy);
+}
+static void read_engram(void) { // its Icon Placement, if it is on, has the places
+	static char text[8 * 1024];
+	int len = engram_there ? read_file(ENGRAM_CONFIG, text, sizeof text) : 0;
+	bool places = false;
+	for (int i = 0; i + 8 <= len; i++) if ((!i || text[i - 1] == '\n') && !sceClibMemcmp(text + i, "layout=", 7)) places = text[i + 7] > '0' && text[i + 7] <= '9';
+	if (places != engram_places) log_line("Engram's Icon Placement: %s\n", places ? "on, our views wait" : "off");
+	engram_places = places;
 }
 
 // ---- opening an app: as LiveArea Search (devnoname120) and psp2xmb do from SceShell ----
@@ -141,7 +168,7 @@ static volatile int battery, charging, free_mb, total_mb; // for the widgets
 static void read_input(Input *in) {
 	SceCtrlData pad;
 	sceClibMemset(&pad, 0, sizeof pad);
-	pad.lx = pad.ly = 128;
+	pad.lx = pad.ly = pad.ry = 128;
 	sceCtrlPeekBufferPositive(0, &pad, 1);
 	in->buttons = pad.buttons;
 	in->ok = pad.buttons & ok_button;
@@ -153,6 +180,8 @@ static void read_input(Input *in) {
 	in->dir = pad.buttons & SCE_CTRL_UP ? DIR_UP : pad.buttons & SCE_CTRL_DOWN ? DIR_DOWN : pad.buttons & SCE_CTRL_LEFT ? DIR_LEFT : pad.buttons & SCE_CTRL_RIGHT ? DIR_RIGHT : DIR_NONE;
 	int x = pad.lx - 128, y = pad.ly - 128, ax = x < 0 ? -x : x, ay = y < 0 ? -y : y;
 	if (in->dir == DIR_NONE && (ax > 70 || ay > 70)) in->dir = ay > ax ? (y < 0 ? DIR_UP : DIR_DOWN) : x < 0 ? DIR_LEFT : DIR_RIGHT;
+	in->stick_l = ay > 70 && ay > ax ? (y < 0 ? 1 : -1) : 0;
+	in->stick_r = pad.ry < 58 ? 1 : pad.ry > 198 ? -1 : 0;
 	SceTouchData t;
 	sceClibMemset(&t, 0, sizeof t);
 	in->touch = sceTouchPeek(SCE_TOUCH_PORT_FRONT, &t, 1) >= 0 && t.reportNum > 0;
@@ -161,6 +190,7 @@ static void read_input(Input *in) {
 
 // Something above the home screen, or an app in front, asked as LiveArea Search (devnoname120) does
 static volatile bool covered = true;
+static char app_in_front[ID_SIZE];
 static void look_around(void) {
 	static bool said;
 	SceAppMgrAppState state;
@@ -169,11 +199,12 @@ static void look_around(void) {
 	sceClibMemset(&front, 0, sizeof front);
 	int a = _sceAppMgrGetAppState(&state, sizeof state, 0x03600011), b = _sceAppMgrGetStatusByAppId((int)0xFFFFFFFDu, &front);
 	covered = (a >= 0 && ((unsigned *)&state)[2]) || (b >= 0 && front.is_active);
+	sceClibStrncpy(app_in_front, b >= 0 && front.is_active ? front.app_name : "", ID_SIZE - 1);
 	if (!said && (a < 0 || (b < 0 && b != (int)0x80802012u))) { said = true; log_line("what is in front: %08X %08X\n", (unsigned)a, (unsigned)b); }
 }
 
-static void on_frame(void *arg) {
-	(void)arg;
+static void on_frame(void *arg);
+static void our_frame(void) {
 	static Input in;
 	static uint32_t count;
 	if (!first_frame) {
@@ -185,24 +216,31 @@ static void on_frame(void *arg) {
 	}
 	if (incoming_ready) { cfg = incoming; __sync_synchronize(); incoming_ready = 0; }
 	read_input(&in);
-	in.covered = covered;
+	in.covered = covered || over_up();
 	in.stop = stop_asked;
 	if (count++ % 30 == 0) {
 		SceDateTime t;
 		sceClibMemset(&t, 0, sizeof t);
 		if (sceRtcGetCurrentClockLocalTime(&t) >= 0) { in.hour = t.hour; in.minute = t.minute; in.day = t.day; in.month = t.month; in.year = t.year; }
 	}
-	if (cfg.tilt && home_showing && !stop_asked) motion_step();
-	else if (sampling) motion_off();
-	in.tilt_x = seen_x;
-	in.tilt_y = seen_y;
+	in.engram = !engram_there ? ENGRAM_NONE : engram_in_time ? ENGRAM_INSIDE : ENGRAM_LOOSE;
+	in.engram_places = engram_places;
 	home_frame(&cfg, names, names_gen, &in);
+	over_frame(&cfg, names, names_gen, &in);
+	if (link_ready) { link_ready = false; int r = sceAppMgrLaunchAppByUri(0x20000, news_link); log_line("news: opened, %08X\n", (unsigned)r); }
 	if (open_ready) { sceClibStrncpy(home_open, open_id, ID_SIZE); __sync_synchronize(); open_ready = 0; }
 	if (home_open[0]) { open_app(home_open); home_open[0] = 0; }
 	if (stop_asked) { paf_buttons(false); paf_every_frame(on_frame, false); finished = 1; }
 }
+static void on_frame(void *arg) {
+	(void)arg;
+	if (their_main >= 0) return; // Engram's call makes ours
+	home_release();
+	our_frame();
+}
 
 static SceInt32 register_callback(SceUID id, SceInt32 b) {
+	if (!started) meet_engram();
 	if (!__sync_lock_test_and_set(&started, 1)) paf_every_frame(on_frame, true);
 	return TAI_CONTINUE(SceInt32, hook_ref, id, b);
 }
@@ -283,8 +321,9 @@ static int worker(SceSize n, void *arg) {
 	(void)n; (void)arg;
 	bool stable = false;
 	uint32_t apps_gen = 0;
+	for (int i = 0; running && !first_frame && i < 3000; i++) { meet_engram(); sceKernelDelayThread(20 * 1000); } // it may be loaded after us
 	for (int tick = 0; running; tick++) {
-		if (first_frame) look_around();
+		if (first_frame) { look_around(); Config now = cfg; sys_step(&now, app_in_front); }
 		while (running && a_picture()) { sceKernelDelayThread(2 * 1000); look_around(); }
 		if (tick % 5) { sceKernelDelayThread(100 * 1000); continue; } // the rest every half second
 		if (!stable && first_frame && sceKernelGetProcessTimeWide() - first_frame > 30 * 1000 * 1000ull) {
@@ -300,7 +339,7 @@ static int worker(SceSize n, void *arg) {
 			open_ready = 1;
 		}
 		static char text[CONFIG_TEXT], print[CONFIG_TEXT];
-		if (home_config_changed) { // SELECT + L / R
+		if (home_config_changed) { // SELECT + L / R, or the panel's apps
 			home_config_changed = 0;
 			Config now = cfg;
 			int len = config_print(&now, saved, sizeof saved);
@@ -333,6 +372,7 @@ static int worker(SceSize n, void *arg) {
 			charging = scePowerIsBatteryCharging();
 			if (sceAppMgrGetDevInfo("ux0:", &most, &left) >= 0) { free_mb = (int)(left >> 20); total_mb = (int)(most >> 20); }
 		}
+		if (tick % 25 == 0) read_engram();
 		if (first_frame && tick % 20 == 5) refresh_names();
 		sceKernelDelayThread(100 * 1000);
 	}
@@ -384,8 +424,10 @@ int module_start(SceSize n, const void *arg) {
 	len = config_print(&cfg, saved, sizeof saved);
 	if (!exists(CONFIG_PATH)) write_file(CONFIG_PATH, saved, len);
 
+	sys_start();
 	hook = taiHookFunctionImport(&hook_ref, "SceShell", LIB_AVCONFIG, NID_REGISTER_CALLBACK, register_callback);
 	if (hook < 0) { log_line("hook: %08X\n", (unsigned)hook); sceIoRemove(BOOTING_PATH); return SCE_KERNEL_START_SUCCESS; }
+	meet_engram();
 	running = 1;
 	thread = sceKernelCreateThread("rtlivearea", worker, 0xA0, 0x4000, 0, 0, NULL);
 	if (thread >= 0) sceKernelStartThread(thread, 0, NULL);
@@ -399,7 +441,10 @@ int module_stop(SceSize n, const void *arg) {
 	stop_asked = 1;
 	for (int i = 0; started && !finished && i < 100; i++) sceKernelDelayThread(10 * 1000);
 	running = 0;
+	for (int i = 0; sys_busy() && i < 3000; i++) sceKernelDelayThread(20 * 1000);
 	if (thread >= 0) { sceKernelWaitThreadEnd(thread, NULL, NULL); sceKernelDeleteThread(thread); }
 	if (hook >= 0) taiHookRelease(hook, hook_ref);
+	for (int k = 0; k < 2; k++) if (engram_hooks[k] >= 0) taiHookRelease(engram_hooks[k], engram_refs[k]);
+	for (int k = 0; k < 4; k++) if (theirs[k].f) { paf_every_frame_with(THEIRS[k], theirs[k].arg, false); paf_every_frame_with(theirs[k].f, theirs[k].arg, true); }
 	return SCE_KERNEL_STOP_SUCCESS;
 }

@@ -234,7 +234,7 @@ const Name *names_find(const Names *n, int page, int slot) {
 }
 
 // A guess of a letter's width at 20 px: there is no safe call to measure text before showing it
-static float width(uint16_t c) {
+float text_width(uint16_t c) {
 	if (c >= 0x1100) return 20.0f;
 	if (c == 'i' || c == 'l' || c == 'j' || c == 'I' || c == '.' || c == ',' || c == ':' || c == '\'' || c == '!' || c == '|') return 5.5f;
 	if (c == ' ' || c == 'f' || c == 't' || c == 'r' || c == '-' || c == '(' || c == ')') return 7.5f;
@@ -244,13 +244,13 @@ static float width(uint16_t c) {
 }
 int names_fit(const Name *n, float most, uint16_t *out) {
 	float all = 0;
-	for (int i = 0; i < n->len; i++) all += width(n->text[i]);
+	for (int i = 0; i < n->len; i++) all += text_width(n->text[i]);
 	int len = 0;
 	if (all <= most) {
 		for (; len < n->len; len++) out[len] = n->text[len];
 	} else {
 		float w = 3 * 5.5f;
-		while (len < n->len && len < NAME_MAX - 3 && w + width(n->text[len]) <= most) { w += width(n->text[len]); out[len] = n->text[len]; len++; }
+		while (len < n->len && len < NAME_MAX - 3 && w + text_width(n->text[len]) <= most) { w += text_width(n->text[len]); out[len] = n->text[len]; len++; }
 		while (len && out[len - 1] == ' ') len--;
 		for (int i = 0; i < 3; i++) out[len++] = '.';
 	}

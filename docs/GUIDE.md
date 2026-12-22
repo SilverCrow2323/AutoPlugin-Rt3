@@ -45,7 +45,7 @@ It always asks about missing files, unusual section names, a plugin loaded by bo
 | **Vita plugins** | List, plugin installers, updates; plugins manager; options of the Quick Menu, start and LiveArea, screen and speed, SD2Vita |
 | **Plugins by game** | Your games with their plugins, and all the plugins made for a game |
 | **PSP plugins** | Plugins for Adrenaline |
-| **Apps & games** | Apps and installers, PKGj; games and app manager, cleaning |
+| **Apps & games** | Apps and installers, 661.PBP for Adrenaline, PKGj; games and app manager, cleaning |
 | **Config & boot** | Editors, check, conflicts; Tai Zeppelin and backups; boot_config.txt |
 | **Settings** | Language and text, look, plugins, files |
 
@@ -101,7 +101,9 @@ Saves are copied to `ux0:data/AUTOPLUGRT/saves` and work on the same Vita.
 
 ## RtLiveArea
 
-A plugin that shows the home screen in sixteen views, on one page, or like a phone: dashboards with apps and widgets, and an app drawer (Square or a long touch opens the menu). **What is new in 1.1 has not been tried on a real console yet.** Firmware 3.65 only. Its options are in the Settings app of the Vita, *Theme & Background > RtLiveArea*, and apply at once. In this app, *Vita plugins > Start and LiveArea > RtLiveArea* has the pictures and the names of the pages.
+A plugin that changes the home screen: fifteen styles, twenty-one views, shapes for the icons, dashboards with widgets and an app drawer. It also has a quick panel (swipe down from the top or SELECT + Down; in a game hold PS, then SELECT) and Vita Discover, a page of news (SELECT + Up). It goes together with Engram, which moves the icons. **What is new since 1.0 has not been tried on a real console yet.** Firmware 3.65 only. Its options are in the Settings app of the Vita, *Theme & Background > Home Screen*, and apply at once. In this app, *Vita plugins > Start and LiveArea > Home screen* has the pictures of the views, the names of the pages and your own news sources.
+
+![Styles, quick panel and news](images/styles.png)
 
 ![The views of RtLiveArea](images/livearea.png)
 
@@ -128,7 +130,7 @@ It sees only the plugins of `config.txt` that come after it, not those of `boot_
 
 ## Options of the plugins
 
-They are in *Vita plugins*. Boot animation and sound, Quick Menu and QuickLauncher, VitaShade, Sharpscale, VitaBrightEX, CPU Tweaks and the LiveArea wave. Your own boot animations go in `ux0:data/vbam/anims` (`.rcf`) and sounds in `ux0:data/vbam/sounds` (`.wav`, up to 1 MB).
+They are in *Vita plugins*. Boot animation and sound, Quick Menu and QuickLauncher, the quick panel, Sharpscale, VitaBrightEX, CPU Tweaks and the LiveArea wave. Your own boot animations go in `ux0:data/vbam/anims` (`.rcf`) and sounds in `ux0:data/vbam/sounds` (`.wav`, up to 1 MB).
 
 ## Settings
 

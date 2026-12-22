@@ -228,6 +228,33 @@ Widget *w_home(void) {
 	}
 	return 0;
 }
+#define QUICK_PLUGIN "power_manage_plugin" // the quick menu's page and what is on it while it is open, as Engram (MIT) found out
+#define QUICK_PAGE 0xB4093C4Bu
+#define QUICK_ROOT 0xE83F6AF0u
+Widget *w_quick(void) {
+	Plugin *plugin = Plugin::Find(QUICK_PLUGIN);
+	if (!object(plugin)) return 0;
+	const uint32_t *v = (const uint32_t *)&plugin->draw_order;
+	DrawOrderElement *pages = (DrawOrderElement *)v[0];
+	if (!object(pages) || v[1] > 64) return 0;
+	for (uint32_t i = 0; i < v[1]; i++) {
+		ui::Scene *s = pages[i].page;
+		if (!object(s) || w_id((Widget *)s) != QUICK_PAGE || !s->IsVisible()) continue;
+		int n = s->GetChildrenNum();
+		for (int k = 0; k < n && n <= 8; k++) {
+			ui::Widget *c = s->GetChild(k);
+			if (object(c) && w_id((Widget *)c) == QUICK_ROOT) return (Widget *)c;
+		}
+	}
+	return 0;
+}
+static Widget *made(const char *from, Widget *parent, const char *type, uint32_t id, uint32_t style) {
+	Plugin *plugin = Plugin::Find(from);
+	if (!object(plugin)) return 0;
+	IdHolder a, b;
+	return checked(plugin->CreateWidget(W(parent), type, make_id(&a, id), make_id(&b, style)));
+}
+Widget *w_new_quick(Widget *parent, const char *type, uint32_t id, uint32_t style) { return made(QUICK_PLUGIN, parent, type, id, style); }
 Widget *w_child(Widget *w, int i) { return checked(W(w)->GetChild(i)); }
 Widget *w_parent(Widget *w) { return checked(*(void **)((char *)w + PARENT_OFFSET)); }
 int w_count(Widget *w) { return W(w)->GetChildrenNum(); }
@@ -241,6 +268,8 @@ uint32_t w_busy(Widget *w) {
 	return (W(w)->FindAnim(ui::Widget::ANIM_MOVE) ? BUSY_POS : 0) | (W(w)->FindAnim(ui::Widget::ANIM_SCALE) ? BUSY_SCALE : 0) |
 		(W(w)->FindAnim(ui::Widget::ANIM_COLOR) ? BUSY_COLOR : 0);
 }
+const float *w_rot(Widget *w) { return (float *)&W(w)->m_rot; }
+void w_set_rot(Widget *w, const float *r) { W(w)->SetRot(math::v4(r[0], r[1], r[2], r[3])); }
 void w_set_pos(Widget *w, float x, float y) { const float *p = w_pos(w); W(w)->SetPos(math::v4(x, y, p[2], p[3])); }
 void w_set_scale(Widget *w, float x, float y) { const float *p = w_scale(w); W(w)->SetScale(math::v4(x, y, p[2], p[3])); }
 void w_set_size(Widget *w, float x, float y) { W(w)->SetSize(math::v4(x, y, 0.0f, 0.0f)); }
@@ -252,10 +281,11 @@ void w_set_text(Widget *w, const uint16_t *text, int len) {
 	((SetString)(*(void ***)w)[VT_SET_STRING])(w, &s);
 }
 Widget *w_new(Widget *parent, const char *type, uint32_t id, uint32_t style) {
-	Plugin *plugin = Plugin::Find("topmenu_plugin");
-	if (!object(plugin)) return 0;
-	IdHolder a, b;
-	return checked(plugin->CreateWidget(W(parent), type, make_id(&a, id), make_id(&b, style)));
+	return made("topmenu_plugin", parent, type, id, style);
+}
+void paf_every_frame_with(void (*f)(void *), void *arg, bool on) {
+	if (on) common::MainThreadCallList::Register(f, arg);
+	else common::MainThreadCallList::Unregister(f, arg);
 }
 void paf_every_frame(void (*f)(void *), bool on) {
 	if (on) common::MainThreadCallList::Register(f, 0);

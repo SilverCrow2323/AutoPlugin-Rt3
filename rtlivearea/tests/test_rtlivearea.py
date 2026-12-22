@@ -4,14 +4,14 @@ import ctypes as C, hashlib, os, random, shutil, sqlite3, struct, subprocess, te
 HERE = os.path.dirname(os.path.abspath(__file__)); SRC = HERE + '/../src/'
 TMP = tempfile.mkdtemp(); SO = TMP + '/rla.so'
 subprocess.run(['cc', '-std=gnu17', '-g', '-O1', '-Wall', '-Wextra', '-Werror', '-Wno-missing-field-initializers', '-fno-builtin', '-fsanitize=undefined', '-fno-sanitize-recover', '-shared', '-fPIC',
-                HERE + '/host.c', *(SRC + f + '.c' for f in ('home', 'desk', 'tiles', 'layout', 'names', 'config', 'text', 'image', 'rco', 'board', 'launcher')), '-o', SO], check=True)
-VIEWS = ['vita', 'labels', 'tidy', 'list2', 'list1', 'hero', 'honey', 'ring', 'cross', 'flow', 'wheel', 'dock', 'clock', 'stairs', 'edges', 'wave']
-FOLLOW = VIEWS[8:12]
+                HERE + '/host.c', *(SRC + f + '.c' for f in ('home', 'desk', 'tiles', 'layout', 'names', 'config', 'text', 'image', 'rco', 'board', 'launcher', 'over', 'news', 'glyphs')), '-o', SO], check=True)
+VIEWS = ['vita', 'labels', 'tidy', 'list2', 'list1', 'hero', 'honey', 'ring', 'cross', 'flow', 'wheel', 'dock', 'clock', 'stairs', 'edges', 'wave', 'strip', 'cards', 'tiles', 'shelves', 'browser']
+FOLLOW = VIEWS[8:12] + VIEWS[16:]
 GRID = [(-229, 158), (0, 158), (229, 158), (-336, 4), (-112, 4), (112, 4), (336, 4), (-229, -150), (0, -150), (229, -150)]
 SELECT, L, R = 1, 0x100, 0x200
-KEYS = ('view', 'size', 'labels', 'text', 'color', 'anim', 'zoom', 'dim', 'scroll', 'idle', 'tilt', 'dots', 'combo', 'pages', 'shape', 'sort')
-class Config(C.Structure): _fields_ = [(n, C.c_int) for n in KEYS] + [('page', C.c_int * 10), ('title', (C.c_char * 25) * 10), ('hide', (C.c_char * 10) * 40)]
-class Input(C.Structure): _fields_ = [('buttons', C.c_uint32), ('tilt_x', C.c_float), ('tilt_y', C.c_float)] + [(n, C.c_int) for n in ('hour', 'minute', 'day', 'month', 'year')] + [('stop', C.c_bool), ('dir', C.c_int), ('ok', C.c_bool), ('back', C.c_bool), ('touch', C.c_bool), ('covered', C.c_bool), ('tx', C.c_float), ('ty', C.c_float)] + [('battery', C.c_int), ('charging', C.c_bool), ('free_mb', C.c_int), ('total_mb', C.c_int)]
+KEYS = ('view', 'size', 'labels', 'text', 'color', 'zoom', 'dim', 'dots', 'combo', 'pages', 'shape', 'sort', 'shade', 'tall', 'glass', 'music', 'launch', 'power', 'day', 'q1', 'q2', 'q3', 'q4', 'news', 'feed1', 'feed2', 'feed3', 'feed4', 'feed5', 'feed6')
+class Config(C.Structure): _fields_ = [(n, C.c_int) for n in KEYS] + [('page', C.c_int * 10), ('title', (C.c_char * 25) * 10), ('hide', (C.c_char * 10) * 40), ('app', (C.c_char * 10) * 6)]
+class Input(C.Structure): _fields_ = [('buttons', C.c_uint32), ('engram', C.c_int), ('engram_places', C.c_bool)] + [(n, C.c_int) for n in ('hour', 'minute', 'day', 'month', 'year')] + [('stop', C.c_bool), ('stick_l', C.c_int), ('stick_r', C.c_int), ('dir', C.c_int), ('ok', C.c_bool), ('back', C.c_bool), ('touch', C.c_bool), ('covered', C.c_bool), ('tx', C.c_float), ('ty', C.c_float)] + [('battery', C.c_int), ('charging', C.c_bool), ('free_mb', C.c_int), ('total_mb', C.c_int)]
 class Place(C.Structure): _fields_ = [(n, C.c_float) for n in 'xysa']
 class Label(C.Structure): _fields_ = [('shown', C.c_bool), ('side', C.c_bool)] + [(n, C.c_float) for n in 'xywsa']
 class Spot(C.Structure): _fields_ = [('shown', C.c_bool)] + [(n, C.c_float) for n in 'xyws']
@@ -25,7 +25,7 @@ def library():
     lib.h_get.restype = F; lib.h_get.argtypes = [P, C.c_int]; lib.h_id.restype = C.c_uint32; lib.h_id.argtypes = [P]
     lib.h_pos.argtypes = [P, F, F]; lib.h_scale.argtypes = [P, F]; lib.h_text.argtypes = [P, P]
     for f in (lib.h_root, lib.h_free): f.argtypes = [P]
-    lib.h_size.argtypes = [P, F, F]
+    lib.h_size.argtypes = [P, F, F]; lib.h_menu.argtypes = [P]; lib.h_pic.restype = P; lib.h_pic.argtypes = [P]; lib.over_frame.argtypes = [C.POINTER(Config), C.POINTER(Names), C.c_uint32, C.POINTER(Input)]; lib.over_up.restype = C.c_bool; lib.h_engram.argtypes = [P, F]
     for f in (lib.h_busy, lib.h_visible, lib.h_focus, lib.h_state): f.argtypes = [P, C.c_int]
     lib.h_own.argtypes = [P, C.c_char_p]; lib.desk_place.restype = Place; lib.desk_label.restype = Label; lib.desk_place.argtypes = lib.desk_label.argtypes = [P, C.c_int, C.c_int, C.c_float]
     lib.desk_limit.restype = lib.desk_scroll.restype = F; lib.desk_scroll.argtypes = [P, C.c_int, C.c_int, F]; lib.name_hash.restype = C.c_uint32; lib.config_hidden.restype = lib.config_hide.restype = C.c_bool
@@ -55,13 +55,13 @@ def database(path, pages, page_size=4096, extra=0, ids=None, folders=()):
 class Home:
     """page_top > holder > scroll box > plane > pages > inner > container > bubbles"""
     def __init__(s, pages=((0, 1, 2, 3, 4, 5, 6, 7, 8, 9), (0, 2, 5), (1,)), view='labels', names=True, **cfg):
-        s.lib = library(); n = s.lib.h_new; s.pages = pages; s.pictures = {}
+        s.lib = library(); n = s.lib.h_new; s.pages = pages; s.pictures = {}; s.front = False
         s.root = n(None, 0x5E9535B3, 0, 0, 960); s.strip = n(s.root, 0x9CC405A3, 0, 0, 960); s.across = n(s.strip, 4, 0, 0, 960); s.holder = n(s.across, 0xCBD8EDA5, 0, -16, 960); s.box = n(s.holder, 0x0E61B084, 0, 0, 960); s.plane = n(s.box, 1, 0, 0, 960)
         s.page, s.inner, s.own, s.b = [], [], [], []
         for i, slots in enumerate(pages):
             s.page.append(n(s.plane, 2, 0, -512 * i, 960)); s.inner.append(n(s.page[i], 3, 0, 0, 960)); s.own.append(n(s.inner[i], 0xC6063E76, 0, 0, 960))
             s.b.append({k: n(s.own[i], 10 + k, *GRID[k], 138) for k in slots})
-        s.lib.h_root(s.root); s.cfg = Config(view=VIEWS.index(view), size=1, labels=1, text=1, anim=1, combo=1); s.input = Input(hour=9, minute=5, day=3, month=12, year=2026, dir=-1)
+        s.lib.h_root(s.root); s.cfg = Config(view=VIEWS.index(view), size=1, labels=1, text=1, combo=1); s.input = Input(hour=9, minute=5, day=3, month=12, year=2026, dir=-1)
         for k, v in cfg.items(): setattr(s.cfg, k, v)
         s.names = Names(); s.gen = 1
         if names:
@@ -69,7 +69,10 @@ class Home:
     def run(s, frames=100, pad=0, stop=False):
         s.input.buttons, s.input.stop = pad, stop
         for _ in range(frames):
-            s.lib.home_frame(s.cfg, s.names, s.gen, s.input); s.lib.h_paf()
+            s.lib.home_release()
+            if s.input.engram == 1:
+                for page, own in zip(s.page, s.own): s.lib.h_engram(own, s.lib.h_get(s.plane, 1) + s.lib.h_get(page, 1))
+            s.input.covered = s.input.covered or s.lib.over_up(); s.lib.home_frame(s.cfg, s.names, s.gen, s.input); s.lib.over_frame(s.cfg, s.names, s.gen, s.input); s.lib.h_paf(); s.input.covered = s.front
             if s.lib.h_job():
                 job = C.addressof(C.c_char.in_dll(s.lib, 'job')); size = C.c_int.from_address(job + 72).value; k = C.c_int.in_dll(s.lib, 'tile_asked').value
                 if size: s.pictures[k] = C.string_at(job + 76, size)
@@ -86,7 +89,7 @@ class Home:
         out, w = {}, s.layer()
         if not w or s.lib.h_get(w, 3) < 0.99: return out
         for i in range(int(s.lib.h_get(w, 5))):
-            t = s.lib.h_kid(w, i); buf = (C.c_uint16 * 64)()
+            t = s.lib.h_kid(w, i); buf = (C.c_uint16 * 160)()
             if s.lib.h_get(t, 3) > 0.5: n = s.lib.h_text(t, buf); out[''.join(map(chr, buf[:n]))] = s.at(t)
         return out
     def focus(s, page, slot):
@@ -119,12 +122,14 @@ class Tests(unittest.TestCase):
         h = Home(view='list2').run(); s.assertTrue(h.grid(1)); s.assertTrue(h.grid(2))
     def test_no_overlap_and_on_screen(s):
         lib = library()
-        for v in range(1, 16):
+        for v in range(1, len(VIEWS)):
             for size, labels, n in ((0, 1, 10), (1, 1, 10), (2, 1, 10), (2, 0, 10), (1, 1, 7), (1, 1, 2), (1, 1, 1)):
                 for cur in range(n if VIEWS[v] in FOLLOW else 1):
                     c = Config(view=v, size=size, labels=labels, text=2); ps = [lib.layout_place(C.byref(c), i, n, cur) for i in range(n)]
                     for i, p in enumerate(ps):
-                        half = 64 * p.s; m = f'{VIEWS[v]} size {size} bubble {i} of {n}, {cur} selected'
+                        half = 64 * p.s; lib_label = None
+                        if v > 15 and i != cur and (abs(p.x) + half > 480 or abs(p.y) + half > 257): continue  # the row goes on past the edge
+                        m = f'{VIEWS[v]} size {size} bubble {i} of {n}, {cur} selected'
                         s.assertLess(abs(p.x) + half, 481, m); s.assertLess(abs(p.y) + half, 257, m); s.assertGreater(half * 2, 14, m)
                         l = lib.layout_label(C.byref(c), i, n, cur)
                         for j, q in enumerate(ps):
@@ -180,8 +185,8 @@ class Tests(unittest.TestCase):
         h = Home().run(); h.lib.h_visible(h.root, 0); h.run(500, SELECT | R); s.assertEqual(h.cfg.view, 1); h.lib.h_visible(h.root, 1); h.run(); h.view('vita').run(); s.assertTrue(h.grid())
     def test_buttons(s):
         h = Home().run(); h.run(1, SELECT); h.run(20, SELECT | R); s.assertEqual(h.cfg.view, 2); s.assertEqual(C.c_int.in_dll(h.lib, 'home_config_changed').value, 1)
-        h.run(1, SELECT); h.run(5, SELECT | L); h.run(1, SELECT); h.run(5, SELECT | L); s.assertEqual(h.cfg.view, 0); h.run(1, SELECT); h.run(1, SELECT | L); s.assertEqual(h.cfg.view, 15)
-        h.run(1); h.run(3, R); s.assertEqual(h.cfg.view, 15); h.cfg.combo = 0; h.run(1); h.run(3, SELECT | R); s.assertEqual(h.cfg.view, 15)
+        h.run(1, SELECT); h.run(5, SELECT | L); h.run(1, SELECT); h.run(5, SELECT | L); s.assertEqual(h.cfg.view, 0); h.run(1, SELECT); h.run(1, SELECT | L); s.assertEqual(h.cfg.view, 20)
+        h.run(1); h.run(3, R); s.assertEqual(h.cfg.view, 20); h.cfg.combo = 0; h.run(1); h.run(3, SELECT | R); s.assertEqual(h.cfg.view, 20)
     def test_stop_puts_everything_back(s):
         h = Home(view='honey').run(); h.run(1, 0, True); s.assertTrue(h.grid())
     def test_natural_sizes_survive(s):
@@ -210,20 +215,20 @@ class Tests(unittest.TestCase):
                 if d: d[r.randrange(len(d))] = r.randrange(256)
             open(TMP + '/d.db', 'wb').write(d); lib.h_load(n, (TMP + '/d.db').encode()); s.assertLessEqual(n.count, 400)
     def test_config(s):
-        lib = library(); c = Config(); out = C.create_string_buffer(1024); lib.config_defaults(C.byref(c)); s.assertEqual([getattr(c, k) for k in KEYS], [1, 1, 1, 1, 0, 1, 1, 0, 0, 0, 0, 0, 1, 0, 0, 0])
+        lib = library(); c = Config(); out = C.create_string_buffer(1024); lib.config_defaults(C.byref(c)); s.assertEqual([getattr(c, k) for k in KEYS], [1, 1, 1, 1, 0, 1, 0, 0, 1, 0, 0, 0, 1, 0, 1, 1, 1, 1, 1, 1, 2, 3, 4, 1, 1, 0, 0, 0, 0, 0])
         t = '# mine\r\n view = list1 \r\nsize=2\ntext=7\nlabels=0\nanim=\nzzz\ncombo=0\npage3 = ring\npage10=wave\npage11=ring\npage4=x\ntitle1= Giochi PSP \ntitle10=Città lontanissima è bella\nhide=NPXS10002\nhide=NPXS10015\nhide=short\nshape=2'.encode()
         lib.config_parse(C.byref(c), t, len(t)); n = lib.config_print(C.byref(c), out, 1024); v = out.value.decode()
-        s.assertEqual(v, 'view=list1\nsize=2\nlabels=0\ntext=1\ncolor=0\nanim=1\nzoom=1\ndim=0\nscroll=0\nidle=0\ntilt=0\ndots=0\ncombo=0\npages=0\nshape=2\nsort=0\npage3=ring\npage10=wave\ntitle1=Giochi PSP\ntitle10=Città lontanissima è b\nhide=NPXS10002\n'); s.assertEqual(n, len(out.value))
+        s.assertEqual(v, 'view=list1\nsize=2\nlabels=0\ntext=1\ncolor=0\nzoom=1\ndim=0\ndots=0\ncombo=0\npages=0\nshape=2\nsort=0\nshade=1\ntall=0\nglass=1\nmusic=1\nlaunch=1\npower=1\nday=1\nq1=1\nq2=2\nq3=3\nq4=4\nnews=1\nfeed1=1\nfeed2=0\nfeed3=0\nfeed4=0\nfeed5=0\nfeed6=0\npage3=ring\npage10=wave\ntitle1=Giochi PSP\ntitle10=Città lontanissima è b\nhide=NPXS10002\n'); s.assertEqual(n, len(out.value))
         d = Config(); lib.config_defaults(C.byref(d)); lib.config_parse(C.byref(d), out, n); s.assertEqual(bytes(c), bytes(d))
-        for i in range(10): c.title[i].value = b'x' * 24; c.page[i] = 16
+        for i in range(10): c.title[i].value = b'x' * 24; c.page[i] = 21
         
         for i in range(40): c.hide[i].value = b'NPXS1%04d' % i
-        out = C.create_string_buffer(4096); s.assertLess(lib.config_print(C.byref(c), out, 4096), 1500)
+        out = C.create_string_buffer(4096); s.assertLess(lib.config_print(C.byref(c), out, 4096), 1900)
     def test_presets(s):
         lib = library(); c = Config(); lib.config_defaults(C.byref(c)); seen = set()
-        for p in range(1, 9): lib.config_preset(C.byref(c), p); s.assertEqual(lib.config_which_preset(C.byref(c)), p); seen.add(bytes(c)); s.assertEqual(c.combo, 1)
-        s.assertEqual(len(seen), 8); c.size = 2; s.assertEqual(lib.config_which_preset(C.byref(c)), 0)
-        for p in range(1, 9): h = Home(); h.lib.config_preset(C.byref(h.cfg), p); h.run(150); h.focus(0, 4).run(150); h.view('vita').run(200); s.assertTrue(h.grid(), p)
+        for p in range(1, 16): lib.config_preset(C.byref(c), p); s.assertEqual(lib.config_which_preset(C.byref(c)), p); seen.add(bytes(c)); s.assertEqual(c.combo, 1)
+        s.assertEqual(len(seen), 15); c.size = 2; s.assertEqual(lib.config_which_preset(C.byref(c)), 0)
+        for p in range(1, 16): h = Home(); h.lib.config_preset(C.byref(h.cfg), p); h.run(150); h.focus(0, 4).run(150); h.view('vita').run(200); s.assertTrue(h.grid(), p)
     def test_views_follow_the_selection(s):
         for v in FOLLOW:
             h = Home(view=v).run()
@@ -234,16 +239,38 @@ class Tests(unittest.TestCase):
     def test_zoom_and_dim(s):
         h = Home(view='tidy', zoom=2, dim=2).run(); s.assertEqual(h.light(h.b[0][1]), 1); h.focus(0, 1).run(); s.assertAlmostEqual(h.at(h.b[0][1])[2], 1.24, 2); s.assertEqual((h.light(h.b[0][1]), h.light(h.b[0][2])), (1, 0.4))
         h.focus(0, None).run(); s.assertEqual(h.light(h.b[0][2]), 1); h.focus(0, 1).run(20); h.run(1, 0, True); s.assertTrue(h.grid()); s.assertTrue(all(h.light(w) == 1 for w in h.b[0].values()))
-    def test_page_effects(s):
-        for e in range(1, 7):
-            h = Home(pages=(tuple(range(10)),) * 3, view='labels', scroll=e).run(); rest = h.at(h.b[0][3])
-            h.lib.h_pos(h.plane, 0, 250); h.run(1); s.assertNotEqual((h.at(h.b[0][3]), h.light(h.b[0][3])), (rest, 1), e); s.assertGreater(h.light(h.b[1][3]), 0.01)
-            h.lib.h_pos(h.plane, 0, 512); h.run(); s.assertTrue(h.grid(0)); s.assertTrue(all(h.light(w) == 1 for p in h.b for w in p.values())); s.assertEqual(h.at(h.b[1][3]), h.want(3))
-    def test_animations(s):
-        for a in range(4): h = Home(view='wave', anim=a).run(200); s.assertEqual(h.at(h.b[0][7]), h.want(7), a); h.view('vita').run(200); s.assertTrue(h.grid(), a)
-    def test_floating_and_depth(s):
-        h = Home(view='tidy', idle=2).run(); a = h.at(h.b[0][0]); h.run(20); s.assertNotEqual(a, h.at(h.b[0][0])); w = h.want(0); s.assertLess(abs(a[0] - w[0]) + abs(a[1] - w[1]), 15); s.assertEqual(len(h.labels()), 10); h.view('vita').run(); s.assertTrue(h.grid())
-        h = Home(view='tidy', tilt=2); h.input.tilt_y = 0.2; h.run(); s.assertAlmostEqual(h.at(h.b[0][0])[0], h.want(0)[0] + 24, 1)
+    def engram(s, effect=1, **k):
+        h = Home(pages=(tuple(range(10)),) * 3, **k); C.c_int.in_dll(h.lib, 'engram_effect').value = effect; h.input.engram = 1; return h.run()
+    def test_engram_animates_our_places(s):
+        """What it does to a page it does from where our view has the bubbles, and the view is whole again after"""
+        for v in VIEWS:
+            for e in (1, 2):
+                h = s.engram(e, view=v); rest = [h.at(h.b[0][k]) for k in range(10)]; s.assertEqual(rest, [h.want(k) for k in range(10)], v)
+                for d in list(range(0, 513, 64)):
+                    h.lib.h_pos(h.plane, 0, d); h.run(2)
+                    for page, off in ((0, d), (1, d - 512)):
+                        if abs(off) < 1 or abs(off) > 511: continue
+                        for k in range(10):
+                            x, y, z = h.want(k); p = off / 512; g = 1 - abs(p) / 2; at = h.at(h.b[page][k]); m = (v, e, d, page, k)
+                            if e == 1: hope = (x * g, (y + off) * g - off, z * g); s.assertAlmostEqual(h.lib.h_get(h.b[page][k], 13), p, 3)
+                            else: hope = (x + p * 100 * (1 + int(y + 300) % 5), y, z); s.assertAlmostEqual(h.light(h.b[page][k]), 1 - 0.6 * abs(p), 1)
+                            s.assertAlmostEqual(at[2], hope[2], 1, m); s.assertLess(abs(at[1] - hope[1]), 0.1, m)
+                            if abs(y - round(y)) > 0.01: s.assertLess(abs(at[0] - hope[0]), 0.1, m)
+                h.run(20); s.assertEqual([h.at(h.b[1][k]) for k in range(10)], [h.want(k) for k in range(10)], (v, e)); s.assertEqual(h.lib.h_get(h.b[1][3], 13), 0)
+                for d in range(512, -1, -50): h.lib.h_pos(h.plane, 0, d); h.run(1)
+                h.lib.h_pos(h.plane, 0, 0); h.run(20); s.assertEqual([h.at(h.b[0][k]) for k in range(10)], rest, (v, e))
+                h.view('vita').run(); s.assertTrue(all(h.grid(k) for k in range(3)), (v, e))
+    def test_engram_and_a_change_half_way(s):
+        h = s.engram(1, view='tidy'); h.lib.h_pos(h.plane, 0, 200); h.run(5); h.view('ring').run(40); h.lib.h_pos(h.plane, 0, 0); h.run(60); s.assertEqual(h.at(h.b[0][2]), h.want(2))
+        h.lib.h_pos(h.plane, 0, 200); h.run(5); h.run(1, 0, True); h.lib.h_pos(h.plane, 0, 0); h.run(5, 0, True); s.assertTrue(h.grid()); s.assertTrue(h.grid(1))
+        h = s.engram(1, view='list2'); h.lib.h_pos(h.plane, 0, 200); h.run(5)
+        for w in h.b[0].values(): h.lib.h_busy(w, 3)
+        h.run(5)
+        for w in h.b[0].values(): h.lib.h_busy(w, 0)
+        h.lib.h_pos(h.plane, 0, 0); h.run(60); s.assertEqual([h.at(h.b[0][k]) for k in range(10)], [h.want(k) for k in range(10)])
+    def test_engram_out_of_reach_or_placing(s):
+        h = s.engram(1, view='ring'); h.input.engram_places = True; h.run(60); s.assertTrue(h.grid()); h.input.engram_places = False; h.run(60); s.assertEqual(h.at(h.b[0][2]), h.want(2))
+        h.input.engram = 2; h.run(60); s.assertTrue(h.grid()); s.assertEqual(h.labels(), {})
     def test_a_view_for_a_page(s):
         h = Home(pages=(tuple(range(10)),) * 3, view='labels'); h.cfg.page[1] = VIEWS.index('ring') + 1; h.cfg.page[2] = 1; h.run(); s.assertEqual(h.at(h.b[0][0]), h.want(0))
         h.lib.h_pos(h.plane, 0, 512); h.run(); h.cfg.view = 7; s.assertEqual(h.at(h.b[1][3]), h.want(3)); h.cfg.view = 1; h.lib.h_pos(h.plane, 0, 1024); h.run(); s.assertTrue(h.grid(2))
@@ -271,7 +298,7 @@ class Tests(unittest.TestCase):
             for e in d.getElementsByTagName('*'):
                 for a in ('title', 'hint'):
                     if e.getAttribute(a): t = lib.text_for(e.getAttribute(a).encode()); s.assertTrue(t, e.getAttribute(a)); s.assertLess(len(t.decode()), 319)
-        c = Config(); most = C.c_int(); lib.config_defaults(C.byref(c)); s.assertIsNone(lib.text_for(b'msg_theme')); s.assertIsNone(lib.text_for(b'rla_i_viewx16')); s.assertIsNone(lib.text_for(b'rla_t_nothing'))
+        c = Config(); most = C.c_int(); lib.config_defaults(C.byref(c)); s.assertIsNone(lib.text_for(b'msg_theme')); s.assertIsNone(lib.text_for(b'rla_i_viewx21')); s.assertIsNone(lib.text_for(b'rla_t_nothing'))
         for e in d.getElementsByTagName('list') + d.getElementsByTagName('toggle_switch'):
             k = e.getAttribute('key').split('/')[-1]
             if k in ('preset', 'enabled') or k[4:8] == 'NPXS': continue
@@ -319,7 +346,7 @@ class More(unittest.TestCase):
             s.assertTrue(all(h.lib.h_state(w, 1) for w in h.b[0].values()), v)  # all can be selected again
     def test_every_bubble_can_be_reached(s):
         lib = library()
-        for v in range(1, 16):
+        for v in range(1, len(VIEWS)):
             for size in range(3):
                 for have in ((0x3FF, 0x3FF, 10), (0b1010110101, 0x3F, 6)):
                     c = Config(view=v, size=size, labels=1, text=1); packs = v not in (1, 6); n = have[2] if packs else 10; mask = have[1] if packs else have[0]; all_ = {i for i in range(10) if mask >> i & 1}; seen, todo = {min(all_)}, [min(all_)]
@@ -392,6 +419,10 @@ class More(unittest.TestCase):
         for i in range(h.names.count): h.names.list[i].path = 1
         with open(TMP + '/icon.png', 'wb') as f: f.write(png()[0])
         t = b'\0' + (TMP + '/icon.png').encode() + b'\0'; C.memmove(C.addressof(h.names) + Names.paths.offset, t, len(t)); return h
+    def test_engram_and_shapes(s):
+        h = s.pictured(pages=(tuple(range(10)),) * 3, view='tidy', shape=2); C.c_int.in_dll(h.lib, 'engram_effect').value = 1; h.input.engram = 1; h.run(200); h.lib.h_pos(h.plane, 0, 200); h.run(20)
+        layer = h.named(0x524C4132); turned = [h.lib.h_get(h.lib.h_kid(layer, i), 13) for i in range(int(h.lib.h_get(layer, 5)))]; s.assertGreaterEqual(sum(abs(a - 200 / 512) < 0.01 for a in turned), 1)
+        h.lib.h_pos(h.plane, 0, 0); h.run(10); s.assertTrue(all(h.lib.h_get(h.lib.h_kid(layer, i), 13) == 0 for i in range(0, 14)))
     def test_pictures_in_place_of_bubbles(s):
         h = s.pictured(view='tidy', shape=1); h.run(200); n = C.c_int.in_dll(h.lib, 'pictures'); s.assertEqual(n.value, 10)
         layer = h.named(0x524C4132); t = [h.lib.h_kid(layer, 20 + k) for k in range(24)]; s.assertTrue(all(h.lib.h_get(w, 3) < .02 for w in h.b[0].values())); s.assertEqual([round(h.lib.h_get(w, 3)) for w in t], [1] * 10 + [0] * 14); s.assertEqual(h.at(t[3])[0], h.want(3)[0]); s.assertEqual(h.lib.h_state(t[3], 0), 0); s.assertEqual(len(h.labels()), 10)
@@ -405,7 +436,7 @@ class More(unittest.TestCase):
     def shown(s, h):
         w = h.named(0x524C4133); out = {}
         for i in range(37):
-            t = h.lib.h_kid(w, i); b = (C.c_uint16 * 64)()
+            t = h.lib.h_kid(w, i); b = (C.c_uint16 * 160)()
             if h.lib.h_get(t, 3) > .3: n = h.lib.h_text(t, b); out[''.join(map(chr, b[:n]))] = h.at(t)
         return out
     def test_all_on_one_page(s):
@@ -501,7 +532,7 @@ class Launcher(unittest.TestCase):
             l = h.named(id_)
             if not l or h.lib.h_get(l, 3) < .5: continue
             for i in range(int(h.lib.h_get(l, 5))):
-                t = h.lib.h_kid(l, i); b = (C.c_uint16 * 64)()
+                t = h.lib.h_kid(l, i); b = (C.c_uint16 * 160)()
                 if h.lib.h_get(t, 3) > .3: n = h.lib.h_text(t, b); out.add(''.join(map(chr, b[:n])))
         return out
     def test_first_time(s):
@@ -542,7 +573,106 @@ class Launcher(unittest.TestCase):
         for lang in (0, 1):
             h = s.home('main=0\npage=dashboard\nwidget=0,0,clock\nwidget=2,0,bigclock\nwidget=5,0,date\nwidget=0,1,storage\nwidget=2,1,recent\nwidget=5,1,battery\npage=drawer\n'); C.c_int.in_dll(h.lib, 'text_language').value = lang; h.input.month, h.input.day = 9, 30; h.run(60); l = h.named(0x524C4134)
             for i in range(18, 36):
-                t = h.lib.h_kid(l, i); b = (C.c_uint16 * 64)(); n = h.lib.h_text(t, b)
+                t = h.lib.h_kid(l, i); b = (C.c_uint16 * 160)(); n = h.lib.h_text(t, b)
                 if h.lib.h_get(t, 3) > .3 and n: s.assertLess(sum(11.3 for _ in b[:n]) * (2.1 if (i - 18) % 3 == 0 else 1.3) * h.at(t)[2], 450, ''.join(map(chr, b[:n])))
+
+DOWN, UP, OK, BACK, TRI, SQUARE = 0x40, 0x10, 0x4000, 0x2000, 0x1000, 0x8000
+class Article(C.Structure): _fields_ = [('when', C.c_uint32), ('title', C.c_char * 160), ('text', C.c_char * 320), ('link', C.c_char * 200), ('source', C.c_char * 24)]
+class News(C.Structure): _fields_ = [('magic', C.c_uint32), ('count', C.c_int), ('a', Article * 40)]
+class SysState(C.Structure): _fields_ = [(n, C.c_int) for n in ('bright', 'volume', 'battery', 'free_mb')] + [(n, C.c_bool) for n in ('charging', 'awake', 'playing', 'track')] + [('ip', C.c_char * 16), ('title', C.c_char * 64), ('artist', C.c_char * 64), ('game', C.c_char * 10)]
+ASK = ['none', 'bright', 'volume', 'play', 'next', 'prev', 'awake', 'sleep', 'restart', 'off', 'news', 'link']
+RSS = """<?xml version="1.0" encoding="UTF-8"?><rss><channel><title>Prova</title><link>https://x.it</link>
+<item><title><![CDATA[Perch&eacute; l'acqua &amp; il <b>vento</b>]]></title><link> https://x.it/a?b=1&amp;c=2 </link><pubDate>Tue, 22 Dec 2026 08:15:00 +0100</pubDate><description>&lt;p&gt;Uno &lt;a href="z"&gt;due&lt;/a&gt; tre&#8217;s&lt;/p&gt;</description></item>
+<item><title>Seconda</title><link>javascript:x</link><pubDate>Tue, 22 Dec 2026 09:15:00 GMT</pubDate></item>
+<item><title>Vecchia</title><link>http://x.it/v</link><pubDate>Mon, 21 Dec 2026 23:00:00 GMT</pubDate></item></channel></rss>""".encode()
+ATOM = b"""<feed><title>F</title><entry><title type="html">Uno &amp;amp; due</title><link rel="alternate" href="https://y.org/1"/><updated>2026-12-22T10:00:00+01:00</updated><summary>S</summary></entry></feed>"""
+class Over(unittest.TestCase):
+    def home(s, **k):
+        h = Home(view='tidy', shade=1, glass=1, music=1, launch=1, power=1, day=1, q1=1, q2=2, q3=3, q4=4, news=1, feed1=1, **k).run()
+        h.sys = SysState.in_dll(h.lib, 'sys'); h.sys.bright, h.sys.volume, h.sys.battery = 50, 12, 80; h.input.ok = h.input.back = False; return h
+    def tap(s, h, bit, n=8): h.input.ok, h.input.back = bit == OK, bit == BACK; h.run(1, bit); h.input.ok = h.input.back = False; return h.run(n)
+    def go(s, h, d): h.input.dir = d; h.run(3, (UP, DOWN, 0x80, 0x20)[d]); h.input.dir = -1; return h.run(16)
+    def asked(s, h):
+        n = C.c_int.in_dll(h.lib, 'ask_n'); a = ((C.c_int * 2) * 64).in_dll(h.lib, 'asks'); r = [(ASK[a[i][0]], a[i][1]) for i in range(n.value)]; n.value = 0; return r
+    def seen(s, h, up=None):
+        l = h.named(0x524C4137) if not up else next(h.lib.h_kid(up, i) for i in range(int(h.lib.h_get(up, 5))) if h.lib.h_id(h.lib.h_kid(up, i)) == 0x524C4137); out = {}
+        if not l or h.lib.h_get(l, 3) < .5: return out
+        for i in range(46, int(h.lib.h_get(l, 5))):
+            t = h.lib.h_kid(l, i); buf = (C.c_uint16 * 160)()
+            if h.lib.h_get(t, 3) > .3: out[''.join(map(chr, buf[:h.lib.h_text(t, buf)]))] = h.at(t)
+        return out
+    def finger(s, h, *path):
+        for x, y in path: h.input.touch, h.input.tx, h.input.ty = True, x, y; h.run(2)
+        h.input.touch = False; return h.run(3)
+    def open(s, h): h.run(2, 1); h.run(1, 1 | DOWN); return h.run(60)
+    def test_opens_and_closes(s):
+        h = s.home(); s.assertFalse(h.lib.over_up()); s.open(h); s.assertTrue(h.lib.over_up()); t = s.seen(h); s.assertTrue({'09:05', '80%', 'Stay awake', 'Torch', 'Discover', 'Settings'} <= set(t), t); s.assertNotIn('Standby', t)
+        strip = C.c_uint32.in_dll(h.lib, 'pad_strip'); s.assertEqual(strip.value, 0xFFF); s.assertTrue(all(h.lib.h_state(w, 0) for w in h.b[0].values()))
+        s.tap(h, BACK, 60); s.assertFalse(h.lib.over_up()); s.assertEqual(s.seen(h), {}); h.run(30); s.assertNotEqual(strip.value, 0xFFF); s.assertEqual(h.at(h.b[0][3]), h.want(3))
+    def test_finger_from_the_top(s):
+        h = s.home(); s.finger(h, (0, 265), (2, 240), (3, 200), (3, 150)); h.run(60); s.assertTrue(h.lib.over_up()); s.finger(h, (0, 50), (0, 0), (0, -80)); h.run(60); s.assertIn('Standby', s.seen(h))
+        s.finger(h, (0, -240), (0, -150), (0, 0)); h.run(60); s.assertNotIn('Standby', s.seen(h)); s.finger(h, (0, 40), (0, 120), (0, 200)); h.run(60); s.assertFalse(h.lib.over_up())
+        s.finger(h, (0, 100), (0, 0), (0, -100)); h.run(30); s.assertFalse(h.lib.over_up())  # a scroll of the page is a scroll of the page
+        s.finger(h, (0, 265), (100, 262), (200, 250)); s.assertFalse(h.lib.over_up())
+    def test_keys_and_bars(s):
+        h = s.open(s.home()); s.tap(h, OK); s.assertEqual(s.asked(h), [('awake', 1)]); s.go(h, 1); s.go(h, 3); s.assertEqual(h.sys.bright, 55); s.assertEqual(s.asked(h), [('bright', 55)]); s.tap(h, OK); s.go(h, 2); s.assertEqual(s.asked(h), [('volume', 11)])
+        s.finger(h, (-198, 84)); s.assertEqual(h.sys.bright, 50); s.finger(h, (258, 84), (900, 84)); s.assertEqual(h.sys.volume, 30); s.asked(h)
+        h.input.stick_l = -1; h.run(4); h.input.stick_l = 0; s.assertLess(h.sys.bright, 50); h.input.stick_r = -1; h.run(2); h.input.stick_r = 0; s.assertEqual(h.sys.volume, 29)
+    def test_torch_gives_the_brightness_back(s):
+        h = s.open(s.home()); s.go(h, 3); s.tap(h, OK, 40); s.assertEqual(s.asked(h), [('bright', 1000)]); s.tap(h, BACK, 40); s.assertEqual(s.asked(h), [('bright', 50)]); s.assertIn('Torch', s.seen(h))
+    def test_restart_asks_twice(s):
+        h = s.open(s.home()); s.tap(h, TRI, 60)
+        for _ in range(4): s.go(h, 1)
+        s.go(h, 3); s.tap(h, OK); s.assertEqual(s.asked(h), []); s.assertIn('Press again', s.seen(h)); s.tap(h, OK); s.assertEqual(s.asked(h), [('restart', 0)])
+        h = s.open(s.home()); s.tap(h, TRI, 60)
+        for _ in range(4): s.go(h, 1)
+        s.go(h, 3); s.tap(h, OK); h.run(200); s.tap(h, OK); s.assertEqual(s.asked(h), []); s.assertEqual(C.c_char.in_dll(h.lib, 'home_open').value, b'\0')
+    def test_apps(s):
+        h = s.open(s.home()); s.tap(h, TRI, 60)
+        for _ in range(3): s.go(h, 1)
+        s.tap(h, OK, 20); s.go(h, 1); s.go(h, 1); s.assertTrue(h.cfg.app[0].value); C.c_int.in_dll(h.lib, 'home_config_changed').value = 0; s.tap(h, OK, 20); s.assertEqual(C.c_int.in_dll(h.lib, 'home_config_changed').value, 1)
+        one = h.cfg.app[0].value; s.assertIn('App 0-2', s.seen(h)); s.tap(h, SQUARE, 20); s.go(h, 1); s.tap(h, OK, 20); s.assertNotEqual(one, h.cfg.app[0].value); s.tap(h, OK, 1); s.assertEqual((C.c_char * 10).in_dll(h.lib, 'home_open').value, h.cfg.app[0].value)
+    def test_over_the_quick_menu(s):
+        h = s.home(); m = h.lib.h_new(None, 0xE83F6AF0, 0, 0, 960); h.lib.h_menu(m); h.lib.h_visible(h.root, 0); h.front = h.input.covered = True; h.sys.game = b'PCSE00003'; h.run(20); s.assertFalse(h.lib.over_up()); h.run(1, 1); h.run(60); s.assertTrue(h.lib.over_up())
+        s.assertIn('In use: App 0-3', s.seen(h, m)); s.assertIsNone(h.named(0x524C4137)); s.go(h, 3); s.go(h, 3); s.tap(h, OK); s.assertTrue(h.lib.over_up()); s.assertIn('Torch', s.seen(h, m))  # no news over a game
+        h.lib.h_menu(None); h.run(5); s.assertFalse(h.lib.over_up()); s.assertEqual(C.c_uint32.in_dll(h.lib, 'pad_strip').value, 0)
+        h.lib.h_menu(h.lib.h_new(None, 0xE83F6AF0, 0, 0, 960)); h.run(2); h.run(1, 1); h.run(40); s.assertTrue(h.lib.over_up())
+    def news(s, h, n=8):
+        w = News.in_dll(h.lib, 'news_ready'); w.magic, w.count = 0x31574E52, n
+        for i in range(n): a = w.a[i]; a.when = h.lib.minutes_of(2026, 12, 3, 8, 0) - i * 300; a.title = f'Titolo {i} ' .encode() + b'molto lungo ' * (8 if i == 1 else 1); a.text = b'Un testo che va a capo da solo ' * 9; a.link = f'https://x.it/{i}'.encode(); a.source = b'ANSA'
+        C.c_int.in_dll(h.lib, 'news_gen').value += 1; return h.run(5)
+    def test_discover(s):
+        h = s.home(); h.run(2, 1); h.run(1, 1 | UP); h.run(60); s.assertEqual(s.asked(h), [('news', 0)]); s.news(h); t = s.seen(h); s.assertIn('Vita Discover', t); s.assertIn('ANSA - 1 h ago', t); s.assertTrue(any(x.endswith('...') and x.startswith('Titolo 1') for x in t))
+        s.assertGreaterEqual(sum('capo da solo' in x for x in t), 3)
+        for _ in range(6): s.go(h, 1)
+        s.assertTrue(any(x.startswith('Titolo 6') for x in s.seen(h))); s.tap(h, OK); s.assertEqual(s.asked(h), [('link', 0)]); s.assertEqual((C.c_char * 200).in_dll(h.lib, 'news_link').value, b'https://x.it/6')
+        s.tap(h, TRI); s.assertEqual(s.asked(h), [('news', 0)]); s.tap(h, BACK, 60); s.assertFalse(h.lib.over_up())
+        s.open(h); s.finger(h, (114, 158)); h.run(60); s.assertIn('Vita Discover', s.seen(h)); s.finger(h, (0, 106)); s.assertEqual(s.asked(h), []); h.run(5); s.finger(h, (0, 106)); s.assertEqual(s.asked(h)[-1], ('link', 0)); s.finger(h, (436, 224)); h.run(60); s.assertFalse(h.lib.over_up())
+    def test_stop_and_switches(s):
+        h = s.open(s.home()); h.run(1, 0, True); s.assertFalse(h.lib.over_up()); s.assertEqual(s.seen(h), {})
+        h = s.home(); h.cfg.shade = h.cfg.news = 0; s.open(h); s.assertFalse(h.lib.over_up()); h.run(2, 1); h.run(1, 1 | UP); h.run(9); s.assertFalse(h.lib.over_up())
+    def test_pieces_are_enough(s):
+        h = s.home(tall=1); 
+        for i in range(6): h.cfg.app[i].value = f'PCSE0000{i}'.encode()
+        h.sys.track, h.sys.title, h.sys.artist, h.sys.game, h.sys.ip = True, b't' * 63, b'a' * 63, b'PCSE00001', b'192.168.100.200'; s.open(h); s.go(h, 1); s.go(h, 1); s.go(h, 1); t = s.seen(h); s.assertIn('Turn off', t); s.assertIn('App 0-5', t); s.assertIn('Square: another app', t)
+        for x, y, z in t.values(): s.assertLess(abs(x), 470); s.assertLess(abs(y), 268)
+    def test_rss_and_atom(s):
+        lib = library(); n = News(); lib.news_parse(C.byref(n), RSS, len(RSS), b'Prova'); lib.news_parse(C.byref(n), ATOM, len(ATOM), b'Altra'); s.assertEqual(n.count, 4)
+        s.assertEqual([a.title.decode() for a in n.a[:4]], ['Seconda', 'Uno & due', "Perché l'acqua & il vento", 'Vecchia']); a = n.a[2]; s.assertEqual((a.link, a.text.decode(), a.source), (b'https://x.it/a?b=1&c=2', 'Uno due tre’s', b'Prova')); s.assertEqual(n.a[0].link, b''); s.assertEqual(n.a[1].link, b'https://y.org/1')
+        s.assertEqual(a.when, lib.minutes_of(2026, 12, 22, 7, 15)); s.assertEqual(lib.minutes_of(2028, 3, 1, 0, 0) - lib.minutes_of(2028, 2, 28, 0, 0), 2880); s.assertEqual(lib.minutes_of(2027, 1, 1, 0, 0) - lib.minutes_of(2026, 12, 31, 0, 0), 1440); s.assertEqual(lib.minutes_of(2029, 1, 1, 0, 0) - lib.minutes_of(2028, 12, 31, 0, 0), 1440)
+        big = b'<rss>' + b''.join(b'<item><title>n%d</title><pubDate>%d Dec 2026 1:00</pubDate></item>' % (i, 1 + i % 28) for i in range(60)) + b'</rss>'; m = News()
+        for i in range(6): lib.news_parse(C.byref(m), big, len(big), b'x' * 40)
+        s.assertEqual(m.count, 40); s.assertEqual([a.when for a in m.a], sorted((a.when for a in m.a), reverse=True)); s.assertEqual(len(m.a[0].source), 23)
+        latin = b'<?xml version="1.0" encoding="iso-8859-1"?><rss><item><title>citt\xe0</title></item></rss>'; k = News(); lib.news_parse(C.byref(k), latin, len(latin), b'l'); s.assertEqual(k.a[0].title.decode(), 'città')
+    def test_broken_feeds_never_crash(s):
+        lib = library(); r = random.Random(5); n = News(); parts = [b'<item>', b'</item>', b'<title', b'<title>', b'</title>', b'<![CDATA[', b']]>', b'&#', b'&#x', b';', b'<link', b'href="', b'<', b'>', b'&', b'/', b'\xe2\x82', b'<entry>', b'</entry>', b'pubDate>', b'99999']
+        for i in range(6000):
+            d = bytearray(r.choice((RSS, ATOM))[:r.randrange(10, 900)])
+            for _ in range(r.randrange(0, 12)): k = r.randrange(len(d) + 1); d[k:k + r.randrange(0, 4)] = r.choice(parts)
+            b = C.create_string_buffer(bytes(d), len(d)); lib.news_parse(C.byref(n), b, len(d), b'z'); s.assertLessEqual(n.count, 40)
+            for a in n.a[:n.count]: a.title.decode(); a.text.decode()
+    def test_feeds_of_ones_own(s):
+        lib = library(); c = Config(feed1=1, feed3=1); F = (C.c_char * 184) * 12; f = F(); t = 'Città mia|https://a.it/rss\r\n# no|https://b.it/x\nsenza\n|https://c.it/xx\nX|ftp\nY|http://d.it/feed\n'.encode(); n = lib.news_feeds(C.byref(c), t, len(t), f)
+        s.assertEqual(n, 4); s.assertEqual([bytes(x)[24:].split(b'\0')[0] for x in f[2:4]], [b'https://a.it/rss', b'http://d.it/feed']); s.assertEqual(bytes(f[2]).split(b'\0')[0].decode(), 'Città mia')
 
 if __name__ == '__main__': unittest.main()

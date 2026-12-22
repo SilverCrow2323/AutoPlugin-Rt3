@@ -405,7 +405,8 @@ local function position(obj, section)
 		return idx and (sect.prx[idx].line - sect.line[1] + plus) or nil
 	end
 	local pos = nil
-	if obj.after then pos = below_header(obj.after, 1) end
+	local above = type(obj.after) == "table" and obj.after or { obj.after } -- the first of them that is there
+	for i=1, #above do pos = pos or below_header(above[i], 1) end
 	if obj.before then pos = pos or below_header(obj.before, 0) end
 	-- YAMT replaces a whole Settings page: it has to stay last there
 	if not pos and section == "NPXS10015" then pos = below_header("yamt.suprx", 0) end

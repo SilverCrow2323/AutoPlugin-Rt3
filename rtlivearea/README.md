@@ -1,10 +1,12 @@
 # RtLiveArea
 
-A plugin for the PS Vita home screen (firmware 3.65): sixteen views, dashboards with widgets and an app drawer, and pages of options in Sony's Settings. **Version 1.1. 1.0 has run on a console; what is new in 1.1 hasn't yet.**
+A plugin for the PS Vita home screen (firmware 3.65): twenty-one views and fifteen styles, dashboards with widgets and an app drawer, a quick panel from the top, a page of news, and pages of options in Sony's Settings. **Version 1.2. 1.0 has run on a console; what is new since then hasn't yet.**
 
 ![The views](../docs/images/livearea.png)
 
-Vita grid, grid with names, tidy grid, list in two columns, compact list, one big bubble, honeycomb, ring, cross, carousel, wheel, dock, clock, stairs, edges, wave. Eight ready styles, a view for each page, six page transitions, floating, depth with the motion sensor, colours.
+![Styles, panel and news](../docs/images/styles.png)
+
+There are no animations here on purpose: they are [Engram](https://github.com/chazzarchibald-ops/engram-vita)'s, and the two work together.
 
 ![Dashboards, drawer and menu](../docs/images/launcher.png)
 
@@ -20,6 +22,12 @@ SceShell keeps its bubbles, its 3-4-3 grid, folders, order and edit mode. Each f
 
 **One page, dashboards and drawer** are the plugin's own: SceShell's bubbles wait underneath, unseen and untouched. Apps open with `psgm:open`, Sony's with `sceAppMgrLaunchAppByName2ForShell`.
 
+**With Engram.** Both write the place of the same bubbles. Engram asks Paf for a call each frame (`MainThreadCallList::Register`); we hook that import in its module, take the call and make it ourselves. Before it (`home_release`) each bubble is put where Engram last left it, or at its new place in our layout, which Engram adopts as the bubble's own. After it (`home_frame`) what it did, as an offset and a ratio, is carried over to the layout. Nothing in Engram is changed. If its *Icon Placement* is on, it has the places. If it could not be hooked in time, our views stay off for that start.
+
+**Quick panel and Vita Discover** (`src/over.c`) are planes and texts above the home page, or above the quick menu's contents, which SceShell draws also over a game. Everything it asks of the Vita is done by the worker thread (`src/system.c`). The brightness goes to `/CONFIG/DISPLAY` too, where Sony's slider reads it. Wi-Fi and Bluetooth are not there: SceShell's calls for them are not documented well enough.
+
+**News** are read with `sceHttp` on a thread of their own, only when asked for, 72 KB for each source. Certificates are checked, so most sources need iTLS-Enso. `news.bin` keeps the last ones. If the Vita stops while reading, the next start leaves them off until asked again.
+
 **Hidden apps** are only not shown. Sony's database is never written.
 
 | File | |
@@ -28,12 +36,15 @@ SceShell keeps its bubbles, its 3-4-3 grid, folders, order and edit mode. Each f
 | `src/home.c` | What happens in each frame |
 | `src/desk.c` | Every app on one page, and the drawers |
 | `src/launcher.c`, `src/board.c` | Dashboards: pages, widgets, menus; their file `desk.txt` |
+| `src/over.c`, `src/glyphs.c` | The quick panel and Vita Discover, and their small pictures |
+| `src/news.c` | RSS and Atom |
+| `src/system.c` | Brightness, volume, music, power, network |
 | `src/tiles.c`, `src/image.c` | Our pictures of the icons: planes; PNG and GIM |
 | `src/rco.c` | A copy of Settings' picture file with Sony's app icons in it |
 | `src/names.c` | Reads the names |
 | `src/config.c` | Settings file and ready styles |
 | `src/text.c` | The rows and words of the Settings page, English and Italian |
-| `src/settings.c` | The hooks in the Settings app: *Theme & Background > RtLiveArea* |
+| `src/settings.c` | The hooks in the Settings app: *Theme & Background > Home Screen* |
 | `src/glue.cpp` | All the calls to Paf |
 | `src/main.c` | Start, safety, settings |
 
@@ -45,6 +56,10 @@ Two starts in a row that don't reach 30 seconds of home screen create `ur0:data/
 
 ## To check on a console
 
+- With Engram: that the icons of every view move with its scroll animations and come to rest in their places (`Engram is here` in the log).
+- The panel over the home screen and over the quick menu, with and without a game; that nothing under it answers.
+- Brightness and volume, and that Sony's sliders agree afterwards. Music buttons. Standby, restart, turn off.
+- Vita Discover with iTLS-Enso (`news:` in the log has the answer of each source), and memory afterwards.
 - That a press of the D-pad moves by one, and that a hold doesn't get stuck (`buttons:` in the log).
 - That Sony's name goes away and comes back (`a bubble, its name` in the log says where it was found).
 - Memory: shapes and dashboards for a long time, with games in between.

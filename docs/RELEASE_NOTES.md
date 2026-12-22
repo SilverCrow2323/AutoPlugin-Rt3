@@ -9,17 +9,19 @@ Same app, same Title ID `RTAP00001`: one replaces the other. [User guide](https:
 
 ## New
 
-- **RtLiveArea** 1.1, a new plugin (experimental, firmware 3.65): the home screen in sixteen views, among them a cross with the pages across and the apps down, a carousel, a wheel, a dock and a clock. Eight ready styles, a view for each page, page transitions, floating, depth, colours.
-- *Dashboards and drawer*: the home screen like a phone's, with pages side by side, the apps and widgets you choose, and app drawers. Or every app on one page that scrolls.
-- Icons as squares, rounded squares, circles, hexagons or with cut corners.
+- **RtLiveArea** 1.2, a new plugin (experimental, firmware 3.65). It changes the home screen from the Vita's own Settings, *Theme & Background > Home Screen*: fifteen styles (Android, PS2 PSBBN, PS3 XMB, PS4, PS5, Vitaflix, Switchvita, Wiivita and others), twenty-one views, icons in six shapes, a view for each page, dashboards with widgets and an app drawer, or every app on one page.
+- *With Engram*: the two go together. RtLiveArea decides where the icons are, Engram moves them; RtLiveArea's own animations are gone.
+- *Quick panel* from the top of the home screen, and over the quick menu in games: brightness, volume, music, stay awake, torch, six apps, standby, restart. It takes the place of **VitaShade**, which is no longer in the list: installing RtLiveArea takes its lines out of config.txt.
+- *Vita Discover*: a page of news from RSS and Atom sources, the ready ones or your own.
 - *Theme & Background > Official Applications*: Sony's apps with their icons, to open or to hide from the home screen.
-- Its options are in the Vita's own Settings, *Theme & Background > RtLiveArea*. In the app, *Vita plugins > Start and LiveArea > RtLiveArea* has a picture of each view and the names of the pages.
+- **Adrenaline**: both the last official one (7, TheFloW) and isage's 8, with Epinephrine or ARK; **FasterARK** to put ARK in it. *Apps & games > 661.PBP for Adrenaline* downloads the PSP firmware when Adrenaline's own download fails.
+- New among the apps: Moonlight, VitaSSH, PSV Cleaner, PS Vita Recovery Menu, VitaUSBStream, Tailvita MCP, PSP2 GameOS, LinuxOnVita, Accessory Mount Plugin. New plugins: Console Dock Input Receiver (for VITA4 on PS4 and VITA5 on PS5), PluginRPC.
 - The plugin list has round lights: green installed, yellow turned off in config.txt, orange when a part is missing. In the AutoPlugin 2 and Classic looks names and descriptions take the same colour.
 - **Select** on an installed plugin turns it on or off, without uninstalling. The same in the *Actions* menu, which now has the guide too, and for all the marked plugins at once. On the other rows Select still searches.
 - Everything you have to wait for has the same box, with a percentage when it can be known and a moving light when it cannot.
 - Boxes and menus take the size of their text, in every language and text size, and long menus scroll.
 
-RtLiveArea 1.0 has run on a real Vita, what is new in 1.1 hasn't yet: keep a copy of `config.txt` on a PC, and hold L at start if something goes wrong.
+RtLiveArea 1.0 has run on a real Vita, what is new since then hasn't yet: keep a copy of `config.txt` on a PC, and hold L at start if something goes wrong.
 
 ## From beta 9
 

@@ -98,7 +98,7 @@ static int under(const Config *c, float x, float y, int first, int end) {
 }
 
 static void touch(const Config *c, const Names *names, const Input *in, int first, int end, Part *part) {
-	bool across = c->view == VIEW_FLOW || c->view == VIEW_DOCK, turns = desk_style(c) == DESK_FOLLOW;
+	bool across = view_across(c->view), turns = desk_style(c) == DESK_FOLLOW;
 	float x = in->tx, y = in->ty + 16.0f; // the page begins below the status bar
 	if (in->touch && !finger.down) {
 		finger.down = true;
@@ -205,7 +205,7 @@ void desk_frame(const Config *c, const Names *names, uint32_t gen, const Input *
 	}
 	if (target < 0) target = 0;
 	if (target > most) target = most;
-	scroll = finger.down && finger.moved ? (scroll < 0 ? 0 : scroll > most ? most : scroll) : scroll + (target - scroll) * (c->anim ? 0.28f : 1.0f);
+	scroll = finger.down && finger.moved ? (scroll < 0 ? 0 : scroll > most ? most : scroll) : scroll + (target - scroll) * 0.28f;
 	if (absf(target - scroll) < 0.003f) scroll = target;
 	desk_range(c, total, cursor, scroll, &first, &end);
 
@@ -223,7 +223,7 @@ void desk_frame(const Config *c, const Names *names, uint32_t gen, const Input *
 		if (chosen && !turns) p.s *= 1.08f + 0.05f * (float)c->zoom;
 		if (used_buttons && !chosen) p.a *= 1 - 0.3f * (float)c->dim;
 		uint32_t key = (uint32_t)i + 1;
-		float k = c->anim ? 0.26f : 1.0f;
+		const float k = 0.26f;
 		if (e->key != key) { *e = (Cell){key, p.x, p.y, p.s, 0, true}; }
 		e->on = true;
 		if (turns) { e->x += (p.x - e->x) * k; e->y += (p.y - e->y) * k; } else { e->x = p.x; e->y = p.y; }

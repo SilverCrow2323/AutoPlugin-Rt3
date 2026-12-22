@@ -336,16 +336,36 @@ class Look(Base):
     def test_livearea(self):
         F='ur0:data/rtlivearea/config.txt'; v=self.app(BASE,files=['ur0:tai/mine.skprx']); v.g['__VERSION']='3.65'; self.assertTrue(self.add(v,'RTLIVEAREA')); c=self.cfg(v); self.assertEqual(c.count('ur0:tai/henkaku.suprx\nur0:tai/rtlivearea.suprx'),3)
         v.write(F,'view=x\nsize=2\npage3=ring\n'); self.assertEqual(v.g.livearea_view(),'labels'); v.play('livearea_menu()',['accept','down','down','accept','cancel','cancel']); self.assertEqual(v.read(F),'size=2\npage3=ring\nview=list2\n')
-        v.play('livearea_menu()',['accept']+['down']*20+['accept','cancel','cancel']); self.assertEqual(v.g.livearea_view(),'wave')
+        v.play('livearea_menu()',['accept']+['down']*25+['accept','cancel','cancel']); self.assertEqual(v.g.livearea_view(),'browser')
         v.g.OSK='Giochi = più belli di tutti gli altri'; v.play('livearea_menu()',['down','accept','accept','cancel','cancel']); t=v.g.livearea_get('title1'); self.assertTrue(t.startswith('Giochi') and '=' not in t and len(t.encode('latin-1','replace'))<=24,t); self.assertIn('size=2',v.read(F))
         v.write('ur0:data/rtlivearea/disabled',''); v.play('livearea_menu()',['accept','cancel']); self.assertFalse(v.lua.eval('files.exists("ur0:data/rtlivearea/disabled")'))
         for x in v.g.LIVEAREA_VIEWS.values(): self.assertTrue(os.path.exists(ROOT+'/AUTOPLUG2/imgs/livearea/'+x+'.png')); self.assertFalse(v.g.T('RT_LA_'+x.upper()).startswith('RT_'))
+    def test_livearea_takes_the_place_of_vitashade_and_stays_with_engram(self):
+        old=BASE.replace('*KERNEL\n','*KERNEL\nur0:tai/VitaShade.skprx\n').replace('ur0:tai/henkaku.suprx\n','ur0:tai/henkaku.suprx\nur0:tai/VitaShadeAudio.suprx\nur0:tai/engram.suprx\n',1); self.assertIn('engram',old)
+        v=self.app(old,files=['ur0:tai/mine.skprx','ur0:tai/engram.suprx','ur0:tai/VitaShade.skprx']); v.g['__VERSION']='3.65'; self.assertTrue(self.add(v,'RTLIVEAREA')); c=self.cfg(v)
+        self.assertNotIn('VitaShade',c); self.assertIn('ur0:tai/engram.suprx\nur0:tai/rtlivearea.suprx',c)
+    def test_feeds(self):
+        F='ur0:data/rtlivearea/feeds.txt'; v=self.app(); g=v.g
+        for a,b in (('example.it/feed','https://example.it/feed'),(' http://a.b.org/rss.xml?x=1&y=2 ','http://a.b.org/rss.xml?x=1&y=2'),('pippo',None),('',None),('ftp://a.it/x',None),('https://a|b.it/x',None),('https://a.it/'+'x'*160,None)): self.assertEqual(g.feed_url(a),b,a)
+        self.assertTrue(g.feeds_write(v.lua.eval('{ {name="Uno",url="https://a.it/f"}, {name="Due",url="http://b.it/g"} }'))); self.assertEqual(v.read(F),'Uno|https://a.it/f\nDue|http://b.it/g\n'); v.write(F,v.read(F)+'#x|https://c.it\nsenza\n'); self.assertEqual([f.name for f in g.feeds_read().values()],['Uno','Due'])
+    def test_pbp_for_adrenaline(self):
+        P='ux0:app/PSPEMUCFW/661.PBP'; v=self.app(); self.assertFalse(v.g.download_pbp()); self.assertEqual(v.http,[])
+        v.write('ux0:app/PSPEMUCFW/eboot.bin','x'); get=v.get if hasattr(v,'get') else None
+        def give(text): v.lua.globals().http.download=v.lua.eval('function(f) return function(u,d) f(u,d) return {headers={status_code=200}} end end')(lambda u,d:(v.http.append(u),v.write(d,text))[1])
+        give('<html>'+'x'*100); self.assertFalse(v.g.download_pbp()); self.assertFalse(os.path.exists(v.path(P)))
+        give('\0PBP'+'x'*(21*1024*1024)); self.assertTrue(v.g.download_pbp()); self.assertTrue(os.path.exists(v.path(P))); self.assertTrue(v.http[-1].startswith('http://de01.psp.update.playstation.org/') and v.http[-1].endswith('/EBOOT.PBP')); self.assertFalse(os.path.exists(v.path('ux0:data/AUTOPLUGRT/661.PBP')))
+        v.answer=0; n=len(v.http); self.assertFalse(v.g.download_pbp()); self.assertEqual(len(v.http),n)
+    def test_apps_have_icon_and_words(self):
+        v=self.app(); v.lua.execute('dofile("plugins/apps.lua")')
+        for a in v.g.apps.values():
+            self.assertTrue(os.path.exists(ROOT+'/AUTOPLUG2/imgs/apps/'+a.id+'.png') or a.id=='WPPR00001',a.id); self.assertRegex(a.id,'^[A-Z0-9]{9}$'); self.assertTrue(a.url.startswith('https://')); self.assertFalse(v.g.T(a.desc).startswith('RT_'),a.desc)
+            if a.warn: self.assertFalse(v.g.T(a.warn).startswith('RT_'))
     def test_switch(self):
-        v=self.app(files=['ur0:tai/mine.skprx']); r=self.rec(v,'VITASHADE'); self.assertTrue(self.add(v,'VITASHADE')); on=self.cfg(v); self.assertEqual(v.g.plugin_look(r),'on')
-        self.assertTrue(v.g.plugin_switch(r)); c=self.cfg(v); self.assertEqual((v.g.plugin_look(r),v.g.plugin_state(r)),('idle','off')); self.assertIn('\n#ur0:tai/VitaShade.skprx',c); self.assertIn('\n#ur0:tai/VitaShadeAudio.suprx',c)
+        v=self.app(files=['ur0:tai/mine.skprx']); r=self.rec(v,'VITACOMPA'); self.assertTrue(self.add(v,'VITACOMPA')); on=self.cfg(v); self.assertEqual(v.g.plugin_look(r),'on')
+        self.assertTrue(v.g.plugin_switch(r)); c=self.cfg(v); self.assertEqual((v.g.plugin_look(r),v.g.plugin_state(r)),('idle','off')); self.assertIn('\n#ur0:tai/vitacompanion.suprx',c); self.assertIn('\n#ur0:tai/vitacompanion_kernel.skprx',c)
         self.assertTrue(v.g.plugin_switch(r)); self.assertEqual(self.cfg(v),on)
-        v.g.plugin_switch(r); self.assertTrue(self.add(v,'VITASHADE')); c=self.cfg(v); self.assertEqual((c.count('VitaShade.skprx'),c.count('#ur0:tai/VitaShade')),(1,0))
-        v.g.plugin_switch(r); self.assertTrue(v.g.plugin_erase(r)); self.assertNotIn('VitaShade',self.cfg(v)); self.assertEqual(v.g.plugin_look(r),'off'); self.assertFalse(v.g.plugin_switch(r))
+        v.g.plugin_switch(r); self.assertTrue(self.add(v,'VITACOMPA')); c=self.cfg(v); self.assertEqual((c.count('vitacompanion.suprx'),c.count('#ur0:tai/vitacompanion')),(1,0))
+        v.g.plugin_switch(r); self.assertTrue(v.g.plugin_erase(r)); self.assertNotIn('vitacompanion',self.cfg(v)); self.assertEqual(v.g.plugin_look(r),'off'); self.assertFalse(v.g.plugin_switch(r))
     def test_switch_shared_helper_and_clash(self):
         v=self.app(); self.assertTrue(self.add(v,'REPATCH')if any(r.KEY=='INSTALLP_DESC_REPATCH' for r in v.g.plugins.values()) else True)
         self.add(v,'PSP2XMB'); x=self.rec(v,'PSP2XMB'); v.g.plugin_switch(x); self.add(v,'RTLIVEAREA'); a=self.rec(v,'RTLIVEAREA'); v.answer=0; self.assertFalse(v.g.plugin_switch(x)); self.assertEqual(v.g.plugin_look(a),'on')
@@ -361,7 +381,7 @@ class Look(Base):
             if not (v.g.plugin_switch(r) and v.g.plugin_look(r)=='idle' and self.cfg(v)!=one and v.g.plugin_switch(r) and self.cfg(v)==one): bad.append((r.KEY,v.g.plugin_look(r)))
         self.assertEqual(bad,[])
     def test_select_in_the_list(self):
-        v=self.app(); v.lua.execute('__VIEW=1'); self.add(v,'VITASHADE'); r=self.rec(v,'VITASHADE'); v.play('autoplugin()',['r','select','','cancel']); self.assertEqual(v.g.plugin_look(r),'idle')
+        v=self.app(); v.lua.execute('__VIEW=1'); self.add(v,'VITACOMPA'); r=self.rec(v,'VITACOMPA'); v.play('autoplugin()',['r','select','','cancel']); self.assertEqual(v.g.plugin_look(r),'idle')
         v.play('autoplugin()',['r','select','accept','accept','','cancel']); self.assertEqual(v.g.plugin_look(r),'idle'); v.play('autoplugin()',['r','square','start','down','down','accept','cancel']); self.assertEqual(v.g.plugin_look(r),'on')
     def test_overlays_hold_their_text(self):
         """Nothing written in a box may go out of it, nor the box out of the screen"""

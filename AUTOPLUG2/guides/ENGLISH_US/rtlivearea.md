@@ -1,31 +1,35 @@
-# RtLiveArea v1.1 beta
+# RtLiveArea v1.2 beta
 
-## What it does
+## What it is for
 
-Shows the home screen in sixteen views: Vita grid, grid with names, tidy grid, two lists, one big bubble, honeycomb, ring, cross (pages across and apps down), carousel, wheel, dock, clock, stairs, edges, wave. Bubbles, folders, order and edit mode stay Sony's: only their place, size and light change.
+It changes the home screen: where the icons are, what shape they have, how many pages there are. It also has a quick panel that comes down from the top and a page of news. Bubbles, folders, order and edit mode stay Sony's.
 
 ## How to use it
 
-Everything is in the Settings app of the Vita: Theme & Background > RtLiveArea. Style sets a complete look at once. Then there are view, size, names, colour, animation, page change, floating, depth, page dots, and a view for each page. No restart is needed.
+Everything is in the Vita's Settings: **Theme & Background > Home Screen**. No restart.
 
-Cross, Carousel, Wheel and Dock turn around the bubble selected with the buttons. On the home screen SELECT + R goes to the next view and SELECT + L to the previous one.
+**Style** sets a complete look at once: Vita, with names, Android, PS2 PSBBN, PS3 XMB, PS4, PS5, Vitaflix, Switchvita, Wiivita, Cinema, Arcade, Minimal, Sector K, Clock. Then you can change the view (twenty-one), shape and size of the icons, names, colour, pages and a view for each page. SELECT + R goes to the next view, SELECT + L to the one before.
 
-In AutoPlugin, Vita plugins > Start and LiveArea > RtLiveArea has a picture of each view and the names of the pages.
+**Pages** has three choices. *As on the Vita* keeps Sony's pages. *All on one page* puts every app in a page that scrolls. *Dashboards and drawer* works like a phone: pages side by side with the apps and widgets you choose, and a drawer with all the apps. Square, or a finger held down, opens the menu.
 
-**Pages** has three choices. *As on the Vita* keeps Sony's pages. *All on one page* puts every app, also those in folders, in a page that scrolls. *Dashboards and drawer* works like a phone: pages side by side, turned with a swipe, L and R or the edge of the D-pad. Dashboards have the apps and widgets you choose (clock, date, day, battery, free space, opened lately); drawers have all the apps. Square, or a finger held down, opens the menu: add, move, take away, new page on the left or on the right, dashboard or drawer, page to start from. Triangle still opens Sony's edit mode.
+**Quick panel**: swipe down from the top, or press SELECT + Down. In a game hold PS for the quick menu, then SELECT or the same swipe. It has time, IP, battery, four buttons of your choice, brightness and volume (the two sticks too). Swipe again, or press Triangle, for music, six apps of your choice (Square changes them), standby, restart and turn off. It takes the place of VitaShade.
 
-**Shape** changes the bubbles into squares, rounded squares, flat circles, hexagons or tiles with cut corners. Folders stay as they are.
+**Vita Discover**: SELECT + Up, or its button in the panel. X opens the article in the browser, Triangle refreshes. The ready sources are turned on in Settings; yours are added in AutoPlugin, Vita plugins > Start and LiveArea > Home screen > Vita Discover.
 
-**Theme & Background > Official Applications** has Sony's apps with their icons: open them from there, or hide them from the home screen. Settings can't be hidden. Nothing is uninstalled.
+**Official Applications**, on the same page, has Sony's apps: open them there or hide them from the home screen. Settings can't be hidden.
+
+## With Engram
+
+They go together: RtLiveArea decides where the icons are, Engram moves them. RtLiveArea has no animations of its own any more. In Engram leave *Icon Placement* on Grid: if you turn it on, it has the places and the views wait. In *All on one page* and *Dashboards and drawer* the pages are RtLiveArea's, and Engram's page changes don't show.
 
 ## Watch out
 
-The first tests on a Vita were made with version 1.0; what is new in 1.1 hasn't been tried on one yet. Firmware 3.65 only. It can't stay with Engram or PSP2XMB, which move the same bubbles. Open folders keep the Vita grid. Pages change as always, up and down. In the lists, touch the bubble and not its name.
+Version 1.0 was tried on a Vita; what is new in 1.1 and 1.2 hasn't been yet. Firmware 3.65 only. It can't stay with PSP2XMB. Wi-Fi and Bluetooth are still turned on in Sony's quick menu. Most news sources need iTLS-Enso. Open folders keep the Vita grid. In the lists touch the bubble, not the name.
 
-If two starts do not finish, it turns itself off. If the Vita does not start, turn it on holding L.
+After two starts that don't finish it turns itself off. If the Vita doesn't start, turn it on holding L.
 
 ## Files
 
-| Files | Section |
+| File | Section |
 | --- | --- |
 | ur0:tai/rtlivearea.suprx | *main, *NPXS10015, *NPXS10016 |

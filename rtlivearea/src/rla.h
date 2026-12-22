@@ -7,7 +7,7 @@
 extern "C" {
 #endif
 
-#define RLA_VERSION "1.1"
+#define RLA_VERSION "1.2"
 #define DIR "ur0:data/rtlivearea"
 #define CONFIG_PATH DIR "/config.txt"
 #define LOG_PATH DIR "/log.txt"
@@ -22,25 +22,30 @@ extern "C" {
 
 // ---- config.c ----
 enum { VIEW_VITA, VIEW_LABELS, VIEW_TIDY, VIEW_LIST2, VIEW_LIST1, VIEW_HERO, VIEW_HONEY, VIEW_RING,
-	VIEW_CROSS, VIEW_FLOW, VIEW_WHEEL, VIEW_DOCK, VIEW_CLOCK, VIEW_STAIRS, VIEW_EDGES, VIEW_WAVE, VIEW_COUNT };
+	VIEW_CROSS, VIEW_FLOW, VIEW_WHEEL, VIEW_DOCK, VIEW_CLOCK, VIEW_STAIRS, VIEW_EDGES, VIEW_WAVE,
+	VIEW_STRIP, VIEW_CARDS, VIEW_TILES, VIEW_SHELVES, VIEW_BROWSER, VIEW_COUNT };
 #define PAGE_VIEWS 10
 #define TITLE_SIZE 25
 #define CONFIG_TEXT 2048
 #define ID_SIZE 10
 #define HIDES 40
+#define SHADE_APPS 6
 #define SETTINGS_ID "NPXS10015" // the one app that can't be hidden
 enum { SHAPE_VITA, SHAPE_SQUARE, SHAPE_ROUND, SHAPE_CIRCLE, SHAPE_HEX, SHAPE_CUT, SHAPE_COUNT };
 typedef struct {
-	int view, size, labels, text, color, anim, zoom, dim, scroll, idle, tilt, dots, combo, pages, shape, sort;
+	int view, size, labels, text, color, zoom, dim, dots, combo, pages, shape, sort;
+	int shade, tall, glass, music, launch, power, day, q1, q2, q3, q4;    // the panel from above
+	int news, feed1, feed2, feed3, feed4, feed5, feed6;                   // Vita Discover
 	int page[PAGE_VIEWS]; // 0 as the others, else a view + 1
 	char title[PAGE_VIEWS][TITLE_SIZE];
 	char hide[HIDES][ID_SIZE]; // apps left out of the home screen, "" where free
+	char app[SHADE_APPS][ID_SIZE]; // the panel's own, "" where free
 } Config;
 typedef struct { const char *key; int offset, most; } Field;
 extern const Field FIELDS[];
 extern const int FIELD_COUNT;
 extern const char *const VIEW_KEYS[VIEW_COUNT];
-#define PRESET_COUNT 8
+#define PRESET_COUNT 15
 void config_defaults(Config *c);
 void config_parse(Config *c, const char *text, int len);
 int config_print(const Config *c, char *out, int size); // the length
@@ -59,11 +64,11 @@ typedef struct { bool shown; float x, y, w, s; } Spot;
 int grid_slot(float x, float y); // 0..9, -1 off the grid
 void grid_pos(int slot, float *x, float *y);
 bool view_packs(int view);       // closes the holes of a page
+bool view_across(int view);      // turns left and right
 bool view_follows(int view);     // turns around the selected bubble
 Place layout_place(const Config *c, int index, int count, int cursor);
 Label layout_label(const Config *c, int index, int count, int cursor);
 Spot layout_caption(const Config *c); // the name of the selected bubble
-void layout_scroll(int effect, float progress, int index, Place *p);
 enum { DIR_NONE = -1, DIR_UP, DIR_DOWN, DIR_LEFT, DIR_RIGHT };
 int nav_next(const Config *c, uint32_t have, int count, int cursor, int dir); // -1 at the edge
 // All the apps on one page
@@ -88,6 +93,7 @@ typedef struct { int count, path_end; char paths[PATHS_SIZE]; Name list[NAMES_MA
 typedef int (*ReadAt)(void *file, uint32_t offset, void *out, int size);
 bool names_load(Names *n, ReadAt read, void *file);
 const Name *names_find(const Names *n, int page, int slot);
+float text_width(uint16_t letter); // about, at 20 px
 int names_fit(const Name *n, float width, uint16_t *out); // cut with "..." at that many px of 20 px text
 int names_apps(const Names *n, const Config *c, uint16_t *order, int most); // every app once, in the order of the home screen
 void name_icon(const Names *n, const Name *name, char *out, int size);
@@ -104,7 +110,27 @@ int utf8_to_16(const char *s, int len, uint16_t *out, int most);
 // file: a PNG in work[], which is also used to work. Returns the size, 0 if it can't be done.
 int image_tile(uint8_t *work, int file, int shape, uint8_t *png); // TILE_FILE
 int image_panel(int w, int h, float radius, const uint8_t colour[4], uint8_t *png); // a plain one with round corners
+int image_glyph(int glyph, const uint8_t colour[3], uint8_t *png);              // one of ours, 32 x 32
 int image_gim(uint8_t *work, int file, uint8_t *gim);             // GIM_FILE, for Settings
+
+enum { G_MUTE, G_AWAKE, G_TORCH, G_NEWS, G_GEAR, G_PLAY, G_MOON, G_CAMERA, G_PAUSE, G_PREV, G_NEXT, G_RESTART, G_POWER, G_VOLUME, G_SUN, G_PLUS, G_CLOSE, G_COUNT };
+extern const uint8_t GLYPHS[G_COUNT][512];
+
+// ---- news.c: Vita Discover's articles, from RSS and Atom ----
+#define FEEDS 6     // built in, a switch each
+#define FEEDS_OWN 6 // from feeds.txt: "Name|address"
+#define FEEDS_PATH DIR "/feeds.txt"
+#define NEWS_PATH DIR "/news.bin"
+#define NEWS_MAX 40
+#define NEWS_EACH 12 // of a source
+typedef struct { char name[24], url[160]; } Feed;
+extern const Feed FEED[FEEDS];
+typedef struct { uint32_t when; char title[160], text[320], link[200], source[24]; } Article; // when: minutes, 0 unknown
+typedef struct { uint32_t magic; int count; Article a[NEWS_MAX]; } News;
+#define NEWS_MAGIC 0x31574E52u
+void news_parse(News *n, const char *xml, int size, const char *source); // adds, the latest first
+int news_feeds(const Config *c, const char *own, int len, Feed *out);      // those in use, FEEDS + FEEDS_OWN at most
+uint32_t minutes_of(int year, int month, int day, int hour, int minute);
 
 // ---- rco.c: Settings' own pictures, and ours ----
 uint32_t name_hash(const char *name); // the first 4 bytes of its SHA-1
@@ -124,13 +150,36 @@ const char *settings_place(const char *xml, int size); // where our page goes in
 
 // ---- home.c: once a frame on Paf's main thread ----
 typedef struct Widget Widget;
-typedef struct { uint32_t buttons; float tilt_x, tilt_y; int hour, minute, day, month, year; bool stop;
+// How Engram is there: not at all; run by us, between home_release and home_frame; or on its own, out of our reach
+enum { ENGRAM_NONE, ENGRAM_INSIDE, ENGRAM_LOOSE };
+typedef struct { uint32_t buttons; int engram; bool engram_places; int hour, minute, day, month, year; bool stop;
+	int stick_l, stick_r;  // up 1, down -1
 	int dir; bool ok, back, touch, covered; float tx, ty;
 	int battery; bool charging; int free_mb, total_mb; } Input; // dir: D-pad or left stick. tx, ty: from the middle of the screen, y up
 void home_frame(Config *c, const Names *names, uint32_t names_gen, const Input *in);
+void home_release(void); // before Engram, or before home_frame: the bubbles as the others left them
 extern int home_config_changed; // the buttons changed the view: save it
 extern bool home_showing;       // the home screen is in front
 extern char home_open[ID_SIZE]; // the app to open
+extern bool home_front;         // it has the buttons and the finger
+
+// ---- over.c: the panel from above and Vita Discover ----
+typedef struct { int bright, volume, battery, free_mb; bool charging, awake, playing, track; char ip[16], title[64], artist[64], game[ID_SIZE]; } Sys;
+extern Sys sys; // as the worker thread last saw it
+enum { ASK_NONE, ASK_BRIGHT, ASK_VOLUME, ASK_PLAY, ASK_NEXT, ASK_PREV, ASK_AWAKE, ASK_SLEEP, ASK_RESTART, ASK_OFF, ASK_NEWS, ASK_LINK };
+void sys_ask(int what, int value);
+enum { NEWS_IDLE, NEWS_BUSY, NEWS_NO_NET, NEWS_NO_TLS, NEWS_FAILED, NEWS_NO_FEEDS, NEWS_BLOCKED };
+extern volatile int news_state;
+extern News news_shown;          // what is on the screen
+extern volatile int news_gen;    // a new one in news_ready
+extern News news_ready;
+extern char news_link[200];      // for ASK_LINK
+void over_frame(Config *c, const Names *names, uint32_t names_gen, const Input *in);
+bool over_up(void); // it has the buttons and the finger
+
+extern bool over_asked;
+Widget *w_quick(void); // the quick menu's contents while it is open
+Widget *w_new_quick(Widget *parent, const char *type, uint32_t id, uint32_t style);
 // What Paf gets to see of the buttons (its own bits): these taken away, these added
 enum { PAF_UP = 1, PAF_DOWN = 2, PAF_LEFT = 4, PAF_RIGHT = 8, PAF_DPAD = 15, PAF_CROSS = 0x10, PAF_CIRCLE = 0x20, PAF_L = 0x400, PAF_R = 0x800 };
 extern volatile uint32_t pad_strip, pad_inject;
@@ -155,6 +204,8 @@ bool w_focused(Widget *w);
 const float *w_pos(Widget *w);
 const float *w_scale(Widget *w);
 const float *w_size(Widget *w);
+const float *w_rot(Widget *w);
+void w_set_rot(Widget *w, const float *r);
 uint32_t w_busy(Widget *w); // SceShell's own animations
 void w_set_pos(Widget *w, float x, float y);
 void w_set_scale(Widget *w, float x, float y);

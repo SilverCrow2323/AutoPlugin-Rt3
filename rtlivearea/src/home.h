@@ -17,6 +17,10 @@
 #define STYLE_LEFT 0x19CBEC9Cu   // 20 px, with a 20 px margin of its own
 #define STYLE_BIG 0x6CD0050Bu    // 42.7 px, centred
 #define KIDS_MAX 64
+#define OVER_LAYER 0x524C4137u
+#define OVER_ID 0x524C4800u
+#define STYLE_QUICK_PLANE 0xE5AFF5EAu // styles of power_manage_plugin, as Engram (MIT) names them
+#define STYLE_QUICK_TEXT 0x5628B4F8u  // 32 px, bold, centred
 Widget *kid(Widget *w, uint32_t id);
 void place_text(Widget *t, float x, float y, float s, float a);
 void write_text(Widget *t, const Name *name, float width, float s, bool side, int color);
@@ -35,6 +39,7 @@ void tiles_begin(void);
 Widget *panel(int k);
 // k: which of them, -1 for any
 bool tile_show(int k, const Names *names, const Name *name, int shape, float x, float y, float s, float a); // false: no picture yet
+void tile_turn(const float *rotation); // the one just shown
 void tiles_end(void);
 void tiles_forget(void);
 

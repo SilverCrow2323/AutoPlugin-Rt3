@@ -4,17 +4,17 @@
 
 > Written by `scripts/release/make_docs.py`: do not edit it by hand.
 
-**246** PS Vita plugins, **32** PSP plugins for Adrenaline and **26** apps and installers. A plugin in this list may not suit
+**247** PS Vita plugins, **32** PSP plugins for Adrenaline and **37** apps and installers. A plugin in this list may not suit
 every firmware or model: the app checks the known limits and conflicts before it installs anything. *Older* means that a better version is in the list too.
 
 ## PS Vita
 
 - [Essentials](#essentials) (25)
-- [Home screen](#home-screen) (43)
+- [Home screen](#home-screen) (42)
 - [Display](#display) (21)
 - [Performance](#performance) (22)
 - [Controls](#controls) (42)
-- [Network and USB](#network-and-usb) (32)
+- [Network and USB](#network-and-usb) (34)
 - [Storage](#storage) (6)
 - [Games](#games) (34)
 - [System](#system) (21)
@@ -85,7 +85,7 @@ every firmware or model: the app checks the known limits and conflicts before it
 | RapidMenu by cuevavirus *(older)* | Reduce quick menu open time from 2 seconds to 200 milliseconds. | `rapidmenu.skprx` |
 | [reScreeny by dots_tb](https://github.com/dots-tb/reScreeny) | Vita screenshots will be saved into a folder named after the game. | `reScreeny.suprx` |
 | [Return to Launcher by jimbob4000](https://github.com/jimbob4000/Vita-Return-to-Launcher) | Reopens your launcher when a game started from it closes. Choose it in ux0:data/ReturnToLauncher/config.txt. | `return-to-launcher.suprx`, `return-to-launcher-hide-livearea.skprx` |
-| [RtLiveArea by sirpips [SPDW Factory Lab]](https://github.com/SilverCrow2323/AutoPlugin-Rt3) | The home screen in sixteen views, or like a phone: dashboards with widgets and an app drawer. Square, round or hexagonal icons. Options in Settings > Theme & Background. | `rtlivearea.suprx` |
+| [RtLiveArea by sirpips [SPDW Factory Lab]](https://github.com/SilverCrow2323/AutoPlugin-Rt3) | The home screen as you like it: fifteen styles (Android, PS2, PS3, PS4, PS5...), a quick panel from the top, also in games, and a page of news. | `rtlivearea.suprx` |
 | [Screenshot NoShard by devnoname120](https://github.com/devnoname120/screenshot-noshard) | Saves screenshots directly in ux0:picture/SCREENSHOT/ without random subfolders and skips registering them in the Photos database. Uses the NPXS10036 section. | `screenshot_noshard.suprx` |
 | [Shellbat by nowrep](https://github.com/nowrep/vita-shellbat) | Battery percent in statusbar | `shellbat.suprx` |
 | [Shellbat Mod by devnoname120](https://github.com/nowrep/vita-shellbat) | Battery percent and IP address in statusbar | `shellbat_mod.suprx` |
@@ -95,7 +95,6 @@ every firmware or model: the app checks the known limits and conflicts before it
 | [Tweaks Reborn by chazzarchibald-ops](https://github.com/chazzarchibald-ops/vita-tweaks-plugins) | Adds hidden and extra options to the Settings app, with a switch for every taiHEN plugin. | `tweaks.suprx` |
 | vbsound (SPDW BootAnim) | Boot sound | `vbsound.suprx` |
 | vita-bootanim by SKGleba | Boot animation | `vbanim.suprx` |
-| VitaShade by ToastedFrog2 (SPDW build) | Pull-down quick settings panel for handheld PS Vita systems. Installs a kernel module and an audio module; not intended for PS TV. | `VitaShade.skprx`, `VitaShadeAudio.suprx` |
 
 ### Display
 
@@ -210,10 +209,12 @@ every firmware or model: the app checks the known limits and conflicts before it
 | Bluetooth Turbo aptX codec by juanjsebgarcia | Optional aptX module for Bluetooth Turbo. aptX HD is experimental. Install the base package first and verify that your headphones support the codec. | `bluetoothturbo_aptx.skprx` |
 | Bluetooth Turbo by juanjsebgarcia | Improves Bluetooth audio compatibility, latency and headset battery reporting. Firmware 3.60–3.74; optional AAC, aptX and LDAC codec modules are not installed. | `bluetoothturbo_kernel.skprx`, `bluetoothturbo.suprx`, `bluetoothturbo_settings.suprx` |
 | Bluetooth Turbo LDAC codec by juanjsebgarcia | Optional LDAC module for Bluetooth Turbo. Adaptive mode is experimental. Install the base package first and verify that your headphones support LDAC. | `bluetoothturbo_ldac.skprx` |
+| [Console Dock Input Receiver by stonedmodder](https://github.com/stonedmodder/vita5) | For a jailbroken PS4 with VITA4 or PS5 with VITA5: the console's controller plays on the Vita over the USB cable. | `input_receiver.skprx` |
 | [ftpeverywhere by teakhanirons](https://github.com/teakhanirons/ftpeverywhere) | ftpeverywhere - Always running background FTP server plugin. | `ftpeverywhere.suprx` |
 | InfiniteNet by Rinnegatamante | taiHEN plugin that prevents games from disabling net features | `InfiniteNet.suprx` |
 | Mac address spoofer by Princess of Sleeping | Kernel plugin for spoofing the Vita's MAC address. Do not combine with randomize-mac; keep network and router implications in mind. | `mac_address_spoofer.skprx` |
 | Mac-Address-Hidden by Princess of Sleeping | Hides the Vita's MAC address in system UI. It does not randomize or change the actual network address. | `Mac-Address-Hidden.suprx` |
+| [PluginRPC by RegularRabbit05](https://github.com/RegularRabbit05/PluginRPC-vita) | Shows on Discord what you are playing. Put your key in ux0:data/pluginrpc/key.txt | `pluginrpc.suprx` |
 | [ps-vita-mqtt by hudsonbrendon](https://github.com/hudsonbrendon/ps-vita-mqtt-plugin) | Publishes battery, Wi-Fi and system information to a user-configured MQTT broker for Home Assistant. Requires a manual config file; traffic is plain HTTP without TLS. | `ps-vita-mqtt.suprx` |
 | [psvita-usb-audio-midi by intermynd-instruments](https://github.com/intermynd-instruments/psvita-usb-audio-midi) | Makes the Vita act as a USB MIDI and USB audio device for a computer, intended for the DS-8 Drumstream groovebox. | `psvita_usb_audio_midi.skprx` |
 | [randomize-mac by shoui520](https://github.com/shoui520/vita-randomize-mac) | Assigns a new random MAC address at every boot. This can affect Wi-Fi authentication, router reservations and network services. | `randomize_mac.skprx` |
@@ -353,21 +354,30 @@ Downloaded from their authors when you choose them.
 
 | App | Author | What it does |
 | --- | --- | --- |
-| [Adrenaline](https://github.com/isage/Adrenaline) | isage / TheFloW | PSP and PS1 on the Vita |
+| [Accessory Mount Plugin](https://github.com/RT-Online/PSVSD_Accessory-Port-Plugin) | RT-Online | For the PSVSD card in the accessory port of a PCH-1000 |
+| [Adrenaline 7](https://github.com/TheOfficialFloW/Adrenaline) | TheFloW | The last official Adrenaline, by TheFloW. It takes the place of version 8 and the other way round |
+| [Adrenaline 8](https://github.com/isage/Adrenaline) | isage / TheFloW | PSP and PS1 on the Vita, isage's fork: Epinephrine firmware, or ARK |
 | [Battery Fixer](https://github.com/SKGleba/PSP2-batteryFixer) | SKGleba | Fixes most of PSVita's battery-related problems |
 | [Caffeine](https://github.com/M-Essa11/Caffeine-for-Vita) | M-Essa11 | Quick Menu button that keeps the Vita awake |
 | [Crystal PSM](https://github.com/EliCrystal2001/CrystalPSM) | EliCrystal2001 | Installs the PSM Runtime, needed by PlayStation Mobile games |
 | [Engram](https://github.com/chazzarchibald-ops/engram-vita) | chazzarchibald-ops | Fonts, themes and effects for the LiveArea |
+| [FasterARK](https://github.com/PSP-Arkfive/FasterARK) | ARK CFW team | Puts the ARK firmware in Adrenaline 8. Then choose it in Adrenaline's menu > Settings |
 | [FTP for Vita](https://github.com/M-Essa11/FTP-for-Vita) | M-Essa11 | Quick Menu button that starts the FTP server |
 | [iTLS-Enso](https://github.com/SKGleba/iTLS-Enso) | SKGleba | Adds TLS v1.2 to Enso enabled devices |
+| [LinuxOnVita](https://github.com/devwithzachary/LinuxOnVita) | devwithzachary | Linux 6.12 with Alpine, started from an app. Beta |
+| [Moonlight](https://github.com/xyzz/vita-moonlight) | xyzz | PC games in streaming, from Sunshine |
 | [nestfolder](https://github.com/emrhky/nestfolder) | emrhky | Folders inside folders on the LiveArea |
 | [ONEMenu](https://github.com/ONElua/ONEMenu-for-PSVita) | ONElua | OneMenu for PSVita is a simple to use UI which separates the installed games and apps into categories. |
 | [PIB Configuration Tool](https://github.com/SonicMastr/PIB-Configuration-Tool) | SonicMastr | OpenGL ES for homebrew (Pigs in a Blanket). Needs libshacccg.suprx. |
 | [PKGj](https://github.com/blastrock/pkgj) | blastrock | PKG browser and installer |
+| [PS Vita Recovery Menu](https://github.com/DrinkingSubset/PS-Vita-Recovery-Menu-Project) | DrinkingSubset | Repairs config.txt, database and storage, also at start with R |
+| [PSP2 GameOS](https://github.com/shoui520/PSP2-GameOS) | shoui520 | A stripped system that leaves games more memory. For developers |
 | [psp2wpp reload](https://github.com/Princess-of-Sleeping/psp2wpp-reload) | Princess of Sleeping | You can reload waveparam.txt while editing txt while editing txt |
+| [PSV Cleaner](https://github.com/theheroGAC/PSV-Cleaner) | theheroGAC | Clears caches, crash dumps and what removed games left behind |
 | [Real Package Installer](https://github.com/LiEnby/real-package-installer) | Li | Installs PKG files copied to the memory card |
 | [Return to Launcher](https://github.com/jimbob4000/Vita-Return-to-Launcher) | jimbob4000 | Reopens your launcher when a game closes |
 | [ShaRKBR33D](https://github.com/Rinnegatamante/ShaRKBR33D) | Rinnegatamante | Extracts libshacccg.suprx, needed by many ports and homebrew |
+| [Tailvita MCP](https://github.com/liambsulliva/tailvita-mcp) | liambsulliva | The Vita on your Tailscale network, for vitacompanion |
 | [TLS Fixer](https://github.com/devnoname120/vita_tls_fixer) | devnoname120 | TLS 1.2/1.3 for browser and system. It replaces iTLS and changes system modules. |
 | [Tweaks Reborn](https://github.com/chazzarchibald-ops/vita-tweaks-plugins) | chazzarchibald-ops | Hidden options and plugin switches in Settings |
 | [vita-bootanim](https://github.com/SKGleba/VitaTools) | SKGleba | Original boot animation installer. You can also use Customize. |
@@ -377,5 +387,7 @@ Downloaded from their authors when you choose them.
 | [VitaGrafix Configurator](https://github.com/Kirezar/VitaGrafixConfigurator) | Kirezar | Resolution and FPS options for VitaGrafix |
 | [VitaShell](https://github.com/TheOfficialFloW/VitaShell) | TheFloW | VitaShell is an alternative replacement of the PS Vita's LiveArea. It offers you a file manager, package installer, built-in FTP and much more. |
 | [VitaShell (Yoti)](https://github.com/RealYoti/VitaShell) | RealYoti | VitaShell is an alternative replacement of the PS Vita's LiveArea. It offers you a file manager, package installer, built-in FTP and much more. |
+| [VitaSSH](https://github.com/r3st1a/vitassh) | r3st1a | SSH terminal, with keyboard on screen |
+| [VitaUSBStream](https://github.com/BMK-Studio/VitaUSBStream) | BMK-Studio | The Vita's picture and sound over USB, turned on and off from the app |
 | [VPK Direct](https://github.com/theheroGAC/Vita-VPKInstaller-Direct) | theheroGAC | Downloads and installs a VPK from a link |
 | [YAMT](https://github.com/SKGleba/yamt-vita) | SKGleba | Yet another (re)mount tool kernel plugin for PS Vita/PS TV (Requires Enso, compatible ONLY with firmware 3.60 and 3.65) |

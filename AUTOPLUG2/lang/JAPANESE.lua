@@ -492,7 +492,6 @@ JAPANESE["INSTALLP_DESC_CPU_TWEAKS"] = "Enables the Cortex-A9/PL310 hardware pre
 JAPANESE["INSTALLP_DESC_COLDBOOT"] = "Performs one automatic reset after a full power-on to work around cold-start instability on some consoles. Hold Select or R at startup to skip it once."
 JAPANESE["INSTALLP_DESC_VITASAVER"] = "Animated screensaver after 30 seconds of inactivity on the LiveArea. While visible, it consumes input until the screen is touched."
 JAPANESE["INSTALLP_DESC_VITAMEMIO"] = "Experimental storage I/O optimization for SD2Vita and Sony memory cards. Install all three modules together, back up your cards, and never combine it with Vita Turbo Storage."
-JAPANESE["INSTALLP_DESC_VITASHADE"] = "Pull-down quick settings panel for handheld PS Vita systems. Installs a kernel module and an audio module; not intended for PS TV."
 
 -- Brewology plugin compatibility warnings
 

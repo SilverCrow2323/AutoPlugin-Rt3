@@ -273,6 +273,13 @@ int image_panel(int w, int h, float r, const uint8_t colour[4], uint8_t *png) {
 	return write_png(px, w, h, pal, png);
 }
 
+int image_glyph(int glyph, const uint8_t c[3], uint8_t *png) {
+	static uint8_t pal[256][4], px[32 * 32];
+	for (int i = 0; i < 256; i++) for (int k = 0; k < 4; k++) pal[i][k] = k < 3 ? c[k] : (uint8_t)(i > 15 ? 0 : 17 * i);
+	for (int i = 0; i < 32 * 32; i++) px[i] = i & 1 ? GLYPHS[glyph][i / 2] & 15 : GLYPHS[glyph][i / 2] >> 4;
+	return write_png(px, 32, 32, pal, png);
+}
+
 // The kind of picture Settings has its icons in, as Tweaks Reborn (badmanwazzy37, MIT) found out
 int image_gim(uint8_t *work, int file, uint8_t *gim) {
 	static const struct { uint16_t at; uint32_t v; } HEAD[] = {{0, 0x2E47494D}, {4, 0x312E3030}, {8, 0x505350}, {0x10, 2}, {0x14, 0x1DC0}, {0x18, 0x10}, {0x1C, 0x10},

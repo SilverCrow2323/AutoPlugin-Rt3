@@ -323,7 +323,7 @@ static void draw_menu(Widget *layer, const Config *c, const Names *names, const 
 		}
 		place_text(t, -200.0f + 205.0f, menu_top() - 16.0f - ROW_H * ((float)i + 0.5f), 1.0f, sel ? 1.0f : 0.75f);
 	}
-	const char *title = menu.kind == MENU_APPS ? say("Which app?", "Quale app?") : menu.kind == MENU_WIDGETS ? say("Which widget?", "Quale widget?") : menu.kind == MENU_PAGE ? say("This page", "Questa pagina") : "RtLiveArea";
+	const char *title = menu.kind == MENU_APPS ? say("Which app?", "Quale app?") : menu.kind == MENU_WIDGETS ? say("Which widget?", "Quale widget?") : menu.kind == MENU_PAGE ? say("This page", "Questa pagina") : say("Home screen", "Schermata principale");
 	const char *hint = note ? note : "";
 	const char *both[2] = {title, hint};
 	for (int i = 0; i < 2; i++) {
@@ -508,7 +508,7 @@ void launcher_frame(Config *cfg, const Names *names, uint32_t gen, const Input *
 	if (front) touch(in, cfg, names, apps, &part);
 
 	bool dragging = finger.down && finger.across;
-	if (!dragging) { at += ((float)page - at) * (cfg->anim ? 0.22f : 1.0f); if (absf((float)page - at) < 0.002f) at = (float)page; }
+	if (!dragging) { at += ((float)page - at) * 0.22f; if (absf((float)page - at) < 0.002f) at = (float)page; }
 	shown += 0.1f;
 	if (shown > 1) shown = 1;
 

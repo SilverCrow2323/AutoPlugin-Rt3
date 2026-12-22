@@ -1,13 +1,13 @@
 --[[
-	AutoPlugin Rt - RtLiveArea: pictures of the views and names of the pages.
-	All the options are in Sony's Settings > Theme & Background > RtLiveArea, added there by the plugin itself
+	AutoPlugin Rt - RtLiveArea: pictures of the views, names of the pages, one's own sources for Vita Discover.
+	All the options are in Sony's Settings > Theme & Background > Home Screen, added there by the plugin itself
 	(source in /rtlivearea). Both write the same file, which the plugin reads again every second.
 	Licensed by Creative Commons Attribution-ShareAlike 4.0
 ]]
 
 local DIR = "ur0:data/rtlivearea/"
 local FILE, OFF = DIR.."config.txt", DIR.."disabled"
-LIVEAREA_VIEWS = { "vita", "labels", "tidy", "list2", "list1", "hero", "honey", "ring", "cross", "flow", "wheel", "dock", "clock", "stairs", "edges", "wave" }
+LIVEAREA_VIEWS = { "vita", "labels", "tidy", "list2", "list1", "hero", "honey", "ring", "cross", "flow", "wheel", "dock", "clock", "stairs", "edges", "wave", "strip", "cards", "tiles", "shelves", "browser" }
 
 -- One value of the file; the last line wins, as in the plugin
 function livearea_get(key)
@@ -100,11 +100,61 @@ local function titles_menu()
 	end)
 end
 
+-- Vita Discover: feeds of one's own, "Name|address" a line, six at most
+local FEEDS = DIR.."feeds.txt"
+function feeds_read()
+	local out = {}
+	for line in ((files.exists(FEEDS) and files.read(FEEDS) or ""):gsub("\r","").."\n"):gmatch("(.-)\n") do
+		local n, url = line:match("^([^#|][^|]*)|(https?://%S+)%s*$")
+		if n then out[#out+1] = { name = n, url = url } end
+	end
+	return out
+end
+function feeds_write(list)
+	files.mkdir(DIR)
+	local text = ""
+	for i=1, #list do text = text..list[i].name.."|"..list[i].url.."\n" end
+	files.write(FEEDS,text)
+	if (files.read(FEEDS) or "") != text then os.message(T("RT_WRITE_FAILED",FEEDS)) return false end
+	return true
+end
+-- "site.it/feed" as somebody types it; nil if it can't be an address
+function feed_url(text)
+	text = (text or ""):gsub("%s","")
+	if text != "" and not text:find("://",1,true) then text = "https://"..text end
+	return text:match("^https?://[%w%-%.]+%.%w+[%w%p]*$") and not text:find("|",1,true) and #text < 160 and text or nil
+end
+local function feeds_menu()
+	ui.menu("Vita Discover", function ()
+		local list, items = feeds_read(), {}
+		if #list < 6 then
+			items[1] = { text = T("RT_LA_FEED_ADD"), value = #list.." / 6", desc = T("RT_LA_FEED_DESC"), funct = function ()
+				local typed = osk.init(T("RT_LA_FEED_URL"),"https://",159)
+				if not typed or typed == "" or typed == "https://" then return end
+				local url = feed_url(typed)
+				if not url then os.message(T("RT_LA_FEED_BAD",typed)) return end
+				local n = osk.init(T("RT_LA_FEED_NAME"),url:match("://w*%.?([%w%-%.]+)") or "",23)
+				n = short((n or ""):gsub("[|#]"," "))
+				if n == "" then return end
+				list[#list+1] = { name = n, url = url }
+				feeds_write(list)
+			end }
+		end
+		for i=1, #list do
+			items[#items+1] = { text = list[i].name, value = T("RT_LINE_DELETE"), desc = list[i].url, funct = function ()
+				if os.message(list[i].name.."\n\n"..T("RT_LINE_DELETE").."?",1) == 1 then table.remove(list,i) feeds_write(list) end
+			end }
+		end
+		return items
+	end)
+end
+
 function livearea_menu()
-	ui.menu("RtLiveArea", function ()
+	ui.menu(T("RT_LA_NAME"), function ()
 		local items = {
 			{ text = T("RT_LA_VIEW"), value = name(livearea_view()), desc = T("RT_LA_VIEW_DESC"), funct = views_menu },
 			{ text = T("RT_LA_TITLES"), desc = T("RT_LA_TITLES_DESC"), funct = titles_menu },
+			{ text = "Vita Discover", desc = T("RT_LA_FEED_DESC"), value = #feeds_read().." / 6", funct = feeds_menu },
 			{ text = T("RT_LA_SONY"), desc = T("RT_LA_SONY_DESC"), funct = function () os.message(T("RT_LA_SONY_DESC")) end },
 		}
 		-- The plugin turns itself off after two starts that did not finish

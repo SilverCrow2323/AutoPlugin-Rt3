@@ -45,10 +45,42 @@ local function app_install(a)
 		if __icon then __icon:center() end
 		game.install(vpk,false)
 		__icon = nil
-		if game.exists(a.id) then ui.say(a.name.."\n\n"..T("STRING_INSTALLED")) else os.message(T("RT_APP_FAILED",a.name)) end
+		if game.exists(a.id) then
+			ui.say(a.name.."\n\n"..T("STRING_INSTALLED"))
+			if a.id == "PSPEMUCFW" and not pbp_there() and os.message(T("RT_PBP_ASK"),1) == 1 then download_pbp() end
+		else os.message(T("RT_APP_FAILED",a.name)) end
 	end
 	files.delete(vpk)
 	__file = ""
+end
+
+-- The PSP firmware that Adrenaline needs. Its own installer asks Sony for it; this is for when that fails
+local PBP_URL = "http://de01.psp.update.playstation.org/update/psp/image/eu/2014_1212_6be8878f475ac5b1a499b95ab2f7d301/EBOOT.PBP"
+local PBP_DIR = "ux0:app/PSPEMUCFW/"
+function pbp_there()
+	return files.exists(PBP_DIR.."661.PBP") or files.exists("ux0:data/PSPEMUCFW/661.PBP") or files.exists(PBP_DIR.."flash0") or files.exists("ux0:data/PSPEMUCFW/flash0")
+end
+function download_pbp()
+	if not files.exists(PBP_DIR) then os.message(T("RT_PBP_NO_ADR")) return false end
+	if pbp_there() and os.message(T("RT_PBP_THERE"),1) != 1 then return false end
+	local tmp = "ux0:data/AUTOPLUGRT/661.PBP"
+	__file = "661.PBP"
+	local ok = http_file(PBP_URL, tmp)
+	__file = ""
+	-- a whole one starts like this and is over 20 MB; a web page of a provider doesn't
+	local fp = ok and io.open(tmp,"rb")
+	local head = fp and fp:read(4)
+	if fp then fp:close() end
+	if head != "\0PBP" or files.size(tmp) < 20*1024*1024 then
+		files.delete(tmp)
+		os.message(T("RT_PBP_FAILED"))
+		return false
+	end
+	files.delete(PBP_DIR.."661.PBP")
+	files.move(tmp,PBP_DIR)
+	if not files.exists(PBP_DIR.."661.PBP") then os.message(T("RT_WRITE_FAILED",PBP_DIR.."661.PBP")) return false end
+	os.message(T("RT_PBP_DONE"))
+	return true
 end
 
 -- start: number of the tab to open on
