@@ -103,9 +103,11 @@ La **pulizia della memoria** mostra le cartelle di titoli non installati. Guarda
 
 ## RtLiveArea
 
-Un plugin che mostra la home in sedici viste. **Non è ancora stato provato su una console vera.** Solo firmware 3.65. Le opzioni sono nelle Impostazioni della Vita, *Tema e sfondo > RtLiveArea*, e valgono subito. In quest'app, *Plugin Vita > Avvio e LiveArea > RtLiveArea* ha le immagini e i nomi delle pagine.
+Un plugin che mostra la home in sedici viste, in una sola pagina o come un telefono: dashboard con app e widget e un cassetto app (Quadrato o un tocco lungo apre il menu). **Le novità della 1.1 non sono ancora state provate su una console vera.** Solo firmware 3.65. Le opzioni sono nelle Impostazioni della Vita, *Tema e sfondo > RtLiveArea*, e valgono subito. In quest'app, *Plugin Vita > Avvio e LiveArea > RtLiveArea* ha le immagini e i nomi delle pagine.
 
 ![Le viste di RtLiveArea](images/livearea.png)
+
+![Dashboard, cassetto e menu](images/launcher.png)
 
 ## Tai Zeppelin
 

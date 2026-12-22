@@ -268,6 +268,7 @@ static void forget(void) {
 	nav.phase = 0;
 	tiles_forget();
 	desk_forget();
+	launcher_forget();
 	track_count = 0;
 	edit = box_was_small = false;
 	zoom_frames = calm_frames = 0;
@@ -337,10 +338,10 @@ void write_text(Widget *t, const Name *name, float width, float s, bool side, in
 	w_set_color(t, COLORS[color][0], COLORS[color][1], COLORS[color][2], 1);
 }
 void write_plain(Widget *t, const char *s, float width, float height, int color) {
-	uint16_t text[NAME_MAX + 1];
+	uint16_t text[61];
 	int len = 0;
 	while (s[len]) len++;
-	len = utf8_to_16(s, len, text, NAME_MAX);
+	len = utf8_to_16(s, len, text, 60);
 	text[len] = 0;
 	w_set_text(t, text, len);
 	w_set_size(t, width, height);
@@ -581,6 +582,13 @@ static void stand(Widget *own, int n) {
 
 // ---- a frame ----
 
+static void desk_frame_or_launcher(Config *cfg, const Names *names, uint32_t gen, const Input *in, Widget *holder, bool on, bool front, float ox, float oy) {
+	bool launcher = cfg->pages == 2;
+	if (!launcher) desk_frame(cfg, names, gen, in, holder, on, front, ox, oy, 0);
+	launcher_frame(cfg, names, gen, in, holder, on && launcher, front, ox, oy);
+	if (launcher && !on) desk_frame(cfg, names, gen, in, holder, false, false, ox, oy, 0);
+}
+
 static Config for_page(const Config *c, int page) {
 	Config p = *c;
 	if (page < PAGE_VIEWS && c->page[page]) p.view = c->page[page] - 1;
@@ -594,6 +602,8 @@ void home_frame(Config *cfg, const Names *names, uint32_t gen, const Input *in) 
 	uint32_t pressed = in->buttons & ~pad_was;
 	pad_was = in->buttons;
 	home_showing = scene && w_visible(scene);
+	// SceShell reads the buttons also with a game in front: nothing is kept from it then
+	if (!home_showing || in->covered || in->stop) pad_strip = pad_inject = 0;
 	if (!scene) return;
 	if (!home_showing && !in->stop) { // an app is in front: rest, but don't forget
 		for (int i = 0; i < track_count; i++) tracks[i].seen = frame;
@@ -632,7 +642,7 @@ void home_frame(Config *cfg, const Names *names, uint32_t gen, const Input *in) 
 	if (!strip && frame % 30 == 0) strip = find(scene, STRIP, 0);
 	Widget *across = strip && w_count(strip) > 0 ? w_child(strip, 0) : 0;
 	bool folder = folder_open(home, 0);
-	bool in_front = across && absf(w_pos(across)[0]) < 3 && w_scale(across)[0] > 0.98f && !edit && !folder && !in->stop && !w_overlay();
+	bool in_front = across && absf(w_pos(across)[0]) < 3 && w_scale(across)[0] > 0.98f && !edit && !folder && !in->stop && !in->covered && !w_overlay();
 	static int calm;
 	calm = in_front ? calm + 1 : 0;
 	in_front = calm > 8;
@@ -779,7 +789,7 @@ void home_frame(Config *cfg, const Names *names, uint32_t gen, const Input *in) 
 	f.ready = f.ready && !folder;
 	texts_step(&shot, names, gen, in, &f);
 	float ox = w_pos(box)[0], oy = w_pos(box)[1];
-	desk_frame(cfg, names, gen, in, holder, desk, in_front, ox, oy);
+	desk_frame_or_launcher(cfg, names, gen, in, holder, desk, in_front, ox, oy);
 	tiles_end();
 
 	int kept = 0;

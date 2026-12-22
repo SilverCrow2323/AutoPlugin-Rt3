@@ -16,6 +16,7 @@ extern "C" {
 #define TRYING_PATH DIR "/trying"     // there while the first pictures are loaded: a crash there costs only the shapes
 #define APPS_PATH DIR "/apps.txt"     // Sony's apps, written by the home screen for Settings
 #define OPEN_PATH DIR "/open"         // an app Settings wants open
+#define BOARD_PATH DIR "/desk.txt"   // the dashboards
 #define ICONS_DIR DIR "/icons"
 #define APPDB_PATH "ur0:shell/db/app.db"
 
@@ -30,7 +31,7 @@ enum { VIEW_VITA, VIEW_LABELS, VIEW_TIDY, VIEW_LIST2, VIEW_LIST1, VIEW_HERO, VIE
 #define SETTINGS_ID "NPXS10015" // the one app that can't be hidden
 enum { SHAPE_VITA, SHAPE_SQUARE, SHAPE_ROUND, SHAPE_CIRCLE, SHAPE_HEX, SHAPE_CUT, SHAPE_COUNT };
 typedef struct {
-	int view, size, labels, text, color, anim, zoom, dim, scroll, idle, tilt, dots, combo, pages, shape;
+	int view, size, labels, text, color, anim, zoom, dim, scroll, idle, tilt, dots, combo, pages, shape, sort;
 	int page[PAGE_VIEWS]; // 0 as the others, else a view + 1
 	char title[PAGE_VIEWS][TITLE_SIZE];
 	char hide[HIDES][ID_SIZE]; // apps left out of the home screen, "" where free
@@ -102,6 +103,7 @@ int utf8_to_16(const char *s, int len, uint16_t *out, int most);
 #define GIM_FILE 7632
 // file: a PNG in work[], which is also used to work. Returns the size, 0 if it can't be done.
 int image_tile(uint8_t *work, int file, int shape, uint8_t *png); // TILE_FILE
+int image_panel(int w, int h, float radius, const uint8_t colour[4], uint8_t *png); // a plain one with round corners
 int image_gim(uint8_t *work, int file, uint8_t *gim);             // GIM_FILE, for Settings
 
 // ---- rco.c: Settings' own pictures, and ours ----
@@ -123,7 +125,8 @@ const char *settings_place(const char *xml, int size); // where our page goes in
 // ---- home.c: once a frame on Paf's main thread ----
 typedef struct Widget Widget;
 typedef struct { uint32_t buttons; float tilt_x, tilt_y; int hour, minute, day, month, year; bool stop;
-	int dir; bool ok, touch; float tx, ty; } Input; // dir: D-pad or left stick. tx, ty: from the middle of the screen, y up
+	int dir; bool ok, back, touch, covered; float tx, ty;
+	int battery; bool charging; int free_mb, total_mb; } Input; // dir: D-pad or left stick. tx, ty: from the middle of the screen, y up
 void home_frame(Config *c, const Names *names, uint32_t names_gen, const Input *in);
 extern int home_config_changed; // the buttons changed the view: save it
 extern bool home_showing;       // the home screen is in front
@@ -132,6 +135,9 @@ extern char home_open[ID_SIZE]; // the app to open
 enum { PAF_UP = 1, PAF_DOWN = 2, PAF_LEFT = 4, PAF_RIGHT = 8, PAF_DPAD = 15, PAF_CROSS = 0x10, PAF_CIRCLE = 0x20, PAF_L = 0x400, PAF_R = 0x800 };
 extern volatile uint32_t pad_strip, pad_inject;
 extern bool home_no_pictures;
+// The dashboards: read once, before the first frame, and to be written when they have changed
+extern char board_text[4096];
+extern volatile int board_changed;
 // One icon at a time goes to the worker thread and comes back as a PNG
 enum { JOB_NONE, JOB_ASKED, JOB_DONE, JOB_FAILED };
 typedef struct { volatile int state; char path[64]; int shape, size; uint8_t png[TILE_FILE]; } Job;

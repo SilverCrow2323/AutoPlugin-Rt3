@@ -1,4 +1,4 @@
-# RtLiveArea v1.0 beta
+# RtLiveArea v1.1 beta
 
 ## What it does
 
@@ -12,9 +12,15 @@ Cross, Carousel, Wheel and Dock turn around the bubble selected with the buttons
 
 In AutoPlugin, Vita plugins > Start and LiveArea > RtLiveArea has a picture of each view and the names of the pages.
 
+**Pages** has three choices. *As on the Vita* keeps Sony's pages. *All on one page* puts every app, also those in folders, in a page that scrolls. *Dashboards and drawer* works like a phone: pages side by side, turned with a swipe, L and R or the edge of the D-pad. Dashboards have the apps and widgets you choose (clock, date, day, battery, free space, opened lately); drawers have all the apps. Square, or a finger held down, opens the menu: add, move, take away, new page on the left or on the right, dashboard or drawer, page to start from. Triangle still opens Sony's edit mode.
+
+**Shape** changes the bubbles into squares, rounded squares, flat circles, hexagons or tiles with cut corners. Folders stay as they are.
+
+**Theme & Background > Official Applications** has Sony's apps with their icons: open them from there, or hide them from the home screen. Settings can't be hidden. Nothing is uninstalled.
+
 ## Watch out
 
-It has not been tried on a real Vita yet. Firmware 3.65 only. It can't stay with Engram or PSP2XMB, which move the same bubbles. Open folders keep the Vita grid. Pages change as always, up and down. In the lists, touch the bubble and not its name.
+The first tests on a Vita were made with version 1.0; what is new in 1.1 hasn't been tried on one yet. Firmware 3.65 only. It can't stay with Engram or PSP2XMB, which move the same bubbles. Open folders keep the Vita grid. Pages change as always, up and down. In the lists, touch the bubble and not its name.
 
 If two starts do not finish, it turns itself off. If the Vita does not start, turn it on holding L.
 

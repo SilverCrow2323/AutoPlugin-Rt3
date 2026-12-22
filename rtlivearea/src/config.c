@@ -7,7 +7,7 @@ const char *const VIEW_KEYS[VIEW_COUNT] = {"vita", "labels", "tidy", "list2", "l
 #define F(name, most) {#name, offsetof(Config, name), most}
 const Field FIELDS[] = {F(view, VIEW_COUNT - 1), F(size, 2), F(labels, 1), F(text, 2), F(color, 7), F(anim, 3), F(zoom, 2), F(dim, 2),
 	F(scroll, 6), F(idle, 2), F(tilt, 2), F(dots, 1), F(combo, 1),
-	F(pages, 1), F(shape, SHAPE_COUNT - 1)};
+	F(pages, 2), F(shape, SHAPE_COUNT - 1), F(sort, 1)};
 const int FIELD_COUNT = sizeof FIELDS / sizeof *FIELDS;
 
 // In the order of the fields, combo left out: it is a habit, not a look

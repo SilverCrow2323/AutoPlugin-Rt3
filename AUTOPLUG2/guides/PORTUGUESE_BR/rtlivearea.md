@@ -1,4 +1,4 @@
-# RtLiveArea v1.0 beta
+# RtLiveArea v1.1 beta
 
 ## O que faz
 
@@ -10,9 +10,11 @@ Escolha a vista em Início e LiveArea > RtLiveArea, sem reiniciar. Na tela inici
 
 Todas as opções, com dezesseis vistas (cruz, carrossel, roda, dock, relógio...), estão nas Configurações da Vita, na página de tema e plano de fundo.
 
+Novo na 1.1: todos os apps em uma página, ou painéis com widgets e gaveta de apps como em um celular (Quadrado ou toque longo: menu); ícones quadrados, redondos ou hexagonais; *Aplicativos oficiais* em Tema e fundo para abrir ou ocultar os apps da Sony.
+
 ## Atenção
 
-Ainda não foi testado em uma Vita real. Só firmware 3.65. Não pode ficar com Engram ou PSP2XMB. Nas listas, toque na bolha, não no nome.
+A 1.0 foi testada em uma Vita; as novidades da 1.1, ainda não. Só firmware 3.65. Não pode ficar com Engram ou PSP2XMB. Nas listas, toque na bolha, não no nome.
 
 Depois de duas inicializações incompletas ele se desliga. Se a Vita não iniciar, ligue segurando L.
 

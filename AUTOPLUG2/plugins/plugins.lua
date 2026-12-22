@@ -366,7 +366,7 @@ plugins = {
 { name = "VitaStream by devnoname120 & xerpi", id = "VITASTREAM.png", path = "vitastream.skprx", section = "KERNEL", desc = LANGUAGE["INSTALLP_DESC_VITASTREAM"], KEY = "INSTALLP_DESC_VITASTREAM", clash = {"vitacam.skprx", "vitc.skprx", "udcd_uvc.skprx", "udcd_uvc_oled_off.skprx", "udcd_uvc_lcd_off.skprx"}, cat = "NETWORK",
   v = "v2.5", version = "0001", path_url = "https://github.com/devnoname120/vitastream/releases/download/v2.5/vitastream.skprx", },
 { name = "RtLiveArea by sirpips [SPDW Factory Lab]", guide = "rtlivearea.md", path = "rtlivearea.suprx", section = "main", sections = {"NPXS10015", "NPXS10016"}, after = "henkaku.suprx", desc = LANGUAGE["INSTALLP_DESC_RTLIVEAREA"], KEY = "INSTALLP_DESC_RTLIVEAREA", fw = {"3.65"}, clash = {"engram.suprx", "psp2xmb.suprx", "vtatheme.suprx", "mkd_ps5shell.suprx"}, cat = "HOME", link = "https://github.com/SilverCrow2323/AutoPlugin-Rt3",
-  v = "v1.0 beta", version = "0001", },
+  v = "v1.1 beta", version = "0002", },
 { name = "PSP2XMB by originalflava", id = "PSP2XMB.png", path = "psp2xmb.suprx", section = "main", config = "psp2xmb-data-v0.4.1.zip", configpath = "ur0:data/", desc = LANGUAGE["INSTALLP_DESC_PSP2XMB"], KEY = "INSTALLP_DESC_PSP2XMB", cat = "HOME",
   v = "v0.4.1", version = "0002", path_url = "https://github.com/originalflava/psp2xmb/releases/download/v0.4.1/psp2xmb.suprx", config_url = "https://github.com/originalflava/psp2xmb/releases/download/v0.4.1/psp2xmb-data-v0.4.1.zip", },
 { name = "PadUnlock by irxd", id = "PADUNLOCK.png", path = "padunlock.skprx", section = "KERNEL", desc = LANGUAGE["INSTALLP_DESC_PADUNLOCK"], KEY = "INSTALLP_DESC_PADUNLOCK", cat = "CONTROLS",

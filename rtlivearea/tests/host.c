@@ -22,7 +22,7 @@ void h_pos(Widget *w, float x, float y) { w->pos[0] = x; w->pos[1] = y; }
 void h_scale(Widget *w, float s) { w->scale[0] = w->scale[1] = s; }
 void h_busy(Widget *w, int b) { w->busy = b; }
 void h_visible(Widget *w, int v) { w->visible = v; }
-float h_get(Widget *w, int k) { return k == 0 ? w->pos[0] : k == 1 ? w->pos[1] : k == 2 ? w->scale[0] : k == 3 ? w->alpha : k == 4 ? w->size[0] : k == 5 ? (float)w->n : w->color[k - 6]; }
+float h_get(Widget *w, int k) { return k == 0 ? w->pos[0] : k == 1 ? w->pos[1] : k == 2 ? w->scale[0] : k == 3 ? w->alpha : k == 4 ? w->size[0] : k == 5 ? (float)w->n : k == 12 ? w->size[1] : w->color[k - 6]; }
 void h_focus(Widget *w, int f) { w->focused = f; }
 void h_size(Widget *w, float x, float y) { w->size[0] = x; w->size[1] = y; }
 Widget *h_kid(Widget *w, int i) { return i < w->n ? w->kids[i] : 0; }

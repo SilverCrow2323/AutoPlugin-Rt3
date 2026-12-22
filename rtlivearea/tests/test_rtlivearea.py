@@ -4,14 +4,14 @@ import ctypes as C, hashlib, os, random, shutil, sqlite3, struct, subprocess, te
 HERE = os.path.dirname(os.path.abspath(__file__)); SRC = HERE + '/../src/'
 TMP = tempfile.mkdtemp(); SO = TMP + '/rla.so'
 subprocess.run(['cc', '-std=gnu17', '-g', '-O1', '-Wall', '-Wextra', '-Werror', '-Wno-missing-field-initializers', '-fno-builtin', '-fsanitize=undefined', '-fno-sanitize-recover', '-shared', '-fPIC',
-                HERE + '/host.c', *(SRC + f + '.c' for f in ('home', 'desk', 'tiles', 'layout', 'names', 'config', 'text', 'image', 'rco')), '-o', SO], check=True)
+                HERE + '/host.c', *(SRC + f + '.c' for f in ('home', 'desk', 'tiles', 'layout', 'names', 'config', 'text', 'image', 'rco', 'board', 'launcher')), '-o', SO], check=True)
 VIEWS = ['vita', 'labels', 'tidy', 'list2', 'list1', 'hero', 'honey', 'ring', 'cross', 'flow', 'wheel', 'dock', 'clock', 'stairs', 'edges', 'wave']
 FOLLOW = VIEWS[8:12]
 GRID = [(-229, 158), (0, 158), (229, 158), (-336, 4), (-112, 4), (112, 4), (336, 4), (-229, -150), (0, -150), (229, -150)]
 SELECT, L, R = 1, 0x100, 0x200
-KEYS = ('view', 'size', 'labels', 'text', 'color', 'anim', 'zoom', 'dim', 'scroll', 'idle', 'tilt', 'dots', 'combo', 'pages', 'shape')
+KEYS = ('view', 'size', 'labels', 'text', 'color', 'anim', 'zoom', 'dim', 'scroll', 'idle', 'tilt', 'dots', 'combo', 'pages', 'shape', 'sort')
 class Config(C.Structure): _fields_ = [(n, C.c_int) for n in KEYS] + [('page', C.c_int * 10), ('title', (C.c_char * 25) * 10), ('hide', (C.c_char * 10) * 40)]
-class Input(C.Structure): _fields_ = [('buttons', C.c_uint32), ('tilt_x', C.c_float), ('tilt_y', C.c_float)] + [(n, C.c_int) for n in ('hour', 'minute', 'day', 'month', 'year')] + [('stop', C.c_bool), ('dir', C.c_int), ('ok', C.c_bool), ('touch', C.c_bool), ('tx', C.c_float), ('ty', C.c_float)]
+class Input(C.Structure): _fields_ = [('buttons', C.c_uint32), ('tilt_x', C.c_float), ('tilt_y', C.c_float)] + [(n, C.c_int) for n in ('hour', 'minute', 'day', 'month', 'year')] + [('stop', C.c_bool), ('dir', C.c_int), ('ok', C.c_bool), ('back', C.c_bool), ('touch', C.c_bool), ('covered', C.c_bool), ('tx', C.c_float), ('ty', C.c_float)] + [('battery', C.c_int), ('charging', C.c_bool), ('free_mb', C.c_int), ('total_mb', C.c_int)]
 class Place(C.Structure): _fields_ = [(n, C.c_float) for n in 'xysa']
 class Label(C.Structure): _fields_ = [('shown', C.c_bool), ('side', C.c_bool)] + [(n, C.c_float) for n in 'xywsa']
 class Spot(C.Structure): _fields_ = [('shown', C.c_bool)] + [(n, C.c_float) for n in 'xyws']
@@ -210,10 +210,10 @@ class Tests(unittest.TestCase):
                 if d: d[r.randrange(len(d))] = r.randrange(256)
             open(TMP + '/d.db', 'wb').write(d); lib.h_load(n, (TMP + '/d.db').encode()); s.assertLessEqual(n.count, 400)
     def test_config(s):
-        lib = library(); c = Config(); out = C.create_string_buffer(1024); lib.config_defaults(C.byref(c)); s.assertEqual([getattr(c, k) for k in KEYS], [1, 1, 1, 1, 0, 1, 1, 0, 0, 0, 0, 0, 1, 0, 0])
+        lib = library(); c = Config(); out = C.create_string_buffer(1024); lib.config_defaults(C.byref(c)); s.assertEqual([getattr(c, k) for k in KEYS], [1, 1, 1, 1, 0, 1, 1, 0, 0, 0, 0, 0, 1, 0, 0, 0])
         t = '# mine\r\n view = list1 \r\nsize=2\ntext=7\nlabels=0\nanim=\nzzz\ncombo=0\npage3 = ring\npage10=wave\npage11=ring\npage4=x\ntitle1= Giochi PSP \ntitle10=Città lontanissima è bella\nhide=NPXS10002\nhide=NPXS10015\nhide=short\nshape=2'.encode()
         lib.config_parse(C.byref(c), t, len(t)); n = lib.config_print(C.byref(c), out, 1024); v = out.value.decode()
-        s.assertEqual(v, 'view=list1\nsize=2\nlabels=0\ntext=1\ncolor=0\nanim=1\nzoom=1\ndim=0\nscroll=0\nidle=0\ntilt=0\ndots=0\ncombo=0\npages=0\nshape=2\npage3=ring\npage10=wave\ntitle1=Giochi PSP\ntitle10=Città lontanissima è b\nhide=NPXS10002\n'); s.assertEqual(n, len(out.value))
+        s.assertEqual(v, 'view=list1\nsize=2\nlabels=0\ntext=1\ncolor=0\nanim=1\nzoom=1\ndim=0\nscroll=0\nidle=0\ntilt=0\ndots=0\ncombo=0\npages=0\nshape=2\nsort=0\npage3=ring\npage10=wave\ntitle1=Giochi PSP\ntitle10=Città lontanissima è b\nhide=NPXS10002\n'); s.assertEqual(n, len(out.value))
         d = Config(); lib.config_defaults(C.byref(d)); lib.config_parse(C.byref(d), out, n); s.assertEqual(bytes(c), bytes(d))
         for i in range(10): c.title[i].value = b'x' * 24; c.page[i] = 16
         
@@ -338,6 +338,8 @@ class More(unittest.TestCase):
         g = lambda h: C.c_uint32.in_dll(h.lib, 'pad_strip').value
         h = Home(view='list1').run(); s.assertEqual(g(h), 0); h.focus(0, 2).run(20); s.assertEqual(g(h), 15); C.c_int.in_dll(h.lib, 'overlay').value = 1; h.run(1); s.assertEqual(g(h), 0); C.c_int.in_dll(h.lib, 'overlay').value = 0; h.run(20); s.assertEqual(g(h), 15)
         h.lib.h_pos(h.across, -960, 0); h.run(1); s.assertEqual(g(h), 0); h.lib.h_pos(h.across, 0, 0); h.run(20); s.assertEqual(g(h), 15); h.view('vita').run(); s.assertEqual(g(h), 0)
+        for v in ('labels', 'list1'):  # a game in front: every button is SceShell's again, at once
+            h = Launcher().home(view=v); h.input.covered = True; h.run(1); s.assertEqual(g(h), 0); h.input.ok = True; h.run(30); s.assertEqual((C.c_char * 10).in_dll(h.lib, 'home_open').value, b''); h.input.ok = False; h.input.covered = False; h.run(20); s.assertTrue(g(h)); h.lib.h_visible(h.root, 0); h.run(1); s.assertEqual(g(h), 0)
     def test_gives_up_when_paf_does_not_follow(s):
         h = Home(view='list1').run(); h.focus(0, 0).run(30)
         for w in h.b[0].values(): h.lib.h_size(w, 138.4, 138.4)
@@ -392,7 +394,7 @@ class More(unittest.TestCase):
         t = b'\0' + (TMP + '/icon.png').encode() + b'\0'; C.memmove(C.addressof(h.names) + Names.paths.offset, t, len(t)); return h
     def test_pictures_in_place_of_bubbles(s):
         h = s.pictured(view='tidy', shape=1); h.run(200); n = C.c_int.in_dll(h.lib, 'pictures'); s.assertEqual(n.value, 10)
-        layer = h.named(0x524C4132); t = [h.lib.h_kid(layer, k) for k in range(24)]; s.assertTrue(all(h.lib.h_get(w, 3) < .02 for w in h.b[0].values())); s.assertEqual([round(h.lib.h_get(w, 3)) for w in t], [1] * 10 + [0] * 14); s.assertEqual(h.at(t[3])[0], h.want(3)[0]); s.assertEqual(h.lib.h_state(t[3], 0), 0); s.assertEqual(len(h.labels()), 10)
+        layer = h.named(0x524C4132); t = [h.lib.h_kid(layer, 20 + k) for k in range(24)]; s.assertTrue(all(h.lib.h_get(w, 3) < .02 for w in h.b[0].values())); s.assertEqual([round(h.lib.h_get(w, 3)) for w in t], [1] * 10 + [0] * 14); s.assertEqual(h.at(t[3])[0], h.want(3)[0]); s.assertEqual(h.lib.h_state(t[3], 0), 0); s.assertEqual(len(h.labels()), 10)
         h.lib.h_scale(h.plane, 0.8); h.run(10); s.assertTrue(all(h.lib.h_get(w, 3) == 1 for w in h.b[0].values())); s.assertTrue(all(h.lib.h_get(w, 3) == 0 for w in t)); h.lib.h_scale(h.plane, 1); h.run(60); s.assertLess(h.lib.h_get(h.b[0][3], 3), .02)
         h.cfg.shape = 0; h.run(400); s.assertEqual(n.value, 0); s.assertTrue(all(h.lib.h_get(w, 3) == 1 for w in h.b[0].values()))  # the memory is given back
         h = s.pictured(view='vita', shape=2); h.run(200); s.assertTrue(h.grid()); s.assertEqual(len(h.labels()), 10)
@@ -475,5 +477,72 @@ class More(unittest.TestCase):
         s.assertLess(lib.rco_add(o, n, C.create_string_buffer(1 << 18), 1 << 18, apps, 2, fill), 1 << 18); s.assertLess(lib.rco_add(raw[:90], 90, out, 1 << 17, apps, 2, fill), 0); s.assertLess(lib.rco_add(raw, len(raw), out, 9000, apps, 2, fill), 0)
     def test_gim(s):
         lib = library(); data, _, _ = png(80, 80); work = C.create_string_buffer(data, WORK); g = C.create_string_buffer(7632); s.assertEqual(lib.image_gim(work, len(data), g), 7632); g = g.raw; s.assertTrue(g.startswith(b'MIG.00.1PSP')); s.assertEqual(struct.unpack_from('<HH', g, 0x48), (80, 80)); s.assertEqual(g[0x19D0 + 255 * 4 + 3], 0); s.assertEqual(g[0x80], 255)
+
+class Launcher(unittest.TestCase):
+    """Dashboards and drawer"""
+    def text(s, h): return C.c_char.in_dll(h.lib, 'board_text') and C.string_at(C.addressof(C.c_char.in_dll(h.lib, 'board_text'))).decode()
+    def opened(s, h): v = (C.c_char * 10).in_dll(h.lib, 'home_open'); t = v.value.decode(); v.value = b''; return t
+    def home(s, text='', pages=6, **k):
+        h = More().pictured(pages=(tuple(range(10)),) * pages, view=k.pop('view', 'labels'), **k); h.cfg.pages = 2; C.memmove(C.addressof(C.c_char.in_dll(h.lib, 'board_text')), text.encode() + b'\0', len(text.encode()) + 1); h.input.battery, h.input.free_mb, h.input.total_mb = 87, 12900, 58368; return h.run(150)
+    def tap(s, h, x, y, frames=4, after=8): i = h.input; i.touch, i.tx, i.ty = True, x, y - 16; h.run(frames); i.touch = False; return h.run(after)
+    def swipe(s, h, d): 
+        i = h.input; i.touch, i.ty = True, 0
+        for k in range(12): i.tx = -d * k * 34 + d * 180; h.run(1)
+        i.touch = False; return h.run(80)
+    def key(s, h, **b):
+        for k, v in b.items(): setattr(h.input, k, v)
+        h.run(2)
+        for k, v in b.items(): setattr(h.input, k, 0 if k == 'buttons' else False)
+        return h.run(12)
+    def square(s, h): h.run(2, 0x8000); return h.run(20)
+    def says(s, h):
+        out = set()
+        for id_ in (0x524C4134, 0x524C4135, 0x524C4133, 0x524C4136):
+            l = h.named(id_)
+            if not l or h.lib.h_get(l, 3) < .5: continue
+            for i in range(int(h.lib.h_get(l, 5))):
+                t = h.lib.h_kid(l, i); b = (C.c_uint16 * 64)()
+                if h.lib.h_get(t, 3) > .3: n = h.lib.h_text(t, b); out.add(''.join(map(chr, b[:n])))
+        return out
+    def test_first_time(s):
+        h = s.home(); t = s.text(h); s.assertEqual(t.count('page='), 3); s.assertIn('main=1\n', t); s.assertEqual(t.count('app='), 6); said = s.says(h); s.assertTrue({'9:05', 'Thursday 3 December', '87%', 'App 0-0', 'App 0-5'} <= said, said)
+        s.swipe(h, -1); s.assertTrue({'12.5 GB', 'free of 57.0 GB', '3', 'Thursday', 'Opened lately'} <= s.says(h), s.says(h)); s.swipe(h, 1); s.swipe(h, 1); s.assertTrue({'App 0-0', 'App 1-7'} <= s.says(h)); s.swipe(h, 1); s.assertIn('App 1-7', s.says(h)); s.key(h, back=True); h.run(60); s.assertIn('87%', s.says(h))
+    def test_buttons_and_opening(s):
+        h = s.home('main=0\npage=dashboard\nwidget=0,0,bigclock\napp=4,0,PCSE00003\napp=5,2,PCSE00007\npage=drawer\n'); h.press(3); h.press(3); h.press(3); s.key(h, ok=True); s.assertEqual(s.opened(h), 'PCSE00003'); h.run(100); s.assertIn('recent=PCSE00003', s.text(h))
+        h.press(1); h.press(1); h.press(3); s.key(h, ok=True); s.assertEqual(s.opened(h), 'PCSE00007'); h.run(100); h.press(3); h.run(80); s.assertIn('App 0-0', s.says(h)); h.press(1); h.press(1); s.key(h, ok=True); s.assertEqual(s.opened(h), 'PCSE00006'); h.press(2); h.run(80); s.assertIn('9:05', s.says(h))
+        h.run(100); s.tap(h, 225, 156); s.assertEqual(s.opened(h), 'PCSE00003'); s.assertTrue(C.c_uint32.in_dll(h.lib, 'pad_strip').value & 0x9F)
+    def test_put_move_take_away(s):
+        h = s.home('main=0\npage=dashboard\npage=drawer\n'); s.assertIn('Square or a long touch: apps, widgets, pages', s.says(h)); h.press(1); s.square(h); s.assertIn('Put a widget here', s.says(h)); h.press(1); s.key(h, ok=True); s.assertIn('Which widget?', s.says(h)); h.press(1); s.key(h, ok=True); s.assertIn('widget=0,0,bigclock', s.text(h))
+        s.tap(h, 375, -156, 45); s.assertIn('Put an app here', s.says(h)); s.key(h, ok=True); s.assertIn('Which app?', s.says(h))
+        for _ in range(9): h.press(1)
+        s.key(h, ok=True); s.assertIn('app=5,2,PCSE00009', s.text(h)); s.square(h); h.press(1); s.key(h, ok=True); h.press(0); h.press(2); s.key(h, ok=True); s.assertIn('app=4,1,PCSE00009', s.text(h))
+        s.square(h); h.press(1); s.key(h, ok=True); h.press(0); h.press(2); h.press(2); s.key(h, ok=True); s.assertIn('app=4,1,PCSE00009', s.text(h)); s.key(h, back=True)  # the clock is there
+        h.run(5); s.tap(h, 225, 0, 45); h.press(1); h.press(1); s.key(h, ok=True); s.assertNotIn('app=', s.text(h))
+    def test_pages(s):
+        h = s.home('main=0\npage=dashboard\napp=0,0,PCSE00001\npage=drawer\n')
+        def do(times): s.square(h); s.key(h, ok=False); h.press(0); s.key(h, ok=True); s.assertIn('New page on the left', s.says(h)); [h.press(1) for _ in range(times)]; s.key(h, ok=True); h.run(60)
+        h.press(3); do(1); s.assertEqual(s.text(h).count('page='), 3); do(3); s.assertIn('main=1', s.text(h)); do(2); s.assertEqual(s.text(h).count('page=drawer'), 2); s.assertIn('App 0-0', s.says(h)); s.assertNotIn('App 5-9', s.says(h))
+        s.square(h); h.press(0); s.key(h, ok=True); [h.press(1) for _ in range(4)]; s.key(h, ok=True); h.run(60); s.assertEqual((s.text(h).count('page='), s.text(h).count('page=drawer')), (2, 1))
+    def test_from_the_drawer(s):
+        h = s.home('main=0\npage=dashboard\npage=drawer\n'); s.swipe(h, 1); h.press(3); h.press(3); s.square(h); s.assertIn('Put it on a dashboard', s.says(h)); h.press(1); s.key(h, ok=True); s.assertIn('app=0,0,PCSE00001', s.text(h)); s.square(h); h.press(1); h.press(1); s.key(h, ok=True); s.assertEqual(h.cfg.hide[0].value, b'PCSE00001'); h.run(30); s.assertNotIn('App 0-1', s.says(h))
+    def test_two_drawers_share_and_sort(s):
+        h = s.home('main=0\npage=drawer\npage=drawer\n', pages=4); s.assertIn('App 0-0', s.says(h)); s.swipe(h, 1); s.assertTrue({'App 2-0', 'App 3-7'} <= s.says(h), s.says(h)); s.assertNotIn('App 0-0', s.says(h))
+        for e in range(h.names.count):
+            if h.names.list[e].id == b'PCSE03009': h.names.list[e].text[0] = 32; h.names.list[e].text[0] = ord('A'); h.names.list[e].text[1] = ord('a')
+        h.cfg.sort = 1; h.run(60); s.swipe(h, -1); s.assertIn('Aap 3-9', s.says(h))
+    def test_gives_all_back(s):
+        h = s.home(); h.cfg.pages = 0; h.run(); s.assertEqual(s.says(h), set()); s.assertTrue(all(h.lib.h_get(o, 3) == 1 for o in h.own)); s.assertTrue(all(h.lib.h_get(h.lib.h_kid(h.named(0x524C4132), i), 3) == 0 for i in range(44))); h.cfg.pages = 2; h.run(60); s.assertIn('87%', s.says(h)); h.lib.h_scale(h.plane, .8); h.run(10); s.assertEqual(s.says(h), set())
+    def test_file(s):
+        lib = library(); B = C.create_string_buffer(4096); out = C.create_string_buffer(4096); lib.board_parse.restype = C.c_bool
+        def back(t): ok = lib.board_parse(B, t.encode(), len(t.encode())); lib.board_print(B, out, 4096); return ok, out.value.decode()
+        s.assertFalse(back('')[0]); s.assertFalse(back('main=3\nrubbish')[0]); s.assertEqual(back('main=9\npage=dashboard\nwidget=4,0,bigclock\nwidget=0,0,clock\napp=1,0,PCSE00001\napp=2,0,PCSE00001\napp=9,9,PCSE00001\napp=3,0,short\nwidget=3,1,what')[1], 'main=0\npage=dashboard\nwidget=0,0,clock\napp=2,0,PCSE00001\npage=drawer\n')
+        full = 'main=6\n' + ''.join('page=dashboard\n' + ''.join(f'app={c},{r},PCSE0000{c}\n' for r in range(3) for c in range(6)) for _ in range(6)) + 'page=drawer\nrecent=PCSE00001\n'; s.assertEqual(back(full), (True, full)); s.assertLess(len(full), 3000); r = random.Random(2)
+        for _ in range(300): d = bytearray(full.encode()); [d.__setitem__(r.randrange(len(d)), r.randrange(256)) for _ in range(30)]; lib.board_parse(B, bytes(d), len(d)); lib.board_print(B, out, 4096)
+    def test_widgets_fit(s):
+        for lang in (0, 1):
+            h = s.home('main=0\npage=dashboard\nwidget=0,0,clock\nwidget=2,0,bigclock\nwidget=5,0,date\nwidget=0,1,storage\nwidget=2,1,recent\nwidget=5,1,battery\npage=drawer\n'); C.c_int.in_dll(h.lib, 'text_language').value = lang; h.input.month, h.input.day = 9, 30; h.run(60); l = h.named(0x524C4134)
+            for i in range(18, 36):
+                t = h.lib.h_kid(l, i); b = (C.c_uint16 * 64)(); n = h.lib.h_text(t, b)
+                if h.lib.h_get(t, 3) > .3 and n: s.assertLess(sum(11.3 for _ in b[:n]) * (2.1 if (i - 18) % 3 == 0 else 1.3) * h.at(t)[2], 450, ''.join(map(chr, b[:n])))
 
 if __name__ == '__main__': unittest.main()

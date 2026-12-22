@@ -8,8 +8,9 @@ enum { D_SIDE = TILES, D_CAPTION = TILES + LISTED, D_COUNT };
 
 typedef struct { uint32_t key; float x, y, s, a; bool on; } Cell;
 static Cell cells[TILES];
-static uint16_t order[NAMES_MAX];
-static int total, cursor;
+static uint16_t all[NAMES_MAX];
+static const uint16_t *order = all;
+static int all_count, total, cursor, part_first;
 static uint32_t order_gen;
 static Config last;
 static bool ready, used_buttons, failed;
@@ -25,6 +26,38 @@ void desk_forget(void) {
 	for (int i = 0; i < D_COUNT; i++) written[i] = 0;
 	for (int i = 0; i < TILES; i++) cells[i].key = 0;
 }
+
+static int letter(uint16_t c) { return c >= 'a' && c <= 'z' ? c - 32 : c; }
+static bool later(const Name *a, const Name *b) {
+	for (int i = 0; i < NAME_MAX; i++) {
+		int x = i < a->len ? letter(a->text[i]) : 0, y = i < b->len ? letter(b->text[i]) : 0;
+		if (x != y) return x > y;
+		if (!x) return false;
+	}
+	return false;
+}
+int desk_apps(const Config *c, const Names *names, uint32_t gen, const uint16_t **out) {
+	static Config had;
+	static bool any;
+	bool same = any && gen == order_gen && c->sort == had.sort;
+	for (int i = 0; same && i < HIDES; i++) for (int k = 0; k < ID_SIZE; k++) same = same && c->hide[i][k] == had.hide[i][k];
+	if (!same) {
+		all_count = names_apps(names, c, all, NAMES_MAX);
+		for (int i = 1; c->sort && i < all_count; i++) {
+			uint16_t v = all[i];
+			int k = i;
+			for (; k && later(&names->list[all[k - 1]], &names->list[v]); k--) all[k] = all[k - 1];
+			all[k] = v;
+		}
+		order_gen = gen;
+		had = *c;
+		any = true;
+		ready = false;
+	}
+	if (out) *out = all;
+	return all_count;
+}
+int desk_chosen(void) { return cursor >= 0 && cursor < total ? order[cursor] : -1; }
 
 static void open_app(const Names *names) {
 	if (cursor < 0 || cursor >= total || rest) return;
@@ -51,6 +84,8 @@ static Widget *texts(Widget *holder, bool make) {
 	return layer;
 }
 
+void desk_ready(Widget *holder) { texts(holder, true); }
+
 static int under(const Config *c, float x, float y, int first, int end) {
 	int style = desk_style(c);
 	for (int i = first; i < end; i++) {
@@ -62,7 +97,7 @@ static int under(const Config *c, float x, float y, int first, int end) {
 	return -1;
 }
 
-static void touch(const Config *c, const Names *names, const Input *in, int first, int end) {
+static void touch(const Config *c, const Names *names, const Input *in, int first, int end, Part *part) {
 	bool across = c->view == VIEW_FLOW || c->view == VIEW_DOCK, turns = desk_style(c) == DESK_FOLLOW;
 	float x = in->tx, y = in->ty + 16.0f; // the page begins below the status bar
 	if (in->touch && !finger.down) {
@@ -79,6 +114,12 @@ static void touch(const Config *c, const Names *names, const Input *in, int firs
 	if (!finger.down) return;
 	if (in->touch) {
 		finger.frames++;
+		if (part && part->cancel) finger.dead = true;
+		if (part && finger.frames == 36 && !finger.moved && !finger.dead) {
+			int hit = under(c, x, y, first, end);
+			finger.dead = true;
+			if (hit >= 0) { cursor = hit; part->held = true; }
+		}
 		if (absf(x - finger.x0) > 14.0f || absf(y - finger.y0) > 14.0f) finger.moved = true;
 		if (finger.moved && !finger.dead) {
 			used_buttons = false;
@@ -101,7 +142,7 @@ static void touch(const Config *c, const Names *names, const Input *in, int firs
 		return;
 	}
 	finger.down = false;
-	if (finger.moved || finger.dead || finger.frames > 45) return;
+	if (finger.moved || finger.dead || finger.frames > 45 || (part && part->cancel)) return;
 	speed = 0;
 	int hit = under(c, finger.x, finger.y, first, end);
 	if (hit < 0) return;
@@ -110,7 +151,7 @@ static void touch(const Config *c, const Names *names, const Input *in, int firs
 	open_app(names);
 }
 
-void desk_frame(const Config *c, const Names *names, uint32_t gen, const Input *in, Widget *holder, bool on, bool front, float ox, float oy) {
+void desk_frame(const Config *c, const Names *names, uint32_t gen, const Input *in, Widget *holder, bool on, bool front, float ox, float oy, Part *part) {
 	static bool fresh = true;
 	Widget *layer = texts(holder, on);
 	if (rest) rest--;
@@ -122,12 +163,12 @@ void desk_frame(const Config *c, const Names *names, uint32_t gen, const Input *
 	pad_inject = 0;
 	pad_strip = front ? PAF_DPAD | PAF_CROSS | PAF_CIRCLE | PAF_L | PAF_R : 0;
 	bool same_look = c->view == last.view && c->size == last.size && c->labels == last.labels && c->text == last.text && c->color == last.color;
-	bool same_list = ready && gen == order_gen;
-	for (int i = 0; same_list && i < HIDES; i++) for (int k = 0; k < ID_SIZE; k++) same_list = same_list && c->hide[i][k] == last.hide[i][k];
-	if (!same_list) {
-		total = names_apps(names, c, order, NAMES_MAX);
-		order_gen = gen;
-	}
+	int many = desk_apps(c, names, gen, 0);
+	if (part && part->first != part_first) ready = false;
+	bool same_list = ready;
+	part_first = part ? part->first : 0;
+	order = all + part_first;
+	total = part ? part->count : many;
 	if (!same_list || !same_look) {
 		for (int i = 0; i < D_COUNT; i++) written[i] = 0;
 		if (cursor >= total) cursor = total ? total - 1 : 0;
@@ -143,9 +184,10 @@ void desk_frame(const Config *c, const Names *names, uint32_t gen, const Input *
 	uint32_t pressed = in->buttons & ~pad_was;
 	pad_was = in->buttons;
 	if (front) {
-		int jump = !(in->buttons & 1) ? (pressed & 0x200 ? 1 : pressed & 0x100 ? -1 : 0) : 0; // L and R, without SELECT
+		int jump = !part && !(in->buttons & 1) ? (pressed & 0x200 ? 1 : pressed & 0x100 ? -1 : 0) : 0; // L and R, without SELECT
 		if ((dir != DIR_NONE || jump) && !used_buttons) used_buttons = true;
-		else if (dir != DIR_NONE) { int to = desk_next(c, total, cursor, dir); if (to >= 0) cursor = to; }
+		else if (dir != DIR_NONE) { int to = desk_next(c, total, cursor, dir); if (to >= 0) cursor = to; else if (part && dir >= DIR_LEFT) part->edge = dir; }
+		if (part && pressed & 0x8000) used_buttons = part->held = true;
 		if (jump) { cursor += jump * (desk_style(c) == DESK_GRID ? 18 : 10); cursor = cursor < 0 ? 0 : cursor > total - 1 ? total - 1 : cursor; }
 		if (dir != DIR_NONE || jump) { speed = 0; target = desk_scroll(c, total, cursor, target); }
 		if (in->ok && !ok_was && !fresh) { if (used_buttons) open_app(names); else used_buttons = true; }
@@ -154,7 +196,7 @@ void desk_frame(const Config *c, const Names *names, uint32_t gen, const Input *
 	ok_was = in->ok;
 	int first, end;
 	desk_range(c, total, cursor, scroll < 0 ? 0 : scroll, &first, &end);
-	if (front) touch(c, names, in, first, end);
+	if (front) touch(c, names, in, first, end, part);
 
 	float most = desk_limit(c, total);
 	if (!finger.down) {
@@ -187,7 +229,7 @@ void desk_frame(const Config *c, const Names *names, uint32_t gen, const Input *
 		if (turns) { e->x += (p.x - e->x) * k; e->y += (p.y - e->y) * k; } else { e->x = p.x; e->y = p.y; }
 		e->s += (p.s - e->s) * k;
 		e->a += (p.a - e->a) * k;
-		tile_show(i % TILES, names, name, c->shape ? c->shape : SHAPE_CIRCLE, ox + e->x, oy + e->y, e->s, e->a * shown);
+		tile_show(-1, names, name, c->shape ? c->shape : SHAPE_CIRCLE, ox + e->x, oy + e->y, e->s, e->a * shown);
 		if (!l.shown) continue;
 		int at = l.side ? D_SIDE + i % LISTED : i % TILES;
 		Widget *t = kid(layer, DESK_ID + (uint32_t)at);

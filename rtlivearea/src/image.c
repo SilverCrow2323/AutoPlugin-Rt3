@@ -222,17 +222,12 @@ static uint8_t *piece(uint8_t *start, uint32_t len) { // its body is there: size
 }
 static uint8_t *kind(uint8_t *o, const char *name) { for (int i = 0; i < 4; i++) o[4 + i] = (uint8_t)name[i]; return o + 8; }
 
-int image_tile(uint8_t *work, int file, int shape, uint8_t *png) {
-	static uint8_t pal[256][4];
-	Picture p;
-	if (!open_png(work, file, &p)) return 0;
-	uint8_t *px = work; // the file isn't needed any more
-	cut(&p, TILE_SIDE, shape, px, pal);
-	static const uint8_t HEAD[8] = {0x89, 'P', 'N', 'G', 13, 10, 26, 10};
+static int write_png(const uint8_t *px, int w, int h, uint8_t pal[256][4], uint8_t *png) {
+	static const uint8_t SIGN[8] = {0x89, 'P', 'N', 'G', 13, 10, 26, 10};
 	uint8_t *o = png;
-	for (int i = 0; i < 8; i++) *o++ = HEAD[i];
+	for (int i = 0; i < 8; i++) *o++ = SIGN[i];
 	uint8_t *b = kind(o, "IHDR");
-	b = put32(put32(b, TILE_SIDE), TILE_SIDE);
+	b = put32(put32(b, (uint32_t)w), (uint32_t)h);
 	*b++ = 8; *b++ = 3; *b++ = 0; *b++ = 0; *b++ = 0;
 	o = piece(o, 13);
 	b = kind(o, "PLTE");
@@ -243,11 +238,11 @@ int image_tile(uint8_t *work, int file, int shape, uint8_t *png) {
 	o = piece(o, 256);
 	b = kind(o, "IDAT");
 	uint8_t *start = b;
-	uint32_t raw = (TILE_SIDE + 1) * TILE_SIDE, s1 = 1, s2 = 0;
+	uint32_t raw = (uint32_t)((w + 1) * h), s1 = 1, s2 = 0;
 	*b++ = 0x78; *b++ = 0x01; *b++ = 1; // one piece, as it is
 	*b++ = (uint8_t)raw; *b++ = (uint8_t)(raw >> 8); *b++ = (uint8_t)~raw; *b++ = (uint8_t)(~raw >> 8);
-	for (int y = 0; y < TILE_SIDE; y++) for (int x = -1; x < TILE_SIDE; x++) {
-		*b = x < 0 ? 0 : px[y * TILE_SIDE + x];
+	for (int y = 0; y < h; y++) for (int x = -1; x < w; x++) {
+		*b = x < 0 ? 0 : px[y * w + x];
 		s1 = (s1 + *b++) % 65521;
 		s2 = (s2 + s1) % 65521;
 	}
@@ -256,6 +251,26 @@ int image_tile(uint8_t *work, int file, int shape, uint8_t *png) {
 	kind(o, "IEND");
 	o = piece(o, 0);
 	return (int)(o - png);
+}
+int image_tile(uint8_t *work, int file, int shape, uint8_t *png) {
+	static uint8_t pal[256][4];
+	Picture p;
+	if (!open_png(work, file, &p)) return 0;
+	cut(&p, TILE_SIDE, shape, work, pal); // the file isn't needed any more
+	return write_png(work, TILE_SIDE, TILE_SIDE, pal, png);
+}
+int image_panel(int w, int h, float r, const uint8_t colour[4], uint8_t *png) {
+	static uint8_t pal[256][4], px[TILE_SIDE * TILE_SIDE];
+	if (w * h > TILE_SIDE * TILE_SIDE) return 0;
+	for (int i = 0; i < 256; i++) for (int k = 0; k < 4; k++) pal[i][k] = k < 3 ? colour[k] : (uint8_t)(i > 15 ? 0 : colour[3] * i / 15);
+	for (int y = 0; y < h; y++) for (int x = 0; x < w; x++) {
+		float dx = (float)x + 0.5f - (float)w / 2, dy = (float)y + 0.5f - (float)h / 2;
+		dx = (dx < 0 ? -dx : dx) - ((float)w / 2 - r); dy = (dy < 0 ? -dy : dy) - ((float)h / 2 - r);
+		float in = 1;
+		if (dx > 0 && dy > 0) in = (r * r - dx * dx - dy * dy) / (2 * r) + 0.5f;
+		px[y * w + x] = (uint8_t)(in <= 0 ? 0 : in >= 1 ? 15 : (int)(in * 15));
+	}
+	return write_png(px, w, h, pal, png);
 }
 
 // The kind of picture Settings has its icons in, as Tweaks Reborn (badmanwazzy37, MIT) found out

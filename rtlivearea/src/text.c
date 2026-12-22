@@ -17,8 +17,10 @@ PAIR(PAGE_EN, "Like the others", "Vita grid", "Grid with names", "Tidy grid, 5 x
 	"Cross", "Carousel", "Wheel", "Dock", "Clock", "Stairs", "Edges", "Wave");
 PAIR(PAGE_IT, "Come le altre", "Griglia Vita", "Griglia con etichette", "Griglia ordinata, 5 x 2", "Elenco a due colonne", "Elenco compatto", "Bolla in primo piano", "Nido d'ape", "Anello",
 	"Croce", "Carosello", "Ruota", "Dock", "Orologio", "Scala", "Ai bordi", "Onda");
-PAIR(PAGES_EN, "As on the Vita", "All on one page");
-PAIR(PAGES_IT, "Come sulla Vita", "Tutto in una pagina");
+PAIR(PAGES_EN, "As on the Vita", "All on one page", "Dashboards and drawer");
+PAIR(PAGES_IT, "Come sulla Vita", "Tutto in una pagina", "Dashboard e cassetto");
+PAIR(SORT_EN, "As on the home screen", "From A to Z");
+PAIR(SORT_IT, "Come nella home", "Dalla A alla Z");
 PAIR(SHAPE_EN, "Vita bubble", "Square", "Rounded square", "Flat circle", "Hexagon", "Cut corners");
 PAIR(SHAPE_IT, "Bolla Vita", "Riquadro", "Riquadro smussato", "Cerchio piatto", "Esagono", "Angoli tagliati");
 PAIR(SIZE_EN, "Small", "Normal", "Large");
@@ -36,8 +38,9 @@ static const Row LOOK[] = {
 	{"preset", {"Style", "Stile"}, {"A complete look: it sets the view and all the options below.", "Un aspetto completo: imposta la vista e tutte le opzioni qui sotto."}, T(PRESET), 9},
 	{"view", {"View", "Vista"}, {"How the bubbles are laid out. Cross, Carousel, Wheel and Dock turn around the bubble selected with the buttons.",
 		"Come sono disposte le bolle. Croce, Carosello, Ruota e Dock girano intorno alla bolla selezionata con i tasti."}, T(VIEW), 16},
-	{"pages", {"Pages", "Pagine"}, {"All on one page: every app in a single page that scrolls, also those in folders. Triangle opens the Vita's own pages to move them.",
-		"Tutto in una pagina: ogni app in una sola pagina che scorre, anche quelle nelle cartelle. Triangolo apre le pagine della Vita per spostarle."}, T(PAGES), 2},
+	{"pages", {"Pages", "Pagine"}, {"All on one page: every app in a page that scrolls. Dashboards and drawer: pages side by side, as on a phone, with the apps and widgets you choose; Square or a long touch opens the menu.",
+		"Tutto in una pagina: ogni app in una pagina che scorre. Dashboard e cassetto: pagine affiancate come su un telefono, con le app e i widget che scegli; Quadrato o un tocco lungo apre il menu."}, T(PAGES), 3},
+	{"sort", {"Order of the Apps", "Ordine delle app"}, {"On the page with all the apps and in the drawer.", "Nella pagina con tutte le app e nel cassetto."}, T(SORT), 2},
 };
 static const Row BUBBLE_ROWS[] = {
 	{"shape", {"Shape", "Forma"}, {"The Vita's round bubbles, or the icon alone cut to a shape. Folders stay as they are.",
@@ -64,7 +67,7 @@ static const Row MORE_ROWS[] = {
 		"Si spegne da solo dopo due avvii non finiti. Riaccendilo e riavvia la Vita. Il motivo può essere in ur0:data/rtlivearea/log.txt"}, {0, 0}, 0},
 };
 static const struct { const char *id, *title[2]; const Row *rows; int count; } SECTIONS[] = {
-	{"look", {"", ""}, LOOK, 3},
+	{"look", {"", ""}, LOOK, 4},
 	{"bubbles", {"Bubbles", "Bolle"}, BUBBLE_ROWS, 4},
 	{"text", {"Text", "Testo"}, TEXT_ROWS, 3},
 	{"move", {"Movement", "Movimento"}, MOVE_ROWS, 4},

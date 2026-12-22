@@ -6,6 +6,7 @@
 #include <psp2/io/stat.h>
 #include <psp2/kernel/clib.h>
 #include <psp2/motion.h>
+#include <psp2/power.h>
 #include <psp2/registrymgr.h>
 #include <psp2/rtc.h>
 #include <psp2/kernel/modulemgr.h>
@@ -135,6 +136,8 @@ static volatile int open_ready; // Settings asks for one
 static char open_id[ID_SIZE];
 static unsigned ok_button = SCE_CTRL_CROSS;
 
+static volatile int battery, charging, free_mb, total_mb; // for the widgets
+
 static void read_input(Input *in) {
 	SceCtrlData pad;
 	sceClibMemset(&pad, 0, sizeof pad);
@@ -142,6 +145,11 @@ static void read_input(Input *in) {
 	sceCtrlPeekBufferPositive(0, &pad, 1);
 	in->buttons = pad.buttons;
 	in->ok = pad.buttons & ok_button;
+	in->back = pad.buttons & (ok_button == SCE_CTRL_CROSS ? SCE_CTRL_CIRCLE : SCE_CTRL_CROSS);
+	in->battery = battery;
+	in->charging = charging;
+	in->free_mb = free_mb;
+	in->total_mb = total_mb;
 	in->dir = pad.buttons & SCE_CTRL_UP ? DIR_UP : pad.buttons & SCE_CTRL_DOWN ? DIR_DOWN : pad.buttons & SCE_CTRL_LEFT ? DIR_LEFT : pad.buttons & SCE_CTRL_RIGHT ? DIR_RIGHT : DIR_NONE;
 	int x = pad.lx - 128, y = pad.ly - 128, ax = x < 0 ? -x : x, ay = y < 0 ? -y : y;
 	if (in->dir == DIR_NONE && (ax > 70 || ay > 70)) in->dir = ay > ax ? (y < 0 ? DIR_UP : DIR_DOWN) : x < 0 ? DIR_LEFT : DIR_RIGHT;
@@ -149,6 +157,19 @@ static void read_input(Input *in) {
 	sceClibMemset(&t, 0, sizeof t);
 	in->touch = sceTouchPeek(SCE_TOUCH_PORT_FRONT, &t, 1) >= 0 && t.reportNum > 0;
 	if (in->touch) { in->tx = (float)t.report[0].x / 2 - 480; in->ty = 272 - (float)t.report[0].y / 2; }
+}
+
+// Something above the home screen, or an app in front, asked as LiveArea Search (devnoname120) does
+static volatile bool covered = true;
+static void look_around(void) {
+	static bool said;
+	SceAppMgrAppState state;
+	SceAppMgrAppStatus front;
+	sceClibMemset(&state, 0, sizeof state);
+	sceClibMemset(&front, 0, sizeof front);
+	int a = _sceAppMgrGetAppState(&state, sizeof state, 0x03600011), b = _sceAppMgrGetStatusByAppId((int)0xFFFFFFFDu, &front);
+	covered = (a >= 0 && ((unsigned *)&state)[2]) || (b >= 0 && front.is_active);
+	if (!said && (a < 0 || (b < 0 && b != (int)0x80802012u))) { said = true; log_line("what is in front: %08X %08X\n", (unsigned)a, (unsigned)b); }
 }
 
 static void on_frame(void *arg) {
@@ -164,6 +185,7 @@ static void on_frame(void *arg) {
 	}
 	if (incoming_ready) { cfg = incoming; __sync_synchronize(); incoming_ready = 0; }
 	read_input(&in);
+	in.covered = covered;
 	in.stop = stop_asked;
 	if (count++ % 30 == 0) {
 		SceDateTime t;
@@ -262,7 +284,8 @@ static int worker(SceSize n, void *arg) {
 	bool stable = false;
 	uint32_t apps_gen = 0;
 	for (int tick = 0; running; tick++) {
-		while (running && a_picture()) sceKernelDelayThread(2 * 1000);
+		if (first_frame) look_around();
+		while (running && a_picture()) { sceKernelDelayThread(2 * 1000); look_around(); }
 		if (tick % 5) { sceKernelDelayThread(100 * 1000); continue; } // the rest every half second
 		if (!stable && first_frame && sceKernelGetProcessTimeWide() - first_frame > 30 * 1000 * 1000ull) {
 			stable = true;
@@ -296,6 +319,19 @@ static int worker(SceSize n, void *arg) {
 					incoming_ready = 1;
 				}
 			}
+		}
+		if (board_changed) {
+			static char board[sizeof board_text];
+			board_changed = 0;
+			__sync_synchronize();
+			sceClibMemcpy(board, board_text, sizeof board);
+			write_file(BOARD_PATH, board, sceClibStrnlen(board, sizeof board));
+		}
+		if (cfg.pages == 2 && tick % 50 == 0) {
+			uint64_t most = 0, left = 0;
+			battery = scePowerGetBatteryLifePercent();
+			charging = scePowerIsBatteryCharging();
+			if (sceAppMgrGetDevInfo("ux0:", &most, &left) >= 0) { free_mb = (int)(left >> 20); total_mb = (int)(most >> 20); }
 		}
 		if (first_frame && tick % 20 == 5) refresh_names();
 		sceKernelDelayThread(100 * 1000);
@@ -340,6 +376,7 @@ int module_start(SceSize n, const void *arg) {
 	write_file(BOOTING_PATH, &tries, 1);
 
 	sceIoRemove(OPEN_PATH);
+	if (read_file(BOARD_PATH, board_text, sizeof board_text - 1) < 0) board_text[0] = 0;
 	config_defaults(&cfg);
 	static char text[CONFIG_TEXT];
 	int len = read_file(CONFIG_PATH, text, sizeof text);

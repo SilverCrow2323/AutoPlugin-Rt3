@@ -101,9 +101,11 @@ Saves are copied to `ux0:data/AUTOPLUGRT/saves` and work on the same Vita.
 
 ## RtLiveArea
 
-A plugin that shows the home screen in sixteen views. **It has not been tried on a real console yet.** Firmware 3.65 only. Its options are in the Settings app of the Vita, *Theme & Background > RtLiveArea*, and apply at once. In this app, *Vita plugins > Start and LiveArea > RtLiveArea* has the pictures and the names of the pages.
+A plugin that shows the home screen in sixteen views, on one page, or like a phone: dashboards with apps and widgets, and an app drawer (Square or a long touch opens the menu). **What is new in 1.1 has not been tried on a real console yet.** Firmware 3.65 only. Its options are in the Settings app of the Vita, *Theme & Background > RtLiveArea*, and apply at once. In this app, *Vita plugins > Start and LiveArea > RtLiveArea* has the pictures and the names of the pages.
 
 ![The views of RtLiveArea](images/livearea.png)
+
+![Dashboards, drawer and menu](images/launcher.png)
 
 ## Tai Zeppelin
 

@@ -2,7 +2,7 @@
 // They are 88 px, 8 bits a point, and 24 at most: SceShell has little memory for pictures to spare.
 #include "home.h"
 
-typedef struct { uint32_t key, failed; bool shown, set, asked; } Tile; // key: which icon and shape
+typedef struct { uint32_t key, used; bool shown, set, asked; } Tile; // key: which icon and shape
 Job job;
 bool home_no_pictures; // the last start ended while it loaded one
 static Tile tiles[TILES];
@@ -10,6 +10,8 @@ int tile_asked = -1; // which one is being made
 static int idle;
 static Widget *layer;
 static bool layer_failed;
+static uint32_t now, bad[32]; // the icons that can't be shown
+static int bad_next;
 
 static uint32_t key_of(const Name *n, int shape) {
 	uint32_t h = 2166136261u ^ (uint32_t)shape;
@@ -30,6 +32,13 @@ void tiles_layer(Widget *holder, bool make) {
 	w_set_size(layer, 0, 0);
 	w_set_pos(layer, 0, 0);
 	w_deaf(layer);
+	for (int i = 0; i < PANELS; i++) { // first, to lie under the icons
+		Widget *t = w_new(layer, "plane", PANEL_ID + (uint32_t)i, STYLE_PLANE);
+		if (!t) { layer_failed = true; return; }
+		w_set_color(t, 1, 1, 1, 1);
+		w_set_alpha(t, 0);
+		w_deaf(t);
+	}
 	for (int i = 0; i < TILES; i++) {
 		Widget *t = w_new(layer, "plane", TILE_ID + i, STYLE_PLANE);
 		if (!t) { layer_failed = true; log_line("no plane %d\n", i); return; }
@@ -39,14 +48,23 @@ void tiles_layer(Widget *holder, bool make) {
 		w_deaf(t);
 	}
 }
-void tiles_begin(void) { for (int i = 0; i < TILES; i++) tiles[i].shown = false; }
+Widget *panel(int k) { return layer ? kid(layer, PANEL_ID + (uint32_t)k) : 0; }
+void tiles_begin(void) { now++; for (int i = 0; i < TILES; i++) tiles[i].shown = false; }
 
 bool tile_show(int k, const Names *names, const Name *name, int shape, float x, float y, float s, float a) {
-	Widget *w = layer ? kid(layer, TILE_ID + (uint32_t)k) : 0;
-	if (!w || !name || !name->id[0] || !shape || home_no_pictures) return false;
-	Tile *t = &tiles[k];
+	if (!layer || !name || !name->id[0] || !shape || home_no_pictures) return false;
 	uint32_t key = key_of(name, shape);
-	if (t->failed == key) return false;
+	for (int i = 0; i < 32; i++) if (bad[i] == key) return false;
+	if (k < 0) { // the one that has it, else one that nobody has used for a frame
+		for (int i = 0; i < TILES && k < 0; i++) if (tiles[i].key == key && tiles[i].used != now) k = i;
+		for (int i = 0; i < TILES && k < 0; i++) if (!tiles[i].key) k = i;
+		for (int i = 0; i < TILES; i++) if (tiles[i].used + 1 < now && i != tile_asked && (k < 0 || (tiles[k].key && tiles[k].key != key && tiles[i].used < tiles[k].used))) k = i;
+		if (k < 0) return false;
+	}
+	Widget *w = kid(layer, TILE_ID + (uint32_t)k);
+	if (!w) return false;
+	Tile *t = &tiles[k];
+	t->used = now;
 	if (t->key != key) {
 		if (tile_asked == k) return false; // the one before is still on its way
 		t->key = key;
@@ -74,7 +92,7 @@ void tiles_end(void) {
 		Widget *w = layer ? kid(layer, TILE_ID + (uint32_t)tile_asked) : 0;
 		bool ok = w && job.state == JOB_DONE && w_picture(w, job.png, job.size);
 		t->set = ok;
-		if (!ok) { t->failed = t->key; t->key = 0; log_line("no picture from %s\n", job.path); }
+		if (!ok) { bad[bad_next++ % 32] = t->key; t->key = 0; log_line("no picture from %s\n", job.path); }
 		tile_asked = -1;
 		__sync_synchronize();
 		job.state = JOB_NONE;
