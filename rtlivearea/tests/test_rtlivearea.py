@@ -26,7 +26,7 @@ def library():
     lib.h_new.restype = lib.h_kid.restype = P; lib.h_new.argtypes = [P, C.c_uint32, F, F, F]; lib.h_kid.argtypes = [P, C.c_int]
     lib.h_get.restype = F; lib.h_get.argtypes = [P, C.c_int]; lib.h_id.restype = C.c_uint32; lib.h_id.argtypes = [P]
     lib.h_turn.argtypes = [P, F]; lib.h_pos.argtypes = [P, F, F]; lib.h_scale.argtypes = [P, F]; lib.h_text.argtypes = [P, P]
-    for f in (lib.h_root, lib.h_free, lib.h_font, lib.h_wide, lib.h_px, lib.h_style, lib.h_ghost): f.argtypes = [P]
+    for f in (lib.h_root, lib.h_page, lib.h_free, lib.h_font, lib.h_wide, lib.h_px, lib.h_style, lib.h_ghost): f.argtypes = [P]
     lib.h_px.restype = P; lib.h_style.restype = C.c_uint32
     lib.h_size.argtypes = [P, F, F]; lib.h_menu.argtypes = [P]; lib.h_pic.restype = P; lib.h_pic.argtypes = [P]; lib.over_frame.argtypes = [C.POINTER(Config), C.POINTER(Names), C.c_uint32, C.POINTER(Input)]; lib.over_up.restype = C.c_bool; lib.h_engram.argtypes = [P, F]
     for f in (lib.h_busy, lib.h_visible, lib.h_focus, lib.h_state): f.argtypes = [P, C.c_int]
@@ -57,14 +57,14 @@ def database(path, pages, page_size=4096, extra=0, ids=None, folders=()):
 
 class Home:
     """page_top > holder > scroll box > plane > pages > inner > container > bubbles"""
-    def __init__(s, pages=((0, 1, 2, 3, 4, 5, 6, 7, 8, 9), (0, 2, 5), (1,)), view='labels', names=True, icons=True, **cfg):
+    def __init__(s, pages=((0, 1, 2, 3, 4, 5, 6, 7, 8, 9), (0, 2, 5), (1,)), view='labels', names=True, icons=True, own=False, **cfg):
         s.lib = library(); n = s.lib.h_new; s.pages = pages; s.pictures = {}; s.front = False
         s.root = n(None, 0x5E9535B3, 0, 0, 960); s.strip = n(s.root, 0x9CC405A3, 0, 0, 960); s.across = n(s.strip, 4, 0, 0, 960); s.holder = n(s.across, 0xCBD8EDA5, 0, -16, 960); s.box = n(s.holder, 0x0E61B084, 0, 0, 960); s.plane = n(s.box, 1, 0, 0, 960)
         s.page, s.inner, s.own, s.b = [], [], [], []
         for i, slots in enumerate(pages):
             s.page.append(n(s.plane, 2, 0, -512 * i, 960)); s.inner.append(n(s.page[i], 3, 0, 0, 960)); s.own.append(n(s.inner[i], 0xC6063E76, 0, 0, 960))
             s.b.append({k: n(s.own[i], 10 + k, *GRID[k], 138) for k in slots})
-        s.lib.h_root(s.root); s.cfg = Config(view=VIEWS.index(view), size=1, labels=1, text=1, combo=1, style=1, a_shape=2, a_size=1, a_labels=1, a_text=1, f_art=1, f_info=1, f_size=1, b_lights=1, b_info=1); s.input = Input(hour=9, minute=5, day=3, month=12, year=2026, dir=-1)
+        s.mine = n(None, 0x4DC5A72A, 0, 0, 0) if own else None; s.lib.h_page(s.mine); s.lib.h_root(s.root); s.cfg = Config(view=VIEWS.index(view), size=1, labels=1, text=1, combo=1, style=1, a_shape=2, a_size=1, a_labels=1, a_text=1, f_art=1, f_info=1, f_size=1, b_lights=1, b_info=1); s.input = Input(hour=9, minute=5, day=3, month=12, year=2026, dir=-1)
         for k, v in cfg.items(): setattr(s.cfg, k, v)
         s.names = Names(); s.gen = 1
         if names:
@@ -401,6 +401,38 @@ class InPlace(unittest.TestCase):
         h = Home(); h.cfg.style = 6; hide = C.c_bool.in_dll(h.lib, 'home_hide'); hide.value = True; h.run(120); s.assertTrue(all(h.lib.h_get(o, 3) == 0 for o in h.own)); s.assertTrue(C.c_bool.in_dll(h.lib, 'home_ours').value)
         hide.value = False; h.run(120); s.assertTrue(all(h.lib.h_get(o, 3) == 1 for o in h.own)); s.assertTrue(h.grid()); s.assertEqual(h.labels(), {})
         h = Home(); h.cfg.style = 6; h.names.count = 0; C.c_bool.in_dll(h.lib, 'home_hide').value = True; h.run(60); s.assertTrue(all(h.lib.h_get(o, 3) == 0 for o in h.own))  # before the names are read
+class OwnPage(unittest.TestCase):
+    """Version 2.0: the styles on a page of our own, SceShell's bubbles put away"""
+    on = lambda s, h: C.c_int.in_dll(h.lib, 'page_on').value
+    ids = lambda s, h, w: {h.lib.h_id(h.lib.h_kid(w, i)) for i in range(int(h.lib.h_get(w, 5)))}
+    def home(s, style=2, **k): h = Home(pages=(tuple(range(10)),) * 2, own=True, **k); h.cfg.style = style; h.lib.h_new(h.strip, 0x39BDA15F, 0, 0, 20); return h
+    def test_every_style_is_on_it(s):
+        for style in (2, 3, 4, 7):
+            h = s.home(style); where = [h.at(b) for p in h.b for b in p.values()]; h.run(200)
+            s.assertEqual((s.on(h), C.c_int.in_dll(h.lib, 'page_turns').value), (1, 1), style); s.assertGreater(h.lib.h_get(h.mine, 5), 1, style)
+            s.assertFalse({i for i in s.ids(h, h.holder) | s.ids(h, h.root) if i >> 8 == 0x524C41}, style)  # nothing of ours is on Sony's page
+            s.assertEqual([h.at(b) for p in h.b for b in p.values()], where); s.assertFalse(h.lib.h_state(h.holder, 5)); s.assertFalse(h.lib.h_state(h.named(0x39BDA15F), 5))
+    def test_a_style_after_the_other_and_back(s):
+        h = s.home(2).run(150)
+        for style in (3, 4, 7, 2): h.cfg.style = style; h.run(150); s.assertEqual(s.on(h), 1); s.assertFalse(h.lib.h_state(h.holder, 5))
+        h.cfg.style = 0; h.run(3); s.assertEqual(s.on(h), 0); s.assertTrue(h.lib.h_state(h.holder, 5)); s.assertTrue(h.lib.h_state(h.named(0x39BDA15F), 5)); s.assertEqual(C.c_uint32.in_dll(h.lib, 'pad_strip').value, 0)
+        h.cfg.style = 3; h.run(30); s.assertEqual(s.on(h), 1); h.run(3, stop=True); s.assertEqual(s.on(h), 0); s.assertTrue(h.lib.h_state(h.holder, 5)); s.assertEqual(C.c_int.in_dll(h.lib, 'touched_freed').value, 0)
+    def test_it_gives_way(s):
+        h = s.home(2).run(150); over = C.c_int.in_dll(h.lib, 'overlay'); pad = C.c_uint32.in_dll(h.lib, 'pad_strip'); s.assertTrue(pad.value)
+        over.value = 1; h.run(1); s.assertEqual((s.on(h), pad.value), (0, 0)); over.value = 0; h.run(12); s.assertEqual(s.on(h), 1); s.assertTrue(pad.value)
+        h.lib.h_pos(h.across, -400, 0); h.run(1); s.assertEqual((s.on(h), pad.value), (1, 0)); h.lib.h_pos(h.across, -960, 0); h.run(1); s.assertEqual(s.on(h), 0); h.lib.h_pos(h.across, 0, 0); h.run(12); s.assertEqual(s.on(h), 1)  # a LiveArea
+        h.lib.h_visible(h.root, 0); h.run(1); s.assertEqual((s.on(h), pad.value), (0, 0)); h.lib.h_visible(h.root, 1); h.run(12); s.assertEqual(s.on(h), 1)  # an app
+        row = h.lib.h_new(h.strip, 0x7D744DC2, 0, 0, 100); h.run(5); s.assertEqual(s.on(h), 1); h.lib.h_visible(row, 0); h.run(5); h.lib.h_visible(row, 1); h.run(1); s.assertEqual((s.on(h), pad.value), (0, 0)); h.lib.h_visible(row, 0); h.run(12); s.assertEqual(s.on(h), 1)  # the PS button's cards
+    def test_an_app_is_opened_from_it(s):
+        h = s.home(3).run(200); h.press(3); h.input.ok = True; h.run(1); h.input.ok = False; h.run(90); s.assertEqual(len((C.c_char * 10).in_dll(h.lib, 'home_open').value), 9)
+    def test_no_list_gives_the_bubbles_back(s):
+        h = s.home(2, names=False).run(60); s.assertEqual(s.on(h), 0); h.run(1000); s.assertTrue(h.lib.h_state(h.holder, 5))
+    def test_no_page_is_the_old_way(s):
+        h = Home(pages=(tuple(range(10)),) * 2); h.cfg.style = 2; h.run(150); s.assertTrue(h.lib.h_state(h.holder, 5)); s.assertTrue({i for i in s.ids(h, h.holder) if i >> 8 == 0x524C41})
+    def test_a_new_home_page(s):  # SceShell opens another one
+        h = s.home(3).run(150); n = h.lib.h_new; old = h.root; h.root = n(None, 0x5E9535B3, 0, 0, 960); h.lib.h_root(None); h.run(3); s.assertEqual(s.on(h), 0)
+        h.strip = n(h.root, 0x9CC405A3, 0, 0, 960); h.across = n(h.strip, 4, 0, 0, 960); h.holder = n(h.across, 0xCBD8EDA5, 0, -16, 960); h.lib.h_root(h.root); h.run(60); s.assertEqual(s.on(h), 1); s.assertFalse(h.lib.h_state(h.holder, 5))
+
 class More(unittest.TestCase):
     """Version 1.1: one step at a time, one name, shapes, everything on a page, Sony's apps"""
     def test_the_old_way_did_jump(s):

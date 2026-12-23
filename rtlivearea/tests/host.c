@@ -30,6 +30,12 @@ uint32_t h_id(Widget *w) { return w->id; }
 int h_text(Widget *w, uint16_t *out) { memcpy(out, w->text, w->len * 2); return w->len; }
 
 Widget *w_home(void) { return root; }
+static Widget *page; int page_on, page_turns; // our own page, if the test gives one
+void h_page(Widget *w) { page = w; }
+Widget *w_page(void) { return page; }
+void w_page_show(bool on) { page_turns += on != page_on; page_on = on; }
+void w_away(Widget *w, bool away) { ok(w)->visible = !away; for (int i = 0; i < w->n; i++) w->kids[i]->focus_on = !away; }
+bool h_on_page(Widget *w) { for (; w; w = w->up) if (w == page) return true; return false; }
 static Widget *menu; int asks[64][2], ask_n;
 void h_menu(Widget *w) { menu = w; }
 Widget *w_quick(void) { return menu; }
@@ -77,7 +83,7 @@ bool w_full(Widget *w, const uint32_t *px, int width, int height) {
 	for (int i = 0; i < width * height; i++) o[i] = (uint16_t)((px[i] >> 19 & 31) << 11 | (px[i] >> 10 & 63) << 5 | (px[i] >> 3 & 31));
 	bool r = w_wide(w, o, width, height); free(o); return r;
 }
-int h_state(Widget *w, int k) { return k == 0 ? w->events : k == 1 ? w->focus_on : k == 2 ? 0 : k == 3 ? w->pic != 0 : w->focused; }
+int h_state(Widget *w, int k) { return k == 0 ? w->events : k == 1 ? w->focus_on : k == 2 ? 0 : k == 3 ? w->pic != 0 : k == 5 ? w->visible : w->focused; }
 // Paf's search as it seems to be: the nearest that lies wholly beyond the selected one, by sizes without their scale
 static void collect(Widget *w, float x, float y, Widget **out, float (*at)[2], int *n) {
 	x += w->pos[0]; y += w->pos[1];

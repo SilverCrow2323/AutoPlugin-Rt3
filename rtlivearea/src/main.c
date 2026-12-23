@@ -219,6 +219,7 @@ static void look_around(void) {
 //
 // It can only come in while SceShell starts. With its line in config.txt taiHEN has loaded it, or will; otherwise we do
 #define XMB_MODULE "Psp2Xmb"
+static volatile bool paging; // our page has been opened, and nothing bad has come of it yet
 static volatile bool stay_out; // it has the home screen
 static bool in_config(const char *file) {
 	static char t[16 * 1024];
@@ -334,8 +335,29 @@ static void on_frame(void *arg) {
 	our_frame();
 }
 
+static void open_page(void) { // on SceShell's main thread, while it starts
+	if (cfg.style == STYLE_XMB || home_no_pictures) return;
+	char was_so[2] = {'r', '0'}; // 'o': being opened, 'r': let rest; and how many times it went wrong
+	if (exists(PAGING_PATH) && read_file(PAGING_PATH, was_so, 2) != 2) { was_so[0] = 'o'; was_so[1] = '0'; }
+	if (was_so[0] == 'o') { // the Vita stopped the last time: one start without, and after two times no more
+		was_so[0] = 'r';
+		was_so[1] = was_so[1] == '0' ? '1' : '2';
+		write_file(PAGING_PATH, was_so, 2);
+		log_line("page: the last start ended while it was opened (%c), none for this one\n", was_so[1]);
+		return;
+	}
+	if (was_so[1] >= '2') { log_line("page: it stopped two starts, off: delete %s to try again\n", PAGING_PATH); return; }
+	was_so[0] = 'o';
+	SceIoStat s;
+	static uint8_t was[4096];
+	bool same = sceIoGetstat(PAGE_PATH, &s) >= 0 && s.st_size == page_rco_size && read_file(PAGE_PATH, (char *)was, sizeof was) == page_rco_size && !sceClibMemcmp(was, page_rco, page_rco_size);
+	if (!same) write_file(PAGE_PATH, (const char *)page_rco, page_rco_size);
+	write_file(PAGING_PATH, was_so, 2);
+	paging = true;
+	if (!w_page_open()) { paging = false; sceIoRemove(PAGING_PATH); log_line("page: the styles are drawn on SceShell's own, as in 1.4\n"); }
+}
 static SceInt32 register_callback(SceUID id, SceInt32 b) {
-	if (!started) meet_engram();
+	if (!started) { meet_engram(); open_page(); }
 	if (!__sync_lock_test_and_set(&started, 1)) paf_every_frame(on_frame, true);
 	return TAI_CONTINUE(SceInt32, hook_ref, id, b);
 }
@@ -457,6 +479,7 @@ static int worker(SceSize n, void *arg) {
 			sceIoRemove(BOOTING_PATH);
 			sceIoRemove(TRYING_PATH);
 		}
+		if (paging && first_frame && sceKernelGetProcessTimeWide() - first_frame > 8 * 1000 * 1000ull) { paging = false; sceIoRemove(PAGING_PATH); }
 		if (first_frame && names && list_gen != names_gen) { list_gen = names_gen; list_launchers((const Names *)names); }
 		if (stable && names && apps_gen != names_gen) { apps_gen = names_gen; sony_apps((const Names *)names); }
 		if (!open_ready && read_file(OPEN_PATH, open_id, ID_SIZE - 1) == ID_SIZE - 1) {

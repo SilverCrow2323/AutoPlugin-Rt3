@@ -4,7 +4,7 @@ set(CMAKE_TOOLCHAIN_FILE "$ENV{VITASDK}/share/vita.toolchain.cmake" CACHE PATH "
 project(RtLiveArea C CXX ASM)
 include("${VITASDK}/share/vita.cmake" REQUIRED)
 set(PAF_HEADERS "" CACHE PATH "include folder of github.com/GrapheneCt/ScePaf-RE")
-add_executable(rtlivearea src/main.c src/home.c src/keep.c src/intro.c src/chime.c src/desk.c src/tiles.c src/launcher.c src/board.c src/over.c src/show.c src/back.c src/info.c src/news.c src/glyphs.c src/system.c src/image.c src/rco.c src/layout.c src/names.c src/config.c src/text.c src/settings.c src/glue.cpp src/paf_stubs.S)
+add_executable(rtlivearea src/main.c src/home.c src/keep.c src/intro.c src/chime.c src/desk.c src/tiles.c src/launcher.c src/board.c src/over.c src/show.c src/back.c src/info.c src/news.c src/glyphs.c src/system.c src/image.c src/rco.c src/layout.c src/names.c src/config.c src/text.c src/settings.c src/glue.cpp src/page_rco.c src/paf_stubs.S)
 target_include_directories(rtlivearea PRIVATE "${PAF_HEADERS}")
 target_compile_options(rtlivearea PRIVATE -O2 -Wall -fno-builtin -fno-optimize-sibling-calls
   $<$<COMPILE_LANGUAGE:C>:-std=gnu17>

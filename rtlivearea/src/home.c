@@ -48,7 +48,7 @@ typedef struct {
 int home_config_changed;
 char home_open[ID_SIZE];
 volatile uint32_t pad_strip, pad_inject;
-bool home_showing, home_front, home_ours, home_hide;
+bool home_showing, home_front, home_ours, home_hide, home_page;
 int text_font;
 static Track tracks[TRACKS];
 static int track_count, logs;
@@ -66,6 +66,8 @@ static struct { int page, cursor, minute; uint32_t gen, mask; Config c; bool has
 static bool shown_valid;
 static int shown_next;
 static float shown_alpha, alpha_set, caption_alpha;
+static Widget *away, *away_dots; // SceShell's, put away while our own page is in use
+static bool page_up, page_held;
 
 float absf(float v) { return v < 0 ? -v : v; }
 static bool same(float a, float b) { return absf(a - b) < SAME; }
@@ -254,7 +256,8 @@ static Widget *bubbles_of(Widget *page) {
 }
 
 static void forget(void) {
-	home = box = dots = strip = 0;
+	home = box = dots = strip = away = away_dots = 0;
+	page_held = false;
 	pad_strip = pad_inject = 0;
 	nav.phase = 0;
 	tiles_forget();
@@ -318,7 +321,8 @@ static Widget *text_layer(Widget *holder, bool make) {
 
 void place_text(Widget *t, float x, float y, float s, float a) {
 	float tall = w_size(t)[1];
-	if (tall == TALL_CENTRE) y += 17.0f * s; else if (tall == TALL_QUICK) y += 21.0f * s;
+	if (home_page && tall != TALL_QUICK) { if (tall == TALL_LEFT) x += 20.0f * s; } // our own styles: in the middle, and no margin
+	else if (tall == TALL_CENTRE) y += 17.0f * s; else if (tall == TALL_QUICK) y += 21.0f * s;
 	const float *p = w_pos(t), *k = w_scale(t);
 	if (!same(p[0], x) || !same(p[1], y)) w_set_pos(t, x, y);
 	if (!same_scale(k[0], s)) w_set_scale(t, s, s);
@@ -610,6 +614,7 @@ static Config for_page(const Config *c, int page) {
 // Engram has the next word. It finds each bubble where it left it, or at its new place in our layout, which it
 // takes as the bubble's own and animates from there. A place or a size that isn't the one we wrote is SceShell's news.
 void home_release(void) {
+	if (home_page) return; // they are put away
 	for (int i = 0; i < track_count; i++) tracks[i].there = false;
 	Widget *scene = w_home();
 	if (!scene || scene != home || !box || !w_visible(scene) || w_count(box) < 1) return;
@@ -647,7 +652,91 @@ void home_release(void) {
 // What Engram, or nobody, has done since
 static void look_inside(void) { for (int i = 0; i < track_count; i++) if (tracks[i].there) { inner(&tracks[i]); left(&tracks[i]); } }
 
+// ---- on our own page ----
+// SceShell's bubbles are put away once, all together, and are neither moved nor read any more: what is on the screen
+// is only ours. The page shows while the home screen does, follows its strip when a LiveArea opens, and gives way
+// to the quick menu.
+#define THEIR_BUBBLES 0xCBD8EDA5u // the group with the bubbles of every page
+Widget *home_host(void) { return page_up ? w_page() : home_page ? 0 : w_home(); }
+static void put_away(Widget *scene, bool on) {
+	if (on == (away != 0) && !(on && !away_dots && frame % 30 == 0)) return;
+	if (on) {
+		if (!away && (away = find(scene, THEIR_BUBBLES, 0))) { w_away(away, true); LOG("the Vita's bubbles are put away\n"); }
+		if (!away_dots && (away_dots = find(scene, PAGE_DOTS, 0))) w_away(away_dots, true);
+	} else {
+		w_away(away, false);
+		if (away_dots) w_away(away_dots, false);
+		away = away_dots = 0;
+		LOG("the Vita's bubbles are back\n");
+	}
+}
+// The PS button's cards: SceShell shows a row of the strip with them (found by psp2xmb). Believed once it has been seen hidden
+#define CARDS_ROW 0x7D744DC2u
+static bool cards_up(void) {
+	static bool known;
+	Widget *row = kid(strip, CARDS_ROW);
+	if (!row) return false;
+	if (!w_visible(row)) known = true;
+	return known && w_visible(row);
+}
+static void page_off(void) {
+	w_page_show(false);
+	page_up = home_page = false;
+}
+
 Config *home_config;
+static void desk_frame_or_launcher(Config *cfg, const Names *names, uint32_t gen, const Input *in, Widget *holder, bool on, bool front, float ox, float oy);
+// false: not for our page, the rest of home_frame goes on
+static bool page_frame(Config *own, Config *cfg, const Names *names, uint32_t gen, const Input *in, Widget *scene, uint32_t pressed, bool select) {
+	static int calm, waited;
+	static uint32_t had[2];
+	Widget *root = w_page();
+	bool wanted = root && cfg->pages && cfg->pages != PAGES_APP && !in->stop;
+	bool ready = names && names->count;
+	waited = wanted && !ready ? waited + 1 : 0;
+	if (waited > 900) wanted = false; // no list of the apps: better Sony's bubbles than nothing
+	if (!wanted) {
+		if (page_held && strip) { w_hear(scene, had[0]); w_hear(strip, had[1]); }
+		page_held = false;
+		if (away) put_away(scene, false);
+		if (page_up || home_page) { page_off(); pad_strip = pad_inject = 0; }
+		return false;
+	}
+	if (!home_page) { home_page = true; shown_valid = false; tiles_forget(); LOG("our own page is in use\n"); }
+	put_away(scene, true);
+	if (!strip && frame % 30 == 0) strip = find(scene, STRIP, 0);
+	Widget *across = strip && w_count(strip) > 0 ? w_child(strip, 0) : 0;
+	float x = across ? w_pos(across)[0] : 0, size = across ? w_scale(across)[0] : 1;
+	bool over = w_overlay() || cards_up();
+	bool seen = home_showing && ready && !over && absf(x) < 940.0f;
+	bool front = seen && across && absf(x) < 3 && size > 0.98f && !in->covered;
+	calm = front ? calm + 1 : 0;
+	home_ours = true;
+	home_front = front = calm > 8;
+	if (own->combo && front && select && (pressed & (0x20 | 0x80))) {
+		own->style = style_next(own->style, pressed & 0x20 ? 1 : -1);
+		home_config_changed = 1;
+		over_toast(STYLE_NAMES[text_language ? 1 : 0][own->style]);
+	}
+	// The finger is ours: Sony's page and its strip don't hear it meanwhile
+	if (front != page_held && strip) {
+		if (front) { had[0] = w_deaf(scene); had[1] = w_deaf(strip); }
+		else { w_hear(scene, had[0]); w_hear(strip, had[1]); }
+		page_held = front;
+	}
+	page_up = seen;
+	if (!seen) { w_page_show(false); if (!in->covered) pad_strip = pad_inject = 0; return true; }
+	put_alpha(root, size < 0.98f ? size : 1);
+	back_ready(root);
+	tiles_layer(root, true);
+	tiles_begin();
+	desk_frame_or_launcher(cfg, names, gen, in, root, true, front, x, -16.0f); // the bar with the clock is above
+	if (front && own->combo && select) { pad_strip |= PAF_DPAD; pad_inject = 0; }
+	tiles_end();
+	w_page_show(true); // once it is laid out
+	return true;
+}
+
 void home_frame(Config *own, const Names *names, uint32_t gen, const Input *given) {
 	static Config effective;
 	static Input calm_in;
@@ -675,11 +764,13 @@ void home_frame(Config *own, const Names *names, uint32_t gen, const Input *give
 	home_showing = scene && w_visible(scene);
 	// SceShell reads the buttons also with a game in front: nothing is kept from it then
 	if (!home_showing || in->covered || in->stop) pad_strip = pad_inject = 0;
-	if (!scene) return;
+	if (!scene) { if (home_page) page_off(); return; }
 	if (!home_showing && !in->stop) { // an app is in front: rest, but don't forget
 		for (int i = 0; i < track_count; i++) tracks[i].seen = frame;
+		if (page_up) { page_up = false; w_page_show(false); }
 		return;
 	}
+	if (page_frame(own, cfg, names, gen, in, scene, pressed, (given->buttons & PAD_SELECT) != 0)) return;
 	if (!box) {
 		if (frame % 30) return;
 		box = find(scene, SCROLL_BOX, 0);

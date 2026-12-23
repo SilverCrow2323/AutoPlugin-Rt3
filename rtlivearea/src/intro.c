@@ -40,7 +40,7 @@ static bool make(Widget *scene, int style) {
 }
 bool intro_going(void) { return frame >= 0; }
 void intro_frame(const Config *c, const Input *in, bool fresh_start) {
-	Widget *scene = w_home();
+	Widget *scene = home_host();
 	uint32_t pressed = in->buttons & ~pad_was;
 	pad_was = in->buttons;
 	bool has = c->style == STYLE_ANDROID || c->style == STYLE_FLIX || c->style == STYLE_BBN || c->style == STYLE_OSD;

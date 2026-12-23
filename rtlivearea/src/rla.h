@@ -7,7 +7,7 @@
 extern "C" {
 #endif
 
-#define RLA_VERSION "1.4"
+#define RLA_VERSION "2.0"
 #define DIR "ur0:data/rtlivearea"
 #define CONFIG_PATH DIR "/config.txt"
 #define LOG_PATH DIR "/log.txt"
@@ -15,6 +15,8 @@ extern "C" {
 #define DISABLED_PATH DIR "/disabled" // written after two starts that never got that far, or by Settings
 #define TRYING_PATH DIR "/trying"     // there while the first pictures are loaded: a crash there costs only the shapes
 #define APPS_PATH DIR "/apps.txt"     // Sony's apps, written by the home screen for Settings
+#define PAGE_PATH DIR "/page.rco"     // our own page, written from what is in the plugin
+#define PAGING_PATH DIR "/paging"     // there while that page is opened: if the Vita stops there, the next start does without
 #define OPEN_PATH DIR "/open"         // an app Settings wants open
 #define BOARD_PATH DIR "/desk.txt"   // the dashboards
 #define ICONS_DIR DIR "/icons"
@@ -214,6 +216,8 @@ extern int home_config_changed; // the buttons changed the view: save it
 extern bool home_showing;       // the home screen is in front
 extern char home_open[ID_SIZE]; // the app to open
 extern bool home_ours;          // a page of ours covers Sony's: Engram has nothing to move
+extern bool home_page;          // our own page is the one in use
+Widget *home_host(void);        // where the panel, the news and the start animation go
 extern bool home_front;         // it has the buttons and the finger
 extern bool home_hide;          // with an app in its place: black instead of the bubbles
 
@@ -258,6 +262,13 @@ extern Job job;
 // ---- glue.cpp (Paf), or tests/host.c ----
 enum { BUSY_POS = 1, BUSY_SCALE = 2, BUSY_COLOR = 4 };
 Widget *w_home(void); // the home page, NULL if it isn't there
+// A page of our own above it, with memory for pictures of its own. Opened once, while SceShell starts
+bool w_page_open(void);      // main.c, from the hook
+Widget *w_page(void);        // what its widgets hang from, NULL if it could not be opened
+void w_page_show(bool on);
+void w_away(Widget *w, bool away); // SceShell's: neither seen, touched nor selected
+extern const int page_rco_size;
+extern const uint8_t page_rco[];
 Widget *w_child(Widget *w, int i);
 Widget *w_parent(Widget *w);
 int w_count(Widget *w);

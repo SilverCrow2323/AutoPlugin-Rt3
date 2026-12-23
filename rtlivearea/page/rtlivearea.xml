@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The page RtLiveArea draws on. Built by page/build.py, which puts it in src/page_rco.c.
+     Paf measures from the middle of the screen, y up. Letters are in points: 15 are 20 px. -->
+<resource version="0.2.4" type="normal" id="rtlivearea_plugin">
+  <pagetable>
+    <page id="rla_page">
+      <plane style="rla_plane" id="rla_root">
+        <layout_hint size="0, 0" />
+      </plane>
+    </page>
+  </pagetable>
+  <styletable>
+    <style_plane color="1, 1, 1, 0" planeobj="rla_plane_obj" id="rla_plane">
+      <planeobj id="rla_plane_obj" />
+    </style_plane>
+    <style_text textobj="rla_centre_obj" id="rla_centre">
+      <textobj font_size="20" color="1, 1, 1, 1" align_x="1" align_y="1" text_align="1" word_wrap="0" shadow="12" shadow_color="0.05, 0.05, 0.08, 1" id="rla_centre_obj" />
+    </style_text>
+    <style_text textobj="rla_left_obj" id="rla_left">
+      <textobj font_size="15" color="1, 1, 1, 1" align_x="0" align_y="1" text_align="0" word_wrap="0" shadow="12" shadow_color="0.05, 0.05, 0.08, 1" id="rla_left_obj" />
+    </style_text>
+    <style_text textobj="rla_big_obj" id="rla_big">
+      <textobj font_size="32" color="1, 1, 1, 1" align_x="1" align_y="1" text_align="1" word_wrap="0" shadow="12" shadow_color="0.05, 0.05, 0.08, 1" id="rla_big_obj" />
+    </style_text>
+  </styletable>
+  <stringtable />
+  <texturetable />
+  <filetable />
+</resource>
