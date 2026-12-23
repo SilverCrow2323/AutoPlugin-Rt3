@@ -25,8 +25,8 @@ def library():
     lib = C.CDLL(copy); P = C.c_void_p; F = C.c_float
     lib.h_new.restype = lib.h_kid.restype = P; lib.h_new.argtypes = [P, C.c_uint32, F, F, F]; lib.h_kid.argtypes = [P, C.c_int]
     lib.h_get.restype = F; lib.h_get.argtypes = [P, C.c_int]; lib.h_id.restype = C.c_uint32; lib.h_id.argtypes = [P]
-    lib.h_pos.argtypes = [P, F, F]; lib.h_scale.argtypes = [P, F]; lib.h_text.argtypes = [P, P]
-    for f in (lib.h_root, lib.h_free, lib.h_font, lib.h_wide, lib.h_px, lib.h_style): f.argtypes = [P]
+    lib.h_turn.argtypes = [P, F]; lib.h_pos.argtypes = [P, F, F]; lib.h_scale.argtypes = [P, F]; lib.h_text.argtypes = [P, P]
+    for f in (lib.h_root, lib.h_free, lib.h_font, lib.h_wide, lib.h_px, lib.h_style, lib.h_ghost): f.argtypes = [P]
     lib.h_px.restype = P; lib.h_style.restype = C.c_uint32
     lib.h_size.argtypes = [P, F, F]; lib.h_menu.argtypes = [P]; lib.h_pic.restype = P; lib.h_pic.argtypes = [P]; lib.over_frame.argtypes = [C.POINTER(Config), C.POINTER(Names), C.c_uint32, C.POINTER(Input)]; lib.over_up.restype = C.c_bool; lib.h_engram.argtypes = [P, F]
     for f in (lib.h_busy, lib.h_visible, lib.h_focus, lib.h_state): f.argtypes = [P, C.c_int]
