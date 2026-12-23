@@ -1,5 +1,11 @@
 # Changelog
 
+## 3.0.5
+
+- **Build Boot** is gone: Tai Zeppelin already chooses the memory at start. Who installed it: AutoPlugin takes its line out of `config.txt` when it opens.
+- **Boot animation & sound**: Square shows a preview of each animation and plays each sound. *Preview of the whole start* shows animation, warning and sound together.
+- **Custom Warning** has a page: under the entry to write it, a box as large as the text shows the one in use.
+
 ## 3.0.4
 
 - **"File descriptor value too large"**: it means that the console cannot open more files. The app now closes what it does not use and tries again, says what to do, and shows how many files can be opened in *Care of the console > Battery and memories* and in the error report.

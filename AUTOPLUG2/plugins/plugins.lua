@@ -93,8 +93,6 @@ plugins = {
   crc  = 0xbd24efcd, v = "v1.1", version = "0003", link = "https://raw.githubusercontent.com/psv-plugins-archive/PocketstationUnlocker/refs/heads/master/README.md", },
 { name = "Tai Zeppelin by sirpips [SPDW Factory Lab]", guide = "taizeppelin.md", path = "taizeppelin.skprx", section = "KERNEL", top = true, replaces = {"pitstop.skprx"}, cat = "ESSENTIAL", repo = "SilverCrow2323/AutoPlugin-Rt3", shots = {"TAIZEPPELIN.png", "TAIZEPPELIN2.png"},
   desc = LANGUAGE["INSTALLP_DESC_ZEPPELIN"], KEY = "INSTALLP_DESC_ZEPPELIN", v = "v1.2 beta", version = "0003", },
-{ name = "Build Boot by sirpips [SPDW Factory Lab]", guide = "buildboot.md", path = "buildboot.skprx", section = "KERNEL", after = {"taizeppelin.skprx"}, early = true, cat = "ESSENTIAL", repo = "SilverCrow2323/AutoPlugin-Rt3", shots = {"BUILDBOOT.png", "BUILDBOOT2.png"},
-  desc = LANGUAGE["INSTALLP_DESC_BUILDBOOT"], KEY = "INSTALLP_DESC_BUILDBOOT", v = "v1.0 beta", version = "0001", },
 { name = "EmergencyMount by teakhanirons", repo = "teakhanirons/EmergencyMount", id = "EMERGENCYMOUNT.png", path = "EmergencyMount.skprx", section = "KERNEL", desc = LANGUAGE["INSTALLP_DESC_EMERGENCYMOUNT"], KEY = "INSTALLP_DESC_EMERGENCYMOUNT", cat = "ESSENTIAL",
   crc = 0xaff88dd7, v = "v1.0", version = "0001", },
 { name = "CapUnlocker by GrapheneCt", id = "CAPUNLOCKER.png", path = "CapUnlocker.skprx", section = "KERNEL", desc = LANGUAGE["INSTALLP_DESC_CAPUNLOCK"], KEY = "INSTALLP_DESC_CAPUNLOCK", cat = "ESSENTIAL",

@@ -1,4 +1,4 @@
-// Tai Zeppelin and Build Boot - drawing on a picture of 960 x 544. MIT licence.
+// Tai Zeppelin - drawing on a picture of 960 x 544. MIT licence.
 // The file that includes this has `screen`, and the buttons' names from zep.h or bb.h.
 #pragma once
 #include "font.h"

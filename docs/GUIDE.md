@@ -11,7 +11,7 @@
 - [Apps, games and memory](#apps-games-and-memory)
 - [Config and boot](#config-and-boot)
 - [RtLiveArea](#rtlivearea)
-- [Build Boot and SettingsDeploy](#build-boot-and-settingsdeploy)
+- [SettingsDeploy](#settingsdeploy)
 - [Tai Zeppelin](#tai-zeppelin)
 - [Options of the plugins](#options-of-the-plugins)
 - [Settings](#settings)
@@ -134,15 +134,11 @@ In this app, *Vita plugins > Start and LiveArea > Home screen* has the pictures 
 
 ![Android](images/launcher.png)
 
-## Build Boot and SettingsDeploy
-
-**Build Boot**: hold **X** while the Vita starts and choose the memory that becomes `ux0:`. X for this start only, Square from now on, Circle starts as usual. It needs StorageMgr, after it in `config.txt`, or YAMT.
-
-![Build Boot](images/buildboot.png)
+## SettingsDeploy
 
 **SettingsDeploy**: the menu of VitaDeploy as the last entry of the Vita's Settings. Most entries need the VitaDeploy app, which is among the apps. Those marked with ! can erase a memory or change the firmware, and ask for a switch first.
 
-Neither has been tried on a console yet.
+It has not been tried on a console yet.
 
 ## Tai Zeppelin
 

@@ -10,7 +10,7 @@ permissions:
   contents: write
 
 env:
-  VERSION: 3.0.4
+  VERSION: 3.0.5
 
 concurrency:
   group: vita-vpk-release
@@ -37,7 +37,6 @@ jobs:
           cd tests && python3 -W ignore -m unittest test_tai test_app test_upstream
           python3 ../zeppelin/tests/test_zeppelin.py
           python3 -W ignore ../rtlivearea/tests/test_rtlivearea.py
-          python3 ../buildboot/tests/test_buildboot.py
           python3 ../settingsdeploy/tests/test_settingsdeploy.py
 
       - name: Build and validate both editions

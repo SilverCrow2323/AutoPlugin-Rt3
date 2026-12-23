@@ -96,7 +96,6 @@ FILES = {
 	["plugins/bluetoothturbo_ldac.skprx"] = 33951,
 	["plugins/bluetoothturbo_settings.suprx"] = 102006,
 	["plugins/bootsound.suprx"] = 4875,
-	["plugins/buildboot.skprx"] = 31188,
 	["plugins/caffeine.suprx"] = 6087,
 	["plugins/catherineHD/catherinefbhd.suprx"] = 5535,
 	["plugins/catherinefbhd.suprx"] = 5535,

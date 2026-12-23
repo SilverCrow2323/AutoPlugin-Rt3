@@ -70,12 +70,18 @@ local function choose(ext, title)
 		end
 		ui.scrollbar(66,9*42,scroll,9)
 		ui.desc(466,items[scroll.sel].desc)
-		ui.footer({ {scancel,T("STRING_BACK")}, {saccept,T("RT_USE")} })
+		local heard = ext == "wav" and sound_playing() == paths[scroll.sel]
+		ui.footer({ {scancel,T("STRING_BACK")}, {saccept,T("RT_USE")}, {__SQUARE,T(heard and "RT_PLAY_STOP" or "RT_PLAY")} })
 		screen.flip()
 		if ui.up() then scroll:up() end
 		if ui.down() then scroll:down() end
-		if buttons.cancel then return nil end
-		if buttons.accept then return paths[scroll.sel] end
+		if buttons.cancel then sound_stop() return nil end
+		if buttons.accept then sound_stop() return paths[scroll.sel] end
+		if buttons.released.square then
+			if ext == "rcf" then anim_preview(paths[scroll.sel]) buttons.interval(10,6)
+			elseif heard then sound_stop()
+			elseif not sound_play(paths[scroll.sel]) then os.message(T("RT_PLAY_FAILED",files.nopath(paths[scroll.sel]))) end
+		end
 		vol_mp3()
 	end
 end
@@ -148,6 +154,7 @@ function bootanim_menu()
 	ui.menu(T("RT_ANIM_TITLE"), function ()
 		local a, s = anim_on(), sound_on()
 		return {
+			{ text = T("RT_PLAY_ALL"), desc = T("RT_PLAY_ALL_DESC"), funct = function () boot_preview(a and ANIM or nil, s and SOUND or nil) end },
 			{ head = T("RT_ANIM"), icon = ICON.start },
 			{ text = T("HUB_STATE"), value = a and T("HUB_STATE_ON_SHORT") or T("HUB_LINE_OFF"), desc = T("RT_ANIM_DESC"),
 				funct = function () if a then anim_disable() else anim_enable() end end },

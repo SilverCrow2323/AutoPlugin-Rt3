@@ -9,15 +9,16 @@ Same app, same Title ID `RTAP00001`: one replaces the other. [User guide](https:
 
 ## New
 
+- **Build Boot** is gone: Tai Zeppelin already chooses the memory at start. Who installed it: AutoPlugin takes its line out of `config.txt` when it opens.
+- **Boot animation & sound**: Square shows a preview of each animation and plays each sound. *Preview of the whole start* shows animation, warning and sound together.
+- **Custom Warning** has a page: under the entry to write it, a box as large as the text shows the one in use.
 - **"File descriptor value too large"**: it means that the console cannot open more files. The app now closes what it does not use and tries again, says what to do, and shows how many files can be opened in *Care of the console > Battery and memories* and in the error report.
 - **Updates**: when one cannot be put in place, the package stays in `ux0:data/`, ready to install with VitaShell.
 - **VPN for the whole Vita**: *Vita Turbo VPN* by juanjsebgarcia (experimental) among the plugins, with its switch in *Settings > Network*. *Vita tools > VPN* chooses the `.conf` profile and says what is wrong in it, so the plugin's own app is not needed.
 - New among the apps: Adrenaline Bubble Manager, VITAident, and the two that this app comes from: AutoPlugin II 2.20 and the first AutoPlugin 4.21.
 - **RtLiveArea 1.4**, simpler: one list, *LiveArea Style*, with Android, VitaFlix, PSVBBN, **OSDPS2** (after the PS2's menu: Browser, memory cards, disks), **PSP2XMB** and **Custom LiveArea**, an app of yours in place of the home screen. Only the page of the style in use has its options. The Custom style of 1.3 is gone.
 - Each style of RtLiveArea has a **start animation and sound**. Cut texts, shifted pictures in the panel and bubbles that could not be selected are fixed.
-- **Build Boot**, a new plugin: hold X at start and choose SD2Vita, the Sony memory card or the internal memory; Recovery, Zeppelin, restart, turn off.
 - **SettingsDeploy**, a new plugin: the menu of VitaDeploy inside the Vita's Settings, with Install HENkaku.
-- Tai Zeppelin 1.2 opens when Build Boot asks for it.
 - New among the apps: VitaDeploy, Emu4Vita++.
 - **Details of a plugin**: the *Guide* button is gone, there and in the menu of the plugin. The guide was already on that page.
 - None of these new parts has been tried on a console yet.

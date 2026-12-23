@@ -11,7 +11,7 @@
 - [App, giochi e memoria](#app-giochi-e-memoria)
 - [Config e avvio](#config-e-avvio)
 - [RtLiveArea](#rtlivearea)
-- [Build Boot e SettingsDeploy](#build-boot-e-settingsdeploy)
+- [SettingsDeploy](#settingsdeploy)
 - [Tai Zeppelin](#tai-zeppelin)
 - [Opzioni dei plugin](#opzioni-dei-plugin)
 - [Impostazioni](#impostazioni)
@@ -136,15 +136,11 @@ In questa app, *Plugin Vita > Avvio e LiveArea > Schermata principale* ha le imm
 
 ![Android](images/launcher.png)
 
-## Build Boot e SettingsDeploy
-
-**Build Boot**: tieni **X** mentre la Vita si avvia e scegli la memoria che diventa `ux0:`. X solo per questo avvio, Quadrato da ora in poi, Cerchio avvio normale. Serve StorageMgr, dopo di lui in `config.txt`, oppure YAMT.
-
-![Build Boot](images/buildboot.png)
+## SettingsDeploy
 
 **SettingsDeploy**: il menu di VitaDeploy come ultima voce delle Impostazioni della Vita. Quasi tutte le voci richiedono l'app VitaDeploy, che è tra le app. Quelle con ! possono cancellare una memoria o cambiare firmware, e chiedono prima di accendere un interruttore.
 
-Nessuno dei due è ancora stato provato su console.
+Non è ancora stato provato su console.
 
 ## Tai Zeppelin
 

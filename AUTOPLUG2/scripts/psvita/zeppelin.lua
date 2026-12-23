@@ -144,14 +144,13 @@ local function record()
 	for i=1, #plugins do if plugins[i].path == FILE then return plugins[i] end end
 end
 
--- Both menus of the start, this one and Build Boot's, read their language from a file
-function boot_language(dir)
+-- The menu of the start reads its language from a file
+function zeppelin_language()
 	local want = BOOT_LANGS[__LANG] or "en"
-	if files.exists(dir.."lang.txt") and files.read(dir.."lang.txt") == want then return end
-	files.mkdir(dir)
-	files.write(dir.."lang.txt", want)
+	if files.exists(DIR.."lang.txt") and files.read(DIR.."lang.txt") == want then return end
+	files.mkdir(DIR)
+	files.write(DIR.."lang.txt", want)
 end
-function zeppelin_language() boot_language(DIR) end
 
 function zeppelin_menu()
 	ui.menu(T("RT_PS"), function ()
@@ -191,7 +190,11 @@ end
 function zeppelin_start()
 	-- beta 6 and 7 had it under another name
 	if tai.find("KERNEL","pitstop.skprx") then plugins_installation(record(), { quiet = true }) tai.sync() end
-	if tai.find("KERNEL","buildboot.skprx") then boot_language("ur0:tai/buildboot/") end
+	-- Build Boot was only in 3.0.4: Tai Zeppelin chooses the memory too. Its file goes after its line is out
+	if tai.find("KERNEL","buildboot.skprx") then
+		tai.del("KERNEL","buildboot.skprx") tai.sync()
+		rt_log("- Build Boot")
+	elseif files.exists("ur0:tai/buildboot.skprx") then files.delete("ur0:tai/buildboot.skprx") end
 	if not zeppelin_on() then return end
 	zeppelin_language()
 	local log = zeppelin_log(1)

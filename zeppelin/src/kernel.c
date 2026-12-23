@@ -218,7 +218,7 @@ int module_start(SceSize argc, const void *args) {
 
 	// Square opens the text version, R + Square the one with graphics
 	if (held & B_SQUARE) { why = WHY_KEYS; tui = !(held & B_R); }
-	else if (io_read(DIR "open.txt", &ask, 1) >= 0) why = WHY_KEYS;       // Build Boot asked for the menu, once
+	else if (io_read(DIR "open.txt", &ask, 1) >= 0) why = WHY_KEYS;       // another program asked for the menu, once
 	else if (prev.exists && prev.open >= 0) why = WHY_STUCK;
 	else if (prev.exists && !prev.done && !prev2_done) why = WHY_LOOP;
 	io_remove(DIR "open.txt");

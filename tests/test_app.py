@@ -1,6 +1,6 @@
 """Whole app on a fake Vita: every plugin of the catalogue is installed and removed."""
 import os,re,subprocess,sys,unittest
-from vita_ui import App
+from vita_ui import App,SRC
 import taihen_real as real
 ROOT=os.path.join(os.path.dirname(os.path.abspath(__file__)),'..')
 BASE="*KERNEL\nur0:tai/mine.skprx\n#ur0:tai/off.skprx\n\n*main\nur0:tai/henkaku.suprx\n\n*NPXS10015\nur0:tai/henkaku.suprx\nur0:tai/yamt.suprx\n\n*NPXS10016\nur0:tai/henkaku.suprx\n\n*ALL\nur0:tai/other.suprx\n"
@@ -68,6 +68,34 @@ class Standard(Base):
         for o in list(v.g.psp_catalog.values()):
             with self.subTest(o.file): self.assertTrue(v.g.psp_install(1,o),v.msgs); self.assertEqual(v.log,[])
         v.write('ur0:tai/boot_config.txt','load\tos0:x\n'); self.assertTrue(v.g.anim_enable('resources/bootanim/Falo.rcf'),v.msgs); self.assertEqual(os.path.getsize(v.path('ur0:tai/boot.rcf')),int(self.files()['bootanim/Falo.rcf']))
+    def previews(self,**k):
+        """The app with pictures made of pixels, and sounds that remember what they played."""
+        v=self.app(**k); v.raw=[]
+        def data(p):
+            from PIL import Image
+            b=p.encode('latin-1'); v.raw.append(b); n=f'ux0:data/f{len(v.raw)}.png'; w,h=v.size; Image.frombytes('RGBA',(w,h),b).save(v.path(n)); return n
+        def size(w,h): v.size=(int(w),int(h))
+        v.g['DATA'],v.g['SIZE']=data,size
+        v.lua.execute('PLAYED={} image.new=function(w,h) SIZE(w,h) local i=image.load("imgs/back1.png") i.w,i.h=w,h return i end image.data=function(i,d) i.p=DATA(d) end sound.load=function(p) return {p=p,play=function(s,c) PLAYED[#PLAYED+1]=p..c end,stop=function() PLAYED[#PLAYED+1]="stop" end,vol=function() end} end os.toucs2=function(t) return UCS(t) end')
+        v.g['UCS']=lambda t: t.encode('latin-1').decode('utf-8').encode('utf-16-le').decode('latin-1'); return v
+    def test_preview_of_an_animation(self):
+        import gzip,struct
+        for name in ('Falo','Glitch'):
+            v=self.previews(); p=f'resources/bootanim/{name}.rcf'; b=open(os.path.join(SRC,p),'rb').read(); n=struct.unpack('<i',b[13:17])[0]; at=21; real=[]
+            for _ in range(n): z=struct.unpack('<I',b[at:at+4])[0]; real.append(gzip.decompress(b[at+4:at+4+z])); at+=4+z
+            v.play(f'anim_preview("{p}")',['']*200+['cancel']); every=-(-n*640*368*4//(24*1024*1024)); self.assertEqual(v.raw,real[::every]); self.assertEqual(v.log,[]); self.assertFalse(v.lua.eval('files.exists("ux0:data/AUTOPLUGRT/anim/")'))
+            for cut in (0,10,24,30,len(b)//2,len(b)-3):  # a damaged file never stops the app
+                v=self.previews(); open(v.path('ux0:data/bad.rcf'),'wb').write(b[:cut]); v.play('anim_preview("ux0:data/bad.rcf")',['','cancel']); self.assertTrue(v.raw or v.msgs,cut)
+            v=self.previews(); bad=bytearray(b); bad[60:90]=bytes(30); open(v.path('ux0:data/bad.rcf'),'wb').write(bad); v.play('anim_preview("ux0:data/bad.rcf")',['','cancel']); self.assertTrue(v.msgs)
+    def test_preview_in_the_lists(self):
+        v=self.previews(); v.play('bootanim_menu()',['down']*2+['accept','square','','','cancel','cancel','cancel']); self.assertTrue(v.raw)
+        v=self.previews(); v.play('bootanim_menu()',['down']*4+['accept','square','down','square','square','cancel','cancel']); t=list(v.g.PLAYED.values()); self.assertTrue(t[0].endswith('.wav4')); self.assertEqual(t[1],'stop'); self.assertTrue(t[2].endswith('.wav4')); self.assertNotEqual(t[0],t[2]); self.assertEqual(t[-1],'stop'); self.assertIsNone(v.g.sound_playing())
+    def test_preview_of_the_whole_start(self):
+        v=self.previews(); v.play('boot_preview()',['']*400); self.assertEqual((v.raw,list(v.g.PLAYED.values())),([],[]))
+        v=self.previews(); self.add(v,'CUSTOMWARNING'); v.lua.execute('OSK="Ciao, sono la Vita di P."'.encode().decode('latin-1')); v.play('custom_warning()',['','accept','','cancel']); v.play('boot_preview("resources/bootanim/Falo.rcf","resources/bootanim/Sound_8bit.wav")',['']*900); self.assertTrue(v.raw); t=list(v.g.PLAYED.values()); self.assertTrue(t[0].endswith('Sound_8bit.wav4')); self.assertEqual(t[-1],'stop'); self.assertAlmostEqual(v.g.wav_seconds('resources/bootanim/Sound_8bit.wav'),1.2,1)
+    def test_custom_warning_text(self):
+        for t in ('Ciao','È già l\'ora: ドルフィン 🐬','due\nrighe','parola '*80):
+            v=self.previews(); self.assertIsNone(v.g.warning_text()); v.g['OSK']=t.encode().decode('latin-1'); v.play('custom_warning()',['','accept','','cancel']); self.assertEqual(v.g.warning_text(),t.encode().decode('latin-1')); self.assertEqual(open(v.path('ur0:tai/custom_warning.txt'),'rb').read(),b'\xff\xfe'+t.encode('utf-16-le')); self.assertTrue(v.g.change)
     def test_offline_or_cut_files_change_nothing(self):
         for how in ('net','cut'):
             v=self.app(standard=True); f=v.fetch
@@ -392,10 +420,9 @@ class Look(Base):
     def test_livearea_custom(self):
         v=self.app(BASE); F='ur0:data/rtlivearea/config.txt'; v.play('livearea_menu()',['accept']+['down']*6+['accept','cancel','cancel','cancel']); self.assertIsNone(v.g.livearea_get('style'))  # none chosen, nothing changes
         v.play('livearea_menu()',['accept']+['down']*6+['accept','down','accept','cancel','cancel','cancel']); t=sorted((n.lower(),i) for i,n in GAMES if not i.startswith('NPXS') and len(i)==9); self.assertEqual((v.g.livearea_get('style'),v.g.livearea_get('launcher')),('6',t[1][1]))
-    def test_buildboot_and_the_driver(self):
-        v=self.app(BASE,files=['ur0:tai/mine.skprx']); self.assertTrue(self.add(v,'BUILDBOOT')); self.assertIn('*KERNEL\nur0:tai/buildboot.skprx\n',self.cfg(v)); v.g.zeppelin_start(); self.assertEqual(v.read('ur0:tai/buildboot/lang.txt'),'it'); self.assertEqual(v.g.driver_position(),2)
-        self.assertTrue(self.add(v,'ZEPPELIN')); self.assertIn('*KERNEL\nur0:tai/taizeppelin.skprx\nur0:tai/buildboot.skprx\n',self.cfg(v)); self.assertEqual(v.g.driver_position(),3)
-        v=self.app(BASE); self.add(v,'ZEPPELIN'); self.add(v,'BUILDBOOT'); self.assertIn('*KERNEL\nur0:tai/taizeppelin.skprx\nur0:tai/buildboot.skprx\n',self.cfg(v)); v=self.app(BASE); self.assertEqual(v.g.driver_position(),1)
+    def test_build_boot_goes_away(self):
+        v=self.app(BASE.replace('*KERNEL\n','*KERNEL\nur0:tai/buildboot.skprx\n',1) if '*KERNEL\n' in BASE else '*KERNEL\nur0:tai/buildboot.skprx\n'+BASE); v.write('ur0:tai/buildboot.skprx','x'); v.g.zeppelin_start(); self.assertNotIn('buildboot',self.cfg(v)); self.assertTrue(v.lua.eval('files.exists("ur0:tai/buildboot.skprx")')); v.g.zeppelin_start(); self.assertFalse(v.lua.eval('files.exists("ur0:tai/buildboot.skprx")'))
+        v=self.app(BASE); self.assertEqual(v.g.driver_position(),1); self.add(v,'ZEPPELIN'); self.assertEqual(v.g.driver_position(),2)
     def test_settingsdeploy(self):
         v=self.app(BASE); v.g['__VERSION']='3.65'; self.assertTrue(self.add(v,'SETTINGSDEPLOY')); c=self.cfg(v); self.assertEqual(c.count('ur0:tai/settingsdeploy.suprx'),2); self.assertRegex(c,r'\*NPXS10015\n(ur0:.*\n)*ur0:tai/settingsdeploy.suprx')
     def test_livearea_downloads(self):
@@ -656,7 +683,7 @@ class Storage(Base):
         self.assertNotIn('<h1',t); self.assertNotIn('shields',t); self.assertNotIn('https://q',t); self.assertIn('Uno & **due**',t); self.assertIn('<keep> &amp;',t); self.assertIn('fine',t); self.assertNotIn('\xf0',t)
         self.assertIsNone(f('\n<!DOCTYPE html>\n<html lang="en">'))
         for p in v.g.plugins.values():
-            if p.path in ('taizeppelin.skprx','rtlivearea.suprx','buildboot.skprx'): self.assertIsNone(p.link); self.assertGreaterEqual(len(list(p.shots.values())),2); [self.assertTrue(os.path.exists(os.path.join(os.path.dirname(__file__),'../screenshots',n))) for n in p.shots.values()]
+            if p.path in ('taizeppelin.skprx','rtlivearea.suprx'): self.assertIsNone(p.link); self.assertGreaterEqual(len(list(p.shots.values())),2); [self.assertTrue(os.path.exists(os.path.join(os.path.dirname(__file__),'../screenshots',n))) for n in p.shots.values()]
     def test_ps_button(self):
         """It waits only while config.txt differs from the one found at the start"""
         v=self.app(); v.lua.execute('CONFIG_START=table.concat(tai.raw,"\\n") change=true ReloadConfig=false'); self.assertFalse(v.g.config_touched()); v.lua.execute('tai.put("main","ur0:tai/x.suprx")'); self.assertTrue(v.g.config_touched()); v.lua.execute('change=false'); self.assertFalse(v.g.config_touched())

@@ -4,12 +4,12 @@
 
 > Written by `scripts/release/make_docs.py`: do not edit it by hand.
 
-**258** PS Vita plugins, **32** PSP plugins for Adrenaline and **44** apps and installers. A plugin in this list may not suit
+**257** PS Vita plugins, **32** PSP plugins for Adrenaline and **44** apps and installers. A plugin in this list may not suit
 every firmware or model: the app checks the known limits and conflicts before it installs anything. *Older* means that a better version is in the list too.
 
 ## PS Vita
 
-- [Essentials](#essentials) (27)
+- [Essentials](#essentials) (26)
 - [Home screen](#home-screen) (42)
 - [Display](#display) (21)
 - [Performance](#performance) (22)
@@ -25,7 +25,6 @@ every firmware or model: the app checks the known limits and conflicts before it
 | --- | --- | --- |
 | [0syscall6 by SKGleba](https://github.com/SKGleba/0syscall6) | A tool that patches Playstation Vita's lv0's secure_kernel's syscall 6 (SELF/RVK checks) | `0syscall6.skprx` |
 | [Adrenaline by TheOfficialFloW (Fix double touch)](https://github.com/TheOfficialFloW/Adrenaline) | Allows you to run adrenaline with a single touch. Note: Adrenaline´s latest version must be installed | `adrenaline_kernel.skprx` |
-| [Build Boot by sirpips [SPDW Factory Lab]](https://github.com/SilverCrow2323/AutoPlugin-Rt3) | Hold X while the Vita starts and choose the memory: SD2Vita, Sony memory card or internal. Also Recovery, Zeppelin, restart and turn off. It needs StorageMgr or YAMT. | `buildboot.skprx` |
 | [CapUnlocker by GrapheneCt](https://github.com/GrapheneCt/CapUnlocker) | Unlocks some non-game capabilities for PS Vita homebrew apps. | `CapUnlocker.skprx` |
 | [Download Enabler by TheOfficialFloW (VitaTweaks)](https://github.com/TheOfficialFloW/VitaTweaks) | Download files through your browser | `download_enabler.suprx` |
 | [EmergencyMount by teakhanirons](https://github.com/teakhanirons/EmergencyMount) | This plugin provides a brick protection for Vita. Simply hold triangle on boot and you will be presented with a menu to mount partitions (the same ones as Vitashell plus... | `EmergencyMount.skprx` |

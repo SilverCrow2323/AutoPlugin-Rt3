@@ -423,7 +423,6 @@ local function position(obj, section)
 	local above = type(obj.after) == "table" and obj.after or { obj.after } -- the first of them that is there
 	for i=1, #above do pos = pos or below_header(above[i], 1) end
 	if obj.before then pos = pos or below_header(obj.before, 0) end
-	if obj.early then pos = pos or 1 end
 	-- YAMT replaces a whole Settings page: it has to stay last there
 	if not pos and section == "NPXS10015" then pos = below_header("yamt.suprx", 0) end
 	return pos
@@ -435,14 +434,11 @@ local function put_line(obj, section, line)
 	mark(section)
 end
 
--- Where a memory driver goes in *KERNEL: first, but below our two menus, which have to come before it
+-- Where a memory driver goes in *KERNEL: first, but below Tai Zeppelin, which has to come before it
 function driver_position()
-	local sect, pos = tai.gameid["KERNEL"], 1
-	for _, file in ipairs({ "taizeppelin.skprx", "buildboot.skprx" }) do
-		local idx = sect and tai.find("KERNEL",file)
-		if idx then pos = math.max(pos,sect.prx[idx].line - sect.line[1] + 1) end
-	end
-	return pos
+	local sect = tai.gameid["KERNEL"]
+	local idx = sect and tai.find("KERNEL","taizeppelin.skprx")
+	return idx and sect.prx[idx].line - sect.line[1] + 1 or 1
 end
 
 function plugin_put_line(section, line) put_line({}, section, line) end

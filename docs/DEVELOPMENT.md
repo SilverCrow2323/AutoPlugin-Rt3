@@ -17,7 +17,6 @@ The app is written in Lua and runs on [ONElua](https://github.com/ONElua) (`eboo
 | `screenshots/`, `font/`, `vpks/`, `Translations/` | Read online by the app, not in the VPK |
 | `scripts/release/` | Build, checks, daily sync |
 | [`zeppelin/`](../zeppelin/README.md) | Source of Tai Zeppelin, in C. The built file is in `AUTOPLUG2/resources/plugins` |
-| [`buildboot/`](../buildboot/README.md) | Source of Build Boot, in C. It draws with `zeppelin/src/draw.h` |
 | [`settingsdeploy/`](../settingsdeploy/README.md) | Source of SettingsDeploy, in C |
 | [`rtlivearea/`](../rtlivearea/README.md) | Source of RtLiveArea, in C and C++ |
 | `tests/` | The app on a simulated Vita |
@@ -63,7 +62,6 @@ Raise `version` when the files of a plugin change: that is what offers the updat
 cd tests && python3 -m unittest test_tai test_app test_upstream
 python3 ../zeppelin/tests/test_zeppelin.py
 python3 ../rtlivearea/tests/test_rtlivearea.py
-python3 ../buildboot/tests/test_buildboot.py
 python3 ../settingsdeploy/tests/test_settingsdeploy.py
 ```
 
@@ -72,8 +70,8 @@ Every plugin of the list is installed and removed on a simulated console. What i
 ## Build
 
 ```sh
-python3 scripts/release/build_vpk.py --version 3.0.4 --edition standard --output dist
-python3 scripts/release/build_vpk.py --version 3.0.4 --edition full --output dist
+python3 scripts/release/build_vpk.py --version 3.0.5 --edition standard --output dist
+python3 scripts/release/build_vpk.py --version 3.0.5 --edition full --output dist
 ```
 
 The Standard edition leaves out the plugin files listed in `AUTOPLUG2/plugins/files.lua` and downloads them from the `master` branch: publish the sources before a Standard VPK. `sce_sys/package` must not exist, because a `head.bin` with another Title ID stops the install at 99%.

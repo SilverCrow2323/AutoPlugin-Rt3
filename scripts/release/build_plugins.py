@@ -7,9 +7,8 @@ import json,re,sys,zipfile,hashlib
 from pathlib import Path
 ROOT=Path(__file__).resolve().parents[2]; APP=ROOT/'AUTOPLUG2'
 PLUGINS={
-    'taizeppelin':dict(name='Tai Zeppelin',guide='taizeppelin.md',readme='zeppelin/README.md',licence='zeppelin/LICENSE',tried='1.1 has run on a PS Vita 1000 (OLED), firmware 3.65 Ensō, also during the start. 1.2 only adds that Build Boot can open it.'),
+    'taizeppelin':dict(name='Tai Zeppelin',guide='taizeppelin.md',readme='zeppelin/README.md',licence='zeppelin/LICENSE',tried='1.1 has run on a PS Vita 1000 (OLED), firmware 3.65 Ensō, also during the start. 1.2 only adds that another program can open it at the next start.'),
     'rtlivearea':dict(name='RtLiveArea',guide='rtlivearea.md',readme='rtlivearea/README.md',licence='rtlivearea/LICENSE',tried='1.2 has run on a PS Vita 1000 (OLED), firmware 3.65 Ensō. **What came after has only passed the tests on a PC.**'),
-    'buildboot':dict(name='Build Boot',guide='buildboot.md',readme='buildboot/README.md',licence='buildboot/LICENSE',tried='**It has only passed the tests on a PC and on an emulated ARM CPU.**'),
     'settingsdeploy':dict(name='SettingsDeploy',guide='settingsdeploy.md',readme='settingsdeploy/README.md',licence='settingsdeploy/LICENSE',tried='**It has only passed the tests on a PC and on an emulated ARM CPU.**'),
 }
 def record(key):
@@ -21,7 +20,7 @@ def build(key,out):
     p,r=PLUGINS[key],record(key); file=one(r,'path'); ver=re.search(r'\d+(\.\d+)+',one(r,'v'))[0]
     m=re.search(r'\bsections = \{([^}]*)\}',r); sections=[one(r,'section')]+(re.findall(r'"([^"]+)"',m[1]) if m else [])
     lines='\n'.join('*%s\nur0:tai/%s'%(s,file) for s in sections); data=(APP/'resources/plugins'/file).read_bytes()
-    first='\n`taizeppelin.skprx` goes on the first line under `*KERNEL`.\n' if 'top = true' in r else '\n`buildboot.skprx` goes under `*KERNEL` above `storagemgr.skprx`, and below `taizeppelin.skprx` if you have it.\n' if 'early = true' in r else ''
+    first='\n`taizeppelin.skprx` goes on the first line under `*KERNEL`.\n' if 'top = true' in r else ''
     howto=f'''Copy `{file}` to `ur0:tai/`, add these lines to `ur0:tai/config.txt` and restart. Keep a copy of `config.txt` on a PC first.
 {first}
 ```

@@ -9,25 +9,6 @@
 	Collaborators: BaltazaR4 & Wzjk.
 ]]
 
-function custom_warning()
-
-	local text = osk.init(LANGUAGE["INSTALLP_OSK_TITLE"], LANGUAGE["INSTALLP_OSK_TEXT"])
-	if not text then return end
-
-	local fp = io.open(path_tai.."custom_warning.txt", "wb")
-	if fp then
-		fp:write(string.char(0xFF)..string.char(0xFE))
-		fp:write(os.toucs2(text))
-		fp:close()
-		files.delete("ux0:tai/custom_warning.txt")
-		files.delete("uma0:tai/custom_warning.txt")
-		if os.message(LANGUAGE["RESTART_QUESTION"],1) == 1 then
-			change = true
-			exit_bye_bye()
-		end
-	end
-end
-
 function custom_trimpose()
 
 	local text = osk.init(LANGUAGE["TRANSIMPOSE_OSK_TITLE"], 125, 3, __OSK_TYPE_NUMBER, __OSK_MODE_TEXT)
@@ -50,6 +31,7 @@ function custom_trimpose()
 	end
 end
 
+dofile("scripts/psvita/bootpreview.lua")
 dofile("scripts/psvita/bootanim.lua")
 dofile("scripts/psvita/quickedit.lua")
 dofile("plugins/waves.lua")
