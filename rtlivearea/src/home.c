@@ -48,7 +48,7 @@ typedef struct {
 int home_config_changed;
 char home_open[ID_SIZE];
 volatile uint32_t pad_strip, pad_inject;
-bool home_showing, home_front, home_ours;
+bool home_showing, home_front, home_ours, home_hide;
 int text_font;
 static Track tracks[TRACKS];
 static int track_count, logs;
@@ -227,8 +227,8 @@ static bool move(const Scene *v, Widget *w) {
 	int i = index_of(c, v->mask, grid_slot(t->bx, t->by));
 	bool selected = v->has && i == v->cursor;
 	Place to = layout_place(c, i, count_of(c, v->mask), v->cursor);
-	if (c->view != VIEW_VITA) {
-		if (selected && !view_follows(c->view)) to.s *= 1 + 0.12f * c->zoom;
+	if (c->view != VIEW_VITA || c->shape) { // Sony's own light is under our picture
+		if (selected && !view_follows(c->view)) to.s *= 1 + 0.12f * (c->zoom || c->view != VIEW_VITA ? c->zoom : 1);
 		if (v->has && !selected) to.a *= 1 - 0.3f * c->dim;
 	}
 	// A new selection, or a new view: it glides there. Everything else that moves is Engram's
@@ -304,10 +304,12 @@ static Widget *text_layer(Widget *holder, bool make) {
 	w_set_size(layer, 0, 0);
 	w_set_alpha(layer, 0);
 	w_set_pos(layer, 0, 0);
+	w_ghost(layer, true);
 	alpha_set = 0;
 	for (int i = 0; i < T_COUNT; i++) {
 		Widget *t = w_new(layer, "text", TEXT_ID + i, i >= T_SIDE && i < T_CAPTION ? STYLE_LEFT : i == T_CLOCK ? STYLE_BIG : STYLE_CENTRE);
 		if (!t) { layer_failed = true; log_line("no text widget %d\n", i); return layer; }
+		w_ghost(t, true);
 		w_set_alpha(t, 0);
 	}
 	log_line("texts: layer made\n");
@@ -315,6 +317,8 @@ static Widget *text_layer(Widget *holder, bool make) {
 }
 
 void place_text(Widget *t, float x, float y, float s, float a) {
+	float tall = w_size(t)[1];
+	if (tall == TALL_CENTRE) y += 17.0f * s; else if (tall == TALL_QUICK) y += 21.0f * s;
 	const float *p = w_pos(t), *k = w_scale(t);
 	if (!same(p[0], x) || !same(p[1], y)) w_set_pos(t, x, y);
 	if (!same_scale(k[0], s)) w_set_scale(t, s, s);
@@ -326,7 +330,7 @@ void write_text(Widget *t, const Name *name, float width, float s, bool side, in
 	uint16_t text[NAME_MAX + 4];
 	int len = names_fit(name, width / (s * (side ? 1.08f : 1.4f)), text);
 	text[len] = 0;
-	w_set_size(t, width / s + (side ? 60.0f : 120.0f), side ? 40.0f : 54.0f); // before the text, which is laid out in it
+	w_set_size(t, width / s + (side ? 60.0f : 120.0f), side ? TALL_LEFT : TALL_CENTRE); // before the text, which is laid out in it
 	w_set_text(t, text, len);
 	w_font(t, text_font, len);
 	w_set_color(t, COLORS[color][0], COLORS[color][1], COLORS[color][2], 1);
@@ -337,7 +341,7 @@ void write_plain(Widget *t, const char *s, float width, float height, int color)
 	while (s[len]) len++;
 	len = utf8_to_16(s, len, text, 60);
 	text[len] = 0;
-	w_set_size(t, width, height);
+	w_set_size(t, width, height > 60 ? TALL_BIG : TALL_CENTRE);
 	w_set_text(t, text, len);
 	w_font(t, text_font, len);
 	w_set_color(t, COLORS[color][0], COLORS[color][1], COLORS[color][2], 1);
@@ -581,7 +585,7 @@ static void stand(Widget *own, int n) {
 
 static bool anew; // another style, or font: everything of ours goes away and is written again
 static void desk_frame_or_launcher(Config *cfg, const Names *names, uint32_t gen, const Input *in, Widget *holder, bool on, bool front, float ox, float oy) {
-	bool launcher = cfg->pages == PAGES_BOARD, one = cfg->pages == PAGES_ONE, show = cfg->pages == PAGES_FLIX || cfg->pages == PAGES_BBN;
+	bool launcher = cfg->pages == PAGES_BOARD, one = cfg->pages == PAGES_ONE, show = cfg->pages == PAGES_FLIX || cfg->pages == PAGES_BBN || cfg->pages == PAGES_OSD;
 	if (anew) {
 		static const uint32_t OURS[5] = {DESK_LAYER, BOARD_LAYER, BOARD_LAYER + 1, MENU_LAYER, SHOW_LAYER};
 		for (int i = 0; i < 5; i++) if (kid(holder, OURS[i])) w_set_alpha(kid(holder, OURS[i]), 0);
@@ -652,6 +656,7 @@ void home_frame(Config *own, const Names *names, uint32_t gen, const Input *give
 	Config *cfg = &effective;
 	home_config = own;
 	config_style(own, cfg);
+	if (cfg->pages == PAGES_APP && !home_hide) cfg->pages = PAGES_SONY;
 	frame++;
 	text_font = own->style == STYLE_ANDROID ? own->a_font : own->style == STYLE_FLIX ? own->f_font : own->style == STYLE_BBN ? own->b_font : 0;
 	text_font = text_font ? text_font + 1 : 0;
@@ -714,11 +719,11 @@ void home_frame(Config *own, const Names *names, uint32_t gen, const Input *give
 	calm = in_front ? calm + 1 : 0;
 	home_front = in_front = calm > 8;
 	if (own->combo && home_front && (given->buttons & PAD_SELECT) && (pressed & (0x20 | 0x80))) { // SELECT + right or left: the next style
-		own->style = (own->style + (pressed & 0x20 ? 1 : STYLE_COUNT - 1)) % STYLE_COUNT;
+		own->style = style_next(own->style, pressed & 0x20 ? 1 : -1);
 		home_config_changed = 1;
 		over_toast(STYLE_NAMES[text_language ? 1 : 0][own->style]);
 	}
-	bool desk = cfg->pages && names && names->count && !edit && !folder && !in->stop;
+	bool desk = cfg->pages && (cfg->pages == PAGES_APP || (names && names->count)) && !edit && !folder && !in->stop;
 
 	if (frame % 15 == 0 || in->stop) {
 		bool hide = (cfg->dots || desk) && !in->stop && !edit;

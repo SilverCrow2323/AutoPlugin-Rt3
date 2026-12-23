@@ -116,7 +116,7 @@ function change_lang()
 				official, user, s = nil,nil, nil
 
 				-- Official Translations
-				official,s = loadfile("lang/"..tb[scroll.sel].file..".lua")
+				official,s = load_code("lang/"..tb[scroll.sel].file..".lua")
 				if not official then
 					if s then
 						os.dialog("\n"..s.."\n\n\n"..LANGUAGE["SYSTEM_ERROR_REPO"].."\n\n"..LANGUAGE["SYSTEM_ERROR_FIX"], LANGUAGE["SYSTEM_ERROR"])
@@ -128,7 +128,7 @@ function change_lang()
 
 				-- User Translations
 				if files.exists("ux0:data/AUTOPLUGRT/lang/"..tb[scroll.sel].file..".lua") then
-					user,s = loadfile("ux0:data/AUTOPLUGRT/lang/"..tb[scroll.sel].file..".lua")
+					user,s = load_code("ux0:data/AUTOPLUGRT/lang/"..tb[scroll.sel].file..".lua")
 					if not user then
 						if s then
 							os.dialog("\n"..s.."\n\n\n"..LANGUAGE["SYSTEM_ERROR_REPO"].."\n\n"..LANGUAGE["SYSTEM_ERROR_FIX"], LANGUAGE["SYSTEM_ERROR"])

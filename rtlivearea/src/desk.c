@@ -74,12 +74,12 @@ static Widget *texts(Widget *holder, bool make) {
 	w_set_size(layer, 0, 0);
 	w_set_pos(layer, 0, 0);
 	w_set_alpha(layer, 0);
-	w_deaf(layer);
+	w_ghost(layer, true);
 	for (int i = 0; i < D_COUNT; i++) {
 		Widget *t = w_new(layer, "text", DESK_ID + (uint32_t)i, i >= D_SIDE && i < D_CAPTION ? STYLE_LEFT : STYLE_CENTRE);
 		if (!t) { failed = true; log_line("no text %d for the page with all the apps\n", i); return layer; }
 		w_set_alpha(t, 0);
-		w_deaf(t);
+		w_ghost(t, true);
 	}
 	return layer;
 }

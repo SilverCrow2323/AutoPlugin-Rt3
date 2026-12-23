@@ -8,6 +8,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from test_rtlivearea import database, GRID, png, unpng
 import test_rtlivearea as T
 ENGRAM = '--engram' in sys.argv  # with Engram loaded before us
+XMB = '--xmb' in sys.argv  # with PSP2XMB as the style
 SETTINGS = '--settings' in sys.argv  # as loaded in Sony's Settings app
 d = open(sys.argv[1], 'rb').read(); u32 = lambda b, o: struct.unpack_from('<I', b, o)[0]
 eo, po = struct.unpack_from('<QQ', d, 0x40); si = struct.unpack_from('<Q', d, 0x58)[0]; segs = []
@@ -91,7 +92,7 @@ def fmt(a):
         i += 1
     uc.mem_write(a[0], out.encode()[:a[1] - 1] + b'\0'); return len(out)
 def tai_info(a):
-    if ENGRAM and cstr(a[0]) == 'engram': return 0
+    if ENGRAM and cstr(a[0]) == 'engram' or cstr(a[0]) in state.get('modules', ()): return 0
     if cstr(a[0]) != ('SceSettings' if SETTINGS else 'SceShell'): return -1
     uc.mem_write(a[1] + 8, struct.pack('<I', 0x5549BF1F)); return 0
 hooked = {}
@@ -118,7 +119,7 @@ opened, surfaces = [], {}
 def stack(n): return struct.unpack(f'<{n}I', uc.mem_read(uc.reg_read(UC_ARM_REG_SP), 4 * n))
 def ctor(a): w, h = a[2], a[3]; mode, order, x, y, z = stack(5); assert a[1] == 0x91234560 and 1 <= w <= 256 and 1 <= h <= 256 and mode in (0, 4) and (order, x, y, z & 255) == (1, 1, 1, 0), (w, h, mode, order); surfaces[a[0]] = 0; shapes[a[0]] = (w, h, mode); return a[0]
 def points(a): w, h, mode = shapes[a[0]]; line, level = stack(2); assert surfaces[a[0]] == 1 and a[1] == 0 and a[3] == 1 and line == w * (4 if mode == 4 else 2) and level == 0; uc.mem_read(a[2], line * h); return 0
-def texture(a): x = u32(uc.mem_read(a[1], 4), 0); assert surfaces[x] >= 1 and a[2] == 0 and a[3] == 0; pictures[a[0]] = shapes[x]; return 0
+def texture(a): x = u32(uc.mem_read(a[1], 4), 0); assert surfaces[x] >= 1 and a[2] == 0 and a[3] == 0; pictures[a[0]] = shapes[x]; uc.mem_write(x + 24, struct.pack('<I', surfaces[x] + 1)); return 0
 def snprintf(a):
     out, i, s, args = '', 0, cstr(a[2]), [a[3], *stack(6)]
     while i < len(s):
@@ -133,7 +134,8 @@ def touch(a): uc.mem_write(a[1] + 12, struct.pack('<I', 0)); return 1
 ROT, regs, log_, web = 0x58, {'brightness': 32779}, [], {}
 def did(*a): log_.append(a); return 0
 def web_read(a): b = T.RSS[web['at']:web['at'] + min(a[2], 300)]; uc.mem_write(a[1], b); web['at'] += len(b); return len(b)
-CALLS = {0x5E86319A: lambda a: uc.mem_write(a[0], struct.pack('<III', 0, 0, state.get('over', 0))) or 0, 0xBF4213A3: lambda a: (uc.mem_write(a[1] + 56, struct.pack('<I', 1)) or 0) if state.get('game') and a[0] == 0xFFFFFFFD else 0x80802012, 0x2085D15D: lambda a: 87, 0x1E490401: lambda a: 0, 0x67705391: lambda a: uc.mem_write(a[1], struct.pack("<Q", 57 << 30)) or uc.mem_write(a[2], struct.pack("<Q", 12900 << 20)) or 0, 0xFF082DF0: touch, 0x6412F2D4: lambda a: opened.append(cstr(a[0])) or 0x50004, 0x003C634F: lambda a: opened.append(cstr(a[1])) or 0, 0xA91E15EE: lambda a: 0, 0xFC5CD359: lambda a: alloc(a[0]), 0x0AED177D: lambda a: 0, 0x7C8B2A63: ctor, 0xE57728C4: points, 0x29FC820B: lambda a: surfaces.update({a[0]: surfaces[a[0]] + 1}) or 1, 0x440A9334: texture, 0x56739225: lambda a: 0, 0x88AAD8BC: lambda a: 0,
+running = {}; loaded = []
+CALLS = {0x5BC341E4: lambda a: 4, 0x02DB3F5F: lambda a: state.update(sound=state.get('sound', 0) + 1) or 0, 0x69E2E6B5: lambda a: 0, 0x79F9E63A: lambda a: (uc.mem_write(a[0], struct.pack('<I', 0x2001)) or 0) if cstr(a[1]) in running else -1, 0xE853ABCB: lambda a: loaded.append(cstr(a[0])) or 55, 0x2DCC4AFA: lambda a: -1, 0x9DCB4B7A: lambda a: 0x1003, 0x5E86319A: lambda a: uc.mem_write(a[0], struct.pack('<III', 0, 0, state.get('over', 0))) or 0, 0xBF4213A3: lambda a: (uc.mem_write(a[1] + 56, struct.pack('<I', 1)) or 0) if state.get('game') and a[0] == 0xFFFFFFFD else 0x80802012, 0x2085D15D: lambda a: 87, 0x1E490401: lambda a: 0, 0x2E77B201: lambda a: 0, 0x67705391: lambda a: uc.mem_write(a[1], struct.pack("<Q", 57 << 30)) or uc.mem_write(a[2], struct.pack("<Q", 12900 << 20)) or 0, 0xFF082DF0: touch, 0x6412F2D4: lambda a: opened.append(cstr(a[0])) or 0x50004, 0x003C634F: lambda a: opened.append(cstr(a[1])) or 0, 0xA91E15EE: lambda a: 0, 0xFC5CD359: lambda a: alloc(a[0]), 0x0AED177D: lambda a: 0, 0x7C8B2A63: ctor, 0xE57728C4: points, 0x29FC820B: lambda a: surfaces.update({a[0]: surfaces[a[0]] + 1}) or 1, 0x440A9334: texture, 0x56739225: lambda a: 0, 0x88AAD8BC: lambda a: 0,
     0x8CBA03D5: lambda a: snprintf(a), 0x9FAF51CF: lambda a: surfaces.update({a[0]: surfaces[a[0]] - 1}) or 0, 0xCDE30B64: lambda a: 0x91234560, 0x67094D42: buffer, 0x2467B7D7: lambda a: 0, 0x7F98B644: lambda a: (state.get('pads', old_pad), state.update(pads=a[0]))[0],
     0x627CDA4E: color, 0x0572EDDC: clock, 0xBDB32767: motion, 0x28034AC9: lambda a: 0, 0xAF32CB1D: lambda a: 0, 0x917EA390: lambda a: 0, 0x112E0EAE: lambda a: 1, 0x16DDF3DC: reg, 0xE265498B: strstr, 0xB9D5EBDE: block, 0xB8EF5818: lambda a: uc.mem_write(a[1], struct.pack('<I', state['block'])) or 0,
     0xFDB32293: read, 0x34EFD876: write, 0xC70B8886: lambda a: 0, 0x6C60AC61: open_, 0x52315AD7: pread, 0xBCA5B623: stat, 0x9670D39F: lambda a: 0, 0xE20ED0F3: lambda a: files.pop(cstr(a[0]), 0) and 0, 0xA9C3CED6: pad,
@@ -184,7 +186,7 @@ if SETTINGS:
     files.update({D + 'apps.txt': bytearray('NPXS10003 Browser\nNPXS10015 Impostazioni\n'.encode()), D + 'icons/NPXS10003.gim': bytearray(b'G' * 7632), 'vs0:app/NPXS10015/system_settings_plugin.rco': bytearray(head + body)})
     assert call(exports[0x935CD196], 0, 0) == 0; assert set(hooked) == {0x2DCC4AFA} and not state['thread']; assert files[D + 'settings.rco'].startswith(b'RCOF') and b'G' * 7632 in files[D + 'settings.rco'] and len(files[D + 'settings.stamp']) == 8
     old(0x2DCC4AFA, 6); call(hooked[0x2DCC4AFA][0], text_at('vs0:other.suprx'), 0, 0, 0); assert len(hooked) == 1
-    call(hooked[0x2DCC4AFA][0], text_at('vs0:app/NPXS10015/system_settings_core.suprx'), 0, 0, 0); assert set(hooked) == {0x2DCC4AFA, 0x19FE55A8, 0x16DDF3DC, 0xD72EA399, 0x58421DD1, 0x19CEFDA7, 0xF702E40A}
+    call(hooked[0x2DCC4AFA][0], text_at('vs0:app/NPXS10015/system_settings_core.suprx'), 0, 0, 0); assert set(hooked) == {0x2DCC4AFA, 0x19FE55A8, 0x16DDF3DC, 0xD72EA399, 0x58421DD1, 0x19CEFDA7, 0xF702E40A, 0xF5354FEF}
     for nid in set(hooked) - {0x2DCC4AFA}: old(nid, 4)
     import xml.dom.minidom as X
     page = '<?xml version="1.0"?>\n<system_settings version="1.0" plugin="theme_settings_plugin"><setting_list id="theme_settings" title="msg_theme_background"><setting_list id="a" title="m"><user_custom id="u"/></setting_list></setting_list><setting_list id="z"></setting_list></system_settings>'
@@ -194,17 +196,23 @@ if SETTINGS:
     assert ours.parentNode.getAttribute('id') == 'theme_settings' and body.replace(ours.toxml().replace('&quot;', '"'), '') != body or True
     other = xml_('<a plugin="sound_settings_plugin"/>'); assert cstr(other[1]).startswith('<a plugin="sound')
     get = lambda k, c='/CONFIG/RTLA': (lambda p: (call(hooked[0x16DDF3DC][0], text_at(c), text_at(k), p), u32(uc.mem_read(p, 4), 0)))(alloc(4)); put_ = lambda k, v: call(hooked[0xD72EA399][0], text_at('/CONFIG/RTLA'), text_at(k), v)
-    FILE = 'ur0:data/rtlivearea/config.txt'; assert get('view') == (0, 0) and get('enabled') == (0, 1) and get('x', '/CONFIG/OTHER')[0] == 0x1234
-    put_('style', 1); put_('view', 8); assert files[FILE].startswith(b'view=cross\n') and get('style') == (0, 1) and get('a_shape') == (0, 2)
-    put_('page2', 8); put_('view', 99); assert b'page2=ring' in files[FILE] and b'view=cross' in files[FILE]
-    files[FILE] += b'title1=Giochi\n'; put_('size', 2); assert b'title1=Giochi' in files[FILE] and b'size=2' in files[FILE]
+    FILE = 'ur0:data/rtlivearea/config.txt'; assert get('style') == (0, 0) and get('enabled') == (0, 1) and get('x', '/CONFIG/OTHER')[0] == 0x1234
+    put_('style', 2); put_('a_back', 3); assert files[FILE].startswith(b'style=2\n') and get('a_back') == (0, 3) and get('a_shape') == (0, 2)
+    put_('a_back', 9); assert b'a_back=3' in files[FILE]; files[FILE] += b'title1=Giochi\n'; put_('a_size', 2); assert b'title1=Giochi' in files[FILE] and b'a_size=2' in files[FILE]
+    calls = alloc(44); init = lambda name: (uc.mem_write(calls, struct.pack('<11I', *range(0x100, 0x10B))), call(hooked[0xF5354FEF][0], (lambda q_: (uc.mem_write(q_, struct.pack('<2I', 0, text_at(name))), q_)[1])(alloc(8)), 0, calls), struct.unpack('<11I', uc.mem_read(calls, 44)))[2]
+    assert init('sound_settings_plugin') == tuple(range(0x100, 0x10B)); at_ = init('theme_settings_plugin'); assert at_[:3] + at_[4:] == tuple(range(0x100, 0x103)) + tuple(range(0x104, 0x10B)) and at_[3] != 0x103
+    shown_ = lambda i: (lambda p: (call(at_[3], text_at(i), p), uc.mem_read(p, 1)[0]))(alloc(4))
+    assert shown_('rla_a_back') == (0, 1) and shown_('rla_f_art') == (0, 0) and shown_('rla_style') == (0, 1); put_('style', 3); assert shown_('rla_a_back') == (0, 0) and shown_('rla_f_art') == (0, 1)
+    files[D + 'launchers.txt'] = bytearray(b'RETROFLOW RetroFlow\nVITASHELL VitaShell\n'); xml_(page); put_('style', 6); assert b'launcher=RETROFLOW' in files[FILE] and get('launcher') == (0, 0); put_('launcher', 1); assert b'launcher=VITASHELL' in files[FILE] and get('launcher') == (0, 1); put_('launcher', 2); assert b'launcher=VITASHELL' in files[FILE]
+    put_('get_xmb', 1); assert opened[-1] == 'psgm:play?titleid=RTAP00001' and D + 'want_psp2xmb' in files and get('get_xmb') == (0, 0); log_.clear(); put_('restart', 0); assert not log_; put_('restart', 1); assert ('restart',) in log_
     put_('enabled', 0); assert 'ur0:data/rtlivearea/disabled' in files and get('enabled') == (0, 0); put_('enabled', 1); assert 'ur0:data/rtlivearea/disabled' not in files
     def word(i): p = alloc(4); uc.mem_write(p, struct.pack('<I', text_at(i))); r = call(hooked[0x19CEFDA7][0], 0, p); return r if r == 0x1234 else bytes(uc.mem_read(r, 640)).decode('utf-16le', 'replace').split('\0')[0]
-    assert word('msg_theme') == 0x1234 and word('rla_s_main') == 'Schermata principale' and word('rla_t_feed2') == 'Multiplayer.it' and word('rla_t_q2') == 'Tasto 2' and word('rla_t_shape') == 'Forma' and word('rla_i_page3x9') == 'Croce', word('rla_t_shape')
+    assert word('msg_theme') == 0x1234 and word('rla_s_main') == 'Schermata principale' and word('rla_t_feed2') == 'Multiplayer.it' and word('rla_i_launcherx1') == 'VitaShell' and word('rla_i_stylex4') == 'PSVBBN' and word('rla_n_app') == 'È lo stile in uso.', word('rla_n_app')
     assert word('rla_a_NPXS10015') == 'Impostazioni' and word('rla_s_apps') == 'Applicazioni ufficiali'; put_('hideNPXS10003', 1); assert get('hideNPXS10003') == (0, 1) and b'hide=NPXS10003' in files[FILE]; put_('hideNPXS10015', 1); assert get('hideNPXS10015') == (0, 0); put_('hideNPXS10003', 0); assert b'hide' not in files[FILE]; put_('openNPXS10003', 1); assert files[D + 'open'] == b'NPXS10003' and get('openNPXS10003') == (0, 0)
     p = alloc(16); call(hooked[0x58421DD1][0], text_at('/CONFIG/RTLA'), p, 0); assert u32(uc.mem_read(p + 8, 4), 0) == 0x40000
     print('in Settings: page added to Theme & Background, values, words and pass-through ok'); sys.exit()
-files['ur0:data/rtlivearea/config.txt'] = bytearray(b'style=1\nview=labels\nshape=1\n')
+files['ur0:data/rtlivearea/config.txt'] = bytearray(b'style=5\n' if XMB else b'style=1\nview=labels\nshape=1\n')
+if XMB: files.update({'ur0:tai/psp2xmb.suprx': b'x', 'ur0:data/psp2xmb/psp2xmb.rco': b'x', 'ur0:tai/config.txt': b'*main\n#ur0:tai/psp2xmb.suprx\nur0:tai/rtlivearea.suprx\n'})
 assert call(exports[0x935CD196], 0, 0) == 0 and state['hook'] and state['thread']
 print(f'{count} relocations, module_start ok, config: {bytes(files["ur0:data/rtlivearea/config.txt"])}')
 state['hook'] = hooked[0xFB5E3E74][0]
@@ -235,19 +243,14 @@ def worker(turns, each=2):
 worker(8)
 P = lambda w: tuple(round(v, 2) for v in getf(w + 0x28)) + (round(getf(w + 0x38, 1)[0], 3),)
 lib = T.library(); c = T.Config(view=1, size=1, labels=1, text=1)
-def check(view):
-    c.view = T.VIEWS.index(view)
-    for i, w in enumerate(bub[0]): q = lib.layout_place(T.C.byref(c), i, 10, 0); want = (q.x, q.y, q.s); assert all(abs(a - b) < .02 for a, b in zip(P(w), want)), (view, i, P(w), want)
-    assert all(P(w) == GRID[i] + (1.0,) and tint[w][3] == 1 for i, w in enumerate(bub[1])); assert all(getf(w + 0x28, 4)[2:] == (5.0, 1.0) for w in bub[0])
-worker(12); check('labels'); layer = [w for w in kids[holder] if u32(uc.mem_read(w + 0x14C, 4), 0) == 0x524C4131][0]; seen = {texts[t] for t in kids[layer] if meta[t] > .5}; assert meta[layer] == 1 and seen == {f'Game 0-{k}' for k in range(10)}, (meta[layer], seen)
+if XMB:
+    worker(6); assert loaded == ['ur0:tai/psp2xmb.suprx'], loaded; state['modules'] = ['Psp2Xmb']; worker(6); before = (dict(meta), len(kids[holder])); files['ur0:data/rtlivearea/config.txt'] = bytearray(b'style=4\n'); worker(20)
+    assert len(kids[holder]) == before[1]; print('PSP2XMB: brought in once, and the home screen is left to it'); sys.exit()
+worker(12); assert all(P(w) == GRID[i] + (1.0,) and meta[w] == 1 for i, w in enumerate(bub[0])), [P(w) for w in bub[0]]  # what was Custom is the Vita's own now
 if ENGRAM:
     home_ = P(bub[0][3]); state['seen'].clear(); frames(3); assert all(abs(x - home_[0]) < .2 and abs(y - home_[1]) < .2 for x, y in state['seen']), (state['seen'], home_)
     turn[0] = 1; frames(1); p_ = P(bub[0][3]); assert abs(p_[0] - home_[0] - 50) < .1 and abs(p_[1] - home_[1] + 20) < .1, (p_, home_); turn[0] = 0
-    turn[0] = 0; assert P(bub[0][4]) == P(bub[0][4]); print('beside Engram: it finds the bubbles where our view has them, and what it does is kept'); sys.exit()
-for v in ('tidy', 'list1', 'cross', 'clock', 'vita'):
-    files['ur0:data/rtlivearea/config.txt'] = bytearray(f'style=1\nshape=1\nview={v}\n'.encode()); worker(8); check(v)
-    if v == 'clock': assert '21:47' in texts.values() and '22 dicembre 2026' in texts.values()
-state['pad'] = 1; frames(1); state['pad'] = 0x201; frames(1); state['pad'] = 0; worker(3); check('labels'); assert files['ur0:data/rtlivearea/config.txt'].startswith(b'view=labels')
+    turn[0] = 0; assert P(bub[0][4]) == P(bub[0][4]); print('beside Engram: what it does is kept'); sys.exit()
 state['time'] += 31_000_000; worker(4); assert 'ur0:data/rtlivearea/booting' not in files
 D = 'ur0:data/rtlivearea/'; assert bytes(files[D + 'apps.txt']) == b'NPXS10003 Game 0-2\n' and bytes(files[D + 'icons/NPXS10003.gim'][:3]) == b'MIG' and len(files[D + 'icons/NPXS10003.gim']) == 7632
 files[D + 'open'] = bytearray(b'NPXS10003'); worker(2); assert opened == ['NPXS10003'] and D + 'open' not in files
@@ -255,10 +258,8 @@ files[D + 'open'] = bytearray(b'NPXS10003'); worker(2); assert opened == ['NPXS1
 def reading(bits, x=128, y=128): p = alloc(20); uc.mem_write(p, struct.pack('<III4H', 0, 0, bits, x, y, 128, 128)); call(state['pads'], p); assert state['last_pad'] == p; return struct.unpack_from('<I4H', uc.mem_read(p + 8, 12))
 def focus(w, on): b = uc.mem_read(w + 0x192, 1)[0]; uc.mem_write(w + 0x192, bytes([b | 8 if on else b & ~8]))
 assert reading(0x13, 10) == (0x13, 10, 128, 128, 128)
-files[D + 'config.txt'] = bytearray(b'style=1\nview=list1\n'); worker(6); focus(bub[0][0], 1); frames(30); assert reading(0x12, 10)[:2] == (0x10, 128)
-state['pad'] = 0x40; frames(2); assert reading(0)[0] == 2; ev = lambda w: u32(uc.mem_read(w + 8, 4), 0) & FOCUS; assert ev(bub[0][1]) and not ev(bub[0][2]); focus(bub[0][0], 0); focus(bub[0][1], 1); state['pad'] = 0; frames(20); assert ev(bub[0][2]) and reading(0)[0] == 0
-files[D + 'config.txt'] = bytearray(b'style=1\nview=tidy\nshape=2\nhide=PCSE00004\n'); worker(14); assert sum(m == (72, 72, 4) for m in pictures.values()) >= 9 and all(meta[w] < .02 for w in bub[0]) and not ev(bub[0][4]), (pictures, [meta[w] for w in bub[0]]); assert not any(surfaces.values()), surfaces
-focus(bub[0][1], 0); files[D + 'config.txt'] = bytearray(b'view=labels\npages=1\n'); worker(16); desk = [w for w in kids[holder] if u32(uc.mem_read(w + 0x14C, 4), 0) == 0x524C4133][0]; assert {texts[t] for t in kids[desk] if meta[t] > .5} >= {'Game 0-0', 'Game 1-7'} and meta[desk] == 1; assert reading(0x3F)[0] == 0
+files[D + 'config.txt'] = bytearray(b'style=0\nhide=PCSE00004\n'); worker(14); ev = lambda w: u32(uc.mem_read(w + 8, 4), 0) & FOCUS; assert meta[bub[0][4]] < .02 and not ev(bub[0][4]) and meta[bub[0][3]] == 1
+files[D + 'config.txt'] = bytearray(b'view=labels\npages=1\n'); worker(16); desk = [w for w in kids[holder] if u32(uc.mem_read(w + 0x14C, 4), 0) == 0x524C4133][0]; assert {texts[t] for t in kids[desk] if meta[t] > .5} >= {'Game 0-0', 'Game 1-7'} and meta[desk] == 1; assert reading(0x3F)[0] == 0
 for b_ in (0x40, 0x4000): state['pad'] = b_; frames(3); state['pad'] = 0; frames(3)
 assert opened[-1] == 'psgm:open?titleid=PCSE00000', opened
 files[D + 'config.txt'] = bytearray(b'view=labels\npages=2\n'); worker(24); layers = [w for w in kids[holder] if u32(uc.mem_read(w + 0x14C, 4), 0) in (0x524C4134, 0x524C4135)]; said = {texts[t] for l in layers if meta[l] > .9 for t in kids[l] if meta[t] > .5}
@@ -269,6 +270,13 @@ for st_, word_, back_ in ((3, 'VITAFLIX', 1), (4, 'BB Navigator', 1)):  # the tw
     files[D + 'config.txt'] = bytearray(f'style={st_}\n'.encode()); files['ur0:appmeta/PCSE00000/pic0.png'] = png(960, 544, filters=True)[0]; files['ur0:appmeta/PCSE00000/param.sfo'] = b'\0PSF'; files[D + 'info/PCSE00000.txt'] = b'Riga\nUna descrizione.'
     worker(30); w_ = [w for w in kids[holder] if u32(uc.mem_read(w + 0x14C, 4), 0) == 0x524C4139][0]; said = {texts[t] for t in kids[w_] if t in texts and meta[t] > .3}; assert word_ in said, said; assert reading(0x3F)[0] == 0
     if st_ == 3: assert 'Una descrizione.' in said and (256, 145, 0) in pictures.values(), (said, set(pictures.values()))
+files[D + 'config.txt'] = bytearray(b'style=7\n'); worker(16); w_ = [w for w in kids[holder] if u32(uc.mem_read(w + 0x14C, 4), 0) == 0x524C4139][0]; said = {texts[t] for t in kids[w_] if t in texts and meta[t] > .3}; assert {'Browser', '21:47', 'Configurazione di sistema'} <= said, said
+# an app in place of the home screen: black, opened by itself, and opened again on the way back
+opened.clear(); files[D + 'config.txt'] = bytearray(b'style=6\nlauncher=PCSE00002\n')
+def pass_(n):
+    for _ in range(n): state['time'] += 150_000; worker(1)
+pass_(20); assert opened == ['psgm:play?titleid=PCSE00002'], opened; assert b'PCSE00003 Game 0-3\n' in bytes(files[D + 'launchers.txt']) and b'NPXS' not in files[D + 'launchers.txt']; assert meta[u32(uc.mem_read(bub[0][0] + 0x168, 4), 0)] == 0
+state['pad'] = 0x100; pass_(3); state['pad'] = 0; files[D + 'config.txt'] = bytearray(b'style=0\n'); worker(12); assert all(P(w) == GRID[i] + (1.0,) and meta[w] == 1 for i, w in enumerate(bub[0]))
 files[D + 'config.txt'] = bytearray(b'style=0\nfeed7=0\nfeed8=0\nfeed10=0\n'); worker(8)
 # the panel, from the home screen
 def press(b): state['pad'] = b; frames(2); state['pad'] = 0; frames(14)
@@ -279,5 +287,5 @@ state['pad'] = 0x2000; frames(2); state['pad'] = 0; frames(60); assert meta[pane
 # Vita Discover: its thread, a page from a pretend network, and the article in the browser
 state['pad'] = 1; frames(2); state['pad'] = 0x11; frames(1); state['pad'] = 0; frames(40); worker_ = state['thread']; worker(1); assert state['thread'] != worker_; call(state['thread'], 0, 0, sp=0x7002FF00); frames(6); said = {texts[t] for t in kids[panel] if t in texts and meta[t] > .5}
 assert "Perché l'acqua & il vento" in said and len(files[D + 'news.bin']) == 8 + 48 * 708, (said, len(files.get(D + 'news.bin', b''))); press(0x40); press(0x4000); worker(1); assert opened[-1].startswith('https://x.it/a'), opened; assert D + 'trying-news' not in files
-for m_ in ('--settings', '--engram'): subprocess.run([sys.executable, __file__, sys.argv[1], m_], check=True)
-print('views, names, one name at a time, buttons, pictures, one page, hidden apps, opening, live settings and start guard ok;', len(used), 'of', len(set(stubs.values())), 'imports used'); print(bytes(files['ur0:data/rtlivearea/log.txt']).decode())
+for m_ in ('--settings', '--engram', '--xmb'): subprocess.run([sys.executable, __file__, sys.argv[1], m_], check=True)
+print('styles, buttons, pictures, one page, hidden apps, opening, an app in place, live settings and start guard ok;', len(used), 'of', len(set(stubs.values())), 'imports used'); print(bytes(files['ur0:data/rtlivearea/log.txt']).decode())

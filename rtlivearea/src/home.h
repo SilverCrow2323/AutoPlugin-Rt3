@@ -25,6 +25,8 @@
 #define PILL_ID 0x524C4B00u
 #define OVER_LAYER 0x524C4137u
 #define OVER_ID 0x524C4800u
+#define INTRO_LAYER 0x524C413Bu
+#define INTRO_ID 0x524C4C00u
 #define STYLE_QUICK_PLANE 0xE5AFF5EAu // styles of power_manage_plugin, as Engram (MIT) names them
 #define STYLE_QUICK_TEXT 0x5628B4F8u  // 32 px, bold, centred
 Widget *kid(Widget *w, uint32_t id);
@@ -36,6 +38,15 @@ void put_alpha(Widget *w, float a); // only when it changes
 float absf(float v);
 // Returns a direction when a press or a hold asks for a step
 int steps(const Input *in, bool fresh);
+
+// How tall a text's box is, which also tells place_text its style. Sony's centred styles write 0.65 of the letters'
+// size under the middle of the box, and what is out of the box is cut: seen on a console, 22 December 2026
+#define TALL_CENTRE 105.0f
+#define TALL_QUICK 129.0f
+#define TALL_LEFT 80.0f
+#define TALL_BIG 120.0f
+enum { SHAPE_DOT, SHAPE_DISC, SHAPE_PLATE, SHAPE_GLYPH }; // white pictures that many planes share, see w_keep
+bool dress_in(Widget *w, int shape, int glyph);
 
 extern int text_font; // the family of what is written, see w_font
 

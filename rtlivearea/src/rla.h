@@ -7,7 +7,7 @@
 extern "C" {
 #endif
 
-#define RLA_VERSION "1.3"
+#define RLA_VERSION "1.4"
 #define DIR "ur0:data/rtlivearea"
 #define CONFIG_PATH DIR "/config.txt"
 #define LOG_PATH DIR "/log.txt"
@@ -32,10 +32,12 @@ enum { VIEW_VITA, VIEW_LABELS, VIEW_TIDY, VIEW_LIST2, VIEW_LIST1, VIEW_HERO, VIE
 #define SHADE_APPS 6
 #define SETTINGS_ID "NPXS10015" // the one app that can't be hidden
 enum { SHAPE_VITA, SHAPE_SQUARE, SHAPE_ROUND, SHAPE_CIRCLE, SHAPE_HEX, SHAPE_CUT, SHAPE_COUNT };
-// A style is a whole home screen with options of its own. Original is Sony's, untouched; Custom keeps Sony's
-// bubbles, with our places and shapes, and is the one that goes with Engram. The other three are pages of ours
-enum { STYLE_ORIGINAL, STYLE_CUSTOM, STYLE_ANDROID, STYLE_FLIX, STYLE_BBN, STYLE_COUNT };
-enum { PAGES_SONY, PAGES_ONE, PAGES_BOARD, PAGES_FLIX, PAGES_BBN }; // pages: not in the file, it follows from the style
+// A style is a whole home screen. Original is Sony's, untouched; Android, VitaFlix and PSVBBN are pages of ours. With
+// PSP2XMB that plugin has the home screen and we stay out of it; with App an app of the user's choice takes its place.
+// Custom, our places and shapes for Sony's bubbles, is no longer offered since 1.4: Android draws with what is left of
+// it, and the tests still go through it. The numbers are in people's files, so they stay
+enum { STYLE_ORIGINAL, STYLE_CUSTOM, STYLE_ANDROID, STYLE_FLIX, STYLE_BBN, STYLE_XMB, STYLE_APP, STYLE_OSD, STYLE_COUNT };
+enum { PAGES_SONY, PAGES_ONE, PAGES_BOARD, PAGES_FLIX, PAGES_BBN, PAGES_APP, PAGES_OSD }; // pages: not in the file, it follows from the style
 typedef struct {
 	int view, size, labels, text, color, zoom, dim, dots, combo, pages, shape, sort; // Custom's own, but for combo and sort
 	int style, menu; // menu: our two buttons in the quick menu
@@ -44,12 +46,15 @@ typedef struct {
 	int b_color, b_lights, b_start, b_info, b_font;                           // PS2 BBN
 	int shade, tall, glass, music, launch, power, day, q1, q2, q3, q4;    // the panel from above
 	int news, feed1, feed2, feed3, feed4, feed5, feed6, feed7, feed8, feed9, feed10, feed11, feed12, feed13, feed14;                   // Vita Discover
+	int o_color, intro; // OSDPS2; the animation and the sound a style starts with
 	int page[PAGE_VIEWS]; // 0 as the others, else a view + 1
 	char title[PAGE_VIEWS][TITLE_SIZE];
 	char hide[HIDES][ID_SIZE]; // apps left out of the home screen, "" where free
 	char app[SHADE_APPS][ID_SIZE]; // the panel's own, "" where free
+	char launcher[ID_SIZE]; // the app in place of the home screen
 } Config;
 typedef struct { const char *key; int offset, most; } Field;
+int style_next(int style, int step); // round the styles that can change while the home screen is there
 extern const Field FIELDS[];
 extern const int FIELD_COUNT;
 extern const char *const VIEW_KEYS[VIEW_COUNT];
@@ -161,7 +166,30 @@ uint32_t name_hash(const char *name); // the first 4 bytes of its SHA-1
 typedef struct { char id[ID_SIZE]; } AppId;
 int rco_add(const uint8_t *in, int size, uint8_t *out, int most, const AppId *apps, int count, bool (*gim)(const char *id, uint8_t *out));
 
+// ---- chime.c ----
+#define CHIME_FRAMES (48000 * 3)
+bool chime(int style, uint32_t at, int16_t *out, int frames);
+
+// ---- keep.c: an app in place of the home screen ----
+enum { KEEP_CALM = 600, KEEP_FIRST = 1500, KEEP_LAUNCH = 6000, KEEP_AGAIN = 12000, KEEP_GOOD = 8000 }; // milliseconds
+// front: the app on the screen, "" for the home screen. covered: something is above it. held: L is down
+typedef struct { uint32_t now; char app[ID_SIZE], front[ID_SIZE]; bool covered, held, app_alive, other_alive; } Seen;
+typedef struct { char app[ID_SIZE], other[ID_SIZE]; bool hide, free, in_front, was_app, opened; int tries, falls; uint32_t asked, home_since, front_since; } Keep;
+void keep_forget(Keep *k);
+bool keep_step(Keep *k, const Seen *s);
+#define XMB_PLUGIN "ur0:tai/psp2xmb.suprx"
+#define XMB_DATA "ur0:data/psp2xmb/psp2xmb.rco"
+#define LAUNCHERS_PATH DIR "/launchers.txt" // the apps to choose from, written by the home screen for Settings
+#define WANT_XMB_PATH DIR "/want_psp2xmb"   // AutoPlugin Rt offers to install it when it finds this
+
 // ---- text.c: the Settings page ----
+#define LAUNCHERS_MAX 120
+extern int launchers_count;
+extern AppId launchers[LAUNCHERS_MAX];
+void launchers_load(const char *text, int len);
+extern bool xmb_there;                          // PSP2XMB is installed
+extern int style_now;                           // for the words that depend on it
+bool row_belongs(const char *id, int style);    // false: a row of a style that isn't this one
 #define APPS_MAX 40
 extern int apps_count;
 extern AppId apps[APPS_MAX];
@@ -187,6 +215,13 @@ extern bool home_showing;       // the home screen is in front
 extern char home_open[ID_SIZE]; // the app to open
 extern bool home_ours;          // a page of ours covers Sony's: Engram has nothing to move
 extern bool home_front;         // it has the buttons and the finger
+extern bool home_hide;          // with an app in its place: black instead of the bubbles
+
+// ---- intro.c ----
+#define INTRO_END 180 // frames
+void intro_frame(const Config *c, const Input *in, bool fresh_start);
+bool intro_going(void);
+extern bool intro_sound;
 
 // ---- over.c: the panel from above and Vita Discover ----
 typedef struct { int bright, volume, battery, free_mb; bool charging, awake, playing, track; char ip[16], title[64], artist[64], game[ID_SIZE]; } Sys;
@@ -194,6 +229,7 @@ extern Sys sys; // as the worker thread last saw it
 enum { ASK_NONE, ASK_BRIGHT, ASK_VOLUME, ASK_PLAY, ASK_NEXT, ASK_PREV, ASK_AWAKE, ASK_SLEEP, ASK_RESTART, ASK_OFF, ASK_NEWS, ASK_LINK };
 void sys_ask(int what, int value);
 enum { NEWS_IDLE, NEWS_BUSY, NEWS_NO_NET, NEWS_NO_TLS, NEWS_FAILED, NEWS_NO_FEEDS, NEWS_BLOCKED };
+extern volatile int news_code; // of the last source that did not answer
 extern volatile int news_state;
 extern News news_shown;          // what is on the screen
 extern volatile int news_gen;    // a new one in news_ready
@@ -246,7 +282,11 @@ bool w_focus_is_on(Widget *w);
 uint32_t w_deaf(Widget *w);                 // no more touches for it: what it had
 void w_hear(Widget *w, uint32_t had);
 bool w_overlay(void);                       // quick menu, start screen or keyboard above the home screen
+void w_ghost(Widget *w, bool on); // the finger goes through it
+bool w_reuse(Widget *w, uint32_t key); // the picture kept under that key, if there is one
+bool w_keep(Widget *w, uint32_t key, const uint8_t *png, int size);
 bool w_picture(Widget *w, const uint8_t *png, int size); // one of image.c's; NULL: none
+bool w_full(Widget *w, const uint32_t *px, int width, int height); // 8 bits each: red first
 bool w_wide(Widget *w, const uint16_t *px, int width, int height); // 5 bits blue, 6 green, 5 red
 void w_font(Widget *w, int family, int len); // after its text
 Widget *w_new(Widget *parent, const char *type, uint32_t id, uint32_t style);

@@ -9,8 +9,18 @@ Same app, same Title ID `RTAP00001`: one replaces the other. [User guide](https:
 
 ## New
 
-- **RtLiveArea 1.3**, made again after the first try on a console. Five styles that change everything, background, layout, colours, writing: *Original*, *Custom* (goes with Engram), *Android*, *VitaFlix*, *PS2 BBN*. Each has its own options. SELECT + left or right changes style. Icons, shapes and names are drawn in a new way: this part has not been on a console yet.
-- *VitaFlix* shows a large picture with the description of the game; *PS2 BBN* puts the apps in channels.
+- **"File descriptor value too large"**: it means that the console cannot open more files. The app now closes what it does not use and tries again, says what to do, and shows how many files can be opened in *Care of the console > Battery and memories* and in the error report.
+- **Updates**: when one cannot be put in place, the package stays in `ux0:data/`, ready to install with VitaShell.
+- **VPN for the whole Vita**: *Vita Turbo VPN* by juanjsebgarcia (experimental) among the plugins, with its switch in *Settings > Network*. *Vita tools > VPN* chooses the `.conf` profile and says what is wrong in it, so the plugin's own app is not needed.
+- New among the apps: Adrenaline Bubble Manager, VITAident, and the two that this app comes from: AutoPlugin II 2.20 and the first AutoPlugin 4.21.
+- **RtLiveArea 1.4**, simpler: one list, *LiveArea Style*, with Android, VitaFlix, PSVBBN, **OSDPS2** (after the PS2's menu: Browser, memory cards, disks), **PSP2XMB** and **Custom LiveArea**, an app of yours in place of the home screen. Only the page of the style in use has its options. The Custom style of 1.3 is gone.
+- Each style of RtLiveArea has a **start animation and sound**. Cut texts, shifted pictures in the panel and bubbles that could not be selected are fixed.
+- **Build Boot**, a new plugin: hold X at start and choose SD2Vita, the Sony memory card or the internal memory; Recovery, Zeppelin, restart, turn off.
+- **SettingsDeploy**, a new plugin: the menu of VitaDeploy inside the Vita's Settings, with Install HENkaku.
+- Tai Zeppelin 1.2 opens when Build Boot asks for it.
+- New among the apps: VitaDeploy, Emu4Vita++.
+- **Details of a plugin**: the *Guide* button is gone, there and in the menu of the plugin. The guide was already on that page.
+- None of these new parts has been tried on a console yet.
 - *Vita Discover*: fourteen sources, Italian ones too, each on or off in *Theme & Background > Home Screen*. AutoPlugin can download news and descriptions when the Vita cannot.
 - **Care of the console** (*Vita tools*): battery and memories; useless files (crashes, logs, empty folders, archives that are there twice); start blocks, the files left by a start that went wrong. `VitaShade.pending`, which stops the Vita at the logo, is taken away by itself when AutoPlugin opens.
 - **Information of a plugin**: a coloured sheet with state, version, sections, firmware and restart, and of the author's page only how to use it.
@@ -44,7 +54,7 @@ Same app, same Title ID `RTAP00001`: one replaces the other. [User guide](https:
 - *Settings > Credits & about*: the original developers and all the authors, each with a card, a link and a QR code.
 - Folders of similar plugins open and close with an animation; inside, the background and the logo stay still and the page is faster.
 - The plugin list has round lights: green installed, yellow turned off in config.txt, orange when a part is missing. In the AutoPlugin 2 and Classic looks names and descriptions take the same colour.
-- **Select** on an installed plugin turns it on or off, without uninstalling. The same in the *Actions* menu, which now has the guide too, and for all the marked plugins at once. On the other rows Select still searches.
+- **Select** on an installed plugin turns it on or off, without uninstalling. The same in the *Actions* menu, and for all the marked plugins at once. On the other rows Select still searches.
 - Everything you have to wait for has the same box, with a percentage when it can be known and a moving light when it cannot.
 - Boxes and menus take the size of their text, in every language and text size, and long menus scroll.
 

@@ -83,6 +83,16 @@ uint32_t w_deaf(Widget *w) {
 	if (had) W(w)->m_event_enable &= ~(uint32_t)FINGER;
 	return had;
 }
+// Not there for the finger, which goes on to what is under it: without this one of ours with no events of its own
+// still stops it. As vtatheme does, on a console
+void w_ghost(Widget *w, bool on) {
+	static uint32_t detect, look;
+	static bool known;
+	if (!known) { detect = W(w)->m_hit_detect_mode; look = W(w)->m_hit_find_mode; known = true; }
+	W(w)->m_hit_detect_mode = on ? ui::Widget::HIT_DETECT_ALWAYSFAIL : detect;
+	W(w)->m_hit_find_mode = on ? ui::Widget::HIT_FIND_WO_CHILDREN : look;
+	if (on) w_deaf(w);
+}
 void w_hear(Widget *w, uint32_t had) { W(w)->m_event_enable |= had & FINGER; }
 
 // Pages in sight of the plugins that can cover the home screen. How many there are when nothing does is
@@ -156,9 +166,12 @@ static void *surface(const void *px, int w, int h, int mode, int line) {
 	if (said < 12) { said++; log_line("picture %dx%d: no room, %08X\n", w, h, (unsigned)code); }
 	return 0;
 }
+static uint32_t keep_as; // the next picture that is made is kept under this key
+static struct { uint32_t key; void *s; } shared[40];
 static bool dress(Widget *w, void *s) {
 	static int said;
 	int r = plane_texture(w, &s, 0, 0);
+	if (keep_as && r >= 0) for (int i = 0; i < 40; i++) if (!shared[i].s) { shared[i].key = keep_as; shared[i].s = s; surface_hold(s); break; }
 	if (said < 3 || r < 0) { if (said++ < 12) log_line("picture given: %08X\n", (unsigned)r); }
 	surface_release(s); // the widget has its own hold on it
 	return r >= 0;
@@ -166,6 +179,22 @@ static bool dress(Widget *w, void *s) {
 bool w_wide(Widget *w, const uint16_t *px, int width, int height) {
 	void *s = surface(px, width, height, ImageMode_XBGR0565, width * 2);
 	return s && dress(w, s);
+}
+// Few pictures for many planes: the same button, the same small picture, is in Paf's memory once. There are about
+// 90 KB for all of it. `key` says what it is; the ones that no plane shows any more go when room is needed.
+bool w_full(Widget *w, const uint32_t *px, int width, int height) {
+	void *s = surface(px, width, height, ImageMode_RGBA8888, width * 4);
+	return s && dress(w, s);
+}
+static int holders(void *s) { return ((graph::Surface *)s)->m_ref_count; }
+static int make_room(void) {
+	int n = 0;
+	for (int i = 0; i < 40; i++) if (shared[i].s && holders(shared[i].s) <= 1) { surface_release(shared[i].s); shared[i].s = 0; shared[i].key = 0; n++; }
+	return n;
+}
+bool w_reuse(Widget *w, uint32_t key) {
+	for (int i = 0; i < 40; i++) if (shared[i].s && shared[i].key == key) return plane_texture(w, &shared[i].s, 0, 0) >= 0;
+	return false;
 }
 static uint32_t be(const uint8_t *p) { return (uint32_t)p[0] << 24 | p[1] << 16 | p[2] << 8 | p[3]; }
 bool w_picture(Widget *w, const uint8_t *png, int size) { // as image.c writes it: 256 colours, and the points as they are
@@ -191,6 +220,16 @@ bool w_picture(Widget *w, const uint8_t *png, int size) { // as image.c writes i
 	}
 	void *s = surface(px, wide, high, ImageMode_RGBA8888, wide * 4);
 	return s && dress(w, s);
+}
+bool w_keep(Widget *w, uint32_t key, const uint8_t *png, int size) {
+	bool full = true;
+	for (int i = 0; i < 40; i++) full = full && shared[i].s;
+	if (full) make_room();
+	keep_as = key;
+	bool ok = w_picture(w, png, size);
+	if (!ok && make_room()) ok = w_picture(w, png, size);
+	keep_as = 0;
+	return ok;
 }
 // The families of the fonts that Paf opens by itself: 0 is Sony's own, 2 to 9 are the others in vs0:data/external/font/pvf
 void w_font(Widget *w, int family, int len) {
@@ -269,6 +308,12 @@ void w_set_text(Widget *w, const uint16_t *text, int len) {
 Widget *w_new(Widget *parent, const char *type, uint32_t id, uint32_t style) {
 	Widget *w = made("topmenu_plugin", parent, type, id, style);
 	if (w && type[0] == 't' && import_target((const void *)text_layout)) text_layout(w, 12, false); // one line: never broken in two
+	static uint32_t told[4];
+	for (int i = 0; w && type[0] == 't' && i < 4 && told[i] != style; i++) if (!told[i]) { // how this style places its words
+		told[i] = style;
+		log_line("text style %08X: %dx%d, align %d %d, origin %d %d, anchor %d\n", (unsigned)style, (int)w_size(w)[0], (int)w_size(w)[1], (int)W(w)->m_align_x, (int)W(w)->m_align_y, (int)W(w)->m_origin_x, (int)W(w)->m_origin_y, (int)W(w)->m_anchor_x);
+		break;
+	}
 	return w;
 }
 void paf_every_frame_with(void (*f)(void *), void *arg, bool on) {

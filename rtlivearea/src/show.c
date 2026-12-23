@@ -1,6 +1,8 @@
 // Two whole home screens of our own.
 // VitaFlix: rows of apps under a large picture of the chosen one, with its name, version and description.
 // PS2 BBN: channels, as on the PlayStation BB Navigator, and in each one its apps, one in front of the others.
+// OSDPS2: two words to begin with, then memories, a card or a disk for each kind of app, then what is in one. After the
+// menu a PS2 shows without a disc; the drawings are ours.
 // Icons are tiles.c's, what is behind is back.c's; the texts and the small pictures are here.
 #include "home.h"
 
@@ -26,6 +28,10 @@ static int row, col[ROWS]; // VitaFlix: which row and where in it. PS2 BBN: whic
 static float row_at, col_at[ROWS];
 static bool inside;        // PS2 BBN: in a channel
 static float enter;        // 0 the channels, 1 inside one
+static bool osd;           // OSDPS2
+static int osd_page, osd_word;      // 0 the two words, 1 the memories, 2 what is in one; which word
+static float osd_at;                // where the pages are, going from one to the other
+static int osd_clock[2];
 static int still;          // how long the same app has been chosen
 static struct { bool down, moved, dead; float x, y, x0, y0; int frames; } finger;
 
@@ -38,6 +44,8 @@ void show_forget(void) {
 	total_was = -1;
 	inside = false;
 	enter = 0;
+	osd_page = osd_word = 0;
+	osd_at = 0;
 	for (int i = 0; i < PLANES; i++) plane_key[i] = 0;
 	for (int i = 0; i < TEXTS; i++) text_key[i] = 0;
 }
@@ -55,12 +63,12 @@ static Widget *ready(Widget *holder, bool make) {
 	w_set_size(l, 0, 0);
 	w_set_pos(l, 0, 0);
 	w_set_alpha(l, 0);
-	w_deaf(l);
+	w_ghost(l, true);
 	for (int i = 0; i < PLANES + TEXTS; i++) {
 		Widget *t = w_new(l, i < PLANES ? "plane" : "text", SHOW_ID + (uint32_t)i, i < PLANES ? STYLE_PLANE : i < PLANES + LEFTS ? STYLE_LEFT : STYLE_CENTRE);
 		if (!t) { failed = true; log_line("no piece %d for the style\n", i); return l; }
 		w_set_alpha(t, 0);
-		w_deaf(t);
+		w_ghost(t, true);
 	}
 	return l;
 }
@@ -77,25 +85,31 @@ static Widget *next_plane(uint32_t key, bool *write) {
 }
 static void show(Widget *p, float x, float y, float w, float h, Ink c, float a) { w_set_size(p, w, h); w_set_color(p, c.r, c.g, c.b, 1); place_text(p, x, y, 1, a); }
 static void glyph(int g, float x, float y, float side, Ink c, float a) {
-	static const uint8_t WHITE3[3] = {255, 255, 255};
 	bool write;
 	Widget *p = next_plane((uint32_t)g + 2, &write);
 	if (!p) return;
-	if (write) { int size = image_glyph(g, WHITE3, png); if (size && w_picture(p, png, size)) plane_key[plane_n - 1] = (uint32_t)g + 2; else { put_alpha(p, 0); return; } }
+	if (write) { if (dress_in(p, SHAPE_GLYPH, g)) plane_key[plane_n - 1] = (uint32_t)g + 2; else { put_alpha(p, 0); return; } }
 	show(p, x, y, side, side, c, a);
 }
 static void box(Widget *p, uint32_t *made, float x, float y, float w, float h, float radius, Ink c, float a) {
+	bool even = absf(w - h) < 1;
+	if (radius <= 1 || (even && radius > 6)) { // the shapes that are there already, as large as they are asked for
+		int shape = radius <= 1 ? SHAPE_DOT : radius > w * 0.42f ? SHAPE_DISC : SHAPE_PLATE;
+		if (*made != (uint32_t)shape + 1 && dress_in(p, shape, 0)) *made = (uint32_t)shape + 1;
+		show(p, x, y, w, h, c, *made ? a : 0);
+		return;
+	}
 	int k = 1;
-	while ((w / (float)k) * (h / (float)k) > 5000.0f || w / (float)k > 250) k++;
+	while ((w / (float)k) * (h / (float)k) > 2500.0f || w / (float)k > 250) k++;
 	int pw = (int)(w / (float)k), ph = (int)(h / (float)k);
 	pw = pw < 2 ? 2 : pw; ph = ph < 2 ? 2 : ph;
 	uint32_t key = (uint32_t)pw << 16 | (uint32_t)ph << 6 | (uint32_t)(radius / 2) << 1 | 1u << 31;
 	if (*made != key && radius > 1) {
 		static const uint8_t W4[4] = {255, 255, 255, 255};
 		int size = image_panel(pw, ph, radius / (float)k, W4, png);
-		if (size && w_picture(p, png, size)) *made = key;
+		if (size && (w_reuse(p, key) || w_keep(p, key, png, size))) *made = key;
 	}
-	show(p, x, y, w, h, c, a);
+	show(p, x, y, w, h, c, *made == key ? a : 0);
 }
 static void plate(float x, float y, float w, float h, float radius, Ink c, float a) { // over the icons
 	bool write;
@@ -118,7 +132,7 @@ static void write(bool left, uint32_t key, const uint16_t *s, int n, float x, fl
 	if (text_key[i] != key) {
 		if (budget <= 0) { put_alpha(t, 0); lit[PLANES + i] = true; return; }
 		budget--;
-		w_set_size(t, width / scale + (left ? 60.0f : 120.0f), left ? 40.0f : 54.0f);
+		w_set_size(t, width / scale + (left ? 60.0f : 120.0f), left ? TALL_LEFT : TALL_CENTRE);
 		w_set_text(t, s, n);
 		w_font(t, text_font, n);
 		text_key[i] = key;
@@ -380,6 +394,81 @@ static void bbn_draw(const Config *c, const Names *names, float ox, float oy) {
 	words(false, hint, 0, -238, 0.62f, 800, soft, 0.75f);
 }
 
+// ---- OSDPS2 ----
+#define OSD_ACROSS 6
+#define OSD_DOWN 3
+static float osd_x(int k) { return -330.0f + 132.0f * (float)(k % OSD_ACROSS); }
+static float osd_y(int k, float scroll) { return 70.0f - 118.0f * ((float)(k / OSD_ACROSS) - scroll); }
+static float osd_device_x(int r) { return (float)(r - (rows - 1) / 2.0f) * (rows > 6 ? 126.0f : 142.0f); }
+static bool on_disk(int g) { return g == GROUP_HOMEBREW || g == GROUP_NET || g == GROUP_SYSTEM; }
+static void osd_draw(const Config *c, const Names *names, float ox, float oy) {
+	static const Ink TINT[4] = {{0.45f, 0.62f, 1}, {0.75f, 0.52f, 1}, {0.40f, 0.90f, 0.75f}, {0.80f, 0.83f, 0.90f}};
+	static int time;
+	const Ink tint = TINT[c->o_color], soft = {0.62f, 0.68f, 0.80f}, body = {0.13f, 0.15f, 0.22f};
+	char a[200], *o;
+	time++;
+	float here[3];
+	for (int i = 0; i < 3; i++) { float d = absf(osd_at - (float)i) * 2; here[i] = d > 1 ? 0 : 1 - d; }
+	if (here[0] > 0) { // a circle of lights with the time in it, and the two words
+		for (int i = 0; i < 12; i++) {
+			float turn = (float)i * 0.5236f + (float)time * 0.0035f, near = 0.5f + 0.5f * fsin(turn * 2 + (float)time * 0.02f);
+			under(i, -230 + fsin(turn + 1.5708f) * 130, 10 + fsin(turn) * 130, 12 + 8 * near, 12 + 8 * near, 6 + 4 * near, tint, shown * here[0] * (0.25f + 0.5f * near), ox, oy);
+		}
+		o = digits(a, osd_clock[0], 1);
+		digits(join(o, ":"), osd_clock[1], 2);
+		words(false, a, -230, 10, 1.5f, 220, WHITE, here[0]);
+		for (int i = 0; i < 2; i++) words(true, i ? say("System Configuration", "Configurazione di sistema") : "Browser", 20 + (i == osd_word ? 10.0f : 0), 40.0f - 62.0f * (float)i, i == osd_word ? 1.5f : 1.25f, 430, i == osd_word ? WHITE : soft, here[0] * (i == osd_word ? 1 : 0.6f));
+	}
+	if (here[1] > 0) { // the memories: upright a card, lying a disk
+		words(true, "Browser", -440, 224, 1.05f, 300, WHITE, here[1]);
+		for (int r = 0; r < rows; r++) {
+			bool on = r == row, disk = on_disk(kind[r]);
+			float x = osd_device_x(r), y = 40 + (on ? 8 * fsin((float)time * 0.05f) : 0), big = on ? 1.12f : 0.92f, al = here[1] * shown;
+			if (on) under(0, x, y, 124 * big, 128 * big, 14, tint, al * 0.28f, ox, oy);
+			under(1 + r, x, y, (disk ? 106.0f : 84.0f) * big, (disk ? 76.0f : 100.0f) * big, 12, on ? (Ink){0.24f, 0.28f, 0.40f} : body, al, ox, oy);
+			under(8 + r, x, y + (disk ? 0 : 8.0f) * big, (disk ? 70.0f : 60.0f) * big, (disk ? 52.0f : 54.0f) * big, 8, tint, al * (on ? 0.55f : 0.28f), ox, oy);
+			glyph(PICTURE[kind[r]], x, y + (disk ? 0 : 8.0f) * big, 34 * big, WHITE, here[1] * (on ? 1 : 0.6f));
+			plate(x, y - (disk ? 32.0f : 38.0f) * big, (disk ? 60.0f : 34.0f) * big, 4 * big, 1, on ? WHITE : soft, here[1] * 0.7f); // its contacts, or its light
+		}
+		int g = row;
+		words(false, group_name(kind[g], false), 0, -82, 1.35f, 600, WHITE, here[1]);
+		o = digits(a, count[g], 1);
+		join(join(o, count[g] == 1 ? say(" title · ", " titolo · ") : say(" titles · ", " titoli · ")), on_disk(kind[g]) ? say("Disk", "Disco") : say("Memory Card", "Memory Card"));
+		words(false, a, 0, -120, 0.8f, 500, soft, here[1]);
+	}
+	if (here[2] > 0) {
+		const Name *n = chosen(names);
+		int g = row, first = (int)(col_at[g] + 0.01f) * OSD_ACROSS;
+		words(true, group_name(kind[g], false), -440, 224, 0.95f, 260, soft, here[2]);
+		if (n) {
+			const Info *i = info_of(n, false, 0);
+			name_words(true, n, -440, 184, 1.5f, 860, WHITE, here[2]);
+			about(n, i, a);
+			words(true, a, -440, 150, 0.78f, 860, soft, here[2]);
+		}
+		for (int k = first < 0 ? 0 : first; k < count[g] && k < first + OSD_ACROSS * (OSD_DOWN + 1); k++) {
+			float x = osd_x(k), y = osd_y(k, col_at[g]);
+			if (y > 140 || y < -210) continue;
+			bool on = k == col[g];
+			float edge = y > 80 ? 1 - (y - 80) / 60 : y < -180 ? 1 - (-180 - y) / 30 : 1, s = on ? 0.86f + 0.03f * fsin((float)time * 0.08f) : 0.68f;
+			if (on) { y += 4 * fsin((float)time * 0.05f); under(0, x, y, 122, 122, 60, tint, shown * here[2] * 0.4f, ox, oy); }
+			if (!tile_show(-1, names, &names->list[list[g][k]], SHAPE_ROUND, ox + x, oy + y, s, shown * here[2] * edge * (on ? 1 : 0.75f))) under(1 + (k - first) % 18, x, y, 84, 84, 12, body, shown * here[2] * edge, ox, oy);
+		}
+	}
+	back_art(0, 0, 0, 1, 1, 0);
+	words(false, osd_page == 0 ? say("X: enter", "X: entra") : osd_page == 1 ? say("X: open · O: back", "X: apri · O: indietro") : say("X: start · O: back · L R: other memory", "X: avvia · O: indietro · L R: altra memoria"), 0, -238, 0.62f, 800, soft, 0.8f);
+}
+static void osd_enter(const Names *names) {
+	if (osd_page == 2) { open_app(chosen(names)); return; }
+	if (osd_page == 0 && osd_word) {
+		if (rest) return;
+		for (int i = 0; i < ID_SIZE; i++) home_open[i] = SETTINGS_ID[i];
+		rest = 90;
+		return;
+	}
+	osd_page++;
+}
+
 // ---- buttons and finger ----
 static void to_row(int r) { row = r < 0 ? 0 : r >= rows ? rows - 1 : r; }
 static void to_col(int i) { col[row] = i < 0 ? 0 : i >= count[row] ? count[row] - 1 : i; }
@@ -395,6 +484,17 @@ static void keys(const Names *names, const Input *in, bool flix) {
 		if (jump) to_col(col[row] + jump * 7);
 		if (back) { if (col[row]) to_col(0); else to_row(0); }
 		if (ok) open_app(chosen(names));
+	} else if (osd) {
+		if (osd_page == 0 && (dir == DIR_UP || dir == DIR_DOWN)) osd_word ^= 1;
+		if (osd_page == 1) { if (dir >= DIR_LEFT) to_row(row + (dir == DIR_RIGHT ? 1 : -1)); }
+		if (osd_page == 2) {
+			if (dir >= DIR_LEFT) to_col(col[row] + (dir == DIR_RIGHT ? 1 : -1));
+			if (dir == DIR_DOWN && col[row] / OSD_ACROSS < (count[row] - 1) / OSD_ACROSS) to_col(col[row] + OSD_ACROSS);
+			if (dir == DIR_UP && col[row] >= OSD_ACROSS) to_col(col[row] - OSD_ACROSS);
+			if (jump) to_row(row + jump);
+		}
+		if (back) { if (osd_page) osd_page--; }
+		else if (ok) osd_enter(names);
 	} else if (!inside) {
 		if (dir == DIR_UP || dir == DIR_DOWN) {
 			int to = row + (dir == DIR_DOWN ? 1 : -1);
@@ -426,6 +526,11 @@ static void tap(const Config *c, const Names *names, float x, float y, bool flix
 				return;
 			}
 		}
+	} else if (osd) {
+		if (osd_page == 0) { for (int i = 0; i < 2; i++) if (x > 0 && absf(y - (40.0f - 62.0f * (float)i)) < 30) { if (osd_word == i) osd_enter(names); else osd_word = i; return; } }
+		else if (osd_page == 1) { for (int r = 0; r < rows; r++) if (absf(x - osd_device_x(r)) < 62 && absf(y - 40) < 80) { if (r == row) osd_enter(names); else row = r; return; } }
+		else for (int k = 0; k < count[row]; k++) if (absf(x - osd_x(k)) < 62 && absf(y - osd_y(k, col_at[row])) < 56) { if (k == col[row]) osd_enter(names); else col[row] = k; return; }
+		if (osd_page && y > 200 && x < -200) osd_page--;
 	} else if (!inside) {
 		if (x > 60 && absf(y - 10) < 90) { inside = true; return; }
 		for (int r = 0; r < rows; r++) if (absf(y - channel_y(channel_far(r))) < 34 && x < 200) { if (r == row) inside = true; else row = r; return; }
@@ -449,7 +554,9 @@ static void touch(const Config *c, const Names *names, const Input *in, bool fli
 		float dx = x - finger.x0, dy = y - finger.y0, step = flix ? CARD[c->f_size] * 0.8f : 80.0f;
 		if (absf(dx) > 14 || absf(dy) > 14) finger.moved = true;
 		if (absf(dx) > step && absf(dx) > absf(dy) && (flix || inside)) { to_col(col[row] + (dx < 0 ? 1 : -1)); finger.x0 = x; finger.y0 = y; }
-		else if (absf(dy) > 60 && absf(dy) > absf(dx) && (flix || !inside)) { to_row(row + (dy > 0 ? 1 : -1)); finger.x0 = x; finger.y0 = y; }
+		else if (osd && osd_page == 1 && absf(dx) > 90 && absf(dx) > absf(dy)) { to_row(row + (dx < 0 ? 1 : -1)); finger.x0 = x; finger.y0 = y; }
+		else if (osd && osd_page == 2 && absf(dy) > 70 && absf(dy) > absf(dx)) { int to = col[row] + (dy > 0 ? OSD_ACROSS : -OSD_ACROSS); if (to >= 0 && to / OSD_ACROSS <= (count[row] - 1) / OSD_ACROSS) to_col(to); finger.x0 = x; finger.y0 = y; }
+		else if (!osd && absf(dy) > 60 && absf(dy) > absf(dx) && (flix || !inside)) { to_row(row + (dy > 0 ? 1 : -1)); finger.x0 = x; finger.y0 = y; }
 	} else if (finger.down) {
 		finger.down = false;
 		if (!finger.moved && !finger.dead && finger.frames < 45) tap(c, names, finger.x, finger.y, flix);
@@ -472,6 +579,8 @@ void show_frame(const Config *c, const Names *names, uint32_t gen, const Input *
 		return;
 	}
 	bool flix = c->style == STYLE_FLIX;
+	osd = c->style == STYLE_OSD;
+	osd_clock[0] = in->hour; osd_clock[1] = in->minute;
 	bool starting = total_was < 0;
 	arrange(c, names, gen, flix);
 	if (starting) { inside = !flix && c->b_start; enter = inside; }
@@ -488,6 +597,10 @@ void show_frame(const Config *c, const Names *names, uint32_t gen, const Input *
 	int fit = (int)(880.0f / (CARD[c->f_size] + 12));
 	for (int r = 0; r < rows; r++) {
 		float to = (float)col[r];
+		if (osd) { // in lines: the chosen one stays among the three on the screen
+			float line = (float)(col[r] / OSD_ACROSS), at = (float)(int)(col_at[r] + 0.5f);
+			to = line < at ? line : line > at + OSD_DOWN - 1 ? line - (OSD_DOWN - 1) : at;
+		}
 		if (flix) { // it runs only when the chosen one would leave the screen
 			float most = (float)(count[r] - fit);
 			to = to - (float)(fit - 2);
@@ -499,9 +612,11 @@ void show_frame(const Config *c, const Names *names, uint32_t gen, const Input *
 	}
 	enter += inside ? 0.08f : -0.08f;
 	enter = enter < 0 ? 0 : enter > 1 ? 1 : enter;
+	osd_at += osd_at < (float)osd_page ? 0.07f : osd_at > (float)osd_page ? -0.07f : 0;
+	if (absf(osd_at - (float)osd_page) < 0.07f) osd_at = (float)osd_page;
 	shown += 0.1f;
 	if (shown > 1) shown = 1;
-	if (rows) { if (flix) flix_draw(c, names, ox, oy); else bbn_draw(c, names, ox, oy); }
+	if (rows) { if (osd) osd_draw(c, names, ox, oy); else if (flix) flix_draw(c, names, ox, oy); else bbn_draw(c, names, ox, oy); }
 	else words(false, say("There is no app to show", "Non c'è nessuna app da mostrare"), 0, 0, 1, 800, WHITE, 0.8f);
 	put_alpha(layer, shown);
 	for (int i = 0; i < PLANES + TEXTS; i++) if (!lit[i]) { Widget *t = kid(layer, SHOW_ID + (uint32_t)i); if (t) put_alpha(t, 0); }

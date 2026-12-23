@@ -1,6 +1,7 @@
 // What the panel and Vita Discover ask of the Vita. Never on Paf's thread: the worker does it, ten times a
 // second, and the news have a thread of their own while they are read.
 #include <psp2/appmgr.h>
+#include <psp2/audioout.h>
 #include <psp2/avconfig.h>
 #include <psp2/io/fcntl.h>
 #include <psp2/kernel/clib.h>
@@ -14,6 +15,8 @@
 #include <psp2/sysmodule.h>
 #include <taihen.h>
 #include "vita.h"
+
+int sceHttpsDisableOption2(int id, unsigned int flags); // like sceHttpsDisableOption, but for one template
 
 int sceAVConfigWriteRegSystemVol(void);
 
@@ -87,6 +90,7 @@ static void music_look(void) {
 // ---- news ----
 #define NEWS_TRYING DIR "/trying-news" // there while they are read: found at a start, the news stay off until asked again
 static volatile bool reading;
+
 static Config feeds_config;
 static char page[72 * 1024];
 
@@ -140,6 +144,10 @@ static int news_thread(SceSize size, void *arg) {
 			sceHttpSetConnectTimeOut(t, 8 * 1000 * 1000);
 			sceHttpSetSendTimeOut(t, 8 * 1000 * 1000);
 			sceHttpSetRecvTimeOut(t, 8 * 1000 * 1000);
+			// Public pages: the Vita's list of authorities is from years ago, so who signed them is not asked. For
+			// these requests only: the rest of the system goes on asking
+			int v = sceHttpsDisableOption2(t, SCE_HTTPS_FLAG_SERVER_VERIFY | SCE_HTTPS_FLAG_KNOWN_CA_CHECK | SCE_HTTPS_FLAG_NOT_AFTER_CHECK | SCE_HTTPS_FLAG_NOT_BEFORE_CHECK);
+			if (v < 0) log_line("news: signatures still asked for, %08X\n", (unsigned)v);
 			for (int i = 0; i < count; i++) {
 				int n = fetch(t, feed[i].url, &tls);
 				log_line("news: %s %d (%08X)\n", feed[i].name, n, (unsigned)n);
@@ -151,7 +159,7 @@ static int news_thread(SceSize size, void *arg) {
 					n = fetch(t, plain, &no);
 					log_line("news: %s without TLS %d (%08X)\n", feed[i].name, n, (unsigned)n);
 				}
-				if (n <= 0) n = fetched(feed[i].name);
+				if (n <= 0) { news_code = n; n = fetched(feed[i].name); }
 				if (n > 0) news_parse(&fresh, page, n, feed[i].name);
 			}
 			sceHttpDeleteTemplate(t);
@@ -174,9 +182,35 @@ static void news_start(const Config *c) {
 	reading = true;
 	feeds_config = *c;
 	news_state = NEWS_BUSY;
+	news_code = 0;
 	SceUID t = sceKernelCreateThread("rtlivearea_news", news_thread, 0xB0, 0x10000, 0, 0, NULL);
 	if (t < 0 || sceKernelStartThread(t, 0, NULL) < 0) { reading = false; news_state = NEWS_FAILED; log_line("news: no thread %08X\n", (unsigned)t); }
 }
+// The port is there only while the sound plays, so that SceShell and the apps find theirs free
+static volatile bool ringing, sound_stop;
+static int chime_style;
+static int chime_thread(SceSize n, void *arg) {
+	(void)n; (void)arg;
+	static int16_t wave[2][512 * 2];
+	int port = sceAudioOutOpenPort(SCE_AUDIO_OUT_PORT_TYPE_MAIN, 512, 48000, SCE_AUDIO_OUT_MODE_STEREO);
+	if (port < 0) port = sceAudioOutOpenPort(SCE_AUDIO_OUT_PORT_TYPE_BGM, 512, 48000, SCE_AUDIO_OUT_MODE_STEREO);
+	log_line("start sound: %08X\n", (unsigned)port);
+	if (port >= 0) {
+		for (uint32_t at = 0, k = 0; !sound_stop && chime(chime_style, at, wave[k], 512); at += 512, k ^= 1) if (sceAudioOutOutput(port, wave[k]) < 0) break;
+		sceAudioOutOutput(port, NULL);
+		sceAudioOutReleasePort(port);
+	}
+	ringing = false;
+	return sceKernelExitDeleteThread(0);
+}
+void sys_chime(int style) {
+	if (ringing) return;
+	ringing = true;
+	chime_style = style;
+	SceUID t = sceKernelCreateThread("rtlivearea_chime", chime_thread, 0x60, 0x2000, 0, 0, NULL);
+	if (t < 0 || sceKernelStartThread(t, 0, NULL) < 0) ringing = false;
+}
+
 void sys_start(void) { // the news of the last time, whole ones only
 	News *n = &news_ready;
 	bool stuck = exists(NEWS_TRYING);
@@ -185,7 +219,7 @@ void sys_start(void) { // the news of the last time, whole ones only
 	for (int i = 0; i < NEWS_MAX; i++) { Article *a = &n->a[i]; a->title[sizeof a->title - 1] = a->text[sizeof a->text - 1] = a->link[sizeof a->link - 1] = a->source[sizeof a->source - 1] = 0; }
 	news_gen++;
 }
-bool sys_busy(void) { return reading; }
+bool sys_busy(void) { sound_stop = true; return reading || ringing; } // asked only by module_stop
 
 // ---- once every 100 ms ----
 #define DARK 21

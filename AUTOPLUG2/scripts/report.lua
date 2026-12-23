@@ -61,6 +61,8 @@ local function section(title, text) return "\n===== "..title.." =====\n"..(text 
 function report_text()
 	local out = "AutoPlugin Rt:3rd "..APP_RELEASE.."   "..os.date("%Y-%m-%d %H:%M").."\n"
 	out = out..tostring(hw.model()).."   "..tostring(__VERSION).."   "..(files.exists("ur0:tai/boot_config.txt") and "Enso" or "no Enso").."   "..__LANG.."\n"
+	local room = files_room()
+	out = out.."files that can be opened: "..(room == 16 and "16 or more" or tostring(room)).."\n"
 	local ok, s = pcall(sd_look)
 	if ok and s then
 		out = out.."storage driver: "..(s.by or "-").."\n"
@@ -78,7 +80,7 @@ function report_text()
 		fights = "errors "..tostring(c.errors)..", conflicts "..tostring(c.conflicts)
 	end)
 	out = out..section("CHECK",fights)
-	local paths = { tai.path or "ur0:tai/config.txt", "ur0:tai/boot_config.txt", "ur0:tai/storage_config.txt", "ur0:data/rtlivearea/config.txt", "ur0:data/rtlivearea/log.txt", LOG }
+	local paths = { tai.path or "ur0:tai/config.txt", "ur0:tai/boot_config.txt", "ur0:tai/storage_config.txt", "ur0:data/rtlivearea/config.txt", "ur0:data/rtlivearea/log.txt", "ur0:data/settingsdeploy/log.txt", LOG }
 	for i=1, #paths do
 		local text = files.exists(paths[i]) and read_all(paths[i])
 		if text then out = out..section(paths[i],text:gsub("\r",""):sub(-24576)) end

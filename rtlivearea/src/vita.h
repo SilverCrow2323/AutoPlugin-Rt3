@@ -1,5 +1,6 @@
 // What main.c and settings.c share on the console
 #pragma once
+void sys_chime(int style); // system.c: the sound a style starts with
 #include "rla.h"
 void paf_every_frame(void (*f)(void *), bool on);
 void paf_every_frame_with(void (*f)(void *), void *arg, bool on);

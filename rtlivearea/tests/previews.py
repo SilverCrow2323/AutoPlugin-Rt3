@@ -49,7 +49,8 @@ def shot(h, name, only=None):
         if n:
             t = ''.join(map(chr, buf[:n])); st = h.lib.h_style(w); size = {0x19CBEC9C: 17.4, 0x6CD0050B: 38}.get(st, 23) * s; ink = tuple(int(255 * c) for c in col) + (int(255 * a),); lay = Image.new('RGBA', im.size); q = ImageDraw.Draw(lay)
             if st == 0x19CBEC9C: q.text((X - W * K / 2 + 20 * s * K, Y), t, font=font(size), fill=ink, anchor='lm')
-            else: q.text((X, Y), t, font=font(size), fill=ink, anchor='mm')
+            else: q.text((X, Y + {0xDA7DB816: 17, 0x5628B4F8: 21}.get(st, 0) * s * K), t, font=font(size), fill=ink, anchor='mm') # Sony's centred styles, as on the console
+            box = Image.new('L', im.size); ImageDraw.Draw(box).rectangle((0, Y - H * K / 2, im.width, Y + H * K / 2), fill=255); lay.putalpha(Image.composite(lay.getchannel('A'), Image.new('L', im.size), box)) # and what is out of the box is cut
             im = Image.alpha_composite(im, lay)
         elif W > 1 and H > 1 and i & 0xFFFFFF00 == 0x524C4900 or i & 0xFFFFF000 == 0x524C4000 and W > 1 and h.lib.h_id(w) not in LAYERS:
             pic = h.lib.h_pic(w); wide = h.lib.h_wide(w)
@@ -67,7 +68,7 @@ def shot(h, name, only=None):
         w = h.lib.h_kid(h.root, k)
         if h.lib.h_id(w) in LAYERS: draw(w, 0, 0, 1, 1)
     im.convert('RGB').resize((960, 544), Image.LANCZOS).save(f'{OUT}/{name}.png'); return im
-LAYERS = {0x524C4130 + k for k in range(1, 12)}
+LAYERS = {0x524C4130 + k for k in range(1, 13)}
 if __name__ == '__main__':
     want = sys.argv[2:]; on = lambda n: not want or n in want
     B = b'main=0\npage=dashboard\nwidget=0,0,bigclock\nwidget=5,0,battery\napp=0,1,PCSE00001\napp=1,1,PCSB00003\nwidget=3,1,storage\napp=0,2,NPXS10015\napp=1,2,NPXS10009\napp=2,2,VITASHELL\napp=3,2,PCSG00005\napp=4,2,HOME00001\napp=5,2,NPXS10003\npage=drawer\n\0'
@@ -78,6 +79,18 @@ if __name__ == '__main__':
     if on('vitaflix-rows'): h = go(make(3), 200); h.press(1); h.press(3); h.press(3); shot(go(h, 160), 'vitaflix-rows')
     if on('bbn'): shot(go(make(4), 220), 'bbn')
     if on('bbn-channel'): h = go(make(4), 200); h.input.ok = True; h.run(1); h.input.ok = False; go(h, 60); h.press(3); h.press(3); shot(go(h, 160), 'bbn-channel')
+    if on('osd'): shot(go(make(7), 200), 'osd')
+    if on('osd-browser'): h = go(make(7), 200); h.input.ok = True; h.run(1); h.input.ok = False; go(h, 60); h.press(3); shot(go(h, 90), 'osd-browser')
+    if on('osd-memory'):
+        h = go(make(7), 200)
+        for _ in range(2): h.input.ok = True; h.run(1); h.input.ok = False; go(h, 60)
+        h.press(3); h.press(3); shot(go(h, 200), 'osd-memory')
+    if on('starts'):
+        for style, n in ((2, 'android'), (3, 'vitaflix'), (4, 'bbn'), (7, 'osd')):
+            h = make(style); h.cfg.intro = 1; parts = []
+            for k in range(240):
+                h.run(1); h.lib.intro_frame(C.byref(h.cfg), C.byref(h.input), True)
+                if k in (40, 75, 150): shot(h, f'start-{n}-{k}')
     from test_rtlivearea import SysState
     def over(news=False, tall=False, keys=()):
         h = make(2); C.memmove(C.addressof(C.c_char.in_dll(h.lib, 'board_text')), B, len(B)); c = h.cfg; c.shade = c.glass = c.music = c.launch = c.power = c.day = c.news = 1; c.q1, c.q2, c.q3, c.q4 = 1, 2, 3, 4

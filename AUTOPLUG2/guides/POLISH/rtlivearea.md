@@ -1,4 +1,4 @@
-# RtLiveArea 1.3
+# RtLiveArea 1.4
 
 ## Do czego służy
 
@@ -9,10 +9,12 @@ Zmienia cały ekran główny. Wybierz styl; każdy ma własne opcje w Ustawienia
 | Styl | Jaki jest |
 | --- | --- |
 | Original | Ekran Vity bez zmian |
-| Custom | Bąbelki Sony, kształt i układ do wyboru. Działa z Engram |
 | Android | Pulpity z widżetami i szuflada aplikacji |
 | VitaFlix | Rzędy aplikacji, duży obraz i opis |
-| PS2 BBN | Kanały: gry, filmy, muzyka, zdjęcia, internet, homebrew, system |
+| PSVBBN | Kanały: gry, filmy, muzyka, zdjęcia, internet, homebrew, system |
+| OSDPS2 | Na wzór menu PS2: Browser, potem karty pamięci i dyski dla rodzajów aplikacji |
+| PSP2XMB | Pasek z PS3, autor originalflava. Instalacja stąd; potrzebny restart |
+| Custom LiveArea | Twoja aplikacja otwiera się zamiast ekranu głównego |
 
 ## Sterowanie
 
@@ -21,16 +23,21 @@ Zmienia cały ekran główny. Wybierz styl; każdy ma własne opcje w Ustawienia
 | Ekran główny | SELECT + prawo / lewo | Następny lub poprzedni styl |
 | Ekran główny | SELECT + Dół, lub palec od górnej krawędzi | Szybki panel |
 | Ekran główny | SELECT + Góra | Wiadomości (Vita Discover) |
-| Custom | SELECT + R / L | Zmienia układ bąbelków |
 | Android | Kwadrat lub długie dotknięcie | Menu: aplikacje, widżety, strony |
 | Android | L / R | Zmienia stronę |
 | VitaFlix | Krzyżak, X | Wybierz i uruchom. L i R przeskakują siedem |
-| PS2 BBN | X / Kółko | Wejdź do kanału, wróć |
-| PS2 BBN | L / R | Inny kanał |
+| PSVBBN | X / Kółko | Wejdź do kanału, wróć |
+| PSVBBN | L / R | Inny kanał |
+| OSDPS2 | X / Kółko | Wejście i powrót |
+| Custom LiveArea | L, przytrzymane przy powrocie | Wraca ekran główny Vity |
 | W grze | Przytrzymaj PS, potem SELECT | Szybki panel |
 | Szybkie menu | Dotknij Style lub Panel | Po lewej stronie listy |
 | Panel | Gałki | Lewa jasność, prawa głośność |
 | Panel | Kwadrat na aplikacji | Wstaw inną |
+
+## Animacja i dźwięk startu
+
+Android, VitaFlix, PSVBBN i OSDPS2 mają własne, raz po starcie Vity. Dowolny przycisk je kończy. Wyłączysz je w *Start, Panel and Buttons*.
 
 ## Opisy i wiadomości
 
@@ -38,4 +45,4 @@ W AutoPlugin: Wtyczki Vita > Home screen > **News and descriptions**. Pobiera op
 
 ## Uwaga
 
-Tylko firmware 3.65. Przy Android, VitaFlix i PS2 BBN Engram odpoczywa na ekranie głównym. Po dwóch nieudanych startach wtyczka sama się wyłącza. Jeśli Vita nie startuje, włącz ją trzymając **L**.
+Tylko firmware 3.65. Przy Android, VitaFlix i PSVBBN Engram odpoczywa na ekranie głównym. Po dwóch nieudanych startach wtyczka sama się wyłącza. Jeśli Vita nie startuje, włącz ją trzymając **L**.

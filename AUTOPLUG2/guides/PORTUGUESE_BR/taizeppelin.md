@@ -1,4 +1,4 @@
-# Tai Zeppelin v1.1 beta
+# Tai Zeppelin v1.2 beta
 
 ## Para que serve
 

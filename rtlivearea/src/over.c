@@ -4,7 +4,7 @@
 // for in a frame, and written only when what they show changes.
 #include "home.h"
 
-#define PLANES 46
+#define PLANES 88
 #define TEXTS 44
 #define LEFTS 16 // the last of the texts, on the home screen: they start at the left
 #define HITS 60
@@ -12,9 +12,9 @@ enum { NOTHING, SHADE, NEWS, TORCH };
 enum { A_NONE, A_QUICK, A_BRIGHT, A_VOLUME, A_PREV, A_PLAY, A_NEXT, A_APP, A_SLEEP, A_RESTART, A_OFF, A_CLOSE, A_ARTICLE, A_AGAIN };
 enum { Q_MUTE, Q_AWAKE, Q_TORCH, Q_NEWS, Q_SETTINGS, Q_PLAY, Q_SLEEP, Q_PHOTOS, Q_COUNT };
 
-const char *const STYLE_NAMES[2][STYLE_COUNT] = {{"Original", "Custom", "Android", "VitaFlix", "PS2 BBN"}, {"Originale", "Custom", "Android", "VitaFlix", "PS2 BBN"}};
+const char *const STYLE_NAMES[2][STYLE_COUNT] = {{"Original", "", "Android", "VitaFlix", "PSVBBN", "PSP2XMB", "Custom LiveArea", "OSDPS2"}, {"Originale", "", "Android", "VitaFlix", "PSVBBN", "PSP2XMB", "Custom LiveArea", "OSDPS2"}};
 Sys sys = {.bright = -1, .volume = -1, .battery = -1};
-volatile int news_state, news_gen;
+volatile int news_state, news_gen, news_code;
 News news_shown, news_ready;
 char news_link[200];
 bool over_asked;
@@ -75,7 +75,7 @@ static bool ready(void) {
 		Widget *w = make(l, text ? "text" : "plane", OVER_ID + (uint32_t)i, !text ? plane : quick ? STYLE_QUICK_TEXT : i >= PLANES + TEXTS - LEFTS ? STYLE_LEFT : STYLE_CENTRE);
 		if (!w) { failed = true; w_set_alpha(l, 0); log_line("no piece %d for the panel\n", i); return false; }
 		w_set_alpha(w, 0);
-		if (i) w_deaf(w); // the first is as large as the panel and keeps the finger from what is under it
+		w_ghost(w, true);
 	}
 	layer = l;
 	log_line("panel: made, over %s\n", quick ? "the quick menu" : "the home screen");
@@ -108,43 +108,42 @@ static void show(Widget *p, float x, float y, float w, float h, float r, float g
 	w_set_color(p, r, g, b, 1);
 	place_text(p, x, y + slide, 1, a);
 }
+static Widget *shaped(int shape, int g) { // a plane that has that picture on, or none
+	bool write;
+	Widget *p = next_plane(0x100u * (uint32_t)(shape + 1) + (uint32_t)g, &write);
+	if (!p || !write || dress_in(p, shape, g)) return p;
+	plane_key[plane_n - 1] = 0; // no room: not to be seen, rather than with the picture it had before
+	drawn[plane_n - 1] = false;
+	return 0;
+}
+// Made of the same few shapes, whatever its size: a point, a disc, a plate with round corners
 static void box(float x, float y, float w, float h, float radius, float r, float g, float b, float a) {
-	int k = 1;
-	if (radius <= 1) { // plain: the same small white one for all
-		bool write;
-		Widget *p = next_plane(1, &write);
-		if (p && write && !w_picture(p, 0, 0)) plane_key[plane_n - 1] = 0;
+	bool even = absf(w - h) < 1;
+	if (radius <= 2 || (even && radius < w * 0.42f)) {
+		Widget *p = shaped(radius <= 2 ? SHAPE_DOT : SHAPE_PLATE, 0);
 		if (p) show(p, x, y, w, h, r, g, b, a);
 		return;
 	}
-	while ((w / (float)k) * (h / (float)k) > 7000.0f || w / (float)k > 250) k++;
-	int pw = (int)(w / (float)k), ph = (int)(h / (float)k);
-	if (pw < 2) pw = 2;
-	if (ph < 2) ph = 2;
-	bool write;
-	Widget *p = next_plane((uint32_t)pw << 16 | (uint32_t)ph << 4 | (uint32_t)(radius > 1) | 1u << 31, &write);
-	if (!p) return;
-	if (write) {
-		static const uint8_t WHITE[4] = {255, 255, 255, 255};
-		int size = image_panel(pw, ph, radius / (float)k < 0.6f ? 0.6f : radius / (float)k, WHITE, png);
-		if (size && !w_picture(p, png, size)) plane_key[plane_n - 1] = 0;
+	for (int side = -1; side <= 1; side += 2) { // round ends
+		Widget *p = shaped(SHAPE_DISC, 0);
+		if (p) show(p, x + (float)side * (w - h) / 2, y, h, h, r, g, b, a);
+		if (even) return;
 	}
-	show(p, x, y, w, h, r, g, b, a);
+	Widget *p = shaped(SHAPE_DOT, 0);
+	if (p) show(p, x, y, w - h, h, r, g, b, a);
 }
 static bool dark; // words and pictures on a light button
 static void glyph(int g, float x, float y, float side, float a) {
-	static const uint8_t WHITE[3] = {255, 255, 255};
-	bool write;
-	Widget *p = next_plane((uint32_t)g + 2, &write);
+	Widget *p = shaped(SHAPE_GLYPH, g);
 	if (!p) return;
-	if (write) { int size = image_glyph(g, WHITE, png); if (size) w_picture(p, png, size); }
 	if (dark) show(p, x, y, side, side, 0.03f, 0.12f, 0.22f, a); else show(p, x, y, side, side, 1, 1, 1, a);
 }
 static bool picture(int app, float x, float y, float side) {
 	bool write;
 	Widget *p = face[app].size ? next_plane((sum(face[app].id) & 0x3FFFFFFFu) | 1u << 30, &write) : 0;
 	if (!p) return false;
-	if (write) w_picture(p, face[app].png, face[app].size);
+	uint32_t key = plane_key[plane_n - 1];
+	if (write && !w_reuse(p, key) && !w_keep(p, key, face[app].png, face[app].size)) { plane_key[--plane_n] = 0; drawn[plane_n] = false; return false; }
 	show(p, x, y, side, side, 1, 1, 1, 1);
 	return true;
 }
@@ -153,7 +152,7 @@ static void put(int i, uint32_t key, const uint16_t *s, int len, float x, float 
 	if (!t) return;
 	key = mix(mix(key, (uint32_t)(width / scale)), blue | dark << 1) | 1;
 	if (text_key[i] != key) {
-		w_set_size(t, width / scale + (high < 48 ? 0 : 60), high + 4); // before the text, which is laid out in it
+		w_set_size(t, width / scale + (high < 48 ? 0 : 60), high < 48 ? TALL_LEFT : quick ? TALL_QUICK : TALL_CENTRE); // before the text, which is laid out in it
 		w_set_text(t, s, len);
 		if (dark) w_set_color(t, 0.03f, 0.12f, 0.22f, 1); else w_set_color(t, blue ? 0.55f : 1, blue ? 0.8f : 1, 1, 1);
 		text_key[i] = key;
@@ -239,9 +238,7 @@ static void bar(float x, float y, int g, int value, int most, int act, int r) { 
 		float l = left - 12;
 		box(l + 20, y, 40, 40, 20, 0.55f, 0.80f, 1, value < 0 ? 0.4f : 1);
 		box(l + full - 20, y, 40, 40, 20, 0.55f, 0.80f, 1, value < 0 ? 0.4f : 1);
-		bool write;
-		Widget *p = next_plane(1, &write);
-		if (p && write) w_picture(p, 0, 0);
+		Widget *p = shaped(SHAPE_DOT, 0);
 		if (p) show(p, l + full / 2, y, full - 39 > 1 ? full - 39 : 1, 40, 0.55f, 0.80f, 1, value < 0 ? 0.4f : 1);
 	}
 	dark = true;
@@ -284,9 +281,7 @@ static void draw_shade(const Config *c, const Names *names, const Input *in) {
 	float high = COMPACT + (FULL - COMPACT) * long_;
 	slide = (1 - down) * high;
 	{ // the glass: one picture for every height
-		bool write;
-		Widget *p = next_plane(1, &write);
-		if (p && write) w_picture(p, 0, 0);
+		Widget *p = shaped(SHAPE_DOT, 0);
 		if (p) show(p, 0, 272 - high / 2, 960, high, 0.045f, 0.06f, 0.095f, GLASS[c->glass]);
 	}
 	box(0, 272 - high, 960, 2, 1, 0.55f, 0.8f, 1, 0.35f);
@@ -402,6 +397,13 @@ static void draw_news(const Input *in) {
 		glyph(G_NEWS, 0, 96, 64, 0.8f);
 		words(s[0] ? s : say("No news yet", "Ancora nessuna notizia"), 0, 30, 1.1f, 860, 1, false);
 		words(what, 0, -14, 0.72f, 900, 0.8f, true);
+		if (news_code && (news_state == NEWS_FAILED || news_state == NEWS_NO_TLS)) { // to be told when asking for help
+			char a[24], *o = join(a, say("Error ", "Errore "));
+			uint32_t v = (uint32_t)news_code;
+			if (news_code > -1000 && news_code < 0) digits(join(o, "HTTP "), -news_code, 1);
+			else { for (int i = 28; i >= 0; i -= 4) *o++ = "0123456789ABCDEF"[v >> i & 15]; *o = 0; }
+			words(a, 0, -52, 0.62f, 400, 0.6f, false);
+		}
 	}
 	if (sel >= 0 && sel < n) {
 		const Article *e = &news_shown.a[sel];
@@ -598,11 +600,11 @@ static void toast(void) { // a plate and a text of their own: the panel's pieces
 		w_set_size(l, 0, 0);
 		w_set_pos(l, 0, 0);
 		w_set_alpha(l, 0);
-		w_deaf(l);
+		w_ghost(l, true);
 		Widget *p = w_new(l, "plane", PILL_ID, STYLE_PLANE), *t = w_new(l, "text", PILL_ID + 1, STYLE_CENTRE);
 		if (!p || !t) { toast_left = 0; return; }
-		w_deaf(p);
-		w_deaf(t);
+		w_ghost(p, true);
+		w_ghost(t, true);
 		static const uint8_t DARK[4] = {18, 22, 34, 235};
 		int size = image_panel(90, 26, 13, DARK, png);
 		if (size) w_picture(p, png, size);
@@ -617,7 +619,7 @@ static void toast(void) { // a plate and a text of their own: the panel's pieces
 		uint16_t s[LINE + 8];
 		int n = cut(toast_text, s, 300);
 		s[n] = 0;
-		w_set_size(t, 360, 54);
+		w_set_size(t, 360, TALL_CENTRE);
 		w_set_text(t, s, n);
 		w_set_color(t, 1, 1, 1, 1);
 		said = sum(toast_text);
@@ -635,7 +637,6 @@ static void pills(Config *c, const Input *in) { // the quick menu makes its page
 	static int said;
 	Widget *l = kid(host, PILL_LAYER);
 	if (!l) {
-		static const uint8_t WHITE[4] = {255, 255, 255, 255}, WHITE3[3] = {255, 255, 255};
 		said = 0;
 		l = w_new_quick(host, "plane", PILL_LAYER, STYLE_QUICK_PLANE);
 		if (!l) return;
@@ -645,10 +646,10 @@ static void pills(Config *c, const Input *in) { // the quick menu makes its page
 			int kind = i % 3, k = i / 3;
 			Widget *p = w_new_quick(l, kind == 2 ? "text" : "plane", PILL_ID + (uint32_t)i, kind == 2 ? STYLE_QUICK_TEXT : STYLE_QUICK_PLANE);
 			if (!p) return;
-			if (kind) w_deaf(p);
-			if (kind == 0) { int size = image_panel(56, 56, 28, WHITE, png); if (size) w_picture(p, png, size); w_set_size(p, 60, 60); w_set_color(p, 0.19f, 0.22f, 0.29f, 1); place_text(p, PILL_X, PILL_Y[k], 1, 1); }
-			if (kind == 1) { int size = image_glyph(k ? G_DOWN : G_STYLE, WHITE3, png); if (size) w_picture(p, png, size); w_set_size(p, 32, 32); w_set_color(p, 1, 1, 1, 1); place_text(p, PILL_X, PILL_Y[k], 1, 1); }
-			if (kind == 2) place_text(p, PILL_X, PILL_Y[k] - 44, 0.5f, 1);
+			if (kind) w_ghost(p, true);
+			if (kind == 0) { dress_in(p, SHAPE_DISC, 0); w_set_size(p, 60, 60); w_set_color(p, 0.19f, 0.22f, 0.29f, 1); place_text(p, PILL_X, PILL_Y[k], 1, 1); }
+			if (kind == 1) { dress_in(p, SHAPE_GLYPH, k ? G_DOWN : G_STYLE); w_set_size(p, 32, 32); w_set_color(p, 1, 1, 1, 1); place_text(p, PILL_X, PILL_Y[k], 1, 1); }
+			if (kind == 2) { w_set_size(p, 240, TALL_QUICK); place_text(p, PILL_X, PILL_Y[k] - 44, 0.5f, 1); }
 		}
 	}
 	int now = c->style + 1;
@@ -659,7 +660,7 @@ static void pills(Config *c, const Input *in) { // the quick menu makes its page
 			int n = cut(k ? say("Panel", "Pannello") : STYLE_NAMES[text_language ? 1 : 0][c->style], s, 200);
 			s[n] = 0;
 			if (!t) continue;
-			w_set_size(t, 240, 52);
+			w_set_size(t, 240, TALL_QUICK);
 			w_set_text(t, s, n);
 			w_set_color(t, 1, 1, 1, 1);
 		}
@@ -673,7 +674,7 @@ static void pills(Config *c, const Input *in) { // the quick menu makes its page
 	if (in->touch && (absf(in->tx - x0) > 20 || absf(in->ty - y0) > 20)) moved = true;
 	if (!in->touch && was && !moved) for (int k = 0; k < 2; k++) if (absf(x0 - PILL_X) < 44 && absf(y0 - PILL_Y[k]) < 48) {
 		if (k && c->shade) up(SHADE);
-		if (!k) { c->style = (c->style + 1) % STYLE_COUNT; home_config_changed = 1; }
+		if (!k) { c->style = style_next(c->style, 1); home_config_changed = 1; }
 	}
 	was = in->touch;
 }
@@ -714,7 +715,7 @@ void over_frame(Config *c, const Names *names, uint32_t gen, const Input *in) {
 		if (what == TORCH) sys_ask(ASK_BRIGHT, sys.bright < 0 ? 60 : sys.bright);
 		what = NOTHING;
 		pad_strip = 0;
-		if (host && kid(host, OVER_LAYER)) w_set_alpha(kid(host, OVER_LAYER), 0);
+		if (host && kid(host, OVER_LAYER)) { w_set_alpha(kid(host, OVER_LAYER), 0); if (layer && piece(0)) w_ghost(piece(0), true); }
 	}
 	if (what == NOTHING) { seen(in); return; }
 	pad_inject = 0;
@@ -744,10 +745,12 @@ void over_frame(Config *c, const Names *names, uint32_t gen, const Input *in) {
 	plane_n = text_n = left_n = hits = rows = 0;
 	for (int i = 0; i < PLANES + TEXTS; i++) drawn[i] = false;
 	put_alpha(layer, 1);
+	Widget *glass = piece(0); // as large as the panel: while it is there it keeps the finger from what is under it
+	if (glass) w_ghost(glass, false);
 	if (what == TORCH) { slide = 0; box(0, 0, 960, 544, 1, 1, 1, 1, 1); }
 	else if (what == SHADE) draw_shade(c, names, in);
 	else draw_news(in);
-	if (leaving && down < 0.02f) { what = NOTHING; tall = false; long_ = 0; put_alpha(layer, 0); pad_strip = 0; }
+	if (leaving && down < 0.02f) { what = NOTHING; tall = false; long_ = 0; put_alpha(layer, 0); pad_strip = 0; if (glass) w_ghost(glass, true); }
 	for (int i = 0; i < PLANES + TEXTS; i++) if (!drawn[i]) { Widget *w = piece(i); if (w) put_alpha(w, 0); }
 	seen(in);
 }

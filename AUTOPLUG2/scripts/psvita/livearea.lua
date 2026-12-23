@@ -1,5 +1,6 @@
 --[[
-	AutoPlugin Rt - RtLiveArea: its styles, news and descriptions downloaded for it, names of the pages, one's own sources.
+	AutoPlugin Rt - RtLiveArea: its styles, PSP2XMB and the app that can take the place of the home screen, news and
+	descriptions downloaded for it, one's own sources.
 	All the options are in Sony's Settings > Theme & Background > Home Screen, added there by the plugin itself
 	(source in /rtlivearea). Both write the same file, which the plugin reads again every second.
 	Licensed by Creative Commons Attribution-ShareAlike 4.0
@@ -7,7 +8,6 @@
 
 local DIR = "ur0:data/rtlivearea/"
 local FILE, OFF = DIR.."config.txt", DIR.."disabled"
-LIVEAREA_VIEWS = { "vita", "labels", "tidy", "list2", "list1", "hero", "honey", "ring", "cross", "flow", "wheel", "dock", "clock", "stairs", "edges", "wave", "strip", "cards", "tiles", "shelves", "browser" }
 
 -- One value of the file; the last line wins, as in the plugin
 function livearea_get(key)
@@ -33,18 +33,15 @@ function livearea_set(key, value)
 	return true
 end
 
-function livearea_view()
-	local v = livearea_get("view")
-	for i=1, #LIVEAREA_VIEWS do if LIVEAREA_VIEWS[i] == v then return v end end
-	return "vita"
-end
-LIVEAREA_STYLES = { "original", "custom", "android", "vitaflix", "ps2bbn" }
--- 1 to 5. A file from before 1.3 has no style: the plugin works it out in the same way
+-- What each one is called in the file; 1 was Custom of 1.3 and is no longer there
+LIVEAREA_STYLES = { "original", "android", "vitaflix", "psvbbn", "osdps2", "psp2xmb", "custom" }
+LIVEAREA_NUMBERS = { original = 0, android = 2, vitaflix = 3, psvbbn = 4, osdps2 = 7, psp2xmb = 5, custom = 6 }
+-- Its place in the list. A file from before 1.3 has no style: the plugin works it out in the same way
 function livearea_style()
 	local v = tonumber(livearea_get("style") or "")
-	if v and LIVEAREA_STYLES[v+1] then return v+1 end
-	if (livearea_get("pages") or "0") != "0" then return 3 end
-	return (livearea_view() != "vita" or (livearea_get("shape") or "0") != "0") and 2 or 1
+	if not v and (livearea_get("pages") or "0") != "0" then return 2 end
+	for i=1, #LIVEAREA_STYLES do if LIVEAREA_NUMBERS[LIVEAREA_STYLES[i]] == v then return i end end
+	return 1
 end
 
 local function name(id) return T("RT_LA_"..id:upper()) end
@@ -85,11 +82,59 @@ local function pictures_menu(title, desc, list, now, folder, use)
 	end
 end
 
-local function views_menu()
-	pictures_menu(T("RT_LA_VIEW"), function () return T("RT_LA_VIEW_DESC") end, LIVEAREA_VIEWS, livearea_view(), "", function (id) return livearea_set("view",id) and livearea_set("style","1") end)
+-- The apps that can take the place of the home screen: all but Sony's
+local function app_menu()
+	local all, list = game.list(__GAME_LIST_ALL) or {}, {}
+	for i=1, #all do if all[i].id and #all[i].id == 9 and not all[i].id:match("^NPXS") then list[#list+1] = { id = all[i].id, title = (all[i].title or all[i].id):gsub("[\r\n]"," ") } end end
+	table.sort(list,function (a,b) return a.title:lower() < b.title:lower() end)
+	if #list == 0 then os.message(T("RT_LA_NO_APPS")) return end
+	ui.menu(T("RT_LA_APP"), function ()
+		local items, now = {}, livearea_get("launcher")
+		for i=1, #list do
+			items[i] = { text = list[i].title, value = list[i].id == now and T("HUB_STATE_ON") or list[i].id, tint = list[i].id == now and ui.cyan or nil, desc = T("RT_LA_APP_DESC"),
+				funct = function () livearea_set("launcher",list[i].id) end }
+		end
+		return items
+	end)
+end
+
+-- PSP2XMB is started by RtLiveArea when it is the style: its files are needed, its line in config.txt isn't
+local XMB = "psp2xmb.suprx"
+function xmb_there() return files.exists("ur0:tai/"..XMB) and files.exists("ur0:data/psp2xmb/psp2xmb.rco") end
+function xmb_get()
+	for i=1, #plugins do
+		if plugins[i].path == XMB then
+			if not plugins_installation(plugins[i]) then return false end
+			remove_line(XMB)
+			tai.sync()
+			return xmb_there()
+		end
+	end
+	return false
+end
+-- Settings > Theme & Background > ... > Install PSP2XMB leaves this file and opens the app
+function livearea_start()
+	local want = DIR.."want_psp2xmb"
+	if not files.exists(want) then return end
+	files.delete(want)
+	if xmb_there() then os.message(T("RT_LA_XMB_THERE")) return end
+	if os.message(T("RT_LA_XMB_ASK"),1) == 1 and xmb_get() then os.message(T("RT_LA_XMB_DONE")) end
+end
+
+local function use_style(id)
+	if id == "psp2xmb" and not xmb_there() and (os.message(T("RT_LA_XMB_ASK"),1) != 1 or not xmb_get()) then return false end
+	if id == "custom" then
+		app_menu()
+		if not livearea_get("launcher") then return false end
+	end
+	-- a line left in config.txt would give PSP2XMB the home screen whatever the style
+	if id != "psp2xmb" and #tai.findALL(XMB) > 0 then remove_line(XMB) tai.sync() change = true end
+	if not livearea_set("style",tostring(LIVEAREA_NUMBERS[id])) then return false end
+	if id == "psp2xmb" then change = true os.message(T("RT_LA_XMB_DONE")) end
+	return true
 end
 local function styles_menu()
-	pictures_menu(T("RT_LA_STYLE"), function (id) return T("RT_LA_S_"..id:upper()) end, LIVEAREA_STYLES, LIVEAREA_STYLES[livearea_style()], "style-", function (_, n) return livearea_set("style",tostring(n-1)) end)
+	pictures_menu(T("RT_LA_STYLE"), function (id) return T("RT_LA_S_"..id:upper()) end, LIVEAREA_STYLES, LIVEAREA_STYLES[livearea_style()], "style-", use_style)
 end
 
 -- 24 bytes at most, without cutting a letter in half
@@ -100,21 +145,6 @@ local function short(text)
 		out = out..c
 	end
 	return (out:gsub("^%s+",""):gsub("%s+$",""))
-end
-
-local function titles_menu()
-	ui.menu(T("RT_LA_TITLES"), function ()
-		local items = {}
-		for i=1, 10 do
-			local now = livearea_get("title"..i) or ""
-			items[i] = { text = T("RT_LA_PAGE",i), value = now != "" and now or "-", desc = T("RT_LA_TITLES_DESC"),
-				funct = function ()
-					local text = osk.init(T("RT_LA_PAGE",i),now,24)
-					if text != nil then livearea_set("title"..i,short(text)) end
-				end }
-		end
-		return items
-	end)
 end
 
 -- Vita Discover: feeds of one's own, "Name|address" a line, six at most
@@ -275,11 +305,10 @@ function livearea_menu()
 		local items = {
 			{ text = T("RT_LA_STYLE"), value = name(LIVEAREA_STYLES[livearea_style()]), desc = T("RT_LA_STYLE_DESC"), funct = styles_menu },
 			{ text = T("RT_LA_GET"), desc = T("RT_LA_GET_DESC"), funct = downloads_menu },
-			{ text = T("RT_LA_VIEW"), value = name(livearea_view()), desc = T("RT_LA_VIEW_DESC"), funct = views_menu },
-			{ text = T("RT_LA_TITLES"), desc = T("RT_LA_TITLES_DESC"), funct = titles_menu },
 			{ text = "Vita Discover", desc = T("RT_LA_FEED_DESC"), value = #feeds_read().." / 6", funct = feeds_menu },
 			{ text = T("RT_LA_SONY"), desc = T("RT_LA_SONY_DESC"), funct = function () os.message(T("RT_LA_SONY_DESC")) end },
 		}
+		if LIVEAREA_STYLES[livearea_style()] == "custom" then table.insert(items,2,{ text = T("RT_LA_APP"), value = livearea_get("launcher") or "-", desc = T("RT_LA_APP_DESC"), funct = app_menu }) end
 		-- The plugin turns itself off after two starts that did not finish
 		if files.exists(OFF) then
 			table.insert(items,1,{ text = T("RT_LA_STOPPED"), value = T("RT_LA_AGAIN"), tint = ui.red, desc = T("RT_LA_STOPPED_DESC"),

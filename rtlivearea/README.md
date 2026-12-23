@@ -1,22 +1,30 @@
 # RtLiveArea
 
-A plugin for the PS Vita home screen (firmware 3.65): five styles, a quick panel from the top, a page of news, and pages of options in Sony's Settings. **Version 1.3. 1.2 has run on a PS Vita 1000 (OLED), 3.65 Ensō; 1.3 has only passed the tests on a PC.**
+A plugin that gives the PS Vita (firmware 3.65) another home screen, with a quick panel from the top and a page of news. Options are in Sony's Settings. **Version 1.4. 1.2 has run on a PS Vita 1000 (OLED), 3.65 Ensō; what came after has only passed the tests on a PC and on an emulated ARM CPU.**
 
 ![The styles](../docs/images/styles.png)
 
 | Style | What it is |
 | --- | --- |
-| Original | Sony's home screen. Panel and news stay |
-| Custom | Sony's pages with the layout, shapes, writing and background you choose. The only one that goes with [Engram](https://github.com/chazzarchibald-ops/engram-vita) |
+| The Vita's own | Sony's home screen. Panel and news stay |
 | Android | Dashboards with widgets and an app drawer |
 | VitaFlix | A large picture with the description, and rows of covers |
-| PS2 BBN | Apps in channels, on a dark blue background |
+| PSVBBN | Apps in channels, after the PlayStation BB Navigator |
+| OSDPS2 | After the PS2's own menu: Browser, then a memory card or a disk for each kind of app. Drawings, animation and sound are ours |
+| PSP2XMB | [psp2xmb](https://github.com/originalflava/psp2xmb) by originalflava has the home screen, and this plugin stays out of it |
+| Custom LiveArea | An app of yours in place of the home screen |
 
-Android, VitaFlix and PS2 BBN cover the home screen with a page of their own: Engram waits while they are on. **SELECT + left or right** changes style. *Theme & Background > Official Applications* opens or hides Sony's apps.
+In Settings only the page of the style in use shows its options. The first four pages of ours cover the home screen: Engram waits while they are on. **SELECT + left or right** goes round them. *Theme & Background > Official Applications* opens or hides Sony's apps.
 
 ![Android](../docs/images/launcher.png)
 
 ## How it works
+
+**An app in place of the home screen** (`src/keep.c`). SceShell can't be left out: it is what opens apps, and holds Wi-Fi, sound, notices and the PS menu. So it stays underneath, black, and the app is opened as soon as the home screen is up and again each time it would come back. Not while a game is paused, since its page is needed to go back to it. Holding L on the way back gives Sony's home screen until the app is opened by hand. After five tries that lead nowhere, or three quick crashes, it stops.
+
+**PSP2XMB** hooks SceShell while it starts. When it is the style, the worker thread loads `ur0:tai/psp2xmb.suprx` at once, so it needs no line in `config.txt`; with the line, taiHEN loads it and it has the home screen whatever the style. Coming and going needs a restart.
+
+**Start animation and sound** (`src/intro.c`, `src/chime.c`): planes above everything, once, when the home screen first shows. The sound is worked out from a few notes while it plays; the audio port is there only meanwhile. It comes after Sony's own start pictures, which belong to an earlier stage.
 
 SceShell keeps its bubbles, its 3-4-3 grid, folders, order and edit mode. Each frame, on Paf's main thread, the plugin finds the bubbles of the page on screen and changes their position and scale. It gives them back when SceShell animates them, in edit mode and when the page leaves the screen. It writes nothing in SceShell's database. Names are read from `ur0:shell/db/app.db`, read only, and shown by text widgets of its own. A name of ours is there only when the bubble has given way to our picture.
 
@@ -24,13 +32,13 @@ SceShell keeps its bubbles, its 3-4-3 grid, folders, order and edit mode. Each f
 
 **Pictures.** `icon0.png` is decoded and cut by a worker thread and given to Paf as a surface made from its points (`src/glue.cpp`), as Engram does. If the Vita stops while the first ones are loaded, the next start does without.
 
-**Android, VitaFlix and PS2 BBN** are the plugin's own: SceShell's bubbles wait underneath, unseen and untouched. Apps open with `psgm:open`, Sony's with `sceAppMgrLaunchAppByName2ForShell`.
+**Android, VitaFlix and PSVBBN** are the plugin's own: SceShell's bubbles wait underneath, unseen and untouched. Apps open with `psgm:open`, Sony's with `sceAppMgrLaunchAppByName2ForShell`.
 
 **With Engram.** Both write the place of the same bubbles. Engram asks Paf for a call each frame (`MainThreadCallList::Register`); we hook that import in its module, take the call and make it ourselves. Before it (`home_release`) each bubble is put where Engram last left it, or at its new place in our layout, which Engram adopts as the bubble's own. After it (`home_frame`) what it did, as an offset and a ratio, is carried over to the layout. Nothing in Engram is changed. If its *Icon Placement* is on, it has the places. If it could not be hooked in time, our views stay off for that start.
 
 **Quick panel and Vita Discover** (`src/over.c`) are planes and texts above the home page, or above the quick menu's contents, which SceShell draws also over a game. Everything it asks of the Vita is done by the worker thread (`src/system.c`). The brightness goes to `/CONFIG/DISPLAY` too, where Sony's slider reads it. Wi-Fi and Bluetooth are not there: SceShell's calls for them are not documented well enough.
 
-**News** are read with `sceHttp` on a thread of their own, only when asked for, 72 KB for each source. Certificates are checked, so most sources need iTLS-Enso. `news.bin` keeps the last ones. If the Vita stops while reading, the next start leaves them off until asked again.
+**News** are read with `sceHttp` on a thread of their own, only when asked for, 72 KB for each source. The signatures of these public pages are not checked, only for these requests; most sources still need TLS 1.2 (iTLS-Enso or TLS Fixer). `news.bin` keeps the last ones. If the Vita stops while reading, the next start leaves them off until asked again.
 
 **Hidden apps** are only not shown. Sony's database is never written.
 
@@ -40,7 +48,9 @@ SceShell keeps its bubbles, its 3-4-3 grid, folders, order and edit mode. Each f
 | `src/home.c` | What happens in each frame |
 | `src/desk.c` | Every app on one page, and the drawers |
 | `src/launcher.c`, `src/board.c` | Dashboards: pages, widgets, menus; their file `desk.txt` |
-| `src/show.c` | VitaFlix and PS2 BBN |
+| `src/show.c` | VitaFlix, PSVBBN and OSDPS2 |
+| `src/keep.c` | An app in place of the home screen: when to open it |
+| `src/intro.c`, `src/chime.c` | Start animation and sound |
 | `src/back.c` | Backgrounds and the large picture |
 | `src/info.c` | Descriptions: `param.sfo` and `ur0:data/rtlivearea/info/<ID>.txt` |
 | `src/over.c`, `src/glyphs.c` | The quick panel and Vita Discover, and their small pictures |
@@ -55,7 +65,7 @@ SceShell keeps its bubbles, its 3-4-3 grid, folders, order and edit mode. Each f
 | `src/glue.cpp` | All the calls to Paf |
 | `src/main.c` | Start, safety, settings |
 
-Settings: `ur0:data/rtlivearea/config.txt`, one `key=value` for each line, read again every second. `style` goes from 0 to 4; `view` and `page1` to `page10` take the names in `VIEW_KEYS`; `title1` to `title10` are the names of the pages; the others are numbers, with their limits in `FIELDS` (`src/config.c`).
+Settings: `ur0:data/rtlivearea/config.txt`, one `key=value` for each line, read again every second. `style`: 0 the Vita's own, 2 Android, 3 VitaFlix, 4 PSVBBN, 5 PSP2XMB, 6 the app in `launcher`, 7 OSDPS2. The others are numbers, with their limits in `FIELDS` (`src/config.c`). The views of 1.3's Custom style are still in `src/layout.c`: Android uses one, the rest is only reached by the tests.
 
 ## Safety
 
@@ -69,9 +79,12 @@ Two starts in a row that don't reach 30 seconds of home screen create `ur0:data/
 - Vita Discover with iTLS-Enso (`news:` in the log has the answer of each source), and memory afterwards.
 - That a press of the D-pad moves by one, and that a hold doesn't get stuck (`buttons:` in the log).
 - That no name is written twice.
-- **New in 1.3:** the icons and their shapes in every style, the choice of writing, the large picture of VitaFlix.
+- **New in 1.4:** that the pages of the styles not in use show only their first line (`rows by style` in the log; otherwise all rows show and do no harm).
+- *Custom LiveArea*: how long the home screen shows before the app, a game started from it, PS from the app and from a game, L.
+- PSP2XMB brought in by us (`PSP2XMB:` in the log), and the restart.
+- Start animations and sounds, with and without the lock screen.
 - Memory: shapes and dashboards for a long time, with games in between.
-- Android, VitaFlix and PS2 BBN: that nothing reacts under the quick menu, the start screen or a dialog.
+- Android, VitaFlix and PSVBBN: that nothing reacts under the quick menu, the start screen or a dialog.
 - Official Applications: the icons, opening, hiding.
 - Touch follows a bubble to its new place and size.
 - In which order the D-pad goes through the bubbles in each view, and that the views follow it (`a bubble is selected` in the log).

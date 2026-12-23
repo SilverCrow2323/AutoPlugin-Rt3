@@ -74,7 +74,6 @@ function self_prepare(vpk, new)
 	files.delete(dir)
 	files.mkdir(dir)
 	files.extract(vpk, dir)
-	files.delete(vpk)
 	local fp, list = io.open(dir.."git/files.txt","rb"), ""
 	if fp then
 		list = fp:read("*a") or ""
@@ -134,10 +133,35 @@ end
 -- A version that did not start here, or that the user sent away
 local function refused(tag) return files.exists(UPDATES.."bad.txt") and files.read(UPDATES.."bad.txt") == tag end
 
+-- Said when an update cannot be put in place. The package stays, for VitaShell, unless it is not ours
+local function not_done(new, vpk, why, whole)
+	local room, keep = files_room(), nil
+	rt_log("update "..new.tag.." not done: "..tostring(why)..", files that can be opened: "..room)
+	if whole and files.exists(vpk) then
+		local name = "AutoPluginRt3-"..new.tag..".vpk"
+		files.delete("ux0:data/"..name)
+		files.rename(vpk,name)
+		files.move(UPDATES..name,"ux0:data/")
+		if file_size("ux0:data/"..name) > 0 or files.exists("ux0:data/"..name) then keep = "ux0:data/"..name end
+	end
+	files.delete(vpk)
+	local text = T("RT_UP_FAILED",new.tag).."\n\n"..tostring(why)
+	if room < 8 then text = text.."\n\n"..T("RT_FD_FULL") end
+	if keep then text = text.."\n\n"..T("RT_UP_BY_HAND",keep) end
+	os.message(text)
+end
+
 function self_update(new)
+	-- objects nobody uses may still hold a file
+	collectgarbage("collect")
+	if files_room() < 8 then
+		rt_log("update "..new.tag..": files that can be opened: "..files_room())
+		os.message(T("RT_FD_FULL"))
+		return false
+	end
 	ini.write(__PATH_INI,"UPDATE","tried",new.tag.." "..today())
 	local free = os.devinfo("ux0:")
-	if free and tonumber(free.free) and tonumber(free.free) < new.file.size*4 then os.message(T("RT_AM_NO_SPACE","ux0:")) return false end
+	if free and tonumber(free.free) and tonumber(free.free) < new.file.size*5 then os.message(T("RT_AM_NO_SPACE","ux0:")) return false end
 	local vpk = UPDATES.."new.vpk"
 	files.mkdir(UPDATES)
 	local ok, why = fetch(new.file.url, vpk, T("RT_UP_GET",new.tag), new.file.size)
@@ -150,8 +174,7 @@ function self_update(new)
 	buttons.homepopup(1)
 	if not ok then
 		files.delete(UPDATES.."new/")
-		rt_log("update "..new.tag.." refused: "..tostring(why))
-		os.message(T("RT_UP_FAILED",new.tag).."\n\n"..tostring(why))
+		not_done(new, vpk, why, why != "sha256")
 		return false
 	end
 	-- what was changed in config.txt is written before leaving
@@ -159,10 +182,11 @@ function self_update(new)
 	UPDATE_TEXT = T("RT_UP_COPY",new.tag)
 	dofile(UPDATES.."apply.lua")
 	if update_apply() != true then
-		rt_log("update "..new.tag.." not written, going back")
-		os.message(T(update_undo() and "RT_UP_FAILED" or "RT_UP_HALF",new.tag))
+		if update_undo() then not_done(new, vpk, "apply", true)
+		else rt_log("update "..new.tag.." half written") os.message(T("RT_UP_HALF",new.tag)) end
 		return false
 	end
+	files.delete(vpk)
 	rt_log("update "..APP_RELEASE.." -> "..new.tag)
 	ini.write(__PATH_INI,"UPDATE","done",new.tag)
 	ui.say(T("RT_UP_DONE",new.tag),1200)

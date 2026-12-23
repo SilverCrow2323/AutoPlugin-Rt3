@@ -11,6 +11,7 @@
 - [App, giochi e memoria](#app-giochi-e-memoria)
 - [Config e avvio](#config-e-avvio)
 - [RtLiveArea](#rtlivearea)
+- [Build Boot e SettingsDeploy](#build-boot-e-settingsdeploy)
 - [Tai Zeppelin](#tai-zeppelin)
 - [Opzioni dei plugin](#opzioni-dei-plugin)
 - [Impostazioni](#impostazioni)
@@ -119,7 +120,7 @@ La **pulizia della memoria** mostra le cartelle di titoli non installati. Guarda
 
 ## RtLiveArea
 
-Un plugin che cambia la schermata principale (solo firmware 3.65). Cinque stili, ognuno con sfondo, disposizione, colori e opzioni sue: *Originale*, *Custom* (convive con Engram), *Android*, *VitaFlix*, *PS2 BBN*. Le opzioni sono nelle Impostazioni della Vita, *Tema e sfondo > Schermata principale*, e valgono subito. **La 1.2 funziona su una console vera; i nuovi stili della 1.3 non sono ancora stati provati.**
+Un plugin che cambia la schermata principale (solo firmware 3.65). *Stile LiveArea* sceglie tra *Android*, *VitaFlix*, *PSVBBN*, *OSDPS2*, *PSP2XMB* (se manca si installa da lì) e *Custom LiveArea*, una tua app che si apre al posto della schermata principale. Ha le opzioni solo la pagina dello stile in uso. È tutto nelle Impostazioni della Vita, *Tema e sfondo > Schermata principale*. I primi quattro hanno animazione e suono d'avvio. **La 1.2 funziona su una console vera; quello che è venuto dopo ha superato solo le prove su PC.**
 
 | Tasti | Cosa fanno |
 | --- | --- |
@@ -127,12 +128,23 @@ Un plugin che cambia la schermata principale (solo firmware 3.65). Cinque stili,
 | SELECT + giù, o un dito dall'alto | Pannello rapido |
 | In un gioco: tieni PS, poi SELECT | Pannello rapido sopra il gioco |
 | SELECT + su | Vita Discover, le notizie |
+| L, tenuto tornando indietro | Con *Custom LiveArea*: la schermata principale della Vita |
 
 In questa app, *Plugin Vita > Avvio e LiveArea > Schermata principale* ha le immagini degli stili, e scarica notizie e descrizioni.
 
 ![Stili](images/styles.png)
 
 ![Android](images/launcher.png)
+
+## Build Boot e SettingsDeploy
+
+**Build Boot**: tieni **X** mentre la Vita si avvia e scegli la memoria che diventa `ux0:`. X solo per questo avvio, Quadrato da ora in poi, Cerchio avvio normale. Serve StorageMgr, dopo di lui in `config.txt`, oppure YAMT.
+
+![Build Boot](images/buildboot.png)
+
+**SettingsDeploy**: il menu di VitaDeploy come ultima voce delle Impostazioni della Vita. Quasi tutte le voci richiedono l'app VitaDeploy, che è tra le app. Quelle con ! possono cancellare una memoria o cambiare firmware, e chiedono prima di accendere un interruttore.
+
+Nessuno dei due è ancora stato provato su console.
 
 ## Tai Zeppelin
 

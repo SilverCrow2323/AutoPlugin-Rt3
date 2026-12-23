@@ -31,13 +31,13 @@ void tiles_layer(Widget *holder, bool make) {
 	if (!layer) { layer_failed = true; log_line("no layer for the pictures\n"); return; }
 	w_set_size(layer, 0, 0);
 	w_set_pos(layer, 0, 0);
-	w_deaf(layer);
+	w_ghost(layer, true);
 	for (int i = 0; i < PANELS; i++) { // first, to lie under the icons
 		Widget *t = w_new(layer, "plane", PANEL_ID + (uint32_t)i, STYLE_PLANE);
 		if (!t) { layer_failed = true; return; }
 		w_set_color(t, 1, 1, 1, 1);
 		w_set_alpha(t, 0);
-		w_deaf(t);
+		w_ghost(t, true);
 	}
 	for (int i = 0; i < TILES; i++) {
 		Widget *t = w_new(layer, "plane", TILE_ID + i, STYLE_PLANE);
@@ -45,8 +45,17 @@ void tiles_layer(Widget *holder, bool make) {
 		w_set_size(t, 124, 124);
 		w_set_color(t, 1, 1, 1, 1);
 		w_set_alpha(t, 0);
-		w_deaf(t);
+		w_ghost(t, true);
 	}
+}
+bool dress_in(Widget *w, int shape, int glyph) {
+	static const uint8_t WHITE[4] = {255, 255, 255, 255};
+	static uint8_t png[TILE_FILE];
+	uint32_t key = 0x100u * (uint32_t)(shape + 1) + (uint32_t)glyph;
+	if (w_reuse(w, key)) return true;
+	if (shape == SHAPE_DOT) return w_keep(w, key, 0, 0);
+	int size = shape == SHAPE_GLYPH ? image_glyph(glyph, WHITE, png) : shape == SHAPE_DISC ? image_panel(48, 48, 24, WHITE, png) : image_panel(48, 48, 13, WHITE, png);
+	return size && w_keep(w, key, png, size);
 }
 Widget *panel(int k) { return layer ? kid(layer, PANEL_ID + (uint32_t)k) : 0; }
 void tiles_begin(void) { now++; for (int i = 0; i < TILES; i++) tiles[i].shown = false; }

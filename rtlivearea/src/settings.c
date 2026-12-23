@@ -4,11 +4,13 @@
 // for system_settings_core, add our rows to the page's XML as it is loaded, answer for the keys under
 // /CONFIG/RTLA instead of the registry, and give the words for our ids. All are hooks on imports of the
 // Settings app, and everything that isn't ours goes straight through.
+#include <psp2/appmgr.h>
 #include <psp2/io/stat.h>
 #include <psp2/io/fcntl.h>
 #include <psp2/kernel/clib.h>
 #include <psp2/kernel/modulemgr.h>
 #include <psp2/kernel/sysmem.h>
+#include <psp2/power.h>
 #include <taihen.h>
 #include "vita.h"
 
@@ -19,9 +21,9 @@
 #define RCO_STAMP DIR "/settings.stamp"
 #define RCO_ROOM (256 * 1024)
 
-static SceUID hooks[7] = {-1, -1, -1, -1, -1, -1, -1};
-static tai_hook_ref_t refs[7];
-enum { LOAD, XML, GET, SET, INFO, TEXT, PLUGIN };
+static SceUID hooks[8] = {-1, -1, -1, -1, -1, -1, -1, -1};
+static tai_hook_ref_t refs[8];
+enum { LOAD, XML, GET, SET, INFO, TEXT, PLUGIN, INIT };
 static bool copy_ready;
 static Config cfg;
 static char *memory;
@@ -34,6 +36,7 @@ static void read_config(void) {
 	config_defaults(&cfg);
 	int n = read_file(CONFIG_PATH, text, sizeof text);
 	if (n > 0) config_parse(&cfg, text, n);
+	style_now = cfg.style;
 }
 static void save_config(void) {
 	static char text[CONFIG_TEXT];
@@ -49,12 +52,16 @@ static int load_xml(void *out, const char *xml, int size, void *more) {
 		if (id >= 0 && sceKernelGetMemBlockBase(id, &base) >= 0) memory = base;
 	}
 	if (at && memory) {
+		static char list[LAUNCHERS_MAX * 48];
+		int n = read_file(LAUNCHERS_PATH, list, sizeof list);
+		if (n > 0) launchers_load(list, n);
+		xmb_there = exists(XMB_PLUGIN) && exists(XMB_DATA);
+		read_config();
 		int head = (int)(at - xml);
 		int rows = size < XML_MAX ? settings_rows(memory + head, XML_MAX - size) : 0;
 		if (rows) {
 			sceClibMemcpy(memory, xml, head);
 			sceClibMemcpy(memory + head + rows, at, size - head);
-			read_config();
 			find_language();
 			xml = memory;
 			size += rows;
@@ -120,6 +127,12 @@ static int get_int(const char *category, const char *name, int *value) {
 	if (!same(category, CATEGORY)) return TAI_CONTINUE(int, refs[GET], category, name, value);
 	int most, *field = name ? config_field(&cfg, name, &most) : 0;
 	const char *hidden = after(name, "hide");
+	if (same(name, "launcher")) {
+		int at = 0;
+		for (int i = 0; i < launchers_count; i++) if (same(launchers[i].id, cfg.launcher)) at = i;
+		if (value) *value = at;
+		return 0;
+	}
 	if (value) *value = hidden ? config_hidden(&cfg, hidden) : same(name, "enabled") ? !exists(DISABLED_PATH) : field ? *field : 0;
 	return 0;
 }
@@ -128,6 +141,11 @@ static int set_int(const char *category, const char *name, int value) {
 	if (same(name, "enabled")) {
 		if (value) sceIoRemove(DISABLED_PATH);
 		else write_file(DISABLED_PATH, "", 0);
+		return 0;
+	}
+	if (same(name, "restart")) { if (value) scePowerRequestColdReset(); return 0; }
+	if (same(name, "get_xmb")) {
+		if (value) { write_file(WANT_XMB_PATH, "", 0); sceAppMgrLaunchAppByUri(0xFFFFF, "psgm:play?titleid=RTAP00001"); }
 		return 0;
 	}
 	const char *id = after(name, "open");
@@ -139,8 +157,11 @@ static int set_int(const char *category, const char *name, int value) {
 	int most, *field = name ? config_field(&cfg, name, &most) : 0;
 	id = after(name, "hide");
 	if (id) config_hide(&cfg, id, value != 0);
+	else if (same(name, "launcher")) { if (value < 0 || value >= launchers_count) return 0; sceClibMemcpy(cfg.launcher, launchers[value].id, ID_SIZE); }
 	else if (field && value >= 0 && value <= most) *field = value;
 	else return 0;
+	if (cfg.style == STYLE_APP && !cfg.launcher[0] && launchers_count) sceClibMemcpy(cfg.launcher, launchers[0].id, ID_SIZE); // what the list shows
+	style_now = cfg.style;
 	save_config();
 	return 0;
 }
@@ -160,6 +181,27 @@ static const uint16_t *get_text(void *arg, const char **id) {
 	return out;
 }
 
+// Settings asks its page which rows to show, with the fourth of the calls handed over here (Sony's AppSettings has them in
+// this order: transition, activate, deactivate, visible, ...). The rows of the styles that aren't in use are left out
+static int (*their_visible)(const char *id, uint8_t *visible, void *a, void *b);
+static bool in_memory(const void *p) { return (uintptr_t)p >= 0x80000000u && (uintptr_t)p < 0xE0000000u; }
+static int on_visible(const char *id, uint8_t *visible, void *a, void *b) {
+	if (in_memory(id) && !sceClibMemcmp(id, "rla_", 4) && visible) { *visible = row_belongs(id, cfg.style); return 0; }
+	if (their_visible) return their_visible(id, visible, a, b);
+	if (visible) *visible = 1;
+	return 0;
+}
+static int init_plugin(void *a, int b, uint32_t *calls) {
+	int r = TAI_CONTINUE(int, refs[INIT], a, b, calls);
+	const char *plugin = a ? (const char *)(uintptr_t)((uint32_t *)a)[1] : 0;
+	if (in_memory(plugin) && same(plugin, "theme_settings_plugin") && calls && calls[3] != (uint32_t)(uintptr_t)on_visible) {
+		their_visible = (int (*)(const char *, uint8_t *, void *, void *))(uintptr_t)calls[3];
+		log_line("Settings: rows by style, theirs %08X\n", (unsigned)calls[3]);
+		calls[3] = (uint32_t)(uintptr_t)on_visible;
+	}
+	return r;
+}
+
 static SceUID load_module(const char *path, SceSize args, void *argp, int flags, void *option, int *status) {
 	SceUID id = TAI_CONTINUE(SceUID, refs[LOAD], path, args, argp, flags, option, status);
 	if (ready || id < 0 || !path || !sceClibStrstr(path, "system_settings_core")) return id;
@@ -169,6 +211,7 @@ static SceUID load_module(const char *path, SceSize args, void *argp, int flags,
 	hooks[SET] = taiHookFunctionImport(&refs[SET], "SceSystemSettingsCore", 0xC436F916, 0xD72EA399, set_int);
 	hooks[INFO] = taiHookFunctionImport(&refs[INFO], "SceSystemSettingsCore", 0xC436F916, 0x58421DD1, get_info);
 	hooks[TEXT] = taiHookFunctionImport(&refs[TEXT], "SceSystemSettingsCore", 0x4D9A9DD0, 0x19CEFDA7, get_text);     // ScePafToplevel
+	hooks[INIT] = taiHookFunctionImport(&refs[INIT], "SceSettings", 0x4D9A9DD0, 0xF5354FEF, init_plugin);
 	if (copy_ready) hooks[PLUGIN] = taiHookFunctionImport(&refs[PLUGIN], "SceSettings", 0x4D9A9DD0, 0xF702E40A, load_plugin);
 	log_line("Settings: hooks %08X %08X %08X %08X %08X\n", hooks[XML], hooks[GET], hooks[SET], hooks[INFO], hooks[TEXT]);
 	return id;
@@ -182,5 +225,5 @@ void settings_start(void) {
 	hooks[LOAD] = taiHookFunctionImport(&refs[LOAD], "SceSettings", 0xCAE9ACE6, 0x2DCC4AFA, load_module); // SceLibKernel
 }
 void settings_stop(void) {
-	for (int i = 6; i >= 0; i--) if (hooks[i] >= 0) { taiHookRelease(hooks[i], refs[i]); hooks[i] = -1; }
+	for (int i = 7; i >= 0; i--) if (hooks[i] >= 0) { taiHookRelease(hooks[i], refs[i]); hooks[i] = -1; }
 }

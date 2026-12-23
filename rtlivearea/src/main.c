@@ -149,8 +149,21 @@ static void read_engram(void) { // its Icon Placement, if it is on, has the plac
 }
 
 // ---- opening an app: as LiveArea Search (devnoname120) and psp2xmb do from SceShell ----
+static volatile int open_ready; // Settings asks for one
+static char open_id[ID_SIZE];
+static bool open_play;            // the app in place of the home screen: started at once, without its page
+static volatile int open_result; // and how that went
 static void open_app(const char *id) {
 	int r = -1;
+	if (open_play) {
+		char uri[48];
+		sceClibSnprintf(uri, sizeof uri, "psgm:play?titleid=%s", id);
+		r = id[0] == 'N' ? sceAppMgrLaunchAppByName2ForShell(id, NULL, NULL) : sceAppMgrLaunchAppByUri(0xFFFFF, uri);
+		open_play = false;
+		open_result = r;
+		log_line("in place of the home screen: %s, %08X\n", id, (unsigned)r);
+		return;
+	}
 	if (id[0] == 'N' && id[1] == 'P' && id[2] == 'X' && id[3] == 'S') r = sceAppMgrLaunchAppByName2ForShell(id, NULL, NULL);
 	if (r < 0) {
 		char uri[48];
@@ -160,8 +173,6 @@ static void open_app(const char *id) {
 	}
 	log_line("open %s: %08X\n", id, (unsigned)r);
 }
-static volatile int open_ready; // Settings asks for one
-static char open_id[ID_SIZE];
 static unsigned ok_button = SCE_CTRL_CROSS;
 
 static volatile int battery, charging, free_mb, total_mb; // for the widgets
@@ -204,6 +215,83 @@ static void look_around(void) {
 	if (!said && (a < 0 || (b < 0 && b != (int)0x80802012u))) { said = true; log_line("what is in front: %08X %08X\n", (unsigned)a, (unsigned)b); }
 }
 
+// ---- PSP2XMB, when it is the style ----
+//
+// It can only come in while SceShell starts. With its line in config.txt taiHEN has loaded it, or will; otherwise we do
+#define XMB_MODULE "Psp2Xmb"
+static volatile bool stay_out; // it has the home screen
+static bool in_config(const char *file) {
+	static char t[16 * 1024];
+	int n = read_file("ux0:tai/config.txt", t, sizeof t), len = sceClibStrnlen(file, 64);
+	if (n < 0) n = read_file("ur0:tai/config.txt", t, sizeof t);
+	for (int p = 0; p < n;) {
+		int e = p, off = 0;
+		while (e < n && t[e] != '\n') if (t[e++] == '#') off = 1;
+		for (int i = p; !off && i + len <= e; i++) if (!sceClibMemcmp(t + i, file, len)) return true;
+		p = e + 1;
+	}
+	return false;
+}
+static void bring_xmb(void) {
+	if (cfg.style != STYLE_XMB || in_config("psp2xmb.suprx")) return;
+	if (!exists(XMB_PLUGIN) || !exists(XMB_DATA)) { log_line("PSP2XMB isn't installed: the Vita's own home screen\n"); return; }
+	int r = taiLoadStartModuleForPid(sceKernelGetProcessId(), XMB_PLUGIN, 0, NULL, 0);
+	if (r < 0) { log_line("PSP2XMB: %08X, the other way\n", (unsigned)r); r = sceKernelLoadStartModule(XMB_PLUGIN, 0, NULL, 0, NULL, NULL); }
+	log_line("PSP2XMB: %08X%s\n", (unsigned)r, started ? ", too late for this start" : "");
+}
+static void meet_xmb(void) {
+	tai_module_info_t info;
+	info.size = sizeof info;
+	if (stay_out || taiGetModuleInfo(XMB_MODULE, &info) < 0) return;
+	stay_out = true;
+	log_line("PSP2XMB has the home screen: we stay out of it\n");
+}
+
+// ---- an app in place of the home screen: keep.c decides ----
+static Keep keep;
+static bool alive(const char *id) { SceUID pid = -1; return id[0] && sceAppMgrGetIdByName(&pid, id) >= 0 && pid > 0; }
+static void keep_look(const Config *c) {
+	static Seen s;
+	if (c->style != STYLE_APP || stay_out) { if (home_hide) keep_forget(&keep); home_hide = false; return; }
+	SceCtrlData pad;
+	sceClibMemset(&pad, 0, sizeof pad);
+	sceCtrlPeekBufferPositive(0, &pad, 1);
+	s.now = (uint32_t)(sceKernelGetProcessTimeWide() / 1000);
+	sceClibMemcpy(s.app, c->launcher, ID_SIZE);
+	sceClibMemcpy(s.front, app_in_front, ID_SIZE);
+	s.covered = covered && !app_in_front[0];
+	s.held = pad.buttons & SCE_CTRL_LTRIGGER;
+	s.app_alive = alive(s.app);
+	s.other_alive = alive(keep.other);
+	if (open_result < 0) { keep.asked = s.now - KEEP_AGAIN + 1000; open_result = 0; } // refused: again in a second
+	bool was = keep.free;
+	if (keep_step(&keep, &s) && !open_ready) {
+		sceClibMemcpy(open_id, s.app, ID_SIZE);
+		open_play = true;
+		__sync_synchronize();
+		open_ready = 1;
+	}
+	if (keep.free != was) log_line("in place of the home screen: %s\n", keep.free ? "the Vita's own is back (L, or the app doesn't stay)" : "the app again");
+	home_hide = keep.hide;
+}
+// Those one can choose, for Settings: everything but Sony's own
+static void list_launchers(const Names *list) {
+	static char text[LAUNCHERS_MAX * 48], was[LAUNCHERS_MAX * 48];
+	int o = 0, count = 0;
+	for (int i = 0; i < list->count && count < LAUNCHERS_MAX; i++) {
+		const Name *n = &list->list[i];
+		if (!n->id[0] || !sceClibMemcmp(n->id, "NPXS", 4) || sceClibStrnlen(n->id, ID_SIZE) != ID_SIZE - 1) continue;
+		for (int k = 0; k < ID_SIZE - 1; k++) text[o++] = n->id[k];
+		text[o++] = ' ';
+		o += utf16_to_8(n->text, n->len, text + o, 36);
+		text[o++] = '\n';
+		count++;
+	}
+	int n = read_file(LAUNCHERS_PATH, was, sizeof was);
+	if (n != o || sceClibMemcmp(was, text, o)) write_file(LAUNCHERS_PATH, text, o);
+	log_line("%d apps to choose from\n", count);
+}
+
 static void on_frame(void *arg);
 static void our_frame(void) {
 	static Input in;
@@ -226,8 +314,14 @@ static void our_frame(void) {
 	}
 	in.engram = !engram_there ? ENGRAM_NONE : engram_in_time ? ENGRAM_INSIDE : ENGRAM_LOOSE;
 	in.engram_places = engram_places;
-	home_frame(&cfg, names, names_gen, &in);
-	over_frame(&cfg, names, names_gen, &in);
+	if (!stay_out) {
+		Input calm = in;
+		if (intro_going()) { calm.buttons = 0; calm.ok = calm.back = calm.touch = false; calm.dir = DIR_NONE; calm.stick_l = calm.stick_r = 0; } // they end the animation, and nothing else
+		home_frame(&cfg, names, names_gen, &calm);
+		over_frame(&cfg, names, names_gen, &calm);
+		if (intro_going()) { pad_strip = PAF_DPAD | PAF_CROSS | PAF_CIRCLE | PAF_L | PAF_R; pad_inject = 0; }
+		intro_frame(&cfg, &in, sceKernelGetProcessTimeWide() - first_frame < 90 * 1000 * 1000ull);
+	}
 	if (link_ready) { link_ready = false; int r = sceAppMgrLaunchAppByUri(0x20000, news_link); log_line("news: opened, %08X\n", (unsigned)r); }
 	if (open_ready) { sceClibStrncpy(home_open, open_id, ID_SIZE); __sync_synchronize(); open_ready = 0; }
 	if (home_open[0]) { open_app(home_open); home_open[0] = 0; }
@@ -348,10 +442,13 @@ static void sony_apps(const Names *list) {
 static int worker(SceSize n, void *arg) {
 	(void)n; (void)arg;
 	bool stable = false;
-	uint32_t apps_gen = 0;
+	uint32_t apps_gen = 0, list_gen = 0;
+	bring_xmb();
 	for (int i = 0; running && !first_frame && i < 3000; i++) { meet_engram(); sceKernelDelayThread(20 * 1000); } // it may be loaded after us
 	for (int tick = 0; running; tick++) {
-		if (first_frame) { look_around(); Config now = cfg; sys_step(&now, app_in_front); }
+		if (tick % 5 == 0) meet_xmb();
+		if (first_frame) { look_around(); Config now = cfg; keep_look(&now); sys_step(&now, app_in_front); }
+		if (intro_sound) { intro_sound = false; sys_chime(cfg.style); }
 		a_card();
 		while (running && a_picture()) { sceKernelDelayThread(2 * 1000); look_around(); }
 		if (tick % 5) { for (int i = 0; i < 5 && job.state != JOB_ASKED && card.state != JOB_ASKED; i++) sceKernelDelayThread(20 * 1000); continue; } // the rest every half second
@@ -360,6 +457,7 @@ static int worker(SceSize n, void *arg) {
 			sceIoRemove(BOOTING_PATH);
 			sceIoRemove(TRYING_PATH);
 		}
+		if (first_frame && names && list_gen != names_gen) { list_gen = names_gen; list_launchers((const Names *)names); }
 		if (stable && names && apps_gen != names_gen) { apps_gen = names_gen; sony_apps((const Names *)names); }
 		if (!open_ready && read_file(OPEN_PATH, open_id, ID_SIZE - 1) == ID_SIZE - 1) {
 			sceIoRemove(OPEN_PATH);

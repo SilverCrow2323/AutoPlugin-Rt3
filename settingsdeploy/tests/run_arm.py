@@ -1,0 +1,73 @@
+"""The built plugin on an emulated ARM: run_arm.py settingsdeploy.suprx vd.suprx. Needs unicorn."""
+import struct,sys,zlib
+from unicorn import *; from unicorn.arm_const import *
+N={0x3c634f:'uri',0x34efd876:'write',0xc70b8886:'close',0x14e9dbd7:'cpy',0x2dcc4afa:'load',0x632980d7:'set',0x6c60ac61:'open',0x8cba03d5:'fmt',0x9670d39f:'mkdir',0xa2fb4d9d:'cmp',0xbca5b623:'stat',0xe20ed0f3:'remove',0xe265498b:'str',0x36585daf:'info',0x442d852:'reset',0x16ddf3dc:'reg',0x41fe8a37:'product',0xb8ef5818:'base',0xb9d5ebde:'alloc',0x3c8be31f:'idu',0xddfc4eee:'dolce',0x1c30e799:'unhook',0x535225a:'hookat',0x53636e5d:'hook',0xa5899384:'module',0x9890a8d3:'kernel',0x5e70b914:'vdk'}
+R=(UC_ARM_REG_R0,UC_ARM_REG_R1,UC_ARM_REG_R2,UC_ARM_REG_R3)
+class Vita:
+    def __init__(s,main,helper,there=True,minfw=0):
+        s.files={'ur0:x':b''}; s.there=there; s.minfw=minfw; s.log=[]; s.hooks={}; s.at=0x60000000; s.u=Uc(UC_ARCH_ARM,UC_MODE_THUMB); s.names={}; s.fds={}
+        for a,n in((0x60000000,0x400000),(0x70000000,0x100000),(0xF0000000,0x10000)): s.u.mem_map(a,n)
+        s.u.mem_write(0xF0000000,struct.pack('<2I',0xE12FFF1E,0xE12FFF1E)); s.main=s.load(main,0x81000000); s.helper=s.load(helper,0x82000000); s.u.hook_add(UC_HOOK_CODE,s.code)
+        s.u.reg_write(UC_ARM_REG_C1_C0_2,s.u.reg_read(UC_ARM_REG_C1_C0_2)|0xF<<20); s.u.reg_write(UC_ARM_REG_FPEXC,0x40000000); s.depth=0
+    def load(s,f,base):
+        d=open(f,'rb').read(); eo,po,_,si=struct.unpack_from('<4Q',d,0x40); e=struct.unpack_from('<16sHHIIIIIHHHHHH',d,eo); segs=[]; s.u.mem_map(base,0x100000); g=base-0x81000000
+        for i in range(e[10]):
+            off,n,c,_=struct.unpack_from('<4Q',d,si+32*i); b=d[off:off+n]; b=zlib.decompress(b) if c==2 else b; ph=struct.unpack_from('<8I',d,po+32*i); segs.append(b)
+            if ph[0]==1: s.u.mem_write(ph[2]+g,b)
+        if g: # the few absolute addresses, moved: segment 2 holds them, but a scan is enough for 300 bytes of code
+            for k in range(0,len(segs[0])-3,4):
+                v=struct.unpack_from('<I',segs[0],k)[0]
+                if 0x81000000<=v<0x81100000: s.u.mem_write(base+k,struct.pack('<I',v+g))
+        t=segs[0]; o=e[4]&0x3FFFFFFF; I=struct.unpack_from('<4I',t,o+0x24); n=struct.unpack_from('<H',t,I[0]+6)[0]; nt,et=struct.unpack_from('<2I',t,I[0]+0x18); start=next(struct.unpack_from('<I',t,et-0x81000000+4*k)[0] for k in range(n) if struct.unpack_from('<I',t,nt-0x81000000+4*k)[0]==0x935CD196); p=I[2]
+        while p<I[3]:
+            z=struct.unpack_from('<H',t,p)[0]; w=struct.unpack_from('<%dI'%(z//4),t,p); a,b=(w[7],w[8]) if z==0x34 else (w[6],w[7])
+            for k in range(struct.unpack_from('<H',t,p+6)[0]): x=struct.unpack_from('<I',t,b-0x81000000+4*k)[0]+g&~1; s.names[x]=N[struct.unpack_from('<I',t,a-0x81000000+4*k)[0]]; s.u.mem_write(x,struct.pack('<I',0xE12FFF1E))
+            p+=z
+        return start+g
+    def new(s,b): a=s.at; s.at+=(len(b)+31)&~15; s.u.mem_write(a,b); return a
+    def text(s,a): return bytes(s.u.mem_read(a,200)).split(b'\0')[0].decode() if a else ''
+    def has(s,p): return p in s.files or s.there and p.startswith('ux0:app/SKGD3PL0Y/')
+    def code(s,u,a,n,_):
+        k=s.names.get(a)
+        if not k: return
+        r=[u.reg_read(x) for x in R]; v=0; sp=u.reg_read(UC_ARM_REG_SP)
+        if k=='uri': s.log.append(('uri',s.text(r[1])))
+        elif k=='open': p=s.text(r[0]); s.files.setdefault(p,b''); v=len(s.fds)+5; s.fds[v]=p; (r[1]&0x400) and s.files.__setitem__(p,b'')
+        elif k=='write': s.files[s.fds[r[0]]]+=bytes(u.mem_read(r[1],r[2])); v=r[2]
+        elif k=='cpy': u.mem_write(r[0],bytes(u.mem_read(r[1],r[2]))); v=r[0]
+        elif k=='set': u.mem_write(r[0],bytes([r[1]&255])*r[2]); v=r[0]
+        elif k=='fmt': b=f'{s.text(struct.unpack("<I",bytes(u.mem_read(sp,4)))[0]) if 0 else "log"}\n'.encode(); u.mem_write(r[0],b+b'\0'); v=len(b)
+        elif k=='cmp': v=(s.text(r[0])!=s.text(r[1]))
+        elif k=='stat': p=s.text(r[0]); v=0 if s.has(p) else -1; v or u.mem_write(r[1],bytes(0x40)); v or u.mem_write(r[1]+8,struct.pack('<q',len(s.files.get(p,b''))))
+        elif k=='str': i=s.text(r[0]).find(s.text(r[1])); v=r[0]+i if i>=0 else 0
+        elif k=='reg': u.mem_write(r[2],struct.pack('<I',5))
+        elif k=='alloc': s.block=s.new(bytes(r[2])); v=9
+        elif k=='base': u.mem_write(r[1],struct.pack('<I',s.block))
+        elif k=='hook': # (ref, args): module, library, function, ours
+            lib,fn,ours=struct.unpack('<4I',bytes(u.mem_read(r[1],16)))[1:] if 0 else struct.unpack('<5I',bytes(u.mem_read(r[1],20)))[2:5]; s.hooks[fn]=ours; ref=s.new(struct.pack('<5I',0,0,0xF0000000,0,0)); u.mem_write(r[0],struct.pack('<I',ref)); v=len(s.hooks)
+        elif k in('reset','idu','product'): s.log.append(k)
+        elif k=='kernel': s.log.append(('kernel',s.text(r[0])))
+        elif k=='vdk':
+            c=r[0]; s.log.append(('vdk',c,r[1] if c!=8 else list(u.mem_read(r[1],12)))); v=int(s.minfw>r[1]) if c==3 else 0
+        elif k=='load':
+            if s.text(r[0]).endswith('vd.suprx'): u.reg_write(UC_ARM_REG_R0,r[1]); u.reg_write(UC_ARM_REG_R1,r[2]); u.reg_write(UC_ARM_REG_PC,s.helper); return # straight on: it returns to whom asked
+            v=77
+        u.reg_write(UC_ARM_REG_R0,v&0xFFFFFFFF)
+    def call(s,fn,*a):
+        u=s.u; [u.reg_write(x,y&0xFFFFFFFF) for x,y in zip(R,a)]; u.reg_write(UC_ARM_REG_SP,0x700F0000); u.mem_write(0x700F0000,struct.pack('<2I',*(list(a[4:])+[0,0])[:2])); u.reg_write(UC_ARM_REG_LR,0xF0000101); u.emu_start(fn|1,0xF0000100); v=u.reg_read(UC_ARM_REG_R0); return v-(v>>31<<32)
+    def z(s,t): return s.new(t.encode()+b'\0')
+def ready(**k):
+    v=Vita(sys.argv[1],sys.argv[2],**k); assert v.call(v.main,0,0)==0 and len(v.hooks)==1; v.call(v.hooks[0x2DCC4AFA],v.z('vs0:app/NPXS10015/system_settings_core.suprx'),0,0,0,0,0); assert len(v.hooks)==7,v.hooks
+    f=v.new(bytes(44)); v.call(v.hooks[0xF5354FEF],v.new(struct.pack('<2I',0,v.z('system_settings_plugin'))),0,f); v.button=struct.unpack('<I',v.u.mem_read(f+24,4))[0]; assert v.button
+    v.press=lambda i:(v.log.clear(),v.call(v.button,v.z('sdpl_b_'+i),0,0))[1]; v.put=lambda n,x:v.call(v.hooks[0xD72EA399],v.z('/CONFIG/SDPL'),v.z(n),x); return v
+if __name__=='__main__':
+    v=ready(); x=b'<system_settings plugin="system_settings_plugin"><setting_list id="s"><link id="a"/></setting_list></system_settings>'; assert v.call(v.hooks[0x19FE55A8],0,v.new(x),len(x),0) is not None; page=bytes(v.u.mem_read(v.block,20000)); assert page.startswith(x[:60]) and b'sdpl_l_main' in page
+    assert v.press('henkaku')==0 and v.log==[('uri','http://jailbreak.psp2.dev/')]; assert v.press('reboot')==0 and v.log==['reset']
+    assert v.press('files')==0 and v.log==[('kernel','ux0:app/SKGD3PL0Y/plugins/cfgk_v05.skprx'),('vdk',0,1),('vdk',4,0xFFFFFFFF),('uri','psgm:play?titleid=SKGD3PL0Y')],v.log
+    v.put('vshl',1); v.put('vidr',1); assert v.press('apps')==0; assert ('vdk',8,[1]+[0]*10+[1]) in v.log and ('vdk',5,4) in v.log,v.log
+    assert v.press('quick')<0 and not v.log; v.put('armed',1); assert v.press('quick')==0; assert [c for c in v.log if c[0]=='vdk'][-7:]==[('vdk',0,1),('vdk',4,0),('vdk',5,2),('vdk',10,0),('vdk',6,2),('vdk',7,4),('vdk',11,1)],v.log; assert v.press('quick')<0 and not v.log
+    v.put('target',1); v.put('taicfg',2); v.put('enso',0); v.put('backup',1); v.put('armed',1); assert v.press('install')==0; assert all(c in v.log for c in (('vdk',3,0x03600011),('vdk',5,2),('vdk',10,1),('vdk',6,1),('vdk',7,2),('vdk',11,0))),v.log
+    w=ready(minfw=0x03650000); w.put('target',1); w.put('armed',1); assert w.press('install')<0 and not any(c[0]=='uri' for c in w.log)
+    w=ready(there=False); assert w.press('files')<0 and not w.log; w.put('armed',1); assert w.press('battery')<0 and not w.log
+    v.put('armed',1); assert v.press('battery')==0 and ('vdk',12,0) in v.log; assert v.press('grw0')==0 and ('vdk',1,0) in v.log; v.put('armed',1); assert v.press('idu')==0 and v.log==['idu']
+    assert v.press('zzz')==0 and not v.log; print('all right')

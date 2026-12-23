@@ -1,5 +1,5 @@
 --[[
-	AutoPlugin2 - plugin details and guide reader.
+	AutoPlugin2 - plugin details, with the guide in them.
 	Original project license and credits retained in the repository.
 ]]
 
@@ -52,11 +52,7 @@ function plugin_guide_path(obj)
     return nil
 end
 
-function plugin_has_guide(obj)
-    return plugin_guide_path(obj) != nil
-end
-
--- Sizes of the text in the details and in the guides
+-- Sizes of the text in the details
 local function doc_size(kind) return kind == "heading" and 1.05 or kind == "code" and 0.85 or kind == "table" and 0.9 or 1.0 end
 local function doc_step(kind) return math.floor((kind == "heading" and 34 or kind == "code" and 23 or kind == "table" and 23 or 26)*ui.size/100) end
 
@@ -338,34 +334,6 @@ local function draw_rows_bar(rows, scroll_y, x, w, body_y, body_h)
     return max_scroll
 end
 
-local function draw_document_frame(title, rows, scroll_y, footer, modal)
-    local x,y,w,h = 0,0,960,544
-    if modal then x,y,w,h = 24,20,912,504 end
-    if back2 then back2:blit(0,0) end
-    motion.draw()
-
-    ui.window(x,y,w,h)
-
-    local body_x = x+18
-    local body_y = y+55
-    local body_w = w-36
-    local body_h = h-105
-    draw_rows(rows,scroll_y,body_x,body_y,body_w,body_h)
-
-    -- drawn after the rows, so that a row half way out does not cover the title or the buttons
-    draw.fillrect(x+1,y+1,w-2,body_y-y-1,color.new(6,10,20))
-    draw.fillrect(x+1,body_y+body_h,w-2,y+h-body_y-body_h-1,color.new(6,10,20))
-    draw.fillrect(x,y,w,43,ui.sel)
-    draw.fillrect(x,y+42,w,2,ui.cyan)
-    screen.print(x+w/2,y+11,title,1.05,ui.text,0x0,__ACENTER,w-40)
-
-    local max_scroll = draw_rows_bar(rows,scroll_y,x,w,body_y,body_h)
-
-    draw_keys(footer,x+18,y+h-31)
-    screen.flip()
-    return max_scroll
-end
-
 local function update_document_scroll(scroll_y, max_scroll)
     if buttons.up then scroll_y -= 32 end
     if buttons.down then scroll_y += 32 end
@@ -374,36 +342,6 @@ local function update_document_scroll(scroll_y, max_scroll)
     if scroll_y < 0 then scroll_y = 0 end
     if scroll_y > max_scroll then scroll_y = max_scroll end
     return scroll_y
-end
-
-local function open_guide_overlay(obj)
-    local guide_path = plugin_guide_path(obj)
-    if not guide_path then return end
-    local guide_text = files.read(guide_path)
-    if not guide_text then return end
-    local base_dir = guide_path:match("^(.*)/[^/]+$")
-    if not base_dir then base_dir = "guides" end
-    local rows = markdown_rows(guide_text,base_dir.."/")
-    if #rows == 0 then add_wrapped(rows,T("HUB_NO_README"),"text",0.7,850) end
-
-    local title = T("HUB_GUIDE").." - "..plugin_title(obj)
-    local from = { x = 330, y = 250, w = 300, h = 44, paint = ui.back }
-    local place = { x = 24, y = 20, w = 912, h = 504, tx = 44, ty = 31, ts = 1.05 }
-    ui.zoom(from, title, false, place)
-
-    local scroll_y = 0
-    buttons.interval(10,6)
-    while true do
-        buttons.read()
-        local max_scroll = draw_document_frame(title,rows,scroll_y,{ {scancel,T("STRING_BACK")} },true)
-        scroll_y = update_document_scroll(scroll_y,max_scroll)
-        if buttons.cancel then ui.zoom(from, title, true, place) return end
-        vol_mp3()
-    end
-end
-
-function plugin_open_guide(obj)
-    return open_guide_overlay(obj)
 end
 
 -- Small list over the current screen. behind: draws what is under it. Returns the index chosen, or nil.
@@ -515,12 +453,10 @@ function plugin_action(obj, behind)
 	if #games > 0 then add(T("HUB_OTHER_GAME"), "game") end
 	add(T("HUB_REINSTALL"), "again")
 	add(T("HUB_UNINSTALL"), "remove")
-	if plugin_has_guide(obj) then add(T("HUB_GUIDE"), "guide") end
 	local n = popup_menu(plugin_title(obj).."  -  "..state_text(look), items, behind)
 	if not n then return false end
 
 	if what[n] == "switch" then return plugin_switch(obj) end
-	if what[n] == "guide" then plugin_open_guide(obj) return false end
 	if what[n] == "game" then return plugins_installation(obj) end
 	if what[n] == "again" then
 		local idle = plugin_idle_lines(obj)
@@ -658,7 +594,7 @@ function plugin_info(obj, from)
 	from = from or { x = 330, y = 230, w = 300, h = 60, paint = ui.back }
 	local title, url = plugin_title(obj), plugin_repo(obj)
 	ui.zoom(from, title, false, WIN)
-	local code, guide = qr_of(url), plugin_has_guide(obj)
+	local code = qr_of(url)
 	local boxes, look, rows = make_boxes(obj), plugin_look(obj), {}
 	local sel, scroll_y, max_scroll = 1, 0, 0
 	add_wrapped(rows, obj.desc or "", "green", 0.8, 850)
@@ -714,7 +650,6 @@ function plugin_info(obj, from)
 		local keys = { {scancel, T("STRING_BACK")} }
 		if boxes[sel] and not boxes[sel].fixed then keys[#keys+1] = {saccept, T("RT_G_SELECT")} end
 		keys[#keys+1] = {__SQUARE, look == "off" and T("HUB_INSTALL") or todo and T("RT_G_APPLY") or T("HUB_ACTIONS")}
-		if guide then keys[#keys+1] = {__TRIANGLE, T("HUB_GUIDE")} end
 		draw_keys(keys, x+14, y+WIN.h-30)
 	end
 	paint()
@@ -740,7 +675,6 @@ function plugin_info(obj, from)
 			if look == "off" or boxes_changed(boxes) then changed = apply_boxes(obj, boxes) else changed = plugin_action(obj, paint) end
 		end
 		if changed then boxes, look, rows = make_boxes(obj), plugin_look(obj), make_plugin_rows(obj, screenshot) end
-		if buttons.released.triangle and guide then plugin_open_guide(obj) end
 		vol_mp3()
 	end
 end

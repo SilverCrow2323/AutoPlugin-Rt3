@@ -6,13 +6,12 @@ const char *const VIEW_KEYS[VIEW_COUNT] = {"vita", "labels", "tidy", "list2", "l
 	"strip", "cards", "tiles", "shelves", "browser"};
 
 #define F(name, most) {#name, offsetof(Config, name), most}
-const Field FIELDS[] = {F(view, VIEW_COUNT - 1), F(size, 2), F(labels, 1), F(text, 2), F(color, 7), F(zoom, 2), F(dim, 2),
-	F(dots, 1), F(combo, 1),
-	F(shape, SHAPE_COUNT - 1), F(sort, 1), F(style, STYLE_COUNT - 1), F(menu, 1),
-	F(a_pages, 1), F(a_shape, SHAPE_COUNT - 2), F(a_size, 2), F(a_labels, 1), F(a_text, 2), F(a_color, 7), F(a_back, 4), F(a_font, 8),
-	F(f_accent, 4), F(f_art, 1), F(f_info, 1), F(f_size, 2), F(f_font, 8),
-	F(b_color, 3), F(b_lights, 1), F(b_start, 1), F(b_info, 1), F(b_font, 8),
-	F(shade, 1), F(tall, 1), F(glass, 2), F(music, 1), F(launch, 1), F(power, 1), F(day, 1), F(q1, 7), F(q2, 7), F(q3, 7), F(q4, 7),
+// What the file holds. The other options of before 1.4 keep the value of config_defaults
+const Field FIELDS[] = {F(style, STYLE_COUNT - 1), F(menu, 1),
+	F(a_pages, 1), F(a_shape, SHAPE_COUNT - 2), F(a_size, 2), F(a_labels, 1), F(a_back, 4),
+	F(f_accent, 4), F(f_art, 1), F(f_info, 1),
+	F(b_color, 3), F(b_lights, 1), F(b_info, 1),
+	F(o_color, 3), F(intro, 1), F(shade, 1),
 	F(news, 1), F(feed1, 1), F(feed2, 1), F(feed3, 1), F(feed4, 1), F(feed5, 1), F(feed6, 1),
 	F(feed7, 1), F(feed8, 1), F(feed9, 1), F(feed10, 1), F(feed11, 1), F(feed12, 1), F(feed13, 1), F(feed14, 1)};
 const int FIELD_COUNT = sizeof FIELDS / sizeof *FIELDS;
@@ -21,9 +20,15 @@ static int *at(Config *c, int i) { return (int *)((char *)c + FIELDS[i].offset);
 
 void config_defaults(Config *c) {
 	*c = (Config){.view = VIEW_VITA, .size = 1, .labels = 1, .text = 1, .zoom = 1, .combo = 1, .menu = 1,
-		.a_pages = 1, .a_shape = SHAPE_CIRCLE - 1, .a_size = 1, .a_labels = 1, .a_text = 1, .a_back = 1,
+		.intro = 1, .a_pages = 1, .a_shape = SHAPE_CIRCLE - 1, .a_size = 1, .a_labels = 1, .a_text = 1, .a_back = 1,
 		.f_art = 1, .f_info = 1, .f_size = 1, .b_lights = 1, .b_info = 1,
 		.shade = 1, .glass = 1, .music = 1, .launch = 1, .power = 1, .day = 1, .q1 = 1, .q2 = 2, .q3 = 3, .q4 = 4, .news = 1, .feed1 = 1, .feed7 = 1, .feed8 = 1, .feed10 = 1};
+}
+int style_next(int style, int step) { // PSP2XMB and the app in place of the home screen are chosen in Settings
+	static const uint8_t ROUND[5] = {STYLE_ORIGINAL, STYLE_ANDROID, STYLE_FLIX, STYLE_BBN, STYLE_OSD};
+	int at = 0;
+	for (int i = 0; i < 5; i++) if (ROUND[i] == style) at = i;
+	return ROUND[(at + step + 5) % 5];
 }
 void config_style(const Config *c, Config *e) {
 	*e = *c;
@@ -46,6 +51,8 @@ void config_style(const Config *c, Config *e) {
 		break;
 	case STYLE_FLIX: e->pages = PAGES_FLIX; break;
 	case STYLE_BBN: e->pages = PAGES_BBN; break;
+	case STYLE_OSD: e->pages = PAGES_OSD; break;
+	case STYLE_APP: e->pages = PAGES_APP; break;
 	}
 }
 
@@ -74,10 +81,6 @@ static bool is(const char *s, int len, const char *word) {
 	return i == len && !word[i];
 }
 static bool space(char c) { return c == ' ' || c == '\t' || c == '\r'; }
-static int view_of(const char *s, int len) {
-	for (int i = 0; i < VIEW_COUNT; i++) if (is(s, len, VIEW_KEYS[i])) return i;
-	return -1;
-}
 // "page3" or "title3": 2, -1 if it isn't one
 static int numbered(const char *s, int len, const char *word) {
 	int i = 0;
@@ -92,14 +95,11 @@ int *config_field(Config *c, const char *key, int *most) {
 	int len = 0;
 	while (key[len]) len++;
 	for (int i = 0; i < FIELD_COUNT; i++) if (is(key, len, FIELDS[i].key)) { *most = FIELDS[i].most; return at(c, i); }
-	int p = numbered(key, len, "page");
-	if (p < 0) return 0;
-	*most = VIEW_COUNT;
-	return &c->page[p];
+	return 0;
 }
 
 void config_parse(Config *c, const char *t, int len) {
-	int p = 0, old = 0; // of 1.2 and before, without a style: 1 pages of ours, 2 something changed
+	int p = 0, old = 0; // of 1.2 and before, without a style: 1 for the page of all the apps
 	bool style = false;
 	while (p < len) {
 		int end = p;
@@ -112,10 +112,10 @@ void config_parse(Config *c, const char *t, int len) {
 			while (b > a && space(t[b - 1])) b--;
 			while (v < e && space(t[v])) v++;
 			while (e > v && space(t[e - 1])) e--;
-			int page = numbered(t + a, b - a, "page"), title = numbered(t + a, b - a, "title"), app = numbered(t + a, b - a, "app"), view = view_of(t + v, e - v);
+			int title = numbered(t + a, b - a, "title"), app = numbered(t + a, b - a, "app");
 			if (is(t + a, b - a, "style")) style = true;
 			if (is(t + a, b - a, "pages") && t[v] > '0') { old = 1; c->a_pages = t[v] == '2'; }
-			if (is(t + a, b - a, "view")) { if (view >= 0) c->view = view; }
+			if (is(t + a, b - a, "launcher")) { for (int i = 0; i < ID_SIZE; i++) c->launcher[i] = i < ID_SIZE - 1 && e - v == ID_SIZE - 1 ? t[v + i] : 0; }
 			else if (is(t + a, b - a, "hide")) {
 				char id[ID_SIZE] = {0};
 				if (e - v == ID_SIZE - 1) { for (int i = 0; i < ID_SIZE - 1; i++) id[i] = t[v + i]; config_hide(c, id, true); }
@@ -123,20 +123,19 @@ void config_parse(Config *c, const char *t, int len) {
 			else if (app >= 0) {
 				for (int i = 0; app < SHADE_APPS && i < ID_SIZE; i++) c->app[app][i] = i < ID_SIZE - 1 && e - v == ID_SIZE - 1 ? t[v + i] : 0;
 			}
-			else if (page >= 0) c->page[page] = view + 1; // 0 for anything else
 			else if (title >= 0) {
 				int n = 0;
 				while (n < TITLE_SIZE - 1 && v + n < e) { c->title[title][n] = t[v + n]; n++; }
 				while (n && v + n < e && (t[v + n] & 0xC0) == 0x80) n--; // not half a letter
 				c->title[title][n] = 0;
 			} else if (e - v == 1 && t[v] >= '0' && t[v] <= '9')
-				for (int i = 1; i < FIELD_COUNT; i++)
+				for (int i = 0; i < FIELD_COUNT; i++)
 					if (is(t + a, b - a, FIELDS[i].key) && t[v] - '0' <= FIELDS[i].most) *at(c, i) = t[v] - '0';
 		}
 		p = end + 1;
 	}
 	if (!style && old) c->style = STYLE_ANDROID;
-	else if (!style && len > 0 && (c->view != VIEW_VITA || c->shape)) c->style = STYLE_CUSTOM;
+	if (c->style == STYLE_CUSTOM) c->style = STYLE_ORIGINAL; // of 1.3
 }
 
 typedef struct { char *out; int n, size; } Out;
@@ -154,14 +153,13 @@ static void put_line(Out *o, const char *key, int number, const char *value) {
 }
 int config_print(const Config *c, char *out, int size) {
 	Out o = {out, 0, size};
-	put_line(&o, "view", 0, VIEW_KEYS[c->view]);
-	for (int i = 1; i < FIELD_COUNT; i++) {
+	for (int i = 0; i < FIELD_COUNT; i++) {
 		char v[2] = {(char)('0' + *at((Config *)c, i)), 0};
 		put_line(&o, FIELDS[i].key, 0, v);
 	}
-	for (int i = 0; i < PAGE_VIEWS; i++) if (c->page[i]) put_line(&o, "page", i + 1, VIEW_KEYS[c->page[i] - 1]);
 	for (int i = 0; i < PAGE_VIEWS; i++) if (c->title[i][0]) put_line(&o, "title", i + 1, c->title[i]);
 	for (int i = 0; i < HIDES; i++) if (c->hide[i][0]) put_line(&o, "hide", 0, c->hide[i]);
 	for (int i = 0; i < SHADE_APPS; i++) if (c->app[i][0]) put_line(&o, "app", i + 1, c->app[i]);
+	if (c->launcher[0]) put_line(&o, "launcher", 0, c->launcher);
 	return o.n;
 }

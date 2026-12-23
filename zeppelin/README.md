@@ -24,6 +24,7 @@ Both do the same things. After a start that a plugin has stopped, the graphic on
 `taizeppelin.skprx` is the first line under `*KERNEL` in `config.txt`. It hooks the function that taiHEN uses to load plugins (`ksceKernelLoadStartModuleForPid`, imported by the module `taihen`). Before each load it writes the path in `ur0:tai/zeppelin/boot.txt` and flushes the file; after it, the result. If a plugin freezes the console, its line has no result, and at the next start the menu opens by itself with that plugin already marked.
 
 - A start is over when nothing has loaded for 20 seconds. The last 5 logs are kept.
+- `ur0:tai/zeppelin/open.txt` opens the menu at the next start, once: [Build Boot](../buildboot/README.md) writes it.
 - Two starts in a row that never finish open the menu too, on *storage drivers only*.
 - Without an answer the menu goes on after 20 seconds.
 - `coldboot_reset.skprx` restarts the console on purpose and is not taken for a fault.

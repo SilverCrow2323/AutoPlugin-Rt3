@@ -4,17 +4,17 @@
 
 > Written by `scripts/release/make_docs.py`: do not edit it by hand.
 
-**255** PS Vita plugins, **32** PSP plugins for Adrenaline and **37** apps and installers. A plugin in this list may not suit
+**258** PS Vita plugins, **32** PSP plugins for Adrenaline and **44** apps and installers. A plugin in this list may not suit
 every firmware or model: the app checks the known limits and conflicts before it installs anything. *Older* means that a better version is in the list too.
 
 ## PS Vita
 
-- [Essentials](#essentials) (25)
+- [Essentials](#essentials) (27)
 - [Home screen](#home-screen) (42)
 - [Display](#display) (21)
 - [Performance](#performance) (22)
 - [Controls](#controls) (42)
-- [Network and USB](#network-and-usb) (33)
+- [Network and USB](#network-and-usb) (34)
 - [Storage](#storage) (6)
 - [Games](#games) (43)
 - [System](#system) (21)
@@ -25,6 +25,7 @@ every firmware or model: the app checks the known limits and conflicts before it
 | --- | --- | --- |
 | [0syscall6 by SKGleba](https://github.com/SKGleba/0syscall6) | A tool that patches Playstation Vita's lv0's secure_kernel's syscall 6 (SELF/RVK checks) | `0syscall6.skprx` |
 | [Adrenaline by TheOfficialFloW (Fix double touch)](https://github.com/TheOfficialFloW/Adrenaline) | Allows you to run adrenaline with a single touch. Note: Adrenaline´s latest version must be installed | `adrenaline_kernel.skprx` |
+| [Build Boot by sirpips [SPDW Factory Lab]](https://github.com/SilverCrow2323/AutoPlugin-Rt3) | Hold X while the Vita starts and choose the memory: SD2Vita, Sony memory card or internal. Also Recovery, Zeppelin, restart and turn off. It needs StorageMgr or YAMT. | `buildboot.skprx` |
 | [CapUnlocker by GrapheneCt](https://github.com/GrapheneCt/CapUnlocker) | Unlocks some non-game capabilities for PS Vita homebrew apps. | `CapUnlocker.skprx` |
 | [Download Enabler by TheOfficialFloW (VitaTweaks)](https://github.com/TheOfficialFloW/VitaTweaks) | Download files through your browser | `download_enabler.suprx` |
 | [EmergencyMount by teakhanirons](https://github.com/teakhanirons/EmergencyMount) | This plugin provides a brick protection for Vita. Simply hold triangle on boot and you will be presented with a menu to mount partitions (the same ones as Vitashell plus... | `EmergencyMount.skprx` |
@@ -45,6 +46,7 @@ every firmware or model: the app checks the known limits and conflicts before it
 | [Repatch by dots-tb](https://github.com/dots-tb/rePatch-reDux0) | Antecedent version of rePATCH which solves some problems with version 3.0 | `repatch_4.skprx` |
 | [Repatch reLoaded by SonicMastr](https://github.com/SonicMastr/rePatch-reLoaded) | Modification of rePatch that adds Homebrew app0: and ux0:/data migration to other partitions, allowing you to play games with data on different storage. | `repatch_ex.skprx` |
 | [restorepsmdev by Li](https://silica.codes/Li/restorepsmdev) | Modifications to the PSM Developer applications (restorepsmdev by Li) | `restorepsmdev.suprx` |
+| [SettingsDeploy by sirpips [SPDW Factory Lab]](https://github.com/SilverCrow2323/AutoPlugin-Rt3) | VitaDeploy's menu inside the Vita's Settings: firmware, app downloads, SD2Vita, formatting, battery, and Install HENkaku. Most entries need the VitaDeploy app. | `settingsdeploy.suprx` |
 | [Tai Zeppelin by sirpips [SPDW Factory Lab]](https://github.com/SilverCrow2323/AutoPlugin-Rt3) | A recovery menu at boot (hold Square) and a log of every plugin that loads. It finds the one that stops the Vita. | `taizeppelin.skprx` |
 | [Vitacheat by FinalCheat](https://github.com/r0ah/vitacheat) | Use Cheats On PSVita Games only for 3.65/3.68 (L + RIGHT) | `vitacheat.skprx` |
 | [Vitacheat by FinalCheat](https://github.com/r0ah/vitacheat) | Use Cheats On PSVita Games only for 3.60 (L + RIGHT) | `vitacheat360.skprx` |
@@ -85,7 +87,7 @@ every firmware or model: the app checks the known limits and conflicts before it
 | RapidMenu by cuevavirus *(older)* | Reduce quick menu open time from 2 seconds to 200 milliseconds. | `rapidmenu.skprx` |
 | [reScreeny by dots_tb](https://github.com/dots-tb/reScreeny) | Vita screenshots will be saved into a folder named after the game. | `reScreeny.suprx` |
 | [Return to Launcher by jimbob4000](https://github.com/jimbob4000/Vita-Return-to-Launcher) | Reopens your launcher when a game started from it closes. Choose it in ux0:data/ReturnToLauncher/config.txt. | `return-to-launcher.suprx`, `return-to-launcher-hide-livearea.skprx` |
-| [RtLiveArea by sirpips [SPDW Factory Lab]](https://github.com/SilverCrow2323/AutoPlugin-Rt3) | The home screen as you like it: five styles (Original, Custom, Android, VitaFlix, PS2 BBN), a quick panel from the top, also in games, and a page of news. | `rtlivearea.suprx` |
+| [RtLiveArea by sirpips [SPDW Factory Lab]](https://github.com/SilverCrow2323/AutoPlugin-Rt3) | Another home screen: Android, VitaFlix, PSVBBN, OSDPS2, PSP2XMB, or an app of yours in its place. Each style has its own start animation and sound. | `rtlivearea.suprx` |
 | [Screenshot NoShard by devnoname120](https://github.com/devnoname120/screenshot-noshard) | Saves screenshots directly in ux0:picture/SCREENSHOT/ without random subfolders and skips registering them in the Photos database. Uses the NPXS10036 section. | `screenshot_noshard.suprx` |
 | [Shellbat by nowrep](https://github.com/nowrep/vita-shellbat) | Battery percent in statusbar | `shellbat.suprx` |
 | [Shellbat Mod by devnoname120](https://github.com/nowrep/vita-shellbat) | Battery percent and IP address in statusbar | `shellbat_mod.suprx` |
@@ -223,6 +225,7 @@ every firmware or model: the app checks the known limits and conflicts before it
 | [udcd_uvc LCD by xerpi](https://github.com/xerpi/vita-udcd-uvc) | (LCD only) Stream your Vita screen to your PC over USB with the screen off, which the official plugin is not able to do | `udcd_uvc_lcd_off.skprx` |
 | [udcd_uvc OLED by xerpi](https://github.com/xerpi/vita-udcd-uvc) | (OLED only) Stream your Vita screen to your PC over USB with the screen off, which the official plugin is not able to do | `udcd_uvc_oled_off.skprx` |
 | [USBDisable by Ibrahim778](https://github.com/Ibrahim778/USBDisable) | Disable the annoying 'Connecting' dialog when you connect the vita to a computer. (Q)CMA still work!! | `USBDisable.suprx` |
+| [Vita Turbo VPN by juanjsebgarcia](https://github.com/juanjsebgarcia/vita-turbo-vpn) | A VPN for the whole Vita, games too. Switch in Settings > Network and a padlock in the bar. It needs a .conf profile. Experimental. | `vpnturbo_kernel.skprx`, `vpnturbo.suprx`, `vpnturbo_settings.suprx` |
 | [vita-macspoofer by Freakler](https://github.com/Freakler/vita-macspoofer) | A plugin to spoof your MAC address in the System Information | `macspoofer.suprx` |
 | [vita-turbo-wifi by juanjsebgarcia](https://github.com/juanjsebgarcia/vita-turbo-wifi) | Faster, quicker-responding Wi-Fi that reconnects by itself: 40 MHz, power profiles, Keep Wi-Fi on, mesh roaming and a live HUD. Settings > Network > Wi-Fi Turbo. | `wifiturbo_kernel.skprx`, `wifiturbo.suprx`, `wifiturbo_settings.suprx` |
 | [Vita2TV USB Fix by agourdon](https://github.com/agourdon/vita2tv-usb-fix) | Experimental kernel fix for a freeze that can occur while streaming the Vita screen over USB. | `vita2tv_usb_fix.skprx` |
@@ -365,9 +368,13 @@ Downloaded from their authors when you choose them.
 | [Accessory Mount Plugin](https://github.com/RT-Online/PSVSD_Accessory-Port-Plugin) | RT-Online | For the PSVSD card in the accessory port of a PCH-1000 |
 | [Adrenaline 7](https://github.com/TheOfficialFloW/Adrenaline) | TheFloW | The last official Adrenaline, by TheFloW. It takes the place of version 8 and the other way round |
 | [Adrenaline 8](https://github.com/isage/Adrenaline) | isage / TheFloW | PSP and PS1 on the Vita, isage's fork: Epinephrine firmware, or ARK |
+| [Adrenaline Bubble Manager](https://github.com/ONElua/AdrenalineBubbleManager) | ONElua | Makes home screen bubbles for the PSP and PS1 games of Adrenaline |
+| [AutoPlugin](https://github.com/theheroGAC/Autoplugin) | theheroGAC | The first AutoPlugin, last version 4.21 |
+| [AutoPlugin II](https://github.com/ONElua/AutoPlugin2) | ONElua | ONElua's original AutoPlugin II, which this app comes from |
 | [Battery Fixer](https://github.com/SKGleba/PSP2-batteryFixer) | SKGleba | Fixes most of PSVita's battery-related problems |
 | [Caffeine](https://github.com/M-Essa11/Caffeine-for-Vita) | M-Essa11 | Quick Menu button that keeps the Vita awake |
 | [Crystal PSM](https://github.com/EliCrystal2001/CrystalPSM) | EliCrystal2001 | Installs the PSM Runtime, needed by PlayStation Mobile games |
+| [Emu4Vita++](https://github.com/noword/Emu4VitaPlus) | noword | Emulators in one app: consoles, handhelds, computers and arcade, from libretro |
 | [Engram](https://github.com/chazzarchibald-ops/engram-vita) | chazzarchibald-ops | Fonts, themes and effects for the LiveArea |
 | [FasterARK](https://github.com/PSP-Arkfive/FasterARK) | ARK CFW team | Puts the ARK firmware in Adrenaline 8. Then choose it in Adrenaline's menu > Settings |
 | [FTP for Vita](https://github.com/M-Essa11/FTP-for-Vita) | M-Essa11 | Quick Menu button that starts the FTP server |
@@ -388,11 +395,14 @@ Downloaded from their authors when you choose them.
 | [Tailvita MCP](https://github.com/liambsulliva/tailvita-mcp) | liambsulliva | The Vita on your Tailscale network, for vitacompanion |
 | [TLS Fixer](https://github.com/devnoname120/vita_tls_fixer) | devnoname120 | TLS 1.2/1.3 for browser and system. It replaces iTLS and changes system modules. |
 | [Tweaks Reborn](https://github.com/chazzarchibald-ops/vita-tweaks-plugins) | chazzarchibald-ops | Hidden options and plugin switches in Settings |
+| [Vita Turbo VPN](https://github.com/juanjsebgarcia/vita-turbo-vpn) | juanjsebgarcia | The app of Vita Turbo VPN. Not needed: the profile can also be chosen in Vita tools > VPN |
 | [vita-bootanim](https://github.com/SKGleba/VitaTools) | SKGleba | Original boot animation installer. You can also use Customize. |
 | [VitaBright LUT Editor](https://github.com/devnoname120/vitabright-lut-editor) | devnoname120 | Edits the brightness table of VitaBright |
 | [VitaCockpit](https://github.com/ghostmeson/vitacockpit) | ghostmeson | System dashboard and config.txt viewer |
+| [VitaDeploy](https://github.com/SKGleba/VitaDeploy) | SKGleba | Firmware, formatting, downloads. SettingsDeploy uses it for the entries it puts in Settings |
 | [VitaForge](https://github.com/josephinoo/vitaForge) | josephinoo | Homebrew catalogue on the console |
 | [VitaGrafix Configurator](https://github.com/Kirezar/VitaGrafixConfigurator) | Kirezar | Resolution and FPS options for VitaGrafix |
+| [VITAident](https://github.com/joel16/VitaIdent) | joel16 | Model, firmware, battery and memories of the console in detail |
 | [VitaShell](https://github.com/TheOfficialFloW/VitaShell) | TheFloW | VitaShell is an alternative replacement of the PS Vita's LiveArea. It offers you a file manager, package installer, built-in FTP and much more. |
 | [VitaShell (Yoti)](https://github.com/RealYoti/VitaShell) | RealYoti | VitaShell is an alternative replacement of the PS Vita's LiveArea. It offers you a file manager, package installer, built-in FTP and much more. |
 | [VitaSSH](https://github.com/r3st1a/vitassh) | r3st1a | SSH terminal, with keyboard on screen |

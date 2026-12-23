@@ -11,6 +11,7 @@
 - [Apps, games and memory](#apps-games-and-memory)
 - [Config and boot](#config-and-boot)
 - [RtLiveArea](#rtlivearea)
+- [Build Boot and SettingsDeploy](#build-boot-and-settingsdeploy)
 - [Tai Zeppelin](#tai-zeppelin)
 - [Options of the plugins](#options-of-the-plugins)
 - [Settings](#settings)
@@ -117,7 +118,7 @@ Saves are copied to `ux0:data/AUTOPLUGRT/saves` and work on the same Vita.
 
 ## RtLiveArea
 
-A plugin that changes the home screen (firmware 3.65 only). Five styles, each with its own background, layout, colours and options: *Original*, *Custom* (goes with Engram), *Android*, *VitaFlix*, *PS2 BBN*. The options are in the Settings app of the Vita, *Theme & Background > Home Screen*, and apply at once. **1.2 works on a real console; the new styles of 1.3 have not been tried on one yet.**
+A plugin that changes the home screen (firmware 3.65 only). *LiveArea Style* chooses among *Android*, *VitaFlix*, *PSVBBN*, *OSDPS2*, *PSP2XMB* (installed from there if it is missing) and *Custom LiveArea*, an app of yours that opens in place of the home screen. Only the page of the style in use has its options. All of it is in the Settings app of the Vita, *Theme & Background > Home Screen*. The first four have a start animation and sound of their own. **1.2 works on a real console; what came after has only passed the tests on a PC.**
 
 | Buttons | What they do |
 | --- | --- |
@@ -125,12 +126,23 @@ A plugin that changes the home screen (firmware 3.65 only). Five styles, each wi
 | SELECT + down, or a finger down from the top | Quick panel |
 | In a game: hold PS, then SELECT | Quick panel over the game |
 | SELECT + up | Vita Discover, the news |
+| L, held on the way back | With *Custom LiveArea*: the Vita's own home screen |
 
 In this app, *Vita plugins > Start and LiveArea > Home screen* has the pictures of the styles, and downloads news and descriptions.
 
 ![Styles](images/styles.png)
 
 ![Android](images/launcher.png)
+
+## Build Boot and SettingsDeploy
+
+**Build Boot**: hold **X** while the Vita starts and choose the memory that becomes `ux0:`. X for this start only, Square from now on, Circle starts as usual. It needs StorageMgr, after it in `config.txt`, or YAMT.
+
+![Build Boot](images/buildboot.png)
+
+**SettingsDeploy**: the menu of VitaDeploy as the last entry of the Vita's Settings. Most entries need the VitaDeploy app, which is among the apps. Those marked with ! can erase a memory or change the firmware, and ask for a switch first.
+
+Neither has been tried on a console yet.
 
 ## Tai Zeppelin
 

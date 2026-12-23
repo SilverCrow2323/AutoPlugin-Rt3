@@ -4,7 +4,7 @@
 #include <stdlib.h>
 #include <string.h>
 #include "../src/rla.h"
-struct Widget { uint32_t id, style; int events, focus_on; void *pic, *px; int wide, font; float pos[4], scale[4], size[4], rot[4], alpha; int visible, busy, n, freed, focused; float color[4]; Widget *up, *kids[600]; uint16_t text[160]; int len; };
+struct Widget { uint32_t id, style; int events, focus_on; void *pic, *px; int wide, font, ghost; float pos[4], scale[4], size[4], rot[4], alpha; int visible, busy, n, freed, focused; float color[4]; Widget *up, *kids[600]; uint16_t text[160]; int len; };
 static Widget *root;
 int touched_freed, texts_set;
 char log_text[20000];
@@ -57,6 +57,26 @@ int h_font(Widget *w) { return w->font; }
 void w_font(Widget *w, int family, int len) { (void)len; ok(w)->font = family; }
 bool w_picture(Widget *w, const uint8_t *png, int size) { ok(w); if (png && (size < 100 || png[1] != 'P')) return false; pictures += (png != 0) - (w->pic != 0); free(w->pic); w->pic = png ? memcpy(malloc(TILE_FILE + 64 > size ? TILE_FILE + 64 : size), png, size) : 0; return true; }
 void *h_pic(Widget *w) { return w->pic; }
+// Pictures many planes share, in the 90 KB there are: `h_room` is what is left of them
+static struct { uint32_t key; uint8_t png[TILE_FILE + 64]; int size, cost; } kept[40];
+int h_room = 1 << 30;
+void w_ghost(Widget *w, bool on) { ok(w)->ghost = on; if (on) w->events = 0; }
+int h_ghost(Widget *w) { return w->ghost; }
+bool w_reuse(Widget *w, uint32_t key) { for (int i = 0; i < 40; i++) if (kept[i].key == key) return w_picture(w, kept[i].size ? kept[i].png : 0, kept[i].size); return false; }
+bool w_keep(Widget *w, uint32_t key, const uint8_t *png, int size) {
+	int cost = png ? (int)(png[18] << 8 | png[19]) * (png[22] << 8 | png[23]) * 4 : 64, i = 0;
+	while (i < 39 && kept[i].key) i++;
+	if (cost > h_room || !w_picture(w, png, size)) return false;
+	h_room -= cost; kept[i].key = key; kept[i].size = size; kept[i].cost = cost;
+	if (png) memcpy(kept[i].png, png, (size_t)size);
+	return true;
+}
+int h_kept(void) { int n = 0; for (int i = 0; i < 40; i++) n += kept[i].cost; return n; }
+bool w_full(Widget *w, const uint32_t *px, int width, int height) {
+	uint16_t *o = malloc((size_t)(width * height) * 2);
+	for (int i = 0; i < width * height; i++) o[i] = (uint16_t)((px[i] >> 19 & 31) << 11 | (px[i] >> 10 & 63) << 5 | (px[i] >> 3 & 31));
+	bool r = w_wide(w, o, width, height); free(o); return r;
+}
 int h_state(Widget *w, int k) { return k == 0 ? w->events : k == 1 ? w->focus_on : k == 2 ? 0 : k == 3 ? w->pic != 0 : w->focused; }
 // Paf's search as it seems to be: the nearest that lies wholly beyond the selected one, by sizes without their scale
 static void collect(Widget *w, float x, float y, Widget **out, float (*at)[2], int *n) {

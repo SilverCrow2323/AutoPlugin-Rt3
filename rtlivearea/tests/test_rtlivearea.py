@@ -4,14 +4,14 @@ import ctypes as C, hashlib, os, random, shutil, sqlite3, struct, subprocess, te
 HERE = os.path.dirname(os.path.abspath(__file__)); SRC = HERE + '/../src/'
 TMP = tempfile.mkdtemp(); SO = TMP + '/rla.so'
 subprocess.run(['cc', '-std=gnu17', '-g', '-O1', '-Wall', '-Wextra', '-Werror', '-Wno-missing-field-initializers', '-fno-builtin', '-fsanitize=undefined', '-fno-sanitize-recover', '-shared', '-fPIC',
-                HERE + '/host.c', *(SRC + f + '.c' for f in ('home', 'desk', 'tiles', 'layout', 'names', 'config', 'text', 'image', 'rco', 'board', 'launcher', 'over', 'news', 'glyphs', 'show', 'back', 'info')), '-o', SO], check=True)
+                HERE + '/host.c', *(SRC + f + '.c' for f in ('home', 'keep', 'intro', 'chime', 'desk', 'tiles', 'layout', 'names', 'config', 'text', 'image', 'rco', 'board', 'launcher', 'over', 'news', 'glyphs', 'show', 'back', 'info')), '-o', SO], check=True)
 VIEWS = ['vita', 'labels', 'tidy', 'list2', 'list1', 'hero', 'honey', 'ring', 'cross', 'flow', 'wheel', 'dock', 'clock', 'stairs', 'edges', 'wave', 'strip', 'cards', 'tiles', 'shelves', 'browser']
 CAPTIONS = ('honey', 'ring', 'flow', 'dock', 'clock', 'edges', 'wave')
 FOLLOW = VIEWS[8:12] + VIEWS[16:]
 GRID = [(-229, 158), (0, 158), (229, 158), (-336, 4), (-112, 4), (112, 4), (336, 4), (-229, -150), (0, -150), (229, -150)]
 SELECT, L, R = 1, 0x100, 0x200
-KEYS = ('view', 'size', 'labels', 'text', 'color', 'zoom', 'dim', 'dots', 'combo', 'pages', 'shape', 'sort', 'style', 'menu', 'a_pages', 'a_shape', 'a_size', 'a_labels', 'a_text', 'a_color', 'a_back', 'a_font', 'f_accent', 'f_art', 'f_info', 'f_size', 'f_font', 'b_color', 'b_lights', 'b_start', 'b_info', 'b_font', 'shade', 'tall', 'glass', 'music', 'launch', 'power', 'day', 'q1', 'q2', 'q3', 'q4', 'news', 'feed1', 'feed2', 'feed3', 'feed4', 'feed5', 'feed6', 'feed7', 'feed8', 'feed9', 'feed10', 'feed11', 'feed12', 'feed13', 'feed14')
-class Config(C.Structure): _fields_ = [(n, C.c_int) for n in KEYS] + [('page', C.c_int * 10), ('title', (C.c_char * 25) * 10), ('hide', (C.c_char * 10) * 40), ('app', (C.c_char * 10) * 6)]
+KEYS = ('view', 'size', 'labels', 'text', 'color', 'zoom', 'dim', 'dots', 'combo', 'pages', 'shape', 'sort', 'style', 'menu', 'a_pages', 'a_shape', 'a_size', 'a_labels', 'a_text', 'a_color', 'a_back', 'a_font', 'f_accent', 'f_art', 'f_info', 'f_size', 'f_font', 'b_color', 'b_lights', 'b_start', 'b_info', 'b_font', 'shade', 'tall', 'glass', 'music', 'launch', 'power', 'day', 'q1', 'q2', 'q3', 'q4', 'news', 'feed1', 'feed2', 'feed3', 'feed4', 'feed5', 'feed6', 'feed7', 'feed8', 'feed9', 'feed10', 'feed11', 'feed12', 'feed13', 'feed14', 'o_color', 'intro')
+class Config(C.Structure): _fields_ = [(n, C.c_int) for n in KEYS] + [('page', C.c_int * 10), ('title', (C.c_char * 25) * 10), ('hide', (C.c_char * 10) * 40), ('app', (C.c_char * 10) * 6), ('launcher', C.c_char * 10)]
 class Input(C.Structure): _fields_ = [('buttons', C.c_uint32), ('engram', C.c_int), ('engram_places', C.c_bool)] + [(n, C.c_int) for n in ('hour', 'minute', 'day', 'month', 'year')] + [('stop', C.c_bool), ('stick_l', C.c_int), ('stick_r', C.c_int), ('dir', C.c_int), ('ok', C.c_bool), ('back', C.c_bool), ('touch', C.c_bool), ('covered', C.c_bool), ('tx', C.c_float), ('ty', C.c_float)] + [('battery', C.c_int), ('charging', C.c_bool), ('free_mb', C.c_int), ('total_mb', C.c_int)]
 class Place(C.Structure): _fields_ = [(n, C.c_float) for n in 'xysa']
 class Label(C.Structure): _fields_ = [('shown', C.c_bool), ('side', C.c_bool)] + [(n, C.c_float) for n in 'xywsa']
@@ -224,13 +224,14 @@ class Tests(unittest.TestCase):
             open(TMP + '/d.db', 'wb').write(d); lib.h_load(n, (TMP + '/d.db').encode()); s.assertLessEqual(n.count, 400)
     def test_config(s):
         lib = library(); c = Config(); out = C.create_string_buffer(3072); lib.config_defaults(C.byref(c)); on = {k: getattr(c, k) for k in KEYS if getattr(c, k)}
-        s.assertEqual(on, dict(size=1, labels=1, text=1, zoom=1, combo=1, menu=1, a_pages=1, a_shape=2, a_size=1, a_labels=1, a_text=1, a_back=1, f_art=1, f_info=1, f_size=1, b_lights=1, b_info=1, shade=1, glass=1, music=1, launch=1, power=1, day=1, q1=1, q2=2, q3=3, q4=4, news=1, feed1=1, feed7=1, feed8=1, feed10=1))
-        t = '# mine\r\n view = list1 \r\nsize=2\ntext=7\nlabels=0\nanim=\nzzz\nstyle=1\na_font=8\nf_accent=9\ncombo=0\npage3 = ring\npage10=wave\npage11=ring\npage4=x\ntitle1= Giochi PSP \ntitle10=Città lontanissima è bella\nhide=NPXS10002\nhide=NPXS10015\nhide=short\nshape=2'.encode()
+        s.assertEqual(on, dict(size=1, labels=1, text=1, zoom=1, combo=1, menu=1, intro=1, a_pages=1, a_shape=2, a_size=1, a_labels=1, a_text=1, a_back=1, f_art=1, f_info=1, f_size=1, b_lights=1, b_info=1, shade=1, glass=1, music=1, launch=1, power=1, day=1, q1=1, q2=2, q3=3, q4=4, news=1, feed1=1, feed7=1, feed8=1, feed10=1))
+        t = '# mine\r\n view = list1 \r\nsize=2\nanim=\nzzz\nstyle=4\na_font=8\nq1=5\ncombo=0\nf_accent=9\na_size=2\npage3 = ring\ntitle1= Giochi PSP \ntitle10=Città lontanissima è bella\nhide=NPXS10002\nhide=NPXS10015\nhide=short\nshape=2\nlauncher=VITASHELL\napp2=PCSE00001'.encode()
         lib.config_parse(C.byref(c), t, len(t)); n = lib.config_print(C.byref(c), out, 3072); v = out.value.decode(); s.assertEqual(n, len(out.value))
-        s.assertTrue(v.startswith('view=list1\nsize=2\nlabels=0\ntext=1\n')); s.assertTrue(v.endswith('page3=ring\npage10=wave\ntitle1=Giochi PSP\ntitle10=Città lontanissima è b\nhide=NPXS10002\n'), v)
-        for w in ('style=1', 'a_font=8', 'f_accent=0', 'combo=0', 'shape=2'): s.assertIn('\n' + w + '\n', v)
+        s.assertTrue(v.startswith('style=4\nmenu=1\n')); s.assertTrue(v.endswith('title1=Giochi PSP\ntitle10=Città lontanissima è b\nhide=NPXS10002\napp2=PCSE00001\nlauncher=VITASHELL\n'), v); s.assertIn('\na_size=2\n', v)
+        for k in on: s.assertEqual(getattr(c, k), 2 if k == 'a_size' else on[k], k)  # what 1.4 no longer offers keeps the value it starts with
+        for k in ('view', 'size', 'q1', 'combo', 'a_font', 'shape', 'page3'): s.assertNotRegex(v, '(?m)^%s=' % k)
         d = Config(); lib.config_defaults(C.byref(d)); lib.config_parse(C.byref(d), out, n); s.assertEqual(bytes(c), bytes(d))
-        for i in range(10): c.title[i].value = b'x' * 24; c.page[i] = 21
+        for i in range(10): c.title[i].value = b'x' * 24
         for i in range(40): c.hide[i].value = b'NPXS1%04d' % i
         for i in range(6): c.app[i].value = b'PCSE00001'
         out = C.create_string_buffer(4096); s.assertLess(lib.config_print(C.byref(c), out, 4096), 3000)
@@ -240,13 +241,13 @@ class Tests(unittest.TestCase):
         c.view, c.shape, c.a_shape, c.a_pages = 7, 2, 0, 1; seen = []
         for k in range(5): c.style = k; lib.config_style(C.byref(c), C.byref(e)); seen.append((VIEWS[e.view], e.shape, e.pages))
         s.assertEqual(seen, [('vita', 0, 0), ('ring', 2, 0), ('labels', 1, 2), ('vita', 0, 3), ('vita', 0, 4)])
-        for old, style, pages in ((b'view=labels\npages=2\nshape=3\n', 2, 1), (b'view=labels\npages=1\n', 2, 0), (b'view=ring\npages=0\n', 1, 1), (b'view=vita\nshape=0\npages=0\n', 0, 1), (b'view=ring\nstyle=0\n', 0, 1)):
+        for old, style, pages in ((b'view=labels\npages=2\nshape=3\n', 2, 1), (b'view=labels\npages=1\n', 2, 0), (b'view=ring\npages=0\n', 0, 1), (b'style=1\nview=ring\n', 0, 1), (b'style=6\n', 6, 1), (b'style=8\n', 0, 1), (b'style=7\n', 7, 1)):
             lib.config_defaults(C.byref(c)); lib.config_parse(C.byref(c), old, len(old)); s.assertEqual((c.style, c.a_pages), (style, pages), old)
         h = Home(view='ring', shape=1).run(); s.assertFalse(h.grid()); h.cfg.style = 0; h.run(200); s.assertTrue(h.grid()); s.assertEqual(h.labels(), {}); s.assertTrue(all(h.lib.h_get(w, 3) == 1 for w in h.b[0].values()))
     def test_select_changes_style(s):
         h = Home(view='tidy').run(); h.run(1, SELECT); seen = []
         for _ in range(5): h.run(1, SELECT | 0x20); h.run(30, SELECT); seen.append(h.cfg.style); s.assertTrue(C.c_uint32.in_dll(h.lib, 'pad_strip').value & 15 == 15)
-        s.assertEqual(seen, [2, 3, 4, 0, 1]); h.run(1, SELECT | 0x80); s.assertEqual(h.cfg.style, 0); s.assertEqual(C.c_int.in_dll(h.lib, 'home_config_changed').value, 1)
+        s.assertEqual(seen, [2, 3, 4, 7, 0]); h.run(1, SELECT | 0x80); s.assertEqual(h.cfg.style, 7); h.cfg.style = 6; h.run(1, SELECT); h.run(1, SELECT | 0x20); s.assertEqual(h.cfg.style, 2); h.cfg.style = 0; s.assertEqual(C.c_int.in_dll(h.lib, 'home_config_changed').value, 1)
         h.cfg.combo = 0; h.run(20); h.run(1, SELECT); h.run(1, SELECT | 0x20); s.assertEqual(h.cfg.style, 0)
     def test_views_follow_the_selection(s):
         for v in FOLLOW:
@@ -301,7 +302,7 @@ class Tests(unittest.TestCase):
         h = Home(view='clock').run(); s.assertTrue({'9:05', '3 December 2026'} <= set(h.labels()), h.labels()); C.c_int.in_dll(h.lib, 'text_language').value = 1; h.input.minute = 6; h.run(); s.assertTrue({'9:06', '3 dicembre 2026'} <= set(h.labels()))
         h.view('list2').run(); s.assertNotIn('9:06', h.labels())
     def test_caption(s):
-        h = Home(view='ring').run(); s.assertEqual(h.labels(), {}); h.focus(0, 8).run(); s.assertEqual(h.labels(), {'App 0-8': (0, 2, 1.2)}); h.focus(0, None).run(); s.assertEqual(h.labels(), {})
+        h = Home(view='ring').run(); s.assertEqual(h.labels(), {}); h.focus(0, 8).run(); s.assertEqual(h.labels(), {'App 0-8': (0, 22.4, 1.2)}); h.focus(0, None).run(); s.assertEqual(h.labels(), {})
     def test_colour(s):
         h = Home(color=1).run(); t = h.lib.h_kid(h.layer(), 0); s.assertEqual([round(h.lib.h_get(t, k), 1) for k in (6, 7, 8)], [0, 1, 0.8])
     def test_page_dots(s):
@@ -310,18 +311,32 @@ class Tests(unittest.TestCase):
         h = Home(view='tidy'); h.lib.h_size(h.box, 960, 512); h.run(); s.assertFalse(h.grid()); h.lib.h_size(h.box, 960, 544); h.run(10); s.assertTrue(h.grid())
         h = Home(view='tidy'); h.lib.h_size(h.box, 960, 544); h.run(); s.assertFalse(h.grid())  # that tall from the start: not a sign
     def test_settings_page(s):
-        import xml.dom.minidom as X; lib = library(); out = C.create_string_buffer(1 << 17); n = lib.settings_rows(out, 1 << 17); s.assertGreater(n, 5000); s.assertEqual(lib.settings_rows(out, 4000), 0); lib.settings_rows(out, 1 << 17)
-        d = X.parseString(out.value); ids = [e.getAttribute('id') for e in d.getElementsByTagName('*')]; s.assertEqual(len(ids), len(set(ids)))
-        for lang in (0, 1):
-            C.c_int.in_dll(lib, 'text_language').value = lang
-            for e in d.getElementsByTagName('*'):
-                for a in ('title', 'hint'):
-                    if e.getAttribute(a): t = lib.text_for(e.getAttribute(a).encode()); s.assertTrue(t, e.getAttribute(a)); s.assertLess(len(t.decode()), 319)
-        c = Config(); most = C.c_int(); lib.config_defaults(C.byref(c)); s.assertIsNone(lib.text_for(b'msg_theme')); s.assertIsNone(lib.text_for(b'rla_i_viewx21')); s.assertIsNone(lib.text_for(b'rla_t_nothing'))
+        import xml.dom.minidom as X; lib = library(); lib.row_belongs.restype = C.c_bool; out = C.create_string_buffer(1 << 17); apps = ''.join(f'HOME{i:05} App numero {i} è qui\n' for i in range(130)).encode()
+        for full in (0, 1):
+            if full: lib.launchers_load(apps, len(apps)); s.assertEqual(C.c_int.in_dll(lib, 'launchers_count').value, 120)
+            n = lib.settings_rows(out, 1 << 17); s.assertGreater(n, 5000); s.assertLess(n, 40000); s.assertEqual(lib.settings_rows(out, 4000), 0); lib.settings_rows(out, 1 << 17)
+            d = X.parseString(out.value); ids = [e.getAttribute('id') for e in d.getElementsByTagName('*')]; s.assertEqual(len(ids), len(set(ids)))
+            for lang in (0, 1):
+                C.c_int.in_dll(lib, 'text_language').value = lang
+                for e in d.getElementsByTagName('*'):
+                    for a in ('title', 'hint'):
+                        if e.getAttribute(a): t = lib.text_for(e.getAttribute(a).encode()); s.assertTrue(t, e.getAttribute(a)); s.assertLess(len(t.decode()), 319)
+        c = Config(); most = C.c_int(); lib.config_defaults(C.byref(c)); s.assertIsNone(lib.text_for(b'msg_theme')); s.assertIsNone(lib.text_for(b'rla_i_stylex8')); s.assertIsNone(lib.text_for(b'rla_t_nothing')); s.assertEqual(lib.text_for(b'rla_i_launcherx119').decode(), 'App numero 119 è qui'); s.assertIsNone(lib.text_for(b'rla_i_launcherx120'))
         for e in d.getElementsByTagName('list') + d.getElementsByTagName('toggle_switch'):
             k = e.getAttribute('key').split('/')[-1]
-            if k in ('enabled',) or k[4:8] == 'NPXS': continue
-            s.assertTrue(lib.config_field(C.byref(c), k.encode(), C.byref(most)), k); s.assertEqual(most.value + 1, len(e.getElementsByTagName('list_item')) or 2, k)
+            if k in ('enabled', 'launcher', 'get_xmb', 'restart') or k[4:8] == 'NPXS': continue
+            s.assertTrue(lib.config_field(C.byref(c), k.encode(), C.byref(most)), k); s.assertEqual(most.value + (k != 'style'), len(e.getElementsByTagName('list_item')) or 2, k)
+        style = [(e.getAttribute('value'), lib.text_for(e.getAttribute('title').encode()).decode()) for e in d.getElementsByTagName('list')[0].getElementsByTagName('list_item')]
+        s.assertEqual(style, [('0', 'Quella della Vita'), ('2', 'Android'), ('3', 'VitaFlix'), ('4', 'PSVBBN'), ('7', 'OSDPS2'), ('5', 'PSP2XMB'), ('6', 'Custom LiveArea')])
+        # only the page of the style in use has its rows, the others say why
+        pages = [e for e in d.documentElement.childNodes if e.tagName == 'setting_list']; s.assertEqual([lib.text_for(e.getAttribute('title').encode()).decode() for e in pages][:6], ['Android Area', 'VitaFlix', 'PSVBBN', 'OSDPS2', 'PSP2XMB', 'Custom LiveArea'])
+        for style in (0, 2, 3, 4, 5, 6, 7):
+            C.c_int.in_dll(lib, 'style_now').value = style
+            for k, e in enumerate(pages):
+                first, *rows = e.childNodes; mine = k > 5 or (2, 3, 4, 7, 5, 6)[k] == style
+                if k < 6: s.assertEqual(first.tagName, 'label'); s.assertTrue(lib.row_belongs(first.getAttribute('id').encode(), style)); s.assertEqual('Non è lo stile' in lib.text_for(first.getAttribute('title').encode()).decode(), not mine)
+                for r in rows: s.assertEqual(lib.row_belongs(r.getAttribute('id').encode(), style), mine, (style, r.getAttribute('id')))
+            s.assertTrue(lib.row_belongs(b'rla_style', style)); s.assertTrue(lib.row_belongs(b'msg_x', style)); s.assertTrue(lib.row_belongs(None, style))
     def test_place_in_theme_and_background(s):
         lib = library(); page = '<?xml version="1.0"?>\n<system_settings version="1.0" plugin="theme_settings_plugin"><!-- x --><setting_list id="theme_settings" title="msg_theme_background"><setting_list id="a" title="m"><user_custom id="u"/></setting_list><setting_list id="b"/></setting_list><setting_list id="setting_list_custom_theme_detail" title=""></setting_list></system_settings>'
         def put(x): b = C.create_string_buffer(x.encode()); r = lib.settings_place(C.addressof(b), len(x)); return r and r - C.addressof(b)
@@ -351,6 +366,41 @@ WORK = 96 * 1024 + 513 * 128 + 1024
 def tile(lib, data, shape):
     work = C.create_string_buffer(data, WORK); out = C.create_string_buffer(12000); n = lib.image_tile(work, len(data), shape, out); return out.raw[:n]
 
+class Seen(C.Structure): _fields_ = [('now', C.c_uint32), ('app', C.c_char * 10), ('front', C.c_char * 10), ('covered', C.c_bool), ('held', C.c_bool), ('app_alive', C.c_bool), ('other_alive', C.c_bool)]
+class Keep(C.Structure): _fields_ = [('app', C.c_char * 10), ('other', C.c_char * 10)] + [(n, C.c_bool) for n in ('hide', 'free', 'in_front', 'was_app', 'opened')] + [('tries', C.c_int), ('falls', C.c_int)] + [(n, C.c_uint32) for n in ('asked', 'home_since', 'front_since')]
+class InPlace(unittest.TestCase):
+    """An app in place of the home screen: when it is opened, and when it isn't"""
+    def setUp(s): s.lib = library(); s.lib.keep_step.restype = C.c_bool; s.k, s.s = Keep(), Seen(now=20000, app=b'RETROFLOW'); s.lib.keep_forget(C.byref(s.k))
+    def go(s, seconds, **k): # how many times it is asked for, and how long that took
+        for n, v in k.items(): setattr(s.s, n, v)
+        asked = []
+        for i in range(int(seconds * 10)):
+            s.s.now += 100
+            if s.lib.keep_step(C.byref(s.k), C.byref(s.s)): asked.append(i / 10)
+        return asked
+    def test_start_and_back(s):
+        s.assertEqual(s.go(3, covered=True), []); s.assertTrue(s.k.hide); a = s.go(8, covered=False); s.assertEqual(len(a), 1); s.assertLess(a[0], 2); s.assertEqual(s.go(20, front=b'RETROFLOW', app_alive=True), []); s.assertTrue(s.k.hide)
+        a = s.go(5, front=b''); s.assertEqual(len(a), 1); s.assertLess(a[0], 1); s.go(20, front=b'RETROFLOW'); s.assertEqual(len(s.go(5, front=b'')), 1)  # the PS button leads back to it
+    def test_a_game_it_starts(s):
+        s.go(3); s.go(20, front=b'RETROFLOW', app_alive=True); s.assertEqual(s.go(5, front=b'', app_alive=False), []); s.assertTrue(s.k.hide); s.assertEqual(s.go(60, front=b'PCSE00001', other_alive=True), [])
+        s.assertEqual(s.go(60, front=b''), []); s.assertFalse(s.k.hide)  # paused: its page is needed
+        a = s.go(5, other_alive=False); s.assertEqual(len(a), 1); s.assertLess(a[0], 0.2); s.assertTrue(s.k.hide)
+    def test_quits_by_itself(s): s.go(3); s.go(20, front=b'RETROFLOW', app_alive=True); a = s.go(9, front=b'', app_alive=False); s.assertEqual(len(a), 1); s.assertGreater(a[0], 5)
+    def test_settings_and_back(s): s.go(3); s.go(20, front=b'RETROFLOW', app_alive=True); s.go(1, front=b''); s.go(9, front=b'NPXS10015', other_alive=False); s.assertEqual(len(s.go(3, front=b'')), 1)
+    def test_l_gives_the_home_screen(s):
+        s.go(3); s.go(20, front=b'RETROFLOW', app_alive=True); s.assertEqual(s.go(0.3, front=b'', held=True), []); s.assertEqual(s.go(60, held=False), []); s.assertFalse(s.k.hide); s.go(5, front=b'PCSE00001', other_alive=True); s.assertEqual(s.go(9, front=b'', other_alive=False), [])
+        s.go(20, front=b'RETROFLOW'); s.assertEqual(len(s.go(3, front=b'')), 1)  # opened by hand: in charge again
+    def test_one_that_never_opens(s): a = s.go(200); s.assertEqual(len(a), 5); s.assertFalse(s.k.hide); s.assertTrue(s.k.free); s.assertEqual(len(s.go(3, app=b'VITASHELL')), 1)
+    def test_one_that_falls(s):
+        n = 0
+        for _ in range(8): n += len(s.go(9, front=b'', app_alive=False)); s.go(2, front=b'RETROFLOW', app_alive=True)
+        s.assertLessEqual(n, 4); s.go(1, front=b'', app_alive=False); s.assertFalse(s.k.hide)
+    def test_none_chosen(s): s.assertEqual(s.go(30, app=b''), []); s.assertFalse(s.k.hide)
+    def test_quick_menu_and_lock_screen(s): s.go(3); s.go(20, front=b'RETROFLOW', app_alive=True); s.assertEqual(s.go(30, front=b'', covered=True), []); s.assertEqual(len(s.go(3, covered=False)), 1)
+    def test_black_in_the_meantime(s):
+        h = Home(); h.cfg.style = 6; hide = C.c_bool.in_dll(h.lib, 'home_hide'); hide.value = True; h.run(120); s.assertTrue(all(h.lib.h_get(o, 3) == 0 for o in h.own)); s.assertTrue(C.c_bool.in_dll(h.lib, 'home_ours').value)
+        hide.value = False; h.run(120); s.assertTrue(all(h.lib.h_get(o, 3) == 1 for o in h.own)); s.assertTrue(h.grid()); s.assertEqual(h.labels(), {})
+        h = Home(); h.cfg.style = 6; h.names.count = 0; C.c_bool.in_dll(h.lib, 'home_hide').value = True; h.run(60); s.assertTrue(all(h.lib.h_get(o, 3) == 0 for o in h.own))  # before the names are read
 class More(unittest.TestCase):
     """Version 1.1: one step at a time, one name, shapes, everything on a page, Sony's apps"""
     def test_the_old_way_did_jump(s):
@@ -555,6 +605,43 @@ class Show(unittest.TestCase):
         h = s.home(4).run(200); t = s.said(h); s.assertTrue({'BB Navigator', 'Game Channel', 'Homebrew Channel', '4 titles'} <= set(t), t); h.press(1); h.run(60); s.assertIn('20 titles', s.said(h)); s.ok(h); t = s.said(h); s.assertIn('App 10', t); s.assertNotIn('BB Navigator', t); s.assertIn('1 / 20', t)
         h.press(3); h.run(60); s.assertIn('2 / 20', s.said(h)); s.ok(h); s.assertEqual(s.opened(h), 'HOME00001'); h.run(100); h.run(1, R); h.run(60); s.assertNotIn('App 11', s.said(h)); s.ok(h, True); s.assertIn('BB Navigator', s.said(h))
         h.cfg.b_start = 1; h.cfg.style = 3; h.run(60); h.cfg.style = 4; h.run(200); s.assertIn('Game Channel', s.said(h)); s.assertIn('App 0', s.said(h))
+    def test_osd(s):
+        h = s.home(7); h.input.hour, h.input.minute = 9, 5; h.run(200); t = s.said(h); s.assertTrue({'Browser', 'System Configuration', '9:05'} <= set(t), t); h.press(1); s.ok(h); s.assertEqual(s.opened(h), 'NPXS10015'); h.run(100); h.press(0)
+        s.ok(h); t = s.said(h); s.assertIn('Games', t); s.assertIn('4 titles · Memory Card', t); s.assertNotIn('9:05', t); h.press(3); h.run(60); t = s.said(h); s.assertIn('Homebrew', t); s.assertIn('20 titles · Disk', t)
+        s.ok(h); t = s.said(h); s.assertIn('App 10', t); s.assertNotIn('20 titles · Disk', t); h.press(3); h.press(1); h.run(60); s.assertIn('App 17', s.said(h)); h.press(1); h.press(1); h.run(90); s.assertIn('App 29', s.said(h)); h.press(1); h.run(40); s.assertIn('App 29', s.said(h)); h.press(0); h.run(60); s.assertIn('App 23', s.said(h))
+        s.ok(h); s.assertEqual(s.opened(h), 'HOME00013'); h.run(100); h.run(1, L); h.run(90); s.assertIn('Games', s.said(h)); s.ok(h, True); s.assertIn('4 titles · Memory Card', s.said(h)); s.ok(h, True); s.assertIn('9:05', s.said(h)); s.ok(h, True); s.assertIn('9:05', s.said(h)); s.assertTrue(h.grid())
+        h.cfg.style = 4; h.run(120); s.assertIn('BB Navigator', s.said(h)); h.cfg.style = 0; h.run(200); s.assertTrue(all(h.lib.h_get(o, 3) == 1 for o in h.own))
+    def test_osd_touch(s):
+        h = s.home(7).run(200); i = h.input
+        def tap(x, y): i.touch, i.tx, i.ty = True, x, y - 16; h.run(4); i.touch = False; h.run(60)
+        tap(100, 40); s.assertIn('4 titles · Memory Card', s.said(h)); n = len([1 for t in s.said(h)]); tap(-252, 40); s.assertIn('Homebrew', s.said(h)); tap(-378, 40); s.assertIn('Games', s.said(h)); tap(-378, 40); s.assertIn('App 0', s.said(h)); tap(-198, 70); s.assertIn('App 1', s.said(h)); s.assertEqual(s.opened(h), ''); tap(-198, 70); s.assertEqual(s.opened(h), 'PCSF00002')
+    def test_start_animations(s):
+        top = lambda h: next((h.lib.h_kid(h.root, i) for i in range(int(h.lib.h_get(h.root, 5))) if h.lib.h_id(h.lib.h_kid(h.root, i)) == 0x524C413B), None)
+        for style in (0, 2, 3, 4, 5, 6, 7):
+            h = s.home(style); h.cfg.intro = 1; seen = C.c_bool.in_dll(h.lib, 'intro_sound'); h.lib.intro_going.restype = C.c_bool; n = 0
+            for k in range(400):
+                h.run(1); h.lib.intro_frame(C.byref(h.cfg), C.byref(h.input), True); n += h.lib.intro_going()
+                w = top(h) if h.lib.intro_going() else None
+                if w:
+                    for i in range(int(h.lib.h_get(w, 5))): x, y, z = h.at(h.lib.h_kid(w, i)); s.assertLess(abs(x), 700); s.assertLess(abs(y), 700)
+                if k == 100 and w: b = (C.c_uint16 * 60)(); word = h.lib.h_kid(w, 15); s.assertEqual(''.join(map(chr, b[:h.lib.h_text(word, b)])), {2: 'Android', 3: 'VitaFlix', 4: 'PSVBBN', 7: 'OSDPS2'}[style]); s.assertEqual(h.lib.h_get(w, 3), 1); s.assertGreaterEqual(sum(h.lib.h_get(h.lib.h_kid(w, i), 3) > .02 for i in range(1, 16)), 4)
+            s.assertEqual(n > 0, style in (2, 3, 4, 7), style); s.assertEqual(seen.value, style in (2, 3, 4, 7)); s.assertFalse(h.lib.intro_going()); s.assertIn(n, (0, 180))
+            w = top(h); s.assertTrue(not w or h.lib.h_get(w, 3) == 0)
+        def begin(**k):
+            h = s.home(7); h.cfg.intro = 1; h.lib.intro_going.restype = C.c_bool; [setattr(h.cfg, a, b) for a, b in k.items()]
+            for _ in range(60): h.run(1); h.lib.intro_frame(C.byref(h.cfg), C.byref(h.input), True)
+            return h
+        h = begin(intro=0); s.assertFalse(h.lib.intro_going()); h = begin(); s.assertTrue(h.lib.intro_going())
+        for _ in range(30): h.run(1, 0x4000); h.lib.intro_frame(C.byref(h.cfg), C.byref(h.input), True)
+        s.assertFalse(h.lib.intro_going())  # a button ends it
+    def test_start_sounds(s):
+        lib = library(); lib.chime.restype = C.c_bool; lib.chime.argtypes = [C.c_int, C.c_uint32, C.c_void_p, C.c_int]; b = (C.c_int16 * 1024)(); all_ = {}
+        for style in range(-1, 9):
+            out = []; at = 0
+            while lib.chime(style, at, b, 512): out += list(b); at += 512
+            s.assertEqual(bool(out), style in (2, 3, 4, 7), style)
+            if out: s.assertGreater(max(map(abs, out)), 6000); s.assertLess(sum(abs(v) >= 31990 for v in out), len(out) / 200, style); s.assertLess(max(map(abs, out[-40:])), 60); s.assertLess(max(map(abs, out[:20])), 900); all_[style] = out
+        s.assertEqual(len({tuple(v[:20000]) for v in all_.values()}), 4)
     def test_all_apps_are_somewhere(s):
         h = s.home(4); h.cfg.b_start = 1; h.run(200); seen = set()
         for _ in range(9):
@@ -567,12 +654,12 @@ class Show(unittest.TestCase):
         tap(-260, -130); s.assertIn('App 1', s.said(h)); s.assertEqual(s.opened(h), ''); tap(-260, -130); s.assertEqual(s.opened(h), 'PCSF00002')
         h = s.home(4).run(200); i = h.input; tap(-200, 0); s.assertIn('1 / 4', s.said(h)); tap(0, 44); s.assertEqual(s.opened(h), 'PCSE00001')
     def test_fits(s):
-        for style in (3, 4):
+        for style in (3, 4, 7):
             for size in range(3):
                 h = s.home(style); h.cfg.f_size = size; h.run(150)
                 for d in (3, 1, 3, 3, 1, 1):
                     h.press(d); h.run(50)
-                    for t, (x, y, z) in s.said(h).items(): s.assertLess(abs(y), 262, (style, t)); s.assertLess(abs(x), 481 if style == 4 else 700, (style, t))
+                    for t, (x, y, z) in s.said(h).items(): s.assertLess(abs(y), 262, (style, t)); s.assertLess(abs(x), 481 if style != 3 else 700, (style, t))
     def test_font_and_style_write_again(s):
         h = s.home(3).run(200); h.cfg.f_font = 3; h.run(60); w = h.named(0x524C4139); s.assertEqual({h.lib.h_font(h.lib.h_kid(w, i)) for i in range(14, 30) if h.lib.h_get(h.lib.h_kid(w, i), 3) > .3}, {4}); h.cfg.f_font = 0; h.run(60); s.assertEqual({h.lib.h_font(h.lib.h_kid(w, i)) for i in range(14, 30) if h.lib.h_get(h.lib.h_kid(w, i), 3) > .3}, {0})
     def test_info(s):
@@ -716,6 +803,17 @@ class Over(unittest.TestCase):
         for _ in range(3): s.go(h, 1)
         s.tap(h, OK, 20); s.go(h, 1); s.go(h, 1); s.assertTrue(h.cfg.app[0].value); C.c_int.in_dll(h.lib, 'home_config_changed').value = 0; s.tap(h, OK, 20); s.assertEqual(C.c_int.in_dll(h.lib, 'home_config_changed').value, 1)
         one = h.cfg.app[0].value; s.assertIn('App 0-2', s.seen(h)); s.tap(h, SQUARE, 20); s.go(h, 1); s.tap(h, OK, 20); s.assertNotEqual(one, h.cfg.app[0].value); s.tap(h, OK, 1); s.assertEqual((C.c_char * 10).in_dll(h.lib, 'home_open').value, h.cfg.app[0].value)
+    def test_little_memory_for_pictures(s):
+        def shown(h):  # each plane in sight, with the picture it has
+            l = h.named(0x524C4137); return [(bytes(C.string_at(p, 1200)) if (p := h.lib.h_pic(w)) else b'', round(h.lib.h_get(w, 0)), round(h.lib.h_get(w, 1)), round(h.lib.h_get(w, 4))) for w in (h.lib.h_kid(l, k) for k in range(88)) if h.lib.h_get(w, 3) > .1]
+        h = s.open(s.home(tall=1)); first = shown(h); s.assertLess(h.lib.h_kept(), 90 * 1024); s.go(h, 1); s.go(h, 3); second = shown(h)
+        s.assertEqual({x for x in first if x[3] == 30}, {x for x in second if x[3] == 30})  # the frame around another button moves no picture
+        h = s.home(tall=1); C.c_int.in_dll(h.lib, 'h_room').value = 12000; s.open(h); glyphs = [x for x in shown(h) if x[3] == 30]; s.assertTrue(all(x[0] for x in glyphs)); s.assertLess(len(glyphs), len([x for x in first if x[3] == 30]))  # no room: not there, never another one's
+    def test_the_finger_goes_through(s):
+        h = Home(view='vita', shape=1).run(120); ours = [h.lib.h_kid(h.holder, k) for k in range(int(h.lib.h_get(h.holder, 5)))]; ours = [w for w in ours if h.lib.h_id(w) & 0xFFFF0000 == 0x524C0000]; s.assertTrue(ours)
+        for l in ours: s.assertTrue(h.lib.h_ghost(l), hex(h.lib.h_id(l))); [s.assertTrue(h.lib.h_ghost(h.lib.h_kid(l, k))) for k in range(int(h.lib.h_get(l, 5)))]
+        h.focus(0, 4).run(60); s.assertGreater(h.at(h.b[0][4])[2], h.at(h.b[0][3])[2])  # which one is selected can be seen
+        h = s.open(s.home()); l = h.named(0x524C4137); s.assertFalse(h.lib.h_ghost(h.lib.h_kid(l, 0))); s.tap(h, BACK, 60); s.assertTrue(h.lib.h_ghost(h.lib.h_kid(l, 0)))
     def test_over_the_quick_menu(s):
         h = s.home(); m = h.lib.h_new(None, 0xE83F6AF0, 0, 0, 960); h.lib.h_menu(m); h.lib.h_visible(h.root, 0); h.front = h.input.covered = True; h.sys.game = b'PCSE00003'; h.run(20); s.assertFalse(h.lib.over_up()); h.run(1, 1); h.run(60); s.assertTrue(h.lib.over_up())
         s.assertIn('In use: App 0-3', s.seen(h, m)); s.assertIsNone(h.named(0x524C4137)); s.go(h, 3); s.go(h, 3); s.tap(h, OK); s.assertTrue(h.lib.over_up()); s.assertIn('Torch', s.seen(h, m))  # no news over a game

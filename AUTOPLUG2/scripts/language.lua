@@ -1,5 +1,25 @@
 -- Loading language file
 files.mkdir("ux0:data/AUTOPLUGRT/lang/")
+
+-- How many files can still be opened, up to 16. The console lends only so many, and a plugin can keep them all
+function files_room()
+	local held = {}
+	for i=1, 16 do held[i] = io.open("git/shared.lua","rb") if not held[i] then break end end
+	for i=1, #held do held[i]:close() end
+	return #held
+end
+-- loadfile that does not give up at once: what nobody uses any more is closed, then it tries again
+function load_code(path)
+	local code, why = loadfile(path)
+	for i=1, 3 do
+		if code or not tostring(why):find("cannot open",1,true) then break end
+		collectgarbage("collect")
+		os.delay(200)
+		code, why = loadfile(path)
+	end
+	if not code and files.exists(path) and tostring(why):find("cannot open",1,true) then why = LANGUAGE["RT_FD_FULL"].."\n\n"..why end
+	return code, why
+end
 LANGUAGE = {}
 
 function update_language(table_lang)
@@ -43,7 +63,7 @@ function load_translates()
 
 	-- Official Translations
 	if files.exists("lang/"..__LANG..".lua") then
-		t,s = loadfile("lang/"..__LANG..".lua")
+		t,s = load_code("lang/"..__LANG..".lua")
 		if t then
 			if s then os.dialog("\n"..s.."\n\n\n"..LANGUAGE["SYSTEM_ERROR_REPO"].."\n\n"..LANGUAGE["SYSTEM_ERROR_FIX"], LANGUAGE["SYSTEM_ERROR"]) end
 			t()
@@ -59,7 +79,7 @@ function load_translates()
 
 	-- User Translations
 	if files.exists("ux0:data/AUTOPLUGRT/lang/"..__LANG..".lua") then
-		t,s = loadfile("ux0:data/AUTOPLUGRT/lang/"..__LANG..".lua")
+		t,s = load_code("ux0:data/AUTOPLUGRT/lang/"..__LANG..".lua")
 		if t then
 			t()
 			load_language(__LANG)

@@ -155,6 +155,7 @@ dofile("scripts/extras/apps.lua")
 dofile("scripts/update.lua")
 dofile("scripts/extras/appmanager.lua")
 dofile("scripts/extras/care.lua")
+dofile("scripts/extras/vpn.lua")
 
 -- Shown after the logo until the user asks not to see it again
 if ini.read(__PATH_INI,"WARNING","hide","0") != "1" then
@@ -179,6 +180,7 @@ care_start()
 check_start()
 conflicts_start()
 zeppelin_start()
+livearea_start()
 update_welcome()
 
 --Main Cycle

@@ -37,6 +37,8 @@ local function state_page()
 		if b.volt then add(T("RT_CARE_VOLT"), string.format("%.2f V",b.volt), T("RT_CARE_VOLT_DESC")) end
 		add(T("RT_CARE_CALIBRATE"), nil, T("RT_CARE_CALIBRATE_DESC"))
 		items[#items+1] = { head = T("RT_CARE_MEMORIES"), icon = ICON.vita }
+		local room = files_room()
+		add(T("RT_FD"), room == 16 and T("RT_FD_OK") or tostring(room), T(room < 8 and "RT_FD_FULL" or "RT_FD_DESC"), room < 8 and ui.red or nil)
 		for i=1, #MEMORIES do
 			local d = os.devinfo(MEMORIES[i])
 			local max, free = d and tonumber(d.max), d and tonumber(d.free)

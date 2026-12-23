@@ -26,12 +26,12 @@ void back_ready(Widget *holder) {
 	w_set_size(layer, 0, 0);
 	w_set_pos(layer, 0, 0);
 	w_set_alpha(layer, 0);
-	w_deaf(layer);
+	w_ghost(layer, true);
 	for (int i = 0; i < B_COUNT; i++) {
 		Widget *t = w_new(layer, "plane", BACK_ID + (uint32_t)i, STYLE_PLANE);
 		if (!t) { failed = true; return; }
 		w_set_alpha(t, 0);
-		w_deaf(t);
+		w_ghost(t, true);
 	}
 }
 
@@ -42,6 +42,12 @@ static const Look ANDROID[4] = { // the first is not used: the theme's own wallp
 	{{104, 48, 62}, {150, 82, 70}, {44, 24, 46}, {255, 170, 120}},  // coral
 	{{0, 0, 0}, {0, 0, 0}, {0, 0, 0}, {0, 0, 0}},                   // black, for the OLED
 };
+static const Look OSD[4] = {
+	{{2, 4, 14}, {20, 34, 84}, {0, 0, 4}, {110, 150, 255}},        // blue
+	{{8, 3, 16}, {58, 26, 88}, {2, 0, 6}, {190, 120, 255}},        // violet
+	{{2, 10, 10}, {14, 66, 60}, {0, 2, 4}, {90, 230, 190}},        // green
+	{{6, 6, 8}, {52, 54, 62}, {2, 2, 3}, {200, 206, 220}},         // grey
+};
 static const Look BBN[4] = {
 	{{6, 14, 48}, {28, 70, 150}, {4, 8, 30}, {130, 190, 255}},      // the blue of the console's start
 	{{54, 60, 72}, {150, 160, 176}, {40, 44, 56}, {235, 240, 255}}, // silver
@@ -51,28 +57,29 @@ static const Look BBN[4] = {
 
 static uint32_t sum(const void *p, int n, uint32_t h) { const uint8_t *b = p; while (n--) h = (h ^ *b++) * 16777619u; return h | 1; }
 static void fade(Widget *w, const Look *l, bool curve) { // the colours from the top to the end, brighter towards one side
-	static uint16_t px[64 * 36];
+	static uint32_t px[80 * 45];
 	uint32_t key = sum(l, sizeof *l, 2166136261u) + curve;
 	if (made[B_FADE] == key) return;
-	for (int y = 0; y < 36; y++) for (int x = 0; x < 64; x++) {
-		float t = (float)y / 35, side = (float)x / 63 - 0.5f, m = curve ? t + 0.22f * fsin(side * 3.1f) : t + side * 0.35f;
+	for (int y = 0; y < 45; y++) for (int x = 0; x < 80; x++) {
+		float t = (float)y / 44, side = (float)x / 79 - 0.5f, m = curve ? t + 0.22f * fsin(side * 3.1f) : t + side * 0.35f;
 		m = m < 0 ? 0 : m > 1 ? 1 : m;
 		int v[3];
 		for (int k = 0; k < 3; k++) {
 			float a = m < 0.5f ? (float)l->top[k] : (float)l->end[k], b = (float)l->middle[k], q = m < 0.5f ? m * 2 : 2 - m * 2;
 			q = q * q * (3 - 2 * q);
-			v[k] = (int)(a + (b - a) * q) + ((x * 5 + y * 3) & 7) / 2;
+			v[k] = (int)(a + (b - a) * q);
 			if (v[k] > 255) v[k] = 255;
 		}
-		px[y * 64 + x] = (uint16_t)((v[2] >> 3) << 11 | (v[1] >> 2) << 5 | v[0] >> 3);
+		px[y * 80 + x] = 255u << 24 | (uint32_t)v[2] << 16 | (uint32_t)v[1] << 8 | (uint32_t)v[0];
 	}
-	if (w_wide(w, px, 64, 36)) made[B_FADE] = key;
+	if (w_full(w, px, 80, 45)) made[B_FADE] = key;
 }
 static void light(Widget *w, int i) {
 	static uint8_t png[TILE_FILE];
 	if (made[B_LIGHT + i]) return;
+	if (w_reuse(w, 0x50000u)) { made[B_LIGHT + i] = 1; return; }
 	int size = image_light(png);
-	if (size && w_picture(w, png, size)) made[B_LIGHT + i] = 1;
+	if (size && w_keep(w, 0x50000u, png, size)) made[B_LIGHT + i] = 1;
 }
 static void put(int i, float x, float y, float w, float h, float r, float g, float b, float a) {
 	Widget *t = kid(layer, BACK_ID + (uint32_t)i);
@@ -85,14 +92,14 @@ void back_frame(const Config *c, Widget *holder, bool on, float ox, float oy) {
 	(void)holder;
 	frame++;
 	if (!layer || failed) return;
-	on = on && c->style != STYLE_CUSTOM && !(c->style == STYLE_ANDROID && !c->a_back);
+	on = on && (c->style != STYLE_APP || c->pages == PAGES_APP) && c->style != STYLE_CUSTOM && !(c->style == STYLE_ANDROID && !c->a_back);
 	shown += on ? 0.12f : -0.25f;
 	shown = shown < 0 ? 0 : shown > 1 ? 1 : shown;
 	put_alpha(layer, shown);
 	if (!on && shown <= 0) return;
 	w_set_pos(layer, ox, oy);
 	if (!on) return;
-	const Look *l = c->style == STYLE_ANDROID ? &ANDROID[c->a_back - 1] : c->style == STYLE_BBN ? &BBN[c->b_color] : 0;
+	const Look *l = c->style == STYLE_APP ? &ANDROID[3] : c->style == STYLE_ANDROID ? &ANDROID[c->a_back - 1] : c->style == STYLE_BBN ? &BBN[c->b_color] : c->style == STYLE_OSD ? &OSD[c->o_color] : 0;
 	if (!l) { // VitaFlix: nearly black, and the picture goes with it
 		put(B_FLAT, 0, 0, 960, 516, 0.078f, 0.078f, 0.078f, 1);
 		put(B_FADE, 0, 0, 960, 516, 1, 1, 1, 0);
@@ -104,7 +111,7 @@ void back_frame(const Config *c, Widget *holder, bool on, float ox, float oy) {
 	Widget *f = kid(layer, BACK_ID + B_FADE);
 	if (f) fade(f, l, c->style == STYLE_BBN);
 	put(B_FADE, 0, 0, 960, 516, 1, 1, 1, made[B_FADE] ? 1 : 0);
-	bool lights = l->light[0] && (c->style == STYLE_ANDROID || c->b_lights);
+	bool lights = l->light[0] && (c->style != STYLE_BBN || c->b_lights);
 	for (int i = 0; i < ORBS; i++) {
 		static const float X[ORBS] = {-340, -120, 150, 330, 420}, Y[ORBS] = {-150, 170, -90, 120, -200}, SIDE[ORBS] = {420, 260, 520, 300, 220}, A[ORBS] = {0.20f, 0.13f, 0.17f, 0.20f, 0.13f};
 		Widget *t = kid(layer, BACK_ID + B_LIGHT + (uint32_t)i);

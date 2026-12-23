@@ -1,4 +1,4 @@
-# RtLiveArea 1.3
+# RtLiveArea 1.4
 
 ## 用途
 
@@ -9,10 +9,12 @@
 | 风格 | 说明 |
 | --- | --- |
 | Original | Vita 原样 |
-| Custom | 索尼气泡，可选形状和排列，可与 Engram 共用 |
 | Android | 带小组件的桌面和应用抽屉 |
 | VitaFlix | 应用行、大图和简介 |
-| PS2 BBN | 频道：游戏、影片、音乐、照片、网络、自制、系统 |
+| PSVBBN | 频道：游戏、影片、音乐、照片、网络、自制、系统 |
+| OSDPS2 | 仿 PS2 菜单：Browser，再按应用类型分成记忆卡和硬盘 |
+| PSP2XMB | PS3 的横条菜单，originalflava 制作。可从这里安装，需要重启 |
+| Custom LiveArea | 用你的应用代替主屏幕 |
 
 ## 操作
 
@@ -21,16 +23,21 @@
 | 主屏幕 | SELECT + 右 / 左 | 下一个或上一个风格 |
 | 主屏幕 | SELECT + 下，或从上边缘下滑 | 快捷面板 |
 | 主屏幕 | SELECT + 上 | 新闻 (Vita Discover) |
-| Custom | SELECT + R / L | 改变气泡排列 |
 | Android | □ 或长按 | 菜单：应用、小组件、页面 |
 | Android | L / R | 切换页面 |
 | VitaFlix | 方向键、X | 选择并启动。L 和 R 跳过七个 |
-| PS2 BBN | X / ○ | 进入频道，返回 |
-| PS2 BBN | L / R | 其他频道 |
+| PSVBBN | X / ○ | 进入频道，返回 |
+| PSVBBN | L / R | 其他频道 |
+| OSDPS2 | X / 圆圈 | 进入、返回 |
+| Custom LiveArea | 返回时按住 L | 恢复 Vita 自己的主屏幕 |
 | 游戏中 | 按住 PS，再按 SELECT | 快捷面板 |
 | 快捷菜单 | 触摸 Style 或 Panel | 在列表左侧 |
 | 面板 | 摇杆 | 左：亮度，右：音量 |
 | 面板 | 在应用上按 □ | 换成别的应用 |
+
+## 启动动画和声音
+
+Android、VitaFlix、PSVBBN、OSDPS2 各有一套，Vita 启动后播放一次，按任意键结束。可在 *Start, Panel and Buttons* 中关闭。
 
 ## 简介和新闻
 
@@ -38,4 +45,4 @@
 
 ## 注意
 
-仅限固件 3.65。使用 Android、VitaFlix 和 PS2 BBN 时，Engram 在主屏幕上休息。连续两次启动未完成时插件会自动关闭。如果 Vita 无法启动，请按住 **L** 开机。
+仅限固件 3.65。使用 Android、VitaFlix 和 PSVBBN 时，Engram 在主屏幕上休息。连续两次启动未完成时插件会自动关闭。如果 Vita 无法启动，请按住 **L** 开机。

@@ -56,6 +56,7 @@ function apps_menu()
 		if game.exists("PKGJ00000") then items[#items+1] = { text = T("MENU_EXTRAS_PKGJ_TITLE"), desc = T("MENU_EXTRAS_CUSTOM_PKG_CONFIG_DESC"), funct = config_pkgj } end
 		items[#items+1] = { head = T("RT_S_HERE"), icon = ICON.vita }
 		items[#items+1] = { text = T("RT_AM"), desc = T("RT_AM_DESC"), funct = app_manager }
+		items[#items+1] = { text = "VPN", desc = T("RT_VPN_DESC"), funct = vpn_menu }
 		items[#items+1] = { text = T("RT_CARE"), desc = T("RT_CARE_DESC"), value = #care_guards() > 0 and "!" or nil, funct = care_menu }
 		return items
 	end)

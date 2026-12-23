@@ -1,4 +1,4 @@
-# RtLiveArea 1.3
+# RtLiveArea 1.4
 
 ## A cosa serve
 
@@ -9,10 +9,12 @@ Cambia tutta la schermata principale. Scegli uno stile, e ognuno ha le sue opzio
 | Stile | Com'è |
 | --- | --- |
 | Originale | Quella della Vita, intatta |
-| Custom | Le bolle di Sony, con forma e disposizione a scelta. Convive con Engram |
 | Android | Dashboard con widget e cassetto delle app |
 | VitaFlix | File di app, immagine grande e descrizione |
-| PS2 BBN | Canali: giochi, film, musica, foto, internet, homebrew, sistema |
+| PSVBBN | Canali: giochi, film, musica, foto, internet, homebrew, sistema |
+| OSDPS2 | Sul modello del menu di PS2: Browser, poi memory card e dischi per ogni tipo di app |
+| PSP2XMB | La barra della PS3, di originalflava. Si installa da qui; serve un riavvio |
+| Custom LiveArea | Una tua app si apre al posto della schermata principale |
 
 ## Comandi
 
@@ -21,16 +23,21 @@ Cambia tutta la schermata principale. Scegli uno stile, e ognuno ha le sue opzio
 | Home | SELECT + destra / sinistra | Stile dopo o prima |
 | Home | SELECT + Giù, o dito dal bordo alto | Pannello rapido |
 | Home | SELECT + Su | Notizie (Vita Discover) |
-| Custom | SELECT + R / L | Cambia la disposizione delle bolle |
 | Android | Quadrato, o tocco lungo | Menu: app, widget, pagine |
 | Android | L / R | Cambia pagina |
 | VitaFlix | Frecce, X | Scegli e avvia. L e R saltano sette app |
-| PS2 BBN | X / Cerchio | Entra nel canale, torna ai canali |
-| PS2 BBN | L / R | Altro canale |
+| PSVBBN | X / Cerchio | Entra nel canale, torna ai canali |
+| PSVBBN | L / R | Altro canale |
+| OSDPS2 | X / Cerchio | Entra e torna indietro |
+| Custom LiveArea | L, tenuto tornando indietro | Torna la schermata principale della Vita |
 | In un gioco | Tieni PS, poi SELECT | Pannello rapido |
 | Menu rapido | Tocca Stile o Pannello | Sono a sinistra dell'elenco |
 | Pannello | Levette | Sinistra luminosità, destra volume |
 | Pannello | Quadrato su un'app | Mettine un'altra |
+
+## Animazione e suono d'avvio
+
+Android, VitaFlix, PSVBBN e OSDPS2 hanno i loro, una volta sola quando la Vita è partita. Un tasto qualsiasi li chiude. Si spengono in *Avvio, pannello e tasti*.
 
 ## Descrizioni e notizie
 
@@ -38,4 +45,4 @@ In AutoPlugin: Plugin Vita > Schermata principale > **Notizie e descrizioni**. S
 
 ## Attenzione
 
-Solo firmware 3.65. Con Android, VitaFlix e PS2 BBN Engram si mette in pausa finché sei sulla home. Se due avvii non arrivano in fondo il plugin si spegne da solo. Se la Vita non parte, accendila tenendo premuto **L**.
+Solo firmware 3.65. Con Android, VitaFlix e PSVBBN Engram si mette in pausa finché sei sulla home. Se due avvii non arrivano in fondo il plugin si spegne da solo. Se la Vita non parte, accendila tenendo premuto **L**.

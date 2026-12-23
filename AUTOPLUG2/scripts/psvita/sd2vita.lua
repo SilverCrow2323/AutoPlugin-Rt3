@@ -219,7 +219,7 @@ local function storagemgr_install(s)
 	if s.yamt == "on" then yamt_turn(false) end
 	local mgr = record("storagemgr.skprx")
 	if mgr then plugin_erase(mgr) end
-	tai.put("KERNEL","ur0:tai/storagemgr.skprx",1)
+	tai.put("KERNEL","ur0:tai/storagemgr.skprx",driver_position())
 	change = true
 	tai.sync()
 	sd_config_editor()

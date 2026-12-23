@@ -55,7 +55,7 @@ static Widget *layer_of(Widget *holder, uint32_t id, bool make, int parity) {
 	w_set_size(layer, 0, 0);
 	w_set_pos(layer, 0, 0);
 	w_set_alpha(layer, 0);
-	w_deaf(layer);
+	w_ghost(layer, true);
 	int count = parity < 0 ? M_COUNT + 1 : B_COUNT;
 	for (int i = 0; i < count; i++) {
 		Widget *t;
@@ -63,7 +63,7 @@ static Widget *layer_of(Widget *holder, uint32_t id, bool make, int parity) {
 		else t = w_new(layer, "text", BOARD_ID + (uint32_t)i, i >= B_TEXT && i < B_PLUS && (i - B_TEXT) % LINES == 0 ? STYLE_BIG : STYLE_CENTRE);
 		if (!t) { failed = true; log_line("no text %d for the dashboards\n", i); return layer; }
 		w_set_alpha(t, 0);
-		w_deaf(t);
+		w_ghost(t, true);
 	}
 	return layer;
 }
@@ -90,7 +90,8 @@ static void show_panel(int k, int wide, float x, float y, float a) { // wide: ce
 	if (panel_wide[k] != wide + 1) {
 		static const uint8_t DARK[4] = {10, 14, 26, 150}, WHITE[4] = {255, 255, 255, 255};
 		int size = wide ? image_panel((wide * 150 - 14) / 4, 34, 5, DARK, png) : image_panel(8, 8, 4, WHITE, png);
-		if (!size || !w_picture(w, png, size)) return;
+		uint32_t key = 0x40000u + (uint32_t)wide;
+		if (!size || (!w_reuse(w, key) && !w_keep(w, key, png, size))) { put_alpha(w, 0); return; }
 		w_set_size(w, wide ? (float)(wide * 150 - 14) : 9.0f, wide ? 136.0f : 9.0f);
 		panel_wide[k] = wide + 1;
 	}
