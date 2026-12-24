@@ -4,7 +4,7 @@
 
 > Written by `scripts/release/make_docs.py`: do not edit it by hand.
 
-**257** PS Vita plugins, **32** PSP plugins for Adrenaline and **45** apps and installers. A plugin in this list may not suit
+**257** PS Vita plugins, **32** PSP plugins for Adrenaline and **46** apps and installers. A plugin in this list may not suit
 every firmware or model: the app checks the known limits and conflicts before it installs anything. *Older* means that a better version is in the list too.
 
 ## PS Vita
@@ -378,6 +378,7 @@ Downloaded from their authors when you choose them.
 | [FasterARK](https://github.com/PSP-Arkfive/FasterARK) | ARK CFW team | Puts the ARK firmware in Adrenaline 8. Then choose it in Adrenaline's menu > Settings |
 | [FTP for Vita](https://github.com/M-Essa11/FTP-for-Vita) | M-Essa11 | Quick Menu button that starts the FTP server |
 | [iTLS-Enso](https://github.com/SKGleba/iTLS-Enso) | SKGleba | Adds TLS v1.2 to Enso enabled devices |
+| [Kodi for Vita](https://github.com/SilverCrow2323/kodi-vita) | SilverCrow2323 [SPDW Factory Lab] | The real Kodi on the Vita, with its skins and Python add-ons. Unofficial port, still being developed |
 | [LinuxOnVita](https://github.com/devwithzachary/LinuxOnVita) | devwithzachary | Linux 6.12 with Alpine, started from an app. Beta |
 | [Moonlight](https://github.com/xyzz/vita-moonlight) | xyzz | PC games in streaming, from Sunshine |
 | [nestfolder](https://github.com/emrhky/nestfolder) | emrhky | Folders inside folders on the LiveArea |

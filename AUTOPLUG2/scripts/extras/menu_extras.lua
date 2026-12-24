@@ -28,19 +28,19 @@ end
 function plugins_menu()
 	ui.menu(T("RT_PLUGINS"), function ()
 		local news = tonumber(cont_global:get())
-		return {
+		local items = {
 			{ head = T("HUB_INSTALL"), icon = ICON.install },
 			{ text = T("RT_VIEW"), desc = T("HUB_MENU_DESC"), value = T("RT_N_PLUGINS",hub_count()), funct = autoplugin },
 			{ text = T("RT_APPS_PLUGINS"), desc = T("RT_APPS_DESC"), funct = function () downloads(2) end },
 			{ text = T("MENU_PSVITA_CHECK_ONLINE_PLUGINS"), desc = T("MENU_PSVITA_CHECK_ONLINE_PLUGINS_DESC"), value = news > 0 and "+"..news or nil, funct = psvita_plugins_online },
-			{ head = T("RT_S_HERE"), icon = ICON.vita },
-			{ text = T("UNINSTALLP_TITLE"), desc = T("HUB_MANAGER_DESC"), value = "config.txt", funct = pluginsmanager },
-			{ head = T("RT_S_OPTIONS"), icon = ICON.options },
-			{ text = T("RT_QUICKMENU"), desc = T("RT_QUICKMENU_DESC"), funct = quickmenu_editor },
-			{ text = T("RT_S_START"), desc = T("RT_S_START_DESC"), funct = startup_menu },
-			{ text = T("RT_S_SCREEN"), desc = "Sharpscale, VitaBrightEX, CPU Tweaks", funct = screen_menu },
-			{ text = "SD2Vita", desc = T("RT_SD_MENU_DESC"), funct = sd2vita },
 		}
+		config_items(items, "manage")
+		items[#items+1] = { head = T("RT_S_OPTIONS"), icon = ICON.options }
+		items[#items+1] = { text = T("RT_QUICKMENU"), desc = T("RT_QUICKMENU_DESC"), funct = quickmenu_editor }
+		items[#items+1] = { text = T("RT_S_START"), desc = T("RT_S_START_DESC"), funct = startup_menu }
+		items[#items+1] = { text = T("RT_S_SCREEN"), desc = "Sharpscale, VitaBrightEX, CPU Tweaks", funct = screen_menu }
+		items[#items+1] = { text = "SD2Vita", desc = T("RT_SD_MENU_DESC"), funct = sd2vita }
+		return config_items(items, "files")
 	end)
 end
 
@@ -56,7 +56,7 @@ function apps_menu()
 		if game.exists("PKGJ00000") then items[#items+1] = { text = T("MENU_EXTRAS_PKGJ_TITLE"), desc = T("MENU_EXTRAS_CUSTOM_PKG_CONFIG_DESC"), funct = config_pkgj } end
 		items[#items+1] = { head = T("RT_S_HERE"), icon = ICON.vita }
 		items[#items+1] = { text = T("RT_AM"), desc = T("RT_AM_DESC"), funct = app_manager }
-		items[#items+1] = { text = "VPN", desc = T("RT_VPN_DESC"), funct = vpn_menu }
+		items[#items+1] = { text = "VPN", dev = true, desc = T("RT_VPN_DESC"), funct = vpn_menu }
 		items[#items+1] = { text = T("RT_CARE"), desc = T("RT_CARE_DESC"), value = #care_guards() > 0 and "!" or nil, funct = care_menu }
 		return items
 	end)

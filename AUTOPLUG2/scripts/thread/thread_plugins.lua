@@ -55,4 +55,9 @@ end
 cont_global:set(cont_plugins)
 cont_global:lost()
 if wlan.isconnected() then pcall(look_apps) end
+-- the previews at every start: they show as soon as they are out
+if wlan.isconnected() then pcall(function ()
+	dofile("plugins/apps.lua")
+	for i=1, #apps do if apps[i].cat == "PREVIEW" then preview_ask(apps[i]) end end
+end) end
 if wlan.isconnected() then pcall(function () dofile("scripts/extras/newsfiles.lua") if news_fetch() then said("news.txt") end end) end

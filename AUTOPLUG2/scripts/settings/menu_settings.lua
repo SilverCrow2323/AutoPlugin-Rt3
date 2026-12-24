@@ -79,7 +79,7 @@ function menu_settings()
 				ini.write(__PATH_INI,"WARNING","hide",warn and "1" or "0")
 			end },
 			{ head = T("RT_PLUGINS"), icon = ICON.options },
-			{ text = T("RT_SET_LAB"), desc = T("RT_SET_LAB_DESC"), value = yes(lab_on()), funct = function () lab_set(not lab_on()) end },
+			{ text = T("RT_SET_LAB"), dev = true, desc = T("RT_SET_LAB_DESC"), value = yes(lab_on()), funct = function () lab_set(not lab_on()) end },
 			{ text = T("RT_VIEW"), desc = T("RT_VIEW_DESC"), value = view_name(), funct = view_next },
 			{ text = T("RT_ORDER"), desc = T("RT_ORDER_DESC"), value = order_name(), funct = order_next },
 			{ text = T("RT_SET_UPDATE"), desc = T("MENU_SETTINGS_AUTOUPDATE_DESC"), value = yes(__UPDATE == 1), funct = function ()

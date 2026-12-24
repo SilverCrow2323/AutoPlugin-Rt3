@@ -394,30 +394,32 @@ local function lines_on()
 	return on.." / "..all
 end
 
-function config_menu()
-	ui.menu(T("RT_CONFIG"), function ()
-		local items = {
-			{ head = T("RT_S_MANAGE"), icon = ICON.options },
-			{ text = T("RT_TOGGLES"), desc = T("RT_TOGGLES_DESC"), value = lines_on(), funct = pluginsmanager },
-			{ text = T("RT_PF"), desc = T("RT_PF_DESC"), value = tostring(#profiles_list()), funct = profiles_menu },
-			{ head = "config.txt", icon = ICON.file },
-			{ text = T("RT_EDIT_DIRECT"), desc = T("RT_EDIT_DESC"), funct = function () edit_lines("tai") end },
-			{ text = T("RT_VIEW_LAST"), desc = T("RT_VIEW_LAST_DESC"), funct = view_last },
-			{ text = T("RT_CK"), desc = T("RT_CK_DESC"), value = tostring(#config_check()), funct = check_menu },
-			{ text = T("RT_CF"), desc = T("RT_CF_DESC"), value = tostring(#config_conflicts()), funct = conflicts_menu },
-			{ head = T("RT_S_RECOVERY"), icon = ICON.recovery },
-			{ text = T("RT_PS"), desc = T("RT_PS_DESC"), value = T(zeppelin_on() and "HUB_STATE_ON" or "HUB_STATE_OFF"), funct = zeppelin_menu },
-			{ text = T("HUB_RESTORE"), desc = T("HUB_RESTORE_DESC"), funct = restore_config },
-			{ text = T("MENU_EXTRAS_RESET_CONFIG"), desc = T("MENU_EXTRAS_INSTALL_DESC_RESET_CONFIG"), funct = reset_config },
-			{ head = "boot_config.txt", icon = ICON.start },
-		}
-		if files.exists(BOOT_CONFIG) then
-			items[#items+1] = { text = T("RT_BOOT_PLUGINS"), desc = T("RT_BOOT_PLUGINS_DESC"), funct = boot_toggles }
-			items[#items+1] = { text = T("RT_EDIT_FILE"), desc = T("RT_BOOT_EDIT_DESC"), funct = function () edit_lines("boot") end }
-			items[#items+1] = { text = T("RT_BOOT_RESTORE"), desc = T("RT_BOOT_RESTORE_DESC"), funct = function () if boot_restore() then ui.say(T("RT_SAVED")) end end }
-		else
-			items[#items+1] = { text = T("HUB_STATE_OFF"), desc = T("RT_BOOT_NONE"), tint = ui.dim, value = "-" }
-		end
+-- The part of the plugin menu about the config files: "manage" is what one uses often, "files" the rest
+function config_items(items, part)
+	local function add(it) items[#items+1] = it end
+	if part == "manage" then
+		local bad, fights = #config_check(), #config_conflicts()
+		add{ head = T("RT_S_MANAGE"), icon = ICON.vita }
+		add{ text = T("UNINSTALLP_TITLE"), desc = T("HUB_MANAGER_DESC"), value = lines_on(), funct = pluginsmanager }
+		add{ text = T("RT_PF"), desc = T("RT_PF_DESC"), value = tostring(#profiles_list()), funct = profiles_menu }
+		add{ text = T("RT_CK"), desc = T("RT_CK_DESC"), value = tostring(bad), tint = bad > 0 and ui.red or nil, funct = check_menu }
+		add{ text = T("RT_CF"), desc = T("RT_CF_DESC"), value = tostring(fights), tint = fights > 0 and ui.red or nil, funct = conflicts_menu }
 		return items
-	end)
+	end
+	add{ head = "config.txt", icon = ICON.file }
+	add{ text = T("RT_EDIT_DIRECT"), desc = T("RT_EDIT_DESC"), funct = function () edit_lines("tai") end }
+	add{ text = T("RT_VIEW_LAST"), desc = T("RT_VIEW_LAST_DESC"), funct = view_last }
+	add{ head = T("RT_S_RECOVERY"), icon = ICON.recovery }
+	add{ text = T("RT_PS"), desc = T("RT_PS_DESC"), value = T(zeppelin_on() and "HUB_STATE_ON" or "HUB_STATE_OFF"), funct = zeppelin_menu }
+	add{ text = T("HUB_RESTORE"), desc = T("HUB_RESTORE_DESC"), funct = restore_config }
+	add{ text = T("MENU_EXTRAS_RESET_CONFIG"), desc = T("MENU_EXTRAS_INSTALL_DESC_RESET_CONFIG"), funct = reset_config }
+	add{ head = "boot_config.txt", icon = ICON.start }
+	if files.exists(BOOT_CONFIG) then
+		add{ text = T("RT_BOOT_PLUGINS"), desc = T("RT_BOOT_PLUGINS_DESC"), funct = boot_toggles }
+		add{ text = T("RT_EDIT_FILE"), desc = T("RT_BOOT_EDIT_DESC"), funct = function () edit_lines("boot") end }
+		add{ text = T("RT_BOOT_RESTORE"), desc = T("RT_BOOT_RESTORE_DESC"), funct = function () if boot_restore() then ui.say(T("RT_SAVED")) end end }
+	else
+		add{ text = T("HUB_STATE_OFF"), desc = T("RT_BOOT_NONE"), tint = ui.dim, value = "-" }
+	end
+	return items
 end

@@ -46,5 +46,7 @@ apps = {
 { name = "PKGj", author = "blastrock", id = "PKGJ00000", cat = "STORE", desc = "RT_APP_PKGJ", repo = "blastrock/pkgj", latest = "pkgj.vpk", url = "https://github.com/blastrock/pkgj/releases/download/v0.57/pkgj.vpk", },
 { name = "PSVita Alive Store", author = "VegettoSan", id = "PSVAS1178", cat = "STORE", desc = "RT_APP_ALIVE", repo = "VegettoSan/PSVitaAlive", latest = "PSVitaAlive.vpk", url = "https://github.com/VegettoSan/PSVitaAlive/releases/latest/download/PSVitaAlive.vpk", },
 { name = "VitaForge", author = "josephinoo", id = "VITAFORGE", cat = "STORE", desc = "RT_APP_VITAFORGE", repo = "josephinoo/vitaForge", latest = "VitaForge.vpk", url = "https://github.com/josephinoo/vitaForge/releases/download/v0.1.9/VitaForge.vpk", },
+-- cat PREVIEW: the latest release or prerelease with a VPK, as soon as there is one. Nothing to change here then
+{ name = "Kodi for Vita", author = "SilverCrow2323 [SPDW Factory Lab]", id = "SPDWKODI1", lab = true, cat = "PREVIEW", desc = "RT_APP_KODI", warn = "RT_APP_KODI_WARN", repo = "SilverCrow2323/kodi-vita", url = "https://github.com/SilverCrow2323/kodi-vita/releases", },
 
 }

@@ -198,7 +198,7 @@ function group_page(group, from)
 					draw.rect(40+indent,y+11,16,16,on and ui.cyan or ui.dim)
 					if on then draw.fillrect(43+indent,y+14,10,10,ui.cyan) end
 				end
-				screen.print(72+indent,y+10,seen[i].title,1.0,on and ui.text or ui.dim,0x0,__ALEFT,450)
+				ui.titled(72+indent,y+10,seen[i].title,1.0,on and ui.text or ui.dim,450,m.obj.lab)
 				screen.print(690,y+12,m.obj.v or "",0.8,ui.dim,0x0,__ARIGHT,150)
 				local tag, tint = "", ui.cyan
 				if seen[i].look != "off" then tag, tint = state_text(seen[i].look)

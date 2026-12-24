@@ -189,11 +189,12 @@ end
 -- The hologram: a piece of a puzzle that turns in its metal frame, with the name of the app on its right
 local turn = 0
 function ui.logo(x, y, big)
-	if not ui.still then turn = (turn + 0.2) % 24 end
+	-- it turns on the main page only
+	if big and not ui.still then turn = (turn + 0.2) % 24 end
 	local a = big and ui.art_big or ui.art
 	if a.frame then a.frame:blit(x,y) end
 	-- a light that trembles, like a projection
-	if a.holo then a.holo:blitsprite(x+a.off,y+a.off,math.floor(turn)) end
+	if a.holo then a.holo:blitsprite(x+a.off,y+a.off,big and math.floor(turn) or 0) end
 	if a.word then a.word:blit(x+a.side+8,y+(a.side-a.high)/2) end
 end
 
@@ -559,6 +560,19 @@ function ui.section(x, y, w, h, row)
 	draw.fillrect(x+60+tw,y+math.floor(h/2),w-70-tw,1,ui.line)
 end
 
+-- The stamp on what is still being tried, a little crooked. y: the middle of the line
+ui.DEV = 54
+function ui.dev(x, y)
+	ui.stamp = ui.stamp or image.load("imgs/dev.png")
+	if ui.stamp then ui.stamp:blit(math.floor(x),math.floor(y)-16) end
+end
+-- A name, and the stamp after it
+function ui.titled(x, y, text, size, tint, width, lab)
+	if lab then width -= ui.DEV+10 end
+	screen.print(x,y,text,size,tint,0x0,__ALEFT,width)
+	if lab then ui.dev(x+math.min(screen.textwidth(text,size),width)+8,y+math.floor(9*size*ui.size/100)) end
+end
+
 -- Generic menu. items: a table or a function that builds it, each { text, desc, value, funct } or { head, icon } for the title of a section
 -- Every entry has a line of its own description under the name; the whole of it is in the panel at the bottom
 local ROW = 54
@@ -591,7 +605,7 @@ function ui.menu(title, items)
 		else ui.wrap(x,475-lines*math.floor(21*size*ui.size/100+0.5)/2,text,size,ui.text,__ALEFT,924-x,2) end
 	end
 	local function paint()
-		ui.header(title)
+		ui.header(title, #list > limit*2 and "L / R" or nil)
 		local y = 62
 		local x = list[1] and list[1].head and 66 or 40
 		for i=scroll.ini, scroll.lim do
@@ -611,6 +625,7 @@ function ui.menu(title, items)
 						screen.print(tx+7,y+9,it.tag,ui.fit(0.6),ui.cyan)
 					end
 				end
+				if it.dev then ui.dev(x+screen.textwidth(name,ui.fit(1.0))+10,y+15) end
 				if it.desc then screen.print(x,y+29,(tostring(it.desc):gsub("%s*\n%s*"," ")),ui.fit(0.75),ui.dim,0x0,__ALEFT,room) end
 				if it.value then screen.print(925,y+15,tostring(it.value),0.9,ui.cyan,0x0,__ARIGHT,360) end
 			end
@@ -620,6 +635,19 @@ function ui.menu(title, items)
 		panel()
 		ui.footer({ {scancel,T("STRING_BACK")}, {saccept,T("RT_OPEN")} }, T("STRING_CLOSE"))
 	end
+	-- L and R: the first entry of the section before or after
+	local function jump(step)
+		local firsts, here = {}, 0
+		for i=1, #list do
+			if list[i].head and list[i+1] then firsts[#firsts+1] = i+1 end
+			if i == scroll.sel then here = #firsts end
+		end
+		if #firsts < 2 then return end
+		local to = firsts[(here-1+step) % #firsts + 1]
+		scroll.ini = math.max(1, math.min(to-1, #list-limit+1))
+		scroll.lim = math.min(scroll.ini+limit-1, #list)
+		scroll.sel = to
+	end
 	while true do
 		ui.read()
 		paint()
@@ -627,6 +655,7 @@ function ui.menu(title, items)
 
 		if ui.up() then scroll:up() end
 		if ui.down() then scroll:down() end
+		if buttons.released.l then jump(-1) elseif buttons.released.r then jump(1) end
 		if buttons.cancel then return end
 		if buttons.start then exit_bye_bye() end
 		if buttons.accept and list[scroll.sel] and list[scroll.sel].funct then

@@ -31,19 +31,21 @@ local function app_clash(a)
 end
 
 function app_get(a)
+	local pre = a.cat == "PREVIEW" and preview_read(a)
+	if a.cat == "PREVIEW" and not pre then os.message(T("RT_PRE_SOON",a.name)) return end
 	if not app_clash(a) then return end
 	local dir = "ux0:data/AUTOPLUGRT/vpks/"
 	files.mkdir(dir)
 	__file = a.name
 	local vpk = dir..a.id..".vpk"
 	-- the newest release first, then the one this list was tested with
-	local new = app_can_follow(a) and app_newest(a, true)
+	local new = pre or app_can_follow(a) and app_newest(a, true)
 	local tag = new and new.tag
 	local ok = new and http_file(new.file.url, vpk)
-	if not ok then tag = a.url:match("/releases/download/([^/]+)/") end
-	if not ok then ok = a.latest and http_file("https://github.com/"..a.repo.."/releases/latest/download/"..a.latest, vpk) end
-	if not ok then ok = http_file(a.url, vpk) end
-	if not ok then os.message(T("HUB_DOWNLOAD_FAILED",a.name,files.nopath(a.url)))
+	if not ok and not pre then tag = a.url:match("/releases/download/([^/]+)/") end
+	if not ok and not pre then ok = a.latest and http_file("https://github.com/"..a.repo.."/releases/latest/download/"..a.latest, vpk) end
+	if not ok and not pre then ok = http_file(a.url, vpk) end
+	if not ok then os.message(T("HUB_DOWNLOAD_FAILED",a.name,pre and pre.file.name or files.nopath(a.url)))
 	else
 		__icon = image.load("imgs/apps/"..a.id..".png")
 		if __icon then __icon:center() end
@@ -91,9 +93,27 @@ end
 
 -- start: number of the tab to open on
 function downloads(start)
-	local tabs = { "ALL", "PLUGIN", "TOOL", "STORE" }
-	local names = { T("HUB_CAT_ALL"), T("RT_APPS_PLUGINS"), T("RT_APPS_TOOLS"), T("RT_APPS_STORE") }
-	local tab, list, sel, top, status = start or 1, {}, 1, 0, {}
+	local tabs = { "ALL", "PLUGIN", "TOOL", "STORE", "PREVIEW" }
+	local names = { T("HUB_CAT_ALL"), T("RT_APPS_PLUGINS"), T("RT_APPS_TOOLS"), T("RT_APPS_STORE"), T("RT_APPS_PREVIEW") }
+	if not lab_on() then tabs[5], names[5] = nil, nil end
+	-- the previews, from what the thread left; asked now when it has left nothing
+	local previews = {}
+	local function look(ask)
+		for i=1, #apps do
+			local a = apps[i]
+			if a.cat == "PREVIEW" then
+				if ask and not files.exists(UPDATES..preview_name(a)) and wlan.isconnected() then
+					local before = onNetGetFile
+					onNetGetFile = nil
+					preview_ask(a)
+					onNetGetFile = before
+				end
+				previews[a.id] = preview_read(a)
+			end
+		end
+	end
+	look(lab_on())
+	local tab, list, sel, top, status = tabs[start or 1] and start or 1, {}, 1, 0, {}
 	local function build()
 		list, sel, top = {}, 1, 0
 		for i=1, #apps do
@@ -124,7 +144,11 @@ function downloads(start)
 			if icon then icon:blit(x+12,y+14) end
 			screen.print(x+104,y+18,a.name,0.95,ui.text,0x0,__ALEFT,186)
 			screen.print(x+104,y+44,a.author,0.8,ui.dim,0x0,__ALEFT,186)
-			if status[a.id] then screen.print(x+104,y+74,T("RT_INSTALLED_V",status[a.id]),0.8,ui.cyan,0x0,__ALEFT,186)
+			local pre = previews[a.id]
+			if a.lab then ui.dev(x+240,y+82) end
+			if a.cat == "PREVIEW" and not status[a.id] then screen.print(x+104,y+74,pre and pre.tag or "COMING SOON",0.8,pre and ui.green or ui.amber,0x0,__ALEFT,130)
+			elseif pre and status[a.id] and app_followed(a) != pre.tag then screen.print(x+104,y+74,T("RT_PRE_NEW",pre.tag),0.8,ui.green,0x0,__ALEFT,130)
+			elseif status[a.id] then screen.print(x+104,y+74,T("RT_INSTALLED_V",status[a.id]),0.8,ui.cyan,0x0,__ALEFT,186)
 			else screen.print(x+104,y+74,T("HUB_STATE_OFF"),0.8,ui.dim,0x0,__ALEFT,186) end
 		end
 		local a = list[sel]
@@ -144,7 +168,11 @@ function downloads(start)
 		if buttons.cancel then return end
 		if buttons.start then exit_bye_bye() end
 		if a and buttons.accept then
-			if not a.warn or os.message(T(a.warn),1) == 1 then app_get(a) refresh() end
+			local soon = a.cat == "PREVIEW" and not previews[a.id]
+			if soon or not a.warn or os.message(T(a.warn),1) == 1 then
+				app_get(a)
+				refresh()
+			end
 		end
 		if a and status[a.id] and buttons.released.triangle then
 			-- leaving the app without this would lose the changes to config.txt

@@ -3,6 +3,9 @@
 ## 3.0.7
 
 - **Rt:Newsletter** opens from the main page with Triangle, and from *Settings & About*, the new name of *Settings*.
+- **Config & boot** is now part of *Vita plugins*, in sections. L and R jump from one to the next.
+- **Previews**, a new page of the App Workshop. *Kodi for Vita* is the first: COMING SOON until its repository has a release or a prerelease with a VPK, then it can be installed at once, without a new version of this app.
+- **DEV**, a stamp on what is still being tried. The logo turns on the main page only.
 - **Main page**: the back button leaves the app, after asking.
 - **Messages** have real buttons, and more room for the text. The one about the restart is shorter.
 

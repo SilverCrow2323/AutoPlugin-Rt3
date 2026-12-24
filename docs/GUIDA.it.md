@@ -45,12 +45,11 @@ Chiede sempre prima per i file mancanti, i nomi di sezione insoliti, un plugin c
 
 | Voce | Cosa contiene |
 | --- | --- |
-| **Plugin Vita** | Lista, installer di plugin, aggiornamenti; Plugins Manager; opzioni di Quick Menu, avvio e LiveArea, schermo e velocità, SD2Vita |
+| **Plugin Vita** | Lista, installer di plugin, aggiornamenti; Plugins Manager, profili, controllo, conflitti; opzioni di Quick Menu, avvio e LiveArea, schermo e velocità, SD2Vita; editor di config.txt, Tai Zeppelin e backup, boot_config.txt. L e R saltano da una sezione all'altra |
 | **Plugin per i giochi** | I tuoi giochi con i loro plugin, e tutti i plugin fatti per un gioco |
 | **Plugin PSP** | Plugin per Adrenaline |
 | **Rt:Newsletter** | Le novità dell'app e dei suoi plugin. Triangolo nella pagina principale |
 | **Rt:Vita Toolset** | La bottega delle app (app, installer e store), 661.PBP per Adrenaline, PKGj; gestore di giochi e app, pulizia |
-| **Config e avvio** | Editor, controllo, conflitti; Tai Zeppelin e backup; boot_config.txt |
 | **Settings & About** | Novità, crediti, lingua e testo, stile, plugin, file |
 
 ## Tasti
@@ -74,7 +73,7 @@ Scegli un plugin e premi X. Se è per un solo gioco, l'app chiede quale. `config
 
 **Plugins Manager.** Ogni riga di `config.txt`, accesa o spenta, anche dei plugin che l'app non conosce.
 
-**Conflitti.** Se due plugin non devono stare accesi insieme, lo sai prima di installare. Quelli già presenti nei tuoi file sono in *Config e avvio > Conflitti*.
+**Conflitti.** Se due plugin non devono stare accesi insieme, lo sai prima di installare. Quelli già presenti nei tuoi file sono in *Plugin Vita > Conflitti*.
 
 **Luci.** Verde: installato. Giallo: installato ma spento (la sua riga in config.txt ha un #). Arancione: manca qualcosa, reinstallalo. Solo un anello: non installato.
 
@@ -112,6 +111,8 @@ La **pulizia della memoria** mostra le cartelle di titoli non installati. Guarda
 
 ## Config e avvio
 
+Tutto in **Plugin Vita**.
+
 - **Accendi e spegni le righe**: ogni plugin di config.txt con il suo interruttore.
 - **Profili**: copie intere di config.txt con un nome, fino a 20, in `ur0:data/AUTOPLUGRT/profiles`. Ripristinandone uno il file di adesso resta come ultimo salvato, e ti dice quali plugin non sono più sulla Vita.
 - **Editor diretto**: modifica, sposta, aggiungi o togli righe. **Visualizza l'ultimo config salvato** mostra il file prima dell'ultima modifica.
@@ -145,7 +146,7 @@ Testato e funzionante su PS Vita 1000 (OLED), 3.65 Ensō. Se la voce non compare
 
 ## Tai Zeppelin
 
-Un plugin fatto per quest'app. Funziona su PS Vita 1000, 3.65 Ensō. Tieni una copia di `config.txt` sul PC prima di installarlo. È in *Config e avvio > Tai Zeppelin*.
+Un plugin fatto per quest'app. Funziona su PS Vita 1000, 3.65 Ensō. Tieni una copia di `config.txt` sul PC prima di installarlo. È in *Plugin Vita > Tai Zeppelin*.
 
 ![Tai Zeppelin](images/zeppelin.png)
 
@@ -174,8 +175,8 @@ Lingua, font, dimensione del testo, stile, onda animata, animazione iniziale, vi
 
 | Problema | Cosa fare |
 | --- | --- |
-| La Vita si blocca o si riavvia all'accensione | Accendila tenendo premuto **L**, apri l'app e ripristina il `config.txt` precedente da *Config e avvio* |
-| Non sai quale plugin è | Con Tai Zeppelin installato, guarda *Config e avvio > Tai Zeppelin* |
+| La Vita si blocca o si riavvia all'accensione | Accendila tenendo premuto **L**, apri l'app e ripristina il `config.txt` precedente da *Plugin Vita* |
+| Non sai quale plugin è | Con Tai Zeppelin installato, guarda *Plugin Vita > Tai Zeppelin* |
 | L non basta | La causa può essere in `boot_config.txt`. Tieni premuto **Triangolo** all'avvio se hai EmergencyMount, oppure usa la Safe Mode |
 | Safe Mode | A console spenta tieni premuti **R + PS + accensione** per 5 secondi. Non formattare la memoria se non ne hai una copia |
 | L'installazione si ferma al 99% con `0x80870005` | Corretto nella 3.0.0-beta.3. Usa l'ultimo VPK |

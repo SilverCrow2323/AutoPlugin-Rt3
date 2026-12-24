@@ -95,6 +95,10 @@ It commits only when the tests pass. `scripts/release/upstream.json` remembers w
 
 `AUTOPLUG2/news/index.txt` has one line for each, the newest first: `id|date|revision|icon|kind` (`APP`, `PLUGIN` or `LAB`). The texts are `AUTOPLUG2/news/<LANGUAGE>/<id>.md`: a title, a line that sums it up, the rest. Besides Markdown there are `:::box info|ok|warn|stop Title`, `:::flow` with `A -> B -> C`, `:::icons` with `picture|name` and `:::bar-chart`, each closed by `:::`. Pictures go in `screenshots/`. A push to `master` is enough: the app downloads what it does not have. Raise the revision to show one again.
 
+## Previews
+
+An app of `plugins/apps.lua` with `cat = "PREVIEW"`, `lab = true` and a `repo` says COMING SOON until that repository has a release, or a prerelease, with a `.vpk`. The newest one is offered from then on. Drafts do not count, and the VPK must have the Title ID written in the list.
+
 ## Self update
 
 `git/release.lua` reads the releases of GitHub, `scripts/update.lua` downloads and checks, `git/apply.lua` puts the files in place from a copy in `ux0:data/AUTOPLUGRT/updates/`. For a new release change three things together: `VERSION` in the workflow, `APP_RELEASE` in `AUTOPLUG2/git/shared.lua` and the changelog; the build stops when the first two differ. `build_vpk.py` writes `git/files.txt` (size and name of every file), which the app checks before it replaces itself.

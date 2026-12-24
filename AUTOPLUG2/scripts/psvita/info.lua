@@ -705,7 +705,8 @@ function plugin_info(obj, from)
 			side = used + 12
 		end
 		local room = w-116-side-16
-		screen.print(x+112,y+14,title,ui.fit_width(title,1.5,room),ui.text,0x0,__ALEFT,room)
+		local tr = obj.lab and room-ui.DEV-10 or room
+		ui.titled(x+112,y+14,title,ui.fit_width(title,1.5,tr),ui.text,room,obj.lab)
 		local line = (obj.v and obj.v != "" and obj.v.."   " or "")..plugin_author(obj)
 		screen.print(x+112,y+50,line,0.95,ui.cyan,0x0,__ALEFT,room-190)
 		local state, tint = state_text(look)

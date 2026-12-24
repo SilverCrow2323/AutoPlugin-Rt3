@@ -39,7 +39,7 @@ function status_panel(s, x, y, w, h, tall)
 	draw.fillrect(x,y,w,26,ui.sel)
 	screen.print(x+12,y+5,T("RT_ST_TITLE"),ui.fit(0.8),ui.cyan,0x0,__ALEFT,w/2)
 	local bad = s.errors + s.conflicts
-	screen.print(x+w-12,y+5,bad == 0 and T("RT_CK_OK") or T("RT_ST_LOOK"),ui.fit(0.8),bad == 0 and ui.cyan or ui.red,0x0,__ARIGHT,w/2-20)
+	screen.print(x+w-12,y+5,bad == 0 and T("RT_CK_OK") or T("RT_PLUGINS").."  >",ui.fit(0.8),bad == 0 and ui.cyan or ui.red,0x0,__ARIGHT,w/2-20)
 
 	local big = {
 		{ s.total, "RT_ST_TOTAL", ui.text }, { s.active, "RT_ST_ACTIVE", ui.cyan }, { s.off, "RT_ST_OFF", ui.dim },

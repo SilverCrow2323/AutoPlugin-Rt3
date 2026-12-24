@@ -74,6 +74,20 @@ end
 function app_can_follow(a) return not a.warn and a.id != "PSPEMUCFW" and a.repo != nil and a.url:find("/releases/",1,true) != nil end
 function app_key(a) return (a.repo:gsub("[^%w]","_")) end
 
+-- What is only a preview: the newest release or prerelease that has a VPK -> { tag, file }, or nil
+function preview_name(a) return "preview_"..app_key(a)..".json" end
+function preview_ask(a) return release_ask(a.repo,"releases?per_page=10",preview_name(a)) end
+function preview_read(a)
+	local list, best = release_read(UPDATES..preview_name(a)), nil
+	for i=1, #list do
+		for k=1, #list[i].files do
+			local n = list[i].files[k].name:lower()
+			if not best and n:match("%.vpk$") and not n:find("debug",1,true) then best = { tag = list[i].tag, file = list[i].files[k] } end
+		end
+	end
+	return best
+end
+
 -- The VPK of a release: the name asked for, or the one that is the same but for the version
 function app_file(a, rel)
 	local function plain(n) return (n:lower():gsub("%d+","#"):gsub("[%.#]+","#")) end

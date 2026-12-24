@@ -221,7 +221,7 @@ function autoplugin()
 				if i == scroll.sel then ui.row(5,y-7,938,36,true) end
 				if marked[obj.KEY] then draw.fillrect(5,y-7,5,36,ui.cyan) end
 				if obj.isgroup then ui.folder(14,y+2,states[obj.KEY] != "off") else ui.led(25,y+10,states[obj.KEY]) end
-				screen.print(46,y,plugin_title(obj),1.0,ui.by_state and states[obj.KEY] != "off" and tint or ui.text,0x0,__ALEFT,530)
+				ui.titled(46,y,plugin_title(obj),1.0,ui.by_state and states[obj.KEY] != "off" and tint or ui.text,530,obj.lab)
 				screen.print(735,y+2,obj.isgroup and T("RT_N_PLUGINS",#obj.group.members) or obj.old and (T("RT_OLD").."  "..(obj.v or "")) or obj.v or "",0.85,ui.dim,0x0,__ARIGHT,150)
 				if states[obj.KEY] != "off" then
 					screen.print(930,y+2,state,0.8,tint,0x0,__ARIGHT,160)
@@ -253,7 +253,8 @@ function autoplugin()
 			if marked[obj.KEY] then draw.fillrect(x,y,5,81,ui.cyan) end
 			ui.led(x+22,y+22,states[obj.KEY])
 			screen.print(x+40,y+12,plugin_title(obj),0.95,ui.by_state and states[obj.KEY] != "off" and tint or ui.text,0x0,__ALEFT,254)
-			screen.print(x+40,y+36,plugin_author(obj),0.75,ui.dim,0x0,__ALEFT,254)
+			if obj.lab then ui.dev(x+244,y+42) end
+			screen.print(x+40,y+36,plugin_author(obj),0.75,ui.dim,0x0,__ALEFT,obj.lab and 198 or 254)
 			if ui.small then ui.small:blitsprite(x+8,y+46,ICON[CAT_ICON[obj.cat]] or 0) end
 			screen.print(x+40,y+57,obj.v or "",0.75,ui.dim,0x0,__ALEFT,110)
 			if states[obj.KEY] != "off" then screen.print(x+294,y+57,state,0.75,tint,0x0,__ARIGHT,140) end
@@ -276,7 +277,7 @@ function autoplugin()
 				if i == scroll.sel then ui.row(5,y-7,404,42,true) end
 				if marked[obj.KEY] then draw.fillrect(5,y-7,5,42,ui.cyan) end
 				ui.led(25,y+13,states[obj.KEY])
-				screen.print(44,y+4,plugin_title(obj),1.0,ui.by_state and states[obj.KEY] != "off" and tint or ui.text,0x0,__ALEFT,356)
+				ui.titled(44,y+4,plugin_title(obj),1.0,ui.by_state and states[obj.KEY] != "off" and tint or ui.text,356,obj.lab)
 			end
 			y += 45
 		end
@@ -296,7 +297,7 @@ function autoplugin()
 		draw.fillrect(428,81,518,405,ui.panel)
 		ui.frame(428,81,518,405,ui.line)
 		if ui.small then ui.small:blitsprite(442,94,ICON[CAT_ICON[obj.cat]] or 0) end
-		screen.print(480,98,plugin_title(obj),1.05,ui.cyan,0x0,__ALEFT,452)
+		ui.titled(480,98,plugin_title(obj),1.05,ui.cyan,452,obj.lab)
 		screen.print(442,130,T("HUB_CAT_"..obj.cat)..(obj.v and obj.v != "" and "   "..obj.v or "")..(obj.old and "   "..T("RT_OLD") or ""),0.8,ui.dim,0x0,__ALEFT,300)
 		screen.print(932,130,states[obj.KEY] == "off" and T("HUB_STATE_OFF") or state,0.8,states[obj.KEY] == "off" and ui.dim or tint,0x0,__ARIGHT,180)
 		draw.fillrect(442,154,490,1,ui.line)

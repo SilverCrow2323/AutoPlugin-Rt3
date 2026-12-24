@@ -55,7 +55,7 @@ There are four looks: Rt, Megastructure, AutoPlugin 2 and Classic.
 
 ## If the Vita does not start
 
-1. Turn it on **holding L**: the plugins in `config.txt` are skipped. Then open the app and use *Config & boot > Restore the previous config.txt*.
+1. Turn it on **holding L**: the plugins in `config.txt` are skipped. Then open the app and use *Vita plugins > Restore the previous config.txt*.
 2. If Tai Zeppelin was installed, the menu opens by itself after a start stopped by a plugin, or with **Square**.
 3. If EmergencyMount was installed, hold **Triangle** while it starts and fix the files over USB.
 4. Safe Mode: with the console off, hold **R + PS + power** for 5 seconds.

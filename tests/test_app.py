@@ -172,7 +172,7 @@ class Screens(Base):
         v.lua.execute('__VIEW=3'); v.play('autoplugin()',['']); self.assertFalse([1 for r in v.g.LAST.values() if r.head])
     def test_home_and_menus(self):
         for th in ('rt','classic'):
-            v=self.app(); v.lua.execute(f'INI["LOOK/theme"]="{th}" INI["WARNING/hide"]="1" INI["TAI/auto"]="0" INI["CHECK/seen"]="x"'); self.assertEqual(v.start(['','cancel','accept','down','down','cancel']+['right' if th=='rt' else 'down','accept','cancel']*5),'open'); self.assertEqual(v.keys,[])
+            v=self.app(); v.lua.execute(f'INI["LOOK/theme"]="{th}" INI["WARNING/hide"]="1" INI["TAI/auto"]="0" INI["CHECK/seen"]="x"'); v.answer=0; self.assertEqual(v.start(['','cancel','accept','down','down','cancel']+['right' if th=='rt' else 'down','accept','cancel']*5),'open'); self.assertEqual(v.keys,[])
     def test_change_the_view(self):
         v=self.app(); v.play('autoplugin()',['select','down','down','accept','','cancel']); self.assertEqual(v.g['__VIEW'],2); self.assertEqual(v.g.INI['VIEW/kind'],'2')
         v.play('autoplugin()',['select']+['down']*6+['accept','','cancel']); self.assertEqual((v.g['__VIEW'],v.g['__ORDER'],v.g.INI['VIEW/order']),(2,2,'2'))
@@ -214,8 +214,8 @@ class Screens(Base):
         v=self.app()
         for lang in ('ITALIAN','ENGLISH_US','JAPANESE'):
             v.play('autoplugin()',['down']*30+['r']*11+['l']*3+['square','square','triangle','down','cancel','cancel'])
-        v.play('pluginsmanager()',['r','l','down','cancel']); v.play('games_menu()',['r','accept','down','triangle','cancel','cancel','cancel']); v.play('psp_menu()',['down','r','triangle','cancel','cancel']); v.play('config_menu()',['down']*3+['accept','cancel','cancel'])
-        v.play('menu_settings()',['down']*12+['cancel']); [v.play(m,['down']*14+['up']*16+['cancel']) for m in ('plugins_menu()','apps_menu()','screen_menu()','startup_menu()','quickmenu_editor()','bootanim_menu()','config_menu()','zeppelin_menu()')]; self.assertEqual(self.cfg(v).rstrip(),BASE.rstrip())
+        v.play('pluginsmanager()',['r','l','down','cancel']); v.play('games_menu()',['r','accept','down','triangle','cancel','cancel','cancel']); v.play('psp_menu()',['down','r','triangle','cancel','cancel']); v.play('plugins_menu()',['down']*12+['accept','cancel','cancel'])
+        v.play('menu_settings()',['down']*12+['cancel']); [v.play(m,['down']*14+['up']*16+['cancel']) for m in ('plugins_menu()','apps_menu()','screen_menu()','startup_menu()','quickmenu_editor()','bootanim_menu()','zeppelin_menu()')]; self.assertEqual(self.cfg(v).rstrip(),BASE.rstrip())
     def test_install_with_buttons(self):
         v=self.app(); v.lua.execute('__VIEW=3'); v.g.OSK='VitaBilinear'
         v.play('autoplugin()',['select','accept','accept','down','accept','cancel','cancel'])
@@ -230,7 +230,7 @@ class Screens(Base):
 class Boot(Base):
     def test_script_lua(self):
         for lang in ('ITALIAN','ENGLISH_US','JAPANESE','TURKISH'):
-            v=self.app(lang=lang); r=v.start(['','accept','cancel','down','accept','cancel','down','accept','cancel','down','accept','cancel','down','accept','cancel',''])
+            v=self.app(lang=lang); v.answer=0; r=v.start(['','accept']+['cancel','right','accept']*5+['cancel',''])
             self.assertEqual(r,'open'); self.assertEqual(v.thread_errors,[]); self.assertEqual(self.cfg(v),BASE)
     def test_open_and_close_never_writes(self):
         cfg='*KERNEL\nux0:tai/first.skprx\nur0:tai/nonpdrm.skprx\n\n*main\nur0:tai/henkaku.suprx\n\n*NPXS10015\nur0:tai/henkaku.suprx\n\n*NPXS10016\nur0:tai/henkaku.suprx\n'
@@ -258,8 +258,8 @@ class Check(Base):
         v=self.vita(self.GOOD); v.answer=0; self.add(v,'DS34VITA'); self.add(v,'REVITA'); c=self.cfg(v); self.assertLess(c.index('reVita.skprx'),c.index('ds34vita')); self.assertEqual([x for x in self.found(v) if x[1]!='b'],[])
     def test_shown_at_start_until_seen(self):
         v=self.vita(self.GOOD.replace('ur0:tai/a.skprx','ur0:tai/gone.skprx')); v.lua.execute('INI["WARNING/hide"]="1" SEEN=0 cm=check_menu')
-        v.start(['','','cancel','','']); self.assertIsNotNone(v.lua.eval('INI["CHECK/seen"]')); self.assertIn('\nur0:tai/gone',v.read('ur0:tai/config.txt'))
-        v.start(['','accept','','square','','cancel','']); self.assertEqual(v.read('ur0:tai/config.txt').count('#'),0)
+        v.answer=0; v.start(['','','cancel','','']); self.assertIsNotNone(v.lua.eval('INI["CHECK/seen"]')); self.assertIn('\nur0:tai/gone',v.read('ur0:tai/config.txt'))
+        v.answer=0; v.start(['','accept','','square','','cancel','']); self.assertEqual(v.read('ur0:tai/config.txt').count('#'),0)
         v.play('check_menu()',['accept','cancel']); self.assertIn('#ur0:tai/gone.skprx',v.read('ur0:tai/config.txt'))
     def test_boot_config(self):
         boot='load\tos0:kd/a.skprx\n- load\tur0:tai/taihen.skprx\n- load\tur0:tai/gone.skprx\n- load\tur0:tai/a.skprx\n'
@@ -268,7 +268,7 @@ class Check(Base):
     def test_automatic_repairs(self):
         bad=self.GOOD.replace('ur0:tai/a.skprx','ur0:tai/a.skprx\nur0:tai/a.skprx\nur0:tai/gone.skprx\nhello').replace('ur0:tai/yamt.suprx','ur0:tai/yamt.suprx\nur0:tai/c.suprx')
         for auto in ('1','0'):
-            v=self.vita(bad); v.lua.execute(f'INI["WARNING/hide"]="1" INI["TAI/auto"]="{auto}"'); v.start(['','','cancel','']); c=v.read('ur0:tai/config.txt')
+            v=self.vita(bad); v.lua.execute(f'INI["WARNING/hide"]="1" INI["TAI/auto"]="{auto}"'); v.answer=0; v.start(['','','cancel','']); c=v.read('ur0:tai/config.txt')
             if auto=='0': self.assertEqual(c,bad); continue
             self.assertIn('\nur0:tai/gone.skprx',c); self.assertIn('#hello',c); self.assertIn('#ur0:tai/a.skprx',c); self.assertIn('ur0:tai/c.suprx\nur0:tai/yamt.suprx',c); self.assertEqual(v.read('ur0:tai/config.txt.bak'),bad); self.assertIn('yamt.suprx',v.msgs[0])
     def test_quicklauncher(self):
@@ -385,7 +385,7 @@ class Look(Base):
     def test_themes_sizes_and_warning(self):
         for th in ('rt','classic','ap2','mega'):
             v=self.app(); v.lua.execute(f'INI["LOOK/theme"]="{th}" INI["LOOK/size"]="120"'); self.assertEqual(v.start(['','accept','down','up','right','left']),'open'); self.assertEqual(v.g.ui.theme,th)
-        v=self.app(); v.play('menu_settings()',['down','down','down','accept']*4+['cancel']); self.assertTrue(any(k.startswith('LOOK') for k in v.g.INI))
+        v=self.app(); v.play('menu_settings()',['down']*4+['down','down','down','accept']*4+['cancel']); self.assertTrue(any(k.startswith('LOOK') for k in v.g.INI))
     def test_intro(self):
         v=self.app(); v.lua.execute('INI["LOOK/intro"]="1" pc=pcall pcall=function(...) local r={pc(...)} if not r[1] and not tostring(r[2]):find("End") then BAD=tostring(r[2]) end return unpack(r) end')
         v.play('dofile("scripts/intro.lua")',['']*400); self.assertEqual(len(v.keys),400-331); v.play('dofile("scripts/intro.lua")',['','','accept','x','x']); self.assertEqual(v.keys,['x','x'])
@@ -436,14 +436,14 @@ class Look(Base):
     def test_profiles(self):
         v=self.app(BASE,files=['ur0:tai/mine.skprx']); g=v.g; one=self.cfg(v); P='ur0:data/AUTOPLUGRT/profiles/'
         for a,b in (('Giochi PSP','Giochi PSP'),('  a//b..\\c  ','abc'),('../../x','x'),('',None),('***',None),('x'*40,'x'*24)): self.assertEqual(g.profile_name(a),b,a)
-        g.OSK='Base'; v.play('config_menu()',['down','accept','accept','cancel','cancel']); self.assertEqual(v.read(P+'Base.txt').rstrip(),one.rstrip()); self.assertEqual(list(g.profiles_list().values()),['Base'])
+        g.OSK='Base'; v.play('plugins_menu()',['down']*4+['accept','accept','cancel','cancel']); self.assertEqual(v.read(P+'Base.txt').rstrip(),one.rstrip()); self.assertEqual(list(g.profiles_list().values()),['Base'])
         v.lua.execute('tai.put("KERNEL","ur0:tai/new.skprx") tai.sync()'); two=self.cfg(v); self.assertNotEqual(one,two); g.OSK='Con nuovo'; v.play('profiles_menu()',['accept','cancel'])
         v.answer=0; self.assertFalse(g.profile_restore('Base')); self.assertEqual(self.cfg(v),two); v.answer=1
         self.assertTrue(g.profile_restore('Base')); self.assertEqual(self.cfg(v).rstrip(),one.rstrip()); self.assertEqual(v.read('ur0:tai/config.txt.bak').rstrip(),two.rstrip())
         self.assertIn('new.skprx',list(g.profile_missing(two).values())); v.write(P+'Rotto.txt','niente'); self.assertFalse(g.profile_restore('Rotto')); self.assertEqual(self.cfg(v).rstrip(),one.rstrip())
         g.OSK='Mio'; v.play('profiles_menu()',['down','accept','down','down','down','accept','cancel']); self.assertEqual(sorted(g.profiles_list().values()),['Con nuovo','Mio','Rotto'])
         v.play('profiles_menu()',['down','down','accept']+['down']*4+['accept','cancel']); self.assertEqual(sorted(g.profiles_list().values()),['Con nuovo','Rotto'])
-        v.play('config_menu()',['down','down','down','accept','down','triangle','cancel']); self.assertEqual(self.cfg(v).rstrip(),two.rstrip())  # the last saved, seen and put back
+        v.play('plugins_menu()',['down']*12+['accept','down','triangle','cancel']); self.assertEqual(self.cfg(v).rstrip(),two.rstrip())  # the last saved, seen and put back
     def test_feeds(self):
         F='ur0:data/rtlivearea/feeds.txt'; v=self.app(); g=v.g
         for a,b in (('example.it/feed','https://example.it/feed'),(' http://a.b.org/rss.xml?x=1&y=2 ','http://a.b.org/rss.xml?x=1&y=2'),('pippo',None),('',None),('ftp://a.it/x',None),('https://a|b.it/x',None),('https://a.it/'+'x'*160,None)): self.assertEqual(g.feed_url(a),b,a)
@@ -460,6 +460,17 @@ class Look(Base):
         for a in v.g.apps.values():
             self.assertTrue(os.path.exists(ROOT+'/AUTOPLUG2/imgs/apps/'+a.id+'.png') or a.id=='WPPR00001',a.id); self.assertRegex(a.id,'^[A-Z0-9]{9}$'); self.assertTrue(a.url.startswith('https://')); self.assertFalse(v.g.T(a.desc).startswith('RT_'),a.desc)
             if a.warn: self.assertFalse(v.g.T(a.warn).startswith('RT_'))
+    def test_plugin_menu_sections(self):
+        v=self.app(); v.lua.execute('WENT={} for _,n in ipairs{"autoplugin","pluginsmanager","quickmenu_editor","sd2vita","zeppelin_menu","profiles_menu"} do _G[n]=function() WENT[#WENT+1]=n end end')
+        v.play('plugins_menu()',['accept','r','accept','r','accept','r','r','accept','l','l','accept','cancel']); W=list(v.g.WENT.values()); self.assertEqual(W,['autoplugin','pluginsmanager','quickmenu_editor','zeppelin_menu','quickmenu_editor'])
+    def test_previews(self):
+        api='https://api.github.com/repos/SilverCrow2323/kodi-vita/releases?per_page=10'
+        v=self.app(); T=[]; v.lua.execute('SEEN={} local p=screen.print screen.print=function(x,y,t,...) SEEN[tostring(t)]=true return p(x,y,t,...) end'); v.answers[api]=b'[]'
+        v.play('downloads(5)',['','','accept','','cancel']); self.assertTrue(v.g.SEEN['COMING SOON']); self.assertIn('Kodi for Vita',str(v.msgs[-1])); self.assertEqual(len(v.g.INSTALLED),0)
+        v.answers[api]=b'[{"tag_name":"v0.10-pre","prerelease":true,"assets":[{"size":5,"browser_download_url":"https://github.com/SilverCrow2323/kodi-vita/releases/download/v0.10-pre/kodi.txt"},{"size":9,"browser_download_url":"https://github.com/SilverCrow2323/kodi-vita/releases/download/v0.10-pre/KodiVita.vpk"}]},{"tag_name":"v0.9","prerelease":true,"assets":[{"size":9,"browser_download_url":"https://github.com/SilverCrow2323/kodi-vita/releases/download/v0.9/KodiVita.vpk"}]}]'
+        a=next(a for a in v.g.apps.values() if a.cat=='PREVIEW'); self.assertTrue(v.g.preview_ask(a)); self.assertEqual(v.g.preview_read(a).tag,'v0.10-pre')
+        v.play('downloads(5)',['','','accept','','cancel']); self.assertTrue(v.g.SEEN['v0.10-pre']); self.assertIn('https://github.com/SilverCrow2323/kodi-vita/releases/download/v0.10-pre/KodiVita.vpk',v.http); self.assertEqual(len(v.g.INSTALLED),1)
+        v.g.lab_set(False); v.lua.execute('SEEN={}'); v.play('downloads()',['','r','r','r','r','','cancel']); self.assertIsNone(v.g.SEEN[v.g.T('RT_APPS_PREVIEW')]); v.g.lab_set(True)
     def test_switch(self):
         v=self.app(files=['ur0:tai/mine.skprx']); r=self.rec(v,'VITACOMPA'); self.assertTrue(self.add(v,'VITACOMPA')); on=self.cfg(v); self.assertEqual(v.g.plugin_look(r),'on')
         self.assertTrue(v.g.plugin_switch(r)); c=self.cfg(v); self.assertEqual((v.g.plugin_look(r),v.g.plugin_state(r)),('idle','off')); self.assertIn('\n#ur0:tai/vitacompanion.suprx',c); self.assertIn('\n#ur0:tai/vitacompanion_kernel.skprx',c)
@@ -525,9 +536,9 @@ class Look(Base):
         for f in ids:
             for p in re.findall(r'\(screenshots/([^)]+)\)',open(d+'ITALIAN/'+f+'.md',encoding='utf-8').read()): self.assertTrue(os.path.exists(ROOT+'/screenshots/'+p),p)
     def test_main_page_buttons(self):
-        v=self.app(); v.answer=0; self.assertEqual(v.start(['','cancel','','triangle']+['']*14+['cancel','','accept','cancel','']),'open'); self.assertTrue(any('?' in m for m in v.msgs))
-        v=self.app(); v.answer=1
-        with self.assertRaises(Exception) as e: v.start(['','cancel',''])
+        v=self.app(); v.lua.execute('INI["WARNING/hide"]="1"'); v.answer=0; self.assertEqual(v.start(['','cancel','','triangle']+['']*14+['cancel','','accept','cancel','']),'open'); self.assertTrue(any('AutoPlugin?' in str(m) for m in v.msgs),v.msgs)
+        v=self.app(); v.lua.execute('INI["WARNING/hide"]="1"'); v.answer=1
+        with self.assertRaises(Exception) as e: v.start(['','','cancel','','cancel',''])
         self.assertIn('EXIT',str(e.exception))
     def test_news_from_the_net(self):
         v=self.app(); base='https://raw.githubusercontent.com/SilverCrow2323/AutoPlugin-Rt3/master/AUTOPLUG2/news/'; mine=open(ROOT+'/AUTOPLUG2/news/index.txt').read()
@@ -544,7 +555,7 @@ class Look(Base):
         self.assertEqual(list(v.g.P.values()),['25 %','25 %','38 %','50 %','90 %'])
     def test_change_language(self):
         v=self.app(BASE); src=open(os.path.join(os.path.dirname(__file__),'../AUTOPLUG2/scripts/settings/change_lang.lua'),encoding='utf-8').read(); fn=re.search(r'^function (\w+)\(',src,re.M)[1]
-        v.play(fn+'()',['','down','accept']+['']*3+['cancel']*3); self.assertNotEqual(v.g.__LANG,"ITALIAN"); self.assertGreater(len(v.g.psp_catalog),20); self.assertTrue(v.lua.eval('#GROUPS')>3)
+        v.answer=0; v.play(fn+'()',['','down','accept']+['']*3+['cancel']*3); self.assertNotEqual(v.g.__LANG,"ITALIAN"); self.assertGreater(len(v.g.psp_catalog),20); self.assertTrue(v.lua.eval('#GROUPS')>3)
     def test_every_text_exists(self):
         import glob
         root=os.path.join(os.path.dirname(__file__),'../AUTOPLUG2'); en=set(re.findall(r'^ENGLISH_US\["([^"]+)"\]',open(root+'/lang/ENGLISH_US.lua',encoding='utf-8').read(),re.M)); used=set()
@@ -554,7 +565,7 @@ class Look(Base):
     def test_home_numbers(self):
         v=self.app(BASE); s=v.g.config_stats(); self.assertEqual((s.total,s.active,s.off,s.kernel,s.main,s.settings,s.all),(7,6,1,1,1,3,1))
     def test_boot_config(self):
-        v=self.app(files=['ur0:tai/my.skprx']); v.write('ur0:tai/boot_config.txt','# x\n- load\tur0:tai/my.skprx\nload\tos0:kd/a.skprx\n'); v.play('config_menu()',['down']*6+['accept','down','cancel','cancel']); self.assertIn('os0:kd/a.skprx',v.read('ur0:tai/boot_config.txt'))
+        v=self.app(files=['ur0:tai/my.skprx']); v.write('ur0:tai/boot_config.txt','# x\n- load\tur0:tai/my.skprx\nload\tos0:kd/a.skprx\n'); v.play('plugins_menu()',['down']*16+['accept','down','cancel','cancel']); self.assertIn('os0:kd/a.skprx',v.read('ur0:tai/boot_config.txt'))
 class Updates(Base):
     API='https://api.github.com/repos/SilverCrow2323/AutoPlugin-Rt3/releases?per_page=20'
     def releases(self,*r):

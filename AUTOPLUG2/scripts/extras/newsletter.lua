@@ -73,6 +73,7 @@ function news_open(at, from)
 		if icon then icon:blit(x+12,y+9) end
 		local title = head_of(it).title
 		screen.print(x+98,y+12,title,ui.fit_width(title,1.3,w-120),ui.text,0x0,__ALEFT,w-120)
+		if it.kind == "LAB" then ui.dev(x+w-66,y+60) end
 		screen.print(x+98,y+42,date_of(it).."   "..kind_of(it),0.9,ui.cyan,0x0,__ALEFT,w-120)
 		screen.print(x+98,y+65,NEWS_BY,0.8,ui.dim,0x0,__ALEFT,w-120)
 		most = doc_page.bar(rows,scroll,x,w,y+HEAD,WIN.h-HEAD-FOOT)
@@ -125,6 +126,7 @@ function news_page(from)
 				ui.frame(20,y,908,102,i == scroll.sel and ui.cyan or ui.line)
 				local icon = icon_of(it,80)
 				if icon then icon:blit(32,y+11) end
+				if it.kind == "LAB" then ui.dev(866,y+80) end
 				local new = not read_of(it) and T("RT_NEWS_NEW") or nil
 				local nw = new and screen.textwidth(new,0.7)+18 or 0
 				if new then
@@ -133,7 +135,7 @@ function news_page(from)
 				end
 				screen.print(128,y+9,head.title,ui.fit_width(head.title,1.1,770-nw),i == scroll.sel and ui.cyan or ui.text,0x0,__ALEFT,770-nw)
 				screen.print(128,y+34,date_of(it).."   "..kind_of(it).."   "..NEWS_BY,ui.fit(0.75),ui.dim,0x0,__ALEFT,780)
-				ui.wrap(128,y+57,head.line,ui.fit(0.85),ui.text,__ALEFT,770,2)
+				ui.wrap(128,y+57,head.line,ui.fit(0.85),ui.text,__ALEFT,it.kind == "LAB" and 720 or 770,2)
 			end
 		end
 		ui.scrollbar(58,limit*110,scroll,limit)
