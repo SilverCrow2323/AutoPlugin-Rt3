@@ -409,6 +409,61 @@ function ui.note(text)
 	screen.flip()
 end
 
+-- In place of os.message and os.dialog of the engine, whose windows let long texts out. mode 1: yes or no.
+-- Returns 1 for yes. A text that is still too long scrolls
+local engine_message = os.message
+function ui.message(text, mode, title)
+	text = tostring(text)
+	if not ui.text or not draw_keys then return engine_message(text, mode) end
+	sfx.play("done")
+	local size, lines, step, most = 1.0
+	repeat
+		lines, step = ui.lines(text,size,790), math.floor(21*size*ui.size/100+0.5)
+		most = math.floor(370/step)
+		if #lines > most then size -= 0.05 end
+	until #lines <= most or size < 0.75
+	local n = math.min(#lines,most)
+	local wide = title and screen.textwidth(title,1.0)+70 or 320
+	for i=1, #lines do wide = math.max(wide, screen.textwidth(lines[i],size)+70) end
+	wide = math.min(wide,880)
+	local top = title and 48 or 22
+	local h = top + n*step + 62
+	local x, y = 480-wide/2, math.floor(272-h/2)
+	local keys = mode == 1 and { {saccept,T("YES")}, {scancel,T("NO")} } or { {saccept,"OK"} }
+	local first, before = 1, ui.still
+	ui.still = true
+	local function held() return buttons.held and (buttons.held.cross or buttons.held.circle) end
+	ui.unroll(x,y,wide,h,ui.back)
+	-- who holds the button that brought here has not answered yet
+	buttons.interval(600,6)
+	local answer
+	while answer == nil do
+		buttons.read()
+		ui.back()
+		ui.window(x,y,wide,h)
+		if title then
+			draw.fillrect(x,y,wide,34,ui.sel)
+			screen.print(480,y+9,title,1.0,ui.cyan,0x0,__ACENTER,wide-30)
+		end
+		for i=1, n do screen.print(480,y+top+(i-1)*step,lines[first+i-1],size,ui.text,0x0,__ACENTER) end
+		if #lines > n then
+			draw.fillrect(x+wide-10,y+top,4,n*step,ui.line)
+			draw.fillrect(x+wide-10,y+top+n*step*(first-1)/#lines,4,n*step*n/#lines,ui.cyan)
+		end
+		draw_keys(keys,x+24,y+h-34)
+		screen.flip()
+		if (buttons.up or buttons.analogly < -60) and first > 1 then first -= 1 end
+		if (buttons.down or buttons.analogly > 60) and first+n <= #lines then first += 1 end
+		if buttons.accept then answer = 1
+		elseif buttons.cancel then answer = 0 end
+	end
+	for i=1, 30 do if not held() then break end buttons.read() ui.back() screen.flip() end
+	ui.still = before
+	buttons.interval(10,6)
+	return answer
+end
+function ui.dialog(text, title, mode) return ui.message(text, mode != nil and 1 or nil, title) == 1 end
+
 function ui.say(text, ms)
 	sfx.play("done")
 	ui.back()
@@ -485,27 +540,64 @@ function ui.section(x, y, w, h, row)
 end
 
 -- Generic menu. items: a table or a function that builds it, each { text, desc, value, funct } or { head, icon } for the title of a section
+-- Every entry has a line of its own description under the name; the whole of it is in the panel at the bottom
+local ROW = 54
 function ui.menu(title, items)
 	local build = type(items) == "function" and items or function () return items end
 	local list = build()
-	local limit = 9
+	local limit = 7
 	local scroll = newScroll(list,limit)
 	buttons.interval(10,6)
+	local function icon_of(n) -- the one of its section
+		for i=n, 1, -1 do if list[i] and (list[i].icon or list[i].head) then return list[i].icon end end
+	end
+	local function panel()
+		local it = list[scroll.sel]
+		if not it or it.head then return end
+		draw.fillrect(20,448,920,54,ui.panel)
+		draw.fillrect(20,448,920,1,ui.line)
+		draw.fillrect(20,448,3,54,ui.cyan)
+		local icon = icon_of(scroll.sel)
+		local x = 36
+		if ui.small and icon then ui.small:blitsprite(34,461,icon) x = 76 end
+		local text = it.desc and tostring(it.desc) or it.text or ""
+		local size = ui.fit(0.85)
+		while size > 0.6 and #ui.lines(text,size,924-x) > 2 do size -= 0.05 end
+		local lines = math.min(#ui.lines(text,size,924-x),2)
+		if lines < 2 and it.desc then
+			screen.print(x,454,it.text or "",ui.fit(0.8),ui.cyan,0x0,__ALEFT,700)
+			if it.value then screen.print(925,454,tostring(it.value),ui.fit(0.8),ui.dim,0x0,__ARIGHT,200) end
+			screen.print(x,477,text,size,ui.text,0x0,__ALEFT,924-x)
+		else ui.wrap(x,475-lines*math.floor(21*size*ui.size/100+0.5)/2,text,size,ui.text,__ALEFT,924-x,2) end
+	end
 	local function paint()
 		ui.header(title)
-		local y = 66
+		local y = 62
+		local x = list[1] and list[1].head and 66 or 40
 		for i=scroll.ini, scroll.lim do
 			local it = list[i]
-			if it and it.head then ui.section(20,y,920,38,it)
+			if it and it.head then ui.section(20,y+8,920,ROW-12,it)
 			elseif it then
-				ui.row(20,y,920,38,i == scroll.sel)
-				screen.print(list[1].head and 66 or 40,y+10,it.text or "",1.0,it.tint or ui.text,0x0,__ALEFT,it.value and 890-math.min(screen.textwidth(tostring(it.value),0.9),360)-(list[1].head and 66 or 40) or 850)
-				if it.value then screen.print(925,y+11,tostring(it.value),0.9,ui.cyan,0x0,__ARIGHT,360) end
+				ui.row(20,y,920,ROW-4,i == scroll.sel)
+				local vw = it.value and math.min(screen.textwidth(tostring(it.value),0.9),360) or 0
+				local room = it.value and 890-vw-x or 850
+				local name = it.text or ""
+				screen.print(x,y+(it.desc and 5 or 15),name,ui.fit(1.0),it.tint or ui.text,0x0,__ALEFT,room)
+				if it.tag then -- a small label after the name
+					local tx = x+screen.textwidth(name,ui.fit(1.0))+14
+					local w = screen.textwidth(it.tag,ui.fit(0.6))+14
+					if tx+w < 890-vw then
+						draw.rect(tx,y+6,w,18,ui.cyan)
+						screen.print(tx+7,y+9,it.tag,ui.fit(0.6),ui.cyan)
+					end
+				end
+				if it.desc then screen.print(x,y+29,(tostring(it.desc):gsub("%s*\n%s*"," ")),ui.fit(0.75),ui.dim,0x0,__ALEFT,room) end
+				if it.value then screen.print(925,y+15,tostring(it.value),0.9,ui.cyan,0x0,__ARIGHT,360) end
 			end
-			y += 42
+			y += ROW
 		end
-		ui.scrollbar(66,limit*42,scroll,limit)
-		if list[scroll.sel] then ui.desc(466,list[scroll.sel].desc) end
+		ui.scrollbar(62,limit*ROW,scroll,limit)
+		panel()
 		ui.footer({ {scancel,T("STRING_BACK")}, {saccept,T("RT_OPEN")} }, T("STRING_CLOSE"))
 	end
 	while true do
@@ -518,7 +610,7 @@ function ui.menu(title, items)
 		if buttons.cancel then return end
 		if buttons.start then exit_bye_bye() end
 		if buttons.accept and list[scroll.sel] and list[scroll.sel].funct then
-			list[scroll.sel].funct(list[scroll.sel], { x = 20, y = 66+(scroll.sel-scroll.ini)*42, w = 920, h = 38, paint = paint })
+			list[scroll.sel].funct(list[scroll.sel], { x = 20, y = 62+(scroll.sel-scroll.ini)*ROW, w = 920, h = ROW-4, paint = paint })
 			local sel, ini, lim = scroll.sel, scroll.ini, scroll.lim
 			list = build()
 			scroll = newScroll(list,limit)

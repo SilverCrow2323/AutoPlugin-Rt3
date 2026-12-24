@@ -97,7 +97,8 @@ function downloads(start)
 	local function build()
 		list, sel, top = {}, 1, 0
 		for i=1, #apps do
-			if tab == 1 or apps[i].cat == tabs[tab] then list[#list+1] = apps[i] end
+			local hidden = apps[i].lab and not lab_on() and not status[apps[i].id]
+			if (tab == 1 or apps[i].cat == tabs[tab]) and not hidden then list[#list+1] = apps[i] end
 		end
 	end
 	local function refresh() for i=1, #apps do status[apps[i].id] = app_status(apps[i]) or false end end

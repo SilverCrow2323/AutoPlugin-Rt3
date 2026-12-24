@@ -55,3 +55,4 @@ end
 cont_global:set(cont_plugins)
 cont_global:lost()
 if wlan.isconnected() then pcall(look_apps) end
+if wlan.isconnected() then pcall(function () dofile("scripts/extras/newsfiles.lua") if news_fetch() then said("news.txt") end end) end

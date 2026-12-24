@@ -34,6 +34,7 @@ You need a console with HENkaku or Ensō, and *Enable Unsafe Homebrew* turned on
 - **[Tai Zeppelin](zeppelin/README.md)**. Hold Square (text) or R + Square (graphics) at start for a recovery menu: start without plugins, leave out or turn off those with problems, choose what goes on `ux0:`. It logs every plugin that loads and finds the one that stops the Vita.
 - **[RtLiveArea](rtlivearea/README.md)** (new, experimental). Another home screen: Android, VitaFlix, PSVBBN, OSDPS2, PSP2XMB, or an app of yours in its place. A start animation and sound for each style, a quick panel from the top, also in games, and a page of news. Set in the Vita's own Settings.
 - **[SettingsDeploy](settingsdeploy/README.md)**. The menu of VitaDeploy inside the Vita's Settings, with Install HENkaku.
+- **Rt:Newsletter.** What is new in the app and its plugins, in eleven languages.
 - **Options of the plugins.** Home screen (RtLiveArea), boot animation and sound, Quick Menu, QuickLauncher, Sharpscale, LiveArea wave.
 - **Clean the memory.** Folders left behind by titles that are not installed any more.
 

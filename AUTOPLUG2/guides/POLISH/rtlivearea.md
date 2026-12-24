@@ -1,4 +1,4 @@
-# RtLiveArea 1.4
+# RtLiveArea 2.0
 
 ## Do czego służy
 
@@ -46,3 +46,5 @@ W AutoPlugin: Wtyczki Vita > Home screen > **News and descriptions**. Pobiera op
 ## Uwaga
 
 Tylko firmware 3.65. Przy Android, VitaFlix i PSVBBN Engram odpoczywa na ekranie głównym. Po dwóch nieudanych startach wtyczka sama się wyłącza. Jeśli Vita nie startuje, włącz ją trzymając **L**.
+
+Od 2.0 style mają własną stronę (beta, jeszcze niepotwierdzona na konsoli). Aby używać folderów, przenosić lub usuwać aplikacje, wybierz *Original*.

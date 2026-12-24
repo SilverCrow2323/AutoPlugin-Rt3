@@ -24,7 +24,7 @@ local ALL_TABS = { "ALL", "ON", "ESSENTIAL", "HOME", "SCREEN", "PERF", "CONTROLS
 -- How many plugins the list holds, those for single games left out
 function hub_count()
 	local n = 0
-	for i=1, #plugins do if not plugins[i].REMOVE and not game_only(plugins[i]) then n += 1 end end
+	for i=1, #plugins do if not plugins[i].REMOVE and not game_only(plugins[i]) and not lab_hides(plugins[i]) then n += 1 end end
 	return n
 end
 
@@ -33,7 +33,7 @@ function hub_plugins()
 	for i=1, #plugins do
 		local obj = plugins[i]
 		local adrenaline = obj.path == "adrenaline_kernel.skprx" and not files.exists("ux0:app/PSPEMUCFW")
-		if not obj.REMOVE and not adrenaline then
+		if not obj.REMOVE and not adrenaline and not lab_hides(obj) then
 			if not obj.group or __VIEW != 1 then list[#list+1] = obj
 			elseif obj.group.members[1].obj == obj then list[#list+1] = group_row(obj.group) end
 		end

@@ -138,6 +138,45 @@ function readme_useful(text)
     return result != "" and result or nil
 end
 
+-- A box with a coloured edge, a chain of steps, a row of icons
+local TONES = { info = {0,190,230}, ok = {60,210,110}, warn = {255,180,50}, stop = {255,90,90} }
+local function add_block(rows, b)
+    if b.kind == "box" then
+        local lines = {}
+        for i=1, #b.lines do
+            local part = ui.lines((b.lines[i]:gsub("^%s*[%*%-]%s+","• ")),doc_size("text"),820)
+            for k=1, #part do lines[#lines+1] = part[k] end
+        end
+        local head = b.title != "" and ui.lines(b.title,doc_size("heading"),820) or {}
+        rows[#rows+1] = { kind = "box", tone = TONES[b.tone] or TONES.info, head = head, lines = lines, height = #head*doc_step("heading")+#lines*doc_step("text")+26 }
+    elseif b.kind == "flow" then
+        for i=1, #b.lines do
+            local cells = {}
+            for cell in (b.lines[i].."->"):gmatch("(.-)%s*%->%s*") do if cell:match("%S") then cells[#cells+1] = cell:gsub("^%s+","") end end
+            if #cells > 0 then
+                local width, most = math.floor((874-(#cells-1)*34)/#cells), 1
+                for c=1, #cells do cells[c] = ui.lines(cells[c],doc_size("table"),width-20) most = math.max(most,#cells[c]) end
+                rows[#rows+1] = { kind = "flow", cells = cells, width = width, height = most*doc_step("table")+34 }
+            end
+        end
+    elseif b.kind == "icons" then
+        local items = {}
+        for i=1, #b.lines do
+            local path, name = b.lines[i]:match("^%s*([^|]+)|%s*(.-)%s*$")
+            if path then items[#items+1] = { path = path:gsub("%s+$",""), name = name } end
+        end
+        for at=1, #items, 6 do
+            local row, most = {}, 1
+            for i=at, math.min(#items,at+5) do
+                local lines = ui.lines(items[i].name,0.8,136)
+                most = math.max(most,math.min(#lines,3))
+                row[#row+1] = { path = items[i].path, lines = lines }
+            end
+            rows[#rows+1] = { kind = "icons", items = row, height = 96+most*20+12 }
+        end
+    end
+end
+
 local function markdown_rows(markdown, base_dir)
     local rows = {}
     if type(markdown) != "string" or markdown == "" then return rows end
@@ -145,6 +184,7 @@ local function markdown_rows(markdown, base_dir)
     local chart_data = nil
     local fence = string.char(96)..string.char(96)..string.char(96)
     local in_table, table_n = false, 0
+    local block = nil	-- :::box, :::flow and :::icons, up to the line with only :::
     for raw_line in (markdown:gsub("\r\n","\n"):gsub("\r","\n").."\n"):gmatch("(.-)\n") do
         local line = raw_line
         if not line:match("^%s*|") then in_table, table_n = false, 0 end
@@ -158,6 +198,14 @@ local function markdown_rows(markdown, base_dir)
                     chart_data.values[#chart_data.values+1] = {label=label:gsub("^%s+",""):gsub("%s+$",""),value=tonumber(value) or 0}
                 end
             end
+        elseif block then
+            if line:match("^%s*:::%s*$") then add_block(rows,block) block = nil
+            else block.lines[#block.lines+1] = (line:gsub("%*%*(.-)%*%*","%1")) end
+        elseif line:match("^%s*:::box") or line:match("^%s*:::flow") or line:match("^%s*:::icons") then
+            local kind, rest = line:match("^%s*:::(%a+)%s*(.-)%s*$")
+            local tone, title = nil, rest
+            if kind == "box" then tone, title = rest:match("^(%a+)%s*(.*)$") end
+            block = { kind = kind, tone = tone or "info", title = title or "", lines = {} }
         elseif line:match("^%s*:::bar%-chart%s*(.-)%s*$") then
             chart_data = {title=line:match("^%s*:::bar%-chart%s*(.-)%s*$"),values={}}
         elseif line:match("^%s*"..fence) or line:match("^%s*~~~") then
@@ -278,6 +326,41 @@ local function draw_rows(rows, scroll_y, body_x, body_y, body_w, body_h)
                 draw.fillrect(body_x+7,current_y-2,4,row_h-2,row.tint or ui.cyan)
                 for k=1, #row.cells[1] do screen.print(body_x+20,current_y+2+(k-1)*doc_step("table"),row.cells[1][k],doc_size("table"),ui.cyan,0x0,__ALEFT) end
                 for k=1, #row.cells[2] do screen.print(body_x+224,current_y+2+(k-1)*doc_step("table"),row.cells[2][k],doc_size("table"),row.tint or ui.text,0x0,__ALEFT) end
+            elseif row.kind == "box" then
+                local t = row.tone
+                draw.fillrect(body_x+7,current_y,body_w-22,row_h-10,color.new(math.floor(t[1]*0.16),math.floor(t[2]*0.16),math.floor(t[3]*0.16),235))
+                draw.rect(body_x+7,current_y,body_w-22,row_h-10,color.new(t[1],t[2],t[3],120))
+                draw.fillrect(body_x+7,current_y,5,row_h-10,color.new(t[1],t[2],t[3]))
+                local ty = current_y+9
+                for k=1, #row.head do screen.print(body_x+26,ty,row.head[k],doc_size("heading"),color.new(t[1],t[2],t[3]),0x0,__ALEFT) ty = ty+doc_step("heading") end
+                for k=1, #row.lines do screen.print(body_x+26,ty,row.lines[k],doc_size("text"),ui.text,0x0,__ALEFT) ty = ty+doc_step("text") end
+            elseif row.kind == "flow" then
+                local n, fx = #row.cells, body_x+12
+                for c=1, n do
+                    draw.fillrect(fx,current_y,row.width,row_h-14,color.new(10,64,74):a(220))
+                    draw.rect(fx,current_y,row.width,row_h-14,ui.cyan)
+                    local ty = current_y+(row_h-14-#row.cells[c]*doc_step("table"))/2+2
+                    for k=1, #row.cells[c] do screen.print(fx+row.width/2,ty+(k-1)*doc_step("table"),row.cells[c][k],doc_size("table"),ui.text,0x0,__ACENTER) end
+                    fx += row.width
+                    if c < n then
+                        local my = math.floor(current_y+(row_h-14)/2)
+                        draw.fillrect(fx+5,my-1,16,3,ui.magenta)
+                        for k=0, 6 do draw.fillrect(fx+21+k,my-6+k,1,13-2*k,ui.magenta) end
+                    end
+                    fx += 34
+                end
+            elseif row.kind == "icons" then
+                local n = #row.items
+                local slot = math.min(150,math.floor((body_w-30)/n))
+                local ix = body_x+(body_w-slot*n)/2
+                for k=1, n do
+                    local it = row.items[k]
+                    local icon = ui.picture(it.path,80,80) or ui.picture("imgs/nocover.png",80,80)
+                    draw.fillrect(ix+slot/2-44,current_y,88,88,color.black:a(130))
+                    if icon then icon:blit(ix+slot/2-40,current_y+4) end
+                    for l=1, math.min(#it.lines,3) do screen.print(ix+slot/2,current_y+94+(l-1)*20,it.lines[l],0.8,ui.text,0x0,__ACENTER) end
+                    ix += slot
+                end
             elseif row.kind == "chart" then
                 local chart = row.chart or {}
                 local values = chart.values or {}
@@ -610,6 +693,8 @@ function plugin_info(obj, from)
 		-- over the rows that are half way out
 		draw.fillrect(x,y,w,HEAD,color.new(8,14,28))
 		draw.fillrect(x,y+WIN.h-FOOT,w,FOOT,color.new(8,14,28))
+		draw.fillrect(0,0,960,y,color.new(4,8,16))	-- pictures half way out go past the window too
+		draw.fillrect(0,y+WIN.h,960,544-y-WIN.h,color.new(4,8,16))
 		draw.fillrect(x,y+HEAD-3,w,2,ui.line)
 		ui.frame(x,y,w,WIN.h,ui.cyan)
 		if ui.puzzle then ui.puzzle:blit(x+10,y+4) end
@@ -678,3 +763,6 @@ function plugin_info(obj, from)
 		vol_mp3()
 	end
 end
+
+-- The same pages for the news
+doc_page = { rows = markdown_rows, paint = draw_rows, bar = draw_rows_bar, scroll = update_document_scroll }

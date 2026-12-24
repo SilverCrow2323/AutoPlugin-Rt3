@@ -1,4 +1,4 @@
-# RtLiveArea 1.4
+# RtLiveArea 2.0
 
 ## できること
 
@@ -46,3 +46,5 @@ AutoPluginの Vitaプラグイン > Home screen > **News and descriptions** で�
 ## 注意
 
 ファームウェア3.65専用。Android、VitaFlix、PSVBBNではホーム画面でEngramが休止します。起動が2回続けて完了しないとプラグインは自動で無効になります。起動しないときは **L** を押しながら電源を入れてください。
+
+2.0からスタイルは専用のページに表示されます(ベータ版、実機では未確認)。フォルダーやアプリの移動・削除は *Original* で行ってください。

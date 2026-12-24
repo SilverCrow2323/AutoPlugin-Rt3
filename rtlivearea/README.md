@@ -1,6 +1,6 @@
 # RtLiveArea
 
-A plugin that gives the PS Vita (firmware 3.65) another home screen, with a quick panel from the top and a page of news. Options are in Sony's Settings. **Version 1.4. 1.2 has run on a PS Vita 1000 (OLED), 3.65 Ensō; what came after has only passed the tests on a PC and on an emulated ARM CPU.**
+A plugin that gives the PS Vita (firmware 3.65) another home screen, with a quick panel from the top and a page of news. Options are in Sony's Settings. **Version 2.0.1, a beta. 1.2 has run on a PS Vita 1000 (OLED), 3.65 Ensō; the page of its own, new in 2.0, has only passed the tests on a PC and on an emulated ARM CPU.**
 
 ![The styles](../docs/images/styles.png)
 
@@ -66,6 +66,10 @@ SceShell keeps its bubbles, its 3-4-3 grid, folders, order and edit mode. Each f
 | `src/main.c` | Start, safety, settings |
 
 Settings: `ur0:data/rtlivearea/config.txt`, one `key=value` for each line, read again every second. `style`: 0 the Vita's own, 2 Android, 3 VitaFlix, 4 PSVBBN, 5 PSP2XMB, 6 the app in `launcher`, 7 OSDPS2. The others are numbers, with their limits in `FIELDS` (`src/config.c`). The views of 1.3's Custom style are still in `src/layout.c`: Android uses one, the rest is only reached by the tests.
+
+## Its own page
+
+As [psp2xmb](https://github.com/originalflava/psp2xmb) by originalflava showed: a Paf plugin loaded while SceShell starts opens a page above the home screen (`page/rtlivearea.xml`, built by `page/build.py` into `src/page_rco.c`). The technique is theirs, the code is ours. SceShell's bubbles are hidden once, while that page shows. If it cannot be opened, or the last start stopped there, the styles are drawn on SceShell's own page as in 1.4.
 
 ## Safety
 

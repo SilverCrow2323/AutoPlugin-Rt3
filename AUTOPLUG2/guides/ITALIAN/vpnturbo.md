@@ -8,7 +8,7 @@ Fa passare tutta la rete della Vita, giochi compresi, da un tuo server VPN. Non 
 
 1. Installa il plugin con tutti i suoi file.
 2. Copia il .conf in ux0:data/vita-turbo-vpn/profiles/
-3. In AutoPlugin: Strumenti Vita > VPN, scegli il profilo.
+3. In AutoPlugin: Rt:Vita Toolset > VPN, scegli il profilo.
 4. Riavvia la Vita.
 5. Accendi VPN Enabled in Impostazioni > Rete > VPN Settings.
 
@@ -22,6 +22,6 @@ Fa passare tutta la rete della Vita, giochi compresi, da un tuo server VPN. Non 
 
 ## Attenzione
 
-Sperimentale: provata dal suo autore solo su firmware 3.60. Dopo ogni riavvio è spenta. Niente gioco ad hoc mentre è accesa. Se la rete non va più: Strumenti Vita > VPN > La rete non va più. Il .conf contiene la tua chiave privata: non darlo a nessuno.
+Sperimentale: provata dal suo autore solo su firmware 3.60. Dopo ogni riavvio è spenta. Niente gioco ad hoc mentre è accesa. Se la rete non va più: Rt:Vita Toolset > VPN > La rete non va più. Il .conf contiene la tua chiave privata: non darlo a nessuno.
 
 Se la Vita non si avvia, accendila tenendo premuto L: i plugin di config.txt vengono saltati.

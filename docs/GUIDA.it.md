@@ -48,7 +48,8 @@ Chiede sempre prima per i file mancanti, i nomi di sezione insoliti, un plugin c
 | **Plugin Vita** | Lista, installer di plugin, aggiornamenti; Plugins Manager; opzioni di Quick Menu, avvio e LiveArea, schermo e velocità, SD2Vita |
 | **Plugin per i giochi** | I tuoi giochi con i loro plugin, e tutti i plugin fatti per un gioco |
 | **Plugin PSP** | Plugin per Adrenaline |
-| **Strumenti Vita** | App e installer, 661.PBP per Adrenaline, PKGj; gestore di giochi e app, pulizia |
+| **Rt:Newsletter** | Le novità dell'app e dei suoi plugin |
+| **Rt:Vita Toolset** | La bottega delle app (app, installer e store), 661.PBP per Adrenaline, PKGj; gestore di giochi e app, pulizia |
 | **Config e avvio** | Editor, controllo, conflitti; Tai Zeppelin e backup; boot_config.txt |
 | **Impostazioni** | Lingua e testo, stile, plugin, file |
 
@@ -95,7 +96,7 @@ Scegli un plugin e premi X. Se è per un solo gioco, l'app chiede quale. `config
 
 **AutoPlugin si aggiorna da sola.** All'avvio cerca su GitHub una versione più nuova. Se c'è la scarica, controlla ogni file, la installa e si riavvia. Il tasto indietro durante il download rimanda al giorno dopo. Se la console si spegne a metà, alla riapertura riprende da dove era.
 
-**Anche le app.** Una volta al giorno le app installate da *Strumenti Vita* vengono portate all'ultima versione. Per quelle che avevi già, l'app chiede una volta sola. Restano a mano Adrenaline (nella sua cartella c'è il firmware PSP) e le app che chiedono conferma prima di installarsi. Tutto si spegne in *Impostazioni > Aggiornamenti*, dove c'è anche *Aggiorna tutto adesso*.
+**Anche le app.** Una volta al giorno le app installate da *Rt:Vita Toolset* vengono portate all'ultima versione. Per quelle che avevi già, l'app chiede una volta sola. Restano a mano Adrenaline (nella sua cartella c'è il firmware PSP) e le app che chiedono conferma prima di installarsi. Tutto si spegne in *Impostazioni > Aggiornamenti*, dove c'è anche *Aggiorna tutto adesso*.
 
 ## Plugin PSP
 

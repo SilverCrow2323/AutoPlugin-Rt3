@@ -11,7 +11,7 @@ class App(Vita):
         if standard:
             for r in re.findall(r'\["(.+?)"\]',open(app+'/plugins/files.lua').read()): os.remove(app+'/resources/'+r)
         s.app_clean=set(os.listdir(app+'/resources/plugins'))
-        super().__init__(app,s.tmp[1]); s.keys=[]; s.shots={}; s.img=None; s.want=None; s.answers={}; s.page=None; s.answer=1
+        super().__init__(app,s.tmp[1]); s.keys=[]; s.shots={}; s.img=None; s.want=None; s.answers={}; s.page=None; s.answer=1; s.first=False
         s.draw=draw; s.boot(config,lang,model,fw,games,files)
     def close(s):
         for t in s.tmp: shutil.rmtree(t,ignore_errors=True)
@@ -104,7 +104,7 @@ class App(Vita):
         for f in ('scripts/language.lua','scripts/commons.lua','scripts/report.lua','scripts/scroll.lua','addons/motion.lua','scripts/ui.lua','scripts/sfx.lua','scripts/tai.lua'):
             s.run(f)
         s.lua.execute('__PATH_INI="ux0:data/AUTOPLUGRT/config.ini" ui.load() snow=false tai.load()')
-        for f in ('scripts/psvita/menu_psvita.lua','scripts/extras/menu_extras.lua','scripts/psp/psp.lua','scripts/settings/menu_settings.lua','scripts/extras/downloads.lua','scripts/extras/apps.lua','scripts/update.lua','scripts/extras/appmanager.lua','scripts/extras/care.lua','scripts/extras/vpn.lua'): s.run(f)
+        for f in ('scripts/psvita/menu_psvita.lua','scripts/extras/menu_extras.lua','scripts/psp/psp.lua','scripts/settings/menu_settings.lua','scripts/extras/downloads.lua','scripts/extras/apps.lua','scripts/update.lua','scripts/extras/appmanager.lua','scripts/extras/care.lua','scripts/extras/vpn.lua','scripts/extras/newsfiles.lua','scripts/extras/newsletter.lua'): s.run(f)
         s.lua.execute('snow=false img2splashbin=function() end')
     def start(s,keys=()):
         """Runs script.lua itself, like the Vita does; the thread gets a Lua state of its own."""
@@ -118,6 +118,9 @@ class App(Vita):
         s.g['SPAWN']=spawn
         # the end of the buttons comes out of the guard of report.lua like closing the app does
         s.lua.execute('xpcall=function(f) f() return true end')
+        # the answers of os.message come from the test, whatever window the app puts in its place
+        s.lua.execute('do local m,d=os.message,os.dialog if m then os.message,os.dialog=nil,nil setmetatable(os,{__index={message=m,dialog=d},__newindex=function(t,k,v) if k~="message" and k~="dialog" then rawset(t,k,v) end end}) end end')
+        if not s.first: s.lua.execute('INI["LOOK/lab"]=INI["LOOK/lab"] or "1" for l in io.lines("news/index.txt") do local id,rev=l:match("^([^|]+)|[^|]+|(%d+)") INI["NEWS/"..id]=rev end')
         s.lua.execute('if INI["LOOK/intro"]==nil then INI["LOOK/intro"]="0" end files.read,files.write=nil,nil thread={new=function(p) SPAWN(p) return {geterror=function() end} end} change,ReloadConfig=nil,nil')
         return s.play('dofile("script.lua")',list(keys))
     def play(s,call,keys):

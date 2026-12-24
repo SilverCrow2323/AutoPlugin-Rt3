@@ -1,4 +1,4 @@
-# RtLiveArea 1.4
+# RtLiveArea 2.0
 
 ## What it is for
 
@@ -46,3 +46,5 @@ In AutoPlugin: Vita plugins > Home screen > **News and descriptions**. It downlo
 ## Careful
 
 Firmware 3.65 only. With Android, VitaFlix and PSVBBN Engram rests while you are on the home screen. After two starts that do not finish the plugin turns itself off. If the Vita does not start, hold **L** while turning it on.
+
+From 2.0 the styles have a page of their own (beta, not confirmed on a console yet). For folders, and to move or delete apps, choose *Original*.

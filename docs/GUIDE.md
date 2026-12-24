@@ -46,7 +46,8 @@ It always asks about missing files, unusual section names, a plugin loaded by bo
 | **Vita plugins** | List, plugin installers, updates; plugins manager; options of the Quick Menu, start and LiveArea, screen and speed, SD2Vita |
 | **Plugins by game** | Your games with their plugins, and all the plugins made for a game |
 | **PSP plugins** | Plugins for Adrenaline |
-| **Vita tools** | Apps and installers, 661.PBP for Adrenaline, PKGj; games and app manager, cleaning |
+| **Rt:Newsletter** | What is new in the app and its plugins |
+| **Rt:Vita Toolset** | Apps and installers, 661.PBP for Adrenaline, PKGj; games and app manager, cleaning |
 | **Config & boot** | Editors, check, conflicts; Tai Zeppelin and backups; boot_config.txt |
 | **Settings** | Language and text, look, plugins, files |
 
@@ -93,7 +94,7 @@ Choose a plugin and press Cross. If it is for one game, the app asks which. `con
 
 **AutoPlugin updates itself.** At start it looks for a newer version on GitHub. If there is one it downloads it, checks every file, installs it and restarts. The back button during the download puts it off to the next day. If the console goes off half way, it goes on from there the next time you open it.
 
-**The apps too.** Once a day the apps installed from *Vita tools* are brought to their latest version. About the ones you already had, the app asks once. Adrenaline (its folder holds the PSP firmware) and the apps that ask before installing are left to you. *Settings > Updates* turns all this off, and has *Update everything now*.
+**The apps too.** Once a day the apps installed from *Rt:Vita Toolset* are brought to their latest version. About the ones you already had, the app asks once. Adrenaline (its folder holds the PSP firmware) and the apps that ask before installing are left to you. *Settings > Updates* turns all this off, and has *Update everything now*.
 
 ## PSP plugins
 

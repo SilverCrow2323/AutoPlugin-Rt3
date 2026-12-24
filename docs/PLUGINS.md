@@ -4,7 +4,7 @@
 
 > Written by `scripts/release/make_docs.py`: do not edit it by hand.
 
-**257** PS Vita plugins, **32** PSP plugins for Adrenaline and **44** apps and installers. A plugin in this list may not suit
+**257** PS Vita plugins, **32** PSP plugins for Adrenaline and **45** apps and installers. A plugin in this list may not suit
 every firmware or model: the app checks the known limits and conflicts before it installs anything. *Older* means that a better version is in the list too.
 
 ## PS Vita
@@ -388,13 +388,14 @@ Downloaded from their authors when you choose them.
 | [PSP2 GameOS](https://github.com/shoui520/PSP2-GameOS) | shoui520 | A stripped system that leaves games more memory. For developers |
 | [psp2wpp reload](https://github.com/Princess-of-Sleeping/psp2wpp-reload) | Princess of Sleeping | You can reload waveparam.txt while editing txt while editing txt |
 | [PSV Cleaner](https://github.com/theheroGAC/PSV-Cleaner) | theheroGAC | Clears caches, crash dumps and what removed games left behind |
+| [PSVita Alive Store](https://github.com/VegettoSan/PSVitaAlive) | VegettoSan | PSVita Alive: a store of homebrew for the Vita, on the console |
 | [Real Package Installer](https://github.com/LiEnby/real-package-installer) | Li | Installs PKG files copied to the memory card |
 | [Return to Launcher](https://github.com/jimbob4000/Vita-Return-to-Launcher) | jimbob4000 | Reopens your launcher when a game closes |
 | [ShaRKBR33D](https://github.com/Rinnegatamante/ShaRKBR33D) | Rinnegatamante | Extracts libshacccg.suprx, needed by many ports and homebrew |
 | [Tailvita MCP](https://github.com/liambsulliva/tailvita-mcp) | liambsulliva | The Vita on your Tailscale network, for vitacompanion |
 | [TLS Fixer](https://github.com/devnoname120/vita_tls_fixer) | devnoname120 | TLS 1.2/1.3 for browser and system. It replaces iTLS and changes system modules. |
 | [Tweaks Reborn](https://github.com/chazzarchibald-ops/vita-tweaks-plugins) | chazzarchibald-ops | Hidden options and plugin switches in Settings |
-| [Vita Turbo VPN](https://github.com/juanjsebgarcia/vita-turbo-vpn) | juanjsebgarcia | The app of Vita Turbo VPN. Not needed: the profile can also be chosen in Vita tools > VPN |
+| [Vita Turbo VPN](https://github.com/juanjsebgarcia/vita-turbo-vpn) | juanjsebgarcia | The app of Vita Turbo VPN. Not needed: the profile can also be chosen in Rt:Vita Toolset > VPN |
 | [vita-bootanim](https://github.com/SKGleba/VitaTools) | SKGleba | Original boot animation installer. You can also use Customize. |
 | [VitaBright LUT Editor](https://github.com/devnoname120/vitabright-lut-editor) | devnoname120 | Edits the brightness table of VitaBright |
 | [VitaCockpit](https://github.com/ghostmeson/vitacockpit) | ghostmeson | System dashboard and config.txt viewer |

@@ -499,6 +499,41 @@ class Look(Base):
                 v.play('popup_menu(LONG,{LONG,"a","b"})',['','cancel']); v.lua.execute('L={} for i=1,24 do L[i]="riga "..i end'); v.play('popup_menu("x",L)',['down']*23+['','cancel'])
                 v.play('popup_menu(T("HUB_MARKED",3),{T("HUB_INSTALL"),T("HUB_UNINSTALL"),T("HUB_TURN_ON"),T("HUB_TURN_OFF"),T("HUB_UNMARK")})',['','cancel'])
             self.assertEqual(list(v.g.BAD.values()),[],lang)
+    def test_messages_hold_their_text(self):
+        """Our windows in place of the engine's: every text of the app, in every language and size, inside its window"""
+        import glob
+        for f in sorted(glob.glob(ROOT+'/AUTOPLUG2/lang/*.lua')):
+            lang=os.path.basename(f)[:-4]
+            if lang=='Langdatabase': continue
+            v=App(BASE,lang=lang,draw=True); self.addCleanup(v.close)
+            v.lua.execute('''BAD={} WIN=nil local p,b,fl=UI.text,ui.window,screen.flip
+                ui.window=function(x,y,w,h,l) WIN={x,y,x+w,y+h} if x<0 or y<0 or x+w>960 or y+h>544 then BAD[#BAD+1]="window "..y.." "..h end return b(x,y,w,h,l) end
+                UI.text=function(x,y,t,z,c,al,w) if WIN then local tw=UI.width(t,z) local l=al==1 and x-tw/2 or al==2 and x-tw or x if l<WIN[1] or l+tw>WIN[3] or y<WIN[2] or y+17*z>WIN[4] or t:find("%.%.%.$") and CUT then BAD[#BAD+1]=t end end return p(x,y,t,z,c,al,w) end
+                screen.flip=function() WIN=nil return fl() end''')
+            texts=[t for k,t in v.g.LANGUAGE.items() if isinstance(t,str) and len(t)>150][:14]
+            for size in (90,130):
+                v.lua.execute(f'ui.size={size}'); v.play('warning_page()',['','accept']); v.play('INI["LOOK/lab"]="" lab_ask()',['','accept'])
+                for t in texts: v.g.TXT=t; v.play('ui.message(TXT,1)',['']*14+['down','accept'])
+                v.g.TXT='riga molto lunga '*200; v.play('R=ui.message(TXT,1)',['']*14+['down']*5+['cancel']); self.assertEqual(v.g.R,0)
+            self.assertEqual(list(v.g.BAD.values()),[],lang)
+    def test_newsletter(self):
+        d=ROOT+'/AUTOPLUG2/news/'; ids=[l.split('|')[0] for l in open(d+'index.txt')]; langs=[x for x in os.listdir(d) if os.path.isdir(d+x) and x!='images']; self.assertEqual(len(langs),11)
+        for l in langs:
+            self.assertEqual(sorted(os.listdir(d+l)),sorted(i+'.md' for i in ids),l)
+            v=self.app(lang=l); v.lua.execute('INI["NEWS/x"]="1"'); self.assertEqual(v.g.news_unread(),len(ids)); v.play('news_page()',['','accept']+['']*16+['down','r','','r','','down','cancel','','cancel']); self.assertEqual(v.g.news_unread(),len(ids)-3,l)
+        for l in open(d+'index.txt'): self.assertTrue(os.path.exists(ROOT+'/AUTOPLUG2/'+l.split('|')[3]))
+        for f in ids:
+            for p in re.findall(r'\(screenshots/([^)]+)\)',open(d+'ITALIAN/'+f+'.md',encoding='utf-8').read()): self.assertTrue(os.path.exists(ROOT+'/screenshots/'+p),p)
+    def test_news_from_the_net(self):
+        v=self.app(); base='https://raw.githubusercontent.com/SilverCrow2323/AutoPlugin-Rt3/master/AUTOPLUG2/news/'; mine=open(ROOT+'/AUTOPLUG2/news/index.txt').read()
+        v.answers[base+'index.txt']=('new-one|2027-01-02|1|imgs/nocover.png|APP\n'+mine).encode(); v.answers[base+'ITALIAN/new-one.md']='# Una nuova\n\nRiga\n\n:::box ok X\nciao\n:::\n'.encode()
+        self.assertTrue(v.g.news_fetch()); self.assertFalse(v.g.news_fetch()); v.write('ux0:data/AUTOPLUGRT/updates/news.txt','1'); v.play('news_poll()',['']*16+['cancel']+['']*12)
+        self.assertEqual(v.g.news_list()[1].id,'new-one'); self.assertEqual(v.lua.eval('INI["NEWS/new-one"]'),'1'); v.play('news_poll()',[''])
+        v=self.app(); v.answers[base+'index.txt']=b'../../x|2027-01-02|1|a|APP\nlost|2027-01-02|1|a|APP\n'; v.g.news_fetch(); self.assertNotIn('lost',[n.id for n in v.g.news_list().values()])  # a text that cannot be had: the list stays as it was
+    def test_first_start(self):
+        v=self.app(); v.first=True; self.assertEqual(v.start(['','accept','','cancel']+['']*20+['cancel']+['']*12+['']),'open'); self.assertEqual(v.lua.eval('INI["LOOK/lab"]'),'0'); self.assertEqual(v.lua.eval('INI["NEWS/3.0.6"]'),'1')
+        v=self.app(BASE+'ur0:tai/rtlivearea.suprx\n',files=['ur0:tai/rtlivearea.suprx']); n=v.g.hub_count(); v.g.lab_set(False); self.assertLess(v.g.hub_count(),n); names=[p.path for p in v.g.hub_plugins().values() if not p.isgroup]+[m.obj.path for g in v.g.GROUPS.values() for m in g.members.values()]
+        self.assertIn('rtlivearea.suprx',names); self.assertNotIn('vitc.skprx',names); v.g.lab_set(True); self.assertEqual(v.g.hub_count(),n)
     def test_percentage(self):
         v=self.app(); v.lua.execute('P={} local p=screen.print screen.print=function(x,y,t,...) if tostring(t):find(" %%$") then P[#P+1]=t end return p(x,y,t,...) end onNetGetFile(200,50,1) onNetGetFile(0,50,1) onNetGetFile(nil,nil,nil) ui.step(1,4,"a") onNetGetFile(100,50,1) onExtractFiles(10,5,"f",100,100) ui.step() onExtractFiles(0,0,"f",0,0) onAppInstall(3,1,1,"f",10,9)')
         self.assertEqual(list(v.g.P.values()),['25 %','25 %','38 %','50 %','90 %'])

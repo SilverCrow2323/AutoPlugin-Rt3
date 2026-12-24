@@ -12,6 +12,18 @@ local function find(key)
 	return nil
 end
 
+-- What is still being tried (lab = true in the lists) shows only to who wants it, or has it installed
+function lab_on() return ini.read(__PATH_INI,"LOOK","lab","1") == "1" end
+function lab_hides(obj)
+	if not obj.lab or lab_on() then return false end
+	if obj.isgroup or not plugin_look then return false end
+	return plugin_look(obj) == "off"
+end
+function lab_set(on)
+	ini.write(__PATH_INI,"LOOK","lab",on and "1" or "0")
+	groups_build()
+end
+
 -- Links the records of the list to their group; run again when the list changes
 function groups_build()
 	for i=1, #plugins do plugins[i].group = nil end
@@ -24,7 +36,7 @@ function groups_build()
 			-- of the two "screen off" builds only the one for this console
 			local oled = hw.model() == "Vita Fat"
 			local other = obj and ((obj.path == "udcd_uvc_lcd_off.skprx" and oled) or (obj.path == "udcd_uvc_oled_off.skprx" and not oled))
-			if obj and not obj.REMOVE and not other then
+			if obj and not obj.REMOVE and not other and not lab_hides(obj) then
 				obj.group = group
 				group.members[#group.members+1] = { key = it.key, obj = obj, x = it.x, needs = it.needs, alone = it.alone, no = it.no, note = it.note }
 			end

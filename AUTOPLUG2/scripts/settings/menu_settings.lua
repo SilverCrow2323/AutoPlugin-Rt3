@@ -66,7 +66,7 @@ function menu_settings()
 				ini.write(__PATH_INI,"LOOK","sfx",tostring(sfx.level))
 				sfx.play("ok")
 			end },
-			{ text = T("RT_SET_SNOW"), value = yes(ini.read(__PATH_INI,"LOOK","snow","1") == "1"), funct = function ()
+			{ text = T("RT_SET_SNOW"), desc = T("RT_SET_SNOW_DESC"), value = yes(ini.read(__PATH_INI,"LOOK","snow","1") == "1"), funct = function ()
 				local on = ini.read(__PATH_INI,"LOOK","snow","1") != "1"
 				ini.write(__PATH_INI,"LOOK","snow",on and "1" or "0")
 				snow = on and month == 12 and day >= 20 and day <= 25
@@ -74,7 +74,9 @@ function menu_settings()
 			{ text = T("RT_SET_WARNING"), desc = T("RT_SET_WARNING_DESC"), value = yes(warn), funct = function ()
 				ini.write(__PATH_INI,"WARNING","hide",warn and "1" or "0")
 			end },
+			{ text = T("RT_NEWS"), desc = T("RT_NEWS_DESC"), value = tostring(#news_list()), funct = news_page },
 			{ head = T("RT_PLUGINS"), icon = ICON.options },
+			{ text = T("RT_SET_LAB"), desc = T("RT_SET_LAB_DESC"), value = yes(lab_on()), funct = function () lab_set(not lab_on()) end },
 			{ text = T("RT_VIEW"), desc = T("RT_VIEW_DESC"), value = view_name(), funct = view_next },
 			{ text = T("RT_ORDER"), desc = T("RT_ORDER_DESC"), value = order_name(), funct = order_next },
 			{ text = T("RT_SET_UPDATE"), desc = T("MENU_SETTINGS_AUTOUPDATE_DESC"), value = yes(__UPDATE == 1), funct = function ()

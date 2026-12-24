@@ -1,0 +1,5 @@
+3.0.6|2026-12-24|1|news/images/app.png|APP
+rtlivearea-2.0.1|2026-12-24|1|news/images/rtlivearea.png|LAB
+settingsdeploy-1.0|2026-12-23|1|news/images/settingsdeploy.png|PLUGIN
+taizeppelin-1.2|2026-12-23|1|news/images/zeppelin.png|PLUGIN
+3.0.0|2026-12-22|1|news/images/app.png|APP

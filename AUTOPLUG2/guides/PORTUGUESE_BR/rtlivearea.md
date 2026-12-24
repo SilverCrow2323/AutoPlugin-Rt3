@@ -1,4 +1,4 @@
-# RtLiveArea 1.4
+# RtLiveArea 2.0
 
 ## Para que serve
 
@@ -46,3 +46,5 @@ No AutoPlugin: Plugins Vita > Home screen > **News and descriptions**. Baixa as 
 ## Atenção
 
 Somente firmware 3.65. Com Android, VitaFlix e PSVBBN o Engram descansa na tela inicial. Depois de duas inicializações incompletas o plugin se desliga. Se o Vita não ligar, segure **L** ao ligar.
+
+A partir da 2.0 os estilos têm uma página própria (beta, ainda não confirmada no console). Para pastas, e para mover ou apagar apps, escolha *Original*.

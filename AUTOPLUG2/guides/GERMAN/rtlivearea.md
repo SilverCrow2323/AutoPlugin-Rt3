@@ -1,4 +1,4 @@
-# RtLiveArea 1.4
+# RtLiveArea 2.0
 
 ## Wofür es da ist
 
@@ -46,3 +46,5 @@ In AutoPlugin: Vita-Plugins > Home screen > **News and descriptions**. Lädt Spi
 ## Achtung
 
 Nur Firmware 3.65. Bei Android, VitaFlix und PSVBBN pausiert Engram auf dem Startbildschirm. Nach zwei abgebrochenen Starts schaltet sich das Plugin ab. Startet die Vita nicht, beim Einschalten **L** halten.
+
+Ab 2.0 haben die Stile eine eigene Seite (Beta, noch nicht auf einer Konsole bestätigt). Für Ordner und um Apps zu verschieben oder zu löschen, *Original* wählen.

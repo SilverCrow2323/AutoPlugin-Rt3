@@ -32,6 +32,7 @@ if files.exists("ux0:data/AUTOPLUGRT/updates/apply.lua") then
 end
 files.delete("ux0:data/AUTOPLUGRT/updates/self.txt")
 files.delete("ux0:data/AUTOPLUGRT/updates/apps.txt")
+files.delete("ux0:data/AUTOPLUGRT/updates/news.txt")
 
 PLUGINS_PORT = channel.new("PLUGINS_PORT")
 cont_global = atomic.new(0)
@@ -65,6 +66,7 @@ dofile("scripts/commons.lua")
 dofile("scripts/report.lua")
 dofile("scripts/scroll.lua")
 dofile("scripts/ui.lua")
+os.message, os.dialog = ui.message, ui.dialog	-- the engine's own windows let long texts out
 dofile("scripts/sfx.lua")
 ui.load()
 
@@ -155,26 +157,16 @@ dofile("scripts/extras/apps.lua")
 dofile("scripts/update.lua")
 dofile("scripts/extras/appmanager.lua")
 dofile("scripts/extras/care.lua")
+dofile("scripts/extras/newsfiles.lua")
+dofile("scripts/extras/newsletter.lua")
 dofile("scripts/extras/vpn.lua")
 
 -- Shown after the logo until the user asks not to see it again
 if ini.read(__PATH_INI,"WARNING","hide","0") != "1" then
-	buttons.interval(10,6)
-	while true do
-		ui.read()
-		ui.back()
-		draw.fillrect(110,70,740,404,ui.panel)
-		draw.rect(110,70,740,404,ui.magenta)
-		draw.fillrect(110,70,740,46,ui.magenta)
-		screen.print(480,84,T("RT_WARN_TITLE"),1.1,color.white,0x0,__ACENTER)
-		local y = 126
-		for i=1, 6 do y += ui.wrap(130,y,T("RT_WARN_"..i),0.95,i == 6 and ui.amber or ui.text,__ALEFT,700,3) + (ui.size > 100 and 6 or 16) end
-		draw_keys({ {saccept,T("RT_WARN_OK")}, {__SQUARE,T("RT_WARN_HIDE")} },150,436)
-		screen.flip()
-		if buttons.accept then break end
-		if buttons.square then ini.write(__PATH_INI,"WARNING","hide","1") break end
-	end
+	warning_page()
 end
+lab_ask()
+news_start()
 
 care_start()
 check_start()

@@ -1,4 +1,4 @@
-# RtLiveArea 1.4
+# RtLiveArea 2.0
 
 ## 용도
 
@@ -46,3 +46,5 @@ AutoPlugin의 Vita 플러그인 > Home screen > **News and descriptions** 에서
 ## 주의
 
 펌웨어 3.65 전용. Android, VitaFlix, PSVBBN에서는 홈 화면에서 Engram이 쉽니다. 두 번 연속 시작이 끝나지 않으면 플러그인이 스스로 꺼집니다. Vita가 켜지지 않으면 **L** 을 누른 채 켜세요.
+
+2.0부터 스타일은 자체 페이지에 표시됩니다(베타, 아직 콘솔에서 확인되지 않음). 폴더를 쓰거나 앱을 옮기고 지우려면 *Original* 을 선택하세요.

@@ -1,4 +1,4 @@
-# RtLiveArea 1.4
+# RtLiveArea 2.0
 
 ## A cosa serve
 
@@ -46,3 +46,5 @@ In AutoPlugin: Plugin Vita > Schermata principale > **Notizie e descrizioni**. S
 ## Attenzione
 
 Solo firmware 3.65. Con Android, VitaFlix e PSVBBN Engram si mette in pausa finché sei sulla home. Se due avvii non arrivano in fondo il plugin si spegne da solo. Se la Vita non parte, accendila tenendo premuto **L**.
+
+Dalla 2.0 gli stili hanno una pagina propria (beta, non ancora confermata su console). Per le cartelle, e per spostare o eliminare app, scegli *Originale*.

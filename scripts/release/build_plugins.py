@@ -8,7 +8,7 @@ from pathlib import Path
 ROOT=Path(__file__).resolve().parents[2]; APP=ROOT/'AUTOPLUG2'
 PLUGINS={
     'taizeppelin':dict(name='Tai Zeppelin',guide='taizeppelin.md',readme='zeppelin/README.md',licence='zeppelin/LICENSE',tried='Tested and working on a PS Vita 1000 (OLED), firmware 3.65 Ensō, also during the start.'),
-    'rtlivearea':dict(name='RtLiveArea',guide='rtlivearea.md',readme='rtlivearea/README.md',licence='rtlivearea/LICENSE',tried='1.2 has run on a PS Vita 1000 (OLED), firmware 3.65 Ensō. **What came after has only passed the tests on a PC.**'),
+    'rtlivearea':dict(name='RtLiveArea',guide='rtlivearea.md',readme='rtlivearea/README.md',licence='rtlivearea/LICENSE',tried='1.2 has run on a PS Vita 1000 (OLED), firmware 3.65 Ensō. **2.0.1 is a beta: its new page has only passed the tests on a PC and on an emulated ARM CPU.**'),
     'settingsdeploy':dict(name='SettingsDeploy',guide='settingsdeploy.md',readme='settingsdeploy/README.md',licence='settingsdeploy/LICENSE',tried='Tested and working on a PS Vita 1000 (OLED), firmware 3.65 Ensō.'),
 }
 def record(key):

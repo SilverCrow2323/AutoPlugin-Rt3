@@ -70,8 +70,8 @@ Every plugin of the list is installed and removed on a simulated console. What i
 ## Build
 
 ```sh
-python3 scripts/release/build_vpk.py --version 3.0.5 --edition standard --output dist
-python3 scripts/release/build_vpk.py --version 3.0.5 --edition full --output dist
+python3 scripts/release/build_vpk.py --version 3.0.6 --edition standard --output dist
+python3 scripts/release/build_vpk.py --version 3.0.6 --edition full --output dist
 ```
 
 The Standard edition leaves out the plugin files listed in `AUTOPLUG2/plugins/files.lua` and downloads them from the `master` branch: publish the sources before a Standard VPK. `sce_sys/package` must not exist, because a `head.bin` with another Title ID stops the install at 99%.
@@ -90,6 +90,10 @@ Set `VERSION` in `.github/workflows/release-vita.yml`, write `docs/RELEASE_NOTES
 - records with a menu of their own, or files that are missing, are only listed in the report.
 
 It commits only when the tests pass. `scripts/release/upstream.json` remembers what has been seen, so a plugin removed here does not come back.
+
+## News
+
+`AUTOPLUG2/news/index.txt` has one line for each, the newest first: `id|date|revision|icon|kind` (`APP`, `PLUGIN` or `LAB`). The texts are `AUTOPLUG2/news/<LANGUAGE>/<id>.md`: a title, a line that sums it up, the rest. Besides Markdown there are `:::box info|ok|warn|stop Title`, `:::flow` with `A -> B -> C`, `:::icons` with `picture|name` and `:::bar-chart`, each closed by `:::`. Pictures go in `screenshots/`. A push to `master` is enough: the app downloads what it does not have. Raise the revision to show one again.
 
 ## Self update
 

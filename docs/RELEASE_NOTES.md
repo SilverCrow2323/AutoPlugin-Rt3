@@ -1,4 +1,4 @@
-Tested and working on a PS Vita 1000 (OLED), firmware 3.65 Ensō, with SD2Vita. Copy `ur0:tai/config.txt` to a PC first.
+Tested and working on a PS Vita 1000 (OLED), firmware 3.65 Ensō, with SD2Vita, up to 3.0.5. What is new in 3.0.6 has only been tried in a simulator so far. Copy `ur0:tai/config.txt` to a PC first.
 
 | File | |
 | --- | --- |
@@ -9,6 +9,15 @@ Same app, same Title ID `RTAP00001`: one replaces the other. [User guide](https:
 
 ## New
 
+- **Rt:Newsletter**, a page of news in eleven languages, with tables, diagrams, boxes and pictures. The latest one opens by itself, once. News can arrive without a new version of the app.
+- **Menus**: a line under every entry, and a panel at the bottom with its full description.
+- **Rt:Vita Toolset** is the new name of *Vita tools*.
+- **What is experimental**: at the first start the app asks whether to show it. It can be changed in *Settings*. What is installed always shows.
+- **Windows**: messages and questions have windows of our own, where long texts get smaller or scroll. The engine's let them out.
+- **RtLiveArea 2.0.1** (beta): the styles are drawn on a page of their own, as psp2xmb by originalflava does, and the Vita's bubbles are only put away while it is there. More room for icons. The new page has only passed the tests on a PC and on an emulated CPU. If it cannot be opened, the way of 1.4 comes back by itself. For folders, and to move or delete apps, choose *Original*.
+- **The App Workshop** is the new name of *Apps & installers*, in *Rt:Vita Toolset*.
+- **PSVita Alive Store** by VegettoSan among the apps.
+- **SettingsDeploy** and **Tai Zeppelin** work on a PS Vita 1000 (OLED), 3.65 Ensō. The guide says what to check when SettingsDeploy's entry is not there.
 - **Build Boot** is gone: Tai Zeppelin already chooses the memory at start. Who installed it: AutoPlugin takes its line out of `config.txt` when it opens.
 - **Boot animation & sound**: Square shows a preview of each animation and plays each sound. *Preview of the whole start* shows animation, warning and sound together.
 - **Custom Warning** has a page: under the entry to write it, a box as large as the text shows the one in use.
@@ -21,7 +30,6 @@ Same app, same Title ID `RTAP00001`: one replaces the other. [User guide](https:
 - **SettingsDeploy**, a new plugin: the menu of VitaDeploy inside the Vita's Settings, with Install HENkaku.
 - New among the apps: VitaDeploy, Emu4Vita++.
 - **Details of a plugin**: the *Guide* button is gone, there and in the menu of the plugin. The guide was already on that page.
-- None of these new parts has been tried on a console yet.
 - *Vita Discover*: fourteen sources, Italian ones too, each on or off in *Theme & Background > Home Screen*. AutoPlugin can download news and descriptions when the Vita cannot.
 - **Care of the console** (*Vita tools*): battery and memories; useless files (crashes, logs, empty folders, archives that are there twice); start blocks, the files left by a start that went wrong. `VitaShade.pending`, which stops the Vita at the logo, is taken away by itself when AutoPlugin opens.
 - **Information of a plugin**: a coloured sheet with state, version, sections, firmware and restart, and of the author's page only how to use it.

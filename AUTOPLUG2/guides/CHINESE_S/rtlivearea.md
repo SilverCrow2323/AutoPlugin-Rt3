@@ -1,4 +1,4 @@
-# RtLiveArea 1.4
+# RtLiveArea 2.0
 
 ## 用途
 
@@ -46,3 +46,5 @@ Android、VitaFlix、PSVBBN、OSDPS2 各有一套，Vita 启动后播放一次�
 ## 注意
 
 仅限固件 3.65。使用 Android、VitaFlix 和 PSVBBN 时，Engram 在主屏幕上休息。连续两次启动未完成时插件会自动关闭。如果 Vita 无法启动，请按住 **L** 开机。
+
+从 2.0 起，各样式使用自己的页面（测试版，尚未在主机上确认）。使用文件夹、移动或删除应用请选择 *Original*。

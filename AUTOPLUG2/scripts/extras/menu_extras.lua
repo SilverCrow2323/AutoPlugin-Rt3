@@ -49,7 +49,7 @@ function apps_menu()
 	ui.menu(T("RT_APPGAMES"), function ()
 		local items = {
 			{ head = T("HUB_INSTALL"), icon = ICON.install },
-			{ text = T("RT_APPS"), desc = T("RT_APPS_DESC"), value = tostring(#apps), funct = function () downloads() end },
+			{ text = T("RT_APPS"), tag = "RECOMMENDED", desc = T("RT_APPS_DESC"), value = tostring(#apps), funct = function () downloads() end },
 			{ text = T("RT_PBP"), desc = T("RT_PBP_DESC"), value = pbp_there() and T("YES") or T("NO"), funct = download_pbp },
 			{ text = T("MENU_EXTRAS_DOWNLOAD_TSV"), desc = T("MENU_EXTRAS_INSTALL_DESC_DOWNLOAD_TSV"), funct = downloadtsv_callback },
 		}
