@@ -8,7 +8,7 @@ CHINESE_S["UPDATER_UNPACK_VPK"] =                      "正在解包 vpk..."
 CHINESE_S["UPDATER_INSTALLING"] =                      "正在安装..."
 
 --Options Menu
-CHINESE_S["MENU_SETTINGS"] =                           "设置"
+CHINESE_S["MENU_SETTINGS"] =                           "Settings & About"
 
 --Options PSVITA
 CHINESE_S["MENU_PSVITA_INSTALL_PLUGINS"] =             "安装插件"
@@ -604,7 +604,7 @@ CHINESE_S["RT_SET_SNOW_DESC"] = "页面下雪，仅限 12 月 20 日至 25 日"
 CHINESE_S["RT_LAB_TITLE"] = "要显示实验性内容吗？"
 CHINESE_S["RT_LAB_1"] = "部分插件和应用仍在测试或开发中。"
 CHINESE_S["RT_LAB_2"] = "它们可能有缺陷，或导致 Vita 无法启动。不确定时请不要显示。"
-CHINESE_S["RT_LAB_3"] = "可随时在设置中更改。"
+CHINESE_S["RT_LAB_3"] = "可随时在Settings & About中更改。"
 CHINESE_S["RT_LAB_YES"] = "显示"
 CHINESE_S["RT_LAB_NO"] = "不显示"
 CHINESE_S["RT_APPS"] = "应用工坊"

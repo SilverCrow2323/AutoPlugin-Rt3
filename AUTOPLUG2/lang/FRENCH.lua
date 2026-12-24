@@ -8,7 +8,7 @@ FRENCH["UPDATER_UNPACK_VPK"] =                      "Décompression du vpk..."
 FRENCH["UPDATER_INSTALLING"] =                      "Installation en cours..."
 
 --Options Menu
-FRENCH["MENU_SETTINGS"] =                           "Paramètres"
+FRENCH["MENU_SETTINGS"] =                           "Settings & About"
 
 --Options PSVITA
 FRENCH["MENU_PSVITA_INSTALL_PLUGINS"] =             "Installer des plugins"
@@ -604,7 +604,7 @@ FRENCH["RT_SET_SNOW_DESC"] = "De la neige sur les pages, du 20 au 25 décembre"
 FRENCH["RT_LAB_TITLE"] = "Voulez-vous voir aussi l'expérimental ?"
 FRENCH["RT_LAB_1"] = "Certains plugins et applis sont encore en test ou en développement."
 FRENCH["RT_LAB_2"] = "Ils peuvent avoir des défauts ou empêcher la Vita de démarrer. Dans le doute, laissez-les de côté."
-FRENCH["RT_LAB_3"] = "Vous pouvez changer cela à tout moment dans les réglages."
+FRENCH["RT_LAB_3"] = "Vous pouvez changer cela à tout moment dans Settings & About."
 FRENCH["RT_LAB_YES"] = "Afficher"
 FRENCH["RT_LAB_NO"] = "Ne pas afficher"
 FRENCH["RT_APPS"] = "L'atelier des apps"

@@ -35,6 +35,10 @@ function menu_settings()
 	ui.menu(T("MENU_SETTINGS"), function ()
 		local warn = ini.read(__PATH_INI,"WARNING","hide","0") != "1"
 		local rows, out = {
+			{ head = "About", icon = ICON.log },
+			{ text = T("RT_NEWS"), desc = T("RT_NEWS_DESC"), value = tostring(#news_list()), funct = news_page },
+			{ text = T("RT_RP"), desc = T("RT_RP_DESC"), funct = report_menu },
+			{ text = T("RT_CR"), desc = T("RT_CR_DESC"), value = APP_RELEASE, funct = credits_menu },
 			{ head = T("RT_S_LANGUAGE"), icon = ICON.language },
 			{ text = T("MENU_SETTINGS_CHANGE_LANGUAGE"), desc = T("MENU_SETTINGS_CHANGE_LANGUAGE_DESC"), value = __LANG, funct = change_lang },
 			{ text = T("MENU_SETTINGS_LANG_ONLINE"), desc = T("MENU_SETTINGS_LANG_ONLINE_DESC"), funct = lang_online },
@@ -74,7 +78,6 @@ function menu_settings()
 			{ text = T("RT_SET_WARNING"), desc = T("RT_SET_WARNING_DESC"), value = yes(warn), funct = function ()
 				ini.write(__PATH_INI,"WARNING","hide",warn and "1" or "0")
 			end },
-			{ text = T("RT_NEWS"), desc = T("RT_NEWS_DESC"), value = tostring(#news_list()), funct = news_page },
 			{ head = T("RT_PLUGINS"), icon = ICON.options },
 			{ text = T("RT_SET_LAB"), desc = T("RT_SET_LAB_DESC"), value = yes(lab_on()), funct = function () lab_set(not lab_on()) end },
 			{ text = T("RT_VIEW"), desc = T("RT_VIEW_DESC"), value = view_name(), funct = view_next },
@@ -109,9 +112,6 @@ function menu_settings()
 				files.delete("ux0:data/AUTOPLUGRT/vpks/")
 				files.mkdir("ux0:data/AUTOPLUGRT/vpks/")
 			end },
-			{ head = "AutoPlugin Rt", icon = ICON.look },
-			{ text = T("RT_RP"), desc = T("RT_RP_DESC"), funct = report_menu },
-			{ text = T("RT_CR"), desc = T("RT_CR_DESC"), value = APP_RELEASE, funct = credits_menu },
 		}, {}
 		for i=1, #rows do if rows[i] then out[#out+1] = rows[i] end end
 		return out

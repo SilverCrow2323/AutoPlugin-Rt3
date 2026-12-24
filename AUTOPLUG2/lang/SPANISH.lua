@@ -8,7 +8,7 @@ SPANISH["UPDATER_UNPACK_VPK"] =                         "Desempaquetando vpk..."
 SPANISH["UPDATER_INSTALLING"] =                         "Instalando..."
 
 --Options Menu
-SPANISH["MENU_SETTINGS"] =                              "Ajustes"
+SPANISH["MENU_SETTINGS"] =                              "Settings & About"
 
 --Options PSVITA
 SPANISH["MENU_PSVITA_INSTALL_PLUGINS"] =                "Instalar Plugins"
@@ -594,7 +594,7 @@ SPANISH["RT_SET_SNOW_DESC"] = "Nieve en las páginas, solo del 20 al 25 de dicie
 SPANISH["RT_LAB_TITLE"] = "¿Quieres ver también lo experimental?"
 SPANISH["RT_LAB_1"] = "Algunos plugins y apps siguen en pruebas o en desarrollo."
 SPANISH["RT_LAB_2"] = "Pueden fallar o impedir que la Vita arranque. Si dudas, déjalos fuera."
-SPANISH["RT_LAB_3"] = "Puedes cambiarlo cuando quieras en Ajustes."
+SPANISH["RT_LAB_3"] = "Puedes cambiarlo cuando quieras en Settings & About."
 SPANISH["RT_LAB_YES"] = "Mostrar"
 SPANISH["RT_LAB_NO"] = "No mostrar"
 SPANISH["RT_APPS"] = "El taller de las apps"

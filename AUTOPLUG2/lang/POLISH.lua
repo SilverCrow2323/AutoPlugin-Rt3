@@ -8,7 +8,7 @@ POLISH["UPDATER_UNPACK_VPK"] =                      "Rozpakowywanie pliku VPK...
 POLISH["UPDATER_INSTALLING"] =                      "Instalowanie..."
 
 --Options Menu
-POLISH["MENU_SETTINGS"] =                           "Ustawienia"
+POLISH["MENU_SETTINGS"] =                           "Settings & About"
 
 --Options PSVITA
 POLISH["MENU_PSVITA_INSTALL_PLUGINS"] =             "Zainstaluj pluginy"
@@ -604,7 +604,7 @@ POLISH["RT_SET_SNOW_DESC"] = "Śnieg na stronach, tylko od 20 do 25 grudnia"
 POLISH["RT_LAB_TITLE"] = "Pokazywać też rzeczy eksperymentalne?"
 POLISH["RT_LAB_1"] = "Niektóre wtyczki i aplikacje są jeszcze testowane lub tworzone."
 POLISH["RT_LAB_2"] = "Mogą mieć błędy lub zablokować start Vity. W razie wątpliwości pomiń je."
-POLISH["RT_LAB_3"] = "Możesz to zmienić w każdej chwili w Ustawieniach."
+POLISH["RT_LAB_3"] = "Możesz to zmienić w każdej chwili w Settings & About."
 POLISH["RT_LAB_YES"] = "Pokaż"
 POLISH["RT_LAB_NO"] = "Pomiń"
 POLISH["RT_APPS"] = "Warsztat aplikacji"

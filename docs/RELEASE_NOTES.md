@@ -1,4 +1,4 @@
-Tested and working on a PS Vita 1000 (OLED), firmware 3.65 Ensō, with SD2Vita, up to 3.0.5. What is new in 3.0.6 has only been tried in a simulator so far. Copy `ur0:tai/config.txt` to a PC first.
+Tested and working on a PS Vita 1000 (OLED), firmware 3.65 Ensō, with SD2Vita, up to 3.0.5. What is new in 3.0.6 and 3.0.7 has only been tried in a simulator so far. Copy `ur0:tai/config.txt` to a PC first.
 
 | File | |
 | --- | --- |
@@ -9,6 +9,9 @@ Same app, same Title ID `RTAP00001`: one replaces the other. [User guide](https:
 
 ## New
 
+- **Rt:Newsletter** opens from the main page with Triangle, and from *Settings & About*, the new name of *Settings*.
+- **Main page**: the back button leaves the app, after asking.
+- **Messages** have real buttons, and more room for the text. The one about the restart is shorter.
 - **Rt:Newsletter**, a page of news in eleven languages, with tables, diagrams, boxes and pictures. The latest one opens by itself, once. News can arrive without a new version of the app.
 - **Menus**: a line under every entry, and a panel at the bottom with its full description.
 - **Rt:Vita Toolset** is the new name of *Vita tools*.

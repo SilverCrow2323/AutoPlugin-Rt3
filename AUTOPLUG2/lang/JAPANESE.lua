@@ -8,7 +8,7 @@ JAPANESE["UPDATER_UNPACK_VPK"] =                        "vpkを解凍してい�
 JAPANESE["UPDATER_INSTALLING"] =                        "インストールしています..."
 
 --Options Menu
-JAPANESE["MENU_SETTINGS"] =                             "設定"
+JAPANESE["MENU_SETTINGS"] =                             "Settings & About"
 
 --Options PSVITA
 JAPANESE["MENU_PSVITA_INSTALL_PLUGINS"] =               "プラグインのインストール"
@@ -604,7 +604,7 @@ JAPANESE["RT_SET_SNOW_DESC"] = "ページに雪を降らせます(12月20日〜2
 JAPANESE["RT_LAB_TITLE"] = "実験中のものも表示しますか?"
 JAPANESE["RT_LAB_1"] = "一部のプラグインとアプリは、まだテスト中または開発中です。"
 JAPANESE["RT_LAB_2"] = "不具合があったり、Vitaが起動しなくなることがあります。迷ったら表示しないでください。"
-JAPANESE["RT_LAB_3"] = "設定でいつでも変更できます。"
+JAPANESE["RT_LAB_3"] = "Settings & Aboutでいつでも変更できます。"
 JAPANESE["RT_LAB_YES"] = "表示する"
 JAPANESE["RT_LAB_NO"] = "表示しない"
 JAPANESE["RT_APPS"] = "アプリ工房"

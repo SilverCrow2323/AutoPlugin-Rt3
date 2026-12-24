@@ -8,7 +8,7 @@ ITALIAN["UPDATER_UNPACK_VPK"] =                         "Scompatto il vpk..."
 ITALIAN["UPDATER_INSTALLING"] =                         "Installazione in corso..."
 
 --Options Menu
-ITALIAN["MENU_SETTINGS"] =                              "Impostazioni"
+ITALIAN["MENU_SETTINGS"] =                              "Settings & About"
 
 --Options PSVITA
 ITALIAN["MENU_PSVITA_INSTALL_PLUGINS"] =                "Installa Plugin"
@@ -672,7 +672,7 @@ ITALIAN["RT_SET_SNOW_DESC"] = "La neve sulle pagine, solo dal 20 al 25 dicembre"
 ITALIAN["RT_LAB_TITLE"] = "Vuoi vedere anche le cose sperimentali?"
 ITALIAN["RT_LAB_1"] = "Alcuni plugin e app sono ancora in test o in via di sviluppo."
 ITALIAN["RT_LAB_2"] = "Possono avere difetti o bloccare l'avvio della Vita. Se hai dubbi, lasciali fuori."
-ITALIAN["RT_LAB_3"] = "Puoi cambiare quando vuoi, in Impostazioni."
+ITALIAN["RT_LAB_3"] = "Puoi cambiare quando vuoi, in Settings & About."
 ITALIAN["RT_LAB_YES"] = "Mostrali"
 ITALIAN["RT_LAB_NO"] = "Lasciali fuori"
 ITALIAN["RT_APPS"] = "La bottega delle app"

@@ -8,7 +8,7 @@ RUSSIAN["UPDATER_UNPACK_VPK"] =                      "Распаковка VPK..
 RUSSIAN["UPDATER_INSTALLING"] =                      "Установка..."
 
 --Options Menu
-RUSSIAN["MENU_SETTINGS"] =                           "Настройки"
+RUSSIAN["MENU_SETTINGS"] =                           "Settings & About"
 
 --Options PSVITA
 RUSSIAN["MENU_PSVITA_INSTALL_PLUGINS"] =             "Установить плагины"
@@ -604,7 +604,7 @@ RUSSIAN["RT_SET_SNOW_DESC"] = "Снег на страницах, только с
 RUSSIAN["RT_LAB_TITLE"] = "Показывать экспериментальное?"
 RUSSIAN["RT_LAB_1"] = "Некоторые плагины и приложения ещё тестируются или разрабатываются."
 RUSSIAN["RT_LAB_2"] = "В них могут быть ошибки, из-за которых Vita не запустится. Если сомневаетесь, не включайте."
-RUSSIAN["RT_LAB_3"] = "Это можно изменить в настройках в любое время."
+RUSSIAN["RT_LAB_3"] = "Это можно изменить в Settings & About в любое время."
 RUSSIAN["RT_LAB_YES"] = "Показать"
 RUSSIAN["RT_LAB_NO"] = "Не показывать"
 RUSSIAN["RT_APPS"] = "Мастерская приложений"

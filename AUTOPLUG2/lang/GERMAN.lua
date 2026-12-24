@@ -8,7 +8,7 @@ GERMAN["UPDATER_UNPACK_VPK"] =                      "vpk entpacken..."
 GERMAN["UPDATER_INSTALLING"] =                      "Installieren..."
 
 --Options Menu
-GERMAN["MENU_SETTINGS"] =                           "Einstellungen"
+GERMAN["MENU_SETTINGS"] =                           "Settings & About"
 
 --Options PSVITA
 GERMAN["MENU_PSVITA_INSTALL_PLUGINS"] =             "Plugins Installieren"
@@ -604,7 +604,7 @@ GERMAN["RT_SET_SNOW_DESC"] = "Schnee auf den Seiten, nur vom 20. bis 25. Dezembe
 GERMAN["RT_LAB_TITLE"] = "Auch Experimentelles anzeigen?"
 GERMAN["RT_LAB_1"] = "Einige Plugins und Apps sind noch im Test oder in Entwicklung."
 GERMAN["RT_LAB_2"] = "Sie können Fehler haben oder den Start der Vita verhindern. Im Zweifel weglassen."
-GERMAN["RT_LAB_3"] = "Das lässt sich jederzeit in den Einstellungen ändern."
+GERMAN["RT_LAB_3"] = "Das lässt sich jederzeit in Settings & About ändern."
 GERMAN["RT_LAB_YES"] = "Anzeigen"
 GERMAN["RT_LAB_NO"] = "Weglassen"
 GERMAN["RT_APPS"] = "Die App-Werkstatt"

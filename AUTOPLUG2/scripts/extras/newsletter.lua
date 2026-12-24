@@ -109,7 +109,8 @@ function news_open(at, from)
 	end
 end
 
-function news_page()
+function news_page(from)
+	if from and from.paint then ui.zoom(from,T("RT_NEWS")) end
 	local limit, scroll = 4, newScroll(news_list(),4)
 	buttons.interval(10,6)
 	local function paint()
@@ -178,16 +179,16 @@ function text_window(title, parts, keys)
 	local heads, lines, step, total
 	repeat
 		heads = ui.lines(title,1.1,w-60)
-		step = math.floor(21*size*ui.size/100+0.5)
+		step = math.floor(23*size*ui.size/100+0.5)
 		lines, total = {}, 0
 		for i=1, #parts do
 			lines[i] = ui.lines(parts[i],size,w-60)
 			total += #lines[i]*step + 10
 		end
-		if total > 380 then size -= 0.05 end
-	until total <= 380 or size < 0.55
+		if total > 370 then size -= 0.05 end
+	until total <= 370 or size < 0.55
 	local top = #heads*math.floor(23*ui.size/100+0.5)+22
-	local h = top+total+58
+	local h = top+total+72
 	local x, y = 480-w/2, math.floor(272-h/2)
 	buttons.interval(10,6)
 	while true do
@@ -204,7 +205,8 @@ function text_window(title, parts, keys)
 			end
 			ty += 10
 		end
-		draw_keys(keys,x+26,y+h-36)
+		draw.fillrect(x+16,y+h-60,w-32,1,ui.line)
+		ui.buttons(y+h-49,36,keys)
 		screen.flip()
 		for i=1, #keys do if buttons[keys[i][3]] then return keys[i][3] end end
 	end

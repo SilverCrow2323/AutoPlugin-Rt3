@@ -67,7 +67,7 @@ function exit_bye_bye()
 
 	if change then
 		os.delay(250)
-		os.dialog(LANGUAGE["STRING_PSVITA_RESTART"].."\n\n\n"..LANGUAGE["PLUGINS_BOOT_WARNING"])
+		os.dialog(T("RT_WARN_3"), LANGUAGE["STRING_PSVITA_RESTART"])
 		buttons.homepopup(1)
 		power.restart()
 	end

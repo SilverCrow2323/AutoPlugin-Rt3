@@ -8,7 +8,7 @@ KOREAN["UPDATER_UNPACK_VPK"] =                      "vpk 압축 풀기..."
 KOREAN["UPDATER_INSTALLING"] =                      "설치 중..."
 
 --Options Menu
-KOREAN["MENU_SETTINGS"] =                           "설정"
+KOREAN["MENU_SETTINGS"] =                           "Settings & About"
 
 --Options PSVITA
 KOREAN["MENU_PSVITA_INSTALL_PLUGINS"] =             "플러그인 설치"
@@ -604,7 +604,7 @@ KOREAN["RT_SET_SNOW_DESC"] = "화면에 눈이 내립니다(12월 20일~25일만
 KOREAN["RT_LAB_TITLE"] = "실험적 항목도 표시할까요?"
 KOREAN["RT_LAB_1"] = "일부 플러그인과 앱은 아직 시험 중이거나 개발 중입니다."
 KOREAN["RT_LAB_2"] = "결함이 있거나 Vita가 시작되지 않을 수 있습니다. 확실하지 않다면 표시하지 마세요."
-KOREAN["RT_LAB_3"] = "설정에서 언제든지 바꿀 수 있습니다."
+KOREAN["RT_LAB_3"] = "Settings & About에서 언제든지 바꿀 수 있습니다."
 KOREAN["RT_LAB_YES"] = "표시"
 KOREAN["RT_LAB_NO"] = "표시 안 함"
 KOREAN["RT_APPS"] = "앱 공방"

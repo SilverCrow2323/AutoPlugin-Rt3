@@ -48,10 +48,10 @@ Chiede sempre prima per i file mancanti, i nomi di sezione insoliti, un plugin c
 | **Plugin Vita** | Lista, installer di plugin, aggiornamenti; Plugins Manager; opzioni di Quick Menu, avvio e LiveArea, schermo e velocità, SD2Vita |
 | **Plugin per i giochi** | I tuoi giochi con i loro plugin, e tutti i plugin fatti per un gioco |
 | **Plugin PSP** | Plugin per Adrenaline |
-| **Rt:Newsletter** | Le novità dell'app e dei suoi plugin |
+| **Rt:Newsletter** | Le novità dell'app e dei suoi plugin. Triangolo nella pagina principale |
 | **Rt:Vita Toolset** | La bottega delle app (app, installer e store), 661.PBP per Adrenaline, PKGj; gestore di giochi e app, pulizia |
 | **Config e avvio** | Editor, controllo, conflitti; Tai Zeppelin e backup; boot_config.txt |
-| **Impostazioni** | Lingua e testo, stile, plugin, file |
+| **Settings & About** | Novità, crediti, lingua e testo, stile, plugin, file |
 
 ## Tasti
 
@@ -84,9 +84,9 @@ Scegli un plugin e premi X. Se è per un solo gioco, l'app chiede quale. `config
 
 **BootMenu.** Avvia Linux, e da solo non fa nulla. AutoPlugin prende i file che mancano dall'app LinuxOnVita: `payload.bin` va in `ux0:linux/`, `zImage` e device tree in `linux/` sulla memory card Sony, perché il loader li legge solo da lì. A ogni avvio conta fino a cinque e poi fa partire Linux: premi un tasto per fermarlo, o tieni Triangolo dopo il logo PS per saltare il menu. Gli autori di LinuxOnVita segnalano blocchi in avvio con StorageMgr e YAMT al ritorno da Linux: tieni una copia della microSD, e L premuto all'accensione per uscirne.
 
-**Tornare alla versione precedente.** In *Impostazioni*, dopo un aggiornamento di AutoPlugin. Succede anche da solo se una versione nuova non arriva alla pagina iniziale per due volte.
+**Tornare alla versione precedente.** In *Settings & About*, dopo un aggiornamento di AutoPlugin. Succede anche da solo se una versione nuova non arriva alla pagina iniziale per due volte.
 
-**Rapporto errori.** In *Impostazioni*. Scrive `ux0:data/AUTOPLUGRT/report.txt` con versioni, plugin, file di configurazione e ultimi errori. Leggilo prima di mandarlo: contiene l'elenco dei tuoi plugin e gli ID dei tuoi giochi.
+**Rapporto errori.** In *Settings & About*. Scrive `ux0:data/AUTOPLUGRT/report.txt` con versioni, plugin, file di configurazione e ultimi errori. Leggilo prima di mandarlo: contiene l'elenco dei tuoi plugin e gli ID dei tuoi giochi.
 
 **SD2Vita.** In *Plugin Vita*: le memorie della console, il driver acceso e quelli tra cui scegliere. Quadrato apre il file di StorageMgr. Prima di mettere la microSD come `ux0:` copiaci tutto `ux0:` della memory card.
 

@@ -409,6 +409,25 @@ function ui.note(text)
 	screen.flip()
 end
 
+-- A button in its frame, icon and text on the same middle line. x: its left side. Returns its width
+function ui.button(x, y, h, key, text, tint)
+	local size = ui.fit(0.95)
+	local w = screen.textwidth(text,size)+66
+	if x then
+		draw.fillrect(x,y,w,h,ui.sel)
+		draw.rect(x,y,w,h,tint or ui.cyan)
+		if buttonskey then buttonskey:blitsprite(x+14,y+math.floor(h/2)-10,key) end
+		screen.print(x+42,y+math.floor(h/2-10*size*ui.size/100),text,size,ui.text)
+	end
+	return w
+end
+function ui.buttons(y, h, keys) -- a row of them, in the middle of the screen
+	local wide = -16
+	for i=1, #keys do wide += ui.button(nil,0,0,keys[i][1],keys[i][2])+16 end
+	local x = math.floor(480-wide/2)
+	for i=1, #keys do x += ui.button(x,y,h,keys[i][1],keys[i][2])+16 end
+end
+
 -- In place of os.message and os.dialog of the engine, whose windows let long texts out. mode 1: yes or no.
 -- Returns 1 for yes. A text that is still too long scrolls
 local engine_message = os.message
@@ -418,16 +437,16 @@ function ui.message(text, mode, title)
 	sfx.play("done")
 	local size, lines, step, most = 1.0
 	repeat
-		lines, step = ui.lines(text,size,790), math.floor(21*size*ui.size/100+0.5)
-		most = math.floor(370/step)
+		lines, step = ui.lines(text,size,790), math.floor(23*size*ui.size/100+0.5)	-- the console's font is taller than its size
+		most = math.floor(340/step)
 		if #lines > most then size -= 0.05 end
 	until #lines <= most or size < 0.75
 	local n = math.min(#lines,most)
 	local wide = title and screen.textwidth(title,1.0)+70 or 320
 	for i=1, #lines do wide = math.max(wide, screen.textwidth(lines[i],size)+70) end
 	wide = math.min(wide,880)
-	local top = title and 48 or 22
-	local h = top + n*step + 62
+	local top = title and 56 or 24
+	local h = top + n*step + 78
 	local x, y = 480-wide/2, math.floor(272-h/2)
 	local keys = mode == 1 and { {saccept,T("YES")}, {scancel,T("NO")} } or { {saccept,"OK"} }
 	local first, before = 1, ui.still
@@ -442,15 +461,16 @@ function ui.message(text, mode, title)
 		ui.back()
 		ui.window(x,y,wide,h)
 		if title then
-			draw.fillrect(x,y,wide,34,ui.sel)
-			screen.print(480,y+9,title,1.0,ui.cyan,0x0,__ACENTER,wide-30)
+			draw.fillrect(x,y,wide,40,ui.sel)
+			screen.print(480,y+11,title,1.0,ui.cyan,0x0,__ACENTER,wide-30)
 		end
 		for i=1, n do screen.print(480,y+top+(i-1)*step,lines[first+i-1],size,ui.text,0x0,__ACENTER) end
 		if #lines > n then
 			draw.fillrect(x+wide-10,y+top,4,n*step,ui.line)
 			draw.fillrect(x+wide-10,y+top+n*step*(first-1)/#lines,4,n*step*n/#lines,ui.cyan)
 		end
-		draw_keys(keys,x+24,y+h-34)
+		draw.fillrect(x+16,y+h-62,wide-32,1,ui.line)
+		ui.buttons(y+h-50,36,keys)
 		screen.flip()
 		if (buttons.up or buttons.analogly < -60) and first > 1 then first -= 1 end
 		if (buttons.down or buttons.analogly > 60) and first+n <= #lines then first += 1 end

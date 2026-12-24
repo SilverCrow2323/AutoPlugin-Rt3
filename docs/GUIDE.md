@@ -46,10 +46,10 @@ It always asks about missing files, unusual section names, a plugin loaded by bo
 | **Vita plugins** | List, plugin installers, updates; plugins manager; options of the Quick Menu, start and LiveArea, screen and speed, SD2Vita |
 | **Plugins by game** | Your games with their plugins, and all the plugins made for a game |
 | **PSP plugins** | Plugins for Adrenaline |
-| **Rt:Newsletter** | What is new in the app and its plugins |
+| **Rt:Newsletter** | What is new in the app and its plugins. Triangle on the main page |
 | **Rt:Vita Toolset** | Apps and installers, 661.PBP for Adrenaline, PKGj; games and app manager, cleaning |
 | **Config & boot** | Editors, check, conflicts; Tai Zeppelin and backups; boot_config.txt |
-| **Settings** | Language and text, look, plugins, files |
+| **Settings & About** | News, credits, language and text, look, plugins, files |
 
 ## Buttons
 
@@ -82,9 +82,9 @@ Choose a plugin and press Cross. If it is for one game, the app asks which. `con
 
 **BootMenu.** It starts Linux, and alone it does nothing. AutoPlugin takes the missing files from the LinuxOnVita app: `payload.bin` goes in `ux0:linux/`, `zImage` and the device tree in `linux/` on Sony's memory card, because the loader reads them only from there. At every start it counts to five and then starts Linux: press a button to stop it, or hold Triangle after the PS logo to skip the menu. The authors of LinuxOnVita report boot loops with StorageMgr and YAMT when coming back from Linux: keep a copy of the microSD, and hold L at start to get out.
 
-**Back to the version before.** In *Settings*, after an update of AutoPlugin. It also happens by itself when a new version does not reach its home page twice.
+**Back to the version before.** In *Settings & About*, after an update of AutoPlugin. It also happens by itself when a new version does not reach its home page twice.
 
-**Error report.** In *Settings*. It writes `ux0:data/AUTOPLUGRT/report.txt` with versions, plugins, config files and the last errors. Read it before you send it: it has the list of your plugins and the IDs of your games.
+**Error report.** In *Settings & About*. It writes `ux0:data/AUTOPLUGRT/report.txt` with versions, plugins, config files and the last errors. Read it before you send it: it has the list of your plugins and the IDs of your games.
 
 **SD2Vita.** In *Vita plugins*: the memories of the console, the driver that is on and the ones to choose from. Square opens StorageMgr's file. Before you make the microSD `ux0:`, copy the whole `ux0:` of the memory card on it.
 

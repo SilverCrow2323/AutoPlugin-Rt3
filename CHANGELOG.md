@@ -1,5 +1,11 @@
 # Changelog
 
+## 3.0.7
+
+- **Rt:Newsletter** opens from the main page with Triangle, and from *Settings & About*, the new name of *Settings*.
+- **Main page**: the back button leaves the app, after asking.
+- **Messages** have real buttons, and more room for the text. The one about the restart is shorter.
+
 ## 3.0.6
 
 - **Rt:Newsletter**, a page of news in eleven languages, with tables, diagrams, boxes and pictures. The latest one opens by itself, once. News can arrive without a new version of the app.

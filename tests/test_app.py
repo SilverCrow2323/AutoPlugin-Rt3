@@ -524,6 +524,11 @@ class Look(Base):
         for l in open(d+'index.txt'): self.assertTrue(os.path.exists(ROOT+'/AUTOPLUG2/'+l.split('|')[3]))
         for f in ids:
             for p in re.findall(r'\(screenshots/([^)]+)\)',open(d+'ITALIAN/'+f+'.md',encoding='utf-8').read()): self.assertTrue(os.path.exists(ROOT+'/screenshots/'+p),p)
+    def test_main_page_buttons(self):
+        v=self.app(); v.answer=0; self.assertEqual(v.start(['','cancel','','triangle']+['']*14+['cancel','','accept','cancel','']),'open'); self.assertTrue(any('?' in m for m in v.msgs))
+        v=self.app(); v.answer=1
+        with self.assertRaises(Exception) as e: v.start(['','cancel',''])
+        self.assertIn('EXIT',str(e.exception))
     def test_news_from_the_net(self):
         v=self.app(); base='https://raw.githubusercontent.com/SilverCrow2323/AutoPlugin-Rt3/master/AUTOPLUG2/news/'; mine=open(ROOT+'/AUTOPLUG2/news/index.txt').read()
         v.answers[base+'index.txt']=('new-one|2027-01-02|1|imgs/nocover.png|APP\n'+mine).encode(); v.answers[base+'ITALIAN/new-one.md']='# Una nuova\n\nRiga\n\n:::box ok X\nciao\n:::\n'.encode()
@@ -531,7 +536,7 @@ class Look(Base):
         self.assertEqual(v.g.news_list()[1].id,'new-one'); self.assertEqual(v.lua.eval('INI["NEWS/new-one"]'),'1'); v.play('news_poll()',[''])
         v=self.app(); v.answers[base+'index.txt']=b'../../x|2027-01-02|1|a|APP\nlost|2027-01-02|1|a|APP\n'; v.g.news_fetch(); self.assertNotIn('lost',[n.id for n in v.g.news_list().values()])  # a text that cannot be had: the list stays as it was
     def test_first_start(self):
-        v=self.app(); v.first=True; self.assertEqual(v.start(['','accept','','cancel']+['']*20+['cancel']+['']*12+['']),'open'); self.assertEqual(v.lua.eval('INI["LOOK/lab"]'),'0'); self.assertEqual(v.lua.eval('INI["NEWS/3.0.6"]'),'1')
+        v=self.app(); v.first=True; self.assertEqual(v.start(['','accept','','cancel']+['']*20+['cancel']+['']*12+['']),'open'); self.assertEqual(v.lua.eval('INI["LOOK/lab"]'),'0'); self.assertEqual(v.lua.eval('INI["NEWS/3.0.7"]'),'1')
         v=self.app(BASE+'ur0:tai/rtlivearea.suprx\n',files=['ur0:tai/rtlivearea.suprx']); n=v.g.hub_count(); v.g.lab_set(False); self.assertLess(v.g.hub_count(),n); names=[p.path for p in v.g.hub_plugins().values() if not p.isgroup]+[m.obj.path for g in v.g.GROUPS.values() for m in g.members.values()]
         self.assertIn('rtlivearea.suprx',names); self.assertNotIn('vitc.skprx',names); v.g.lab_set(True); self.assertEqual(v.g.hub_count(),n)
     def test_percentage(self):

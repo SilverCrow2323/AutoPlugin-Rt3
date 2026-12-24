@@ -8,7 +8,7 @@ ENGLISH_US["UPDATER_UNPACK_VPK"] =                      "Unpack vpk..."
 ENGLISH_US["UPDATER_INSTALLING"] =                      "Installing..."
 
 --Options Menu
-ENGLISH_US["MENU_SETTINGS"] =                           "Settings"
+ENGLISH_US["MENU_SETTINGS"] =                           "Settings & About"
 
 --Options PSVITA
 ENGLISH_US["MENU_PSVITA_INSTALL_PLUGINS"] =             "Install plugins"
@@ -673,7 +673,7 @@ ENGLISH_US["RT_SET_SNOW_DESC"] = "Snow over the pages, only from 20 to 25 Decemb
 ENGLISH_US["RT_LAB_TITLE"] = "Do you want to see what is experimental?"
 ENGLISH_US["RT_LAB_1"] = "Some plugins and apps are still being tried or developed."
 ENGLISH_US["RT_LAB_2"] = "They can have faults or stop the Vita from starting. If you are not sure, leave them out."
-ENGLISH_US["RT_LAB_3"] = "You can change this at any time in Settings."
+ENGLISH_US["RT_LAB_3"] = "You can change this at any time in Settings & About."
 ENGLISH_US["RT_LAB_YES"] = "Show them"
 ENGLISH_US["RT_LAB_NO"] = "Leave them out"
 ENGLISH_US["RT_APPS"] = "The App Workshop"
