@@ -1,0 +1,6 @@
+start
+config
+memories
+recovery
+together
+files

@@ -231,6 +231,20 @@ local function qm_files(obj)
 	return list
 end
 
+-- Looks for a file in all the folders of an unpacked archive
+local function is_dir(e) return e.directory == true or e.directory == 1 end
+local function find_file(dir, name, depth)
+	local list = files.exists(dir) and files.list(dir) or {}
+	for i=1, #list do
+		if not is_dir(list[i]) and list[i].name:lower() == name:lower() then return dir..list[i].name end
+	end
+	for i=1, #list do
+		local found = is_dir(list[i]) and depth > 0 and find_file(dir..list[i].name.."/", name, depth-1)
+		if found then return found end
+	end
+	return nil
+end
+
 -- Makes sure every file is in the app; downloads only what is missing.
 -- Returns true, or false and the file that could not be had.
 function ensure_plugin_assets(obj)
@@ -264,12 +278,14 @@ function ensure_plugin_assets(obj)
 			files.mkdir(cache)
 			local dirs = obj.archive_dirs or { "" }
 			for i=1, #missing do
+				local from = nil
 				for d=1, #dirs do
-					if files.exists(tmp.."x/"..dirs[d]..missing[i]) then
-						files.delete(cache..missing[i])
-						files.move(tmp.."x/"..dirs[d]..missing[i], cache)
-						break
-					end
+					if files.exists(tmp.."x/"..dirs[d]..missing[i]) then from = tmp.."x/"..dirs[d]..missing[i] break end
+				end
+				from = from or find_file(tmp.."x/", missing[i], 5)
+				if from then
+					files.delete(cache..missing[i])
+					files.move(from, cache)
 				end
 				if not file_ok(cache..missing[i]) and not has(optional, missing[i]) then ok, bad = false, missing[i] end
 			end

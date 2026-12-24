@@ -28,6 +28,7 @@ class App(Vita):
             if not os.path.isfile(p) or os.path.basename(p) not in os.listdir(os.path.dirname(p)): return False
             data=open(p,'rb').read()
         elif u.endswith(('prx',)): data=b'SCE\0'+u.encode()
+        elif u.endswith('.png'): data=b'\x89PNG'
         elif u.endswith(('.zip','.vpk')): data=s.archive(u)
         else: return False
         with open(f,'wb') as h: h.write(data)

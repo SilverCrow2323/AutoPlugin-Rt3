@@ -44,6 +44,10 @@ local function language()
 end
 
 function news_text(it)
+	if it.know then
+		local own = "know/"..language().."/"..it.id..".md"
+		return whole(files.exists(own) and own or "know/ENGLISH_US/"..it.id..".md")
+	end
 	local dirs = it.online and { NEWS_DIR..language().."_"..it.rev.."_", NEWS_DIR.."ENGLISH_US_"..it.rev.."_" } or {}
 	dirs[#dirs+1] = "news/"..language().."/"
 	dirs[#dirs+1] = "news/ENGLISH_US/"

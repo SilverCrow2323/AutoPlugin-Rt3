@@ -44,7 +44,8 @@ Menus and guides are in 11 languages. Some plugin descriptions are only in Engli
 | --- | --- |
 | ![Home](docs/images/home-rt.png) | ![Plugin list](docs/images/plugins.png) |
 | ![Vita plugins menu](docs/images/menu.png) | ![Quick Menu group](docs/images/group.png) |
-| ![Settings](docs/images/settings.png) | ![Apps and installers](docs/images/apps.png) |
+| ![Settings](docs/images/settings.png) | ![The App Workshop](docs/images/apps.png) |
+| ![Rt:Newsletter](docs/images/news.png) | ![Guides](docs/images/guides.png) |
 | ![Tai Zeppelin](docs/images/zeppelin.png) | ![Tai Zeppelin, text version](docs/images/zeppelin-text.png) |
 
 There are four looks: Rt, Megastructure, AutoPlugin 2 and Classic.

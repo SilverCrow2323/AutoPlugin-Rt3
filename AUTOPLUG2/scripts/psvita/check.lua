@@ -192,9 +192,10 @@ local function apply(issue)
 end
 
 -- Repairs change line numbers, so the file is read again after each one.
--- only_auto: just the safe ones. Returns how many, and their files
+-- only_auto: just the safe ones. Returns how many, and for each its place and what was wrong
+local REPAIRS = "ux0:data/AUTOPLUGRT/repairs.txt"
 function config_repair_all(only_auto)
-	local done, names = 0, {}
+	local done, names, why = 0, {}, {}
 	for _=1, 200 do
 		local list, one = config_check(), nil
 		for i=1, #list do
@@ -205,9 +206,26 @@ function config_repair_all(only_auto)
 		if not apply(one) or #config_check() >= before then break end
 		done += 1
 		names[#names+1] = files.nopath(one.file).."  ("..one.section..")"
+		why[#why+1] = one.text
 	end
-	if done > 0 then tai.sync() end
-	return done, names
+	if done > 0 then
+		tai.sync()
+		local text = os.date("%Y-%m-%d %H:%M").."\n"
+		for i=1, done do text = text.."- "..names[i]..": "..why[i]:gsub("\n"," ").."\n" end
+		files.write(REPAIRS, (text.."\n"..(files.exists(REPAIRS) and files.read(REPAIRS) or "")):sub(1,20000))
+	end
+	return done, names, why
+end
+
+-- Says it: where, and what was wrong
+local function repairs_window(done, names, why)
+	if done == 0 then ui.say(T("RT_CK_DONE",0)) return end
+	local parts = {}
+	for i=1, math.min(done,6) do parts[i] = names[i].."\n"..why[i] end
+	if done > 6 then parts[7] = "+ "..(done-6) end
+	parts[#parts+1] = T("RT_CK_FIXED_END",REPAIRS)
+	parts.amber = #parts
+	text_window(T("RT_CK_FIXED")..": "..done, parts, { {saccept,"OK","accept"} })
 end
 
 local function signature(list)
@@ -266,7 +284,7 @@ function check_menu()
 			if apply(x) then tai.sync() end
 			again()
 		elseif #list > 0 and buttons.released.square and os.message(T("RT_CK_ASK"),1) == 1 then
-			ui.say(T("RT_CK_DONE",config_repair_all()))
+			repairs_window(config_repair_all())
 			again()
 		end
 		vol_mp3()
@@ -278,12 +296,8 @@ function check_start()
 	ui.back()
 	message_wait(T("RT_CK_RUN"))
 	if __AUTO == 1 then
-		local done, names = config_repair_all(true)
-		if done > 0 then
-			local text = table.concat(names,"\n",1,math.min(#names,10))
-			if #names > 10 then text = text.."\n..." end
-			os.message(T("RT_CK_AUTO",text))
-		end
+		local done, names, why = config_repair_all(true)
+		if done > 0 then repairs_window(done, names, why) end
 	end
 	local list = config_check()
 	if #list == 0 then return end

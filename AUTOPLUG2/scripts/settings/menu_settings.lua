@@ -37,6 +37,7 @@ function menu_settings()
 		local rows, out = {
 			{ head = "About", icon = ICON.log },
 			{ text = T("RT_NEWS"), desc = T("RT_NEWS_DESC"), value = tostring(#news_list()), funct = news_page },
+			{ text = T("RT_KNOW"), desc = T("RT_KNOW_DESC"), value = tostring(#know_list()), funct = know_menu },
 			{ text = T("RT_RP"), desc = T("RT_RP_DESC"), funct = report_menu },
 			{ text = T("RT_CR"), desc = T("RT_CR_DESC"), value = APP_RELEASE, funct = credits_menu },
 			{ head = T("RT_S_LANGUAGE"), icon = ICON.language },

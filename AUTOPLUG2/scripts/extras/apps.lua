@@ -32,7 +32,7 @@ end
 
 function app_get(a)
 	local pre = a.cat == "PREVIEW" and preview_read(a)
-	if a.cat == "PREVIEW" and not pre then os.message(T("RT_PRE_SOON",a.name)) return end
+	if a.cat == "PREVIEW" and not pre then os.message(a.out and T("HUB_DOWNLOAD_FAILED",a.name,"GitHub") or T("RT_PRE_SOON",a.name)) return end
 	if not app_clash(a) then return end
 	local dir = "ux0:data/AUTOPLUGRT/vpks/"
 	files.mkdir(dir)
@@ -93,9 +93,9 @@ end
 
 -- start: number of the tab to open on
 function downloads(start)
-	local tabs = { "ALL", "PLUGIN", "TOOL", "STORE", "PREVIEW" }
-	local names = { T("HUB_CAT_ALL"), T("RT_APPS_PLUGINS"), T("RT_APPS_TOOLS"), T("RT_APPS_STORE"), T("RT_APPS_PREVIEW") }
-	if not lab_on() then tabs[5], names[5] = nil, nil end
+	local tabs = { "ALL", "PLUGIN", "TOOL", "DEV", "STORE", "PREVIEW" }
+	local names = { T("HUB_CAT_ALL"), T("RT_APPS_PLUGINS"), T("RT_APPS_TOOLS"), T("RT_APPS_DEV"), T("RT_APPS_STORE"), T("RT_APPS_PREVIEW") }
+	if not lab_on() then tabs[#tabs], names[#names] = nil, nil end
 	-- the previews, from what the thread left; asked now when it has left nothing
 	local previews = {}
 	local function look(ask)
@@ -146,7 +146,7 @@ function downloads(start)
 			screen.print(x+104,y+44,a.author,0.8,ui.dim,0x0,__ALEFT,186)
 			local pre = previews[a.id]
 			if a.lab then ui.dev(x+240,y+82) end
-			if a.cat == "PREVIEW" and not status[a.id] then screen.print(x+104,y+74,pre and pre.tag or "COMING SOON",0.8,pre and ui.green or ui.amber,0x0,__ALEFT,130)
+			if a.cat == "PREVIEW" and not status[a.id] then screen.print(x+104,y+74,pre and pre.tag or a.out or "COMING SOON",0.8,(pre or a.out) and ui.green or ui.amber,0x0,__ALEFT,130)
 			elseif pre and status[a.id] and app_followed(a) != pre.tag then screen.print(x+104,y+74,T("RT_PRE_NEW",pre.tag),0.8,ui.green,0x0,__ALEFT,130)
 			elseif status[a.id] then screen.print(x+104,y+74,T("RT_INSTALLED_V",status[a.id]),0.8,ui.cyan,0x0,__ALEFT,186)
 			else screen.print(x+104,y+74,T("HUB_STATE_OFF"),0.8,ui.dim,0x0,__ALEFT,186) end
@@ -168,7 +168,7 @@ function downloads(start)
 		if buttons.cancel then return end
 		if buttons.start then exit_bye_bye() end
 		if a and buttons.accept then
-			local soon = a.cat == "PREVIEW" and not previews[a.id]
+			local soon = a.cat == "PREVIEW" and not previews[a.id] and not a.out
 			if soon or not a.warn or os.message(T(a.warn),1) == 1 then
 				app_get(a)
 				refresh()

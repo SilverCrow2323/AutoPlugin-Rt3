@@ -268,9 +268,9 @@ class Check(Base):
     def test_automatic_repairs(self):
         bad=self.GOOD.replace('ur0:tai/a.skprx','ur0:tai/a.skprx\nur0:tai/a.skprx\nur0:tai/gone.skprx\nhello').replace('ur0:tai/yamt.suprx','ur0:tai/yamt.suprx\nur0:tai/c.suprx')
         for auto in ('1','0'):
-            v=self.vita(bad); v.lua.execute(f'INI["WARNING/hide"]="1" INI["TAI/auto"]="{auto}"'); v.answer=0; v.start(['','','cancel','']); c=v.read('ur0:tai/config.txt')
+            v=self.vita(bad); v.lua.execute(f'INI["WARNING/hide"]="1" INI["TAI/auto"]="{auto}"'); v.answer=0; v.start(['','','accept','','cancel','']) if auto=='1' else v.start(['','','cancel','']); c=v.read('ur0:tai/config.txt')
             if auto=='0': self.assertEqual(c,bad); continue
-            self.assertIn('\nur0:tai/gone.skprx',c); self.assertIn('#hello',c); self.assertIn('#ur0:tai/a.skprx',c); self.assertIn('ur0:tai/c.suprx\nur0:tai/yamt.suprx',c); self.assertEqual(v.read('ur0:tai/config.txt.bak'),bad); self.assertIn('yamt.suprx',v.msgs[0])
+            self.assertIn('\nur0:tai/gone.skprx',c); self.assertIn('#hello',c); self.assertIn('#ur0:tai/a.skprx',c); self.assertIn('ur0:tai/c.suprx\nur0:tai/yamt.suprx',c); self.assertEqual(v.read('ur0:tai/config.txt.bak'),bad); self.assertIn('yamt.suprx',v.read('ux0:data/AUTOPLUGRT/repairs.txt')); self.assertIn('hello',v.read('ux0:data/AUTOPLUGRT/repairs.txt'))
     def test_quicklauncher(self):
         v=App(self.GOOD,games=Manager.G,files=['ur0:tai/a.skprx','ur0:tai/henkaku.suprx','ur0:tai/yamt.suprx','ur0:tai/b.suprx','ur0:appmeta/VITASHELL/icon0.png','ur0:appmeta/PCSB00245/icon0.png','vs0:app/NPXS10015/sce_sys/icon0.png']); self.addCleanup(v.close)
         v.write('ux0:data/quicklauncher.txt','VITASHELL;\n pcsb00245 ;\n'); self.assertEqual(self.found(v),[('ux0:data','quicklauncher.txt')]); v.g.config_repair_all(); self.assertEqual(v.read('ux0:data/quicklauncher.txt'),'VITASHELL;PCSB00245'); self.assertEqual(self.found(v),[])
@@ -385,7 +385,7 @@ class Look(Base):
     def test_themes_sizes_and_warning(self):
         for th in ('rt','classic','ap2','mega'):
             v=self.app(); v.lua.execute(f'INI["LOOK/theme"]="{th}" INI["LOOK/size"]="120"'); self.assertEqual(v.start(['','accept','down','up','right','left']),'open'); self.assertEqual(v.g.ui.theme,th)
-        v=self.app(); v.play('menu_settings()',['down']*4+['down','down','down','accept']*4+['cancel']); self.assertTrue(any(k.startswith('LOOK') for k in v.g.INI))
+        v=self.app(); v.play('menu_settings()',['down']*5+['down','down','down','accept']*4+['cancel']); self.assertTrue(any(k.startswith('LOOK') for k in v.g.INI))
     def test_intro(self):
         v=self.app(); v.lua.execute('INI["LOOK/intro"]="1" pc=pcall pcall=function(...) local r={pc(...)} if not r[1] and not tostring(r[2]):find("End") then BAD=tostring(r[2]) end return unpack(r) end')
         v.play('dofile("scripts/intro.lua")',['']*400); self.assertEqual(len(v.keys),400-331); v.play('dofile("scripts/intro.lua")',['','','accept','x','x']); self.assertEqual(v.keys,['x','x'])
@@ -460,16 +460,54 @@ class Look(Base):
         for a in v.g.apps.values():
             self.assertTrue(os.path.exists(ROOT+'/AUTOPLUG2/imgs/apps/'+a.id+'.png') or a.id=='WPPR00001',a.id); self.assertRegex(a.id,'^[A-Z0-9]{9}$'); self.assertTrue(a.url.startswith('https://')); self.assertFalse(v.g.T(a.desc).startswith('RT_'),a.desc)
             if a.warn: self.assertFalse(v.g.T(a.warn).startswith('RT_'))
+    def test_every_part_in_its_place(self):
+        T='ur0:tai/'; Q='ur0:QuickMenuReborn/'
+        want={'DISPLAYCAL':([T+'displaycalibration-auto.skprx',T+'displaycalibration-auto.suprx',Q+'displaycalibration-quickmenu.suprx'],['KERNEL','NPXS10015']),
+            'VITAWARM':([T+'VitaWarm-v1.5.4.skprx',T+'VitaWarmMenu-v1.5.4.suprx'],['KERNEL','main']),
+            'FPSVITA':([T+'fpsvita-kernel.skprx',T+'fpsvita-ui.suprx',T+'fpsvita-helper.suprx','ur0:data/fpsvita/fpsvita_plugin.rco',T+'ioplus.skprx'],['KERNEL','main','ALL']),
+            'JAMAISVU':([T+'JamaisVu.skprx','ur0:data/JamaisVu/JamaisVu_payload_616cb989.bin','ur0:data/JamaisVu/jpfont.bin'],['KERNEL']),
+            'VWMKDIR':([T+'vwmkdir.skprx'],['KERNEL']),'REBOOTMENU':([T+'reboot_menu.suprx','ux0:data/reboot-menu/restart-icon.png'],['main']),
+            'NATIVERES':([T+'adrenaline-native-res.suprx'],['PSPEMUCFW']),'VTATHEME':([T+'vtatheme.suprx'],['main','NPXS10015','NPXS10016']),
+            'HOMEBREWUPDATE':([T+'vita-homebrew-update.suprx'],['main']),'ANIMBUBBLE':([T+'animbubble.suprx'],['main']),
+            'VITATUNER':([T+'VitaTuner_Kernel.skprx',T+'VitaTuner_Shell.suprx',T+'VitaTuner_Settings.suprx','ur0:data/VitaTuner/psvshell_plugin.rco']+['ur0:data/VitaTuner/locales/%s.tsv'%x for x in 'da de en-gb en es fi fr it ja ko nl no pl pt-br pt ru sv tr zh-s zh-t'.split()],['KERNEL','main','NPXS10015']),
+            'RAZORCONNECT':([T+'retail_razorconnect.suprx',T+'rrc_tty.skprx',T+'rrc_pa.skprx'],['main','KERNEL'])}
+        for key,(parts,sections) in want.items():
+            v=self.app(BASE.replace('*KERNEL\n','*KERNEL\nux0:app/PSPEMUCFW/sce_module/adrenaline_kernel.skprx\n'),files=['ur0:tai/mine.skprx',Q+'qmr_plugin.rco']); v.g['__VERSION']='3.60' if key=='ANIMBUBBLE' else '3.65'
+            self.assertTrue(self.add(v,key),(key,v.msgs)); c=self.cfg(v)
+            for p in parts: self.assertTrue(os.path.exists(v.path(p)),(key,p))
+            got=[]; at=None
+            names=[p.split('/')[-1] for p in parts if p.startswith(T) and 'ioplus' not in p]
+            for l in c.split('\n'):
+                if l.startswith('*'): at=l[1:].strip()
+                elif any(l.endswith('/'+n) for n in names) and not l.startswith('#'): got.append(at)
+            self.assertEqual(sorted(set(got)),sorted(sections),(key,c))
+    def test_archive_with_other_folders(self):
+        import io,zipfile
+        v=self.app(); v.g['__VERSION']='3.65'; r=self.rec(v,'VITATUNER'); b=io.BytesIO(); z=zipfile.ZipFile(b,'w')
+        for n in [r.path,r.path2,r.path3]+[e.file for e in r.extra.values()]: z.writestr('VitaTuner-manual/'+('ur0/tai/' if 'prx' in n else 'ur0/data/VitaTuner/locales/' if n.endswith('tsv') else 'ur0/data/VitaTuner/')+n,b'SCE\0'+n.encode())
+        z.close(); v.answers[r.archive_url]=b.getvalue(); self.assertTrue(self.add(v,'VITATUNER'),v.msgs); self.assertEqual(v.read('ur0:data/VitaTuner/locales/it.tsv'),'SCE\0it.tsv')
+    def test_guides(self):
+        v=self.app(); L=v.g.know_list(); self.assertGreater(len(L),5); v.play('know_menu()',['']+['accept']+['']*20+['r','','l','','cancel','','cancel']); self.assertEqual(v.lua.eval('INI["NEWS/start"]'),None)
+        for l in ('ITALIAN','ENGLISH_US'):
+            for i in L.values(): t=open(ROOT+f'/AUTOPLUG2/know/{l}/{i.id}.md',encoding='utf-8').read(); self.assertTrue(t.startswith('# ')); self.assertEqual(t.count(':::')%2,0)
+    def test_authors_report(self):
+        import sys; sys.path.insert(0,ROOT+'/scripts/release'); import check_authors as c
+        self.assertEqual(c.numbers('v1.30.0'),c.numbers('1.30')); R=[('X','v1.0','a/x','x.skprx'),('Y','v2','a/y','y.skprx'),('Z','v1','a/z','')]
+        F={'a/x':dict(tag_name='v1.1',assets=[dict(name='x-v1.1.skprx'),dict(name='x_ui.suprx')]),'a/y':dict(tag_name='2.0.0',assets=[])}
+        def ask(r):
+            if r=='a/z': raise OSError
+            return F[r]
+        lines,failed=c.report(R,ask); self.assertEqual((len(lines),failed),(1,1)); self.assertIn('Not installed by us: x_ui.suprx',lines[0]); self.assertGreater(len(c.records()),280)
     def test_plugin_menu_sections(self):
         v=self.app(); v.lua.execute('WENT={} for _,n in ipairs{"autoplugin","pluginsmanager","quickmenu_editor","sd2vita","zeppelin_menu","profiles_menu"} do _G[n]=function() WENT[#WENT+1]=n end end')
         v.play('plugins_menu()',['accept','r','accept','r','accept','r','r','accept','l','l','accept','cancel']); W=list(v.g.WENT.values()); self.assertEqual(W,['autoplugin','pluginsmanager','quickmenu_editor','zeppelin_menu','quickmenu_editor'])
     def test_previews(self):
         api='https://api.github.com/repos/SilverCrow2323/kodi-vita/releases?per_page=10'
         v=self.app(); T=[]; v.lua.execute('SEEN={} local p=screen.print screen.print=function(x,y,t,...) SEEN[tostring(t)]=true return p(x,y,t,...) end'); v.answers[api]=b'[]'
-        v.play('downloads(5)',['','','accept','','cancel']); self.assertTrue(v.g.SEEN['COMING SOON']); self.assertIn('Kodi for Vita',str(v.msgs[-1])); self.assertEqual(len(v.g.INSTALLED),0)
+        v.play('downloads(6)',['','','accept','','cancel']); self.assertTrue(v.g.SEEN['COMING SOON']); self.assertIn('Kodi for Vita',str(v.msgs[-1])); self.assertEqual(len(v.g.INSTALLED),0)
         v.answers[api]=b'[{"tag_name":"v0.10-pre","prerelease":true,"assets":[{"size":5,"browser_download_url":"https://github.com/SilverCrow2323/kodi-vita/releases/download/v0.10-pre/kodi.txt"},{"size":9,"browser_download_url":"https://github.com/SilverCrow2323/kodi-vita/releases/download/v0.10-pre/KodiVita.vpk"}]},{"tag_name":"v0.9","prerelease":true,"assets":[{"size":9,"browser_download_url":"https://github.com/SilverCrow2323/kodi-vita/releases/download/v0.9/KodiVita.vpk"}]}]'
         a=next(a for a in v.g.apps.values() if a.cat=='PREVIEW'); self.assertTrue(v.g.preview_ask(a)); self.assertEqual(v.g.preview_read(a).tag,'v0.10-pre')
-        v.play('downloads(5)',['','','accept','','cancel']); self.assertTrue(v.g.SEEN['v0.10-pre']); self.assertIn('https://github.com/SilverCrow2323/kodi-vita/releases/download/v0.10-pre/KodiVita.vpk',v.http); self.assertEqual(len(v.g.INSTALLED),1)
+        v.play('downloads(6)',['','','accept','','cancel']); self.assertTrue(v.g.SEEN['v0.10-pre']); self.assertIn('https://github.com/SilverCrow2323/kodi-vita/releases/download/v0.10-pre/KodiVita.vpk',v.http); self.assertEqual(len(v.g.INSTALLED),1)
         v.g.lab_set(False); v.lua.execute('SEEN={}'); v.play('downloads()',['','r','r','r','r','','cancel']); self.assertIsNone(v.g.SEEN[v.g.T('RT_APPS_PREVIEW')]); v.g.lab_set(True)
     def test_switch(self):
         v=self.app(files=['ur0:tai/mine.skprx']); r=self.rec(v,'VITACOMPA'); self.assertTrue(self.add(v,'VITACOMPA')); on=self.cfg(v); self.assertEqual(v.g.plugin_look(r),'on')

@@ -1,0 +1,46 @@
+name: New releases of the authors
+
+# Every night: the repositories of the authors against our list. What is new goes in one issue, that
+# stays open; each new line is also a comment, so it gives a notice. The list is never changed here.
+on:
+  schedule:
+    - cron: '53 3 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  issues: write
+
+concurrency:
+  group: check-authors
+  cancel-in-progress: false
+
+jobs:
+  look:
+    runs-on: ubuntu-latest
+    env:
+      GITHUB_TOKEN: ${{ github.token }}
+      TITLE: New releases of the authors
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: |
+          pip install lupa
+          python3 scripts/release/check_authors.py "$RUNNER_TEMP/new.md"
+          cat "$RUNNER_TEMP/new.md" >> "$GITHUB_STEP_SUMMARY"
+      - run: |
+          cd "$RUNNER_TEMP"
+          n=$(gh issue list --state open --search "\"$TITLE\" in:title" --json number,title --jq "[.[] | select(.title == \"$TITLE\")][0].number // empty")
+          if [ -z "$n" ]; then
+            if [ -s new.md ]; then gh issue create --title "$TITLE" --body-file new.md; fi
+            exit 0
+          fi
+          gh issue view "$n" --json body --jq .body | tr -d '\r' > old.md
+          grep -vxFf old.md new.md > added.md || true
+          if ! [ -s new.md ]; then echo "Nothing newer." > new.md; fi
+          gh issue edit "$n" --body-file new.md
+          if [ -s added.md ]; then gh issue comment "$n" --body-file added.md; fi
+        env:
+          GH_REPO: ${{ github.repository }}

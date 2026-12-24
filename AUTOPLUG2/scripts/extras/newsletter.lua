@@ -32,7 +32,7 @@ function news_unread()
 	end
 	return unread
 end
-local function mark(it) ini.write(__PATH_INI,"NEWS",it.id,tostring(it.rev)) unread = nil end
+local function mark(it) if it.know then return end ini.write(__PATH_INI,"NEWS",it.id,tostring(it.rev)) unread = nil end
 
 -- The pictures of a page are downloaded once
 local function pictures(text)
@@ -49,8 +49,10 @@ end
 
 local WIN = { x = 16, y = 10, w = 928, h = 524, tx = 112, ty = 24, ts = 1.3 }
 local HEAD, FOOT = 92, 38
-function news_open(at, from)
-	local it = news_list()[at]
+-- shelf: another list to read, instead of the news
+function news_open(at, from, shelf)
+	local pages = shelf or news_list()
+	local it = pages[at]
 	if not it then return at end
 	local before = ui.still
 	ui.still = true
@@ -74,14 +76,14 @@ function news_open(at, from)
 		local title = head_of(it).title
 		screen.print(x+98,y+12,title,ui.fit_width(title,1.3,w-120),ui.text,0x0,__ALEFT,w-120)
 		if it.kind == "LAB" then ui.dev(x+w-66,y+60) end
-		screen.print(x+98,y+42,date_of(it).."   "..kind_of(it),0.9,ui.cyan,0x0,__ALEFT,w-120)
+		screen.print(x+98,y+42,it.know and T("RT_KNOW") or date_of(it).."   "..kind_of(it),0.9,ui.cyan,0x0,__ALEFT,w-120)
 		screen.print(x+98,y+65,NEWS_BY,0.8,ui.dim,0x0,__ALEFT,w-120)
 		most = doc_page.bar(rows,scroll,x,w,y+HEAD,WIN.h-HEAD-FOOT)
 		draw_keys({ {scancel,T("STRING_BACK")} },x+14,y+WIN.h-30)
-		if #news_list() > 1 then screen.print(x+w-14,y+WIN.h-28,"L / R    "..at.." / "..#news_list(),0.85,ui.dim,0x0,__ARIGHT) end
+		if #pages > 1 then screen.print(x+w-14,y+WIN.h-28,"L / R    "..at.." / "..#pages,0.85,ui.dim,0x0,__ARIGHT) end
 	end
 	local function load()
-		it = news_list()[at]
+		it = pages[at]
 		rows, scroll = {}, 0
 		paint()
 		ui.wait(T("STRING_PLEASE_WAIT"))
@@ -97,7 +99,7 @@ function news_open(at, from)
 		screen.flip()
 		scroll = doc_page.scroll(scroll,most)
 		local to = buttons.released.l and at-1 or buttons.released.r and at+1 or at
-		if to != at and news_list()[to] then
+		if to != at and pages[to] then
 			at = to
 			load()
 		end
@@ -173,6 +175,23 @@ function news_poll() -- the thread has found some
 	files.delete(UPDATES.."news.txt")
 	list, unread = nil, nil
 	open_latest()
+end
+
+-- Guides and know-how: know/index.txt has their names, know/<LANGUAGE>/ the pages
+function know_list()
+	local out = {}
+	for id in files.read("know/index.txt"):gmatch("[%w%-]+") do out[#out+1] = { id = id, rev = 1, know = true, icon = "news/images/app.png" } end
+	return out
+end
+function know_menu()
+	local shelf = know_list()
+	ui.menu(T("RT_KNOW"), function ()
+		local items = {}
+		for i=1, #shelf do
+			items[i] = { text = head_of(shelf[i]).title, desc = head_of(shelf[i]).line, funct = function (_, from) news_open(i, from, shelf) end }
+		end
+		return items
+	end)
 end
 
 -- A window with a title and paragraphs, as high as they need, at a size that fits. keys: { {sprite, text, name of the button}, ... }

@@ -11,6 +11,13 @@ Same app, same Title ID `RTAP00001`: one replaces the other. [User guide](https:
 
 - **Rt:Newsletter** opens from the main page with Triangle, and from *Settings & About*, the new name of *Settings*.
 - **Config & boot** is now part of *Vita plugins*, in sections. L and R jump from one to the next.
+- **VitaTuner** 0.46.2, with all its 24 files: clocks that follow the game, frame rate and graphs. Tried on a PS Vita 1000 (OLED), 3.65 Ensō.
+- **Guides & know-how** in *Settings & About*: where to begin, config.txt, the memories, a Vita that does not start, plugins that do not get along, files. In English and Italian for now.
+- **Automatic repairs** of the config files now say what was wrong, line by line. The whole list stays in `ux0:data/AUTOPLUGRT/repairs.txt`.
+- **39 apps and 11 other plugins** more, chosen from Brewology, PSVita Alive, VitaHomebrewDB and GitHub. Among them: Bubblix Manager, FileManager (Previews), Syncthing, PSVSend, VitaDoctor, EQVita, VitaHomebrewUpdate, fpsvita, vtatheme, VitaWarm, Adrenaline Native Res. These plugins carry the DEV stamp: they are untried here.
+- **For developers**, a new page of the App Workshop.
+- The parts of all the plugins checked against the instructions of their authors: Vita MP4 Recorder was missing its kernel module, needed for homebrew.
+- Every night the repositories of the authors are checked for new releases, which are listed in an issue.
 - **Previews**, a new page of the App Workshop. *Kodi for Vita* is the first: COMING SOON until its repository has a release or a prerelease with a VPK, then it can be installed at once, without a new version of this app.
 - **DEV**, a stamp on what is still being tried. The logo turns on the main page only.
 - **Main page**: the back button leaves the app, after asking.
