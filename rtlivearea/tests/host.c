@@ -53,7 +53,9 @@ bool w_focus_is_on(Widget *w) { return ok(w)->focus_on; }
 uint32_t w_deaf(Widget *w) { uint32_t h = ok(w)->events; w->events = 0; return h; }
 void w_hear(Widget *w, uint32_t had) { ok(w)->events |= had; }
 int overlay, pictures;
-bool w_overlay(void) { return overlay; }
+int overlay_always; // counted as never there, once told
+bool w_overlay(void) { return overlay && !overlay_always; }
+void w_overlay_none(void) { overlay_always = 1; }
 bool w_wide(Widget *w, const uint16_t *px, int width, int height) { ok(w); free(w->px); w->px = memcpy(malloc((size_t)(width * height) * 2), px, (size_t)(width * height) * 2); w->wide = width << 16 | height; return true; }
 int h_wide(Widget *w) { return w->wide; }
 void *h_px(Widget *w) { return w->px; }

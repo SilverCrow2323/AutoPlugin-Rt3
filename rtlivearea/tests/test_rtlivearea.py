@@ -427,6 +427,20 @@ class OwnPage(unittest.TestCase):
         h = s.home(3).run(200); h.press(3); h.input.ok = True; h.run(1); h.input.ok = False; h.run(90); s.assertEqual(len((C.c_char * 10).in_dll(h.lib, 'home_open').value), 9)
     def test_no_list_gives_the_bubbles_back(s):
         h = s.home(2, names=False).run(60); s.assertEqual(s.on(h), 0); h.run(1000); s.assertTrue(h.lib.h_state(h.holder, 5))
+    def shown(s, h): return sum(1 for i in range(h.lib.h_get(s.layer(h), 5) and int(h.lib.h_get(s.layer(h), 5))) if h.lib.h_state(h.lib.h_kid(s.layer(h), i), 3))
+    def layer(s, h): return next(w for w in (h.lib.h_kid(h.mine, i) for i in range(int(h.lib.h_get(h.mine, 5)))) if h.lib.h_id(w) == 0x524C4132)
+    def test_the_home_page_made_again_while_an_icon_is_on_its_way(s):  # nothing asked for an icon ever again
+        for wait in range(1, 14):
+            h = s.home(3).run(wait); job = C.c_int.in_dll(h.lib, 'job'); h.lib.h_root(None); h.run(1); h.lib.h_root(h.root); h.run(200)
+            s.assertGreater(s.shown(h), 4, wait)
+    def test_what_is_always_above_does_not_empty_the_home(s):
+        h = s.home(2); C.c_int.in_dll(h.lib, 'overlay').value = 1; h.run(60); s.assertEqual(s.on(h), 0); s.assertTrue(h.lib.h_state(h.holder, 5))  # the Vita's own bubbles meanwhile
+        h.run(200); s.assertEqual(s.on(h), 1); s.assertFalse(h.lib.h_state(h.holder, 5))
+    def test_the_quick_menu_can_stay_open(s):
+        h = s.home(2).run(150); over = C.c_int.in_dll(h.lib, 'overlay'); h.run(3, pad=0x10000); over.value = 1; h.run(900); s.assertEqual(s.on(h), 0)
+        h.run(3, pad=0x10000); over.value = 0; h.run(12); s.assertEqual(s.on(h), 1)
+    def test_without_pictures_the_vita_has_its_own(s):
+        h = s.home(2); C.c_bool.in_dll(h.lib, 'home_no_pictures').value = True; h.run(150); s.assertEqual(s.on(h), 0); s.assertTrue(h.lib.h_state(h.holder, 5))
     def test_no_page_is_the_old_way(s):
         h = Home(pages=(tuple(range(10)),) * 2); h.cfg.style = 2; h.run(150); s.assertTrue(h.lib.h_state(h.holder, 5)); s.assertTrue({i for i in s.ids(h, h.holder) if i >> 8 == 0x524C41})
     def test_a_new_home_page(s):  # SceShell opens another one

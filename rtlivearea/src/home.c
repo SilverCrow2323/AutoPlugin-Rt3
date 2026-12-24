@@ -672,12 +672,32 @@ static void put_away(Widget *scene, bool on) {
 }
 // The PS button's cards: SceShell shows a row of the strip with them (found by psp2xmb). Believed once it has been seen hidden
 #define CARDS_ROW 0x7D744DC2u
+static bool cards_known;
 static bool cards_up(void) {
-	static bool known;
 	Widget *row = kid(strip, CARDS_ROW);
 	if (!row) return false;
-	if (!w_visible(row)) known = true;
-	return known && w_visible(row);
+	if (!w_visible(row)) cards_known = true;
+	return cards_known && w_visible(row);
+}
+// Is something above the home screen? It comes with the PS button or the power button, and goes with the PS button: what
+// was there without them, or is still there after, is there always, and must not leave the home screen empty
+static bool above(const Input *in) {
+	static uint32_t was, last;
+	static int presses, long_for;
+	uint32_t keys = in->buttons & 0x40010000u;
+	if (keys & ~was) { last = frame; presses++; }
+	was = keys;
+	bool over = w_overlay(), cards = cards_up();
+	if (!over && !cards) { long_for = 0; if (frame - last > 60) presses = 0; return false; }
+	long_for++;
+	if ((presses == 0 && long_for > 180) || (presses && !(presses & 1) && frame - last > 150)) {
+		log_line("home: something above it that is always there (%d, cards %d): not counted\n", over, cards);
+		if (over) w_overlay_none();
+		if (cards) cards_known = false;
+		presses = long_for = 0;
+		return false;
+	}
+	return true;
 }
 static void page_off(void) {
 	w_page_show(false);
@@ -703,11 +723,10 @@ static bool page_frame(Config *own, Config *cfg, const Names *names, uint32_t ge
 		return false;
 	}
 	if (!home_page) { home_page = true; shown_valid = false; tiles_forget(); LOG("our own page is in use\n"); }
-	put_away(scene, true);
 	if (!strip && frame % 30 == 0) strip = find(scene, STRIP, 0);
 	Widget *across = strip && w_count(strip) > 0 ? w_child(strip, 0) : 0;
 	float x = across ? w_pos(across)[0] : 0, size = across ? w_scale(across)[0] : 1;
-	bool over = w_overlay() || cards_up();
+	bool over = above(in);
 	bool seen = home_showing && ready && !over && absf(x) < 940.0f;
 	bool front = seen && across && absf(x) < 3 && size > 0.98f && !in->covered;
 	calm = front ? calm + 1 : 0;
@@ -724,6 +743,15 @@ static bool page_frame(Config *own, Config *cfg, const Names *names, uint32_t ge
 		else { w_hear(scene, had[0]); w_hear(strip, had[1]); }
 		page_held = front;
 	}
+	static int state = -1, said;
+	int state_now = seen | front << 1 | over << 2 | in->covered << 3 | ready << 4 | home_showing << 5 | (across != 0) << 6;
+	if (state_now != state && said < 60) { said++; log_line("page: shown %d, ours %d; above %d, covered %d, names %d, home %d, strip %d at %d\n", seen, front, over, in->covered, ready, home_showing, across != 0, (int)x); }
+	state = state_now;
+	static int touches;
+	static bool touch_was;
+	if (in->touch && !touch_was && touches < 10) { touches++; log_line("touch: %d %d, %s\n", (int)in->tx, (int)in->ty, front ? "ours" : "not ours"); }
+	touch_was = in->touch;
+	if (seen || away) put_away(scene, true); // only once there is something in their place
 	page_up = seen;
 	if (!seen) { w_page_show(false); if (!in->covered) pad_strip = pad_inject = 0; return true; }
 	put_alpha(root, size < 0.98f ? size : 1);
@@ -733,6 +761,8 @@ static bool page_frame(Config *own, Config *cfg, const Names *names, uint32_t ge
 	desk_frame_or_launcher(cfg, names, gen, in, root, true, front, x, -16.0f); // the bar with the clock is above
 	if (front && own->combo && select) { pad_strip |= PAF_DPAD; pad_inject = 0; }
 	tiles_end();
+	static int waits;
+	if (front && tiles_missing() ? ++waits == 600 : (waits = 0)) log_line("pictures: %d still missing after 10 s (job %d, asked %d)\n", tiles_missing(), job.state, tile_asked);
 	w_page_show(true); // once it is laid out
 	return true;
 }
@@ -746,6 +776,7 @@ void home_frame(Config *own, const Names *names, uint32_t gen, const Input *give
 	home_config = own;
 	config_style(own, cfg);
 	if (cfg->pages == PAGES_APP && !home_hide) cfg->pages = PAGES_SONY;
+	if (home_no_pictures && cfg->pages != PAGES_APP) cfg->pages = PAGES_SONY; // a page without its icons is no use: the Vita's own, this once
 	frame++;
 	text_font = own->style == STYLE_ANDROID ? own->a_font : own->style == STYLE_FLIX ? own->f_font : own->style == STYLE_BBN ? own->b_font : 0;
 	text_font = text_font ? text_font + 1 : 0;

@@ -7,7 +7,7 @@
 extern "C" {
 #endif
 
-#define RLA_VERSION "2.0"
+#define RLA_VERSION "2.0.1"
 #define DIR "ur0:data/rtlivearea"
 #define CONFIG_PATH DIR "/config.txt"
 #define LOG_PATH DIR "/log.txt"
@@ -292,6 +292,7 @@ void w_focus_on(Widget *w, bool on);
 bool w_focus_is_on(Widget *w);
 uint32_t w_deaf(Widget *w);                 // no more touches for it: what it had
 void w_hear(Widget *w, uint32_t had);
+void w_overlay_none(void);
 bool w_overlay(void);                       // quick menu, start screen or keyboard above the home screen
 void w_ghost(Widget *w, bool on); // the finger goes through it
 bool w_reuse(Widget *w, uint32_t key); // the picture kept under that key, if there is one

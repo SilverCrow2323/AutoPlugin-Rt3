@@ -97,9 +97,10 @@ void w_hear(Widget *w, uint32_t had) { W(w)->m_event_enable |= had & FINGER; }
 
 // Pages in sight of the plugins that can cover the home screen. How many there are when nothing does is
 // the least ever seen; the start screen has ids of its own (mkd-ps5shell)
+static int least[3] = {99, 99, 99}, now_seen[3];
+void w_overlay_none(void) { for (int k = 0; k < 3; k++) least[k] = now_seen[k]; } // what is there now is there always
 bool w_overlay(void) {
 	static const char *const NAMES[3] = {"impose_plugin", "power_manage_plugin", "ime_plugin"};
-	static int least[3] = {99, 99, 99};
 	bool over = false;
 	for (int k = 0; k < 3; k++) {
 		Plugin *plugin = Plugin::Find(NAMES[k]);
@@ -136,13 +137,13 @@ static int pools(void **out) {
 	if (count > 0) { for (int i = 0; i < count; i++) out[i] = known[i]; return count; }
 	count = 0;
 	Plugin *mine = Plugin::Find("rtlivearea_plugin");
-	if (object(mine) && object(mine->surface_pool)) { known[0] = mine->surface_pool; return out[0] = known[0], count = 1; } // never into SceShell's own
+	if (object(mine) && object(mine->surface_pool)) known[count++] = mine->surface_pool; // SceShell's own only when it is full
 	void *first = default_pool();
-	if (object(first)) known[count++] = first;
+	if (object(first) && first != known[0]) known[count++] = first;
 	if (import_target((const void *)pool_get)) for (int i = 0; i < 16 && count < 3; i++) {
 		void *p = pool_get(i);
 		char name[32];
-		if (!object(p) || p == first) continue;
+		if (!object(p) || p == first || p == known[0]) continue;
 		pool_name(p, name);
 		log_line("pool %d: %s, %u KB\n", i, name, (unsigned)((const uint32_t *)p)[3] / 1024);
 		if (!sceClibStrcmp(name, "ScePafTextSurfaceCache")) known[count++] = p;
