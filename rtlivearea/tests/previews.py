@@ -24,7 +24,7 @@ def art():
     im.putdata(p); return im
 ART = art()
 def make(style, **k):
-    h = Home(pages=(tuple(range(10)),) * 2, icons=False, a_back=1, a_pages=1, **k); h.cfg.style = style; C.c_int.in_dll(h.lib, 'text_language').value = 1; h.input.hour, h.input.minute, h.input.day = 21, 47, 22; h.input.battery, h.input.free_mb, h.input.total_mb = 87, 12900, 58368; at = 1
+    h = Home(pages=(tuple(range(10)),) * 2, icons=False, own=True, a_back=1, a_pages=1, **k); h.cfg.style = style; C.c_int.in_dll(h.lib, 'text_language').value = 1; h.input.hour, h.input.minute, h.input.day = 21, 47, 22; h.input.battery, h.input.free_mb, h.input.total_mb = 87, 12900, 58368; at = 1
     h.sys = Over.sys_of(h) if hasattr(Over, 'sys_of') else None
     for e in range(h.names.count):
         n = h.names.list[e]; t, i, _ = APPS[n.page * 10 + n.slot]; n.id = i.encode(); n.len = len(t); n.text[:len(t)] = [ord(c) for c in t]
@@ -48,8 +48,8 @@ def shot(h, name, only=None):
         i = h.lib.h_id(w); x += h.lib.h_get(w, 0) * s; y += h.lib.h_get(w, 1) * s; s *= h.lib.h_get(w, 2); W, H = h.lib.h_get(w, 4) * s, h.lib.h_get(w, 12) * s; X, Y = (480 + x) * K, (272 - y) * K; col = [h.lib.h_get(w, 6 + q) for q in range(3)]; buf = (C.c_uint16 * 200)(); n = h.lib.h_text(w, buf)
         if n:
             t = ''.join(map(chr, buf[:n])); st = h.lib.h_style(w); size = {0x19CBEC9C: 17.4, 0x6CD0050B: 38}.get(st, 23) * s; ink = tuple(int(255 * c) for c in col) + (int(255 * a),); lay = Image.new('RGBA', im.size); q = ImageDraw.Draw(lay)
-            if st == 0x19CBEC9C: q.text((X - W * K / 2 + 20 * s * K, Y), t, font=font(size), fill=ink, anchor='lm')
-            else: q.text((X, Y + {0xDA7DB816: 17, 0x5628B4F8: 21}.get(st, 0) * s * K), t, font=font(size), fill=ink, anchor='mm') # Sony's centred styles, as on the console
+            if st == 0x19CBEC9C: q.text((X - W * K / 2, Y), t, font=font(size), fill=ink, anchor='lm')
+            else: q.text((X, Y + {0x5628B4F8: 21}.get(st, 0) * s * K), t, font=font(size), fill=ink, anchor='mm') # Sony's centred styles, as on the console
             box = Image.new('L', im.size); ImageDraw.Draw(box).rectangle((0, Y - H * K / 2, im.width, Y + H * K / 2), fill=255); lay.putalpha(Image.composite(lay.getchannel('A'), Image.new('L', im.size), box)) # and what is out of the box is cut
             im = Image.alpha_composite(im, lay)
         elif W > 1 and H > 1 and i & 0xFFFFFF00 == 0x524C4900 or i & 0xFFFFF000 == 0x524C4000 and W > 1 and h.lib.h_id(w) not in LAYERS:
@@ -60,13 +60,13 @@ def shot(h, name, only=None):
             else: t = Image.new('RGBA', (2, 2), (255, 255, 255, 255))
             t = t.resize((max(1, round(W * K)), max(1, round(H * K))), Image.BICUBIC); r, g, b, al = t.split(); f = lambda c: (lambda v: int(v * c)); t = Image.merge('RGBA', (r.point(f(col[0])), g.point(f(col[1])), b.point(f(col[2])), al.point(f(a)))); lay = Image.new('RGBA', im.size); lay.paste(t, (round(X - W * K / 2), round(Y - H * K / 2))); im = Image.alpha_composite(im, lay)
         for k in range(int(h.lib.h_get(w, 5))): draw(h.lib.h_kid(w, k), x, y, s, a)
-    for k in range(int(h.lib.h_get(h.holder, 5))):
-        w = h.lib.h_kid(h.holder, k)
-        if h.lib.h_id(w) in LAYERS: draw(w, 0, -16, 1, 1)
+    for k in range(int(h.lib.h_get(h.mine, 5))):
+        w = h.lib.h_kid(h.mine, k)
+        if h.lib.h_id(w) in LAYERS - {0x524C4137}: draw(w, 0, 0, 1, 1)
     q = ImageDraw.Draw(im); q.rectangle((0, 0, 960 * K, 32 * K), fill=(6, 8, 14, 255)); q.text((880 * K, 6 * K), '21:47', font=font(16), fill='white')
-    for k in range(int(h.lib.h_get(h.root, 5))):
-        w = h.lib.h_kid(h.root, k)
-        if h.lib.h_id(w) in LAYERS: draw(w, 0, 0, 1, 1)
+    for k in range(int(h.lib.h_get(h.mine, 5))):
+        w = h.lib.h_kid(h.mine, k)
+        if h.lib.h_id(w) == 0x524C4137: draw(w, 0, 0, 1, 1)
     im.convert('RGB').resize((960, 544), Image.LANCZOS).save(f'{OUT}/{name}.png'); return im
 LAYERS = {0x524C4130 + k for k in range(1, 13)}
 if __name__ == '__main__':

@@ -18,6 +18,10 @@
 	.section .vitalink.fstubs.ScePafToplevel,"ax",%progbits
 	paf_stub _ZN3paf6Plugin4FindEPKc, 0x4D9A9DD0, 0x004D98CC
 	paf_stub _ZN3paf6Plugin12CreateWidgetEPNS_2ui6WidgetEPKcRKNS_7IDParamES8_, 0x4D9A9DD0, 0x923F763A
+	paf_stub _ZN3paf6Plugin9InitParamC1Ev, 0x4D9A9DD0, 0x400F84CE
+	paf_stub _ZN3paf6Plugin8LoadSyncERKNS0_9InitParamEPFvPS0_Ei, 0x4D9A9DD0, 0xBE479650
+	paf_stub _ZN3paf6Plugin13PageOpenParamC1Ev, 0x4D9A9DD0, 0x34FE1331
+	paf_stub _ZN3paf6Plugin8PageOpenERKNS_7IDParamERKNS0_13PageOpenParamE, 0x4D9A9DD0, 0x30B442D9
 	.section .vitalink.fstubs.ScePafGraphics,"ax",%progbits
 	paf_stub _ZN3paf5graph7SurfaceC1EPNS0_11SurfacePoolEii9ImageMode10ImageOrderiib, 0xA070D6A7, 0x7C8B2A63
 	paf_stub _ZN3paf5graph7Surface4CopyEiPKv10ImageOrderii, 0xA070D6A7, 0xE57728C4
@@ -28,6 +32,8 @@
 	.section .vitalink.fstubs.ScePafMisc,"ax",%progbits
 	paf_stub _ZN3paf11inputdevice3pad16SetDeviceHandlerEPFvPNS1_4DataEE, 0x3D643CE8, 0x7F98B644
 	.section .vitalink.fstubs.ScePafWidget,"ax",%progbits
+	paf_stub _ZN3paf2ui6Widget4ShowEPNS_5TimerEifPFvS3_PNS0_12AnimListenerEPvS6_S6_E, 0x073F8C68, 0xFF5BC957
+	paf_stub _ZN3paf2ui6Widget4HideEPNS_5TimerEifPFvS3_PNS0_12AnimListenerEPvS6_S6_E, 0x073F8C68, 0x4588699E
 	paf_stub _ZNK3paf2ui6Widget8GetChildEi, 0x073F8C68, 0xB8CA08DA
 	paf_stub _ZN3paf2ui6Widget8FindAnimEi, 0x073F8C68, 0x31025E5E
 	paf_stub _ZN3paf2ui6Widget7SetSizeERKNS_4math2v4EPNS_5TimerEiifPFvS7_PNS0_12AnimListenerEPvSA_SA_ESA_, 0x073F8C68, 0x046AA07D

@@ -682,7 +682,7 @@ static void pills(Config *c, const Input *in) { // the quick menu makes its page
 static void seen(const Input *in) { pad_was = in->buttons; was_ok = in->ok; was_back = in->back; }
 void over_frame(Config *c, const Names *names, uint32_t gen, const Input *in) {
 	static struct { bool down, bad; float x, y; } edge; // a finger that comes in from the top
-	Widget *menu = w_quick(), *now = menu ? menu : w_home();
+	Widget *menu = w_quick(), *now = menu ? menu : home_host();
 	if (now != host) { // the quick menu came or went, and what was on it with it
 		if (what != NOTHING) { pad_strip = 0; if (what == TORCH) sys_ask(ASK_BRIGHT, sys.bright < 0 ? 60 : sys.bright); }
 		if (!menu && now && kid(now, OVER_LAYER)) w_set_alpha(kid(now, OVER_LAYER), 0);

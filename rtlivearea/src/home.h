@@ -73,6 +73,8 @@ Widget *panel(int k);
 bool tile_show(int k, const Names *names, const Name *name, int shape, float x, float y, float s, float a); // false: no picture yet
 void tile_turn(const float *rotation); // the one just shown
 void tiles_end(void);
+int tiles_missing(void); // wanted on this frame, and without their picture yet
+extern int tile_asked;
 void tiles_forget(void);
 
 // desk.c

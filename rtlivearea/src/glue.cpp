@@ -97,9 +97,10 @@ void w_hear(Widget *w, uint32_t had) { W(w)->m_event_enable |= had & FINGER; }
 
 // Pages in sight of the plugins that can cover the home screen. How many there are when nothing does is
 // the least ever seen; the start screen has ids of its own (mkd-ps5shell)
+static int least[3] = {99, 99, 99}, now_seen[3];
+void w_overlay_none(void) { for (int k = 0; k < 3; k++) least[k] = now_seen[k]; } // what is there now is there always
 bool w_overlay(void) {
 	static const char *const NAMES[3] = {"impose_plugin", "power_manage_plugin", "ime_plugin"};
-	static int least[3] = {99, 99, 99};
 	bool over = false;
 	for (int k = 0; k < 3; k++) {
 		Plugin *plugin = Plugin::Find(NAMES[k]);
@@ -135,12 +136,14 @@ static int pools(void **out) {
 	static int count = -1;
 	if (count > 0) { for (int i = 0; i < count; i++) out[i] = known[i]; return count; }
 	count = 0;
+	Plugin *mine = Plugin::Find("rtlivearea_plugin");
+	if (object(mine) && object(mine->surface_pool)) known[count++] = mine->surface_pool; // SceShell's own only when it is full
 	void *first = default_pool();
-	if (object(first)) known[count++] = first;
+	if (object(first) && first != known[0]) known[count++] = first;
 	if (import_target((const void *)pool_get)) for (int i = 0; i < 16 && count < 3; i++) {
 		void *p = pool_get(i);
 		char name[32];
-		if (!object(p) || p == first) continue;
+		if (!object(p) || p == first || p == known[0]) continue;
 		pool_name(p, name);
 		log_line("pool %d: %s, %u KB\n", i, name, (unsigned)((const uint32_t *)p)[3] / 1024);
 		if (!sceClibStrcmp(name, "ScePafTextSurfaceCache")) known[count++] = p;
@@ -273,8 +276,78 @@ Widget *w_quick(void) {
 	}
 	return 0;
 }
+// ---- a page of our own ----
+// As psp2xmb (originalflava) showed: a Paf plugin of ours, loaded while SceShell starts, opens a page above the home
+// screen. Its widgets are nobody else's, and its pictures have a pool of their own. The code here is ours.
+#define PAGE_PLUGIN "rtlivearea_plugin"
+#define PAGE_POOL (768 * 1024) // SceShell has little to spare: 3 MB stopped it in psp2xmb's trials, 512 KB went well
+#define ID_PAGE 0x68B41A51u   // name_hash() of the names in page/rtlivearea.xml
+#define ID_ROOT 0x4DC5A72Au
+static Plugin *page_plugin;
+static ui::Scene *page_scene;
+static Widget *page_root;
+static bool page_shown;
+
+static void set_name(paf::string *s, const char *text) { // Paf copies it: nothing of ours is given away
+	uint32_t *v = (uint32_t *)s;
+	v[0] = (uint32_t)(uintptr_t)text;
+	v[1] = (uint32_t)sceClibStrnlen(text, 64);
+}
+static void page_param(Plugin::InitParam2 *p) { // draw priority, size of the pool, ...
+	uint32_t *v = (uint32_t *)p;
+	log_line("page: priority %d, %u KB for pictures by itself\n", (int)v[0], (unsigned)v[1] / 1024);
+	v[1] = PAGE_POOL;
+}
+static void page_started(Plugin *plugin) {
+	if (!object(plugin)) { log_line("page: no plugin\n"); return; }
+	page_plugin = plugin;
+	static uint32_t raw[(sizeof(Plugin::PageOpenParam) + 64) / 4];
+	Plugin::PageOpenParam *param = new (raw) Plugin::PageOpenParam;
+	IdHolder h;
+	const IDParam &id = make_id(&h, ID_PAGE);
+	set_name((paf::string *)&id.m_id, "rla_page");
+	ui::Scene *scene = plugin->PageOpen(id, *param);
+	if (!object(scene)) { log_line("page: not opened\n"); return; }
+	int n = scene->GetChildrenNum();
+	for (int i = 0; i < n && i < 8; i++) {
+		ui::Widget *w = scene->GetChild(i);
+		if (object(w) && w_id((Widget *)w) == ID_ROOT) page_root = (Widget *)w;
+	}
+	page_scene = scene;
+	scene->Hide();
+	if (page_root) { W(page_root)->SetSize(math::v4(0.0f, 0.0f, 0.0f, 0.0f)); w_ghost(page_root, true); }
+	log_line("page: %s, pool %s\n", page_root ? "open" : "without its root", object(plugin->surface_pool) ? "its own" : "none");
+}
+bool w_page_open(void) {
+	static uint32_t raw[(sizeof(Plugin::InitParam) + 64) / 4];
+	Plugin::InitParam *param = new (raw) Plugin::InitParam;
+	set_name(&param->name, PAGE_PLUGIN);
+	set_name(&param->caller_name, "__main__");
+	set_name(&param->resource_file, PAGE_PATH);
+	param->set_param_func = page_param;
+	param->start_func = page_started;
+	Plugin::LoadSync(*param);
+	return page_root != 0;
+}
+Widget *w_page(void) { return page_root; }
+void w_page_show(bool on) {
+	if (!page_scene || on == page_shown) return;
+	if (on) page_scene->Show(); else page_scene->Hide();
+	page_shown = on;
+}
+void w_away(Widget *w, bool away) {
+	if (away) W(w)->Hide(); else W(w)->Show();
+	W(w)->SetActivate(!away);
+}
+static bool on_page(Widget *w) {
+	for (int i = 0; w && page_root && i < 12; i++) { if (w == page_root) return true; w = w_parent(w); }
+	return false;
+}
+static uint32_t page_style(uint32_t theirs) { // the same four, with nothing of Sony's in them
+	return theirs == 0xDA7DB816u ? 0x1FA14A7Cu : theirs == 0x19CBEC9Cu ? 0xA95E38B0u : theirs == 0x6CD0050Bu ? 0x120C5443u : 0xB187E587u;
+}
 static Widget *made(const char *from, Widget *parent, const char *type, uint32_t id, uint32_t style) {
-	Plugin *plugin = Plugin::Find(from);
+	Plugin *plugin = page_plugin && from[0] == 'r' ? page_plugin : Plugin::Find(from);
 	if (!object(plugin)) return 0;
 	IdHolder a, b;
 	return checked(plugin->CreateWidget(W(parent), type, make_id(&a, id), make_id(&b, style)));
@@ -306,7 +379,9 @@ void w_set_text(Widget *w, const uint16_t *text, int len) {
 	((SetString)(*(void ***)w)[VT_SET_STRING])(w, &s);
 }
 Widget *w_new(Widget *parent, const char *type, uint32_t id, uint32_t style) {
-	Widget *w = made("topmenu_plugin", parent, type, id, style);
+	bool ours = on_page(parent);
+	Widget *w = made(ours ? PAGE_PLUGIN : "topmenu_plugin", parent, type, id, ours ? page_style(style) : style);
+	if (w && ours && type[0] == 'p') w_set_color(w, 1, 1, 1, 1);
 	if (w && type[0] == 't' && import_target((const void *)text_layout)) text_layout(w, 12, false); // one line: never broken in two
 	static uint32_t told[4];
 	for (int i = 0; w && type[0] == 't' && i < 4 && told[i] != style; i++) if (!told[i]) { // how this style places its words

@@ -9,6 +9,7 @@ from test_rtlivearea import database, GRID, png, unpng
 import test_rtlivearea as T
 ENGRAM = '--engram' in sys.argv  # with Engram loaded before us
 XMB = '--xmb' in sys.argv  # with PSP2XMB as the style
+OLD = '--nopage' in sys.argv or ENGRAM or XMB  # our own page can't be opened: the way of 1.4
 SETTINGS = '--settings' in sys.argv  # as loaded in Sony's Settings app
 d = open(sys.argv[1], 'rb').read(); u32 = lambda b, o: struct.unpack_from('<I', b, o)[0]
 eo, po = struct.unpack_from('<QQ', d, 0x40); si = struct.unpack_from('<Q', d, 0x58)[0]; segs = []
@@ -57,16 +58,18 @@ def getf(a, n=2): return struct.unpack(f'<{n}f', uc.mem_read(a, 4 * n))
 tint = {}; kids, meta, vtable = {}, {}, alloc(0x400); set_text = alloc(16); uc.mem_write(set_text, struct.pack('<I', 0xE12FFF1E)); uc.mem_write(vtable + 0x11C, struct.pack('<I', set_text)); texts, busy = {}, {}
 def far(slot): a = alloc(16); uc.mem_write(a, struct.pack('<I', 0xE12FFF1E)); uc.mem_write(vtable + slot, struct.pack('<I', a)); return a
 set_text_of, set_picture, draw_obj, enable_focus, old_pad, is_text = far(0x118), far(0x100), far(62 * 4), far(0x4C), far(0x3F0), alloc(16)
-own, pictures, text_vt = {}, {}, alloc(0x100); uc.mem_write(text_vt + 4, struct.pack('<I', is_text)); uc.mem_write(is_text, struct.pack('<I', 0xE12FFF1E)); FOCUS = 0x800
+ends, away = {}, {}; own, pictures, text_vt = {}, {}, alloc(0x100); uc.mem_write(text_vt + 4, struct.pack('<I', is_text)); uc.mem_write(is_text, struct.pack('<I', 0xE12FFF1E)); FOCUS = 0x800
 def widget(up, idh, x, y, size):
     w = alloc(0x400); uc.mem_write(w, struct.pack('<I', vtable)); floats(w + 0x28, x, y, 5, 1); floats(w + 0x38, 1, 1, 1, 1); floats(w + 0x48, size, size, 0, 0); uc.mem_write(w + 0x14C, struct.pack('<I', idh)); floats(w + 0x1A0, 1); floats(w + 0x1A4, 1); uc.mem_write(w + 8, struct.pack('<I', FOCUS | 0x3E0)); tint[w] = (1, 1, 1, 1); kids[w] = []; meta[w] = 1.0
+    end = alloc(12); uc.mem_write(end, struct.pack('<III', end, end, 0)); uc.mem_write(w + 0x170, struct.pack('<I', end)); ends[w] = end
+    if up: node = alloc(12); last = u32(uc.mem_read(ends[up], 4), 0); uc.mem_write(node, struct.pack('<III', last, ends[up], w)); uc.mem_write(last + 4, struct.pack('<I', node)); uc.mem_write(ends[up], struct.pack('<I', node))
     if up: kids[up].append(w); uc.mem_write(w + 0x168, struct.pack('<I', up)); uc.mem_write(up + 0x174, struct.pack('<I', len(kids[up])))
     return w
 root = widget(None, 0x5E9535B3, 0, 0, 960); strip = widget(root, 0x9CC405A3, 0, 0, 960); across = widget(strip, 4, 0, 0, 960); holder = widget(across, 0xCBD8EDA5, 0, 0, 960); box = widget(holder, 0x0E61B084, 0, 0, 960); plane = widget(box, 1, 0, 0, 960); bub = []
 for pg in range(2): box_ = widget(widget(widget(plane, 2, 0, -512 * pg, 960), 3, 0, 0, 960), 0xC6063E76, 0, 0, 960); bub.append([widget(box_, 10 + k, *GRID[k], 138) for k in range(10)])
 for pg in range(2):
     for k, w in enumerate(bub[pg]): o = alloc(64); uc.mem_write(o, struct.pack('<I', text_vt)); own[w] = [o, f'Game {pg}-{k}']
-plugin = alloc(0x200); order = alloc(12); uc.mem_write(order, struct.pack('<I', root)); uc.mem_write(plugin + 0xA0, struct.pack('<III', order, 1, 1))
+scene2 = widget(None, 0x68B41A51, 0, 0, 960); mine = widget(scene2, 0x4DC5A72A, 0, 0, 960); plugin2 = alloc(0x200); desk_on = holder if OLD else mine; plugin = alloc(0x200); order = alloc(12); uc.mem_write(order, struct.pack('<I', root)); uc.mem_write(plugin + 0xA0, struct.pack('<III', order, 1, 1))
 database(T.TMP + '/arm.db', [{k: f'Game {p}-{k}' for k in range(10)} for p in range(2)], ids={'Game 0-2': ('vs0:app/NPXS10003/icon0.png', 'NPXS10003')}); ICON = png(filters=True)[0]; files = {'ur0:shell/db/app.db': bytearray(open(T.TMP + '/arm.db', 'rb').read()), 'vs0:app/NPXS10003/icon0.png': bytearray(ICON), **{f'ur0:appmeta/PCSE{p:02}{k:03}/icon0.png': bytearray(ICON) for p in range(2) for k in range(10)}}; fds, state = {}, dict(pad=0, time=0, frame_cb=None, hook=None, thread=None, delay=0)
 R = [UC_ARM_REG_R0, UC_ARM_REG_R1, UC_ARM_REG_R2, UC_ARM_REG_R3]
 def stat(a):
@@ -91,6 +94,7 @@ def fmt(a):
         else: out += s[i]
         i += 1
     uc.mem_write(a[0], out.encode()[:a[1] - 1] + b'\0'); return len(out)
+D = 'ur0:data/rtlivearea/'
 def tai_info(a):
     if ENGRAM and cstr(a[0]) == 'engram' or cstr(a[0]) in state.get('modules', ()): return 0
     if cstr(a[0]) != ('SceSettings' if SETTINGS else 'SceShell'): return -1
@@ -102,7 +106,13 @@ def setv(o):
     def f(a): uc.mem_write(a[0] + o, bytes(uc.mem_read(a[1], 16))); assert a[2] == 0 and a[3] in (0x10000, 0x10004, 0x10005), a; return 0
     return f
 def new(a):
-    assert a[0] == plugin and cstr(a[2]) in ('plane', 'text'); ident = u32(uc.mem_read(a[3], 16), 12); style = u32(uc.mem_read(u32(uc.mem_read(uc.reg_read(UC_ARM_REG_SP), 4), 0), 16), 12); assert style in (0x03C69492, 0xDA7DB816, 0x19CBEC9C, 0x6CD0050B); return widget(a[1], ident, 0, 0, 1)
+    assert a[0] in (plugin, plugin2) and cstr(a[2]) in ('plane', 'text'); ident = u32(uc.mem_read(a[3], 16), 12); style = u32(uc.mem_read(u32(uc.mem_read(uc.reg_read(UC_ARM_REG_SP), 4), 0), 16), 12); assert style in ((0x03C69492, 0xDA7DB816, 0x19CBEC9C, 0x6CD0050B) if a[0] == plugin else (0xB187E587, 0x1FA14A7C, 0xA95E38B0, 0x120C5443)); return widget(a[1], ident, 0, 0, 1)
+# Our own page: Plugin::LoadSync is a few lines of ARM that call set_param_func and start_func, as Paf does
+ip2 = alloc(16); uc.mem_write(plugin2 + 0xD4, struct.pack('<I', 0x91234570)); POOL = 0x91234560 if OLD else 0x91234570
+tramp = alloc(48); uc.mem_write(tramp, struct.pack('<11I', 0xE92D4010, 0xE1A04000, 0xE59F0014, 0xE5941018, 0xE12FFF31, 0xE59F000C, 0xE5941020, 0xE12FFF31, 0xE8BD8010, ip2, plugin2))
+def page_open(a):
+    assert a[0] == plugin2 and u32(uc.mem_read(a[1], 16), 12) == 0x68B41A51 and cstr(u32(uc.mem_read(a[1], 4), 0)) == 'rla_page' and struct.unpack('<2I', uc.mem_read(ip2, 8)) == (0, 768 * 1024); state['paged'] = D + 'paging' in files; assert files[D + 'page.rco'].startswith(b'RCOF')
+    return 0 if OLD else scene2
 def alpha(a): meta[a[0]] = struct.unpack('<f', struct.pack('<I', uc.reg_read(UC_ARM_REG_S0)))[0]; floats(a[0] + 0x1A4, meta[a[0]]); assert a[1] == 0 and a[2] == 0x10003; return 0
 def color(a): tint[a[0]] = struct.unpack('<4f', uc.mem_read(a[1], 16)); assert a[2] == 0 and a[3] == 0x10001, a; return 0
 def clock(a): uc.mem_write(a[0], struct.pack('<6HI', 2026, 12, 22, 21, 47, 0, 0)); return 0
@@ -117,7 +127,7 @@ def copy(a): uc.mem_write(a[0], bytes(uc.mem_read(a[1], a[2]))); return a[0]
 def pad(a): uc.mem_write(a[1] + 8, struct.pack('<IBBBB', state['pad'], 128, 128, 128, 128)); return 1
 opened, surfaces = [], {}
 def stack(n): return struct.unpack(f'<{n}I', uc.mem_read(uc.reg_read(UC_ARM_REG_SP), 4 * n))
-def ctor(a): w, h = a[2], a[3]; mode, order, x, y, z = stack(5); assert a[1] == 0x91234560 and 1 <= w <= 256 and 1 <= h <= 256 and mode in (0, 4) and (order, x, y, z & 255) == (1, 1, 1, 0), (w, h, mode, order); surfaces[a[0]] = 0; shapes[a[0]] = (w, h, mode); return a[0]
+def ctor(a): w, h = a[2], a[3]; mode, order, x, y, z = stack(5); assert a[1] == POOL and 1 <= w <= 256 and 1 <= h <= 256 and mode in (0, 4) and (order, x, y, z & 255) == (1, 1, 1, 0), (w, h, mode, order); surfaces[a[0]] = 0; shapes[a[0]] = (w, h, mode); return a[0]
 def points(a): w, h, mode = shapes[a[0]]; line, level = stack(2); assert surfaces[a[0]] == 1 and a[1] == 0 and a[3] == 1 and line == w * (4 if mode == 4 else 2) and level == 0; uc.mem_read(a[2], line * h); return 0
 def texture(a): x = u32(uc.mem_read(a[1], 4), 0); assert surfaces[x] >= 1 and a[2] == 0 and a[3] == 0; pictures[a[0]] = shapes[x]; uc.mem_write(x + 24, struct.pack('<I', surfaces[x] + 1)); return 0
 def snprintf(a):
@@ -128,7 +138,7 @@ def snprintf(a):
         i += 1
     uc.mem_write(a[0], out.encode()[:a[1] - 1] + b'\0'); return len(out)
 shapes = {}
-def load(a): buf, n = a[2], struct.unpack('<Q', uc.mem_read(uc.reg_read(UC_ARM_REG_SP), 8))[0]; assert a[1] == 0x91234560; unpng(bytes(uc.mem_read(buf, n))); x = alloc(64); surfaces[x] = 1; uc.mem_write(a[0], struct.pack('<I', x)); return a[0]
+def load(a): buf, n = a[2], struct.unpack('<Q', uc.mem_read(uc.reg_read(UC_ARM_REG_SP), 8))[0]; assert a[1] == POOL; unpng(bytes(uc.mem_read(buf, n))); x = alloc(64); surfaces[x] = 1; uc.mem_write(a[0], struct.pack('<I', x)); return a[0]
 def buffer(a): t = next(v[1] for v in own.values() if v[0] == a[0]); p = alloc(len(t) * 2 + 2); uc.mem_write(p, t.encode('utf-16le')); uc.mem_write(a[1], struct.pack('<I', p)); uc.mem_write(a[2], struct.pack('<I', len(t))); return 0
 def touch(a): uc.mem_write(a[1] + 12, struct.pack('<I', 0)); return 1
 ROT, regs, log_, web = 0x58, {'brightness': 32779}, [], {}
@@ -141,11 +151,12 @@ CALLS = {0x5BC341E4: lambda a: 4, 0x02DB3F5F: lambda a: state.update(sound=state
     0xFDB32293: read, 0x34EFD876: write, 0xC70B8886: lambda a: 0, 0x6C60AC61: open_, 0x52315AD7: pread, 0xBCA5B623: stat, 0x9670D39F: lambda a: 0, 0xE20ED0F3: lambda a: files.pop(cstr(a[0]), 0) and 0, 0xA9C3CED6: pad,
     0x14E9DBD7: copy, 0x632980D7: lambda a: uc.mem_write(a[0], bytes([a[1] & 255]) * a[2]) or a[0], 0x9CC2BFDF: lambda a: cmp(bytes(uc.mem_read(a[0], a[2])), bytes(uc.mem_read(a[1], a[2]))), 0xA2FB4D9D: lambda a: cmp(cstr(a[0]), cstr(a[1])), 0xAC595E68: lambda a: min(a[1], len(cstr(a[0], a[1]).encode())), 0xC458D60A: lambda a: uc.mem_write(a[0], cstr(a[1]).encode()[:a[2]].ljust(a[2], b'\0')) or a[0], 0xFA6BE467: fmt,
     0xB110C123: lambda a: state['time'], 0xC5C11EE7: lambda a: state.update(thread=a[1]) or 77, 0xF08DE149: lambda a: 0, 0xDDB395A9: lambda a: 0, 0x1BBDE3D9: lambda a: 0, 0x4B675D05: lambda a: uc.emu_stop() or state.update(delay=1) or 0, 0x0C8A38E1: lambda a: 0,
-    0x1C30E799: lambda a: 0, 0x53636E5D: hook, 0xA5899384: tai_info, 0x004D98CC: lambda a: plugin if cstr(a[0]) == 'topmenu_plugin' else 0, 0x923F763A: new, 0x6735B503: lambda a: state.update(frame_cb=a[0]) or 0, 0x4A8115D5: lambda a: state.update(frame_cb=None) or 0,
+    0x1C30E799: lambda a: 0, 0x53636E5D: hook, 0xA5899384: tai_info, 0x004D98CC: lambda a: plugin if cstr(a[0]) == 'topmenu_plugin' else plugin2 if cstr(a[0]) == 'rtlivearea_plugin' and not OLD else 0, 0x923F763A: new, 0x6735B503: lambda a: state.update(frame_cb=a[0]) or 0, 0x4A8115D5: lambda a: state.update(frame_cb=None) or 0,
     0xF50BF15B: lambda a: uc.mem_write(a[0] + ROT, bytes(uc.mem_read(a[1], 16))) or 0, 0xD72EA399: lambda a: regs.update({cstr(a[1]): a[2]}) or 0, 0xFC227CC8: lambda a: uc.mem_write(a[0], struct.pack('<I', 12)) or 0, 0xDC2EA264: lambda a: did('volume', a[0]), 0xC411D984: lambda a: 0, 0xE0C1B743: lambda a: did('bright', a[0]),
     0xAC32C9CC: lambda a: did('sleep'), 0x0442D852: lambda a: did('restart'), 0x2B7C7CF4: lambda a: did('off'), 0x2252890C: lambda a: did('tick'), 0x6D26AC68: lambda a: uc.mem_write(a[0], struct.pack('<I', 3)) or 0, 0xB26D07F3: lambda a: did('ip', a[0]) or uc.mem_write(a[1], b'192.168.1.24\0') or 0,
     0x79A0160A: lambda a: 0, 0x3C733316: lambda a: 0, 0x214926D9: lambda a: 0, 0x62241DAB: lambda a: 1, 0xC616C200: lambda a: web.update(url=cstr(a[1]), at=0) or 2, 0xBD5DA1D0: lambda a: 3, 0x9CA58B99: lambda a: 0, 0x27071691: lambda a: uc.mem_write(a[1], struct.pack('<I', 200)) or 0, 0x7EDE3979: web_read,
     0x3D3D29AD: lambda a: 0, 0xF0F65C15: lambda a: 0, 0xEC85ECFB: lambda a: 0, 0x237CA86E: lambda a: 0, 0x94BF196E: lambda a: 0, 0x8455B5B3: lambda a: 0, 0x8AE3F008: lambda a: 0, 0x1D17DECF: lambda a: 0, 0x6231AAD1: lambda a: -1,
+    0x400F84CE: lambda a: uc.mem_write(a[0], bytes(148)) or a[0], 0x34FE1331: lambda a: uc.mem_write(a[0], bytes(44)) or a[0], 0x30B442D9: page_open, 0xBE479650: None, 0x4588699E: lambda a: away.update({a[0]: True}) or 0, 0xFF5BC957: lambda a: away.update({a[0]: False}) or 0,
     0x046AA07D: setv(0x48), 0xE29AB31F: setv(0x28), 0xEE467CF8: setv(0x38), 0x31025E5E: lambda a: busy.get(a[0], 0), 0x543F0959: alpha, 0xB8CA08DA: lambda a: kids[a[0]][a[1]] if a[1] < len(kids[a[0]]) else 0}
 assert set(stubs.values()) <= set(CALLS), [hex(x) for x in set(stubs.values()) - set(CALLS)]
 used = set()
@@ -163,7 +174,9 @@ def on_code(_, at, size, __):
         if nid == 0xB110C123: uc.reg_write(R[1], v >> 32)
 for at_, nid_ in stubs.items():  # one whose address the plugin reads out of the import
     if nid_ == 0x2467B7D7: lo_, hi_ = is_text & 0xFFFF, is_text >> 16; uc.mem_write(at_, struct.pack('<3I', 0xE300C000 | (lo_ & 0xF000) << 4 | lo_ & 0xFFF, 0xE340C000 | (hi_ & 0xF000) << 4 | hi_ & 0xFFF, 0xE12FFF1C))
-for lo in sorted(stubs): uc.hook_add(UC_HOOK_CODE, on_code, begin=lo, end=lo)
+for at_, nid_ in stubs.items():
+    if nid_ == 0xBE479650: uc.mem_write(at_, struct.pack('<2I', 0xE51FF004, tramp))  # ldr pc, [pc, #-4]
+for lo in sorted(a_ for a_, n_ in stubs.items() if n_ != 0xBE479650): uc.hook_add(UC_HOOK_CODE, on_code, begin=lo, end=lo)
 uc.hook_add(UC_HOOK_CODE, on_code, begin=set_text, end=set_text)
 uc.reg_write(UC_ARM_REG_C1_C0_2, 0xF << 20); uc.reg_write(UC_ARM_REG_FPEXC, 1 << 30)
 def start(at):
@@ -212,6 +225,7 @@ if SETTINGS:
     p = alloc(16); call(hooked[0x58421DD1][0], text_at('/CONFIG/RTLA'), p, 0); assert u32(uc.mem_read(p + 8, 4), 0) == 0x40000
     print('in Settings: page added to Theme & Background, values, words and pass-through ok'); sys.exit()
 files['ur0:data/rtlivearea/config.txt'] = bytearray(b'style=5\n' if XMB else b'style=1\nview=labels\nshape=1\n')
+if '--nopage' in sys.argv: files[D + 'paging'] = bytearray(b'o0')
 if XMB: files.update({'ur0:tai/psp2xmb.suprx': b'x', 'ur0:data/psp2xmb/psp2xmb.rco': b'x', 'ur0:tai/config.txt': b'*main\n#ur0:tai/psp2xmb.suprx\nur0:tai/rtlivearea.suprx\n'})
 assert call(exports[0x935CD196], 0, 0) == 0 and state['hook'] and state['thread']
 print(f'{count} relocations, module_start ok, config: {bytes(files["ur0:data/rtlivearea/config.txt"])}')
@@ -233,6 +247,8 @@ else:
         for _ in range(n): state['time'] += 16667; call(state['frame_cb'], 0)
     call(state['hook'], 1, 2)
 assert state['frame_cb']
+if '--nopage' in sys.argv: assert 'paged' not in state and files[D + 'paging'] == b'r1'  # the last start ended while it was opened
+elif not XMB: assert state['paged'] and (D + 'paging' in files) == (not OLD) and (OLD or away[scene2])
 def worker(turns, each=2):
     for _ in range(turns * 11):
         state['delay'] = 0
@@ -259,18 +275,19 @@ def reading(bits, x=128, y=128): p = alloc(20); uc.mem_write(p, struct.pack('<II
 def focus(w, on): b = uc.mem_read(w + 0x192, 1)[0]; uc.mem_write(w + 0x192, bytes([b | 8 if on else b & ~8]))
 assert reading(0x13, 10) == (0x13, 10, 128, 128, 128)
 files[D + 'config.txt'] = bytearray(b'style=0\nhide=PCSE00004\n'); worker(14); ev = lambda w: u32(uc.mem_read(w + 8, 4), 0) & FOCUS; assert meta[bub[0][4]] < .02 and not ev(bub[0][4]) and meta[bub[0][3]] == 1
-files[D + 'config.txt'] = bytearray(b'view=labels\npages=1\n'); worker(16); desk = [w for w in kids[holder] if u32(uc.mem_read(w + 0x14C, 4), 0) == 0x524C4133][0]; assert {texts[t] for t in kids[desk] if meta[t] > .5} >= {'Game 0-0', 'Game 1-7'} and meta[desk] == 1; assert reading(0x3F)[0] == 0
+files[D + 'config.txt'] = bytearray(b'view=labels\npages=1\n'); worker(16); desk = [w for w in kids[desk_on] if u32(uc.mem_read(w + 0x14C, 4), 0) == 0x524C4133][0]; assert {texts[t] for t in kids[desk] if meta[t] > .5} >= {'Game 0-0', 'Game 1-7'} and meta[desk] == 1; assert reading(0x3F)[0] == 0
 for b_ in (0x40, 0x4000): state['pad'] = b_; frames(3); state['pad'] = 0; frames(3)
 assert opened[-1] == 'psgm:open?titleid=PCSE00000', opened
-files[D + 'config.txt'] = bytearray(b'view=labels\npages=2\n'); worker(24); layers = [w for w in kids[holder] if u32(uc.mem_read(w + 0x14C, 4), 0) in (0x524C4134, 0x524C4135)]; said = {texts[t] for l in layers if meta[l] > .9 for t in kids[l] if meta[t] > .5}
+if not OLD: assert away[holder] and not away[scene2] and not {u32(uc.mem_read(w + 0x14C, 4), 0) for w in kids[holder]} & {0x524C4131, 0x524C4133} and D + 'paging' not in files
+files[D + 'config.txt'] = bytearray(b'view=labels\npages=2\n'); worker(24); layers = [w for w in kids[desk_on] if u32(uc.mem_read(w + 0x14C, 4), 0) in (0x524C4134, 0x524C4135)]; said = {texts[t] for l in layers if meta[l] > .9 for t in kids[l] if meta[t] > .5}
 assert {'21:47', '87%', 'Game 0-0'} <= said and any('dicembre' in t or 'marted' in t for t in said), said; assert files[D + 'desk.txt'].startswith(b'main=1\npage=dashboard\nwidget=0,0,date'), bytes(files[D + 'desk.txt'])
 for k_ in ('over', 'game'): state[k_] = 1; worker(1); assert reading(0x3F)[0] == 0x3F, k_; state[k_] = 0; worker(3); assert reading(0x3F)[0] == 0
-files[D + 'config.txt'] = bytearray(b'style=0\n'); worker(8); assert all(P(w) == GRID[i] + (1.0,) and meta[w] == 1 for i, w in enumerate(bub[0])) and reading(0x1F)[0] == 0x1F
+files[D + 'config.txt'] = bytearray(b'style=0\n'); worker(8); assert OLD or away[scene2] and not away[holder]; assert all(P(w) == GRID[i] + (1.0,) and meta[w] == 1 for i, w in enumerate(bub[0])) and reading(0x1F)[0] == 0x1F
 for st_, word_, back_ in ((3, 'VITAFLIX', 1), (4, 'BB Navigator', 1)):  # the two styles of ours, and their large picture
     files[D + 'config.txt'] = bytearray(f'style={st_}\n'.encode()); files['ur0:appmeta/PCSE00000/pic0.png'] = png(960, 544, filters=True)[0]; files['ur0:appmeta/PCSE00000/param.sfo'] = b'\0PSF'; files[D + 'info/PCSE00000.txt'] = b'Riga\nUna descrizione.'
-    worker(30); w_ = [w for w in kids[holder] if u32(uc.mem_read(w + 0x14C, 4), 0) == 0x524C4139][0]; said = {texts[t] for t in kids[w_] if t in texts and meta[t] > .3}; assert word_ in said, said; assert reading(0x3F)[0] == 0
+    worker(30); w_ = [w for w in kids[desk_on] if u32(uc.mem_read(w + 0x14C, 4), 0) == 0x524C4139][0]; said = {texts[t] for t in kids[w_] if t in texts and meta[t] > .3}; assert word_ in said, said; assert reading(0x3F)[0] == 0
     if st_ == 3: assert 'Una descrizione.' in said and (256, 145, 0) in pictures.values(), (said, set(pictures.values()))
-files[D + 'config.txt'] = bytearray(b'style=7\n'); worker(16); w_ = [w for w in kids[holder] if u32(uc.mem_read(w + 0x14C, 4), 0) == 0x524C4139][0]; said = {texts[t] for t in kids[w_] if t in texts and meta[t] > .3}; assert {'Browser', '21:47', 'Configurazione di sistema'} <= said, said
+files[D + 'config.txt'] = bytearray(b'style=7\n'); worker(16); w_ = [w for w in kids[desk_on] if u32(uc.mem_read(w + 0x14C, 4), 0) == 0x524C4139][0]; said = {texts[t] for t in kids[w_] if t in texts and meta[t] > .3}; assert {'Browser', '21:47', 'Configurazione di sistema'} <= said, said
 # an app in place of the home screen: black, opened by itself, and opened again on the way back
 opened.clear(); files[D + 'config.txt'] = bytearray(b'style=6\nlauncher=PCSE00002\n')
 def pass_(n):
@@ -287,5 +304,6 @@ state['pad'] = 0x2000; frames(2); state['pad'] = 0; frames(60); assert meta[pane
 # Vita Discover: its thread, a page from a pretend network, and the article in the browser
 state['pad'] = 1; frames(2); state['pad'] = 0x11; frames(1); state['pad'] = 0; frames(40); worker_ = state['thread']; worker(1); assert state['thread'] != worker_; call(state['thread'], 0, 0, sp=0x7002FF00); frames(6); said = {texts[t] for t in kids[panel] if t in texts and meta[t] > .5}
 assert "Perché l'acqua & il vento" in said and len(files[D + 'news.bin']) == 8 + 48 * 708, (said, len(files.get(D + 'news.bin', b''))); press(0x40); press(0x4000); worker(1); assert opened[-1].startswith('https://x.it/a'), opened; assert D + 'trying-news' not in files
-for m_ in ('--settings', '--engram', '--xmb'): subprocess.run([sys.executable, __file__, sys.argv[1], m_], check=True)
+if OLD: print('without a page of our own: the way of 1.4 ok'); sys.exit()
+for m_ in ('--settings', '--engram', '--xmb', '--nopage'): subprocess.run([sys.executable, __file__, sys.argv[1], m_], check=True)
 print('styles, buttons, pictures, one page, hidden apps, opening, an app in place, live settings and start guard ok;', len(used), 'of', len(set(stubs.values())), 'imports used'); print(bytes(files['ur0:data/rtlivearea/log.txt']).decode())

@@ -9,7 +9,7 @@ static Tile tiles[TILES];
 int tile_asked = -1; // which one is being made
 static int idle;
 static Widget *layer, *last_tile;
-static bool layer_failed;
+static bool layer_failed, old_ones; // old_ones: on the page from before, with pictures nobody keeps count of
 static uint32_t now, bad[32]; // the icons that can't be shown
 static int bad_next;
 
@@ -23,9 +23,12 @@ void tiles_forget(void) {
 	layer = last_tile = 0;
 	tile_asked = -1;
 	layer_failed = false;
+	old_ones = true;
 }
 void tiles_layer(Widget *holder, bool make) {
 	layer = kid(holder, TILE_LAYER);
+	if (layer && old_ones) for (int i = 0; i < TILES; i++) { Widget *t = kid(layer, TILE_ID + (uint32_t)i); if (t) w_set_alpha(t, 0); }
+	old_ones = false;
 	if (layer || !make || layer_failed || home_no_pictures) return;
 	layer = w_new(holder, "plane", TILE_LAYER, STYLE_PLANE);
 	if (!layer) { layer_failed = true; log_line("no layer for the pictures\n"); return; }
@@ -104,6 +107,8 @@ bool tile_show(int k, const Names *names, const Name *name, int shape, float x, 
 
 int tiles_missing(void) { int n = 0; for (int i = 0; i < TILES; i++) n += tiles[i].used == now && !tiles[i].set; return n; }
 void tiles_end(void) {
+	// Asked before the home page was made again: nobody waits for it, and the ones after it were never asked for
+	if (tile_asked < 0 && !over_asked && (job.state == JOB_DONE || job.state == JOB_FAILED)) { __sync_synchronize(); job.state = JOB_NONE; }
 	if (tile_asked >= 0 && (job.state == JOB_DONE || job.state == JOB_FAILED)) {
 		Tile *t = &tiles[tile_asked];
 		Widget *w = layer ? kid(layer, TILE_ID + (uint32_t)tile_asked) : 0;
