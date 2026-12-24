@@ -12,7 +12,7 @@ VitaDeploy(SKGleba 제작) 메뉴를 Vita 설정의 마지막 항목으로 추�
 
 ## 주의
 
-대부분의 항목에 VitaDeploy 앱이 필요하며 AutoPlugin의 앱 목록에 있습니다. **!** 항목은 메모리를 지우거나 펌웨어를 바꿀 수 있어 *I Know What I Am Doing* 을 켠 뒤에만 작동합니다. 아직 콘솔에서 시험하지 않았습니다.
+대부분의 항목에 VitaDeploy 앱이 필요하며 AutoPlugin의 앱 목록에 있습니다. **!** 항목은 메모리를 지우거나 펌웨어를 바꿀 수 있어 *I Know What I Am Doing* 을 켠 뒤에만 작동합니다. PS Vita 1000 (OLED), 3.65 Ensō에서 시험했고 잘 작동합니다. 항목이 보이지 않으면 config.txt의 두 줄을 확인하고 Vita를 다시 시작하세요.
 
 ## 파일
 

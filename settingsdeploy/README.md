@@ -1,6 +1,6 @@
 # SettingsDeploy
 
-The menu of [VitaDeploy](https://github.com/SKGleba/VitaDeploy) by SKGleba as the last entry of the PS Vita's Settings, with **Install HENkaku**, which opens the browser at jailbreak.psp2.dev. English and Italian. **Version 1.0. It has only passed the tests on a PC and on an emulated ARM CPU.**
+The menu of [VitaDeploy](https://github.com/SKGleba/VitaDeploy) by SKGleba as the last entry of the PS Vita's Settings, with **Install HENkaku**, which opens the browser at jailbreak.psp2.dev. English and Italian. **Version 1.0. Tested and working on a PS Vita 1000 (OLED), 3.65 Ensō.**
 
 ## How it works
 

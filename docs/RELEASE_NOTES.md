@@ -1,4 +1,4 @@
-Tested by its author on a PS Vita 1000 (OLED), firmware 3.65 Ensō, with SD2Vita, up to the last beta. What came after (BootMenu, the way back of an update, the error report) has only passed the tests in a simulator. Copy `ur0:tai/config.txt` to a PC first.
+Tested and working on a PS Vita 1000 (OLED), firmware 3.65 Ensō, with SD2Vita. Copy `ur0:tai/config.txt` to a PC first.
 
 | File | |
 | --- | --- |

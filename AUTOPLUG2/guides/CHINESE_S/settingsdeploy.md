@@ -12,7 +12,7 @@
 
 ## 注意
 
-大多数选项需要 VitaDeploy 应用，AutoPlugin 的应用列表里有。带 **!** 的选项可能清除存储或更换固件，只有打开 *I Know What I Am Doing* 后才有效。尚未在主机上测试。
+大多数选项需要 VitaDeploy 应用，AutoPlugin 的应用列表里有。带 **!** 的选项可能清除存储或更换固件，只有打开 *I Know What I Am Doing* 后才有效。已在 PS Vita 1000 (OLED), 3.65 Ensō 上测试，运行正常。没有出现该选项时：检查 config.txt 中的两行，然后重启 Vita。
 
 ## 文件
 

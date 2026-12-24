@@ -12,7 +12,7 @@ Pone el menú de VitaDeploy (de SKGleba) en los Ajustes de la Vita, como última
 
 ## Atención
 
-Casi todas las entradas necesitan la app VitaDeploy, que está entre las apps de AutoPlugin. Las marcadas con **!** pueden borrar memorias o cambiar el firmware: solo funcionan tras activar *I Know What I Am Doing*. Aún no probado en consola.
+Casi todas las entradas necesitan la app VitaDeploy, que está entre las apps de AutoPlugin. Las marcadas con **!** pueden borrar memorias o cambiar el firmware: solo funcionan tras activar *I Know What I Am Doing*. Probado y funcionando en PS Vita 1000 (OLED), 3.65 Ensō. Si la entrada no aparece: revisa las dos líneas de config.txt y reinicia la Vita.
 
 ## Archivos
 

@@ -7,7 +7,7 @@
 <p align="center"><b><a href="https://github.com/SilverCrow2323/AutoPlugin-Rt3/releases">Download</a></b> · <a href="docs/GUIDE.md">User guide</a> · <a href="docs/GUIDA.it.md">Guida in italiano</a> · <a href="docs/PLUGINS.md">Plugin list</a> · <a href="CHANGELOG.md">Changelog</a> · <a href="docs/DEVELOPMENT.md">Development</a></p>
 
 > [!WARNING]
-> Tested by its author on a PS Vita 1000 (OLED), firmware 3.65 Ensō, with SD2Vita, up to the last beta. What came after (BootMenu, the way back of an update, the error report) has only passed the tests in a simulator. Other models and firmwares are not confirmed. Copy `ur0:tai/config.txt` (and `boot_config.txt`, if you have it) to a PC before you use it.
+> Tested and working on a PS Vita 1000 (OLED), firmware 3.65 Ensō, with SD2Vita. Other models and firmwares are not confirmed. Copy `ur0:tai/config.txt` (and `boot_config.txt`, if you have it) to a PC before you use it.
 
 It is a fork of [AutoPlugin2](https://github.com/ONElua/AutoPlugin2). It has its own Title ID (`RTAP00001`) and its own folder, so it installs next to the original without touching it.
 
@@ -31,9 +31,9 @@ You need a console with HENkaku or Ensō, and *Enable Unsafe Homebrew* turned on
 - **Apps and installers.** Homebrew downloaded from the authors, plus PKG and PSM Runtime installers, and the PSP firmware for Adrenaline.
 - **Games and app manager.** Sizes, saves, updates and mods on or off, copy, move, uninstall, VPK of a homebrew.
 - **Config and boot.** Editors for `config.txt` and `boot_config.txt`. At every start the files are checked and simple mistakes are repaired, after a backup.
-- **[Tai Zeppelin](zeppelin/README.md)** (new, experimental). Hold Square (text) or R + Square (graphics) at start for a recovery menu: start without plugins, leave out or turn off those with problems, choose what goes on `ux0:`. It logs every plugin that loads and finds the one that stops the Vita.
+- **[Tai Zeppelin](zeppelin/README.md)**. Hold Square (text) or R + Square (graphics) at start for a recovery menu: start without plugins, leave out or turn off those with problems, choose what goes on `ux0:`. It logs every plugin that loads and finds the one that stops the Vita.
 - **[RtLiveArea](rtlivearea/README.md)** (new, experimental). Another home screen: Android, VitaFlix, PSVBBN, OSDPS2, PSP2XMB, or an app of yours in its place. A start animation and sound for each style, a quick panel from the top, also in games, and a page of news. Set in the Vita's own Settings.
-- **[SettingsDeploy](settingsdeploy/README.md)** (new, experimental). The menu of VitaDeploy inside the Vita's Settings, with Install HENkaku.
+- **[SettingsDeploy](settingsdeploy/README.md)**. The menu of VitaDeploy inside the Vita's Settings, with Install HENkaku.
 - **Options of the plugins.** Home screen (RtLiveArea), boot animation and sound, Quick Menu, QuickLauncher, Sharpscale, LiveArea wave.
 - **Clean the memory.** Folders left behind by titles that are not installed any more.
 

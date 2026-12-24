@@ -12,7 +12,7 @@ Mette il menu di VitaDeploy (di SKGleba) nelle Impostazioni della Vita, come ult
 
 ## Attenzione
 
-Quasi tutte le voci richiedono l'app VitaDeploy: AutoPlugin ce l'ha tra le app. Le voci con **!** possono cancellare memorie o cambiare firmware: funzionano solo dopo aver acceso *So cosa sto facendo*, che si spegne dopo ognuna. Non ancora provato su console.
+Quasi tutte le voci richiedono l'app VitaDeploy: AutoPlugin ce l'ha tra le app. Le voci con **!** possono cancellare memorie o cambiare firmware: funzionano solo dopo aver acceso *So cosa sto facendo*, che si spegne dopo ognuna. Testato e funzionante su PS Vita 1000 (OLED), 3.65 Ensō. Se la voce non compare: controlla le due righe in config.txt e riavvia la Vita.
 
 ## File
 

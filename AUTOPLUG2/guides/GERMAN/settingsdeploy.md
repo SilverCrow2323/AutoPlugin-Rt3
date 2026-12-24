@@ -12,7 +12,7 @@ Bringt das Menü von VitaDeploy (von SKGleba) in die Einstellungen der Vita, als
 
 ## Achtung
 
-Die meisten Einträge brauchen die App VitaDeploy; AutoPlugin hat sie bei den Apps. Einträge mit **!** können Speicher löschen oder die Firmware ändern: Sie gehen erst, wenn *I Know What I Am Doing* an ist. Noch nicht auf einer Konsole getestet.
+Die meisten Einträge brauchen die App VitaDeploy; AutoPlugin hat sie bei den Apps. Einträge mit **!** können Speicher löschen oder die Firmware ändern: Sie gehen erst, wenn *I Know What I Am Doing* an ist. Getestet und funktioniert auf PS Vita 1000 (OLED), 3.65 Ensō. Fehlt der Eintrag: die zwei Zeilen in config.txt prüfen und die Vita neu starten.
 
 ## Dateien
 

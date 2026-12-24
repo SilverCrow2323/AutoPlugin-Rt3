@@ -138,7 +138,7 @@ In this app, *Vita plugins > Start and LiveArea > Home screen* has the pictures 
 
 **SettingsDeploy**: the menu of VitaDeploy as the last entry of the Vita's Settings. Most entries need the VitaDeploy app, which is among the apps. Those marked with ! can erase a memory or change the firmware, and ask for a switch first.
 
-It has not been tried on a console yet.
+Tested and working on a PS Vita 1000 (OLED), 3.65 Ensō. If the entry is not there, check its two lines in `config.txt` (`*NPXS10015`, `*NPXS10016`) and restart the Vita. It is made for firmware 3.60 and 3.65.
 
 ## Tai Zeppelin
 

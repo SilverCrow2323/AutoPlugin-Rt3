@@ -12,7 +12,7 @@ VitaDeploy(SKGleba作)のメニューをVitaの「設定」の最後に追加し
 
 ## 注意
 
-多くの項目にはVitaDeployアプリが必要です(AutoPluginのアプリ一覧にあります)。**!** の項目はメモリーの消去やファームウェアの変更を行うため、*I Know What I Am Doing* をオンにしたときだけ動きます。実機ではまだ試していません。
+多くの項目にはVitaDeployアプリが必要です(AutoPluginのアプリ一覧にあります)。**!** の項目はメモリーの消去やファームウェアの変更を行うため、*I Know What I Am Doing* をオンにしたときだけ動きます。PS Vita 1000 (OLED), 3.65 Ensō で動作確認済みです。項目が出ないときは、config.txtの2行を確認してVitaを再起動してください。
 
 ## ファイル
 

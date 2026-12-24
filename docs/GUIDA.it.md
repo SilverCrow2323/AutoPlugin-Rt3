@@ -140,7 +140,7 @@ In questa app, *Plugin Vita > Avvio e LiveArea > Schermata principale* ha le imm
 
 **SettingsDeploy**: il menu di VitaDeploy come ultima voce delle Impostazioni della Vita. Quasi tutte le voci richiedono l'app VitaDeploy, che è tra le app. Quelle con ! possono cancellare una memoria o cambiare firmware, e chiedono prima di accendere un interruttore.
 
-Non è ancora stato provato su console.
+Testato e funzionante su PS Vita 1000 (OLED), 3.65 Ensō. Se la voce non compare, controlla le sue due righe in `config.txt` (`*NPXS10015`, `*NPXS10016`) e riavvia la Vita. È fatto per i firmware 3.60 e 3.65.
 
 ## Tai Zeppelin
 

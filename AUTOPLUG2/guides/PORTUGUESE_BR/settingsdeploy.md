@@ -12,7 +12,7 @@ Coloca o menu do VitaDeploy (de SKGleba) nas Configurações do Vita, como últi
 
 ## Atenção
 
-Quase todas as opções precisam do app VitaDeploy, que está entre os apps do AutoPlugin. As marcadas com **!** podem apagar memórias ou trocar o firmware: só funcionam depois de ligar *I Know What I Am Doing*. Ainda não testado no console.
+Quase todas as opções precisam do app VitaDeploy, que está entre os apps do AutoPlugin. As marcadas com **!** podem apagar memórias ou trocar o firmware: só funcionam depois de ligar *I Know What I Am Doing*. Testado e funcionando no PS Vita 1000 (OLED), 3.65 Ensō. Se a opção não aparecer: confira as duas linhas no config.txt e reinicie o Vita.
 
 ## Arquivos
 
