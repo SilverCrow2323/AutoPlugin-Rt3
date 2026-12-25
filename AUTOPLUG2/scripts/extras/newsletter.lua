@@ -94,7 +94,7 @@ function news_open(at, from, shelf)
 	load()
 	buttons.interval(10,6)
 	while true do
-		buttons.read()
+		ui.press()
 		paint()
 		screen.flip()
 		scroll = doc_page.scroll(scroll,most)
@@ -103,7 +103,7 @@ function news_open(at, from, shelf)
 			at = to
 			load()
 		end
-		if buttons.cancel then
+		if ui.cancel() then
 			ui.zoom(from,head_of(it).title,true,WIN)
 			ui.still = before
 			return at
@@ -149,7 +149,7 @@ function news_page(from)
 		screen.flip()
 		if ui.up() then scroll:up() end
 		if ui.down() then scroll:down() end
-		if buttons.cancel then return end
+		if ui.cancel() then return end
 		if buttons.start then exit_bye_bye() end
 		if buttons.accept and news_list()[scroll.sel] then
 			local at = news_open(scroll.sel,{ x = 20, y = 58+(scroll.sel-scroll.ini)*110, w = 908, h = 102, paint = paint })

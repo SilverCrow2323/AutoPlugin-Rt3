@@ -47,7 +47,7 @@ local function sharp_menu()
 			{ text = T("RT_SS_MODE"), value = modes[c.mode+1], desc = T("RT_SS_MODE_DESC"), funct = function () c.mode = (c.mode+1) % 4 sharp_write(c) end },
 			{ text = T("RT_SS_PS1"), value = ratios[c.ar+1], desc = T("RT_SS_PS1_DESC"), funct = function () c.ar = (c.ar+1) % 3 sharp_write(c) end },
 			{ text = T("RT_SS_FILTER"), value = c.bilinear == 1 and "Bilinear" or "Point", desc = T("RT_SS_FILTER_DESC"), funct = function () c.bilinear = 1-c.bilinear sharp_write(c) end },
-			{ text = T("RT_SS_UNLOCK"), value = c.unlock == 1 and T("YES") or T("NO"), desc = T("RT_SS_UNLOCK_DESC"), funct = function () c.unlock = 1-c.unlock sharp_write(c) end },
+			{ text = T("RT_SS_UNLOCK"), on = c.unlock == 1, desc = T("RT_SS_UNLOCK_DESC"), funct = function () c.unlock = 1-c.unlock sharp_write(c) end },
 		}
 	end)
 end

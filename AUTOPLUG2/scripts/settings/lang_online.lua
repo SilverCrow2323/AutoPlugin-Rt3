@@ -116,7 +116,7 @@ function lang_online()
 	table.sort(tmpss ,function (a,b) return string.lower(a.id)<string.lower(b.id) end)
 
 	while true do
-		buttons.read()
+		ui.press()
 		ps_button()
 
 		if back then back:blit(0,0) end
@@ -180,7 +180,7 @@ function lang_online()
 
 		end
 
-		if buttons.cancel then break end
+		if ui.cancel() then break end
 	
 	end--while
 

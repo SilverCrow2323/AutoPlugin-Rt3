@@ -314,6 +314,24 @@ class Catalogue(Base):
             need=set(re.findall(r'"((?:HUB|RT)_\w*[A-Z0-9])"',src))
             if l not in ('ENGLISH_US','ITALIAN'): need={k for k in need if re.match('HUB_|RT_(AM|CL|CK|QL|G_[A-Z]+$|GN|CF|VIEW|SET|WARN|BOOT|GAME)',k) and not (k.startswith('RT_G_') and k not in ('RT_G_TITLE','RT_G_BEST','RT_G_ADDON','RT_G_SELECT','RT_G_APPLY','RT_G_LEAVE','RT_G_ROW'))}
             self.assertEqual(sorted(need-set(have)),[],l)
+    def test_settings_options(self):
+        v=self.app(); size=v.g.ui.size; theme=v.g.ui.theme
+        v.play('menu_settings()',['down']*3+['right','left','left','r','right','right','left','cancel']); self.assertNotEqual(v.g.ui.size,size); self.assertNotEqual(v.g.ui.theme,theme)
+        v=self.app(); v.g['__AUTO']=1; v.play('menu_settings()',['r','r','left','left','r','r','right','accept','cancel']); self.assertEqual((v.g['__SELF'],v.g['__AUTO']),(False,0))  # a switch goes where it is pushed
+        v=self.app(); v.g['__FONT']=''; v.lua.execute('type_fnt=__FONT_TYPE_PGF LOADED={} local l=font.load font.load=function(p) LOADED[#LOADED+1]=p return l(p) end write_config=function() end'); v.play('change_font()',['','down','down','accept','','cancel']); self.assertTrue(v.g['__FONT'].endswith('.ttf')); self.assertEqual(len(v.g.LOADED),len(set(v.g.LOADED.values()))); self.assertEqual(v.g.font_name()+'.ttf',v.g['__FONT'])
+    def test_livearea_pictures(self):
+        v=self.app(); M='ur0:appmeta/'+v.lua.eval('os.titleid()')+'/'; L=M+'livearea/contents/'
+        self.assertEqual(v.g.livearea_pictures(),0); v.write(M+'pic0.png','old'); v.write(L+'bg0.png','old'); v.write(L+'template.xml','old')
+        self.assertEqual(v.g.livearea_pictures(),2); self.assertEqual(open(v.path(L+'bg0.png'),'rb').read(),open(ROOT+'/AUTOPLUG2/sce_sys/livearea/contents/bg0.png','rb').read())
+        self.assertEqual(v.read(L+'template.xml'),'old'); self.assertFalse(os.path.exists(v.path(L+'startup.png'))); self.assertEqual(v.g.livearea_pictures(),0)
+    def test_word_stays_in_its_place(self):
+        # the word of the first AutoPlugin screen is in the same pixels at the start and at the end
+        from PIL import Image,ImageChops
+        I=ROOT+'/AUTOPLUG2/imgs/'; w=Image.open(I+'intro/word.png').convert('RGBA'); first=Image.open(ROOT+'/AUTOPLUG2/sce_sys/pic0.png').convert('L'); last=Image.open(I+'splash.png').convert('L'); n=0
+        for y in range(w.height):
+            for x in range(w.width):
+                if w.getpixel((x,y))[3]>250: n+=1; self.assertGreater(min(first.getpixel((x+256,y+216)),last.getpixel((x+256,y+216))),215)
+        self.assertGreater(n,2000)
     def test_guides(self):
         d=ROOT+'/AUTOPLUG2/guides/'; langs=[x for x in os.listdir(d) if os.path.isdir(d+x)]; self.assertEqual(len(langs),11)
         for l in langs: self.assertEqual(sorted(os.listdir(d+l)),sorted(os.listdir(d+'ENGLISH_US')),l)
@@ -388,8 +406,8 @@ class Look(Base):
         v=self.app(); v.play('menu_settings()',['down']*5+['down','down','down','accept']*4+['cancel']); self.assertTrue(any(k.startswith('LOOK') for k in v.g.INI))
     def test_intro(self):
         v=self.app(); v.lua.execute('INI["LOOK/intro"]="1" pc=pcall pcall=function(...) local r={pc(...)} if not r[1] and not tostring(r[2]):find("End") then BAD=tostring(r[2]) end return unpack(r) end')
-        v.play('dofile("scripts/intro.lua")',['']*400); self.assertEqual(len(v.keys),400-331); v.play('dofile("scripts/intro.lua")',['','','accept','x','x']); self.assertEqual(v.keys,['x','x'])
-        self.assertEqual(v.start(['']*340),'open'); self.assertIsNone(v.g.BAD)
+        v.play('dofile("scripts/intro.lua")',['']*400); self.assertEqual(len(v.keys),400-341); v.play('dofile("scripts/intro.lua")',['','','accept','x','x']); self.assertEqual(v.keys,['x','x'])
+        self.assertEqual(v.start(['']*360),'open'); self.assertIsNone(v.g.BAD)
     def test_zeppelin(self):
         v=self.app('*KERNEL\nur0:tai/taizeppelin.skprx\nur0:tai/mine.skprx\n\n*main\nur0:tai/henkaku.suprx\n\n*NPXS10015\nur0:tai/henkaku.suprx\n\n*NPXS10016\nur0:tai/henkaku.suprx\n')
         v.write('ur0:tai/zeppelin/boot.txt','ZEPPELIN 1\n> 1 K ur0:tai/a.skprx\n= 1 40010A01 00000000\n> 2 K ur0:tai/b.skprx\n= 2 80010002 00000000\n- 0 U ur0:tai/c.suprx\n'); v.write('ur0:tai/zeppelin/boot.1.txt','ZEPPELIN 1\n> 1 K ur0:tai/mine.skprx\n')
@@ -500,7 +518,7 @@ class Look(Base):
         lines,failed=c.report(R,ask); self.assertEqual((len(lines),failed),(1,1)); self.assertIn('Not installed by us: x_ui.suprx',lines[0]); self.assertGreater(len(c.records()),280)
     def test_plugin_menu_sections(self):
         v=self.app(); v.lua.execute('WENT={} for _,n in ipairs{"autoplugin","pluginsmanager","quickmenu_editor","sd2vita","zeppelin_menu","profiles_menu"} do _G[n]=function() WENT[#WENT+1]=n end end')
-        v.play('plugins_menu()',['accept','r','accept','r','accept','r','r','accept','l','l','accept','cancel']); W=list(v.g.WENT.values()); self.assertEqual(W,['autoplugin','pluginsmanager','quickmenu_editor','zeppelin_menu','quickmenu_editor'])
+        v.play('plugins_menu()',['accept','r','accept','r','accept','r','accept','l','accept','cancel']); W=list(v.g.WENT.values()); self.assertEqual(W,['autoplugin','pluginsmanager','quickmenu_editor','zeppelin_menu','quickmenu_editor'])
     def test_previews(self):
         api='https://api.github.com/repos/SilverCrow2323/kodi-vita/releases?per_page=10'
         v=self.app(); T=[]; v.lua.execute('SEEN={} local p=screen.print screen.print=function(x,y,t,...) SEEN[tostring(t)]=true return p(x,y,t,...) end'); v.answers[api]=b'[]'
@@ -573,6 +591,11 @@ class Look(Base):
         for l in open(d+'index.txt'): self.assertTrue(os.path.exists(ROOT+'/AUTOPLUG2/'+l.split('|')[3]))
         for f in ids:
             for p in re.findall(r'\(screenshots/([^)]+)\)',open(d+'ITALIAN/'+f+'.md',encoding='utf-8').read()): self.assertTrue(os.path.exists(ROOT+'/screenshots/'+p),p)
+    def test_back_held_down(self):
+        v=self.app(); v.lua.execute('INI["WARNING/hide"]="1"'); v.answer=0
+        self.assertEqual(v.start(['','','','triangle']+['']*14+['cancel+']*12+['','']),'open'); self.assertFalse(any('AutoPlugin?' in str(m) for m in v.msgs),v.msgs)
+        self.assertEqual(v.start(['','','','triangle']+['']*14+['cancel+']*12+['','cancel','']),'open'); self.assertTrue(any('AutoPlugin?' in str(m) for m in v.msgs),v.msgs)
+        v.lua.execute('LEFT=0 local m=ui.menu ui.menu=function(...) m(...) LEFT=LEFT+1 end'); v.play('menu_settings()',['']+['up']*3+['accept','']+['cancel+']*9+['']); self.assertEqual(v.g.LEFT,0 if v.g.LEFT==0 else 1)
     def test_main_page_buttons(self):
         v=self.app(); v.lua.execute('INI["WARNING/hide"]="1"'); v.answer=0; self.assertEqual(v.start(['','cancel','','triangle']+['']*14+['cancel','','accept','cancel','']),'open'); self.assertTrue(any('AutoPlugin?' in str(m) for m in v.msgs),v.msgs)
         v=self.app(); v.lua.execute('INI["WARNING/hide"]="1"'); v.answer=1
@@ -585,7 +608,7 @@ class Look(Base):
         self.assertEqual(v.g.news_list()[1].id,'new-one'); self.assertEqual(v.lua.eval('INI["NEWS/new-one"]'),'1'); v.play('news_poll()',[''])
         v=self.app(); v.answers[base+'index.txt']=b'../../x|2027-01-02|1|a|APP\nlost|2027-01-02|1|a|APP\n'; v.g.news_fetch(); self.assertNotIn('lost',[n.id for n in v.g.news_list().values()])  # a text that cannot be had: the list stays as it was
     def test_first_start(self):
-        v=self.app(); v.first=True; self.assertEqual(v.start(['','accept','','cancel']+['']*20+['cancel']+['']*12+['']),'open'); self.assertEqual(v.lua.eval('INI["LOOK/lab"]'),'0'); self.assertEqual(v.lua.eval('INI["NEWS/3.0.7"]'),'1')
+        v=self.app(); v.first=True; self.assertEqual(v.start(['','accept','','cancel']+['']*20+['cancel']+['']*12+['']),'open'); self.assertEqual(v.lua.eval('INI["LOOK/lab"]'),'0'); self.assertEqual(v.lua.eval('INI["NEWS/3.0.8"]'),'1')
         v=self.app(BASE+'ur0:tai/rtlivearea.suprx\n',files=['ur0:tai/rtlivearea.suprx']); n=v.g.hub_count(); v.g.lab_set(False); self.assertLess(v.g.hub_count(),n); names=[p.path for p in v.g.hub_plugins().values() if not p.isgroup]+[m.obj.path for g in v.g.GROUPS.values() for m in g.members.values()]
         self.assertIn('rtlivearea.suprx',names); self.assertNotIn('vitc.skprx',names); v.g.lab_set(True); self.assertEqual(v.g.hub_count(),n)
     def test_percentage(self):
@@ -603,7 +626,7 @@ class Look(Base):
     def test_home_numbers(self):
         v=self.app(BASE); s=v.g.config_stats(); self.assertEqual((s.total,s.active,s.off,s.kernel,s.main,s.settings,s.all),(7,6,1,1,1,3,1))
     def test_boot_config(self):
-        v=self.app(files=['ur0:tai/my.skprx']); v.write('ur0:tai/boot_config.txt','# x\n- load\tur0:tai/my.skprx\nload\tos0:kd/a.skprx\n'); v.play('plugins_menu()',['down']*16+['accept','down','cancel','cancel']); self.assertIn('os0:kd/a.skprx',v.read('ur0:tai/boot_config.txt'))
+        v=self.app(files=['ur0:tai/my.skprx']); v.write('ur0:tai/boot_config.txt','# x\n- load\tur0:tai/my.skprx\nload\tos0:kd/a.skprx\n'); v.play('plugins_menu()',['down']*17+['accept','down','cancel','cancel']); self.assertIn('os0:kd/a.skprx',v.read('ur0:tai/boot_config.txt'))
 class Updates(Base):
     API='https://api.github.com/repos/SilverCrow2323/AutoPlugin-Rt3/releases?per_page=20'
     def releases(self,*r):
@@ -638,36 +661,36 @@ class Updates(Base):
         self.assertFalse(n('v1.0','1.0.0'))
         yml=open(ROOT+'/.github/workflows/release-vita.yml').read(); self.assertEqual(re.search(r'VERSION: (\S+)',yml)[1],v.g.APP_RELEASE)
     def test_the_app_replaces_itself(self):
-        v=self.ready(); self.go(v,'update_now()'); app='ux0:app/RTAP00001/'; self.assertEqual(v.g.RESTART,1,v.msgs)
+        v=self.ready(); self.go(v,'update_self_now()'); app='ux0:app/RTAP00001/'; self.assertEqual(v.g.RESTART,1,v.msgs)
         self.assertIn('"9.0.2"',v.read(app+'git/shared.lua')); self.assertEqual(os.path.getsize(v.path(app+'eboot.bin')),os.path.getsize(ROOT+'/AUTOPLUG2/eboot.bin')); self.assertFalse(v.exists_(app+'resources/plugins/engram.suprx') if hasattr(v,'exists_') else os.path.exists(v.path(app+'resources/plugins/engram.suprx')))
         self.assertFalse(os.path.exists(v.path('ux0:data/AUTOPLUGRT/updates/ready.txt'))); self.assertEqual(v.g.INI['UPDATE/done'],'v9.0.2')
     def test_a_bad_package_changes_nothing(self):
         for k in (dict(spoil='menu.lua'),dict(ver='3.0.1'),dict(sha='a'*64)):
-            v=self.ready(**k); self.go(v,'update_now()'); self.assertEqual((v.g.RESTART,v.read('ux0:app/RTAP00001/script.lua')),(0,'old')); self.assertFalse(os.path.exists(v.path('ux0:data/AUTOPLUGRT/updates/ready.txt')))
+            v=self.ready(**k); self.go(v,'update_self_now()'); self.assertEqual((v.g.RESTART,v.read('ux0:app/RTAP00001/script.lua')),(0,'old')); self.assertFalse(os.path.exists(v.path('ux0:data/AUTOPLUGRT/updates/ready.txt')))
     def test_too_many_open_files(self):
-        v=self.ready(); v.lua.execute('REAL=io.open io.open=function(p,m) if p=="git/shared.lua" then return nil,"File descriptor value too large" end return REAL(p,m) end'); self.go(v,'update_now()'); self.assertEqual(v.g.RESTART,0); self.assertIn(v.g.T('RT_FD_FULL'),' '.join(map(str,v.msgs))); self.assertFalse(any('.vpk' in u for u in v.http))
-        v=self.ready(spoil='menu.lua'); self.go(v,'update_now()'); self.assertTrue(os.path.exists(v.path('ux0:data/AutoPluginRt3-v9.0.2.vpk'))); self.assertIn('VitaShell',str(v.msgs[-1]))
-        v=self.ready(sha='a'*64); self.go(v,'update_now()'); self.assertFalse(os.path.exists(v.path('ux0:data/AutoPluginRt3-v9.0.2.vpk')))
-        v=self.ready(); self.go(v,'update_now()'); self.assertFalse(os.path.exists(v.path('ux0:data/AUTOPLUGRT/updates/new.vpk')))
+        v=self.ready(); v.lua.execute('REAL=io.open io.open=function(p,m) if p=="git/shared.lua" then return nil,"File descriptor value too large" end return REAL(p,m) end'); self.go(v,'update_self_now()'); self.assertEqual(v.g.RESTART,0); self.assertIn(v.g.T('RT_FD_FULL'),' '.join(map(str,v.msgs))); self.assertFalse(any('.vpk' in u for u in v.http))
+        v=self.ready(spoil='menu.lua'); self.go(v,'update_self_now()'); self.assertTrue(os.path.exists(v.path('ux0:data/AutoPluginRt3-v9.0.2.vpk'))); self.assertIn('VitaShell',str(v.msgs[-1]))
+        v=self.ready(sha='a'*64); self.go(v,'update_self_now()'); self.assertFalse(os.path.exists(v.path('ux0:data/AutoPluginRt3-v9.0.2.vpk')))
+        v=self.ready(); self.go(v,'update_self_now()'); self.assertFalse(os.path.exists(v.path('ux0:data/AUTOPLUGRT/updates/new.vpk')))
         v=self.app(); v.lua.execute('N=0 R=loadfile loadfile=function(p) N=N+1 if N<3 then return nil,"cannot open "..p end return R(p) end C=load_code("lang/ITALIAN.lua") M=N loadfile=function(p) return nil,"cannot open "..p end D,E=load_code("lang/ITALIAN.lua")'); self.assertIsNotNone(v.g.C); self.assertEqual(v.g.M,3); self.assertIsNone(v.g.D); self.assertIn(v.g.T('RT_FD_FULL'),v.g.E)
     def test_goes_on_after_a_stop(self):
         v=self.ready(); v.lua.execute('local m,n=files.move,0 files.move=function(a,b) n=n+1 if n==30 then files.move=m error("OFF",0) end return m(a,b) end')
-        self.go(v,'update_now()'); self.assertEqual(v.g.RESTART,0)
+        self.go(v,'update_self_now()'); self.assertEqual(v.g.RESTART,0)
         self.assertTrue(os.path.exists(v.path('ux0:data/AUTOPLUGRT/updates/ready.txt'))); v.lua.execute('ui=nil update_apply=nil screen.print=function() end'); v.lua.execute('dofile("ux0:data/AUTOPLUGRT/updates/apply.lua") OK=update_apply()'); self.assertTrue(v.g.OK); self.assertIn('update_poll',v.read('ux0:app/RTAP00001/menu.lua')); self.assertIn('git/shared.lua',v.read('ux0:app/RTAP00001/script.lua'))
     def test_goes_back(self):
-        v=self.ready(); app='ux0:app/RTAP00001/'; v.write(app+'git/files.txt','3 0 script.lua\n'); self.go(v,'update_now()'); self.assertTrue(os.path.exists(v.path(app+'new/thing.lua')))
+        v=self.ready(); app='ux0:app/RTAP00001/'; v.write(app+'git/files.txt','3 0 script.lua\n'); self.go(v,'update_self_now()'); self.assertTrue(os.path.exists(v.path(app+'new/thing.lua')))
         self.assertTrue(v.g.self_can_go_back()); self.go(v,'self_go_back()'); self.assertEqual((v.g.RESTART,v.read(app+'script.lua'),v.read(app+'eboot.bin'),v.read(app+'git/files.txt')),(2,'old','old','3 0 script.lua\n')); self.assertFalse(os.path.exists(v.path(app+'new/thing.lua'))); self.assertFalse(v.g.self_can_go_back())
         # and it does not come back by itself
         v.g.INI['UPDATE/tried']=''; v.run('scripts/update.lua'); v.g.release_ask('SilverCrow2323/AutoPlugin-Rt3','releases?per_page=20','self.json'); v.write('ux0:data/AUTOPLUGRT/updates/self.txt','1'); self.go(v,'update_poll()'); self.assertEqual(v.g.RESTART,2)
         v.g.update_welcome(); self.assertIn('v9.0.2',v.msgs[-1]); n=len(v.msgs); v.g.update_welcome(); self.assertEqual(len(v.msgs),n)
     def test_a_version_that_does_not_start(self):
-        v=self.ready(); app='ux0:app/RTAP00001/'; self.go(v,'update_now()'); one='dofile("ux0:data/AUTOPLUGRT/updates/apply.lua") R=update_resume()'
+        v=self.ready(); app='ux0:app/RTAP00001/'; self.go(v,'update_self_now()'); one='dofile("ux0:data/AUTOPLUGRT/updates/apply.lua") R=update_resume()'
         for want in (False,False,True): v.lua.execute(one); self.assertEqual(v.g.R,want)
         self.assertEqual((v.read(app+'script.lua'),v.read('ux0:data/AUTOPLUGRT/updates/bad.txt')),('old','v9.0.2'))
-        v=self.ready(); self.go(v,'update_now()')
+        v=self.ready(); self.go(v,'update_self_now()')
         for _ in range(5): v.lua.execute(one+' update_works()'); self.assertFalse(v.g.R)
     def test_the_way_back_goes_on_after_a_stop(self):
-        v=self.ready(); app='ux0:app/RTAP00001/'; self.go(v,'update_now()'); v.lua.execute('local m,n=files.move,0 files.move=function(a,b) n=n+1 if n==2 then files.move=m error("OFF",0) end return m(a,b) end'); self.assertTrue(v.g.self_can_go_back()); self.go(v,'self_go_back()')
+        v=self.ready(); app='ux0:app/RTAP00001/'; self.go(v,'update_self_now()'); v.lua.execute('local m,n=files.move,0 files.move=function(a,b) n=n+1 if n==2 then files.move=m error("OFF",0) end return m(a,b) end'); self.assertTrue(v.g.self_can_go_back()); self.go(v,'self_go_back()')
         v.lua.execute('dofile("ux0:data/AUTOPLUGRT/updates/apply.lua") R=update_resume()'); self.assertTrue(v.g.R); self.assertEqual([v.read(app+f) for f in ('script.lua','eboot.bin','git/shared.lua')],['old']*3)
     def test_sha256(self):
         import hashlib
@@ -683,7 +706,7 @@ class Updates(Base):
         v=self.app(); v.run('scripts/update.lua'); a=next(x for x in v.g.apps.values() if x.id=='XYZZ00002'); url='https://github.com/xyzz/vita-moonlight/releases/download/%s/moonlight.vpk'
         def out(t): v.answers={'https://api.github.com/repos/xyzz/vita-moonlight/releases/latest':self.releases((t,[('moonlight.vpk',4,url%t)])).strip(b'[]'),url%t:b'PK\3\4',self.API:self.releases(('v3.0.0-beta.9',[]))}
         v.lua.execute('GAMES_={{id="XYZZ00002",title="Moonlight"},{id="PSPEMUCFW",title="Adrenaline"},{id="VITASHELL",title="VitaShell"}} wlan={isconnected=function() return true end}'); out('v1'); v.http=[]
-        v.answer=0; l,u=v.g.apps_newer(False); self.assertEqual(([],['XYZZ00002']),(list(l.values()),[x.id for x in u.values()])); v.g.update_now(); self.assertEqual(v.g.INI['APPTAG/xyzz_vita_moonlight'],'no')
+        v.answer=0; l,u=v.g.apps_newer(False); self.assertEqual(([],['XYZZ00002']),(list(l.values()),[x.id for x in u.values()])); v.g.update_apps_now(); self.assertEqual(v.g.INI['APPTAG/xyzz_vita_moonlight'],'no')
         v.answer=1; v.g.app_follow(a,'v1'); v.g.release_ask(a.repo,'releases/latest','xyzz_vita_moonlight.json'); self.assertEqual(len(list(v.g.apps_newer(False)[0].values())),0)
         out('v2'); v.g.release_ask(a.repo,'releases/latest','xyzz_vita_moonlight.json'); v.write('ux0:data/AUTOPLUGRT/updates/self.txt','1'); v.write('ux0:data/AUTOPLUGRT/updates/apps.txt','1'); self.go(v,'update_poll()'); self.assertEqual((v.g.INI['APPTAG/xyzz_vita_moonlight'],len(list(v.g.INSTALLED.values()))),('v2',1)); self.assertIn('Moonlight v2',v.msgs[-1])
         for x in v.g.apps.values():

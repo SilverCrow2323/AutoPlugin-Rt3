@@ -50,7 +50,7 @@ Chiede sempre prima per i file mancanti, i nomi di sezione insoliti, un plugin c
 | **Plugin PSP** | Plugin per Adrenaline |
 | **Rt:Newsletter** | Le novità dell'app e dei suoi plugin. Triangolo nella pagina principale |
 | **Rt:Vita Toolset** | La bottega delle app (app, installer e store), 661.PBP per Adrenaline, PKGj; gestore di giochi e app, pulizia |
-| **Settings & About** | Novità, crediti, lingua e testo, stile, plugin, file |
+| **Settings & About** | Lingua e testo, stile e grafica, aggiornamenti automatici, elenco plugin, preferenze, aggiornamenti manuali, novità, guide, resoconti e crediti |
 
 ## Tasti
 

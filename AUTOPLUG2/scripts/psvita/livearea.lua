@@ -75,7 +75,7 @@ local function pictures_menu(title, desc, list, now, folder, use)
 
 		if ui.up() then scroll:up() end
 		if ui.down() then scroll:down() end
-		if buttons.cancel then return end
+		if ui.cancel() then return end
 		if buttons.start then exit_bye_bye() end
 		if buttons.accept and use(list[scroll.sel],scroll.sel) then now = list[scroll.sel] end
 		vol_mp3()
@@ -279,7 +279,7 @@ function livearea_infos()
 			files.write(DIR.."info/"..list[i].id..".txt","Wikipedia\n"..text)
 			done = done + 1
 		end
-		if buttons.cancel then break end
+		if ui.cancel() then break end
 	end
 	files.delete(tmp)
 	ui.step()

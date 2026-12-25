@@ -92,7 +92,7 @@ function psvita_plugins_online()
 	local scroll = newScroll(changes, maxim)
 	buttons.interval(10,6)
 	while true do
-		buttons.read()
+		ui.press()
 		ps_button()
 		if back then back:blit(0,0) end
 		motion.draw()
@@ -114,7 +114,7 @@ function psvita_plugins_online()
 		if buttons.up or buttons.analogly < -60 then scroll:up() end
 		if buttons.down or buttons.analogly > 60 then scroll:down() end
 		if buttons.start then exit_bye_bye() end
-		if buttons.cancel then break end
+		if ui.cancel() then break end
 		vol_mp3()
 	end
 end

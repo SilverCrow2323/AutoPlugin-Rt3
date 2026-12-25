@@ -110,7 +110,7 @@ function downloadtsv_callback()
 
 	local scroll,xscroll = newScroll(tsv,8),10
 	while true do
-		buttons.read()
+		ui.press()
 		ps_button()
 
 		if back2 then back2:blit(0,0) end
@@ -144,7 +144,7 @@ function downloadtsv_callback()
 
 		--------------------------	Controls	--------------------------
 
-		if buttons.released.cancel then break end
+		if ui.cancel() then break end
 
 		--Exit
 		if buttons.start then
@@ -233,7 +233,7 @@ function config_pkgj()
 
 	local scroll,xscroll = newScroll(menuext,#menuext),5
 	while true do
-		buttons.read()
+		ui.press()
 		ps_button()
 
 		if back2 then back2:blit(0,0) end
@@ -284,7 +284,7 @@ function config_pkgj()
 
 		--------------------------	Controls	--------------------------
 
-		if buttons.released.cancel then break end
+		if ui.cancel() then break end
 
 		--Exit
 		if buttons.start then

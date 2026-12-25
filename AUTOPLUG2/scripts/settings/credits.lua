@@ -72,7 +72,7 @@ function credits_card(p, from)
 		if p.link then ui.wrap(x+20,y+h-78,p.link,0.85,ui.dim,__ALEFT,w-40-side,2) end
 		draw_keys({ {scancel,T("STRING_BACK")} },x+16,y+h-32)
 		screen.flip()
-		if buttons.cancel or buttons.accept then
+		if ui.cancel() or buttons.accept then
 			ui.zoom(from, p.name, true, CARD)
 			ui.still = before
 			return

@@ -113,9 +113,9 @@ function menu_gral()
 			stats = config_stats()
 			fights = stats.errors + stats.conflicts
 		end
-		if buttons.released.triangle then news_page({ x = 940-nw, y = 466, w = nw, h = 34, paint = ui.back }) end
-		-- asked, or who comes back from a page holding the button would be out
-		if buttons.cancel and os.message(T("STRING_CLOSE").."?",1) == 1 then exit_bye_bye() end
+		if buttons.released.triangle then
+			news_page({ x = 940-nw, y = 466, w = nw, h = 34, paint = ui.back })
+		elseif ui.cancel() and os.message(T("STRING_CLOSE").."?",1) == 1 then exit_bye_bye() end
 		if buttons.start then exit_bye_bye() end
 		vol_mp3()
 	end

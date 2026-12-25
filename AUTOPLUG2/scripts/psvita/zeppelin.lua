@@ -133,7 +133,7 @@ local function log_page(back)
 		screen.flip()
 		if ui.up() then scroll:up() end
 		if ui.down() then scroll:down() end
-		if buttons.cancel then return end
+		if ui.cancel() then return end
 		if buttons.start then exit_bye_bye() end
 		if buttons.accept and e then ask_off(e.path) end
 		vol_mp3()

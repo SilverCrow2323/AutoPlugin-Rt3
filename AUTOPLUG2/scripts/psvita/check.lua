@@ -275,7 +275,7 @@ function check_menu()
 
 		if ui.up() then scroll:up() end
 		if ui.down() then scroll:down() end
-		if buttons.cancel then
+		if ui.cancel() then
 			ini.write(__PATH_INI,"CHECK","seen",signature(list))
 			return
 		end

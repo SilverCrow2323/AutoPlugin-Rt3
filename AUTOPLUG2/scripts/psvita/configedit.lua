@@ -170,7 +170,7 @@ local function edit_lines(mode)
 			rescroll()
 		end
 		local save = buttons.start
-		if buttons.cancel then
+		if ui.cancel() then
 			if not dirty then return end
 			local k = popup_menu(T("RT_SAVE_Q"), { T("RT_SAVE"), T("RT_DISCARD"), T("STRING_BACK") })
 			if k == 2 then return end
@@ -247,7 +247,7 @@ function view_text(title, text, keys)
 		if ui.up() then scroll:up() end
 		if ui.down() then scroll:down() end
 		if buttons.released.l then for i=1, limit do scroll:up() end elseif buttons.released.r then for i=1, limit do scroll:down() end end
-		if buttons.cancel then return false end
+		if ui.cancel() then return false end
 		if buttons.start then exit_bye_bye() end
 		if buttons.released.triangle and keys and keys() then return true end
 		vol_mp3()
@@ -406,20 +406,19 @@ function config_items(items, part)
 		add{ text = T("RT_CF"), desc = T("RT_CF_DESC"), value = tostring(fights), tint = fights > 0 and ui.red or nil, funct = conflicts_menu }
 		return items
 	end
-	add{ head = "config.txt", icon = ICON.file }
-	add{ text = T("RT_EDIT_DIRECT"), desc = T("RT_EDIT_DESC"), funct = function () edit_lines("tai") end }
-	add{ text = T("RT_VIEW_LAST"), desc = T("RT_VIEW_LAST_DESC"), funct = view_last }
 	add{ head = T("RT_S_RECOVERY"), icon = ICON.recovery }
 	add{ text = T("RT_PS"), desc = T("RT_PS_DESC"), value = T(zeppelin_on() and "HUB_STATE_ON" or "HUB_STATE_OFF"), funct = zeppelin_menu }
+	add{ text = T("RT_VIEW_LAST"), desc = T("RT_VIEW_LAST_DESC"), funct = view_last }
 	add{ text = T("HUB_RESTORE"), desc = T("HUB_RESTORE_DESC"), funct = restore_config }
 	add{ text = T("MENU_EXTRAS_RESET_CONFIG"), desc = T("MENU_EXTRAS_INSTALL_DESC_RESET_CONFIG"), funct = reset_config }
-	add{ head = "boot_config.txt", icon = ICON.start }
+	add{ head = "config.txt, boot_config.txt", icon = ICON.file }
+	add{ text = "config.txt", desc = T("RT_EDIT_DESC"), funct = function () edit_lines("tai") end }
 	if files.exists(BOOT_CONFIG) then
+		add{ text = "boot_config.txt", desc = T("RT_BOOT_EDIT_DESC"), funct = function () edit_lines("boot") end }
 		add{ text = T("RT_BOOT_PLUGINS"), desc = T("RT_BOOT_PLUGINS_DESC"), funct = boot_toggles }
-		add{ text = T("RT_EDIT_FILE"), desc = T("RT_BOOT_EDIT_DESC"), funct = function () edit_lines("boot") end }
 		add{ text = T("RT_BOOT_RESTORE"), desc = T("RT_BOOT_RESTORE_DESC"), funct = function () if boot_restore() then ui.say(T("RT_SAVED")) end end }
 	else
-		add{ text = T("HUB_STATE_OFF"), desc = T("RT_BOOT_NONE"), tint = ui.dim, value = "-" }
+		add{ text = "boot_config.txt", desc = T("RT_BOOT_NONE"), tint = ui.dim, value = T("HUB_STATE_OFF") }
 	end
 	return items
 end

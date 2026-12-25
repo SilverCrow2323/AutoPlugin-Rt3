@@ -456,7 +456,7 @@ function popup_menu(title, items, behind)
 	ui.unroll(x, y, w, h, under)
 	buttons.interval(10,6)
 	while true do
-		buttons.read()
+		ui.press()
 		under()
 		ui.window(x, y, w, h)
 		ui.wrap(480, y+18, title, 1.0, ui.text, __ACENTER, w-40, 3)
@@ -476,7 +476,7 @@ function popup_menu(title, items, behind)
 		if buttons.up or buttons.analogly < -60 then sel = sel - 1 if sel < 1 then sel = #items end end
 		if buttons.down or buttons.analogly > 60 then sel = sel + 1 if sel > #items then sel = 1 end end
 		if buttons.accept then return leave(sel) end
-		if buttons.cancel then return leave(nil) end
+		if ui.cancel() then return leave(nil) end
 		vol_mp3()
 	end
 end
@@ -745,12 +745,12 @@ function plugin_info(obj, from)
 
 	buttons.interval(10,6)
 	while true do
-		buttons.read()
+		ui.press()
 		paint()
 		screen.flip()
 		if buttons.left and sel > 1 then sel -= 1 elseif buttons.right and sel < #boxes then sel += 1 end
 		scroll_y = update_document_scroll(scroll_y, max_scroll)
-		if buttons.cancel then
+		if ui.cancel() then
 			ui.zoom(from, title, true, WIN)
 			ui.still = before
 			return

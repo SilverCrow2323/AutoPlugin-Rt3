@@ -107,7 +107,7 @@ function translate()
     local unsaved_translation = false
 
     while true do
-        buttons.read()
+        ui.press()
         if back2 then back2:blit(0, 0) end
 
         screen.print(480, 18, LANGUAGE["MENU_EXTRAS_TRANSLATE"], 1.2, ui.text, 0x0, __ACENTER)
@@ -212,7 +212,7 @@ function translate()
 
         end
 
-		if buttons.cancel then
+		if ui.cancel() then
 			if unsaved_translation then
 				if os.message("\n"..LANGUAGE["EXIT_SAVE_TRANSLATIONS"], 1) == 1 then save_translation() end
 				--Update

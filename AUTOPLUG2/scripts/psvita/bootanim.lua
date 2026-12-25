@@ -75,7 +75,7 @@ local function choose(ext, title)
 		screen.flip()
 		if ui.up() then scroll:up() end
 		if ui.down() then scroll:down() end
-		if buttons.cancel then sound_stop() return nil end
+		if ui.cancel() then sound_stop() return nil end
 		if buttons.accept then sound_stop() return paths[scroll.sel] end
 		if buttons.released.square then
 			if ext == "rcf" then anim_preview(paths[scroll.sel]) buttons.interval(10,6)

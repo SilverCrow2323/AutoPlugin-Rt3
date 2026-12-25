@@ -115,12 +115,12 @@ end
 local function anim_run(anim, forever, text)
 	local at, hold = 1, 0
 	while true do
-		buttons.read()
+		ui.press()
 		draw.fillrect(0,0,960,544,color.new(0,0,0,255))
 		anim.list[at]:blit(0,0)
 		keys_of_preview(text)
 		screen.flip()
-		if buttons.cancel then return false end
+		if ui.cancel() then return false end
 		hold += 1
 		if hold >= anim.hold then
 			hold = 0
@@ -241,7 +241,7 @@ function custom_warning()
 		warning_box(text or T("RT_CW_NONE"),152,340,text and color.white or ui.dim)
 		ui.footer({ {scancel,T("STRING_BACK")}, {saccept,T("RT_CW_EDIT")} })
 		screen.flip()
-		if buttons.cancel then return end
+		if ui.cancel() then return end
 		if buttons.accept then
 			warning_write(text)
 			text = warning_text()
@@ -258,14 +258,14 @@ function boot_preview(anim, wav)
 	if anim and not film then os.message(T("RT_PLAY_FAILED",files.nopath(anim))) end
 	local function still(text, seconds, note, tint)
 		for i=1, seconds*HZ do
-			buttons.read()
+			ui.press()
 			draw.fillrect(0,0,960,544,color.new(0,0,0,255))
 			local lines = ui.lines(text,1.2,840)
 			local step = math.floor(21*1.2*ui.size/100+0.5)
 			ui.wrap(480,math.max(20,254-#lines*step/2),text,1.2,tint,__ACENTER,840,math.floor(480/step))
 			keys_of_preview(note)
 			screen.flip()
-			if buttons.cancel then return false end
+			if ui.cancel() then return false end
 		end
 		return true
 	end

@@ -1,5 +1,15 @@
 # Changelog
 
+## 3.0.8
+
+- **A new start**: the LiveArea and the first picture show the original AutoPlugin screen; then its word stays exactly where it is and the new screen opens around it, with the SPDW symbol and the SPDW Factory mark.
+- The back button that closes a page no longer closes the one below, or asks to leave the app, while it is still down.
+- **Settings in seven groups**: language and text, style and graphics, automatic updates at start, plugin list, app preferences, manual updates, Info & About.
+- **ON and OFF** are switches, the same in every menu. Left and right change an option both ways.
+- **Fonts**: every line is written in the font it is about, with a sample.
+- This app, the plugins and the applications are updated by hand one at a time.
+- *Vita plugins* and *Rt:Vita Toolset* in a clearer order.
+
 ## 3.0.7
 
 - **Rt:Newsletter** opens from the main page with Triangle, and from *Settings & About*, the new name of *Settings*.

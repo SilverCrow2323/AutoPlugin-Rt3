@@ -90,7 +90,7 @@ function config_quickmenu()
 
 	local scroll,xscroll = newScroll(menuext,#menuext),5
 	while true do
-		buttons.read()
+		ui.press()
 		ps_button()
 
 		if back2 then back2:blit(0,0) end
@@ -151,7 +151,7 @@ function config_quickmenu()
 
 		--------------------------	Controls	--------------------------
 
-		if buttons.released.cancel then break end
+		if ui.cancel() then break end
 
 		--Exit
 		if buttons.start then

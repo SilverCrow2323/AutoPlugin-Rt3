@@ -13,7 +13,7 @@ function search_gameid(allow_all, title, descript)
 
 	buttons.interval(10,6)
 	while true do
-		buttons.read()
+		ui.press()
 		ps_button()
 
 		if back then back:blit(0,0) end
@@ -64,7 +64,7 @@ function search_gameid(allow_all, title, descript)
 
 		--------------------------	Controls	--------------------------
 
-		if buttons.released.cancel then break end
+		if ui.cancel() then break end
 
 		--Exit
 		if buttons.start then

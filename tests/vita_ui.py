@@ -52,7 +52,7 @@ class App(Vita):
         def flip():
             if s.want: s.shots[s.want]=s.img.copy(); s.want=None
         def shot(k): s.want=k
-        g['UI']=s.lua.table_from(dict(key=nextkey,flip=flip,text=s.text,rect=s.rect,grad=s.grad,width=s.width,circ=s.circ,part=s.part,load=s.load,blit=s.blit,answer=lambda: s.answer,shot=shot))
+        g['UI']=s.lua.table_from(dict(key=nextkey,flip=flip,text=s.text,rect=s.rect,grad=s.grad,width=s.width,setfont=s.setfont,real=s.path,circ=s.circ,part=s.part,load=s.load,blit=s.blit,answer=lambda: s.answer,shot=shot))
         g['MODEL_'],g['FW_'],g['LANG_']=model,fw,lang
         g['GAMES_']=s.lua.table_from([s.lua.table_from(dict(id=i,title=t)) for i,t in games])
         s.lua.execute(r'''
@@ -79,10 +79,10 @@ class App(Vita):
           resize=function(s,w,h) s.w,s.h=w,h end,flipv=function() end,setfilter=function() end,center=function() end}}
         image={load=function(p,w,h) if PY.exists(p) then return setmetatable({p=p,w=w,h=h},IM) end end}
         buttons={released={},analogly=0,analogry=0,homepopup=function() end,interval=function() end,assign=function() return 1 end}
-        buttons.read=function() local k=UI.key()
+        buttons.read=function() local k=UI.key() buttons.held={} if k:sub(-1)=="+" then k=k:sub(1,-2) buttons.held.circle=k=="cancel" end  -- "cancel+": still down
           for _,b in ipairs{"up","down","left","right","l","r","accept","cancel","square","triangle","start","select"} do buttons[b]=(k==b); buttons.released[b]=(k==b) end end
         osk={init=function() return OSK end}; power={tick=function() end,restart=function() error("RESTART",0) end}
-        sound={load=function() end,loop=function() end}; splash={zoom=function() end} math.random=math.random; font={load=function() end,setdefault=function() end}
+        sound={load=function() end,loop=function() end}; splash={zoom=function() end} math.random=math.random; font={load=function(p) return PY.exists(p) and {p=UI.real(p)} or nil end,setdefault=function(f) UI.setfont(type(f)=="table" and f.p or "") end,type=function() return 2 end}
         channel={new=function() return {push=function() end,pop=function() return cont_global end,available=function() return 0 end} end}
         atomic={new=function(v) return {get=function() return v end,set=function(_,n) v=n end,lost=function() end} end}
         thread={new=function() return {} end}; wlan={isconnected=function() return true end}
@@ -139,9 +139,10 @@ class App(Vita):
     # --- drawing
     def font(s,z):
         from PIL import ImageFont
-        s.fonts=getattr(s,'fonts',{}); n=max(8,round(17*z))
-        if n not in s.fonts: s.fonts[n]=ImageFont.truetype('/usr/share/fonts/truetype/dejavu/DejaVuSansCondensed.ttf',n)
-        return s.fonts[n]
+        s.fonts=getattr(s,'fonts',{}); n=max(8,round(17*z)); f=getattr(s,'face','') or '/usr/share/fonts/truetype/dejavu/DejaVuSansCondensed.ttf'
+        if (f,n) not in s.fonts: s.fonts[f,n]=ImageFont.truetype(f,n)
+        return s.fonts[f,n]
+    def setfont(s,p): s.face=p if p.lower().endswith('.ttf') else ''
     def txt(s,t):
         try: return t.encode('latin-1').decode('utf-8')
         except UnicodeError: return t

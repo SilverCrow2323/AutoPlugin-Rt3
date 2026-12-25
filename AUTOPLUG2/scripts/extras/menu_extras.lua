@@ -47,17 +47,20 @@ end
 -- Apps and games: get them, then look after what is on the memory
 function apps_menu()
 	ui.menu(T("RT_APPGAMES"), function ()
-		local items = {
+		local pkgj, guards = game.exists("PKGJ00000"), #care_guards()
+		local rows, out = {
 			{ head = T("HUB_INSTALL"), icon = ICON.install },
 			{ text = T("RT_APPS"), tag = "RECOMMENDED", desc = T("RT_APPS_DESC"), value = tostring(#apps), funct = function () downloads() end },
-			{ text = T("RT_PBP"), desc = T("RT_PBP_DESC"), value = pbp_there() and T("YES") or T("NO"), funct = download_pbp },
+			{ head = T("RT_S_HERE"), icon = ICON.vita },
+			{ text = T("RT_AM"), desc = T("RT_AM_DESC"), funct = app_manager },
+			{ text = T("RT_CARE"), desc = T("RT_CARE_DESC"), value = guards > 0 and "! "..guards or nil, funct = care_menu },
+			{ text = "VPN", dev = true, desc = T("RT_VPN_DESC"), funct = vpn_menu },
+			{ head = "Adrenaline, PKGj", icon = ICON.files },
+			{ text = T("RT_PBP"), desc = T("RT_PBP_DESC"), value = T(pbp_there() and "HUB_STATE_ON" or "HUB_STATE_OFF"), funct = download_pbp },
 			{ text = T("MENU_EXTRAS_DOWNLOAD_TSV"), desc = T("MENU_EXTRAS_INSTALL_DESC_DOWNLOAD_TSV"), funct = downloadtsv_callback },
-		}
-		if game.exists("PKGJ00000") then items[#items+1] = { text = T("MENU_EXTRAS_PKGJ_TITLE"), desc = T("MENU_EXTRAS_CUSTOM_PKG_CONFIG_DESC"), funct = config_pkgj } end
-		items[#items+1] = { head = T("RT_S_HERE"), icon = ICON.vita }
-		items[#items+1] = { text = T("RT_AM"), desc = T("RT_AM_DESC"), funct = app_manager }
-		items[#items+1] = { text = "VPN", dev = true, desc = T("RT_VPN_DESC"), funct = vpn_menu }
-		items[#items+1] = { text = T("RT_CARE"), desc = T("RT_CARE_DESC"), value = #care_guards() > 0 and "!" or nil, funct = care_menu }
-		return items
+			pkgj and { text = T("MENU_EXTRAS_PKGJ_TITLE"), desc = T("MENU_EXTRAS_CUSTOM_PKG_CONFIG_DESC"), funct = config_pkgj } or false,
+		}, {}
+		for i=1, #rows do if rows[i] then out[#out+1] = rows[i] end end
+		return out
 	end)
 end

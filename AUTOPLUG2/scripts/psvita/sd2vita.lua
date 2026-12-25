@@ -198,7 +198,7 @@ function sd_config_editor()
 			if wrong then os.message(wrong)
 			elseif sd_config_save(map) then ui.say(T("SD2VITA_UPDATED_CONFIG")) return true end
 		end
-		if buttons.cancel then
+		if ui.cancel() then
 			if text == start or os.message(T("RT_G_LEAVE"),1) == 1 then return false end
 		end
 		vol_mp3()
@@ -390,7 +390,7 @@ function sd2vita()
 
 		if ui.up() then sel = sel > 1 and sel-1 or #list end
 		if ui.down() then sel = sel < #list and sel+1 or 1 end
-		if buttons.cancel then return end
+		if ui.cancel() then return end
 		if buttons.start then exit_bye_bye() end
 		local did = false
 		if buttons.accept and it.id != "what" then choose(it.id, s) did = true

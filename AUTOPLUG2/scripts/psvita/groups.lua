@@ -225,7 +225,7 @@ function group_page(group, from)
 
 		if ui.up() then scroll:up() end
 		if ui.down() then scroll:down() end
-		if buttons.cancel then
+		if ui.cancel() then
 			if not pending or group_state(group) == "off" or os.message(T("RT_G_LEAVE"),1) == 1 then
 				ui.zoom(from, group_name(group), true)
 				ui.still = before

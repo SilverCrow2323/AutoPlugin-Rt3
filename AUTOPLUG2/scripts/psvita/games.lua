@@ -110,7 +110,7 @@ local function game_page(g)
 
 		if ui.up() then scroll:up() end
 		if ui.down() then scroll:down() end
-		if buttons.cancel then return end
+		if ui.cancel() then return end
 		if buttons.start then exit_bye_bye() end
 		if r and buttons.accept then
 			if r.all then plugin_action(r.obj)
@@ -241,7 +241,7 @@ function games_menu()
 			local text = osk.init(T("HUB_SEARCH"),query)
 			if text != nil then query = text build() end
 		end
-		if buttons.cancel then
+		if ui.cancel() then
 			if query != "" then query = "" build() else return end
 		end
 		if buttons.start then exit_bye_bye() end

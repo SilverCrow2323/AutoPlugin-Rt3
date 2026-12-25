@@ -310,6 +310,21 @@ function update_poll()
 	end
 end
 
+-- The system keeps its own copy of the pictures of the LiveArea, made when the app was installed. An update from
+-- here changes only ours: the pictures that differ go there too. Nothing is added, and the layout is left alone
+function livearea_pictures()
+	local meta = "ur0:appmeta/"..os.titleid().."/"
+	local names, done = { "pic0.png", "livearea/contents/bg0.png", "livearea/contents/startup.png" }, 0
+	for i=1, #names do
+		local ours, theirs = "sce_sys/"..names[i], meta..names[i]
+		if files.exists(ours) and files.exists(theirs) and files.read(ours) != files.read(theirs) then
+			files.copy(ours, (theirs:match("^(.*/)")))
+			done += 1
+		end
+	end
+	return done
+end
+
 -- After the restart: what is new
 function update_welcome()
 	local bad = files.exists(UPDATES.."bad.txt") and files.read(UPDATES.."bad.txt")
@@ -325,16 +340,17 @@ function update_welcome()
 	os.message(T("RT_UP_DONE",APP_RELEASE))
 end
 
--- Settings: all of it, now
-function update_now()
+-- Settings: by hand, one thing at a time
+function update_self_now()
 	ui.back()
-	ui.wait(T("RT_UP_LOOK"),"AutoPlugin Rt",0)
+	ui.wait(T("RT_UP_LOOK"),"AutoPlugin Rt:3rd",0)
 	if not wlan.isconnected() or not release_ask(APP_REPO.."/"..APP_PROJECT,"releases?per_page=20","self.json") then os.message(T("RT_UP_NET")) return end
 	local new = self_newest(release_read(UPDATES.."self.json"))
+	if new then self_update(new) else os.message(T("RT_UP_NONE").."\n\nAutoPlugin Rt:3rd "..APP_RELEASE) end
+end
+function update_apps_now()
+	if not wlan.isconnected() then os.message(T("RT_UP_NET")) return end
 	local list, unknown = apps_newer(true)
 	adopt(unknown, list)
-	local any = #list > 0 or new != nil
-	if #list > 0 then apps_update(list) end
-	if new then self_update(new) end
-	if not any then os.message(T("RT_UP_NONE").."\n\nAutoPlugin Rt "..APP_RELEASE) end
+	if #list > 0 then apps_update(list) else os.message(T("RT_UP_NONE")) end
 end

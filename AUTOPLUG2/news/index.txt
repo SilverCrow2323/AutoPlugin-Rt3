@@ -1,3 +1,4 @@
+3.0.8|2026-12-25|1|news/images/app.png|APP
 3.0.7|2026-12-24|1|news/images/app.png|APP
 3.0.6|2026-12-24|1|news/images/app.png|APP
 rtlivearea-2.0.1|2026-12-24|1|news/images/rtlivearea.png|LAB

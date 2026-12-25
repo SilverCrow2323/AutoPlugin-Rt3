@@ -338,10 +338,19 @@ end
 
 function ui.up() return buttons.up or buttons.analogly < -60 end
 function ui.down() return buttons.down or buttons.analogly > 60 end
-function ui.read()
+-- The back button counts when it is pressed, not while it stays down: the press that closes a page must not
+-- close the one below too. ui.press: the buttons, ui.read: the same for the pages with the PS button
+local down, was_down = false, false
+function ui.press()
 	buttons.read()
+	local h = buttons.held
+	was_down, down = down, h and (h.circle or h.cross) and true or false
+end
+function ui.read()
+	ui.press()
 	ps_button()
 end
+function ui.cancel() return buttons.cancel and not (was_down and down) end
 
 -- What there is to do, for the percentage of the waiting box: ui.step(done, total, text) before each part,
 -- ui.step() at the end. The progress of a download counts inside its part.
@@ -560,6 +569,14 @@ function ui.section(x, y, w, h, row)
 	draw.fillrect(x+60+tw,y+math.floor(h/2),w-70-tw,1,ui.line)
 end
 
+-- ON or OFF, the same everywhere. x: its right side, y: its middle
+function ui.switch(x, y, on)
+	draw.fillrect(x-58,y-12,58,24,on and ui.sel or ui.panel)
+	draw.rect(x-58,y-12,58,24,on and ui.cyan or ui.line)
+	draw.fillrect(on and x-14 or x-55,y-9,11,18,on and ui.cyan or ui.dim)
+	screen.print(on and x-36 or x-21,y-8,on and "ON" or "OFF",0.75,on and ui.cyan or ui.dim,0x0,__ACENTER)
+end
+
 -- The stamp on what is still being tried, a little crooked. y: the middle of the line
 ui.DEV = 54
 function ui.dev(x, y)
@@ -613,8 +630,9 @@ function ui.menu(title, items)
 			if it and it.head then ui.section(20,y+8,920,ROW-12,it)
 			elseif it then
 				ui.row(20,y,920,ROW-4,i == scroll.sel)
-				local vw = it.value and math.min(screen.textwidth(tostring(it.value),0.9),360) or 0
-				local room = it.value and 890-vw-x or 850
+				local vw = it.on != nil and 58 or it.value and math.min(screen.textwidth(tostring(it.value),0.9),360) or 0
+				if it.step and i == scroll.sel then vw += 40 end
+				local room = vw > 0 and 890-vw-x or 850
 				local name = it.text or ""
 				screen.print(x,y+(it.desc and 5 or 15),name,ui.fit(1.0),it.tint or ui.text,0x0,__ALEFT,room)
 				if it.tag then -- a small label after the name
@@ -627,13 +645,19 @@ function ui.menu(title, items)
 				end
 				if it.dev then ui.dev(x+screen.textwidth(name,ui.fit(1.0))+10,y+15) end
 				if it.desc then screen.print(x,y+29,(tostring(it.desc):gsub("%s*\n%s*"," ")),ui.fit(0.75),ui.dim,0x0,__ALEFT,room) end
-				if it.value then screen.print(925,y+15,tostring(it.value),0.9,ui.cyan,0x0,__ARIGHT,360) end
+				if it.on != nil then ui.switch(925,y+math.floor((ROW-4)/2),it.on)
+				elseif it.step and i == scroll.sel then
+					screen.print(925,y+15,">",0.9,ui.magenta,0x0,__ARIGHT)
+					screen.print(905,y+15,tostring(it.value),0.9,ui.cyan,0x0,__ARIGHT,340)
+					screen.print(905-vw+20,y+15,"<",0.9,ui.magenta,0x0,__ARIGHT)
+				elseif it.value then screen.print(925,y+15,tostring(it.value),0.9,ui.cyan,0x0,__ARIGHT,360) end
 			end
 			y += ROW
 		end
 		ui.scrollbar(62,limit*ROW,scroll,limit)
 		panel()
-		ui.footer({ {scancel,T("STRING_BACK")}, {saccept,T("RT_OPEN")} }, T("STRING_CLOSE"))
+		local it = list[scroll.sel]
+		ui.footer({ {scancel,T("STRING_BACK")}, {saccept,it and (it.step or it.on != nil) and T("RT_CHANGE") or T("RT_OPEN")} }, T("STRING_CLOSE"))
 	end
 	-- L and R: the first entry of the section before or after
 	local function jump(step)
@@ -656,9 +680,19 @@ function ui.menu(title, items)
 		if ui.up() then scroll:up() end
 		if ui.down() then scroll:down() end
 		if buttons.released.l then jump(-1) elseif buttons.released.r then jump(1) end
-		if buttons.cancel then return end
+		-- an option: left and right choose, a switch turns with them too
+		local now = list[scroll.sel]
+		local way = buttons.released.left and -1 or buttons.released.right and 1 or 0
+		if way != 0 and now and (now.step or now.on != nil) then
+			if now.step then now.step(way) elseif now.on != (way == 1) then now.funct(now) end
+			list = build()
+		end
+		if ui.cancel() then return end
 		if buttons.start then exit_bye_bye() end
-		if buttons.accept and list[scroll.sel] and list[scroll.sel].funct then
+		if buttons.accept and list[scroll.sel] and list[scroll.sel].step then
+			list[scroll.sel].step(1)
+			list = build()
+		elseif buttons.accept and list[scroll.sel] and list[scroll.sel].funct then
 			list[scroll.sel].funct(list[scroll.sel], { x = 20, y = 62+(scroll.sel-scroll.ini)*ROW, w = 920, h = ROW-4, paint = paint })
 			local sel, ini, lim = scroll.sel, scroll.ini, scroll.lim
 			list = build()

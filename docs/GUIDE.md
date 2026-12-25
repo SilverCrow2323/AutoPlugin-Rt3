@@ -48,7 +48,7 @@ It always asks about missing files, unusual section names, a plugin loaded by bo
 | **PSP plugins** | Plugins for Adrenaline |
 | **Rt:Newsletter** | What is new in the app and its plugins. Triangle on the main page |
 | **Rt:Vita Toolset** | Apps and installers, 661.PBP for Adrenaline, PKGj; games and app manager, cleaning |
-| **Settings & About** | News, credits, language and text, look, plugins, files |
+| **Settings & About** | Language and text, style and graphics, automatic updates, plugin list, preferences, manual updates, news, guides, reports and credits |
 
 ## Buttons
 

@@ -105,8 +105,8 @@ function assets_all()
 		ui.header(T("RT_ALL"))
 		ui.footer({ {scancel,T("RT_ALL_STOP")} })
 		ui.wait(__file)
-		buttons.read()
-		if buttons.cancel then stopped = true break end
+		ui.press()
+		if ui.cancel() then stopped = true break end
 		if asset(list[i]) then done += 1 row = 0 else row += 1 end
 		-- no connection: there is no point in trying hundreds of times
 		if row == 5 then break end

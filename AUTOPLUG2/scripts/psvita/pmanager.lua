@@ -91,7 +91,7 @@ function pluginsmanager()
 
 	buttons.interval(10,6)
 	while true do
-		buttons.read()
+		ui.press()
 		ps_button()
 
 		local items = sections[over].items
@@ -160,7 +160,7 @@ function pluginsmanager()
 				if not reload() then return end
 			end
 		end
-		if buttons.cancel then break end
+		if ui.cancel() then break end
 		if buttons.start then exit_bye_bye() end
 		vol_mp3()
 	end

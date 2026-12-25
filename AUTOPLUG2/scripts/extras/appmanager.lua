@@ -108,7 +108,7 @@ function ui.choose(title, options)
 		screen.flip()
 		if ui.up() then scroll:up() end
 		if ui.down() then scroll:down() end
-		if buttons.cancel then return nil end
+		if ui.cancel() then return nil end
 		if buttons.accept and options[scroll.sel] then return options[scroll.sel] end
 		vol_mp3()
 	end
@@ -508,7 +508,7 @@ local function title_page(a, installed)
 
 		if ui.up() then scroll:up() end
 		if ui.down() then scroll:down() end
-		if buttons.cancel then return gone end
+		if ui.cancel() then return gone end
 		if buttons.start then exit_bye_bye() end
 		if buttons.accept and list[scroll.sel] then
 			list[scroll.sel].funct()
@@ -610,7 +610,7 @@ function app_manager()
 			local text = osk.init(T("HUB_SEARCH"),query)
 			if text != nil then query = text build() end
 		end
-		if buttons.cancel then
+		if ui.cancel() then
 			if query != "" then query = "" build() else return end
 		end
 		if buttons.start then exit_bye_bye() end
@@ -695,7 +695,7 @@ function cleaner()
 		if ui.up() then scroll:up() end
 		if ui.down() then scroll:down() end
 		if buttons.released.l or buttons.released.r or buttons.released.left or buttons.released.right then tab = 3-tab build() idle = 0 end
-		if buttons.cancel then return end
+		if ui.cancel() then return end
 		if buttons.start then exit_bye_bye() end
 		if x and buttons.released.square then marked[x.path] = not marked[x.path] and true or nil scroll:down() end
 		if x and tab == 2 and buttons.released.triangle then

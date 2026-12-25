@@ -61,13 +61,13 @@ function view_set(n)
 	__VIEW = n
 	ini.write(__PATH_INI,"VIEW","kind",tostring(n))
 end
-function view_next() view_set(__VIEW % VIEWS + 1) end
+function view_step(way) view_set((__VIEW-1+way) % VIEWS + 1) end
 function order_name() return T("RT_ORDER_"..__ORDER) end
 function order_set(n)
 	__ORDER = n
 	ini.write(__PATH_INI,"VIEW","order",tostring(n))
 end
-function order_next() order_set(__ORDER % ORDERS + 1) end
+function order_step(way) order_set((__ORDER-1+way) % ORDERS + 1) end
 
 -- The list in the order chosen. Whoever has no author goes last
 function view_sort(list)
@@ -374,7 +374,7 @@ function autoplugin()
 	buttons.interval(10,6)
 
 	while true do
-		buttons.read()
+		ui.press()
 		ps_button()
 
 		paint()
@@ -405,7 +405,7 @@ function autoplugin()
 			rebuild()
 		end
 
-		if buttons.cancel then
+		if ui.cancel() then
 			if query != "" then query = "" rebuild() else break end
 		end
 

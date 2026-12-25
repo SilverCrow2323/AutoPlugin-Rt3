@@ -1,150 +1,101 @@
---[[ 
-	Autoinstall plugin
-
+--[[
+	AutoPlugin Rt - the font of the app. Every line is written in the font it is about.
 	Licensed by Creative Commons Attribution-ShareAlike 4.0
-	http://creativecommons.org/licenses/by-sa/4.0/
-	
-	Dev: TheHeroeGAC
-	Designed By Gdljjrod & DevDavisNunez.
-	Collaborators: BaltazaR4 & Wzjk.
 ]]
 
-function change_font()
+local FONTS = "ux0:data/AUTOPLUGRT/font/"
+local EAST = { JAPANESE = true, KOREAN = true, CHINESE_S = true, CHINESE_T = true }
 
+local function plain(name) return (name:gsub("%.%w+$","")) end
+
+function font_name()
+	local now = __FONT or ""
+	if now == "font.pvf" or (now == "" and type_fnt != __FONT_TYPE_PGF) then return LANGUAGE["FONT_DEFAULT_PVF"] end
+	return now == "" and LANGUAGE["FONT_DEFAULT"] or plain(now)
+end
+
+-- The one in use, for everything else
+local function mine() font.setdefault(fnt or type_fnt or __FONT_TYPE_PGF) end
+
+local function font_list()
 	-- the fonts of the app go next to those of the user, where they have the letters of this language
-	local folder = "ux0:data/AUTOPLUGRT/font/"
-	if __LANG != "JAPANESE" and __LANG != "KOREAN" and __LANG != "CHINESE_S" and __LANG != "CHINESE_T" then
+	if not EAST[__LANG] then
 		local own = files.listfiles("resources/fonts/") or {}
 		for i=1, #own do
-			local latin = own[i].name:find("latin",1,true)
-			if own[i].name:lower():find("%.ttf$") and not (latin and __LANG == "RUSSIAN") and not files.exists(folder..own[i].name) then files.copy("resources/fonts/"..own[i].name, folder) end
+			local name = own[i].name
+			if name:lower():find("%.ttf$") and not (name:find("latin",1,true) and __LANG == "RUSSIAN") and not files.exists(FONTS..name) then files.copy("resources/fonts/"..name, FONTS) end
 		end
 	end
-
-	local fonts = files.listfiles(folder) or {}
-
-	local current_font = nil
-
-	local tb = { { name = LANGUAGE["FONT_DEFAULT"], ext = "pgf" }, { name = LANGUAGE["FONT_DEFAULT_PVF"], ext = "pvf" }, }
-
-	for i=1,#fonts do
-		if __FONT:lower() == fonts[i].name:lower() and files.exists("ux0:data/AUTOPLUGRT/font/"..fonts[i].name) and not current_font then current_font = fonts[i].name end
-		if files.exists("ux0:data/AUTOPLUGRT/font/"..fonts[i].name) and (fonts[i].ext:upper() == "PGF" or fonts[i].ext:upper() == "PVF" or fonts[i].ext:upper() == "TTF") then
-			table.insert(tb, fonts[i])
-		end
+	local list = { { name = LANGUAGE["FONT_DEFAULT"], kind = __FONT_TYPE_PGF, id = "" }, { name = LANGUAGE["FONT_DEFAULT_PVF"], kind = __FONT_TYPE_PVF, id = "font.pvf" } }
+	local all = files.listfiles(FONTS) or {}
+	for i=1, #all do
+		local ext = (all[i].name:match("%.(%w+)$") or ""):lower()
+		if ext == "pgf" or ext == "pvf" or ext == "ttf" then list[#list+1] = { name = plain(all[i].name), id = all[i].name, file = FONTS..all[i].name } end
 	end
+	return list
+end
 
-	if not current_font then
-		if type_fnt == __FONT_TYPE_PGF then
-			current_font = LANGUAGE["FONT_DEFAULT"]
-		else
-			current_font = LANGUAGE["FONT_DEFAULT_PVF"]
-		end
+function change_font()
+	local list = font_list()
+	local limit = 6
+	local scroll = newScroll(list,limit)
+	local now = __FONT or ""
+	if now == "" and type_fnt == __FONT_TYPE_PVF then now = "font.pvf" end
+	for i=1, #list do
+		if list[i].id:lower() == now:lower() then for _=2, i do scroll:down() end break end
 	end
-
-	local maxim,y1 = 7,80
-	local scroll = newScroll(tb,maxim)
-	local xscroll = 10
-
+	-- a font keeps its file open: only the ones on the screen are loaded
+	local function open(it)
+		if it.file and it.font == nil then it.font = font.load(it.file) or false end
+		return it.kind or it.font
+	end
+	local function close(all)
+		local freed = false
+		for i=1, #list do
+			if list[i].font and (all or i < scroll.ini or i > scroll.lim) then list[i].font, freed = nil, true end
+		end
+		if freed then collectgarbage("collect") end
+	end
+	buttons.interval(10,6)
 	while true do
-		buttons.read()
-		ps_button()
-
-		if back2 then back2:blit(0,0) end
-		motion.draw()
-
-		ui.bar(55)
-		--draw.offsetgradrect(0,0,960,55,color.black:a(85),color.black:a(135),0x0,0x0,20)
-        screen.print(480,20,LANGUAGE["MENU_TITLE_FONT"],1.0,ui.text,0x0,__ACENTER)
-
-		if scroll.maxim > 0 then
-
-			local y = y1
-			for i=scroll.ini,scroll.lim do
-				if i == scroll.sel then ui.row(17,y-12,938,40,true) end
-				screen.print(30,y,tb[i].name,1.2,ui.text,0x0)
-				y += 45
-			end--for
-
-			--Bar Scroll
-			local ybar, h = y1-10, (maxim*45)-4
-			draw.fillrect(3, ybar-3, 8, h, color.shine)
-			local pos_height = math.max(h/scroll.maxim, maxim)
-			draw.fillrect(3, ybar-2 + ((h-pos_height)/(scroll.maxim-1))*(scroll.sel-1), 8, pos_height, ui.cyan)
-
-			if screen.textwidth(LANGUAGE["MENU_CURRENT_FONT"]..current_font) > 925 then
-				xscroll = screen.print(xscroll, 445, LANGUAGE["MENU_CURRENT_FONT"]..current_font, 1, ui.text, 0x0, __SLEFT,935)
-			else
-				screen.print(10, 445,LANGUAGE["MENU_CURRENT_FONT"]..current_font,1,ui.text,0x0,__ALEFT)
-			end
-
-		else
-			screen.print(480,230, LANGUAGE["FONT_FAILED"], 1, ui.text, 0x0, __ACENTER)
+		ui.read()
+		ui.header(T("MENU_SETTINGS_CHANGE_FONT"), scroll.sel.." / "..#list)
+		local y = 62
+		for i=scroll.ini, scroll.lim do
+			local it = list[i]
+			ui.row(20,y,920,58,i == scroll.sel)
+			local f = open(it)
+			if f then font.setdefault(f) end
+			screen.print(40,y+7,it.name,1.15,f and ui.text or ui.dim,0x0,__ALEFT,600)
+			screen.print(40,y+34,f and "AaBbCc  0123456789  ÀÈÌÒÙ  !?&@" or T("RT_FONT_BAD"),0.85,ui.dim,0x0,__ALEFT,700)
+			mine()
+			if it.id:lower() == now:lower() then screen.print(925,y+20,T("RT_FONT_NOW"),0.9,ui.cyan,0x0,__ARIGHT) end
+			y += 62
 		end
-
-		if buttonskey then buttonskey:blitsprite(10,523,scancel) end
-		screen.print(45,525,LANGUAGE["STRING_BACK"],1,ui.text,0x0, __ALEFT)
-
-		if buttonskey3 then buttonskey3:blitsprite(920,518,1) end
-		screen.print(915,522,LANGUAGE["STRING_CLOSE"],1,ui.text,0x0, __ARIGHT)
-
+		ui.scrollbar(62,limit*62,scroll,limit)
+		local it = list[scroll.sel]
+		draw.fillrect(20,440,920,58,ui.panel)
+		draw.fillrect(20,440,3,58,ui.cyan)
+		if open(it) then font.setdefault(open(it)) end
+		screen.print(40,458,T("MENU_SETTINGS_CHANGE_FONT_DESC"),1.0,ui.text,0x0,__ALEFT,880)
+		mine()
+		ui.footer({ {scancel,T("STRING_BACK")}, {saccept,T("RT_USE")} }, T("STRING_CLOSE"))
 		screen.flip()
 
-		--Exit
-		if buttons.start then
-			exit_bye_bye()
+		if ui.up() then scroll:up() close() end
+		if ui.down() then scroll:down() close() end
+		if buttons.start then exit_bye_bye() end
+		if buttons.accept and open(it) then
+			now, __FONT = it.id, it.id
+			if it.kind then fnt, type_fnt = nil, it.kind
+			else fnt, type_fnt = it.font, font.type(it.font) end
+			mine()
+			write_config()
 		end
-
+		if ui.cancel() then
+			close(true)
+			return
+		end
 		vol_mp3()
-
-		--Ctrls
-		if scroll.maxim > 0 then
-
-			if buttons.up or buttons.analogly < -60 then scroll:up() end
-			if buttons.down or buttons.analogly > 60 then scroll:down() end
-
-			if buttons.accept then
-
-				if scroll.sel == 1 then
-
-					__FONT, type_fnt = "", __FONT_TYPE_PGF
-					current_font = LANGUAGE["FONT_DEFAULT"]
-					font.setdefault(__FONT_TYPE_PGF)
-
-				elseif scroll.sel == 2 then
-
-					__FONT, type_fnt = "font.pvf", __FONT_TYPE_PVF
-					current_font = LANGUAGE["FONT_DEFAULT_PVF"]
-					font.setdefault(__FONT_TYPE_PVF)
-
-				else
-
-					fnt = font.load("ux0:data/AUTOPLUGRT/font/"..tb[scroll.sel].name)
-
-					if fnt then
-						type_fnt, __FONT = font.type(fnt), tb[scroll.sel].name
-						current_font = __FONT
-						font.setdefault(fnt)
-					else
-						__FONT, type_fnt = "", __FONT_TYPE_PGF
-						current_font = LANGUAGE["FONT_DEFAULT"]
-						font.setdefault()
-					end
-				end
-
-				if back2 then back2:blit(0,0) end
-					message_wait(LANGUAGE["FONT_RELOAD"])
-				os.delay(1500)
-
-				write_config()
-
-			end
-
-		end
-
-		if buttons.released.cancel then	break end
-	
-	end--while
-
-	
+	end
 end

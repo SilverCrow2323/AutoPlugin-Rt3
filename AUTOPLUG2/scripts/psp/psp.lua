@@ -249,7 +249,7 @@ function psp_menu()
 			refresh()
 			build()
 		end
-		if buttons.cancel then
+		if ui.cancel() then
 			if query != "" then query = "" build() else return end
 		end
 		if buttons.start then exit_bye_bye() end

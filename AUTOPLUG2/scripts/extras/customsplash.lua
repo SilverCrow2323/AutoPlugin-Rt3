@@ -96,7 +96,7 @@ function customimgsplash()
 
 	local install = false
 	while true do
-		buttons.read()
+		ui.press()
 		ps_button()
 
 		if back2 then back2:blit(0,0) end
@@ -147,7 +147,7 @@ function customimgsplash()
 
 		--------------------------	Controls	--------------------------
 
-		if buttons.cancel then
+		if ui.cancel() then
 			custom_boot = nil
 			collectgarbage("collect")
 			os.delay(750)

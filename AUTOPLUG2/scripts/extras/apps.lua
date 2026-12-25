@@ -165,7 +165,7 @@ function downloads(start)
 			if sel+3 <= #list then sel += 3 elseif math.floor((sel-1)/3) < math.floor((#list-1)/3) then sel = #list end
 		end
 		if buttons.released.l then tab = (tab-2) % #tabs + 1 build() elseif buttons.released.r then tab = tab % #tabs + 1 build() end
-		if buttons.cancel then return end
+		if ui.cancel() then return end
 		if buttons.start then exit_bye_bye() end
 		if a and buttons.accept then
 			local soon = a.cat == "PREVIEW" and not previews[a.id] and not a.out

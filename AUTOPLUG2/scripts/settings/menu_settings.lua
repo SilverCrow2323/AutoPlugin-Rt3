@@ -25,7 +25,14 @@ function restore_config()
 	end
 end
 
-local function yes(on) return on and T("YES") or T("NO") end
+-- One step along a list of choices, both ways
+local function other(list, is, way)
+	for i=1, #list do if is(list[i]) then return list[(i-1+way) % #list + 1] end end
+	return list[1]
+end
+local function look(key, default) return ini.read(__PATH_INI,"LOOK",key,default) end
+local function keep(key, value) ini.write(__PATH_INI,"LOOK",key,tostring(value)) end
+local VPKS = "ux0:data/AUTOPLUGRT/vpks"
 
 function menu_settings()
 	ui.back()
@@ -33,86 +40,83 @@ function menu_settings()
 	local here, total = assets_count()
 	local back = self_can_go_back()
 	ui.menu(T("MENU_SETTINGS"), function ()
-		local warn = ini.read(__PATH_INI,"WARNING","hide","0") != "1"
+		local warn, intro, snows = ini.read(__PATH_INI,"WARNING","hide","0") != "1", look("intro","1") == "1", look("snow","1") == "1"
 		local rows, out = {
-			{ head = "About", icon = ICON.log },
-			{ text = T("RT_NEWS"), desc = T("RT_NEWS_DESC"), value = tostring(#news_list()), funct = news_page },
-			{ text = T("RT_KNOW"), desc = T("RT_KNOW_DESC"), value = tostring(#know_list()), funct = know_menu },
-			{ text = T("RT_RP"), desc = T("RT_RP_DESC"), funct = report_menu },
-			{ text = T("RT_CR"), desc = T("RT_CR_DESC"), value = APP_RELEASE, funct = credits_menu },
 			{ head = T("RT_S_LANGUAGE"), icon = ICON.language },
 			{ text = T("MENU_SETTINGS_CHANGE_LANGUAGE"), desc = T("MENU_SETTINGS_CHANGE_LANGUAGE_DESC"), value = __LANG, funct = change_lang },
 			{ text = T("MENU_SETTINGS_LANG_ONLINE"), desc = T("MENU_SETTINGS_LANG_ONLINE_DESC"), funct = lang_online },
-			{ text = T("MENU_SETTINGS_CHANGE_FONT"), desc = T("MENU_SETTINGS_CHANGE_FONT_DESC"), funct = change_font },
-			{ text = T("RT_SET_SIZE"), desc = T("RT_SET_SIZE_DESC"), value = ui.size.." %", funct = function ()
-				local n = 3
-				for i=1, #ui.sizes do if ui.sizes[i] == ui.size then n = i % #ui.sizes + 1 end end
-				ui.size = ui.sizes[n]
-				ini.write(__PATH_INI,"LOOK","size",tostring(ui.size))
+			{ text = T("MENU_SETTINGS_CHANGE_FONT"), desc = T("MENU_SETTINGS_CHANGE_FONT_DESC"), value = font_name(), funct = change_font },
+			{ text = T("RT_SET_SIZE"), desc = T("RT_SET_SIZE_DESC"), value = ui.size.." %", step = function (way)
+				ui.size = other(ui.sizes, function (n) return n == ui.size end, way)
+				keep("size",ui.size)
 			end },
-			{ head = T("RT_SET_THEME"), icon = ICON.look },
-			{ text = T("RT_SET_THEME"), desc = T("RT_SET_THEME_DESC"), value = ui.name, funct = function ()
-				local n = 1
-				for i=1, #ui.themes do if ui.themes[i].id == ui.theme then n = i % #ui.themes + 1 end end
-				ini.write(__PATH_INI,"LOOK","theme",ui.themes[n].id)
-				ui.apply(ui.themes[n].id)
+
+			{ head = T("RT_S_STYLE"), icon = ICON.look },
+			{ text = T("RT_SET_THEME"), desc = T("RT_SET_THEME_DESC"), value = ui.name, step = function (way)
+				local t = other(ui.themes, function (t) return t.id == ui.theme end, way)
+				keep("theme",t.id)
+				ui.apply(t.id)
 			end },
-			{ text = T("RT_SET_INTRO"), desc = T("RT_SET_INTRO_DESC"), value = yes(ini.read(__PATH_INI,"LOOK","intro","1") == "1"), funct = function ()
-				ini.write(__PATH_INI,"LOOK","intro",ini.read(__PATH_INI,"LOOK","intro","1") == "1" and "0" or "1")
+			{ text = T("RT_SET_WAVE"), desc = T("RT_MOTION_DESC"), value = T("RT_MOTION_"..motion.kind:upper()), step = function (way)
+				motion.set(other(motion.kinds, function (k) return k == motion.kind end, way))
+				keep("motion",motion.kind)
 			end },
-			{ text = T("RT_SET_WAVE"), desc = T("RT_MOTION_DESC"), value = T("RT_MOTION_"..motion.kind:upper()), funct = function ()
-				local n = 1
-				for i=1, #motion.kinds do if motion.kinds[i] == motion.kind then n = i % #motion.kinds + 1 end end
-				motion.set(motion.kinds[n])
-				ini.write(__PATH_INI,"LOOK","motion",motion.kind)
-			end },
-			{ text = T("RT_SFX"), desc = T("RT_SFX_DESC"), value = T("RT_SFX_"..sfx.level), funct = function ()
-				sfx.set((sfx.level+1) % 4)
-				ini.write(__PATH_INI,"LOOK","sfx",tostring(sfx.level))
+			{ text = T("RT_SET_INTRO"), desc = T("RT_SET_INTRO_DESC"), on = intro, funct = function () keep("intro",intro and "0" or "1") end },
+			{ text = T("RT_SFX"), desc = T("RT_SFX_DESC"), on = sfx.level > 0, funct = function ()
+				sfx.set(sfx.level > 0 and 0 or 2)
+				keep("sfx",sfx.level)
 				sfx.play("ok")
 			end },
-			{ text = T("RT_SET_SNOW"), desc = T("RT_SET_SNOW_DESC"), value = yes(ini.read(__PATH_INI,"LOOK","snow","1") == "1"), funct = function ()
-				local on = ini.read(__PATH_INI,"LOOK","snow","1") != "1"
-				ini.write(__PATH_INI,"LOOK","snow",on and "1" or "0")
-				snow = on and month == 12 and day >= 20 and day <= 25
+			{ text = T("RT_SET_SNOW"), desc = T("RT_SET_SNOW_DESC"), on = snows, funct = function ()
+				keep("snow",snows and "0" or "1")
+				snow = not snows and month == 12 and day >= 20 and day <= 25
 			end },
-			{ text = T("RT_SET_WARNING"), desc = T("RT_SET_WARNING_DESC"), value = yes(warn), funct = function ()
-				ini.write(__PATH_INI,"WARNING","hide",warn and "1" or "0")
-			end },
-			{ head = T("RT_PLUGINS"), icon = ICON.options },
-			{ text = T("RT_SET_LAB"), dev = true, desc = T("RT_SET_LAB_DESC"), value = yes(lab_on()), funct = function () lab_set(not lab_on()) end },
-			{ text = T("RT_VIEW"), desc = T("RT_VIEW_DESC"), value = view_name(), funct = view_next },
-			{ text = T("RT_ORDER"), desc = T("RT_ORDER_DESC"), value = order_name(), funct = order_next },
-			{ text = T("RT_SET_UPDATE"), desc = T("MENU_SETTINGS_AUTOUPDATE_DESC"), value = yes(__UPDATE == 1), funct = function ()
-				__UPDATE = 1 - __UPDATE
-				_update = yes(__UPDATE == 1)
-				write_config()
-			end },
-			{ text = T("RT_SET_FIX"), desc = T("RT_SET_FIX_DESC"), value = yes(__AUTO == 1), funct = function ()
-				__AUTO = 1 - __AUTO
-				_autotai = yes(__AUTO == 1)
-				write_config()
-			end },
-			{ head = T("RT_S_UPDATES"), icon = ICON.network },
-			{ text = T("RT_SET_SELF"), desc = T("RT_SET_SELF_DESC"), value = yes(__SELF), funct = function ()
+
+			{ head = T("RT_S_AUTOUP"), icon = ICON.network },
+			{ text = "AutoPlugin Rt:3rd", desc = T("RT_SET_SELF_DESC"), on = __SELF, funct = function ()
 				__SELF = not __SELF
 				update_set("self",__SELF)
 			end },
-			{ text = T("RT_SET_APPS"), desc = T("RT_SET_APPS_DESC"), value = yes(__APPS), funct = function ()
+			{ text = T("RT_W_PLUGINS"), desc = T("RT_SET_PLUGINS_DESC"), on = __UPDATE == 1, funct = function ()
+				__UPDATE = 1 - __UPDATE
+				write_config()
+			end },
+			{ text = T("RT_W_APPS"), desc = T("RT_SET_APPS_DESC"), on = __APPS, funct = function ()
 				__APPS = not __APPS
 				update_set("apps",__APPS)
 			end },
-			{ text = T("RT_SET_NOW"), desc = T("RT_SET_NOW_DESC"), value = APP_RELEASE, funct = update_now },
-			back and { text = T("RT_UP_BACK"), desc = T("RT_UP_BACK_DESC"), funct = self_go_back } or false,
-			{ head = T("RT_S_FILES"), icon = ICON.files },
+
+			{ head = T("RT_S_LIST"), icon = ICON.options },
+			{ text = T("RT_SET_VIEW"), desc = T("RT_VIEW_DESC"), value = view_name(), step = view_step },
+			{ text = T("RT_ORDER"), desc = T("RT_ORDER_DESC"), value = order_name(), step = order_step },
+			{ text = T("RT_SET_LAB"), dev = true, desc = T("RT_SET_LAB_DESC"), on = lab_on(), funct = function () lab_set(not lab_on()) end },
+
+			{ head = T("RT_S_APP"), icon = ICON.system },
+			{ text = T("RT_SET_FIX"), desc = T("RT_SET_FIX_DESC"), on = __AUTO == 1, funct = function ()
+				__AUTO = 1 - __AUTO
+				write_config()
+			end },
+			{ text = T("RT_SET_WARNING"), desc = T("RT_SET_WARNING_DESC"), on = warn, funct = function () ini.write(__PATH_INI,"WARNING","hide",warn and "1" or "0") end },
+
+			{ head = T("RT_S_MANUAL"), icon = ICON.install },
+			{ text = "AutoPlugin Rt:3rd", desc = T("RT_NOW_SELF"), value = APP_RELEASE, funct = update_self_now },
+			{ text = T("RT_W_PLUGINS"), desc = T("RT_NOW_PLUGINS"), funct = psvita_plugins_online },
+			{ text = T("RT_W_APPS"), desc = T("RT_NOW_APPS"), funct = update_apps_now },
 			{ text = T("RT_ALL"), desc = T("RT_ALL_DESC"), value = here.." / "..total, funct = function ()
 				assets_all()
 				here, total = assets_count()
 			end },
-			{ text = T("RT_SET_CACHE"), desc = T("RT_SET_CACHE_DESC"), value = am_text(tonumber((files.size("ux0:data/AUTOPLUGRT/vpks"))) or 0), funct = function ()
-				files.delete("ux0:data/AUTOPLUGRT/vpks/")
-				files.mkdir("ux0:data/AUTOPLUGRT/vpks/")
+			{ text = T("RT_SET_CACHE"), desc = T("RT_SET_CACHE_DESC"), value = am_text(tonumber((files.size(VPKS))) or 0), funct = function ()
+				files.delete(VPKS.."/")
+				files.mkdir(VPKS.."/")
 			end },
+			back and { text = T("RT_UP_BACK"), desc = T("RT_UP_BACK_DESC"), funct = self_go_back } or false,
+
+			{ head = "Info & About", icon = ICON.log },
+			{ text = T("RT_NEWS"), desc = T("RT_NEWS_DESC"), value = tostring(#news_list()), funct = news_page },
+			{ text = T("RT_KNOW"), desc = T("RT_KNOW_DESC"), value = tostring(#know_list()), funct = know_menu },
+			{ text = T("RT_RP"), desc = T("RT_RP_DESC"), funct = report_menu },
+			{ text = T("RT_CR"), desc = T("RT_CR_DESC"), value = APP_RELEASE, funct = credits_menu },
 		}, {}
 		for i=1, #rows do if rows[i] then out[#out+1] = rows[i] end end
 		return out

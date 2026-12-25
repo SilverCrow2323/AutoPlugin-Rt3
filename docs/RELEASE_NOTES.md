@@ -1,4 +1,4 @@
-Tested and working on a PS Vita 1000 (OLED), firmware 3.65 Ensō, with SD2Vita, up to 3.0.5. What is new in 3.0.6 and 3.0.7 has only been tried in a simulator so far. Copy `ur0:tai/config.txt` to a PC first.
+Tested and working on a PS Vita 1000 (OLED), firmware 3.65 Ensō, with SD2Vita, up to 3.0.5. What is new since 3.0.6 has only been tried in a simulator so far. Copy `ur0:tai/config.txt` to a PC first.
 
 | File | |
 | --- | --- |
@@ -11,6 +11,13 @@ Same app, same Title ID `RTAP00001`: one replaces the other. [User guide](https:
 
 - **Rt:Newsletter** opens from the main page with Triangle, and from *Settings & About*, the new name of *Settings*.
 - **Config & boot** is now part of *Vita plugins*, in sections. L and R jump from one to the next.
+- **A new start**: the LiveArea and the first picture show the original AutoPlugin screen; then its word stays exactly where it is and the new screen opens around it, with the SPDW symbol and the SPDW Factory mark.
+- The back button that closes a page no longer closes the one below, or asks to leave the app, while it is still down.
+- **Settings in seven groups**: language and text, style and graphics, automatic updates at start, plugin list, app preferences, manual updates, Info & About.
+- **ON and OFF** are switches, the same in every menu. Left and right change an option both ways.
+- **Fonts**: every line is written in the font it is about, with a sample.
+- This app, the plugins and the applications are updated by hand one at a time.
+- *Vita plugins* and *Rt:Vita Toolset* in a clearer order.
 - **VitaTuner** 0.46.2, with all its 24 files: clocks that follow the game, frame rate and graphs. Tried on a PS Vita 1000 (OLED), 3.65 Ensō.
 - **Guides & know-how** in *Settings & About*: where to begin, config.txt, the memories, a Vita that does not start, plugins that do not get along, files. In English and Italian for now.
 - **Automatic repairs** of the config files now say what was wrong, line by line. The whole list stays in `ux0:data/AUTOPLUGRT/repairs.txt`.

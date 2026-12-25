@@ -173,6 +173,7 @@ check_start()
 conflicts_start()
 zeppelin_start()
 livearea_start()
+pcall(livearea_pictures)
 update_welcome()
 
 --Main Cycle

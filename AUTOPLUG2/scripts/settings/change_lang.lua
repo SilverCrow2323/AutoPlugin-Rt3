@@ -50,7 +50,7 @@ function change_lang()
 	local xscroll,xcroll2 = 10,10
 
 	while true do
-		buttons.read()
+		ui.press()
 		ps_button()
 
 		if back2 then back2:blit(0,0) end
@@ -210,7 +210,7 @@ function change_lang()
 
 		end
 
-		if buttons.released.cancel then	break end
+		if ui.cancel() then	break end
 	
 	end--while
 
