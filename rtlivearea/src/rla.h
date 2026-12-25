@@ -7,7 +7,7 @@
 extern "C" {
 #endif
 
-#define RLA_VERSION "2.1.0"
+#define RLA_VERSION "2.1.1"
 #define DIR "ur0:data/rtlivearea"
 #define CONFIG_PATH DIR "/config.txt"
 #define LOG_PATH DIR "/log.txt"
@@ -145,6 +145,7 @@ extern const uint8_t GLYPHS[G_COUNT][512];
 #define FEEDS_OWN 6 // from feeds.txt: "Name|address"
 #define FEEDS_PATH DIR "/feeds.txt"
 #define FEEDS_NEW DIR "/feeds/new"    // AutoPlugin Rt has downloaded them: to be read again, without the network
+#define NEWS_WHEN DIR "/when_news"    // of AutoPlugin Rt: without it the next ones come at once
 #define NEWS_PATH DIR "/news.bin"
 #define NEWS_MAX 48
 #define NEWS_EACH 8 // of a source
@@ -155,6 +156,13 @@ typedef struct { uint32_t magic; int count; Article a[NEWS_MAX]; } News;
 #define NEWS_MAGIC 0x31574E52u
 void news_parse(News *n, const char *xml, int size, const char *source); // adds, the latest first
 int news_feeds(const Config *c, const char *own, int len, Feed *out);      // those in use, FEEDS + FEEDS_OWN at most
+// The user's own, as Settings shows them: a place each, which stays its own while the page is there. "" is a free one
+#define OWN_TEXT 192 // "Name|address"
+extern Feed own_feeds[FEEDS_OWN];
+void own_load(const char *text, int len);
+bool own_set(int place, const char *typed);   // an address, with a name before it if one is wanted; empty: away. false: not an address
+void own_value(int place, char *out, int size); // as it is to be written again
+int own_print(char *out, int size);             // the whole file
 uint32_t minutes_of(int year, int month, int day, int hour, int minute);
 
 // ---- info.c: what there is to know about an app ----

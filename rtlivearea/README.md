@@ -1,6 +1,6 @@
 # RtLiveArea
 
-A plugin that gives the PS Vita (firmware 3.65) another home screen, with a quick panel from the top and a page of news. Options are in Sony's Settings. **Version 2.1.0, a beta. 1.2 has run on a PS Vita 1000 (OLED), 3.65 Ensō; the page of its own, new in 2.0, has only passed the tests on a PC and on an emulated ARM CPU.**
+A plugin that gives the PS Vita (firmware 3.65) another home screen, with a quick panel from the top and a page of news. Options are in Sony's Settings. **Version 2.1.1, a beta. 1.2 has run on a PS Vita 1000 (OLED), 3.65 Ensō; the page of its own, new in 2.0, has only passed the tests on a PC and on an emulated ARM CPU.**
 
 ![The styles](../docs/images/styles.png)
 
@@ -39,7 +39,7 @@ SceShell keeps its bubbles, its 3-4-3 grid, folders, order and edit mode. Each f
 
 **News** are read with `sceHttp` on a thread of their own, only when asked for, 72 KB for each source. The signatures of these public pages are not checked, only for these requests; most sources still need TLS 1.2 (iTLS-Enso or TLS Fixer). `news.bin` keeps the last ones. If the Vita stops while reading, the next start leaves them off until asked again.
 
-**Downloads.** AutoPlugin Rt gets the news (`feeds/<source>.xml`) and the descriptions (`info/<ID>.txt`, from Wikipedia) in the background while it is open, if `auto_news` and `auto_info` are on: its own TLS needs no iTLS-Enso. It leaves `feeds/new`, and the worker thread reads those files again without using the network. *Download now* in Settings writes `want_news` or `want_info` and opens AutoPlugin Rt. Sources of your own: `feeds.txt`, `Name|address` a line, six at most.
+**Downloads.** AutoPlugin Rt gets the news (`feeds/<source>.xml`) and the descriptions (`info/<ID>.txt`, from Wikipedia) in the background while it is open, if `auto_news` and `auto_info` are on: its own TLS needs no iTLS-Enso. It leaves `feeds/new`, and the worker thread reads those files again without using the network. *Download now* in Settings writes `want_news` or `want_info` and opens AutoPlugin Rt. Sources of your own, six at most: rows with Sony's keyboard (`text_field`) in *Vita Discover*, whose strings are answered in place of the registry; they are kept in `feeds.txt`, `Name|address` a line.
 
 **Hidden apps** are only not shown. Sony's database is never written.
 
@@ -86,6 +86,7 @@ Two starts in a row that don't reach 30 seconds of home screen create `ur0:data/
 - That no name is written twice.
 - **New in 1.4:** that the pages of the styles not in use show only their first line (`rows by style` in the log; otherwise all rows show and do no harm).
 - *Custom LiveArea*: how long the home screen shows before the app, a game started from it, PS from the app and from a game, L.
+- *Vita Discover* in Settings: that the rows of your own sources open the keyboard and keep what is typed.
 - *Downloads*: that *Download now* opens AutoPlugin Rt from Settings, and that Vita Discover shows what it got.
 - Start animations and sounds, with and without the lock screen.
 - Memory: shapes and dashboards for a long time, with games in between.

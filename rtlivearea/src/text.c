@@ -4,6 +4,7 @@
 int text_language;
 
 typedef struct { const char *key, *title[2], *hint[2]; const char *const *items[2]; int count; } Row; // count 0: a switch
+#define TYPED -1 // written with the keyboard
 #define PAIR(n, ...) static const char *const n[] = {__VA_ARGS__}
 #define T(x) {x##_EN, x##_IT}
 
@@ -53,11 +54,13 @@ static const Row APP_ROWS[] = {
 	{"launcher", {"App", "App"}, {"It opens as soon as the Vita has started and each time you would go back to the home screen. For the Vita's own: hold L on the way back, or while the Vita starts.",
 		"Si apre appena la Vita è partita e ogni volta che torneresti alla schermata principale. Per avere quella della Vita: tieni premuto L tornando indietro, o durante l'avvio."}, {0, 0}, LAUNCHERS_MAX},
 };
-#define FEED_ROW(n) {"feed" #n, {0, 0}, {"The latest headlines of this source. Your own go in ur0:data/rtlivearea/feeds.txt, a line each: Name|address", "Gli ultimi titoli di questa fonte. Le tue vanno in ur0:data/rtlivearea/feeds.txt, una per riga: Nome|indirizzo"}, {0, 0}, 0}
+#define FEED_ROW(n) {"feed" #n, {0, 0}, {"The latest headlines of this source.", "Gli ultimi titoli di questa fonte."}, {0, 0}, 0}
+#define OWN_ROW(n) {"own" #n, {"Add a Source (" #n ")", "Aggiungi una fonte (" #n ")"}, {"", ""}, {0, 0}, TYPED}
 static const Row NEWS_ROWS[] = {
 	{"news", {"Vita Discover", "Vita Discover"}, {"A page of news: SELECT + Up on the home screen, or its button in the quick panel. Most sources need iTLS-Enso.",
 		"Una pagina di notizie: SELECT + Su nella schermata principale, o il suo tasto nel pannello rapido. Quasi tutte le fonti richiedono iTLS-Enso."}, {0, 0}, 0},
 	FEED_ROW(1), FEED_ROW(2), FEED_ROW(3), FEED_ROW(4), FEED_ROW(5), FEED_ROW(6), FEED_ROW(7), FEED_ROW(8), FEED_ROW(9), FEED_ROW(10), FEED_ROW(11), FEED_ROW(12), FEED_ROW(13), FEED_ROW(14),
+	OWN_ROW(1), OWN_ROW(2), OWN_ROW(3), OWN_ROW(4), OWN_ROW(5), OWN_ROW(6),
 };
 // The last two do something and go back by themselves
 static const Row GET_ROWS[] = {
@@ -85,7 +88,7 @@ static const struct { const char *id, *title[2]; const Row *rows; int count, sty
 	{"bbn", {"PSVBBN", "PSVBBN"}, BBN_ROWS, 3, STYLE_BBN},
 	{"osd", {"OSDPS2", "OSDPS2"}, OSD_ROWS, 1, STYLE_OSD},
 	{"app", {"Custom LiveArea", "Custom LiveArea"}, APP_ROWS, 1, STYLE_APP},
-	{"news", {"Vita Discover", "Vita Discover"}, NEWS_ROWS, FEEDS + 1, -1},
+	{"news", {"Vita Discover", "Vita Discover"}, NEWS_ROWS, 1 + FEEDS + FEEDS_OWN, -1},
 	{"get", {"Downloads", "Scaricamenti"}, GET_ROWS, 4, -1},
 	{"more", {"Start, Panel and Buttons", "Avvio, pannello e tasti"}, MORE_ROWS, 4, -1},
 };
@@ -122,6 +125,12 @@ static void put_number(Out *o, int v) {
 // Ids: rla_t_<key> title, rla_h_<key> hint, rla_i_<key>x<n> item, rla_s_<section>. Two lists with the
 // same item ids crash Settings (Engram's finding), so the key is part of them.
 static void list(Out *o, const char *key, int count) {
+	if (count == TYPED) { // no hint: Sony's rows of this kind have none
+		if (eq(key, "own1")) put(o, "<label id=\"rla_n_own\" title=\"rla_n_own\"/>");
+		const char *const parts[] = {"<text_field id=\"rla_", key, "\" title=\"rla_t_", key, "\" icon=\"tex_spanner\" key=\"/CONFIG/RTLA/", key, "\" keyboard_type=\"basic_latin\" max_length=\"183\"/>"};
+		for (unsigned i = 0; i < sizeof parts / sizeof *parts; i++) put(o, parts[i]);
+		return;
+	}
 	const char *const open[4] = {"<list id=\"rla_", "\" title=\"rla_t_", "\" icon=\"tex_spanner\" hint=\"rla_h_", "\" key=\"/CONFIG/RTLA/"};
 	if (!count) put(o, "<toggle_switch id=\"rla_");
 	for (int i = 0; i < 4; i++) {
@@ -264,6 +273,10 @@ const char *text_for(const char *id) {
 		for (int s = 0; s < SECTION_COUNT; s++) if (eq(key, SECTIONS[s].id)) return SECTIONS[s].title[l];
 		return 0;
 	}
+	key = after(id, "n_");
+	if (key && eq(key, "own")) return l ? "Le tue fonti: scrivi l'indirizzo di un feed RSS o Atom, o Nome|indirizzo. Per toglierne una, cancella il testo." : "Your own sources: type the address of an RSS or Atom feed, or Name|address. To remove one, empty it.";
+	key = after(id, "t_own");
+	if (key && key[0] > '0' && key[0] <= '0' + FEEDS_OWN && !key[1] && own_feeds[key[0] - '1'].name[0]) return own_feeds[key[0] - '1'].name;
 	key = after(id, "n_");
 	if (key) {
 		for (int s = 0; s < SECTION_COUNT; s++) if (SECTIONS[s].style >= 0 && eq(key, SECTIONS[s].id)) return state_of(s, l);

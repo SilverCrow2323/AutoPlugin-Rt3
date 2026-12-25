@@ -130,6 +130,8 @@ A plugin that changes the home screen (firmware 3.65 only). *LiveArea Style* cho
 | SELECT + up | Vita Discover, the news |
 | L, held on the way back | With *Custom LiveArea*: the Vita's own home screen |
 
+The sources of the news are in *Home Screen > Vita Discover*: 14 are ready, and there is room for six of yours, typed with the Vita's keyboard.
+
 News and descriptions of the games: *Home Screen > Downloads*, in Settings too. When automatic, AutoPlugin Rt gets them in the background while it is open; *Download now* opens AutoPlugin Rt, which gets them at once.
 
 ![Styles](images/styles.png)

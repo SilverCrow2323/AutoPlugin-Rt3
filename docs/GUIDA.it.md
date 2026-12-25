@@ -132,6 +132,8 @@ Un plugin che cambia la schermata principale (solo firmware 3.65). *Stile LiveAr
 | SELECT + su | Vita Discover, le notizie |
 | L, tenuto tornando indietro | Con *Custom LiveArea*: la schermata principale della Vita |
 
+Le fonti delle notizie sono in *Schermata principale > Vita Discover*: 14 pronte, e sei posti per le tue, da scrivere con la tastiera della Vita.
+
 Notizie e descrizioni dei giochi: *Schermata principale > Scaricamenti*, sempre nelle Impostazioni. In automatico le prende AutoPlugin Rt in sottofondo mentre è aperto; *Scarica ora* apre AutoPlugin Rt, che le scarica subito.
 
 ![Stili](images/styles.png)

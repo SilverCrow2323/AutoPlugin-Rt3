@@ -42,6 +42,8 @@ Android, VitaFlix, PSVBBN e OSDPS2 têm os seus, uma única vez quando o Vita in
 
 Nas Configurações do Vita: **Tema e plano de fundo > Home Screen > Downloads**. *Automatic*: o AutoPlugin Rt baixa as notícias e as descrições em segundo plano enquanto está aberto. *Now*: a opção abre o AutoPlugin Rt, que baixa tudo na hora. Também sem iTLS-Enso.
 
+Nas Configurações do Vita: Tema e plano de fundo > Home Screen > Vita Discover. As 14 fontes continuam lá; abaixo cabem seis suas. Digite o endereço de um feed RSS ou Atom. Para remover, apague o texto.
+
 ## Atenção
 
 Somente firmware 3.65. Com Android, VitaFlix e PSVBBN o Engram descansa na tela inicial. Depois de duas inicializações incompletas o plugin se desliga. Se o Vita não ligar, segure **L** ao ligar.

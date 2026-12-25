@@ -20,9 +20,9 @@
 #define RCO_STAMP DIR "/settings.stamp"
 #define RCO_ROOM (256 * 1024)
 
-static SceUID hooks[8] = {-1, -1, -1, -1, -1, -1, -1, -1};
-static tai_hook_ref_t refs[8];
-enum { LOAD, XML, GET, SET, INFO, TEXT, PLUGIN, INIT };
+static SceUID hooks[10] = {-1, -1, -1, -1, -1, -1, -1, -1, -1, -1};
+static tai_hook_ref_t refs[10];
+enum { LOAD, XML, GET, SET, INFO, TEXT, PLUGIN, INIT, GET_STR, SET_STR };
 static bool copy_ready;
 static Config cfg;
 static char *memory;
@@ -54,6 +54,9 @@ static int load_xml(void *out, const char *xml, int size, void *more) {
 		static char list[LAUNCHERS_MAX * 48];
 		int n = read_file(LAUNCHERS_PATH, list, sizeof list);
 		if (n > 0) launchers_load(list, n);
+		static char own[2048];
+		int own_len = read_file(FEEDS_PATH, own, sizeof own);
+		own_load(own, own_len > 0 ? own_len : 0);
 		read_config();
 		int head = (int)(at - xml);
 		int rows = size < XML_MAX ? settings_rows(memory + head, XML_MAX - size) : 0;
@@ -155,16 +158,40 @@ static int set_int(const char *category, const char *name, int value) {
 	id = after(name, "hide");
 	if (id) config_hide(&cfg, id, value != 0);
 	else if (same(name, "launcher")) { if (value < 0 || value >= launchers_count) return 0; sceClibMemcpy(cfg.launcher, launchers[value].id, ID_SIZE); }
-	else if (field && value >= 0 && value <= most) *field = value;
+	else if (field && value >= 0 && value <= most) { if (after(name, "feed")) sceIoRemove(NEWS_WHEN); *field = value; }
 	else return 0;
 	if (cfg.style == STYLE_APP && !cfg.launcher[0] && launchers_count) sceClibMemcpy(cfg.launcher, launchers[0].id, ID_SIZE); // what the list shows
 	style_now = cfg.style;
 	save_config();
 	return 0;
 }
+// The sources typed with Sony's keyboard: strings of the registry (as VitaVPN's page has them)
+static int own_place(const char *name) {
+	const char *n = name ? after(name, "own") : 0;
+	return n && n[0] > '0' && n[0] <= '0' + FEEDS_OWN && !n[1] ? n[0] - '1' : -1;
+}
+static int get_str(const char *category, const char *name, char *out, int size) {
+	if (!same(category, CATEGORY)) return TAI_CONTINUE(int, refs[GET_STR], category, name, out, size);
+	if (out && size > 0) { sceClibMemset(out, 0, size); own_value(own_place(name), out, size); }
+	return 0;
+}
+static int set_str(const char *category, const char *name, const char *text, int size) {
+	if (!same(category, CATEGORY)) return TAI_CONTINUE(int, refs[SET_STR], category, name, text, size);
+	static char typed[OWN_TEXT], file[FEEDS_OWN * OWN_TEXT];
+	int place = own_place(name);
+	if (place < 0 || !text) return 0;
+	int n = 0;
+	while (n < (int)sizeof typed - 1 && (size <= 0 || n < size) && text[n]) { typed[n] = text[n]; n++; }
+	typed[n] = 0;
+	if (!own_set(place, typed)) { log_line("Settings: not an address, left as it was\n"); return 0; }
+	n = own_print(file, sizeof file);
+	write_file(FEEDS_PATH, file, n);
+	sceIoRemove(NEWS_WHEN);
+	return 0;
+}
 static int get_info(const char *category, void *info, int more) {
 	if (!same(category, CATEGORY)) return TAI_CONTINUE(int, refs[INFO], category, info, more);
-	if (info) ((int *)info)[2] = 0x00040000; // a number
+	if (info) ((int *)info)[2] = own_place(*(const char **)info) >= 0 ? 0x00030001 : 0x00040000; // a text, a number
 	return 0;
 }
 
@@ -209,8 +236,10 @@ static SceUID load_module(const char *path, SceSize args, void *argp, int flags,
 	hooks[INFO] = taiHookFunctionImport(&refs[INFO], "SceSystemSettingsCore", 0xC436F916, 0x58421DD1, get_info);
 	hooks[TEXT] = taiHookFunctionImport(&refs[TEXT], "SceSystemSettingsCore", 0x4D9A9DD0, 0x19CEFDA7, get_text);     // ScePafToplevel
 	hooks[INIT] = taiHookFunctionImport(&refs[INIT], "SceSettings", 0x4D9A9DD0, 0xF5354FEF, init_plugin);
+	hooks[GET_STR] = taiHookFunctionImport(&refs[GET_STR], "SceSystemSettingsCore", 0xC436F916, 0xE188382F, get_str);
+	hooks[SET_STR] = taiHookFunctionImport(&refs[SET_STR], "SceSystemSettingsCore", 0xC436F916, 0x41D320C5, set_str);
 	if (copy_ready) hooks[PLUGIN] = taiHookFunctionImport(&refs[PLUGIN], "SceSettings", 0x4D9A9DD0, 0xF702E40A, load_plugin);
-	log_line("Settings: hooks %08X %08X %08X %08X %08X\n", hooks[XML], hooks[GET], hooks[SET], hooks[INFO], hooks[TEXT]);
+	log_line("Settings: hooks %08X %08X %08X %08X %08X, keyboard %08X %08X\n", hooks[XML], hooks[GET], hooks[SET], hooks[INFO], hooks[TEXT], hooks[GET_STR], hooks[SET_STR]);
 	return id;
 }
 
@@ -222,5 +251,5 @@ void settings_start(void) {
 	hooks[LOAD] = taiHookFunctionImport(&refs[LOAD], "SceSettings", 0xCAE9ACE6, 0x2DCC4AFA, load_module); // SceLibKernel
 }
 void settings_stop(void) {
-	for (int i = 7; i >= 0; i--) if (hooks[i] >= 0) { taiHookRelease(hooks[i], refs[i]); hooks[i] = -1; }
+	for (int i = 9; i >= 0; i--) if (hooks[i] >= 0) { taiHookRelease(hooks[i], refs[i]); hooks[i] = -1; }
 }

@@ -42,6 +42,8 @@ Android、VitaFlix、PSVBBN、OSDPS2 各有一套，Vita 启动后播放一次�
 
 位于 Vita 设置的 **主题与背景 > Home Screen > Downloads**。*Automatic*：AutoPlugin Rt 打开时在后台获取新闻和游戏简介。*Now*：开关会打开 AutoPlugin Rt 并立即下载。没有 iTLS-Enso 也可以。
 
+位于 Vita 设置的 主题与背景 > Home Screen > Vita Discover。原有 14 个来源仍在，下方可添加六个自己的来源。 输入 RSS 或 Atom 源地址。清空即可删除。
+
 ## 注意
 
 仅限固件 3.65。使用 Android、VitaFlix 和 PSVBBN 时，Engram 在主屏幕上休息。连续两次启动未完成时插件会自动关闭。如果 Vita 无法启动，请按住 **L** 开机。

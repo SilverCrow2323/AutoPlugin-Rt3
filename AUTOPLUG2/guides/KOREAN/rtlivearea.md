@@ -42,6 +42,8 @@ Android, VitaFlix, PSVBBN, OSDPS2는 각각 전용으로, Vita가 시작될 때 
 
 Vita 설정의 **테마 및 배경 > Home Screen > Downloads** 에 있습니다. *Automatic*: AutoPlugin Rt가 열려 있는 동안 뉴스와 게임 설명을 백그라운드로 받습니다. *Now*: AutoPlugin Rt가 열리고 바로 받습니다. iTLS-Enso가 없어도 됩니다.
 
+Vita 설정의 테마 및 배경 > Home Screen > Vita Discover. 14개 소스는 그대로이고, 아래에 내 것을 여섯 개까지 넣을 수 있습니다. RSS 또는 Atom 피드 주소를 입력하세요. 지우려면 비우세요.
+
 ## 주의
 
 펌웨어 3.65 전용. Android, VitaFlix, PSVBBN에서는 홈 화면에서 Engram이 쉽니다. 두 번 연속 시작이 끝나지 않으면 플러그인이 스스로 꺼집니다. Vita가 켜지지 않으면 **L** 을 누른 채 켜세요.

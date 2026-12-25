@@ -42,6 +42,8 @@ Android、VitaFlix、PSVBBN、OSDPS2にはそれぞれ専用のものがあり�
 
 Vitaの「設定」の **テーマ&背景 > Home Screen > Downloads** で行います。*Automatic*: AutoPlugin Rtを開いている間に、ニュースとゲームの説明を裏で取得します。*Now*: AutoPlugin Rtが開き、すぐにダウンロードします。iTLS-Ensoがなくても使えます。
 
+Vitaの「設定」> テーマ&背景 > Home Screen > Vita Discover。14のソースはそのまま、その下に自分のものを6つまで追加できます。 RSSまたはAtomフィードのアドレスを入力。削除するには空にします。
+
 ## 注意
 
 ファームウェア3.65専用。Android、VitaFlix、PSVBBNではホーム画面でEngramが休止します。起動が2回続けて完了しないとプラグインは自動で無効になります。起動しないときは **L** を押しながら電源を入れてください。

@@ -42,6 +42,8 @@ Android, VitaFlix, PSVBBN e OSDPS2 hanno i loro, una volta sola quando la Vita �
 
 Nelle Impostazioni della Vita: **Tema e sfondo > Schermata principale > Scaricamenti**. *Automatico*: AutoPlugin Rt prende notizie e descrizioni dei giochi in sottofondo, mentre è aperto. *Ora*: l'interruttore apre AutoPlugin Rt, che le scarica subito. Funzionano anche senza iTLS-Enso. Le fonti sono in *Vita Discover*.
 
+Nelle Impostazioni della Vita: Tema e sfondo > Schermata principale > Vita Discover. Le 14 fonti ci sono sempre; sotto c'è posto per sei tue. Scrivi l'indirizzo di un feed RSS o Atom. Per toglierne una, cancella il testo.
+
 ## Attenzione
 
 Solo firmware 3.65. Con Android, VitaFlix e PSVBBN Engram si mette in pausa finché sei sulla home. Se due avvii non arrivano in fondo il plugin si spegne da solo. Se la Vita non parte, accendila tenendo premuto **L**.

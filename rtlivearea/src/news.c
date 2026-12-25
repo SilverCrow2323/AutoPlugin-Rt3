@@ -43,6 +43,88 @@ int news_feeds(const Config *c, const char *own, int len, Feed *out) {
 	return n;
 }
 
+Feed own_feeds[FEEDS_OWN];
+static bool alike(const char *a, const char *b) { while (*a && *a == *b) a++, b++; return *a == *b; }
+void own_load(const char *text, int len) {
+	static const Config none;
+	static Feed found[FEEDS + FEEDS_OWN];
+	int n = news_feeds(&none, text, len, found);
+	for (int i = 0; i < FEEDS_OWN; i++) own_feeds[i] = i < n ? found[i] : (Feed){0};
+}
+static void host_of(const char *url, char *out, int size) { // "https://www.site.it/feed" -> "site.it"
+	while (*url && *url != '/') url++;
+	while (*url == '/') url++;
+	if (url[0] == 'w' && url[1] == 'w' && url[2] == 'w' && url[3] == '.') url += 4;
+	int n = 0;
+	while (n < size - 1 && url[n] && url[n] != '/' && url[n] != ':' && url[n] != '?') { out[n] = url[n]; n++; }
+	out[n] = 0;
+}
+// The name of each is the name of its file: no two the same
+static void only_name(int place, char *name, int size) {
+	int len = 0;
+	while (name[len]) len++;
+	for (int k = 1; k < 10; k++) {
+		bool taken = false;
+		if (k > 1) { int at = len < size - 3 ? len : size - 3; while (at && (name[at] & 0xC0) == 0x80) at--; name[at] = ' '; name[at + 1] = (char)('0' + k); name[at + 2] = 0; }
+		for (int i = 0; i < FEEDS; i++) taken |= alike(FEED[i].name, name);
+		for (int i = 0; i < FEEDS_OWN; i++) taken |= i != place && alike(own_feeds[i].name, name);
+		if (!taken) return;
+	}
+}
+bool own_set(int place, const char *s) {
+	if (place < 0 || place >= FEEDS_OWN) return false;
+	Feed f = {0};
+	int bar = -1, end = 0, n = 0;
+	while (*s == ' ') s++;
+	for (; s[end]; end++) if (s[end] == '|' && bar < 0) bar = end;
+	if (!end) { own_feeds[place] = f; return true; }
+	int p = bar + 1;
+	while (s[p] == ' ') p++;
+	while (end > p && s[end - 1] == ' ') end--;
+	bool scheme = false, dot = false;
+	for (int i = p; i + 2 < end; i++) scheme |= s[i] == ':' && s[i + 1] == '/' && s[i + 2] == '/';
+	if (!scheme) for (const char *h = "https://"; *h; h++) f.url[n++] = *h;
+	for (; p < end; p++) {
+		if (n >= (int)sizeof f.url - 1 || (uint8_t)s[p] <= ' ' || (uint8_t)s[p] > '~' || s[p] == '|') return false;
+		f.url[n++] = s[p];
+	}
+	if (f.url[0] != 'h' || f.url[1] != 't' || f.url[2] != 't' || f.url[3] != 'p' || !(f.url[4] == ':' || (f.url[4] == 's' && f.url[5] == ':'))) return false;
+	char host[64];
+	host_of(f.url, host, sizeof host);
+	for (int i = 1; host[0] && host[0] != '.' && host[i]; i++) dot |= host[i] == '.' && host[i + 1];
+	if (!dot) return false;
+	n = 0;
+	for (int i = 0; i < bar && n < (int)sizeof f.name - 1; i++) if (s[i] != '#' && s[i] != '\n' && s[i] != '\r') f.name[n++] = s[i];
+	while (n && (f.name[n - 1] == ' ' || (n == (int)sizeof f.name - 1 && (f.name[n - 1] & 0x80)))) f.name[--n] = 0;
+	if (!n) for (; n < (int)sizeof f.name - 1 && host[n]; n++) f.name[n] = host[n];
+	only_name(place, f.name, sizeof f.name);
+	own_feeds[place] = f;
+	return true;
+}
+static int add_text(char *out, int n, int size, const char *s) { while (*s && n < size - 1) out[n++] = *s++; out[n] = 0; return n; }
+void own_value(int place, char *out, int size) {
+	if (size < 1) return;
+	out[0] = 0;
+	if (place < 0 || place >= FEEDS_OWN || !own_feeds[place].url[0]) return;
+	const Feed *f = &own_feeds[place];
+	char host[sizeof f->name];
+	host_of(f->url, host, sizeof host);
+	int n = 0;
+	if (!alike(host, f->name)) { n = add_text(out, n, size, f->name); n = add_text(out, n, size, "|"); }
+	add_text(out, n, size, f->url);
+}
+int own_print(char *out, int size) {
+	int n = 0;
+	out[0] = 0;
+	for (int i = 0; i < FEEDS_OWN; i++) if (own_feeds[i].url[0]) {
+		n = add_text(out, n, size, own_feeds[i].name);
+		n = add_text(out, n, size, "|");
+		n = add_text(out, n, size, own_feeds[i].url);
+		n = add_text(out, n, size, "\n");
+	}
+	return n;
+}
+
 uint32_t minutes_of(int y, int m, int d, int hour, int minute) { // since 2000, near enough to tell which is later and how old it is
 	static const int BEFORE[12] = {0, 31, 59, 90, 120, 151, 181, 212, 243, 273, 304, 334};
 	if (y < 2000 || y > 2099 || m < 1 || m > 12 || d < 1 || d > 31) return 0;

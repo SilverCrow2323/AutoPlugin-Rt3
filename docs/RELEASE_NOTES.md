@@ -9,6 +9,7 @@ Same app, same Title ID `RTAP00001`: one replaces the other. [User guide](https:
 
 ## New
 
+- **RtLiveArea 2.1.1** (beta): **news sources of your own** are added in the Vita's Settings, *Home Screen > Vita Discover*, with the system's keyboard, six at most. The 14 that were there stay. A new source is downloaded the next time this app is open.
 - **Rt:Newsletter** opens from the main page with Triangle, and from *Settings & About*, the new name of *Settings*.
 - **Config & boot** is now part of *Vita plugins*, in sections. L and R jump from one to the next.
 - **A new start**: the LiveArea and the first picture show the original AutoPlugin screen; then its word stays exactly where it is and the new screen opens around it, with the SPDW symbol and the SPDW Factory mark.

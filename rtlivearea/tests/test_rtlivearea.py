@@ -326,6 +326,7 @@ class Tests(unittest.TestCase):
             k = e.getAttribute('key').split('/')[-1]
             if k in ('enabled', 'launcher', 'get_news', 'get_info') or k[4:8] == 'NPXS': continue
             s.assertTrue(lib.config_field(C.byref(c), k.encode(), C.byref(most)), k); s.assertEqual(most.value + (-1 if k == 'style' else 1), len(e.getElementsByTagName('list_item')) or 2, k)
+        typed = d.getElementsByTagName('text_field'); s.assertEqual([e.getAttribute('key') for e in typed], [f'/CONFIG/RTLA/own{i}' for i in range(1, 7)]); s.assertEqual(lib.text_for(b'rla_t_own2').decode(), 'Aggiungi una fonte (2)'); s.assertEqual(len([e for e in d.getElementsByTagName('toggle_switch') if '/feed' in e.getAttribute('key')]), 14)
         style = [(e.getAttribute('value'), lib.text_for(e.getAttribute('title').encode()).decode()) for e in d.getElementsByTagName('list')[0].getElementsByTagName('list_item')]
         s.assertEqual(style, [('0', 'Quella della Vita'), ('2', 'Android'), ('3', 'VitaFlix'), ('4', 'PSVBBN'), ('7', 'OSDPS2'), ('6', 'Custom LiveArea')])
         # only the page of the style in use has its rows, the others say why
@@ -899,6 +900,17 @@ class Over(unittest.TestCase):
             for _ in range(r.randrange(0, 12)): k = r.randrange(len(d) + 1); d[k:k + r.randrange(0, 4)] = r.choice(parts)
             b = C.create_string_buffer(bytes(d), len(d)); lib.news_parse(C.byref(n), b, len(d), b'z'); s.assertLessEqual(n.count, 48)
             for a in n.a[:n.count]: a.title.decode(); a.text.decode()
+    def test_own_sources_from_the_keyboard(s):
+        lib = library(); lib.own_set.restype = C.c_bool; out = C.create_string_buffer(1200); value = lambda i, n=192: (lib.own_value(i, out, n), out.value.decode())[1]; file = lambda: (lib.own_print(out, 1200), out.value.decode())[1]
+        lib.own_load(b'Uno|https://a.it/f\r\n#c|https://no.it\nzz\nb.it|http://b.it/g\n', 60); s.assertEqual([value(i) for i in range(6)], ['Uno|https://a.it/f', 'http://b.it/g', '', '', '', ''])
+        for typed, ok, v in (('www.sito.it/feed', 1, 'https://www.sito.it/feed'), (' http://x.org/rss.xml?a=1&b=2 ', 1, 'http://x.org/rss.xml?a=1&b=2'), ('Mio blog | blog.it/rss', 1, 'Mio blog|https://blog.it/rss'), ('pippo', 0, None), ('ftp://a.it/x', 0, None), ('a b.it', 0, None), ('https://.it', 0, None), ('N|', 0, None), ('https://a.it/' + 'x' * 170, 0, None)):
+            before = value(2); s.assertEqual(lib.own_set(2, typed.encode()), bool(ok), typed); s.assertEqual(value(2), v or before)
+        s.assertTrue(lib.own_set(0, b'')); s.assertEqual((value(0), value(1)), ('', 'http://b.it/g'))  # the others keep their place
+        lib.own_set(3, b'www.b.it/altro'); lib.own_set(4, b'ANSA|c.it/x'); s.assertEqual(value(3), 'b.it 2|https://www.b.it/altro'); s.assertEqual(value(4), 'ANSA 2|https://c.it/x')
+        t = file(); s.assertEqual(t, 'b.it|http://b.it/g\nMio blog|https://blog.it/rss\nb.it 2|https://www.b.it/altro\nANSA 2|https://c.it/x\n'); lib.own_load(t.encode(), len(t)); s.assertEqual(file(), t); s.assertEqual(value(0, 6), 'http:'); s.assertEqual(lib.text_for(b'rla_t_own2'), b'Mio blog')
+        s.assertFalse(lib.own_set(6, b'a.it')); s.assertFalse(lib.own_set(-1, b'a.it'))
+        for i in range(6): s.assertTrue(lib.own_set(i, b'n' * 23 + b'|https://a.it/' + b'x' * 140))
+        s.assertEqual(len(set(l.split('|')[0] for l in file().split('\n') if l)), 6)
     def test_feeds_of_ones_own(s):
         lib = library(); c = Config(feed1=1, feed3=1); F = (C.c_char * 184) * 20; f = F(); t = 'Città mia|https://a.it/rss\r\n# no|https://b.it/x\nsenza\n|https://c.it/xx\nX|ftp\nY|http://d.it/feed\n'.encode(); n = lib.news_feeds(C.byref(c), t, len(t), f)
         s.assertEqual(n, 4); s.assertEqual([bytes(x)[24:].split(b'\0')[0] for x in f[2:4]], [b'https://a.it/rss', b'http://d.it/feed']); s.assertEqual(bytes(f[2]).split(b'\0')[0].decode(), 'Città mia')

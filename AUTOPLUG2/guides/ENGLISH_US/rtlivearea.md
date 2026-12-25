@@ -42,6 +42,8 @@ Android, VitaFlix, PSVBBN and OSDPS2 each have their own, shown once when the Vi
 
 In the Vita's Settings: **Theme & Background > Home Screen > Downloads**. *Automatic*: AutoPlugin Rt gets the news and the games' descriptions in the background while it is open. *Now*: the switch opens AutoPlugin Rt, which downloads them at once. Both work without iTLS-Enso. The sources are in *Vita Discover*.
 
+In the Vita's Settings: Theme & Background > Home Screen > Vita Discover. The 14 sources are still there; below them there is room for six of yours. Type the address of an RSS or Atom feed. To remove one, empty it.
+
 ## Careful
 
 Firmware 3.65 only. With Android, VitaFlix and PSVBBN Engram rests while you are on the home screen. After two starts that do not finish the plugin turns itself off. If the Vita does not start, hold **L** while turning it on.
