@@ -12,7 +12,7 @@ const Field FIELDS[] = {F(style, STYLE_COUNT - 1), F(menu, 1),
 	F(f_accent, 4), F(f_art, 1), F(f_info, 1),
 	F(b_color, 3), F(b_lights, 1), F(b_info, 1),
 	F(o_color, 3), F(intro, 1), F(shade, 1),
-	F(news, 1), F(feed1, 1), F(feed2, 1), F(feed3, 1), F(feed4, 1), F(feed5, 1), F(feed6, 1),
+	F(auto_news, 1), F(auto_info, 1), F(news, 1), F(feed1, 1), F(feed2, 1), F(feed3, 1), F(feed4, 1), F(feed5, 1), F(feed6, 1),
 	F(feed7, 1), F(feed8, 1), F(feed9, 1), F(feed10, 1), F(feed11, 1), F(feed12, 1), F(feed13, 1), F(feed14, 1)};
 const int FIELD_COUNT = sizeof FIELDS / sizeof *FIELDS;
 
@@ -22,9 +22,9 @@ void config_defaults(Config *c) {
 	*c = (Config){.view = VIEW_VITA, .size = 1, .labels = 1, .text = 1, .zoom = 1, .combo = 1, .menu = 1,
 		.intro = 1, .a_pages = 1, .a_shape = SHAPE_CIRCLE - 1, .a_size = 1, .a_labels = 1, .a_text = 1, .a_back = 1,
 		.f_art = 1, .f_info = 1, .f_size = 1, .b_lights = 1, .b_info = 1,
-		.shade = 1, .glass = 1, .music = 1, .launch = 1, .power = 1, .day = 1, .q1 = 1, .q2 = 2, .q3 = 3, .q4 = 4, .news = 1, .feed1 = 1, .feed7 = 1, .feed8 = 1, .feed10 = 1};
+		.shade = 1, .glass = 1, .music = 1, .launch = 1, .power = 1, .day = 1, .q1 = 1, .q2 = 2, .q3 = 3, .q4 = 4, .auto_news = 1, .auto_info = 1, .news = 1, .feed1 = 1, .feed7 = 1, .feed8 = 1, .feed10 = 1};
 }
-int style_next(int style, int step) { // PSP2XMB and the app in place of the home screen are chosen in Settings
+int style_next(int style, int step) { // the app in place of the home screen is chosen in Settings
 	static const uint8_t ROUND[5] = {STYLE_ORIGINAL, STYLE_ANDROID, STYLE_FLIX, STYLE_BBN, STYLE_OSD};
 	int at = 0;
 	for (int i = 0; i < 5; i++) if (ROUND[i] == style) at = i;
@@ -135,7 +135,7 @@ void config_parse(Config *c, const char *t, int len) {
 		p = end + 1;
 	}
 	if (!style && old) c->style = STYLE_ANDROID;
-	if (c->style == STYLE_CUSTOM) c->style = STYLE_ORIGINAL; // of 1.3
+	if (c->style == STYLE_CUSTOM || c->style == STYLE_OLD_XMB) c->style = STYLE_ORIGINAL; // of 1.3 and of 2.0
 }
 
 typedef struct { char *out; int n, size; } Out;

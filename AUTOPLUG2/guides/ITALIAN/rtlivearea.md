@@ -1,4 +1,4 @@
-# RtLiveArea 2.0
+# RtLiveArea 2.1
 
 ## A cosa serve
 
@@ -13,7 +13,6 @@ Cambia tutta la schermata principale. Scegli uno stile, e ognuno ha le sue opzio
 | VitaFlix | File di app, immagine grande e descrizione |
 | PSVBBN | Canali: giochi, film, musica, foto, internet, homebrew, sistema |
 | OSDPS2 | Sul modello del menu di PS2: Browser, poi memory card e dischi per ogni tipo di app |
-| PSP2XMB | La barra della PS3, di originalflava. Si installa da qui; serve un riavvio |
 | Custom LiveArea | Una tua app si apre al posto della schermata principale |
 
 ## Comandi
@@ -41,7 +40,7 @@ Android, VitaFlix, PSVBBN e OSDPS2 hanno i loro, una volta sola quando la Vita Ã
 
 ## Descrizioni e notizie
 
-In AutoPlugin: Plugin Vita > Schermata principale > **Notizie e descrizioni**. Scarica le descrizioni dei giochi e le notizie anche se la Vita non ha iTLS-Enso. Le fonti si accendono nelle Impostazioni della Vita, *Vita Discover: fonti*.
+Nelle Impostazioni della Vita: **Tema e sfondo > Schermata principale > Scaricamenti**. *Automatico*: AutoPlugin Rt prende notizie e descrizioni dei giochi in sottofondo, mentre Ã¨ aperto. *Ora*: l'interruttore apre AutoPlugin Rt, che le scarica subito. Funzionano anche senza iTLS-Enso. Le fonti sono in *Vita Discover*.
 
 ## Attenzione
 

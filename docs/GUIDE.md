@@ -120,7 +120,7 @@ All of it is in **Vita plugins**.
 
 ## RtLiveArea
 
-A plugin that changes the home screen (firmware 3.65 only). *LiveArea Style* chooses among *Android*, *VitaFlix*, *PSVBBN*, *OSDPS2*, *PSP2XMB* (installed from there if it is missing) and *Custom LiveArea*, an app of yours that opens in place of the home screen. Only the page of the style in use has its options. All of it is in the Settings app of the Vita, *Theme & Background > Home Screen*. The first four have a start animation and sound of their own. **1.2 works on a real console; what came after has only passed the tests on a PC.**
+A plugin that changes the home screen (firmware 3.65 only). *LiveArea Style* chooses among *Android*, *VitaFlix*, *PSVBBN*, *OSDPS2* and *Custom LiveArea*, an app of yours that opens in place of the home screen. Only the page of the style in use has its options. All of it is in the Settings app of the Vita, *Theme & Background > Home Screen*. The first four have a start animation and sound of their own. **1.2 works on a real console; what came after has only passed the tests on a PC.**
 
 | Buttons | What they do |
 | --- | --- |
@@ -130,7 +130,7 @@ A plugin that changes the home screen (firmware 3.65 only). *LiveArea Style* cho
 | SELECT + up | Vita Discover, the news |
 | L, held on the way back | With *Custom LiveArea*: the Vita's own home screen |
 
-In this app, *Vita plugins > Start and LiveArea > Home screen* has the pictures of the styles, and downloads news and descriptions.
+News and descriptions of the games: *Home Screen > Downloads*, in Settings too. When automatic, AutoPlugin Rt gets them in the background while it is open; *Download now* opens AutoPlugin Rt, which gets them at once.
 
 ![Styles](images/styles.png)
 

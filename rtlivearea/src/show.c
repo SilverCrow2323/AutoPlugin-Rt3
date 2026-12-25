@@ -300,7 +300,7 @@ static void flix_draw(const Config *c, const Names *names, float ox, float oy) {
 		about(n, i, a);
 		words(true, a, -440, 130, 0.85f, 600, grey, 1);
 		if (c->f_info) {
-			const char *t = i && i->text[0] ? i->text : i ? say("No description yet: AutoPlugin Rt downloads them, in the page of RtLiveArea.", "Ancora nessuna descrizione: le scarica AutoPlugin Rt, nella pagina di RtLiveArea.") : "";
+			const char *t = i && i->text[0] ? i->text : i ? say("No description yet: download them from Settings, Theme and Background, Home Screen, Downloads.", "Ancora nessuna descrizione: scaricale da Impostazioni, Tema e sfondo, Schermata principale, Scaricamenti.") : "";
 			lines(t, -440, 98, 25, 0.86f, 500, 4, i && i->text[0] ? WHITE : grey, 0.92f);
 		}
 		plate(-376, -14, 128, 36, 6, WHITE, 1);

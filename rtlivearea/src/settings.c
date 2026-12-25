@@ -10,7 +10,6 @@
 #include <psp2/kernel/clib.h>
 #include <psp2/kernel/modulemgr.h>
 #include <psp2/kernel/sysmem.h>
-#include <psp2/power.h>
 #include <taihen.h>
 #include "vita.h"
 
@@ -55,7 +54,6 @@ static int load_xml(void *out, const char *xml, int size, void *more) {
 		static char list[LAUNCHERS_MAX * 48];
 		int n = read_file(LAUNCHERS_PATH, list, sizeof list);
 		if (n > 0) launchers_load(list, n);
-		xmb_there = exists(XMB_PLUGIN) && exists(XMB_DATA);
 		read_config();
 		int head = (int)(at - xml);
 		int rows = size < XML_MAX ? settings_rows(memory + head, XML_MAX - size) : 0;
@@ -143,9 +141,8 @@ static int set_int(const char *category, const char *name, int value) {
 		else write_file(DISABLED_PATH, "", 0);
 		return 0;
 	}
-	if (same(name, "restart")) { if (value) scePowerRequestColdReset(); return 0; }
-	if (same(name, "get_xmb")) {
-		if (value) { write_file(WANT_XMB_PATH, "", 0); sceAppMgrLaunchAppByUri(0xFFFFF, "psgm:play?titleid=RTAP00001"); }
+	if (same(name, "get_news") || same(name, "get_info")) { // if the app doesn't open now, it finds the file the next time
+		if (value) { write_file(same(name, "get_news") ? WANT_PATH "news" : WANT_PATH "info", "", 0); sceAppMgrLaunchAppByUri(0xFFFFF, "psgm:play?titleid=RTAP00001"); }
 		return 0;
 	}
 	const char *id = after(name, "open");

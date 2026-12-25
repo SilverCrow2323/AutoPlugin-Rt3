@@ -7,7 +7,7 @@
 extern "C" {
 #endif
 
-#define RLA_VERSION "2.0.1"
+#define RLA_VERSION "2.1.0"
 #define DIR "ur0:data/rtlivearea"
 #define CONFIG_PATH DIR "/config.txt"
 #define LOG_PATH DIR "/log.txt"
@@ -34,11 +34,11 @@ enum { VIEW_VITA, VIEW_LABELS, VIEW_TIDY, VIEW_LIST2, VIEW_LIST1, VIEW_HERO, VIE
 #define SHADE_APPS 6
 #define SETTINGS_ID "NPXS10015" // the one app that can't be hidden
 enum { SHAPE_VITA, SHAPE_SQUARE, SHAPE_ROUND, SHAPE_CIRCLE, SHAPE_HEX, SHAPE_CUT, SHAPE_COUNT };
-// A style is a whole home screen. Original is Sony's, untouched; Android, VitaFlix and PSVBBN are pages of ours. With
-// PSP2XMB that plugin has the home screen and we stay out of it; with App an app of the user's choice takes its place.
+// A style is a whole home screen. Original is Sony's, untouched; Android, VitaFlix, PSVBBN and OSDPS2 are pages of ours;
+// with App an app of the user's choice takes its place. 5 was PSP2XMB until 2.0: now it is only a plugin of its own.
 // Custom, our places and shapes for Sony's bubbles, is no longer offered since 1.4: Android draws with what is left of
 // it, and the tests still go through it. The numbers are in people's files, so they stay
-enum { STYLE_ORIGINAL, STYLE_CUSTOM, STYLE_ANDROID, STYLE_FLIX, STYLE_BBN, STYLE_XMB, STYLE_APP, STYLE_OSD, STYLE_COUNT };
+enum { STYLE_ORIGINAL, STYLE_CUSTOM, STYLE_ANDROID, STYLE_FLIX, STYLE_BBN, STYLE_OLD_XMB, STYLE_APP, STYLE_OSD, STYLE_COUNT };
 enum { PAGES_SONY, PAGES_ONE, PAGES_BOARD, PAGES_FLIX, PAGES_BBN, PAGES_APP, PAGES_OSD }; // pages: not in the file, it follows from the style
 typedef struct {
 	int view, size, labels, text, color, zoom, dim, dots, combo, pages, shape, sort; // Custom's own, but for combo and sort
@@ -49,6 +49,7 @@ typedef struct {
 	int shade, tall, glass, music, launch, power, day, q1, q2, q3, q4;    // the panel from above
 	int news, feed1, feed2, feed3, feed4, feed5, feed6, feed7, feed8, feed9, feed10, feed11, feed12, feed13, feed14;                   // Vita Discover
 	int o_color, intro; // OSDPS2; the animation and the sound a style starts with
+	int auto_news, auto_info; // AutoPlugin Rt downloads them by itself when it is open
 	int page[PAGE_VIEWS]; // 0 as the others, else a view + 1
 	char title[PAGE_VIEWS][TITLE_SIZE];
 	char hide[HIDES][ID_SIZE]; // apps left out of the home screen, "" where free
@@ -143,6 +144,7 @@ extern const uint8_t GLYPHS[G_COUNT][512];
 #define FEEDS 14    // built in, a switch each
 #define FEEDS_OWN 6 // from feeds.txt: "Name|address"
 #define FEEDS_PATH DIR "/feeds.txt"
+#define FEEDS_NEW DIR "/feeds/new"    // AutoPlugin Rt has downloaded them: to be read again, without the network
 #define NEWS_PATH DIR "/news.bin"
 #define NEWS_MAX 48
 #define NEWS_EACH 8 // of a source
@@ -179,17 +181,14 @@ typedef struct { uint32_t now; char app[ID_SIZE], front[ID_SIZE]; bool covered, 
 typedef struct { char app[ID_SIZE], other[ID_SIZE]; bool hide, free, in_front, was_app, opened; int tries, falls; uint32_t asked, home_since, front_since; } Keep;
 void keep_forget(Keep *k);
 bool keep_step(Keep *k, const Seen *s);
-#define XMB_PLUGIN "ur0:tai/psp2xmb.suprx"
-#define XMB_DATA "ur0:data/psp2xmb/psp2xmb.rco"
 #define LAUNCHERS_PATH DIR "/launchers.txt" // the apps to choose from, written by the home screen for Settings
-#define WANT_XMB_PATH DIR "/want_psp2xmb"   // AutoPlugin Rt offers to install it when it finds this
+#define WANT_PATH DIR "/want_"               // and "news" or "info": Settings asks AutoPlugin Rt to download them now
 
 // ---- text.c: the Settings page ----
 #define LAUNCHERS_MAX 120
 extern int launchers_count;
 extern AppId launchers[LAUNCHERS_MAX];
 void launchers_load(const char *text, int len);
-extern bool xmb_there;                          // PSP2XMB is installed
 extern int style_now;                           // for the words that depend on it
 bool row_belongs(const char *id, int style);    // false: a row of a style that isn't this one
 #define APPS_MAX 40

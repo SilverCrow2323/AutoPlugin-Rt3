@@ -12,7 +12,7 @@ enum { NOTHING, SHADE, NEWS, TORCH };
 enum { A_NONE, A_QUICK, A_BRIGHT, A_VOLUME, A_PREV, A_PLAY, A_NEXT, A_APP, A_SLEEP, A_RESTART, A_OFF, A_CLOSE, A_ARTICLE, A_AGAIN };
 enum { Q_MUTE, Q_AWAKE, Q_TORCH, Q_NEWS, Q_SETTINGS, Q_PLAY, Q_SLEEP, Q_PHOTOS, Q_COUNT };
 
-const char *const STYLE_NAMES[2][STYLE_COUNT] = {{"Original", "", "Android", "VitaFlix", "PSVBBN", "PSP2XMB", "Custom LiveArea", "OSDPS2"}, {"Originale", "", "Android", "VitaFlix", "PSVBBN", "PSP2XMB", "Custom LiveArea", "OSDPS2"}};
+const char *const STYLE_NAMES[2][STYLE_COUNT] = {{"Original", "", "Android", "VitaFlix", "PSVBBN", "", "Custom LiveArea", "OSDPS2"}, {"Originale", "", "Android", "VitaFlix", "PSVBBN", "", "Custom LiveArea", "OSDPS2"}};
 Sys sys = {.bright = -1, .volume = -1, .battery = -1};
 volatile int news_state, news_gen, news_code;
 News news_shown, news_ready;
@@ -388,8 +388,8 @@ static void draw_news(const Input *in) {
 		const char *what = "";
 		switch (news_state) {
 		case NEWS_NO_NET: what = say("Turn on Wi-Fi, then press Triangle", "Accendi il Wi-Fi, poi premi Triangolo"); break;
-		case NEWS_NO_TLS: what = say("Install iTLS-Enso, or download the news from AutoPlugin Rt: RtLiveArea, News and descriptions", "Installa iTLS-Enso, o scarica le notizie da AutoPlugin Rt: RtLiveArea, Notizie e descrizioni"); break;
-		case NEWS_FAILED: what = say("Try later, or download the news from AutoPlugin Rt: RtLiveArea, News and descriptions", "Riprova più tardi, o scarica le notizie da AutoPlugin Rt: RtLiveArea, Notizie e descrizioni"); break;
+		case NEWS_NO_TLS: what = say("Install iTLS-Enso, or download them from Settings, Theme and Background, Home Screen, Downloads", "Installa iTLS-Enso, o scaricale da Impostazioni, Tema e sfondo, Schermata principale, Scaricamenti"); break;
+		case NEWS_FAILED: what = say("Try later, or download them from Settings, Theme and Background, Home Screen, Downloads", "Riprova più tardi, o scaricale da Impostazioni, Tema e sfondo, Schermata principale, Scaricamenti"); break;
 		case NEWS_NO_FEEDS: what = say("Settings, Theme and Background, Home Screen, Vita Discover", "Impostazioni, Tema e sfondo, Schermata principale, Vita Discover"); break;
 		case NEWS_BUSY: break;
 		default: what = say("Triangle: read the news", "Triangolo: leggi le notizie");

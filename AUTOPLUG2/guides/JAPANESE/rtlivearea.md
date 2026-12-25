@@ -1,4 +1,4 @@
-# RtLiveArea 2.0
+# RtLiveArea 2.1
 
 ## できること
 
@@ -13,7 +13,6 @@
 | VitaFlix | アプリの列、大きな画像と説明 |
 | PSVBBN | チャンネル: ゲーム、映像、音楽、写真、ネット、自作、システム |
 | OSDPS2 | PS2のメニュー風: Browser、アプリの種類ごとのメモリーカードとディスク |
-| PSP2XMB | PS3のバー(originalflava作)。ここからインストール、再起動が必要 |
 | Custom LiveArea | ホーム画面の代わりに好きなアプリが開く |
 
 ## 操作
@@ -41,7 +40,7 @@ Android、VitaFlix、PSVBBN、OSDPS2にはそれぞれ専用のものがあり�
 
 ## 説明文とニュース
 
-AutoPluginの Vitaプラグイン > Home screen > **News and descriptions** で、ゲームの説明とニュースをダウンロードします。iTLS-Ensoがなくても使えます。
+Vitaの「設定」の **テーマ&背景 > Home Screen > Downloads** で行います。*Automatic*: AutoPlugin Rtを開いている間に、ニュースとゲームの説明を裏で取得します。*Now*: AutoPlugin Rtが開き、すぐにダウンロードします。iTLS-Ensoがなくても使えます。
 
 ## 注意
 

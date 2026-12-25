@@ -61,3 +61,5 @@ if wlan.isconnected() then pcall(function ()
 	for i=1, #apps do if apps[i].cat == "PREVIEW" then preview_ask(apps[i]) end end
 end) end
 if wlan.isconnected() then pcall(function () dofile("scripts/extras/newsfiles.lua") if news_fetch() then said("news.txt") end end) end
+-- news and descriptions for RtLiveArea, as its page in the Vita's Settings says
+if wlan.isconnected() then pcall(function () dofile("scripts/psvita/livearea.lua") livearea_auto() end) end

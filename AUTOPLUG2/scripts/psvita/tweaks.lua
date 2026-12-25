@@ -173,7 +173,7 @@ function startup_menu()
 			tool(active("main","custom_warning.suprx"),"INSTALLP_DESC_CUSTOMWARNING","Custom Warning",T("MENU_EXTRAS_CUSTOM_WARNING"),custom_warning),
 			tool(active("main","AutoBoot.suprx"),"INSTALLP_DESC_AUTOBOOT",T("MENU_AUTOBOOT_TITLE"),T("MENU_EXTRAS_AUTOBOOT_DESC"),autoboot),
 			{ head = "LiveArea", icon = ICON.home },
-			tool(active("main","rtlivearea.suprx"),"INSTALLP_DESC_RTLIVEAREA",T("RT_LA_NAME"),T("RT_LA_DESC"),livearea_menu),
+			tool(active("main","rtlivearea.suprx"),"INSTALLP_DESC_RTLIVEAREA",T("RT_LA_NAME"),T("RT_LA_DESC"),livearea_where),
 			tool(active("main","psp2wpp.suprx"),"INSTALLP_DESC_WAVE",T("RT_WAVE"),T("RT_WAVE_DESC"),wave_menu),
 			tool(active("main","TrImpose.suprx"),"INSTALLP_DESC_TRIMPOSE","Transparent Impose",T("MENU_EXTRAS_TRANSP_IMPOSE"),custom_trimpose),
 		}

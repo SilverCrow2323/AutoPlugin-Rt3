@@ -18,6 +18,9 @@ Same app, same Title ID `RTAP00001`: one replaces the other. [User guide](https:
 - **Fonts**: every line is written in the font it is about, with a sample.
 - This app, the plugins and the applications are updated by hand one at a time.
 - *Vita plugins* and *Rt:Vita Toolset* in a clearer order.
+- **RtLiveArea 2.1.0** (beta) is set only from the Vita's own Settings. Its page in this app, which could stop the app, is gone.
+- *Home Screen > Downloads*, in Settings: the **news and the descriptions of the games** download by themselves in the background while this app is open, or at once when asked there.
+- **PSP2XMB** is no longer a style of RtLiveArea. It stays in the plugin list, on its own. Who used it as a style goes back to the Vita's own home screen.
 - **VitaTuner** 0.46.2, with all its 24 files: clocks that follow the game, frame rate and graphs. Tried on a PS Vita 1000 (OLED), 3.65 Ensō.
 - **Guides & know-how** in *Settings & About*: where to begin, config.txt, the memories, a Vita that does not start, plugins that do not get along, files. In English and Italian for now.
 - **Automatic repairs** of the config files now say what was wrong, line by line. The whole list stays in `ux0:data/AUTOPLUGRT/repairs.txt`.

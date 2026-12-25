@@ -8,7 +8,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from test_rtlivearea import database, GRID, png, unpng
 import test_rtlivearea as T
 ENGRAM = '--engram' in sys.argv  # with Engram loaded before us
-XMB = '--xmb' in sys.argv  # with PSP2XMB as the style
+XMB = '--xmb' in sys.argv  # with PSP2XMB, a plugin of its own, already there
 OLD = '--nopage' in sys.argv or ENGRAM or XMB  # our own page can't be opened: the way of 1.4
 SETTINGS = '--settings' in sys.argv  # as loaded in Sony's Settings app
 d = open(sys.argv[1], 'rb').read(); u32 = lambda b, o: struct.unpack_from('<I', b, o)[0]
@@ -217,16 +217,15 @@ if SETTINGS:
     shown_ = lambda i: (lambda p: (call(at_[3], text_at(i), p), uc.mem_read(p, 1)[0]))(alloc(4))
     assert shown_('rla_a_back') == (0, 1) and shown_('rla_f_art') == (0, 0) and shown_('rla_style') == (0, 1); put_('style', 3); assert shown_('rla_a_back') == (0, 0) and shown_('rla_f_art') == (0, 1)
     files[D + 'launchers.txt'] = bytearray(b'RETROFLOW RetroFlow\nVITASHELL VitaShell\n'); xml_(page); put_('style', 6); assert b'launcher=RETROFLOW' in files[FILE] and get('launcher') == (0, 0); put_('launcher', 1); assert b'launcher=VITASHELL' in files[FILE] and get('launcher') == (0, 1); put_('launcher', 2); assert b'launcher=VITASHELL' in files[FILE]
-    put_('get_xmb', 1); assert opened[-1] == 'psgm:play?titleid=RTAP00001' and D + 'want_psp2xmb' in files and get('get_xmb') == (0, 0); log_.clear(); put_('restart', 0); assert not log_; put_('restart', 1); assert ('restart',) in log_
+    opened.clear(); put_('get_news', 0); assert not opened; put_('get_news', 1); assert opened == ['psgm:play?titleid=RTAP00001'] and D + 'want_news' in files and D + 'want_info' not in files and get('get_news') == (0, 0); put_('get_info', 1); assert len(opened) == 2 and D + 'want_info' in files; assert get('auto_info') == (0, 1); put_('auto_info', 0); assert b'auto_info=0' in files[FILE]
     put_('enabled', 0); assert 'ur0:data/rtlivearea/disabled' in files and get('enabled') == (0, 0); put_('enabled', 1); assert 'ur0:data/rtlivearea/disabled' not in files
     def word(i): p = alloc(4); uc.mem_write(p, struct.pack('<I', text_at(i))); r = call(hooked[0x19CEFDA7][0], 0, p); return r if r == 0x1234 else bytes(uc.mem_read(r, 640)).decode('utf-16le', 'replace').split('\0')[0]
     assert word('msg_theme') == 0x1234 and word('rla_s_main') == 'Schermata principale' and word('rla_t_feed2') == 'Multiplayer.it' and word('rla_i_launcherx1') == 'VitaShell' and word('rla_i_stylex4') == 'PSVBBN' and word('rla_n_app') == 'È lo stile in uso.', word('rla_n_app')
     assert word('rla_a_NPXS10015') == 'Impostazioni' and word('rla_s_apps') == 'Applicazioni ufficiali'; put_('hideNPXS10003', 1); assert get('hideNPXS10003') == (0, 1) and b'hide=NPXS10003' in files[FILE]; put_('hideNPXS10015', 1); assert get('hideNPXS10015') == (0, 0); put_('hideNPXS10003', 0); assert b'hide' not in files[FILE]; put_('openNPXS10003', 1); assert files[D + 'open'] == b'NPXS10003' and get('openNPXS10003') == (0, 0)
     p = alloc(16); call(hooked[0x58421DD1][0], text_at('/CONFIG/RTLA'), p, 0); assert u32(uc.mem_read(p + 8, 4), 0) == 0x40000
     print('in Settings: page added to Theme & Background, values, words and pass-through ok'); sys.exit()
-files['ur0:data/rtlivearea/config.txt'] = bytearray(b'style=5\n' if XMB else b'style=1\nview=labels\nshape=1\n')
+files['ur0:data/rtlivearea/config.txt'] = bytearray(b'style=0\n' if XMB else b'style=1\nview=labels\nshape=1\n')
 if '--nopage' in sys.argv: files[D + 'paging'] = bytearray(b'o0')
-if XMB: files.update({'ur0:tai/psp2xmb.suprx': b'x', 'ur0:data/psp2xmb/psp2xmb.rco': b'x', 'ur0:tai/config.txt': b'*main\n#ur0:tai/psp2xmb.suprx\nur0:tai/rtlivearea.suprx\n'})
 assert call(exports[0x935CD196], 0, 0) == 0 and state['hook'] and state['thread']
 print(f'{count} relocations, module_start ok, config: {bytes(files["ur0:data/rtlivearea/config.txt"])}')
 state['hook'] = hooked[0xFB5E3E74][0]
@@ -260,8 +259,8 @@ worker(8)
 P = lambda w: tuple(round(v, 2) for v in getf(w + 0x28)) + (round(getf(w + 0x38, 1)[0], 3),)
 lib = T.library(); c = T.Config(view=1, size=1, labels=1, text=1)
 if XMB:
-    worker(6); assert loaded == ['ur0:tai/psp2xmb.suprx'], loaded; state['modules'] = ['Psp2Xmb']; worker(6); before = (dict(meta), len(kids[holder])); files['ur0:data/rtlivearea/config.txt'] = bytearray(b'style=4\n'); worker(20)
-    assert len(kids[holder]) == before[1]; print('PSP2XMB: brought in once, and the home screen is left to it'); sys.exit()
+    state['modules'] = ['Psp2Xmb']; worker(6); before = len(kids[holder]); files['ur0:data/rtlivearea/config.txt'] = bytearray(b'style=4\n'); worker(20)
+    assert not loaded and len(kids[holder]) == before; print('PSP2XMB: the home screen is left to it'); sys.exit()
 worker(12); assert all(P(w) == GRID[i] + (1.0,) and meta[w] == 1 for i, w in enumerate(bub[0])), [P(w) for w in bub[0]]  # what was Custom is the Vita's own now
 if ENGRAM:
     home_ = P(bub[0][3]); state['seen'].clear(); frames(3); assert all(abs(x - home_[0]) < .2 and abs(y - home_[1]) < .2 for x, y in state['seen']), (state['seen'], home_)
@@ -304,6 +303,9 @@ state['pad'] = 0x2000; frames(2); state['pad'] = 0; frames(60); assert meta[pane
 # Vita Discover: its thread, a page from a pretend network, and the article in the browser
 state['pad'] = 1; frames(2); state['pad'] = 0x11; frames(1); state['pad'] = 0; frames(40); worker_ = state['thread']; worker(1); assert state['thread'] != worker_; call(state['thread'], 0, 0, sp=0x7002FF00); frames(6); said = {texts[t] for t in kids[panel] if t in texts and meta[t] > .5}
 assert "Perché l'acqua & il vento" in said and len(files[D + 'news.bin']) == 8 + 48 * 708, (said, len(files.get(D + 'news.bin', b''))); press(0x40); press(0x4000); worker(1); assert opened[-1].startswith('https://x.it/a'), opened; assert D + 'trying-news' not in files
+# what AutoPlugin Rt has downloaded: read by itself, without the network
+state['pad'] = 0x2000; frames(2); state['pad'] = 0; frames(60); log_.clear(); files[D + 'feeds/ANSA.xml'] = bytearray(('<rss><channel><item><title>Dal file</title><link>https://y.it/1</link></item></channel></rss>').encode()); files[D + 'feeds/new'] = bytearray(b''); worker_ = state['thread'] = 0
+worker(12); assert state['thread'], 'no thread for the files'; call(state['thread'], 0, 0, sp=0x7002FF00); assert D + 'feeds/new' not in files and b'Dal file' in files[D + 'news.bin'] and struct.unpack_from('<I', files[D + 'news.bin'], 4)[0] == 1
 if OLD: print('without a page of our own: the way of 1.4 ok'); sys.exit()
 for m_ in ('--settings', '--engram', '--xmb', '--nopage'): subprocess.run([sys.executable, __file__, sys.argv[1], m_], check=True)
 print('styles, buttons, pictures, one page, hidden apps, opening, an app in place, live settings and start guard ok;', len(used), 'of', len(set(stubs.values())), 'imports used'); print(bytes(files['ur0:data/rtlivearea/log.txt']).decode())

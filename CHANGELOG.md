@@ -9,6 +9,9 @@
 - **Fonts**: every line is written in the font it is about, with a sample.
 - This app, the plugins and the applications are updated by hand one at a time.
 - *Vita plugins* and *Rt:Vita Toolset* in a clearer order.
+- **RtLiveArea 2.1.0** (beta) is set only from the Vita's own Settings. Its page in this app, which could stop the app, is gone.
+- *Home Screen > Downloads*, in Settings: the **news and the descriptions of the games** download by themselves in the background while this app is open, or at once when asked there.
+- **PSP2XMB** is no longer a style of RtLiveArea. It stays in the plugin list, on its own. Who used it as a style goes back to the Vita's own home screen.
 
 ## 3.0.7
 

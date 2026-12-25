@@ -89,7 +89,7 @@ static void music_look(void) {
 
 // ---- news ----
 #define NEWS_TRYING DIR "/trying-news" // there while they are read: found at a start, the news stay off until asked again
-static volatile bool reading;
+static volatile bool reading, here; // here: only what AutoPlugin Rt has downloaded
 
 static Config feeds_config;
 static char page[72 * 1024];
@@ -128,9 +128,10 @@ static int news_thread(SceSize size, void *arg) {
 	int count = news_feeds(&feeds_config, own, len > 0 ? len : 0, feed);
 	bool tls = false;
 	fresh = (News){0};
+	if (here) sceIoRemove(FEEDS_NEW);
 	if (!count) state = NEWS_NO_FEEDS;
-	else if (sceNetCtlInetGetState(&net) < 0 || net != 3) {
-		state = NEWS_NO_NET;
+	else if (here || sceNetCtlInetGetState(&net) < 0 || net != 3) {
+		state = here ? NEWS_IDLE : NEWS_NO_NET;
 		for (int i = 0; i < count; i++) { int n = fetched(feed[i].name); if (n > 0) news_parse(&fresh, page, n, feed[i].name); }
 		if (fresh.count) state = NEWS_IDLE;
 	}
@@ -177,9 +178,10 @@ static int news_thread(SceSize size, void *arg) {
 	reading = false;
 	return sceKernelExitDeleteThread(0);
 }
-static void news_start(const Config *c) {
+static void news_start(const Config *c, bool from_files) {
 	if (reading) return;
 	reading = true;
+	here = from_files;
 	feeds_config = *c;
 	news_state = NEWS_BUSY;
 	news_code = 0;
@@ -226,7 +228,7 @@ bool sys_busy(void) { sound_stop = true; return reading || ringing; } // asked o
 #define LIT 65536
 void sys_step(const Config *c, const char *front) {
 	static bool was_up;
-	static int quiet, turn, keep = -1;
+	static int quiet, turn, look, keep = -1;
 	bool up = over_up();
 	while (asked_out != asked_in) {
 		int what = asked[asked_out % 16].what, v = asked[asked_out % 16].value;
@@ -246,11 +248,12 @@ void sys_step(const Config *c, const char *front) {
 		case ASK_SLEEP: sceKernelDelayThread(400 * 1000); scePowerRequestSuspend(); break;
 		case ASK_RESTART: scePowerRequestColdReset(); break;
 		case ASK_OFF: scePowerRequestStandby(); break;
-		case ASK_NEWS: news_start(c); break;
+		case ASK_NEWS: news_start(c, false); break;
 		case ASK_LINK: link_ready = true; break;
 		}
 	}
 	if (sys.awake && turn++ % 50 == 0) sceKernelPowerTick(SCE_KERNEL_POWER_TICK_DEFAULT);
+	if (look++ % 50 == 49 && c->news && !front[0] && !reading && exists(FEEDS_NEW)) news_start(c, true);
 	if (quiet < 1000) quiet++;
 	if (keep >= 0 && quiet == 8) { sceRegMgrSetKeyInt("/CONFIG/DISPLAY", "brightness", keep); keep = -1; } // where Sony's own slider reads it
 	if (!up) { was_up = false; return; }

@@ -1,4 +1,4 @@
-# RtLiveArea 2.0
+# RtLiveArea 2.1
 
 ## Wofür es da ist
 
@@ -13,7 +13,6 @@
 | VitaFlix | App-Reihen, großes Bild und Beschreibung |
 | PSVBBN | Kanäle: Spiele, Filme, Musik, Fotos, Internet, Homebrew, System |
 | OSDPS2 | Nach dem Menü der PS2: Browser, dann Memory Cards und Platten je App-Art |
-| PSP2XMB | Die Leiste der PS3, von originalflava. Installation von hier; Neustart nötig |
 | Custom LiveArea | Eine eigene App öffnet sich statt des Startbildschirms |
 
 ## Steuerung
@@ -41,7 +40,7 @@ Android, VitaFlix, PSVBBN und OSDPS2 haben eigene, einmal nach dem Start der Vit
 
 ## Beschreibungen und Nachrichten
 
-In AutoPlugin: Vita-Plugins > Home screen > **News and descriptions**. Lädt Spielbeschreibungen und Nachrichten, auch ohne iTLS-Enso.
+In den Einstellungen der Vita: **Design und Hintergrund > Home Screen > Downloads**. *Automatic*: AutoPlugin Rt holt Nachrichten und Beschreibungen im Hintergrund, solange es offen ist. *Now*: Der Schalter öffnet AutoPlugin Rt, das sie sofort lädt. Auch ohne iTLS-Enso.
 
 ## Achtung
 

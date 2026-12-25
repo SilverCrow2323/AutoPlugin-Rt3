@@ -7,8 +7,8 @@ typedef struct { const char *key, *title[2], *hint[2]; const char *const *items[
 #define PAIR(n, ...) static const char *const n[] = {__VA_ARGS__}
 #define T(x) {x##_EN, x##_IT}
 
-PAIR(STYLE_EN, "The Vita's Own", "", "Android", "VitaFlix", "PSVBBN", "PSP2XMB", "Custom LiveArea", "OSDPS2");
-PAIR(STYLE_IT, "Quella della Vita", "", "Android", "VitaFlix", "PSVBBN", "PSP2XMB", "Custom LiveArea", "OSDPS2");
+PAIR(STYLE_EN, "The Vita's Own", "", "Android", "VitaFlix", "PSVBBN", "", "Custom LiveArea", "OSDPS2");
+PAIR(STYLE_IT, "Quella della Vita", "", "Android", "VitaFlix", "PSVBBN", "", "Custom LiveArea", "OSDPS2");
 PAIR(APAGES_EN, "All on one page", "Dashboards and drawer");
 PAIR(APAGES_IT, "Tutto in una pagina", "Dashboard e cassetto");
 PAIR(ASHAPE_EN, "Square", "Rounded square", "Circle", "Hexagon", "Cut corners");
@@ -38,8 +38,8 @@ static const Row ANDROID_ROWS[] = {
 static const Row FLIX_ROWS[] = {
 	{"f_accent", {"Colour", "Colore"}, {"Of the title.", "Del titolo."}, T(ACCENT), 5},
 	{"f_art", {"Large Picture", "Immagine grande"}, {"The start picture of the chosen app, behind its name.", "L'immagine di avvio dell'app scelta, dietro il suo nome."}, {0, 0}, 0},
-	{"f_info", {"Description", "Descrizione"}, {"AutoPlugin Rt downloads them, in the page of RtLiveArea. You can write your own in ur0:data/rtlivearea/info/<title id>.txt",
-		"Le scarica AutoPlugin Rt, nella pagina di RtLiveArea. Puoi scrivere le tue in ur0:data/rtlivearea/info/<title id>.txt"}, {0, 0}, 0},
+	{"f_info", {"Description", "Descrizione"}, {"Downloads, below, gets them. You can write your own in ur0:data/rtlivearea/info/<title id>.txt",
+		"Si scaricano da Scaricamenti, più sotto. Puoi scrivere le tue in ur0:data/rtlivearea/info/<title id>.txt"}, {0, 0}, 0},
 };
 static const Row BBN_ROWS[] = {
 	{"b_color", {"Colour", "Colore"}, {"Of the background and its lights.", "Dello sfondo e delle sue luci."}, T(BBN), 4},
@@ -49,22 +49,26 @@ static const Row BBN_ROWS[] = {
 static const Row OSD_ROWS[] = {
 	{"o_color", {"Colour", "Colore"}, {"Of the background and its lights.", "Dello sfondo e delle sue luci."}, T(OSD), 4},
 };
-// Switches that do something and go back by themselves
-#define RESTART {"Restart Now", "Riavvia adesso"}, {"PSP2XMB comes and goes only when the Vita starts.", "PSP2XMB entra ed esce solo all'avvio della Vita."}
-static const Row XMB_ROWS[] = {
-	{"get_xmb", {"Install PSP2XMB", "Installa PSP2XMB"}, {"Opens AutoPlugin Rt, which downloads it with its files. The switch goes back by itself.",
-		"Apre AutoPlugin Rt, che lo scarica con i suoi file. L'interruttore torna spento da solo."}, {0, 0}, 0},
-	{"restart", RESTART, {0, 0}, 0},
-};
 static const Row APP_ROWS[] = {
 	{"launcher", {"App", "App"}, {"It opens as soon as the Vita has started and each time you would go back to the home screen. For the Vita's own: hold L on the way back, or while the Vita starts.",
 		"Si apre appena la Vita è partita e ogni volta che torneresti alla schermata principale. Per avere quella della Vita: tieni premuto L tornando indietro, o durante l'avvio."}, {0, 0}, LAUNCHERS_MAX},
 };
-#define FEED_ROW(n) {"feed" #n, {0, 0}, {"The latest headlines of this source. Add your own in AutoPlugin Rt.", "Gli ultimi titoli di questa fonte. Le tue si aggiungono da AutoPlugin Rt."}, {0, 0}, 0}
+#define FEED_ROW(n) {"feed" #n, {0, 0}, {"The latest headlines of this source. Your own go in ur0:data/rtlivearea/feeds.txt, a line each: Name|address", "Gli ultimi titoli di questa fonte. Le tue vanno in ur0:data/rtlivearea/feeds.txt, una per riga: Nome|indirizzo"}, {0, 0}, 0}
 static const Row NEWS_ROWS[] = {
 	{"news", {"Vita Discover", "Vita Discover"}, {"A page of news: SELECT + Up on the home screen, or its button in the quick panel. Most sources need iTLS-Enso.",
 		"Una pagina di notizie: SELECT + Su nella schermata principale, o il suo tasto nel pannello rapido. Quasi tutte le fonti richiedono iTLS-Enso."}, {0, 0}, 0},
 	FEED_ROW(1), FEED_ROW(2), FEED_ROW(3), FEED_ROW(4), FEED_ROW(5), FEED_ROW(6), FEED_ROW(7), FEED_ROW(8), FEED_ROW(9), FEED_ROW(10), FEED_ROW(11), FEED_ROW(12), FEED_ROW(13), FEED_ROW(14),
+};
+// The last two do something and go back by themselves
+static const Row GET_ROWS[] = {
+	{"auto_news", {"News: Automatic", "Notizie: automatico"}, {"AutoPlugin Rt gets them in the background while it is open, a few times a day. They are there for Vita Discover also without iTLS-Enso.",
+		"Le prende AutoPlugin Rt in sottofondo mentre è aperto, qualche volta al giorno. Così Vita Discover le ha anche senza iTLS-Enso."}, {0, 0}, 0},
+	{"auto_info", {"Game Descriptions: Automatic", "Descrizioni dei giochi: automatico"}, {"AutoPlugin Rt looks on Wikipedia for the games that have none, once a day while it is open. VitaFlix and PSVBBN show them.",
+		"AutoPlugin Rt cerca su Wikipedia i giochi che non ne hanno, una volta al giorno mentre è aperto. VitaFlix e PSVBBN le mostrano."}, {0, 0}, 0},
+	{"get_news", {"Download the News Now", "Scarica ora le notizie"}, {"Opens AutoPlugin Rt, which gets those of the sources that are on. The switch goes back by itself.",
+		"Apre AutoPlugin Rt, che prende quelle delle fonti accese. L'interruttore torna spento da solo."}, {0, 0}, 0},
+	{"get_info", {"Download the Descriptions Now", "Scarica ora le descrizioni"}, {"Opens AutoPlugin Rt, which looks for all the games without one. The switch goes back by itself.",
+		"Apre AutoPlugin Rt, che cerca tutti i giochi senza descrizione. L'interruttore torna spento da solo."}, {0, 0}, 0},
 };
 static const Row MORE_ROWS[] = {
 	{"intro", {"Start Animation and Sound", "Animazione e suono d'avvio"}, {"Each style has its own. It is shown once, when the Vita has started. Any button ends it.", "Ogni stile ha i suoi. Si vede una volta, quando la Vita è partita. Un tasto qualsiasi la chiude."}, {0, 0}, 0},
@@ -80,9 +84,9 @@ static const struct { const char *id, *title[2]; const Row *rows; int count, sty
 	{"flix", {"VitaFlix", "VitaFlix"}, FLIX_ROWS, 3, STYLE_FLIX},
 	{"bbn", {"PSVBBN", "PSVBBN"}, BBN_ROWS, 3, STYLE_BBN},
 	{"osd", {"OSDPS2", "OSDPS2"}, OSD_ROWS, 1, STYLE_OSD},
-	{"xmb", {"PSP2XMB", "PSP2XMB"}, XMB_ROWS, 2, STYLE_XMB},
 	{"app", {"Custom LiveArea", "Custom LiveArea"}, APP_ROWS, 1, STYLE_APP},
 	{"news", {"Vita Discover", "Vita Discover"}, NEWS_ROWS, FEEDS + 1, -1},
+	{"get", {"Downloads", "Scaricamenti"}, GET_ROWS, 4, -1},
 	{"more", {"Start, Panel and Buttons", "Avvio, pannello e tasti"}, MORE_ROWS, 4, -1},
 };
 #define SECTION_COUNT ((int)(sizeof SECTIONS / sizeof *SECTIONS))
@@ -127,7 +131,7 @@ static void list(Out *o, const char *key, int count) {
 	if (!count) { put(o, "\"/>"); return; }
 	put(o, "\">");
 	bool style = eq(key, "style");
-	static const uint8_t SHOWN[] = {STYLE_ORIGINAL, STYLE_ANDROID, STYLE_FLIX, STYLE_BBN, STYLE_OSD, STYLE_XMB, STYLE_APP}; // Custom is no longer offered
+	static const uint8_t SHOWN[] = {STYLE_ORIGINAL, STYLE_ANDROID, STYLE_FLIX, STYLE_BBN, STYLE_OSD, STYLE_APP}; // Custom and PSP2XMB are no longer offered
 	for (int k = 0; k < (style ? (int)sizeof SHOWN : count); k++) {
 		int i = style ? SHOWN[k] : k;
 		put(o, "<list_item id=\"rla_i_");
@@ -198,7 +202,6 @@ void launchers_load(const char *t, int size) { // "PCSE00001 Name" and a line br
 	}
 }
 
-bool xmb_there;
 int style_now;
 static int section_of(const char *id) { // of one of our rows: rla_<key>
 	for (int s = 0; s < SECTION_COUNT; s++)
@@ -212,7 +215,6 @@ bool row_belongs(const char *id, int style) {
 }
 static const char *state_of(int s, int l) { // the first line of a style's page
 	if (SECTIONS[s].style != style_now) return l ? "Non è lo stile in uso: sceglilo prima in Stile LiveArea." : "Not the style in use: choose it first in LiveArea Style.";
-	if (style_now == STYLE_XMB) return !xmb_there ? (l ? "Non è ancora installato." : "It isn't installed yet.") : l ? "Installato. Le sue opzioni sono in Impostazioni > XMB Settings." : "Installed. Its options are in Settings > XMB Settings.";
 	if (style_now == STYLE_APP && !launchers_count) return l ? "L'elenco non c'è ancora: torna alla schermata principale per un minuto." : "The list isn't there yet: go back to the home screen for a minute.";
 	return l ? "È lo stile in uso." : "This is the style in use.";
 }

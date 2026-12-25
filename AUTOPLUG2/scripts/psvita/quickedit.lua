@@ -124,7 +124,7 @@ function quickmenu_editor()
 					items[#items+1] = { text = T("RT_QM_BUTTONS"), desc = T("RT_QM_BUTTONS_DESC"), funct = qmr_menu }
 					items[#items+1] = { text = "QuickLauncher", desc = T("RT_QL_DESC"), value = plugin_state(by_key("INSTALLP_DESC_QUICKLAUNCHER")) != "off" and #quicklauncher_read() or T("HUB_LINE_OFF"), funct = quicklauncher_menu }
 				end
-				if on and i == 4 then items[#items+1] = { text = T("RT_QM_OPTIONS"), desc = T("RT_LA_PANEL_DESC"), funct = livearea_menu } end
+				if on and i == 4 then items[#items+1] = { text = T("RT_QM_OPTIONS"), desc = T("RT_LA_PANEL_DESC"), funct = livearea_where } end
 			end
 		end
 		return items

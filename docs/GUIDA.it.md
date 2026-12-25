@@ -122,7 +122,7 @@ Tutto in **Plugin Vita**.
 
 ## RtLiveArea
 
-Un plugin che cambia la schermata principale (solo firmware 3.65). *Stile LiveArea* sceglie tra *Android*, *VitaFlix*, *PSVBBN*, *OSDPS2*, *PSP2XMB* (se manca si installa da lì) e *Custom LiveArea*, una tua app che si apre al posto della schermata principale. Ha le opzioni solo la pagina dello stile in uso. È tutto nelle Impostazioni della Vita, *Tema e sfondo > Schermata principale*. I primi quattro hanno animazione e suono d'avvio. **La 1.2 funziona su una console vera; quello che è venuto dopo ha superato solo le prove su PC.**
+Un plugin che cambia la schermata principale (solo firmware 3.65). *Stile LiveArea* sceglie tra *Android*, *VitaFlix*, *PSVBBN*, *OSDPS2* e *Custom LiveArea*, una tua app che si apre al posto della schermata principale. Ha le opzioni solo la pagina dello stile in uso. È tutto nelle Impostazioni della Vita, *Tema e sfondo > Schermata principale*. I primi quattro hanno animazione e suono d'avvio. **La 1.2 funziona su una console vera; quello che è venuto dopo ha superato solo le prove su PC.**
 
 | Tasti | Cosa fanno |
 | --- | --- |
@@ -132,7 +132,7 @@ Un plugin che cambia la schermata principale (solo firmware 3.65). *Stile LiveAr
 | SELECT + su | Vita Discover, le notizie |
 | L, tenuto tornando indietro | Con *Custom LiveArea*: la schermata principale della Vita |
 
-In questa app, *Plugin Vita > Avvio e LiveArea > Schermata principale* ha le immagini degli stili, e scarica notizie e descrizioni.
+Notizie e descrizioni dei giochi: *Schermata principale > Scaricamenti*, sempre nelle Impostazioni. In automatico le prende AutoPlugin Rt in sottofondo mentre è aperto; *Scarica ora* apre AutoPlugin Rt, che le scarica subito.
 
 ![Stili](images/styles.png)
 

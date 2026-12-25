@@ -88,7 +88,7 @@ every firmware or model: the app checks the known limits and conflicts before it
 | [Reboot Menu by greencalxtal](https://github.com/greencalxtal/reboot-vita-plugin) | Adds Restart to the power menu. 3.65 only | `reboot_menu.suprx` |
 | [reScreeny by dots_tb](https://github.com/dots-tb/reScreeny) | Vita screenshots will be saved into a folder named after the game. | `reScreeny.suprx` |
 | [Return to Launcher by jimbob4000](https://github.com/jimbob4000/Vita-Return-to-Launcher) | Reopens your launcher when a game started from it closes. Choose it in ux0:data/ReturnToLauncher/config.txt. | `return-to-launcher.suprx`, `return-to-launcher-hide-livearea.skprx` |
-| [RtLiveArea by sirpips [SPDW Factory Lab]](https://github.com/SilverCrow2323/AutoPlugin-Rt3) | Another home screen: Android, VitaFlix, PSVBBN, OSDPS2, PSP2XMB, or an app of yours in its place. Each style has its own start animation and sound. | `rtlivearea.suprx` |
+| [RtLiveArea by sirpips [SPDW Factory Lab]](https://github.com/SilverCrow2323/AutoPlugin-Rt3) | Another home screen: Android, VitaFlix, PSVBBN, OSDPS2, or an app of yours in its place. Each style has its own start animation and sound. | `rtlivearea.suprx` |
 | [Screenshot NoShard by devnoname120](https://github.com/devnoname120/screenshot-noshard) | Saves screenshots directly in ux0:picture/SCREENSHOT/ without random subfolders and skips registering them in the Photos database. Uses the NPXS10036 section. | `screenshot_noshard.suprx` |
 | [Shellbat by nowrep](https://github.com/nowrep/vita-shellbat) | Battery percent in statusbar | `shellbat.suprx` |
 | [Shellbat Mod by devnoname120](https://github.com/nowrep/vita-shellbat) | Battery percent and IP address in statusbar | `shellbat_mod.suprx` |

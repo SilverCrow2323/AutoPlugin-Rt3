@@ -1,4 +1,4 @@
-# RtLiveArea 2.0
+# RtLiveArea 2.1
 
 ## Do czego służy
 
@@ -13,7 +13,6 @@ Zmienia cały ekran główny. Wybierz styl; każdy ma własne opcje w Ustawienia
 | VitaFlix | Rzędy aplikacji, duży obraz i opis |
 | PSVBBN | Kanały: gry, filmy, muzyka, zdjęcia, internet, homebrew, system |
 | OSDPS2 | Na wzór menu PS2: Browser, potem karty pamięci i dyski dla rodzajów aplikacji |
-| PSP2XMB | Pasek z PS3, autor originalflava. Instalacja stąd; potrzebny restart |
 | Custom LiveArea | Twoja aplikacja otwiera się zamiast ekranu głównego |
 
 ## Sterowanie
@@ -41,7 +40,7 @@ Android, VitaFlix, PSVBBN i OSDPS2 mają własne, raz po starcie Vity. Dowolny p
 
 ## Opisy i wiadomości
 
-W AutoPlugin: Wtyczki Vita > Home screen > **News and descriptions**. Pobiera opisy gier i wiadomości, także bez iTLS-Enso.
+W Ustawieniach Vity: **Motyw i tło > Home Screen > Downloads**. *Automatic*: AutoPlugin Rt pobiera wiadomości i opisy w tle, gdy jest otwarty. *Now*: przełącznik otwiera AutoPlugin Rt, który pobiera je od razu. Także bez iTLS-Enso.
 
 ## Uwaga
 

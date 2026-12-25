@@ -1,4 +1,4 @@
-# RtLiveArea 2.0
+# RtLiveArea 2.1
 
 ## What it is for
 
@@ -13,7 +13,6 @@ It changes the whole home screen. Choose a style; each one has options of its ow
 | VitaFlix | Rows of apps, a large picture and a description |
 | PSVBBN | Channels: games, films, music, photos, internet, homebrew, system |
 | OSDPS2 | After the PS2's menu: Browser, then memory cards and disks for each kind of app |
-| PSP2XMB | The PS3's bar, by originalflava. Installed from here; it needs a restart |
 | Custom LiveArea | An app of yours opens in place of the home screen |
 
 ## Controls
@@ -41,7 +40,7 @@ Android, VitaFlix, PSVBBN and OSDPS2 each have their own, shown once when the Vi
 
 ## Descriptions and news
 
-In AutoPlugin: Vita plugins > Home screen > **News and descriptions**. It downloads the games' descriptions, and the news also for a Vita without iTLS-Enso. Sources are turned on in the Vita's Settings, *Vita Discover: Sources*.
+In the Vita's Settings: **Theme & Background > Home Screen > Downloads**. *Automatic*: AutoPlugin Rt gets the news and the games' descriptions in the background while it is open. *Now*: the switch opens AutoPlugin Rt, which downloads them at once. Both work without iTLS-Enso. The sources are in *Vita Discover*.
 
 ## Careful
 

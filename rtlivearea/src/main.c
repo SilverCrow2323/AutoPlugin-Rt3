@@ -215,31 +215,10 @@ static void look_around(void) {
 	if (!said && (a < 0 || (b < 0 && b != (int)0x80802012u))) { said = true; log_line("what is in front: %08X %08X\n", (unsigned)a, (unsigned)b); }
 }
 
-// ---- PSP2XMB, when it is the style ----
-//
-// It can only come in while SceShell starts. With its line in config.txt taiHEN has loaded it, or will; otherwise we do
+// ---- PSP2XMB, when it is installed as a plugin of its own: the home screen is its ----
 #define XMB_MODULE "Psp2Xmb"
 static volatile bool paging; // our page has been opened, and nothing bad has come of it yet
 static volatile bool stay_out; // it has the home screen
-static bool in_config(const char *file) {
-	static char t[16 * 1024];
-	int n = read_file("ux0:tai/config.txt", t, sizeof t), len = sceClibStrnlen(file, 64);
-	if (n < 0) n = read_file("ur0:tai/config.txt", t, sizeof t);
-	for (int p = 0; p < n;) {
-		int e = p, off = 0;
-		while (e < n && t[e] != '\n') if (t[e++] == '#') off = 1;
-		for (int i = p; !off && i + len <= e; i++) if (!sceClibMemcmp(t + i, file, len)) return true;
-		p = e + 1;
-	}
-	return false;
-}
-static void bring_xmb(void) {
-	if (cfg.style != STYLE_XMB || in_config("psp2xmb.suprx")) return;
-	if (!exists(XMB_PLUGIN) || !exists(XMB_DATA)) { log_line("PSP2XMB isn't installed: the Vita's own home screen\n"); return; }
-	int r = taiLoadStartModuleForPid(sceKernelGetProcessId(), XMB_PLUGIN, 0, NULL, 0);
-	if (r < 0) { log_line("PSP2XMB: %08X, the other way\n", (unsigned)r); r = sceKernelLoadStartModule(XMB_PLUGIN, 0, NULL, 0, NULL, NULL); }
-	log_line("PSP2XMB: %08X%s\n", (unsigned)r, started ? ", too late for this start" : "");
-}
 static void meet_xmb(void) {
 	tai_module_info_t info;
 	info.size = sizeof info;
@@ -336,7 +315,7 @@ static void on_frame(void *arg) {
 }
 
 static void open_page(void) { // on SceShell's main thread, while it starts
-	if (cfg.style == STYLE_XMB || home_no_pictures) return;
+	if (home_no_pictures) return;
 	char was_so[2] = {'r', '0'}; // 'o': being opened, 'r': let rest; and how many times it went wrong
 	if (exists(PAGING_PATH) && read_file(PAGING_PATH, was_so, 2) != 2) { was_so[0] = 'o'; was_so[1] = '0'; }
 	if (was_so[0] == 'o') { // the Vita stopped the last time: one start without, and after two times no more
@@ -465,7 +444,6 @@ static int worker(SceSize n, void *arg) {
 	(void)n; (void)arg;
 	bool stable = false;
 	uint32_t apps_gen = 0, list_gen = 0;
-	bring_xmb();
 	for (int i = 0; running && !first_frame && i < 3000; i++) { meet_engram(); sceKernelDelayThread(20 * 1000); } // it may be loaded after us
 	for (int tick = 0; running; tick++) {
 		if (tick % 5 == 0) meet_xmb();

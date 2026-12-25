@@ -1,4 +1,4 @@
-# RtLiveArea 2.0
+# RtLiveArea 2.1
 
 ## 용도
 
@@ -13,7 +13,6 @@
 | VitaFlix | 앱 줄, 큰 그림과 설명 |
 | PSVBBN | 채널: 게임, 영화, 음악, 사진, 인터넷, 홈브류, 시스템 |
 | OSDPS2 | PS2 메뉴 방식: Browser, 앱 종류별 메모리 카드와 디스크 |
-| PSP2XMB | PS3의 바, originalflava 제작. 여기서 설치하며 재시작이 필요 |
 | Custom LiveArea | 홈 화면 대신 원하는 앱이 열림 |
 
 ## 조작
@@ -41,7 +40,7 @@ Android, VitaFlix, PSVBBN, OSDPS2는 각각 전용으로, Vita가 시작될 때 
 
 ## 설명과 뉴스
 
-AutoPlugin의 Vita 플러그인 > Home screen > **News and descriptions** 에서 게임 설명과 뉴스를 받습니다. iTLS-Enso가 없어도 됩니다.
+Vita 설정의 **테마 및 배경 > Home Screen > Downloads** 에 있습니다. *Automatic*: AutoPlugin Rt가 열려 있는 동안 뉴스와 게임 설명을 백그라운드로 받습니다. *Now*: AutoPlugin Rt가 열리고 바로 받습니다. iTLS-Enso가 없어도 됩니다.
 
 ## 주의
 

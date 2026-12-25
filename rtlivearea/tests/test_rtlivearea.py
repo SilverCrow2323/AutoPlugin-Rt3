@@ -10,7 +10,7 @@ CAPTIONS = ('honey', 'ring', 'flow', 'dock', 'clock', 'edges', 'wave')
 FOLLOW = VIEWS[8:12] + VIEWS[16:]
 GRID = [(-229, 158), (0, 158), (229, 158), (-336, 4), (-112, 4), (112, 4), (336, 4), (-229, -150), (0, -150), (229, -150)]
 SELECT, L, R = 1, 0x100, 0x200
-KEYS = ('view', 'size', 'labels', 'text', 'color', 'zoom', 'dim', 'dots', 'combo', 'pages', 'shape', 'sort', 'style', 'menu', 'a_pages', 'a_shape', 'a_size', 'a_labels', 'a_text', 'a_color', 'a_back', 'a_font', 'f_accent', 'f_art', 'f_info', 'f_size', 'f_font', 'b_color', 'b_lights', 'b_start', 'b_info', 'b_font', 'shade', 'tall', 'glass', 'music', 'launch', 'power', 'day', 'q1', 'q2', 'q3', 'q4', 'news', 'feed1', 'feed2', 'feed3', 'feed4', 'feed5', 'feed6', 'feed7', 'feed8', 'feed9', 'feed10', 'feed11', 'feed12', 'feed13', 'feed14', 'o_color', 'intro')
+KEYS = ('view', 'size', 'labels', 'text', 'color', 'zoom', 'dim', 'dots', 'combo', 'pages', 'shape', 'sort', 'style', 'menu', 'a_pages', 'a_shape', 'a_size', 'a_labels', 'a_text', 'a_color', 'a_back', 'a_font', 'f_accent', 'f_art', 'f_info', 'f_size', 'f_font', 'b_color', 'b_lights', 'b_start', 'b_info', 'b_font', 'shade', 'tall', 'glass', 'music', 'launch', 'power', 'day', 'q1', 'q2', 'q3', 'q4', 'news', 'feed1', 'feed2', 'feed3', 'feed4', 'feed5', 'feed6', 'feed7', 'feed8', 'feed9', 'feed10', 'feed11', 'feed12', 'feed13', 'feed14', 'o_color', 'intro', 'auto_news', 'auto_info')
 class Config(C.Structure): _fields_ = [(n, C.c_int) for n in KEYS] + [('page', C.c_int * 10), ('title', (C.c_char * 25) * 10), ('hide', (C.c_char * 10) * 40), ('app', (C.c_char * 10) * 6), ('launcher', C.c_char * 10)]
 class Input(C.Structure): _fields_ = [('buttons', C.c_uint32), ('engram', C.c_int), ('engram_places', C.c_bool)] + [(n, C.c_int) for n in ('hour', 'minute', 'day', 'month', 'year')] + [('stop', C.c_bool), ('stick_l', C.c_int), ('stick_r', C.c_int), ('dir', C.c_int), ('ok', C.c_bool), ('back', C.c_bool), ('touch', C.c_bool), ('covered', C.c_bool), ('tx', C.c_float), ('ty', C.c_float)] + [('battery', C.c_int), ('charging', C.c_bool), ('free_mb', C.c_int), ('total_mb', C.c_int)]
 class Place(C.Structure): _fields_ = [(n, C.c_float) for n in 'xysa']
@@ -224,7 +224,7 @@ class Tests(unittest.TestCase):
             open(TMP + '/d.db', 'wb').write(d); lib.h_load(n, (TMP + '/d.db').encode()); s.assertLessEqual(n.count, 400)
     def test_config(s):
         lib = library(); c = Config(); out = C.create_string_buffer(3072); lib.config_defaults(C.byref(c)); on = {k: getattr(c, k) for k in KEYS if getattr(c, k)}
-        s.assertEqual(on, dict(size=1, labels=1, text=1, zoom=1, combo=1, menu=1, intro=1, a_pages=1, a_shape=2, a_size=1, a_labels=1, a_text=1, a_back=1, f_art=1, f_info=1, f_size=1, b_lights=1, b_info=1, shade=1, glass=1, music=1, launch=1, power=1, day=1, q1=1, q2=2, q3=3, q4=4, news=1, feed1=1, feed7=1, feed8=1, feed10=1))
+        s.assertEqual(on, dict(size=1, labels=1, text=1, zoom=1, combo=1, menu=1, intro=1, a_pages=1, a_shape=2, a_size=1, a_labels=1, a_text=1, a_back=1, f_art=1, f_info=1, f_size=1, b_lights=1, b_info=1, shade=1, glass=1, music=1, launch=1, power=1, day=1, q1=1, q2=2, q3=3, q4=4, auto_news=1, auto_info=1, news=1, feed1=1, feed7=1, feed8=1, feed10=1))
         t = '# mine\r\n view = list1 \r\nsize=2\nanim=\nzzz\nstyle=4\na_font=8\nq1=5\ncombo=0\nf_accent=9\na_size=2\npage3 = ring\ntitle1= Giochi PSP \ntitle10=Città lontanissima è bella\nhide=NPXS10002\nhide=NPXS10015\nhide=short\nshape=2\nlauncher=VITASHELL\napp2=PCSE00001'.encode()
         lib.config_parse(C.byref(c), t, len(t)); n = lib.config_print(C.byref(c), out, 3072); v = out.value.decode(); s.assertEqual(n, len(out.value))
         s.assertTrue(v.startswith('style=4\nmenu=1\n')); s.assertTrue(v.endswith('title1=Giochi PSP\ntitle10=Città lontanissima è b\nhide=NPXS10002\napp2=PCSE00001\nlauncher=VITASHELL\n'), v); s.assertIn('\na_size=2\n', v)
@@ -241,7 +241,7 @@ class Tests(unittest.TestCase):
         c.view, c.shape, c.a_shape, c.a_pages = 7, 2, 0, 1; seen = []
         for k in range(5): c.style = k; lib.config_style(C.byref(c), C.byref(e)); seen.append((VIEWS[e.view], e.shape, e.pages))
         s.assertEqual(seen, [('vita', 0, 0), ('ring', 2, 0), ('labels', 1, 2), ('vita', 0, 3), ('vita', 0, 4)])
-        for old, style, pages in ((b'view=labels\npages=2\nshape=3\n', 2, 1), (b'view=labels\npages=1\n', 2, 0), (b'view=ring\npages=0\n', 0, 1), (b'style=1\nview=ring\n', 0, 1), (b'style=6\n', 6, 1), (b'style=8\n', 0, 1), (b'style=7\n', 7, 1)):
+        for old, style, pages in ((b'view=labels\npages=2\nshape=3\n', 2, 1), (b'view=labels\npages=1\n', 2, 0), (b'view=ring\npages=0\n', 0, 1), (b'style=1\nview=ring\n', 0, 1), (b'style=5\n', 0, 1), (b'style=6\n', 6, 1), (b'style=8\n', 0, 1), (b'style=7\n', 7, 1)):
             lib.config_defaults(C.byref(c)); lib.config_parse(C.byref(c), old, len(old)); s.assertEqual((c.style, c.a_pages), (style, pages), old)
         h = Home(view='ring', shape=1).run(); s.assertFalse(h.grid()); h.cfg.style = 0; h.run(200); s.assertTrue(h.grid()); s.assertEqual(h.labels(), {}); s.assertTrue(all(h.lib.h_get(w, 3) == 1 for w in h.b[0].values()))
     def test_select_changes_style(s):
@@ -324,17 +324,17 @@ class Tests(unittest.TestCase):
         c = Config(); most = C.c_int(); lib.config_defaults(C.byref(c)); s.assertIsNone(lib.text_for(b'msg_theme')); s.assertIsNone(lib.text_for(b'rla_i_stylex8')); s.assertIsNone(lib.text_for(b'rla_t_nothing')); s.assertEqual(lib.text_for(b'rla_i_launcherx119').decode(), 'App numero 119 è qui'); s.assertIsNone(lib.text_for(b'rla_i_launcherx120'))
         for e in d.getElementsByTagName('list') + d.getElementsByTagName('toggle_switch'):
             k = e.getAttribute('key').split('/')[-1]
-            if k in ('enabled', 'launcher', 'get_xmb', 'restart') or k[4:8] == 'NPXS': continue
-            s.assertTrue(lib.config_field(C.byref(c), k.encode(), C.byref(most)), k); s.assertEqual(most.value + (k != 'style'), len(e.getElementsByTagName('list_item')) or 2, k)
+            if k in ('enabled', 'launcher', 'get_news', 'get_info') or k[4:8] == 'NPXS': continue
+            s.assertTrue(lib.config_field(C.byref(c), k.encode(), C.byref(most)), k); s.assertEqual(most.value + (-1 if k == 'style' else 1), len(e.getElementsByTagName('list_item')) or 2, k)
         style = [(e.getAttribute('value'), lib.text_for(e.getAttribute('title').encode()).decode()) for e in d.getElementsByTagName('list')[0].getElementsByTagName('list_item')]
-        s.assertEqual(style, [('0', 'Quella della Vita'), ('2', 'Android'), ('3', 'VitaFlix'), ('4', 'PSVBBN'), ('7', 'OSDPS2'), ('5', 'PSP2XMB'), ('6', 'Custom LiveArea')])
+        s.assertEqual(style, [('0', 'Quella della Vita'), ('2', 'Android'), ('3', 'VitaFlix'), ('4', 'PSVBBN'), ('7', 'OSDPS2'), ('6', 'Custom LiveArea')])
         # only the page of the style in use has its rows, the others say why
-        pages = [e for e in d.documentElement.childNodes if e.tagName == 'setting_list']; s.assertEqual([lib.text_for(e.getAttribute('title').encode()).decode() for e in pages][:6], ['Android Area', 'VitaFlix', 'PSVBBN', 'OSDPS2', 'PSP2XMB', 'Custom LiveArea'])
-        for style in (0, 2, 3, 4, 5, 6, 7):
+        pages = [e for e in d.documentElement.childNodes if e.tagName == 'setting_list']; s.assertEqual([lib.text_for(e.getAttribute('title').encode()).decode() for e in pages][:7], ['Android Area', 'VitaFlix', 'PSVBBN', 'OSDPS2', 'Custom LiveArea', 'Vita Discover', 'Scaricamenti'])
+        for style in (0, 2, 3, 4, 6, 7):
             C.c_int.in_dll(lib, 'style_now').value = style
             for k, e in enumerate(pages):
-                first, *rows = e.childNodes; mine = k > 5 or (2, 3, 4, 7, 5, 6)[k] == style
-                if k < 6: s.assertEqual(first.tagName, 'label'); s.assertTrue(lib.row_belongs(first.getAttribute('id').encode(), style)); s.assertEqual('Non è lo stile' in lib.text_for(first.getAttribute('title').encode()).decode(), not mine)
+                first, *rows = e.childNodes; mine = k > 4 or (2, 3, 4, 7, 6)[k] == style
+                if k < 5: s.assertEqual(first.tagName, 'label'); s.assertTrue(lib.row_belongs(first.getAttribute('id').encode(), style)); s.assertEqual('Non è lo stile' in lib.text_for(first.getAttribute('title').encode()).decode(), not mine)
                 for r in rows: s.assertEqual(lib.row_belongs(r.getAttribute('id').encode(), style), mine, (style, r.getAttribute('id')))
             s.assertTrue(lib.row_belongs(b'rla_style', style)); s.assertTrue(lib.row_belongs(b'msg_x', style)); s.assertTrue(lib.row_belongs(None, style))
     def test_place_in_theme_and_background(s):
