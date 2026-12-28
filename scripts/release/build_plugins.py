@@ -42,11 +42,11 @@ If the Vita does not start, turn it on holding **L**: plugins are skipped.
     raw='https://raw.githubusercontent.com/SilverCrow2323/AutoPlugin-Rt3/master/docs/logo'; logo={'taizeppelin':'tai-zeppelin'}.get(key,key); label=key.replace('tai','')
     (out/f'{base}.md').write_text(f'''<p align="center"><img src="{raw}/{logo}.png" alt="{p["name"]}" width="560"></p>
 
-A plugin made within AutoPlugin Rt:3rd. {p['tried']}
+A plugin made within AutoPlugin Rt:3. {p['tried']}
 
 '''+(f'![{p["name"]}](https://raw.githubusercontent.com/SilverCrow2323/AutoPlugin-Rt3/master/screenshots/{shot})\n\n' if shot else '')+f'''## Install
 
-With [AutoPlugin Rt:3rd]({url}/releases/latest): *Vita plugins*, find it, press Square. By hand:
+With [AutoPlugin Rt:3]({url}/releases/latest): *Vita plugins*, find it, press Square. By hand:
 
 {howto}
 {guide}

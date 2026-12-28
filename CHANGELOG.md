@@ -164,7 +164,7 @@
 ## 3.0.0-beta.5
 
 - Two editions: Standard downloads the plugin files when they are needed, Full has them inside. *Settings > Download all the files* turns the first into the second.
-- New logo, Rt:3rd: at start the first AutoPlugin screen breaks up into it. Any button skips it, Settings turns it off. A holographic puzzle piece turns in the title bar.
+- New logo, Rt:3: at start the first AutoPlugin screen breaks up into it. Any button skips it, Settings turns it off. A holographic puzzle piece turns in the title bar.
 - Home page: plugins in the config files, how many are on, off, wrong or in conflict, and the free space.
 - Once a day the repository takes new and newer plugins from AutoPlugin2.
 - Fixed: changing the language stopped the app with an error.

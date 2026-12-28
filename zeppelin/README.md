@@ -1,6 +1,6 @@
 <h1 align="center"><img src="../docs/logo/tai-zeppelin.png" alt="Tai Zeppelin" width="640"></h1>
 
-A kernel plugin for AutoPlugin Rt:3rd: a menu before the other plugins start, and a log of what loads. Made and tested on a PS Vita 1000 (OLED), 3.65 Ensō. Still in development: what is new here has yet to be tried on the console. If the Vita does not start, hold L while turning it on.
+A kernel plugin for AutoPlugin Rt:3: a menu before the other plugins start, and a log of what loads. Made and tested on a PS Vita 1000 (OLED), 3.65 Ensō. Still in development: what is new here has yet to be tried on the console. If the Vita does not start, hold L while turning it on.
 
 ![Main page](../docs/images/zeppelin.png)
 

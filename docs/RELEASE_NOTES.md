@@ -1,4 +1,4 @@
-<p align="center"><img src="https://raw.githubusercontent.com/SilverCrow2323/AutoPlugin-Rt3/master/docs/logo/autoplugin-rt.png" alt="AutoPlugin Rt:3rd" width="620"></p>
+<p align="center"><img src="https://raw.githubusercontent.com/SilverCrow2323/AutoPlugin-Rt3/master/docs/logo/autoplugin-rt.png" alt="AutoPlugin Rt:3" width="620"></p>
 
 Made and tested on a PS Vita 1000 (OLED), firmware 3.65 Ensō, with SD2Vita. **Still in development**: what is new in this version has only passed the tests in a simulator, and has yet to be tried on the console. Copy `ur0:tai/config.txt` to a PC first.
 
@@ -8,6 +8,11 @@ Made and tested on a PS Vita 1000 (OLED), firmware 3.65 Ensō, with SD2Vita. **S
 | `...-full.vpk` | Plugin files are inside |
 
 Same app, same Title ID `RTAP00001`: one replaces the other. [User guide](https://github.com/SilverCrow2323/AutoPlugin-Rt3/blob/master/docs/GUIDE.md) · [Guida in italiano](https://github.com/SilverCrow2323/AutoPlugin-Rt3/blob/master/docs/GUIDA.it.md)
+
+## New in 3.1.3
+
+- The app is now called AutoPlugin Rt:3. Start animation, logos and bubble have the new name. It installs over the old one, and settings and plugins stay.
+- Small improvements.
 
 ## New in 3.1.2
 

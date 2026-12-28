@@ -1,4 +1,4 @@
-<p align="center"><img src="logo/autoplugin-rt.png" alt="AutoPlugin Rt:3rd" width="560"></p>
+<p align="center"><img src="logo/autoplugin-rt.png" alt="AutoPlugin Rt:3" width="560"></p>
 
 # Guida
 
@@ -28,7 +28,7 @@
 
 **Standard** (circa 8 MB) scarica i file di un plugin quando lo installi. **Full** (circa 20 MB) li ha già dentro. Sono la stessa app: una sostituisce l'altra. Con la Standard puoi scaricare tutto in una volta da *Impostazioni > Scarica tutti i file*.
 
-La bolla si chiama *AutoPlugin Rt:3rd*, Title ID `RTAP00001`. AutoPlugin2 originale non viene toccato.
+La bolla si chiama *AutoPlugin Rt:3*, Title ID `RTAP00001`. AutoPlugin2 originale non viene toccato.
 
 ## Primo avvio
 

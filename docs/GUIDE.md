@@ -1,4 +1,4 @@
-<p align="center"><img src="logo/autoplugin-rt.png" alt="AutoPlugin Rt:3rd" width="560"></p>
+<p align="center"><img src="logo/autoplugin-rt.png" alt="AutoPlugin Rt:3" width="560"></p>
 
 # User guide
 
@@ -26,7 +26,7 @@
 2. Download the Standard or the Full VPK from [Releases](https://github.com/SilverCrow2323/AutoPlugin-Rt3/releases).
 3. Copy it to the console and install it with VitaShell.
 
-The bubble is *AutoPlugin Rt:3rd*, Title ID `RTAP00001`. The original AutoPlugin2 is not changed; you can remove it when you want.
+The bubble is *AutoPlugin Rt:3*, Title ID `RTAP00001`. The original AutoPlugin2 is not changed; you can remove it when you want.
 
 ## First start
 

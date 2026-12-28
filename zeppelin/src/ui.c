@@ -43,7 +43,7 @@ static void head(const char *right) {
 	airship(92, 34, 64, 21);
 	int x = say(&big, 204, 12, "TAI ", C_TEXT, 0);
 	say(&big, x, 12, "ZEPPELIN", C_CYAN, 0);
-	say_right(&small, W - 20, 18, "AutoPlugin Rt:3rd", C_DIM, 0);
+	say_right(&small, W - 20, 18, "AutoPlugin Rt:3", C_DIM, 0);
 	say_right(&small, W - 20, 42, right, C_CYAN, 300);
 	box(0, 80, W, 2, C_CYAN);
 	box(0, 80, 204, 2, C_MAGENTA);
@@ -75,7 +75,7 @@ static void text_head(const char *right) {
 	box(0, 0, W, H, T_BACK);
 	put_row(0, 0, 96, RGB(16, 74, 50));
 	put_text(1, 0, "TAI ZEPPELIN", T_HIGH, 0);
-	put_text(15, 0, "AutoPlugin Rt:3rd", T_TEXT, 0);
+	put_text(15, 0, "AutoPlugin Rt:3", T_TEXT, 0);
 	put_right(95, 0, right, T_TEXT, 40);
 }
 static int text_key(int col, const char *k, int s) {

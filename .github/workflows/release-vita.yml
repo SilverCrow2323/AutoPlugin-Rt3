@@ -10,7 +10,7 @@ permissions:
   contents: write
 
 env:
-  VERSION: 3.1.2
+  VERSION: 3.1.3
 
 concurrency:
   group: vita-vpk-release
@@ -48,7 +48,7 @@ jobs:
         uses: softprops/action-gh-release@v2
         with:
           tag_name: v${{ env.VERSION }}
-          name: AutoPlugin Rt:3rd v${{ env.VERSION }}
+          name: AutoPlugin Rt:3 v${{ env.VERSION }}
           target_commitish: ${{ github.sha }}
           body_path: docs/RELEASE_NOTES.md
           files: |

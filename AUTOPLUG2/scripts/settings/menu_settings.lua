@@ -73,7 +73,7 @@ function menu_settings()
 			end },
 
 			{ head = T("RT_S_AUTOUP"), icon = ICON.network },
-			{ text = "AutoPlugin Rt:3rd", desc = T("RT_SET_SELF_DESC"), on = __SELF, funct = function ()
+			{ text = "AutoPlugin Rt:3", desc = T("RT_SET_SELF_DESC"), on = __SELF, funct = function ()
 				__SELF = not __SELF
 				update_set("self",__SELF)
 			end },
@@ -101,7 +101,7 @@ function menu_settings()
 			{ text = T("RT_SET_WARNING"), desc = T("RT_SET_WARNING_DESC"), on = warn, funct = function () ini.write(__PATH_INI,"WARNING","hide",warn and "1" or "0") end },
 
 			{ head = T("RT_S_MANUAL"), icon = ICON.install },
-			{ text = "AutoPlugin Rt:3rd", desc = T("RT_NOW_SELF"), value = APP_RELEASE, funct = update_self_now },
+			{ text = "AutoPlugin Rt:3", desc = T("RT_NOW_SELF"), value = APP_RELEASE, funct = update_self_now },
 			{ text = T("RT_W_PLUGINS"), desc = T("RT_NOW_PLUGINS"), funct = psvita_plugins_online },
 			{ text = T("RT_W_APPS"), desc = T("RT_NOW_APPS"), funct = update_apps_now },
 			{ text = T("RT_ALL"), desc = T("RT_ALL_DESC"), value = here.." / "..total, funct = function ()

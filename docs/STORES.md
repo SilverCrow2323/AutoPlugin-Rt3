@@ -2,7 +2,7 @@
 
 Every store page has the same order: **one sentence** that says what the release is, then **how to use it** as a short list, then what it does, how to install it and the notes. How to start it always goes in the description, never only in the guide. Lists use `-`, the only kind that all the stores show.
 
-## AutoPlugin Rt:3rd
+## AutoPlugin Rt:3
 
 Installs, updates and repairs the plugins of your PS Vita from one app, with a check before anything is written.
 
@@ -20,7 +20,7 @@ Installs, updates and repairs the plugins of your PS Vita from one app, with a c
 - Apps, saves and useless files, in 11 languages
 - Tai Zeppelin, RtLiveArea and SettingsDeploy are in the plugin list
 
-Based on AutoPlugin II by theheroGAC and ONElua (CC BY-SA 4.0). Used on a PS Vita 1000 (OLED) with firmware 3.65 Ensō. Still in development: what is new in 3.1.2 has only passed tests on a PC. Written with the help of AI.
+Based on AutoPlugin II by theheroGAC and ONElua (CC BY-SA 4.0). Used on a PS Vita 1000 (OLED) with firmware 3.65 Ensō. Still in development: what is new in 3.1.3 has only passed tests on a PC. Written with the help of AI.
 
 ## Tai Zeppelin
 
@@ -30,7 +30,7 @@ A recovery menu that opens before the other plugins, so the Vita can start even 
 - Turn on or restart the Vita and hold Square: the graphic menu opens
 - Hold R + Square instead for the text menu
 - If a plugin stopped the last start, the menu opens by itself and after 20 seconds goes on without that plugin
-- To change the buttons, use Options in the menu, or AutoPlugin Rt:3rd
+- To change the buttons, use Options in the menu, or AutoPlugin Rt:3
 
 # What you can do there
 - Start without plugins, leave one out, or turn it off in config.txt

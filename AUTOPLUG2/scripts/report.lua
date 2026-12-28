@@ -78,7 +78,7 @@ local function section(title, text) return "\n===== "..title.." =====\n"..(text 
 
 -- Everything that is asked for when something does not work. No account, no save, no serial number
 function report_text()
-	local out = "AutoPlugin Rt:3rd "..APP_RELEASE.."   "..os.date("%Y-%m-%d %H:%M").."\n"
+	local out = "AutoPlugin Rt:3 "..APP_RELEASE.."   "..os.date("%Y-%m-%d %H:%M").."\n"
 	out = out..tostring(hw.model()).."   "..tostring(__VERSION).."   "..(files.exists("ur0:tai/boot_config.txt") and "Enso" or "no Enso").."   "..__LANG.."\n"
 	local room = files_room()
 	out = out.."files that can be opened: "..(room == 16 and "16 or more" or tostring(room)).."\n"

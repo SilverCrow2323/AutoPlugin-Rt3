@@ -343,10 +343,10 @@ end
 -- Settings: by hand, one thing at a time
 function update_self_now()
 	ui.back()
-	ui.wait(T("RT_UP_LOOK"),"AutoPlugin Rt:3rd",0)
+	ui.wait(T("RT_UP_LOOK"),"AutoPlugin Rt:3",0)
 	if not wlan.isconnected() or not release_ask(APP_REPO.."/"..APP_PROJECT,"releases?per_page=20","self.json") then os.message(T("RT_UP_NET")) return end
 	local new = self_newest(release_read(UPDATES.."self.json"))
-	if new then self_update(new) else os.message(T("RT_UP_NONE").."\n\nAutoPlugin Rt:3rd "..APP_RELEASE) end
+	if new then self_update(new) else os.message(T("RT_UP_NONE").."\n\nAutoPlugin Rt:3 "..APP_RELEASE) end
 end
 function update_apps_now()
 	if not wlan.isconnected() then os.message(T("RT_UP_NET")) return end

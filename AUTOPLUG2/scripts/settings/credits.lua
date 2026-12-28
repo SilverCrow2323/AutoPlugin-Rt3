@@ -85,7 +85,7 @@ function credits_menu()
 	ui.back()
 	message_wait()
 	local authors = credits_authors()
-	local items = { { text = "AutoPlugin Rt:3rd", value = APP_RELEASE, desc = T("RT_CR_APP"), person = { name = "AutoPlugin Rt:3rd", role = APP_RELEASE, text = T("RT_CR_ABOUT"), link = "https://github.com/"..APP_REPO.."/"..APP_PROJECT } } }
+	local items = { { text = "AutoPlugin Rt:3", value = APP_RELEASE, desc = T("RT_CR_APP"), person = { name = "AutoPlugin Rt:3", role = APP_RELEASE, text = T("RT_CR_ABOUT"), link = "https://github.com/"..APP_REPO.."/"..APP_PROJECT } } }
 	local function role(r) return r:sub(1,3) == "RT_" and T(r) or r end
 	for g=1, #CREDITS do
 		items[#items+1] = { head = CREDITS[g].head:sub(1,3) == "RT_" and T(CREDITS[g].head) or CREDITS[g].head }

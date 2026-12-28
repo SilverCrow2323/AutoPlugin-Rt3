@@ -645,6 +645,14 @@ class Look(Base):
         self.assertTrue(v.g.lab_remove(it)); self.assertFalse(v.g.HERE); self.assertNotIn('big.skprx',self.cfg(v)); self.assertEqual(v.lua.eval('select(2,lab_parts(lab_list()[1]))'),0)
         v.lua.execute('os.devinfo=function() return {free=1000,max=2000,used=1000} end'); v.http.clear(); self.assertFalse(v.g.lab_install(it)); self.assertFalse([u for u in v.http if 'vpk' in u])
         for bad in('!a.vpk|1|0|../x','!../a.vpk|1|0|BIGG00001','!a.zip|1|0|BIGG00001','*a.zip|1|0|vs0:x/'): self.assertTrue(v.g.lab_read('@t|1|1|2026-01-01|||T\n'+bad)[1].bad,bad)
+    def test_lab_things_to_look_at(self):
+        import zlib
+        v=self.app(); vpk=b'PK\x03\x04app'; f={'t/Big.vpk':vpk,'t/card.md':b'# Big\n\nThe whole page.\n'}
+        rec='@big|1|test 1|2026-12-29|||Big\n=Text\n+t/Big.vpk|%d|%08X|ux0:data/big/\n!BIGG00001|Big.vpk\n?One\n?Two\n?it Uno\n?it Due\n%%t/card.md\n'%(len(vpk),zlib.crc32(vpk))
+        f['list.txt']=rec.encode(); self.serve(v,f); v.lua.execute('INI["LAB/open"]="1" SAID={} local p=screen.print screen.print=function(x,y,t,...) SAID[tostring(t)]=true return p(x,y,t,...) end'); v.g.lab_fetch(); it=v.g.lab_list()[1]
+        self.assertFalse(it.bad); self.assertEqual((it.files[1].id,len(it.look),len(it.look_own),it.card),('BIGG00001',2,2,'t/card.md'))  # the VPK as the versions before could only download it
+        v.play('lab_page()',['','triangle','','cancel','','accept','','down','down','down','accept','','accept','','triangle','','cancel','','cancel','','cancel']); self.assertTrue(v.g.SAID['The whole page.']); self.assertTrue(v.lua.eval('INI["LAB/try_big"]').startswith('1:'),v.lua.eval('INI["LAB/try_big"]')); self.assertIn('2',v.lua.eval('INI["LAB/try_big"]')[2:])
+        self.assertTrue(v.g.lab_read('@t|1|1|2026-01-01|||T\n!BIGG00001|no.vpk')[1].bad); self.assertIsNone(v.g.lab_read('@t|1|1|2026-01-01|||T\n%../x.md')[1].card)
     def test_settings_are_kept(self):
         v=self.app(); v.lua.execute('RD=0 local r=ini.read ini.read=function(...) RD=RD+1 return r(...) end'); v.g.dofile('scripts/settings_file.lua'); p='ux0:data/AUTOPLUGRT/config.ini'
         rd=lambda *a:v.g.ini.read(p,*a)

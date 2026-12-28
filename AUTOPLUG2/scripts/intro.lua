@@ -1,5 +1,5 @@
 --[[
-	AutoPlugin Rt:3rd - start: the first AutoPlugin screen, as the LiveArea and the system have just shown it.
+	AutoPlugin Rt:3 - start: the first AutoPlugin screen, as the LiveArea and the system have just shown it.
 	Its word stays where it is, to the pixel; the rest breaks up around it and the new screen opens from there.
 	Any button skips it. Uses nothing of the app, so it can run before everything else.
 	Licensed by Creative Commons Attribution-ShareAlike 4.0
@@ -12,7 +12,7 @@ for _, n in ipairs({ "old", "new", "word", "word_a", "word_b", "frame", "symbol"
 	if not P[n] then return end
 end
 -- x, y, w, h of each piece on the screen
-local WORD, SYMBOL, RT, FACTORY, CREDITS = { 256, 216, 464, 100 }, { 407, 38, 160, 160 }, { 387, 301, 209, 131 }, { 413, 424, 148, 81 }, { 220, 520, 534, 15 }
+local WORD, SYMBOL, RT, FACTORY, CREDITS = { 256, 216, 464, 100 }, { 407, 38, 160, 160 }, { 403, 301, 163, 131 }, { 413, 424, 148, 81 }, { 220, 520, 534, 15 }
 local MX, MY = 487, 253 -- the middle of the word: everything starts here
 local cyan, magenta = color.new(0,255,204), color.new(255,60,200)
 local rnd, floor, min, max = math.random, math.floor, math.min, math.max

@@ -5,6 +5,8 @@
 	@id|code|version|date|picture|KEY of the plugin it takes the place of|title
 	=text		=it text		+file|bytes|crc32|folder it goes to		#SECTION|line of config.txt
 	!file.vpk|bytes|crc32|TITLEID		*file.zip|bytes|crc32|folder it is opened in
+	!TITLEID|file.vpk, one of the files above that is an app: versions before 3.1.3 only download it
+	?text		?it text, what to look at in this version		%card.md		%it card.md, its whole page
 	A file is in the repository, or tag:file for one of its releases (the only way over 100 MB)
 ]]
 LAB_REPO = "SilverCrow2323/spdw-lab"
@@ -34,11 +36,18 @@ function lab_read(text)
 		local sign, rest = line:sub(1,1), line:sub(2)
 		if sign == "@" then
 			local id, code, v, date, pic, key, title = rest:match("^([%w%-]+)|(%d+)|([^|]*)|([%d%-]*)|([%w%-_%./]*)|([%w_]*)|(.+)$")
-			it = id and { id = id, code = tonumber(code), v = v, date = date, picture = pic, key = key, title = title, text = {}, own = {}, files = {}, lines = {} } or nil
+			it = id and { id = id, code = tonumber(code), v = v, date = date, picture = pic, key = key, title = title, text = {}, own = {}, files = {}, lines = {}, look = {}, look_own = {} } or nil
 			if it then list[#list+1] = it end
 		elseif it and sign == "=" then
 			local own = rest:match("^it (.*)$")
 			if own then it.own[#it.own+1] = own else it.text[#it.text+1] = rest end
+		elseif it and sign == "?" then
+			local own = rest:match("^it (.*)$")
+			if own then it.look_own[#it.look_own+1] = own else it.look[#it.look+1] = rest end
+		elseif it and sign == "%" then
+			local own = rest:match("^it (.*)$")
+			local name = own or rest
+			if name:match("^[%w%-_%./]+%.md$") and not name:find("..",1,true) then if own then it.card_own = name else it.card = name end end
 		elseif it and (sign == "+" or sign == "*") then
 			local name, size, crc, to = rest:match("^([%w%-_%./:]+)|(%d+)|(%x+)|(.+)$")
 			local good = false
@@ -47,7 +56,10 @@ function lab_read(text)
 			else it.bad = true end
 		elseif it and sign == "!" then
 			local name, size, crc, id = rest:match("^([%w%-_%./:]+%.vpk)|(%d+)|(%x+)|(%u%u%u%u%w%w%w%w%w)$")
-			if id and not name:find("..",1,true) then it.files[#it.files+1] = { name = name, size = tonumber(size), crc = crc:upper(), id = id } else it.bad = true end
+			local app, of = rest:match("^(%u%u%u%u%w%w%w%w%w)|([%w%-_%.]+%.vpk)$")
+			local done = false
+			for i=1, #it.files do if app and bare(it.files[i].name) == of then it.files[i].id = app done = true end end
+			if id and not name:find("..",1,true) then it.files[#it.files+1] = { name = name, size = tonumber(size), crc = crc:upper(), id = id } elseif not done then it.bad = true end
 		elseif it and sign == "#" then
 			local section, path = rest:match("^([%w!]+)|(ur0:tai/[%w%-_%.]+)$")
 			if path then it.lines[#it.lines+1] = { section = section, path = path } else it.bad = true end
@@ -175,6 +187,15 @@ end
 -- While these pages are open everything drawn by the others wears it too: rows, windows, waits
 local SOUNDS = { move = "nav", ok = "confirm", tap = "nav", back = "close", open = "open" }
 local worn, voices = nil, nil
+local function bar(title, right)
+	draw.gradrect(0,0,960,58,color.new(6,6,30,230),color.new(40,14,50,230),color.new(6,6,30,150),color.new(90,34,20,170))
+	draw.fillrect(0,58,960,2,FIRE)
+	local logo = ui.picture(ART.."small.png",300,58)
+	if logo then logo:blit(6,0) end
+	local rw = right and screen.textwidth(right,0.85)+20 or 0
+	screen.print(940-rw,20,title,ui.fit_width(title,1.05,600-rw),GOLD,0x0,__ARIGHT,600-rw)
+	if right then screen.print(940,22,right,0.85,color.white,0x0,__ARIGHT) end
+end
 local function wear()
 	if worn then return end
 	worn = {}
@@ -182,16 +203,7 @@ local function wear()
 		cyan = GOLD, magenta = FIRE, panel = color.new(10,10,40,225), line = color.new(96,100,220,150), sel = color.new(150,52,20,170),
 		dim = color.new(176,178,220), text = color.new(255,250,240),
 		back = function () local img = ui.picture(ART.."back.png",960,544) if img then img:blit(0,0) end end,
-		header = function (title, right)
-			ui.back()
-			draw.gradrect(0,0,960,58,color.new(6,6,30,230),color.new(40,14,50,230),color.new(6,6,30,150),color.new(90,34,20,170))
-			draw.fillrect(0,58,960,2,FIRE)
-			local logo = ui.picture(ART.."small.png",300,58)
-			if logo then logo:blit(6,0) end
-			local rw = right and screen.textwidth(right,0.85)+20 or 0
-			screen.print(940-rw,20,title,ui.fit_width(title,1.05,600-rw),GOLD,0x0,__ARIGHT,600-rw)
-			if right then screen.print(940,22,right,0.85,color.white,0x0,__ARIGHT) end
-		end,
+		header = function (title, right) ui.back() bar(title,right) end,
 	}
 	for k, v in pairs(new) do worn[k] = ui[k] ui[k] = v end
 	if get("sounds","1") != "1" then return end
@@ -351,32 +363,6 @@ local function parts_page(it)
 		return rows
 	end)
 end
-local function page(it)
-	ui.menu(it.title.."  "..it.v,function ()
-		local has, rows = lab_has(it), {}
-		local parts, good = lab_parts(it)
-		local whole_it = has >= it.code and good == #parts
-		if whole_it then rows[#rows+1] = { text = L("Installato","Installed"), icon = ICON.install, tint = ui.green, desc = it.v }
-		else
-			rows[#rows+1] = { text = has == 0 and L("Scarica e installa","Download and install") or has < it.code and L("Scarica e aggiorna","Download and update") or L("Rimetti i pezzi che mancano","Put back what is missing"), tint = GOLD, icon = ICON.install, desc = L("È una prova: può non funzionare. Dopo, da qui si torna alla versione normale.","It is a test: it may not work. Afterwards you can go back from here."), funct = function ()
-				if os.message(it.title.."  "..it.v.."\n\n"..L("È una versione di prova. Installarla?","This is a test version. Install it?"),1) == 1 and lab_install(it) then
-					restart(it,L("Installato: ","Installed: ")..#parts.." / "..#parts..L(" componenti al loro posto."," parts in their place."))
-				end
-			end }
-		end
-		if #parts > 0 then rows[#rows+1] = { text = L("Componenti","Parts"), icon = ICON.files, value = good.." / "..#parts, chip = good == #parts and ui.green or has > 0 and ui.red or nil, desc = L("App, file e righe di config.txt di cui è fatta","Its apps, files and lines in config.txt"), funct = function () parts_page(it) end } end
-		if has > 0 then
-			rows[#rows+1] = { text = usual(it) and L("Torna alla versione normale","Back to the normal version") or L("Togli","Remove"), icon = ICON.install, desc = usual(it) and plugin_title(usual(it)).."  "..(usual(it).v or "") or nil, funct = function ()
-				if os.message(it.title.."?",1) != 1 then return end
-				if lab_remove(it) then restart(it,L("Fatto.","Done.")) else said(it,L("Non riuscito.","It did not work.")) end
-			end }
-		end
-		local text = __LANG == "ITALIAN" and #it.own > 0 and it.own or it.text
-		for i=1, #text do rows[#rows+1] = { text = text[i], icon = ICON.log, tint = ui.dim, desc = nil } end
-		return rows
-	end)
-end
-
 local function picture(it)
 	if it.picture == "" then return nil end
 	return ui.picture(DIR..it.code.."_"..it.id..".png",180,102) or ui.picture("imgs/nocover.png",102,102)
@@ -391,6 +377,112 @@ local function pictures()
 		end
 	end
 end
+---------------------------------------------------------------- what to look at, and the whole card
+local function mine(it, own, all) return __LANG == "ITALIAN" and #own > 0 and own or all end
+local function looks(it) return mine(it,it.look_own,it.look) end
+-- 0 to be tried, 1 it works, 2 it does not. Another version starts again
+local function tried(it, n)
+	local code, marks = get("try_"..it.id):match("^(%d+):(%d*)$")
+	return tonumber(code) == it.code and tonumber(marks:sub(n,n)) or 0
+end
+local function try(it, n)
+	local out = ""
+	for i=1, #looks(it) do out = out..(i == n and (tried(it,i)+1) % 3 or tried(it,i)) end
+	put("try_"..it.id,it.code..":"..out)
+end
+local function left_of(it) local n = 0 for i=1, #looks(it) do if tried(it,i) == 0 then n += 1 end end return n end
+local function verdict(n)
+	if n == 1 then return L("Funziona","It works"), ui.green elseif n == 2 then return L("Non va","It does not"), ui.red end
+	return L("Da provare","To be tried"), GOLD
+end
+
+-- The whole card: its page in the repository, what to look at and what it is made of
+local function card_text(it)
+	local name = __LANG == "ITALIAN" and it.card_own or it.card
+	local text = ""
+	if name then
+		local path = DIR..it.code.."_"..it.id..(name == it.card_own and "_it" or "")..".md"
+		if not files.exists(path) and wlan.isconnected() then
+			local before = onNetGetFile
+			onNetGetFile = nil
+			http_file(url_of(name),path)
+			onNetGetFile = before
+		end
+		text = markdown_plain(whole(path)) or ""
+	end
+	if text == "" then text = table.concat(mine(it,it.own,it.text),"\n\n") end
+	local look = looks(it)
+	if #look > 0 then text = text.."\n\n## "..L("Novità da verificare","New here, to be looked at").."\n" end
+	for i=1, #look do text = text.."\n- "..look[i].."  ("..verdict(tried(it,i))..")" end
+	if #it.files+#it.lines > 0 then text = text.."\n\n## "..L("Componenti","Parts").."\n" end
+	for i=1, #it.files do
+		local f = it.files[i]
+		text = text.."\n- "..bare(f.name).."  "..tostring(files.sizeformat(f.size)).."  "..(f.id and "app "..f.id or f.to)
+	end
+	for i=1, #it.lines do text = text.."\n- config.txt  *"..it.lines[i].section.."  "..it.lines[i].path end
+	return text
+end
+local CARD = { x = 14, y = 100, w = 932, h = 400 }
+local function card(it)
+	local x, y, w, h = CARD.x, CARD.y, CARD.w, CARD.h
+	ui.back()
+	ui.wait(L("Scheda","Card"),it.title,0)
+	local rows, scroll, most = doc_page.rows(card_text(it),""), 0, 0
+	buttons.interval(10,6)
+	while true do
+		ui.press()
+		ui.back()
+		draw.fillrect(x,y,w,h,color.new(8,8,30,235))
+		ui.box(x,y,w,h)
+		doc_page.paint(rows,scroll,x+12,y+4,w-24,h-8)
+		most = doc_page.bar(rows,scroll,x,w,y,h)
+		draw.fillrect(0,0,960,y,color.new(10,8,34))	-- after the text: what goes out of the window goes under it
+		bar(L("Scheda","Card"))
+		draw.fillrect(0,y+h,960,506-y-h,color.new(20,10,40))
+		screen.print(22,69,it.title,ui.fit_width(it.title,1.05,560),GOLD,0x0,__ALEFT,560)
+		screen.print(936,71,it.v.."   "..it.date.."   SPDW Factory",0.8,color.white,0x0,__ARIGHT,340)
+		ui.frame(x,y,w,h,FIRE)
+		ui.footer({ {scancel,T("STRING_BACK")} },T("STRING_CLOSE"))
+		screen.flip()
+		scroll = doc_page.scroll(scroll,most)
+		if ui.cancel() or buttons.released.triangle then break end
+		if buttons.start then exit_bye_bye() end
+		vol_mp3()
+	end
+	buttons.read()
+	buttons.interval(10,6)
+end
+
+local function page(it)
+	ui.menu(it.title.."  "..it.v,function ()
+		local has, rows = lab_has(it), {}
+		local parts, good = lab_parts(it)
+		local whole_it = has >= it.code and good == #parts
+		if whole_it then rows[#rows+1] = { text = L("Installato","Installed"), icon = ICON.install, tint = ui.green, desc = it.v }
+		elseif #parts > 0 then
+			rows[#rows+1] = { text = has == 0 and L("Scarica e installa","Download and install") or has < it.code and L("Scarica e aggiorna","Download and update") or L("Rimetti i pezzi che mancano","Put back what is missing"), tint = GOLD, icon = ICON.install, desc = L("È una prova: può non funzionare. Dopo, da qui si torna alla versione normale.","It is a test: it may not work. Afterwards you can go back from here."), funct = function ()
+				if os.message(it.title.."  "..it.v.."\n\n"..L("È una versione di prova. Installarla?","This is a test version. Install it?"),1) == 1 and lab_install(it) then
+					restart(it,L("Installato: ","Installed: ")..#parts.." / "..#parts..L(" componenti al loro posto."," parts in their place."))
+				end
+			end }
+		end
+		if #parts > 0 then rows[#rows+1] = { text = L("Componenti","Parts"), icon = ICON.files, value = good.." / "..#parts, chip = good == #parts and ui.green or has > 0 and ui.red or nil, desc = L("App, file e righe di config.txt di cui è fatta","Its apps, files and lines in config.txt"), funct = function () parts_page(it) end } end
+		if has > 0 then
+			rows[#rows+1] = { text = usual(it) and L("Torna alla versione normale","Back to the normal version") or L("Togli","Remove"), icon = ICON.install, desc = usual(it) and plugin_title(usual(it)).."  "..(usual(it).v or "") or nil, funct = function ()
+				if os.message(it.title.."?",1) != 1 then return end
+				if lab_remove(it) then restart(it,L("Fatto.","Done.")) else said(it,L("Non riuscito.","It did not work.")) end
+			end }
+		end
+		local look = looks(it)
+		if #look > 0 then rows[#rows+1] = { head = L("Novità da verificare","New here, to be looked at"), icon = ICON.log } end
+		for i=1, #look do
+			local value, tint = verdict(tried(it,i))
+			rows[#rows+1] = { text = look[i], value = value, chip = tint, icon = ICON.log, key = L("Segna","Mark"), funct = function () try(it,i) end }
+		end
+		return rows
+	end,{ triangle = { L("Scheda completa","Whole card"), function () card(it) end } })
+end
+
 local HIGH = 134
 local function pages()
 	local name = L("Laboratorio","The Lab")
@@ -427,13 +519,14 @@ local function pages()
 					screen.print(902-sw/2,y+23,state,0.75,color.black,0x0,__ACENTER)
 				end
 				screen.print(244,y+20,it.title,ui.fit_width(it.title,1.15,630-sw),on and GOLD or ui.text,0x0,__ALEFT,630-sw)
-				screen.print(244,y+46,it.v.."   "..it.date,ui.fit(0.75),on and color.white or ui.dim,0x0,__ALEFT,630)
-				local text = __LANG == "ITALIAN" and #it.own > 0 and it.own or it.text
+				local n = left_of(it)
+				screen.print(244,y+46,it.v.."   "..it.date..(n > 0 and "   "..L("da verificare: ","to be looked at: ")..n or ""),ui.fit(0.75),on and color.white or ui.dim,0x0,__ALEFT,630)
+				local text = mine(it,it.own,it.text)
 				ui.wrap(244,y+70,text[1] or "",ui.fit(0.8),ui.text,__ALEFT,640,2)
 			end
 		end
 		ui.scrollbar(98,limit*HIGH,scroll,limit)
-		ui.footer({ {scancel,T("STRING_BACK")}, {saccept,T("RT_OPEN")} },T("STRING_CLOSE"))
+		ui.footer({ {scancel,T("STRING_BACK")}, {saccept,T("RT_OPEN")}, {__TRIANGLE,L("Scheda completa","Whole card")} },T("STRING_CLOSE"))
 	end
 	while true do
 		ui.read()
@@ -446,6 +539,7 @@ local function pages()
 		if buttons.accept and list[scroll.sel] then
 			page(list[scroll.sel])
 			buttons.interval(10,6)
+		elseif buttons.released.triangle and list[scroll.sel] then card(list[scroll.sel])
 		end
 		vol_mp3()
 	end

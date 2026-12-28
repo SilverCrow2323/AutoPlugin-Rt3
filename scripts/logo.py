@@ -204,15 +204,14 @@ def labels(name, color):
 
 def main():
     OUT.mkdir(exist_ok=True)
-    # AutoPlugin Rt:3rd: its puzzle piece and its large 3, with the two ghosts
+    # AutoPlugin Rt:3: its puzzle piece and its large 3, with the two ghosts
     H, h = 340, 138
     a, x = text("AUTOPLUGIN", 356, 116, h, 24, 23)
     r, x = text("Rt:", x + 34, 116, h, 20, 15, MINT, 12)
     t, x = text("3", x + 14, 66, 206, 38, 0, WHITE, 12)
-    d, x = text("rd", x + 34, 154, 100, 15, 11, MINT, 12)
-    W = round(x + 112)
+    W = round(x + 132)
     save("autoplugin-rt", W, H, draw(corners(30, 30, W - 30, H - 30, 66, 11), 8) + glitch(draw(a, 10), W, H, [(142, 149, 13), (200, 206, -14)])
-         + art("autoplugin", 84, 48, 244, 10) + draw(r + d, 9) + draw(shift(t, -9, 0, MAGENTA) + shift(t, 9, 0, MINT) + t, 9), W * 2)
+         + art("autoplugin", 84, 48, 244, 10) + draw(r, 9) + draw(shift(t, -9, 0, MAGENTA) + shift(t, 9, 0, MINT) + t, 9), W * 2)
     title("tai-zeppelin", "zeppelin", [("TAI", WHITE, 54), ("ZEPPELIN", MINT, 0)], size=250)
     title("rtlivearea", "rtlivearea", [("Rt", VIOLET, 38), ("LIVEAREA", WHITE, 0)])
     title("settingsdeploy", "settingsdeploy", [("SETTINGS", WHITE, 46), ("DEPLOY", AMBER, 0)])

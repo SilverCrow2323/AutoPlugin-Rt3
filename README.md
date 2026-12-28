@@ -1,4 +1,4 @@
-<h1 align="center"><img src="docs/logo/autoplugin-rt.png" alt="AutoPlugin Rt:3rd" width="760"></h1>
+<h1 align="center"><img src="docs/logo/autoplugin-rt.png" alt="AutoPlugin Rt:3" width="760"></h1>
 
 <p align="center">Plugins, apps and config files of a PS Vita or PlayStation TV, managed on the console.</p>
 

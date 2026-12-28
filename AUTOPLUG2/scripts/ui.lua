@@ -225,7 +225,7 @@ function ui.logo(x, y, big)
 	if a.word then a.word:blit(x+a.side+8,y+(a.side-a.high)/2) end
 end
 
-local LOGO_X = 758	-- where the logo starts at the top right
+local LOGO_X = 769	-- where the logo starts at the top right
 
 -- Title bar of the screens that draw their own text
 function ui.bar(h)
@@ -255,7 +255,7 @@ function ui.home_header(left, right)
 	ui.main = false
 	draw.fillrect(0,0,960,70,ui.panel)
 	draw.fillrect(0,70,960,2,ui.line)
-	local w = 64 + 8 + 252
+	local w = 64 + 8 + 232
 	ui.logo(math.floor(480-w/2),3,true)
 	screen.print(18,27,left,0.85,ui.dim,0x0,__ALEFT,260)
 	screen.print(942,27,right,0.85,ui.dim,0x0,__ARIGHT,260)
@@ -761,6 +761,7 @@ function ui.menu(title, items, opts)
 		local keys = { {scancel,T("STRING_BACK")} }
 		if it and (it.funct or it.step) then keys[2] = {saccept,it.key or (it.step or it.on != nil) and T("RT_CHANGE") or T("RT_OPEN")} end
 		if it and it.square then keys[#keys+1] = {__SQUARE,it.square[1]} end
+		if opts.triangle then keys[#keys+1] = {__TRIANGLE,opts.triangle[1]} end	-- for the whole page
 		ui.footer(keys, T("STRING_CLOSE"))
 	end
 	-- L and R: the first entry of the section before or after
@@ -811,6 +812,7 @@ function ui.menu(title, items, opts)
 			if lim <= #list then scroll.sel, scroll.ini, scroll.lim = sel, ini, lim scroll:settle() end
 			if #list == 0 then return end
 		end
+		if opts.triangle and buttons.released.triangle then opts.triangle[2]() end
 		vol_mp3()
 	end
 end

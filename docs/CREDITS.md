@@ -2,7 +2,7 @@
 
 [Home](../README.md)
 
-**AutoPlugin Rt:3rd** is based on [AutoPlugin2](https://github.com/ONElua/AutoPlugin2). Rintromped by sirpips [SPDW Factory Lab].
+**AutoPlugin Rt:3** is based on [AutoPlugin2](https://github.com/ONElua/AutoPlugin2). Rintromped by sirpips [SPDW Factory Lab].
 
 ## Original app
 
