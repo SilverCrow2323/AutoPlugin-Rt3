@@ -269,7 +269,7 @@ function app_newest(a, ask)
 	if ask and not release_ask(a.repo,"releases/latest",name) then return nil end
 	local rel = release_read(UPDATES..name)[1]
 	local file = rel and app_file(a, rel)
-	return file and { tag = rel.tag, file = file } or nil
+	return file and { tag = rel.tag, date = rel.date, file = file } or nil
 end
 
 local function app_update(a, new)

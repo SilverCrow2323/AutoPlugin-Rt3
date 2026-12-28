@@ -19,6 +19,7 @@ import lupa.lua51 as lua51
 
 ROOT = Path(__file__).resolve().parents[2]
 LIST = ROOT / "AUTOPLUG2/plugins/plugins.lua"
+APPS = ROOT / "AUTOPLUG2/plugins/apps.lua"
 FILES = ROOT / "AUTOPLUG2/resources/plugins"
 LINK = re.compile(r"https://github\.com/([\w.-]+/[\w.-]+)/releases/download/([^/\"]+)/([^\"]+)")
 DAYS = 2
@@ -118,6 +119,30 @@ def changed(record, changes, new):
     return re.sub(r'\bdate = "[^"]*"', f'date = "{new.day}"', record, count=1)
 
 
+def apps_new(text, get=get):
+    """Version, date and address of the installers and apps. The app asks for their latest release by itself already:
+    this is what the page shows before it has asked."""
+    done = []
+    for row in re.findall(r'(?m)^\{ name = .*?\bv = "[^"]*".*$', text):
+        repo, m = re.search(r'repo = "([^"]+)"', row), LINK.search(row)
+        if not repo or not m or m[2] == "latest":
+            continue
+        try:
+            new = Release(repo[1], "latest", get)
+        except Exception as e:
+            print(repo[1], type(e).__name__, e)
+            continue
+        name = new.same_as(m[3])
+        if new.pre or not name or new.tag == m[2] or numbers(new.tag) <= numbers(m[2]):
+            continue
+        other = row.replace(f"/releases/download/{m[2]}/{m[3]}", f"/releases/download/{new.tag}/{name}")
+        other = re.sub(r'\bv = "[^"]*"', 'v = "v' + new.tag.lstrip("v.") + '"', other, count=1)
+        other = re.sub(r'\bdate = "[^"]*"', f'date = "{new.day}"', other, count=1)
+        text = text.replace(row, other)
+        done.append(f"- **{re.search(r'name = .([^\"]+)', row)[1]}** -> {new.tag}")
+    return text, done
+
+
 def main(report, dry=False, get=get, today=None):
     today = today or datetime.date.today()
     text = LIST.read_text(encoding="utf-8")
@@ -149,6 +174,11 @@ def main(report, dry=False, get=get, today=None):
             for p in here:
                 p.unlink()
                 (p.parent / new_name).write_bytes(data[new_name])
+    if APPS.exists():
+        rows, more = apps_new(APPS.read_text(encoding="utf-8"), get)
+        done += more
+        if more and not dry:
+            APPS.write_text(rows, encoding="utf-8", newline="\n")
     if done and not dry:
         LIST.write_text(text, encoding="utf-8", newline="\n")
     out = ("Updated:\n" + "\n".join(done) + "\n\n" if done else "") + ("To be looked at:\n" + "\n".join(wait) + "\n" if wait else "")

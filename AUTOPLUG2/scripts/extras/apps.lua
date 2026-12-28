@@ -14,27 +14,55 @@ end
 -- Installers that put an add-on in QuickMenuReborn
 local APP_ADDON = { FTPV00001 = "INSTALLP_DESC_FTPFORVITA", CFNE00001 = "INSTALLP_DESC_CAFFEINE" }
 
--- The installer does not know what is already there: ask before two plugins fight
-local function app_clash(a)
-	local there = {}
-	for i=1, #(a.clash or {}) do if plugin_file_active(a.clash[i]) then there[#there+1] = a.clash[i] end end
-	if #there > 0 then
-		if os.message(T("HUB_CLASH",a.name,table.concat(there,"\n")),1) != 1 then return false end
-		for i=1, #there do plugin_drop(there[i]) end
-		tai.sync()
-		change = true
+function app_addon(a)
+	for i=1, #plugins do if APP_ADDON[a.id] and plugins[i].KEY == APP_ADDON[a.id] then return plugins[i] end end
+end
+-- Active plugins that do not get along with what this one puts in, whichever of the two says so.
+-- Gives back their names, then the files and the add-ons they are
+function installer_clashes(a)
+	local names, lines, adds, own = {}, {}, {}, {}
+	for i=1, #(a.plugs or {}) do own[a.plugs[i]:lower()] = true end
+	local function add(file)
+		file = file:lower()
+		if own[file] or not plugin_file_active(file) then return end
+		own[file] = true
+		lines[#lines+1] = file
+		names[#names+1] = file
 	end
-	for i=1, #plugins do
-		if plugins[i].KEY == APP_ADDON[a.id] then
-			local rivals, lines = plugin_rivals(plugins[i]), plugin_clashes(plugins[i])
-			if #rivals + #lines == 0 then return true end
-			local names = table.concat(lines,"\n")
-			for j=1, #rivals do names = names.."\n"..plugin_title(rivals[j]) end
-			if os.message(T("HUB_CLASH",a.name,names),1) != 1 then return false end
-			for j=1, #rivals do plugin_uninstall_record(rivals[j]) end
-			for j=1, #lines do remove_line(lines[j]) end
+	for i=1, #(a.clash or {}) do add(a.clash[i]) end
+	for i=1, #apps do
+		local b = apps[i]
+		if b != a and b.id != a.id then
+			if a.one and b.one == a.one then for j=1, #(b.plugs or {}) do add(b.plugs[j]) end end
+			for j=1, #(b.clash or {}) do
+				if own[b.clash[j]:lower()] then for n=1, #(b.plugs or {}) do add(b.plugs[n]) end end
+			end
 		end
 	end
+	for i=1, #plugins do
+		local p = plugins[i]
+		local mine = false
+		for j=1, #(a.plugs or {}) do if p.path and p.path:lower() == a.plugs[j]:lower() then mine = true end end
+		if mine or p == app_addon(a) then
+			local more, rivals = plugin_clashes(p), plugin_rivals(p)
+			for j=1, #more do add(more[j]) end
+			for j=1, #rivals do adds[#adds+1] = rivals[j] names[#names+1] = plugin_title(rivals[j]) end
+		end
+	end
+	return names, lines, adds
+end
+
+-- The installer does not know what is already there: ask before two plugins fight
+local function app_clash(a)
+	local names, lines, adds = installer_clashes(a)
+	if #names == 0 then return true end
+	-- those that change the system files are taken away by their own installer, not by a line of config.txt
+	if a.hand then return os.message(T("RT_IN_HAND",a.name,table.concat(names,"\n")),1) == 1 end
+	if os.message(T("HUB_CLASH",a.name,table.concat(names,"\n")),1) != 1 then return false end
+	for i=1, #adds do plugin_uninstall_record(adds[i]) end
+	for i=1, #lines do plugin_drop(lines[i]) end
+	tai.sync()
+	change = true
 	return true
 end
 

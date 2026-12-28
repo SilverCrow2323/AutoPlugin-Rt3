@@ -48,6 +48,7 @@ if __name__ == '__main__':
     v = app()
     shot(v, 'plugins_menu()', ['down'], 'menu')
     shot(v, 'menu_settings()', ['r', 'down', 'down'], 'settings')
+    shot(v, 'installers_page()', ['down', 'down', 'down', 'accept'], 'installers')
     shot(v, 'downloads()', ['r', 'r', 'down'], 'apps')
     shot(v, 'downloads(6)', [], 'previews')
     shot(v, 'news_page()', [], 'news')

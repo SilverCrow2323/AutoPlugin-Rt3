@@ -33,7 +33,12 @@ class Rules(unittest.TestCase):
         what, why, new = s.go(Web({'zz-1.0.zip': zipped('zz-1.0/tai/zz.suprx')}, {'zz-1.2.zip': zipped('zz-1.2/tai/zz.suprx')}), rec); s.assertEqual(what, 'yes', why); r = U.changed(rec, why[0], new); s.assertIn('archive = "zz-1.2.zip"', r); s.assertIn('{"zz-1.2/tai/"}', r); s.assertNotIn('1.0', r)
         s.assertIn('other files inside', s.go(Web({'zz-1.0.zip': zipped('tai/zz.suprx')}, {'zz-1.2.zip': zipped('tai/zz.suprx', 'tai/more.suprx')}), rec)[1])
     def test_the_list(s):
-        t = Path(tempfile.mkdtemp()); s.addCleanup(shutil.rmtree, t, True); (t / 'f').mkdir(); (t / 'f/zz.suprx').write_bytes(b'SCE\0a'); old = U.LIST, U.FILES; s.addCleanup(lambda: (setattr(U, 'LIST', old[0]), setattr(U, 'FILES', old[1])))
+        t = Path(tempfile.mkdtemp()); s.addCleanup(shutil.rmtree, t, True); (t / 'f').mkdir(); (t / 'f/zz.suprx').write_bytes(b'SCE\0a'); old = U.LIST, U.FILES, U.APPS; U.APPS = t / 'none'; s.addCleanup(lambda: (setattr(U, 'LIST', old[0]), setattr(U, 'FILES', old[1]), setattr(U, 'APPS', old[2])))
         U.LIST, U.FILES = t / 'l.lua', t / 'f'; U.LIST.write_text('plugins = {\n' + SINGLE + '\n}\n'); d, w = U.main(t / 'r.md', get=Web({'zz.suprx': b'SCE\0a'}, {'zz.suprx': b'SCE\0b'}), today=DAY)
         s.assertEqual((len(d), len(w)), (1, 0)); s.assertIn('"v1.2"', U.LIST.read_text()); s.assertEqual((t / 'f/zz.suprx').read_bytes(), b'SCE\0b'); s.assertIn('ZZ by A', (t / 'r.md').read_text())
+class Installers(unittest.TestCase):
+    def test_cards(s):
+        row = '{ name = "ZZ", id = "ZZZZ00001", cat = "PLUGIN", v = "v1.0", date = "2026-01-01", repo = "a/zz", url = "https://github.com/a/zz/releases/download/v1.0/zz_1.0.vpk", },'
+        t, d = U.apps_new('apps = {\n' + row + '\n}', Web({'zz_1.0.vpk': b'a'}, {'zz_1.2.vpk': b'b'})); s.assertEqual(len(d), 1); s.assertIn('v = "v1.2", date = "2027-01-05"', t); s.assertIn('/v1.2/zz_1.2.vpk"', t); s.assertIn('ZZ', d[0])
+        s.assertEqual(U.apps_new(row, Web({'zz_1.0.vpk': b'a'}, {'other.zip': b'b'})), (row, []))
 if __name__ == '__main__': unittest.main()

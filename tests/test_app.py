@@ -640,6 +640,23 @@ class Look(Base):
         self.assertFalse(a.bad); self.assertTrue(v.g.lab_install(a),v.msgs); self.assertEqual(v.read('ur0:tai/zz.suprx'),'SCE\0zz'); self.assertFalse(v.g.lab_install(b)); self.assertEqual(b.waits,'More than one part')
         v.play('lab_page()',['','down','','down','','accept','','accept','','cancel','','cancel','','cancel']); self.assertTrue(v.g.lab_remove(a)); self.assertNotIn('zz.suprx',self.cfg(v))
         for u in('https://evil.example/a/zz/releases/download/v1/z.suprx','https://github.com/a/zz/raw/z.suprx'): self.assertTrue(v.g.lab_read('@t|1|1|2026-01-01|||T\n+%s|1|0|ur0:tai/'%u)[1].bad,u)
+    def test_installers_page(self):
+        v=self.app(); v.lua.execute('INI["LOOK/lab"]="1" SEEN={} local p=screen.print screen.print=function(x,y,t,...) SEEN[tostring(t)]=true return p(x,y,t,...) end LAUNCHED=nil game.launch=function(i) LAUNCHED=i end GOT={} app_get=function(a) GOT[#GOT+1]=a.name end HERE={} local e=game.exists game.exists=function(i) if HERE[i]!=nil then return HERE[i] end return e(i) end game.delete=function(i) HERE[i]=false end'.replace('!=','~='))
+        n=[a for a in v.g.apps.values() if a.cat=='PLUGIN']; v.play('installers_page()',['','down']+['down','']*40+['cancel']); S=set(v.g.SEEN.keys())
+        for a in n: self.assertIn(a.name,S)
+        for k in('RT_IN_ONE_TLS','RT_IN_ONE_FTP','RT_IN_ONE_LAUNCH','RT_IN_ONE_SD','RT_IN_ONE_PSP'): self.assertIn(v.g.T(k),S)
+        first=sorted(a.name.lower() for a in n)[0]; v.play('installers_page()',['accept','accept','','cancel','','cancel']); self.assertEqual(len(v.g.GOT),1)
+        # an installer that is there: launch, then it writes config.txt by itself
+        by={a.id:a for a in n}; v.lua.execute('HERE.TLSF00001=true for i=1,#apps do if apps[i].cat=="PLUGIN" and apps[i].id~="TLSF00001" then apps[i].cat="X" end end change=false'); w=v.path('ur0:tai/config.txt')
+        v.play('installers_page()',['accept','','accept','','cancel','','cancel']); self.assertEqual(v.g.LAUNCHED,'TLSF00001'); self.assertFalse(v.g.change)
+        v.lua.execute('N=0 local f=screen.flip screen.flip=function(...) N=N+1 if N==30 then local h=io.open("ur0:tai/config.txt","ab") h:write("\\n*KERNEL\\nur0:tai/tls_fixer.skprx\\n") h:close() end return f(...) end'); v.play('installers_page()',['']*200+['cancel']); self.assertTrue(v.g.change); self.assertTrue(v.g.plugin_file_active('tls_fixer.skprx')); self.assertEqual(v.g.installer_plugin(by['TLSF00001']),'on')
+        v.play('installers_page()',['accept','','down','','down','','down','','accept','','cancel','','cancel']); self.assertFalse(v.g.game.exists('TLSF00001')); self.assertTrue(v.g.plugin_file_active('tls_fixer.skprx'))
+    def test_installer_conflicts(self):
+        v=self.app(); by={a.name:a for a in v.g.apps.values()}; names=lambda n:list(v.lua.eval('function(a) return (installer_clashes(a)) end')(by[n]).values()); self.assertEqual(names('vitals'),[])
+        v.lua.execute('plugin_put_line("KERNEL","ur0:tai/tls_fixer.skprx") plugin_put_line("main","ur0:tai/AutoBoot.suprx") plugin_put_line("main","ur0:tai/livearea_nolimits.suprx")')
+        self.assertEqual(names('vitals'),['tls_fixer.skprx']); self.assertEqual(names('iTLS-Enso'),['tls_fixer.skprx']); self.assertEqual(names('TLS Fixer'),[]); self.assertEqual(names('Vita Auto Launcher'),['autoboot.suprx']); self.assertEqual(names('nestfolder'),['livearea_nolimits.suprx'])
+        for a in v.g.apps.values():
+            if a.cat=='PLUGIN': self.assertTrue(a.v or a.id=='SKGVBANIM',a.name)
     def test_nestfolder_and_no_limits(self):
         v=self.app(); a=next(x for x in v.g.apps.values() if x.id=='NESTF0001'); v.write('ur0:tai/livearea_nolimits.suprx','SCE\0'); v.lua.execute('plugin_put_line("main","ur0:tai/livearea_nolimits.suprx") tai.sync()'); v.answer=0; v.net=True; v.g.app_get(a); self.assertTrue(any('livearea_nolimits' in str(m) for m in v.msgs),v.msgs); self.assertIn('livearea_nolimits',self.cfg(v))
         v.answer=1; v.g.app_get(a); self.assertNotIn('ur0:tai/livearea_nolimits.suprx\n',re.sub(r'(?m)^#.*\n','',self.cfg(v)))

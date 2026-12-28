@@ -15,6 +15,7 @@ Same app, same Title ID `RTAP00001`: one replaces the other. [User guide](https:
 - Downgrade the app, in Settings & About: every build from 3.0.0 on, to download and install in place of the one in use.
 - On the home page two plates: the version of the app, and the console in use with its model and firmware. Start no longer closes the app from there.
 - New: Start Screen Plus, which takes the place of Start Screen Music, and Adrenaline Disc Swap. Newer: Return to Launcher 1.3.1. nestfolder and LiveArea NoLimits are now known not to work together.
+- Plugin installers have a page of their own: a list with version, date and conflicts, and a card to launch, install or uninstall each one. Those that do the same thing are together: one or none.
 
 ## New in 3.1.3
 

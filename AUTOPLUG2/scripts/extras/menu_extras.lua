@@ -31,7 +31,7 @@ function plugins_menu()
 		local items = {
 			{ head = T("HUB_INSTALL"), icon = ICON.install },
 			{ text = T("RT_VIEW"), desc = T("HUB_MENU_DESC"), value = T("RT_N_PLUGINS",hub_count()), funct = autoplugin },
-			{ text = T("RT_APPS_PLUGINS"), desc = T("RT_APPS_DESC"), funct = function () downloads(2) end },
+			{ text = T("RT_APPS_PLUGINS"), desc = T("RT_IN_DESC"), funct = installers_page },
 			{ text = T("MENU_PSVITA_CHECK_ONLINE_PLUGINS"), desc = T("MENU_PSVITA_CHECK_ONLINE_PLUGINS_DESC"), value = news > 0 and "+"..news or nil, funct = psvita_plugins_online },
 		}
 		config_items(items, "manage")
