@@ -1,4 +1,4 @@
-# Tai Zeppelin
+<h1 align="center"><img src="../docs/logo/tai-zeppelin.png" alt="Tai Zeppelin" width="640"></h1>
 
 A kernel plugin for AutoPlugin Rt:3rd: a menu before the other plugins start, and a log of what loads. Made and tested on a PS Vita 1000 (OLED), 3.65 Ensō. Still in development: what is new here has yet to be tried on the console. If the Vita does not start, hold L while turning it on.
 
@@ -59,3 +59,7 @@ python3 tests/shots.py pictures        # after the test
 MIT licence. The menu at boot follows EmergencyMount by teakhanirons (MIT). The mount points were documented by motoharu, xyz, yifanlu, TheFloW and CelesteBlue.
 
 **A start that stops after the plugins.** When nothing has been loaded for 20 seconds the start is over. In that time the plugin only looks at which picture the display shows (`ksceDisplayGetProcFrameBufInternal`): if it never changes it writes `STILL` in the log. Then no plugin failed, and those under `*main` are the ones to look at.
+
+---
+
+<p align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="../docs/logo/spdw-factory-zeppelin-dark.png"><img src="../docs/logo/spdw-factory-zeppelin-light.png" alt="SPDW Factory" width="220"></picture></p>

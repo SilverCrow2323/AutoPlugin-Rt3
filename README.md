@@ -1,10 +1,10 @@
-<p align="center"><img src="docs/images/intro.gif" alt="AutoPlugin Rt:3rd" width="640"></p>
-
-<h1 align="center">AutoPlugin Rt:3rd</h1>
+<h1 align="center"><img src="docs/logo/autoplugin-rt.png" alt="AutoPlugin Rt:3rd" width="760"></h1>
 
 <p align="center">Plugins, apps and config files of a PS Vita or PlayStation TV, managed on the console.</p>
 
 <p align="center"><b><a href="https://github.com/SilverCrow2323/AutoPlugin-Rt3/releases">Download</a></b> · <a href="docs/GUIDE.md">User guide</a> · <a href="docs/GUIDA.it.md">Guida in italiano</a> · <a href="docs/PLUGINS.md">Plugin list</a> · <a href="CHANGELOG.md">Changelog</a> · <a href="docs/DEVELOPMENT.md">Development</a></p>
+
+<p align="center"><img src="docs/images/intro.gif" alt="The start animation" width="480"></p>
 
 > [!WARNING]
 > Tested and working on a PS Vita 1000 (OLED), firmware 3.65 Ensō, with SD2Vita. Other models and firmwares are not confirmed. Copy `ur0:tai/config.txt` (and `boot_config.txt`, if you have it) to a PC before you use it.
@@ -31,9 +31,9 @@ You need a console with HENkaku or Ensō, and *Enable Unsafe Homebrew* turned on
 - **Apps and installers.** Homebrew downloaded from the authors, plus PKG and PSM Runtime installers, and the PSP firmware for Adrenaline.
 - **Games and app manager.** Sizes, saves, updates and mods on or off, copy, move, uninstall, VPK of a homebrew.
 - **Config and boot.** Editors for `config.txt` and `boot_config.txt`. At every start the files are checked and simple mistakes are repaired, after a backup.
-- **[Tai Zeppelin](zeppelin/README.md)**. Hold Square (graphics) or R + Square (text) at start, or the buttons you choose, for a recovery menu: file manager, check of an SD card that the Vita wants to format, memories as a USB drive on the PC, start without plugins, leave out or turn off those with problems, choose what goes on `ux0:`. It logs every plugin that loads and finds the one that stops the Vita.
-- **[RtLiveArea](rtlivearea/README.md)** (new, experimental). Another home screen: Android, VitaFlix, PSVBBN, OSDPS2, or an app of yours in its place. A start animation and sound for each style, a quick panel from the top, also in games, and a page of news. Set in the Vita's own Settings.
-- **[SettingsDeploy](settingsdeploy/README.md)**. The menu of VitaDeploy inside the Vita's Settings, with its kernel parts, and Install HENkaku.
+- <img src="docs/logo/icon-zeppelin.png" alt="" width="28" align="top"> **[Tai Zeppelin](zeppelin/README.md)**. Hold Square (graphics) or R + Square (text) at start, or the buttons you choose, for a recovery menu: file manager, check of an SD card that the Vita wants to format, memories as a USB drive on the PC, start without plugins, leave out or turn off those with problems, choose what goes on `ux0:`. It logs every plugin that loads and finds the one that stops the Vita.
+- <img src="docs/logo/icon-rtlivearea.png" alt="" width="28" align="top"> **[RtLiveArea](rtlivearea/README.md)** (new, experimental). Another home screen: Android, VitaFlix, PSVBBN, OSDPS2, or an app of yours in its place. A start animation and sound for each style, a quick panel from the top, also in games, and a page of news. Set in the Vita's own Settings.
+- <img src="docs/logo/icon-settingsdeploy.png" alt="" width="28" align="top"> **[SettingsDeploy](settingsdeploy/README.md)**. The menu of VitaDeploy inside the Vita's Settings, with its kernel parts, and Install HENkaku.
 - **Rt:Newsletter.** What is new in the app and its plugins, in eleven languages.
 - **Options of the plugins.** Boot animation and sound, Quick Menu, QuickLauncher, Sharpscale, LiveArea wave.
 - **Clean the memory.** Folders left behind by titles that are not installed any more.
@@ -73,3 +73,7 @@ Once a day this repository looks at the original AutoPlugin2. New and newer plug
 Original app by **TheHeroGAC**, **gdljjrod** and **DevDavisNunez** (ONElua Team). Rintromped by **sirpips [SPDW Factory Lab]**. Every plugin belongs to its author: see the [plugin list](docs/PLUGINS.md) and the [full credits](docs/CREDITS.md).
 
 Licence: [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/), as the original. Plugins and apps keep their own licences. You use the app and the plugins at your own risk.
+
+---
+
+<p align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/logo/spdw-factory-autoplugin-dark.png"><img src="docs/logo/spdw-factory-autoplugin-light.png" alt="SPDW Factory" width="220"></picture></p>

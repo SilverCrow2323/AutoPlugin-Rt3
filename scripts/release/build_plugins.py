@@ -39,7 +39,10 @@ If the Vita does not start, turn it on holding **L**: plugins are skipped.
     guide=(APP/'guides/ENGLISH_US'/p['guide']).read_text(encoding='utf-8'); guide=re.sub(r'^#[^\n]*\n+','',guide)
     italian=re.sub(r'^#[^\n]*\n+','',(APP/'guides/ITALIAN'/p['guide']).read_text(encoding='utf-8'))
     url='https://github.com/SilverCrow2323/AutoPlugin-Rt3'; shot=(re.findall(r'shots = \{"([^"]+)"',r) or [None])[0]
-    (out/f'{base}.md').write_text(f'''A plugin made within AutoPlugin Rt:3rd. {p['tried']}
+    raw='https://raw.githubusercontent.com/SilverCrow2323/AutoPlugin-Rt3/master/docs/logo'; logo={'taizeppelin':'tai-zeppelin'}.get(key,key); label=key.replace('tai','')
+    (out/f'{base}.md').write_text(f'''<p align="center"><img src="{raw}/{logo}.png" alt="{p["name"]}" width="560"></p>
+
+A plugin made within AutoPlugin Rt:3rd. {p['tried']}
 
 '''+(f'![{p["name"]}](https://raw.githubusercontent.com/SilverCrow2323/AutoPlugin-Rt3/master/screenshots/{shot})\n\n' if shot else '')+f'''## Install
 
@@ -55,6 +58,8 @@ With [AutoPlugin Rt:3rd]({url}/releases/latest): *Vita plugins*, find it, press 
 The zip has the guide in eleven languages. [How it works]({url}/blob/master/{p['readme']})
 
 SHA-256 of `{file}`: `{hashlib.sha256(data).hexdigest()}`
+
+<p align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="{raw}/spdw-factory-{label}-dark.png"><img src="{raw}/spdw-factory-{label}-light.png" alt="SPDW Factory" width="200"></picture></p>
 ''',encoding='utf-8')
     return dict(tag=base,name=f'{p["name"]} {ver}',zip=z.name,notes=f'{base}.md',beta='beta' in one(r,'v'))
 if __name__=='__main__':

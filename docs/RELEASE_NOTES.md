@@ -1,3 +1,5 @@
+<p align="center"><img src="https://raw.githubusercontent.com/SilverCrow2323/AutoPlugin-Rt3/master/docs/logo/autoplugin-rt.png" alt="AutoPlugin Rt:3rd" width="620"></p>
+
 Made and tested on a PS Vita 1000 (OLED), firmware 3.65 Ensō, with SD2Vita. **Still in development**: what is new in this version has only passed the tests in a simulator, and has yet to be tried on the console. Copy `ur0:tai/config.txt` to a PC first.
 
 | File | |
@@ -134,3 +136,5 @@ RtLiveArea 1.0 has run on a real Vita, what is new since then hasn't yet: keep a
 Older versions: [changelog](https://github.com/SilverCrow2323/AutoPlugin-Rt3/blob/master/CHANGELOG.md).
 
 14 plugin files are still only on Brewology and are downloaded from there in both editions. VitaTuner, OoE-Plugin, LumiVita and JamaisVu are left out because they have no complete public release.
+
+<p align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/SilverCrow2323/AutoPlugin-Rt3/master/docs/logo/spdw-factory-autoplugin-dark.png"><img src="https://raw.githubusercontent.com/SilverCrow2323/AutoPlugin-Rt3/master/docs/logo/spdw-factory-autoplugin-light.png" alt="SPDW Factory" width="200"></picture></p>

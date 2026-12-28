@@ -1,3 +1,5 @@
+<p align="center"><img src="logo/autoplugin-rt.png" alt="AutoPlugin Rt:3rd" width="560"></p>
+
 # User guide
 
 [Home](../README.md) · [Guida in italiano](GUIDA.it.md) · [Plugin list](PLUGINS.md)

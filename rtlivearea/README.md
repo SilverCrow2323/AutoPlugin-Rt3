@@ -1,4 +1,4 @@
-# RtLiveArea
+<h1 align="center"><img src="../docs/logo/rtlivearea.png" alt="RtLiveArea" width="640"></h1>
 
 A plugin that gives the PS Vita (firmware 3.65) another home screen, with a quick panel from the top and a page of news. Options are in Sony's Settings. **Version 2.2.1, a beta.** Made and tested on a PS Vita 1000 (OLED), 3.65 Ensō. Still in development: what is new here has yet to be tried on the console. If the Vita does not start, hold L while turning it on.
 
@@ -124,3 +124,7 @@ python3 tests/previews.py pictures
 The file in this repository was linked with GNU Arm GCC 13 and vita-elf-create, not with this CMake file, which has not been tried yet.
 
 MIT licence. The way bubbles are found, moved and given back, and the ids of the widgets, come from [Engram](https://github.com/alanpoulain/engram-vita) by badmanwazzy37 (MIT). The entry in Theme & Background: [vita-bootanim](https://github.com/SKGleba/VitaTools) by SKGleba. Paf headers: [ScePaf-RE](https://github.com/GrapheneCt/ScePaf-RE) by GrapheneCt. Text styles and database columns: documented by [mkd-ps5shell](https://github.com/mattkje/mkd-ps5shell). The buttons' handler and opening an app: [LiveArea Search](https://github.com/devnoname120/livearea-search) by devnoname120. Icons in Settings: [Tweaks Reborn](https://github.com/chazzarchibald-ops/vita-tweaks-reborn) by badmanwazzy37 (MIT).
+
+---
+
+<p align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="../docs/logo/spdw-factory-rtlivearea-dark.png"><img src="../docs/logo/spdw-factory-rtlivearea-light.png" alt="SPDW Factory" width="220"></picture></p>

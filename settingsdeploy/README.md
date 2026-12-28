@@ -1,4 +1,4 @@
-# SettingsDeploy
+<h1 align="center"><img src="../docs/logo/settingsdeploy.png" alt="SettingsDeploy" width="640"></h1>
 
 The menu of [VitaDeploy](https://github.com/SKGleba/VitaDeploy) by SKGleba as the last entry of the PS Vita's Settings, with **Install HENkaku**, which opens the browser at jailbreak.psp2.dev. English and Italian. **Version 1.1.** Made and tested on a PS Vita 1000 (OLED), 3.65 Ensō. Still in development: what is new here has yet to be tried on the console. If the Vita does not start, hold L while turning it on.
 
@@ -26,3 +26,7 @@ python3 tests/run_arm.py settingsdeploy.suprx vd.suprx
 The file in this repository was linked with GNU Arm GCC 13 and vita-elf-create, not with this CMake file.
 
 MIT licence, with VitaDeploy's own (MIT) for what comes from it.
+
+---
+
+<p align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="../docs/logo/spdw-factory-settingsdeploy-dark.png"><img src="../docs/logo/spdw-factory-settingsdeploy-light.png" alt="SPDW Factory" width="220"></picture></p>
