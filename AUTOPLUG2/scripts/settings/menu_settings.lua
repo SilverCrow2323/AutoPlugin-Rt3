@@ -38,7 +38,6 @@ function menu_settings()
 	ui.back()
 	message_wait()
 	local here, total = assets_count()
-	local back = self_can_go_back()
 	ui.menu(T("MENU_SETTINGS"), function ()
 		local warn, intro, snows = ini.read(__PATH_INI,"WARNING","hide","0") != "1", look("intro","1") == "1", look("snow","1") == "1"
 		local rows, out = {
@@ -112,7 +111,7 @@ function menu_settings()
 				files.delete(VPKS.."/")
 				files.mkdir(VPKS.."/")
 			end },
-			back and { text = T("RT_UP_BACK"), desc = T("RT_UP_BACK_DESC"), funct = self_go_back } or false,
+			{ text = T("RT_UP_CHANGE"), desc = T("RT_UP_CHANGE_DESC"), value = APP_RELEASE, funct = self_change_page },
 
 			{ head = "Info & About", icon = ICON.log },
 			{ text = T("RT_NEWS"), desc = T("RT_NEWS_DESC"), value = tostring(#news_list()), funct = news_page },

@@ -61,7 +61,7 @@ It always asks about missing files, unusual section names, a plugin loaded by bo
 | Square | Mark several entries |
 | L / R | Change tab |
 | Select | In the plugin list, on an installed plugin: on or off. Elsewhere: search, and the view of the list |
-| Start | Close the app |
+| Start | Close the app, but not from the home page: there the back button does |
 
 The bar at the bottom always shows what works on the page you are on. When something in the config has changed, the console restarts as you close the app.
 

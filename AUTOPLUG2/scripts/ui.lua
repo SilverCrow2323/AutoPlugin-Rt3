@@ -247,8 +247,32 @@ function ui.header(title, right)
 	if right then screen.print(LOGO_X-16,14,right,0.85,ui.cyan,0x0,__ARIGHT,420) end
 end
 
--- Home page: the logo in the middle, what it runs on at the sides
-function ui.home_header(left, right)
+-- What it runs on: the kind of console, once
+local device = nil
+local function device_of()
+	if device then return device end
+	local m = tostring(hw.model()):lower()
+	local tv, slim = m:find("tv",1,true) != nil or m:find("dolce",1,true) != nil, m:find("slim",1,true) != nil or m:find("2000",1,true) != nil
+	local dir = "imgs/device/"
+	device = {
+		name = image.load(dir..(tv and "name_tv.png" or "name_vita.png")), wide = tv and 133 or 96,
+		shape = image.load(dir..(tv and "tv.png" or slim and "vita2000.png" or "vita1000.png")),
+		model = tv and "VTE-1000" or slim and "2000  LCD" or "1000  OLED",
+		fw = tostring(__VERSION), cfw = files.exists("ur0:tai/boot_config.txt") and "Ensō" or "HENkaku",
+	}
+	return device
+end
+-- A small plate, with a light on its edge
+local function plate(x, y, w, h)
+	draw.fillrect(x,y,w,h,ui.panel)
+	draw.fillrect(x,y,w,h,ui.sel)
+	draw.rect(x,y,w,h,ui.line)
+	draw.fillrect(x,y,3,h,ui.cyan)
+end
+local function mid(cx, y, text, size, tint, w) screen.print(cx,y,text,ui.fit_width(text,size,w),tint,0x0,__ACENTER,w+4) end
+
+-- Home page: the logo in the middle, its version on the left and the console on the right
+function ui.home_header()
 	if rt_trail then rt_trail("Home") end
 	ui.main = true
 	ui.back()
@@ -257,8 +281,19 @@ function ui.home_header(left, right)
 	draw.fillrect(0,70,960,2,ui.line)
 	local w = 64 + 8 + 232
 	ui.logo(math.floor(480-w/2),3,true)
-	screen.print(18,27,left,0.85,ui.dim,0x0,__ALEFT,260)
-	screen.print(942,27,right,0.85,ui.dim,0x0,__ARIGHT,260)
+	mid(75,8,T("RT_VERSION"),0.65,ui.dim,106)
+	plate(20,27,110,34)
+	mid(76,35,APP_RELEASE,1.0,ui.text,96)
+	-- the console: its name and model, and the firmware on its screen
+	local d = device_of()
+	local pw = d.wide+152
+	local x = 940-pw
+	plate(x,6,pw,58)
+	if d.name then d.name:blit(x+14,11) end
+	mid(x+14+d.wide/2,41,d.model,0.7,ui.dim,d.wide)
+	if d.shape then d.shape:blit(x+d.wide+27,9) end
+	mid(x+d.wide+85,17,d.fw,0.8,ui.cyan,54)
+	mid(x+d.wide+85,36,d.cfw,0.6,ui.text,54)
 end
 
 -- keys: { {sprite, text}, ... }; right: text next to START

@@ -38,9 +38,13 @@ function self_newest(list)
 		if (not rel.pre or APP_RELEASE:find("-",1,true)) and release_newer(rel.tag, best and best.tag or APP_RELEASE) then best = rel end
 	end
 	if not best then return nil end
-	local out, name = { tag = best.tag }, "-"..edition()..".vpk"
-	for i=1, #best.files do
-		local f = best.files[i]
+	return self_files(best)
+end
+-- What a release has for the edition that is here: { tag, date, file, sha }, nil without a package that can be checked
+function self_files(rel, kind)
+	local out, name = { tag = rel.tag, date = rel.date }, "-"..(kind or edition())..".vpk"
+	for i=1, #rel.files do
+		local f = rel.files[i]
 		if f.name:sub(-#name) == name then out.file = f
 		-- the list of what is inside: its SHA-256 comes from GitHub, not from the package
 		elseif f.name:sub(-#name-10) == name..".files.txt" then out.sha = f.sha end
@@ -90,7 +94,7 @@ function self_prepare(vpk, new)
 	-- a release with the wrong number inside would be installed again at every start
 	local shared = files.read(dir.."git/shared.lua") or ""
 	local inside = shared:match('APP_RELEASE = "([^"]+)"')
-	if #rows < 20 or not inside or not release_newer(inside, APP_RELEASE) or file_size(dir.."eboot.bin") == 0 or file_size(dir.."script.lua") == 0 then return false, "git/shared.lua" end
+	if #rows < 20 or not inside or new.any and "v"..inside != new.tag or not new.any and not release_newer(inside, APP_RELEASE) or file_size(dir.."eboot.bin") == 0 or file_size(dir.."script.lua") == 0 then return false, "git/shared.lua" end
 	files.delete(UPDATES.."apply.lua")
 	files.delete(UPDATES.."files.txt")
 	files.copy(dir.."git/apply.lua", UPDATES)
@@ -166,7 +170,10 @@ function self_update(new)
 	files.mkdir(UPDATES)
 	local ok, why = fetch(new.file.url, vpk, T("RT_UP_GET",new.tag), new.file.size)
 	if not ok then
-		if why != "later" then os.message(T("RT_UP_FAILED",new.tag)) end
+		if why != "later" then
+			ini.write(__PATH_INI,"UPDATE","tried","")	-- the network, not the version: again at the next start
+			os.message(T("RT_UP_FAILED",new.tag))
+		end
 		return false
 	end
 	buttons.homepopup(0)
@@ -187,10 +194,54 @@ function self_update(new)
 		return false
 	end
 	files.delete(vpk)
+	-- a version chosen by hand stays: the newest one of today is not put back by itself, the next one is offered
+	if new.newest and new.newest != new.tag then
+		files.write(UPDATES.."bad.txt",new.newest)
+		ini.write(__PATH_INI,"UPDATE","told",new.newest)
+	else files.delete(UPDATES.."bad.txt") end
 	rt_log("update "..APP_RELEASE.." -> "..new.tag)
 	ini.write(__PATH_INI,"UPDATE","done",new.tag)
 	ui.say(T("RT_UP_DONE",new.tag),1200)
 	self_restart()
+end
+
+-- Every version that can take the place of this one. The betas before 3.0.0 have no list to be checked with
+function self_versions()
+	local list, all, kind = {}, release_read(UPDATES.."all.json"), edition()
+	for i=1, #all do
+		local v = all[i].tag:match("^v%d") and self_files(all[i],kind)
+		if v and v.sha then list[#list+1] = v end
+	end
+	table.sort(list, function (a,b) return release_newer(a.tag,b.tag) end)
+	return list
+end
+function self_change_page()
+	ui.back()
+	ui.wait(T("RT_UP_LOOK"),"AutoPlugin Rt:3",0)
+	files.delete(UPDATES.."all.json")
+	local there = wlan.isconnected() and release_ask(APP_REPO.."/"..APP_PROJECT,"releases?per_page=100","all.json")
+	local list = there and self_versions() or {}
+	files.delete(UPDATES.."all.json")
+	if #list == 0 then
+		-- without the network there is still the version before the last update, if it was kept
+		if self_can_go_back() then self_go_back() else os.message(T("RT_UP_NET")) end
+		return
+	end
+	ui.menu(T("RT_UP_CHANGE"), function ()
+		local rows = {}
+		for i=1, #list do
+			local v = list[i]
+			local here = v.tag == "v"..APP_RELEASE
+			rows[i] = { text = "AutoPlugin Rt:3  "..v.tag:sub(2), icon = ICON.install, tint = here and ui.cyan or nil,
+				desc = (v.date or "").."   "..tostring(files.sizeformat(v.file.size)), value = here and T("RT_UP_HERE") or i == 1 and T("RT_UP_NEWEST") or nil, chip = here and ui.green or i == 1 and ui.amber or nil,
+				key = T("HUB_INSTALL"), funct = not here and function ()
+					if os.message(T("RT_UP_CHANGE_ASK",v.tag:sub(2),APP_RELEASE),1) != 1 then return end
+					v.any, v.newest = true, list[1].tag
+					self_update(v)
+				end or nil }
+		end
+		return rows
+	end)
 end
 
 ------------------------------------------------------------------ the apps
@@ -292,8 +343,22 @@ end
 
 ------------------------------------------------------------------ when
 -- From the home page, now and then, until the thread has answered
-local self_seen, apps_seen = false, false
+local self_seen, apps_seen, waited = false, false, 0
+local PATIENCE = 24	-- twelve seconds of home page
 function update_poll()
+	if not self_seen and not files.exists(UPDATES.."self.txt") and wlan.isconnected() then
+		waited += 1
+		if waited == PATIENCE then -- the thread has not answered: asked from here, once
+			rt_log("nothing from the thread, at: "..tostring(files.exists(UPDATES.."thread.txt") and files.read(UPDATES.."thread.txt") or "not started"))
+			if __SELF then
+				__file = T("RT_UP_LOOK")
+				release_ask(APP_REPO.."/"..APP_PROJECT,"releases?per_page=8","self.json")
+				__file = ""
+			end
+			files.mkdir(UPDATES)
+			files.write(UPDATES.."self.txt","1")
+		end
+	end
 	if not self_seen and files.exists(UPDATES.."self.txt") then
 		self_seen = true
 		local new = __SELF and self_newest(release_read(UPDATES.."self.json"))
@@ -344,7 +409,7 @@ end
 function update_self_now()
 	ui.back()
 	ui.wait(T("RT_UP_LOOK"),"AutoPlugin Rt:3",0)
-	if not wlan.isconnected() or not release_ask(APP_REPO.."/"..APP_PROJECT,"releases?per_page=20","self.json") then os.message(T("RT_UP_NET")) return end
+	if not wlan.isconnected() or not release_ask(APP_REPO.."/"..APP_PROJECT,"releases?per_page=8","self.json") then os.message(T("RT_UP_NET")) return end
 	local new = self_newest(release_read(UPDATES.."self.json"))
 	if new then self_update(new) else os.message(T("RT_UP_NONE").."\n\nAutoPlugin Rt:3 "..APP_RELEASE) end
 end

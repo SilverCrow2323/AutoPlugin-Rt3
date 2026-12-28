@@ -9,6 +9,12 @@ Made and tested on a PS Vita 1000 (OLED), firmware 3.65 Ensō, with SD2Vita. **S
 
 Same app, same Title ID `RTAP00001`: one replaces the other. [User guide](https://github.com/SilverCrow2323/AutoPlugin-Rt3/blob/master/docs/GUIDE.md) · [Guida in italiano](https://github.com/SilverCrow2323/AutoPlugin-Rt3/blob/master/docs/GUIDA.it.md)
 
+## New in 3.1.4
+
+- The app looks for its new version at every start again. It waits for the Wi-Fi, and if the check behind it does not answer it asks from the home page.
+- Downgrade the app, in Settings & About: every build from 3.0.0 on, to download and install in place of the one in use.
+- On the home page two plates: the version of the app, and the console in use with its model and firmware. Start no longer closes the app from there.
+
 ## New in 3.1.3
 
 - The app is now called AutoPlugin Rt:3. Start animation, logos and bubble have the new name. It installs over the old one, and settings and plugins stay.

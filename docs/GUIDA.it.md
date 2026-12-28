@@ -63,7 +63,7 @@ Chiede sempre prima per i file mancanti, i nomi di sezione insoliti, un plugin c
 | Quadrato | Seleziona più voci |
 | L / R | Cambia scheda |
 | Select | Nella lista plugin, su uno installato: accende o spegne. Altrove: cerca, e la vista della lista |
-| Start | Chiude l'app |
+| Start | Chiude l'app, tranne che nella pagina principale: lì si esce con il tasto indietro |
 
 La barra in basso mostra sempre i tasti validi nella pagina. Se qualcosa nel config è cambiato, la console si riavvia quando chiudi l'app.
 

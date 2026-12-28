@@ -35,7 +35,7 @@ function menu_gral()
 		ui.read()
 		if calm > 0 then calm -= 1 end
 
-		ui.home_header("v"..APP_RELEASE, hw.model().."   "..__VERSION)
+		ui.home_header()
 
 		local news = tonumber(cont_global:get())
 		if ui.layout == "list" then
@@ -111,7 +111,7 @@ function menu_gral()
 			lab_poll()
 		end
 
-		local opened = lab_keys()
+		lab_keys()
 		if news > 0 and not asked and __UPDATE == 1 then
 			asked = true
 			psvita_plugins_online()
@@ -144,7 +144,7 @@ function menu_gral()
 			lab_page({ x = 640, y = 466, w = 300, h = 34, paint = ui.back })
 			calm = 45
 		end
-		if buttons.start and not opened then exit_bye_bye() end
+		-- Start does nothing here: it closes the app from the other pages, and here the back button does
 		vol_mp3()
 	end
 end

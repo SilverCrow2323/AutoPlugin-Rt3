@@ -44,7 +44,7 @@ function release_read(path)
 		if not b then break end
 		local stop = text:find('"tag_name":', b, true) or #text+1
 		local chunk = text:sub(b, stop-1)
-		local rel = { tag = tag, pre = chunk:match('"prerelease":%s*(%a+)') == "true", files = {} }
+		local rel = { tag = tag, pre = chunk:match('"prerelease":%s*(%a+)') == "true", date = chunk:match('"published_at":%s*"(%d+%-%d+%-%d+)'), files = {} }
 		local from = 1
 		while true do
 			local s, e, url = chunk:find('"browser_download_url":%s*"([^"]+)"', from)
@@ -59,7 +59,7 @@ function release_read(path)
 	return list
 end
 
--- what: "releases?per_page=20" or "releases/latest"
+-- what: "releases?per_page=8" or "releases/latest"
 function release_ask(repo, what, name)
 	files.mkdir(UPDATES)
 	files.delete(UPDATES..name)

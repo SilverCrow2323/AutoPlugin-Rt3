@@ -39,8 +39,12 @@ PLUGINS_PORT = channel.new("PLUGINS_PORT")
 cont_global = atomic.new(0)
 PLUGINS_PORT:push(cont_global)
 NET_BACK, NET_FRONT = atomic.new(0), atomic.new(0)	-- who is using the network: see scripts/net.lua
-channel.new("NET_BACK"):push(NET_BACK)	-- one box each: the order cannot be mistaken
-channel.new("NET_FRONT"):push(NET_FRONT)
+-- one box each: the order cannot be mistaken. They have a name of their own because a box that nobody holds can be
+-- thrown away before the thread opens it, and then the thread waits for ever
+BACK_PORT, FRONT_PORT = channel.new("NET_BACK"), channel.new("NET_FRONT")
+BACK_PORT:push(NET_BACK)
+FRONT_PORT:push(NET_FRONT)
+files.delete("ux0:data/AUTOPLUGRT/updates/thread.txt")
 dofile("scripts/net.lua")
 net_guard(NET_FRONT,NET_BACK)
 THIDS = thread.new("scripts/thread/thread_plugins.lua")
