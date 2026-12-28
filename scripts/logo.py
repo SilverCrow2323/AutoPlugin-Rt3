@@ -1,5 +1,5 @@
 """Draws the titles, icons and SPDW Factory labels of this project: scripts/logo.py   (pip install cairosvg pillow)
-Output: docs/logo (SVG and PNG, transparent) and the 160x160 icons of the Rt:Newsletter in AUTOPLUG2/news/images."""
+Output: docs/logo (SVG and PNG, transparent), and in the app the bubble, the LiveArea and the icons of Rt:Newsletter."""
 import io
 import pathlib
 
@@ -9,7 +9,7 @@ from PIL import Image
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 OUT = ROOT / "docs/logo"
 WHITE, BLACK, INK = "#ffffff", "#000000", "#0a0f1c"
-MINT, MAGENTA, VIOLET, AMBER = "#12e0b4", "#ff35c8", "#8c7bff", "#ffab2e"
+MINT, MAGENTA, VIOLET, AMBER, TEAL = "#12e0b4", "#ff35c8", "#8c7bff", "#ffab2e", "#1aa8ae"
 
 # ---- letters: centre lines on a height of 100, width and path
 G = {
@@ -117,6 +117,7 @@ ART = {
                  ("M74 136V148M112 136V148", None, WHITE, 6), (box(58, 148, 70, 26, 8), WHITE, None, 0), (box(68, 156, 12, 10, 2) + box(87, 156, 12, 10, 2) + box(106, 156, 12, 10, 2), INK, None, 0)],
     "rtlivearea": [(box(12, 34, 176, 132, 22), "#221c4d", VIOLET, 11), (box(36, 56, 82, 40, 9), WHITE, None, 0), (circle(148, 76, 17), MINT, None, 0),
                    (circle(54, 126, 17), VIOLET, None, 0), (circle(100, 126, 17), MAGENTA, None, 0), (circle(146, 126, 17), WHITE, None, 0)],
+    "kodi": [(box(14, 28, 172, 118, 20), "#0c3a42", TEAL, 11), ("M84 62V112L128 87Z", WHITE, WHITE, 8), ("M100 150V172M64 174H136", None, TEAL, 11)],
     "settingsdeploy": [(gear(100, 100, 70, 92, 8), "#4a2f08", AMBER, 11), (circle(100, 100, 45), INK, None, 0), ("M100 128V80M78 98L100 74L122 98", None, WHITE, 14)],
 }
 
@@ -152,13 +153,45 @@ def title(name, picture, parts, h=150, size=232):
          + art(picture, 84, (H - size) / 2, size, 10), W * 2)
 
 
+def three(x, y, h, w, ghost):
+    t, _ = text("3", x, y, h, w, 0, WHITE, 12)
+    return draw(shift(t, -ghost, 0, MAGENTA) + shift(t, ghost, 0, MINT) + t, ghost + 1)
+
+
+NIGHT = ('<defs><linearGradient id="p" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0b1020"/>'
+         '<stop offset="1" stop-color="#16243f"/></linearGradient></defs>')
+
+
 def icon(name, color):
-    c = 34  # a dark plate with cut corners, like the frame of the app's icon
+    c = 34  # a dark plate with cut corners
     plate = f"M{c + 8} 8H{248 - c}L248 {c + 8}V{248 - c}L{248 - c} 248H{c + 8}L8 {248 - c}V{c + 8}Z"
-    body = (f'<defs><linearGradient id="p" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0b1020"/><stop offset="1" stop-color="#16243f"/></linearGradient></defs>'
-            f'<path d="{plate}" fill="url(#p)" stroke="{BLACK}" stroke-width="16" stroke-linejoin="round"/>'
-            f'<path d="{plate}" fill="url(#p)" stroke="{color}" stroke-width="8" stroke-linejoin="round"/>' + art(name, 34, 34, 188, 0))
-    save("icon-" + name, 256, 256, body, 512)
+    inside = art("autoplugin", 24, 24, 168, 0) + three(120, 112, 108, 22, 5) if name == "autoplugin" else art(name, 34, 34, 188, 0)
+    save("icon-" + name, 256, 256, NIGHT + f'<path d="{plate}" fill="url(#p)" stroke="{BLACK}" stroke-width="16" stroke-linejoin="round"/>'
+         f'<path d="{plate}" fill="url(#p)" stroke="{color}" stroke-width="8" stroke-linejoin="round"/>' + inside, 512)
+
+
+def app():
+    """The Vita wants pictures with a palette. It cuts the bubble round, so its frame is a ring."""
+    def indexed(svg, w, h, path):
+        im = Image.open(io.BytesIO(cairosvg.svg2png(svg.encode(), output_width=w * 2))).convert("RGB").resize((w, h), Image.LANCZOS)
+        # the few pixels of a strong colour would be lost: the palette sees them larger
+        sample = Image.new("RGB", (w, h + 60))
+        sample.paste(im, (0, 0))
+        for n, c in enumerate((MAGENTA, MINT, WHITE, BLACK, "#0d5c58")):
+            sample.paste(c, (n * w // 5, h, (n + 1) * w // 5, h + 60))
+        im.quantize(palette=sample.quantize(256), dither=Image.FLOYDSTEINBERG).save(ROOT / "AUTOPLUG2/sce_sys" / path, optimize=True)
+
+    head = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {} {}">'
+    indexed(head.format(256, 256) + NIGHT + '<rect width="256" height="256" fill="url(#p)"/>'
+            f'<circle cx="128" cy="128" r="119" fill="none" stroke="{MAGENTA}" stroke-width="10"/>'
+            + art("autoplugin", 40, 38, 146, 0) + three(120, 108, 100, 21, 5) + "</svg>", 128, 128, "icon0.png")
+    grid = "".join(f"M{x} 0V500" for x in range(0, 841, 40)) + "".join(f"M0 {y}H840" for y in range(0, 501, 40))
+    logo = (OUT / "autoplugin-rt.svg").read_text()
+    box_ = logo.split('viewBox="0 0 ')[1].split('"')[0].split()
+    k = 740 / float(box_[0])
+    inner = logo[logo.index(">") + 1:logo.rindex("</svg>")]
+    indexed(head.format(840, 500) + NIGHT + f'<rect width="840" height="500" fill="url(#p)"/><path d="{grid}" stroke="{MINT}" stroke-opacity=".07" fill="none"/>'
+            f'<g transform="translate(50 34) scale({k:.4f})">{inner}</g></svg>', 840, 500, "livearea/contents/bg0.png")
 
 
 def labels(name, color):
@@ -189,6 +222,12 @@ def main():
         im = Image.open(OUT / f"icon-{name}.png").convert("RGBA").resize((160, 160), Image.LANCZOS)
         im.save(ROOT / f"AUTOPLUG2/news/images/{name}.png")
     labels("autoplugin", MAGENTA)
+    icon("autoplugin", MAGENTA)
+    icon("kodi", TEAL)
+    app()
+    for src, size, dst in (("autoplugin", 160, "news/images/app.png"), ("kodi", 80, "imgs/apps/SPDWKODI1.png")):
+        im = Image.open(OUT / f"icon-{src}.png").convert("RGBA").resize((size, size), Image.LANCZOS)
+        im.save(ROOT / "AUTOPLUG2" / dst)
 
 
 main()
