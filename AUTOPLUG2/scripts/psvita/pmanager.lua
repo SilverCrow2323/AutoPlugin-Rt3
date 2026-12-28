@@ -77,12 +77,22 @@ function plugin_name_of(path)
 	local known = catalogue_name(files.nopath(path):lower())
 	return known and plugin_title(known) or files.nopath(path), known
 end
+-- The title of a game or an app, read once
+local titles = nil
+function game_title_of(id)
+	if not titles then
+		titles = {}
+		local all = game.list(__GAME_LIST_APP) or {}
+		for i=1, #all do if all[i].id then titles[all[i].id:upper()] = all[i].title end end
+	end
+	return titles[id:upper()]
+end
 -- What a section of config.txt is for, beside its name
 function section_name(id)
 	local up = id:upper()
 	if up == "KERNEL" then return "*KERNEL" elseif up == "MAIN" then return "*main  -  LiveArea" elseif up == "ALL" then return "*ALL" end
 	if up == "NPXS10015" then return "*NPXS10015  -  "..T("RT_SEC_SETTINGS") end
-	local name = game_title_of and game_title_of(id)
+	local name = game_title_of(id)
 	return "*"..id..(name and "  -  "..name or "")
 end
 

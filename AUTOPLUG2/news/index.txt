@@ -1,3 +1,4 @@
+3.1.2|2026-12-28|1|news/images/app.png|APP
 3.1.1|2026-12-28|1|news/images/app.png|APP
 rtlivearea-2.2.1|2026-12-28|1|news/images/rtlivearea.png|LAB
 zeppelin-2.0.1|2026-12-28|1|news/images/zeppelin.png|PLUGIN

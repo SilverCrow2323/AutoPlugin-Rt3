@@ -6,7 +6,7 @@
 sfx = { level = 0 }
 local VOLUME = { 25, 50, 85 }
 local NAMES = { "move", "ok", "back", "tap", "done" }
-local list, calm = nil, 0
+local list, calm, other = nil, 0, nil
 
 -- A sound that does not work must never stop a page
 local function try(f, ...)
@@ -24,9 +24,12 @@ function sfx.set(level)
 	for _, s in pairs(list) do try(s.vol,s,VOLUME[sfx.level]) end
 end
 
+-- A page with sounds of its own, also when the usual ones are off. nil: back to the usual ones
+function sfx.wear(sounds) other = sounds end
+
 -- channel 1 is the music of the user
 function sfx.play(name)
-	local s = sfx.level > 0 and list and list[name]
+	local s = other and other[name] or not other and sfx.level > 0 and list and list[name]
 	if not s then return end
 	try(s.stop,s)
 	try(s.play,s,name == "done" and 3 or 2)
@@ -35,7 +38,7 @@ end
 local real_read = buttons.read
 function buttons.read(...)
 	local r = real_read(...)
-	if sfx.level > 0 then
+	if sfx.level > 0 or other then
 		local up = buttons.released
 		if calm > 0 then calm -= 1 end
 		if buttons.accept then sfx.play("ok")

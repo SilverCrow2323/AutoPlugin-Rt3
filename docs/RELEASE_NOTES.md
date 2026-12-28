@@ -9,6 +9,12 @@ Made and tested on a PS Vita 1000 (OLED), firmware 3.65 Ensō, with SD2Vita. **S
 
 Same app, same Title ID `RTAP00001`: one replaces the other. [User guide](https://github.com/SilverCrow2323/AutoPlugin-Rt3/blob/master/docs/GUIDE.md) · [Guida in italiano](https://github.com/SilverCrow2323/AutoPlugin-Rt3/blob/master/docs/GUIDA.it.md)
 
+## New in 3.1.2
+
+- Pages scroll more smoothly: they no longer read files from the memory at every frame.
+- Settings & About opens faster: it no longer opens hundreds of files to count them.
+- The plugin manager shows the title of each game again beside its section.
+
 ## Fixed in 3.1.1
 
 - A folder of plugins asks about unsaved changes only if you changed something.

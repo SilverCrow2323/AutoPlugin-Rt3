@@ -123,41 +123,103 @@ LAB_SUM = 441649
 
 -- The panel at the top right: in from the side, a while there, out again
 local LONG = 210
+local ART = "imgs/lab/"
 function lab_paint()
 	if not since then return end
 	since += 1
 	if since > LONG then since = nil return end
-	local w, h, y = 430, 92, 62
+	local w, h, y = 446, 96, 60
 	local go = math.min(since/12,1,(LONG-since)/12)
-	local x = math.floor(960-(w+16)*go)
+	local x = math.floor(960-(w+8)*go)
 	local beat = 0.5+0.5*math.sin(since*0.45)
 	ui.box(x,y,w,h)
-	for i=1, 4 do	-- an aura that breathes
-		local r = i*4+math.floor(beat*6)
-		draw.rect(x-r,y-r,w+r*2,h+r*2,color.new(255,190-i*28,24,150-i*30))
-	end
-	draw.gradrect(x,y,w,h,color.new(70,24,0),color.new(20,8,0),color.new(110,46,0),color.new(24,8,0))
-	draw.fillrect(x,y,6,h,GOLD)
-	draw.rect(x,y,w,h,beat > 0.5 and GOLD or FIRE)
+	local plate = ui.picture(ART.."toast.png",w,h)
+	if plate then plate:blit(x,y) else draw.fillrect(x,y,w,h,color.new(70,24,0)) end
 	-- sparks along the edge, always the same ones for the same frame
 	for i=1, 7 do
-		local sx = x+(since*(5+i)+i*61) % w
+		local sx = x+20+(since*(5+i)+i*61) % (w-40)
 		local top = i % 2 == 0
-		draw.line(sx,top and y or y+h,sx+7,top and y-9 or y+h+9,GOLD)
+		draw.line(sx,top and y or y+h,sx+7,top and y-9 or y+h+9,beat > 0.5 and GOLD or FIRE)
 		draw.line(sx+7,top and y-9 or y+h+9,sx+3,top and y-15 or y+h+15,GOLD)
 	end
 	local title = L("PIENO POTENZIALE SBLOCCATO!!","FULL POTENTIAL UNLEASHED!!")
-	screen.print(x+26,y+18,title,ui.fit_width(title,1.3,w-44),FIRE,0x0,__ALEFT,w-36)	-- its glow
-	screen.print(x+24,y+16,title,ui.fit_width(title,1.3,w-44),GOLD,0x0,__ALEFT,w-36)
+	local size = ui.fit_width(title,1.3,w-76)
+	screen.print(x+36,y+21,title,size,FIRE,0x0,__ALEFT,w-70)	-- its glow
+	screen.print(x+34,y+19,title,size,GOLD,0x0,__ALEFT,w-70)
 	local under = L("Livello fuori scala!  Premi R","Off the scale!  Press R")
-	screen.print(x+24,y+56,under,ui.fit_width(under,0.9,w-40),ui.text,0x0,__ALEFT,w-36)
+	screen.print(x+30,y+58,under,ui.fit_width(under,0.9,w-76),color.white,0x0,__ALEFT,w-70)
+end
+
+---------------------------------------------------------------- its own look
+-- While these pages are open everything drawn by the others wears it too: rows, windows, waits
+local SOUNDS = { move = "nav", ok = "confirm", tap = "nav", back = "close", open = "open" }
+local worn, voices = nil, nil
+local function wear()
+	if worn then return end
+	worn = {}
+	local new = {
+		cyan = GOLD, magenta = FIRE, panel = color.new(10,10,40,225), line = color.new(96,100,220,150), sel = color.new(150,52,20,170),
+		dim = color.new(176,178,220), text = color.new(255,250,240),
+		back = function () local img = ui.picture(ART.."back.png",960,544) if img then img:blit(0,0) end end,
+		header = function (title, right)
+			ui.back()
+			draw.gradrect(0,0,960,58,color.new(6,6,30,230),color.new(40,14,50,230),color.new(6,6,30,150),color.new(90,34,20,170))
+			draw.fillrect(0,58,960,2,FIRE)
+			local logo = ui.picture(ART.."small.png",300,58)
+			if logo then logo:blit(6,0) end
+			local rw = right and screen.textwidth(right,0.85)+20 or 0
+			screen.print(940-rw,20,title,ui.fit_width(title,1.05,600-rw),GOLD,0x0,__ARIGHT,600-rw)
+			if right then screen.print(940,22,right,0.85,color.white,0x0,__ARIGHT) end
+		end,
+	}
+	for k, v in pairs(new) do worn[k] = ui[k] ui[k] = v end
+	if get("sounds","1") != "1" then return end
+	if not voices then
+		voices = {}
+		for k, name in pairs(SOUNDS) do -- one's own, when there are
+			local mine = DIR.."sfx/"..name..".wav"
+			local able, s = pcall(sound.load,files.exists(mine) and mine or "resources/sfx/lab_"..name..".wav")
+			if able and s then pcall(s.vol,s,80) voices[k] = s end
+		end
+	end
+	sfx.wear(voices)
+	sfx.play("open")
+end
+local function undress()
+	if not worn then return end
+	for k, v in pairs(worn) do ui[k] = v end
+	worn = nil
+	sfx.wear(nil)
 end
 
 ---------------------------------------------------------------- installing
 local function said(it, text) os.message(it.title.."  "..it.v.."\n\n"..text) end
+-- Every file and every line it is made of, and whether they are where they should be
+function lab_parts(it)
+	local parts, good = {}, 0
+	for i=1, #it.files do
+		local f = it.files[i]
+		local name = files.nopath(f.name)
+		parts[#parts+1] = { name = name, at = f.to, good = files.exists(f.to..name) and file_size(f.to..name) == f.size }
+	end
+	for i=1, #it.lines do
+		local l = it.lines[i]
+		parts[#parts+1] = { name = "*"..l.section, at = l.path, good = tai.find(l.section,l.path) != nil }
+	end
+	for i=1, #parts do if parts[i].good then good += 1 end end
+	return parts, good
+end
 -- All the files first, each one checked, and only then the console is touched
 function lab_install(it)
 	if it.bad then said(it,L("Questa scheda ha bisogno di una versione più nuova dell'app.","This one needs a newer version of the app.")) return false end
+	for i=1, #plugins do -- made for the same firmwares as the plugin it takes the place of
+		local p = plugins[i]
+		if it.key != "" and p.KEY == it.key and p.fw then
+			local right = false
+			for n=1, #p.fw do right = right or p.fw[n] == __VERSION end
+			if not right then said(it,T("HUB_ONLY_FW",table.concat(p.fw," / "),__VERSION)) return false end
+		end
+	end
 	if not wlan.isconnected() then os.message(T("UPDATE_WIFI_IS_ON")) return false end
 	local tmp = DIR.."tmp/"
 	files.delete(tmp)
@@ -181,7 +243,14 @@ function lab_install(it)
 	files.delete(tmp)
 	if bad then said(it,L("Non riuscito: ","It did not work: ")..bad) return false end
 	for i=1, #it.lines do plugin_put_line(it.lines[i].section,it.lines[i].path) end
-	if #it.lines > 0 then tai.sync() change = true end
+	if #it.lines > 0 then tai.sync() end
+	change = true
+	local parts, good = lab_parts(it)
+	if good < #parts then
+		for i=1, #parts do if not parts[i].good then bad = (bad and bad..", " or "")..parts[i].name end end
+		said(it,L("Mancano dei pezzi: ","Some parts are missing: ")..bad)
+		return false
+	end
 	local first = it.files[1]
 	if first then put("file_"..it.id,first.to..files.nopath(first.name).."|"..first.size) end
 	put("has_"..it.id,it.code)
@@ -214,18 +283,37 @@ function lab_remove(it)
 	return plugins_installation(obj,{ quiet = true, app = false })
 end
 
-local function page(it, from)
+local function restart(it, text)
+	if os.message(it.title.."  "..it.v.."\n\n"..text.."\n\n"..L("Riavviare adesso?","Restart now?"),1) == 1 then exit_bye_bye() end
+end
+local function parts_page(it)
+	ui.menu(L("Componenti","Parts"),function ()
+		local rows, parts = {}, lab_parts(it)
+		for i=1, #parts do
+			local p = parts[i]
+			rows[i] = { text = p.name, desc = p.at, icon = ICON.files, value = p.good and "OK" or L("Manca","Missing"), chip = p.good and ui.green or ui.red }
+		end
+		return rows
+	end)
+end
+local function page(it)
 	ui.menu(it.title.."  "..it.v,function ()
 		local has, rows = lab_has(it), {}
-		if has < it.code then
-			rows[#rows+1] = { text = has > 0 and L("Aggiorna","Update") or L("Installa","Install"), tint = ui.cyan, icon = ICON.install, desc = L("È una prova: può non funzionare. Dopo, da qui si torna alla versione normale.","It is a test: it may not work. Afterwards you can go back from here."), funct = function ()
-				if os.message(it.title.."  "..it.v.."\n\n"..L("È una versione di prova. Installarla?","This is a test version. Install it?"),1) == 1 and lab_install(it) then said(it,L("Installato. Riavvia la Vita quando esci dall'app.","Installed. Restart the Vita when you leave the app.")) end
+		local parts, good = lab_parts(it)
+		local whole_it = has >= it.code and good == #parts
+		if whole_it then rows[#rows+1] = { text = L("Installato","Installed"), icon = ICON.install, tint = ui.green, desc = it.v }
+		else
+			rows[#rows+1] = { text = has == 0 and L("Scarica e installa","Download and install") or has < it.code and L("Scarica e aggiorna","Download and update") or L("Rimetti i pezzi che mancano","Put back what is missing"), tint = GOLD, icon = ICON.install, desc = L("È una prova: può non funzionare. Dopo, da qui si torna alla versione normale.","It is a test: it may not work. Afterwards you can go back from here."), funct = function ()
+				if os.message(it.title.."  "..it.v.."\n\n"..L("È una versione di prova. Installarla?","This is a test version. Install it?"),1) == 1 and lab_install(it) then
+					restart(it,L("Installato: ","Installed: ")..#parts.." / "..#parts..L(" componenti al loro posto."," parts in their place."))
+				end
 			end }
-		else rows[#rows+1] = { text = L("Installato","Installed"), icon = ICON.install, tint = ui.green, desc = it.v } end
+		end
+		if #parts > 0 then rows[#rows+1] = { text = L("Componenti","Parts"), icon = ICON.files, value = good.." / "..#parts, chip = good == #parts and ui.green or has > 0 and ui.red or nil, desc = L("File e righe di config.txt di cui è fatta","Its files and its lines in config.txt"), funct = function () parts_page(it) end } end
 		if has > 0 then
 			rows[#rows+1] = { text = usual(it) and L("Torna alla versione normale","Back to the normal version") or L("Togli","Remove"), icon = ICON.install, desc = usual(it) and plugin_title(usual(it)).."  "..(usual(it).v or "") or nil, funct = function ()
 				if os.message(it.title.."?",1) != 1 then return end
-				said(it,lab_remove(it) and L("Fatto. Riavvia la Vita.","Done. Restart the Vita.") or L("Non riuscito.","It did not work."))
+				if lab_remove(it) then restart(it,L("Fatto.","Done.")) else said(it,L("Non riuscito.","It did not work.")) end
 			end }
 		end
 		local text = __LANG == "ITALIAN" and #it.own > 0 and it.own or it.text
@@ -248,9 +336,9 @@ local function pictures()
 		end
 	end
 end
-function lab_page(from)
+local HIGH = 134
+local function pages()
 	local name = L("Laboratorio","The Lab")
-	if from and from.paint then ui.zoom(from,name) end
 	ui.back()
 	message_wait()
 	local before = onNetGetFile
@@ -262,29 +350,34 @@ function lab_page(from)
 	local limit, scroll = 3, newScroll(lab_list(),3)
 	buttons.interval(10,6)
 	local function paint()
-		ui.header(name,scroll.sel.." / "..#list)
+		ui.back()
+		local logo = ui.picture(ART.."title.png",470,92)
+		if logo then logo:blit(8,2) end
+		screen.print(936,28,name,1.1,GOLD,0x0,__ARIGHT,420)
+		screen.print(936,58,"SPDW Factory   "..scroll.sel.." / "..#list,0.8,color.white,0x0,__ARIGHT,420)
 		for i=scroll.ini, scroll.lim do
 			local it = list[i]
 			if it then
-				local y, on = 58+(i-scroll.ini)*146, i == scroll.sel
-				draw.fillrect(20,y,908,138,on and ui.sel or ui.panel)
-				ui.frame(20,y,908,138,on and GOLD or ui.line)
+				local y, on = 98+(i-scroll.ini)*HIGH, i == scroll.sel
+				ui.box(14,y,916,124)
+				local plate = ui.picture(ART..(on and "row_on.png" or "row.png"),916,124)
+				if plate then plate:blit(14,y) end
 				local pic = picture(it)
-				if pic then pic:blit(34,y+18) end
+				if pic then pic:blit(46,y+11) end
 				local has = lab_has(it)
 				local state = due(it) and T("RT_TO_UPDATE") or has > 0 and L("Installato","Installed") or (tonumber(get("seen_"..it.id,"0")) or 0) < it.code and T("RT_NEWS_NEW") or ""
 				local sw = state != "" and screen.textwidth(state,0.75)+20 or 0
 				if sw > 0 then
-					draw.fillrect(916-sw,y+12,sw,22,due(it) and GOLD or has > 0 and ui.green or ui.magenta)
-					screen.print(916-sw/2,y+15,state,0.75,color.black,0x0,__ACENTER)
+					draw.fillrect(902-sw,y+20,sw,22,due(it) and GOLD or has > 0 and ui.green or FIRE)
+					screen.print(902-sw/2,y+23,state,0.75,color.black,0x0,__ACENTER)
 				end
-				screen.print(232,y+12,it.title,ui.fit_width(it.title,1.15,660-sw),on and GOLD or ui.text,0x0,__ALEFT,660-sw)
-				screen.print(232,y+42,it.v.."   "..it.date,ui.fit(0.8),ui.cyan,0x0,__ALEFT,660)
+				screen.print(244,y+20,it.title,ui.fit_width(it.title,1.15,630-sw),on and GOLD or ui.text,0x0,__ALEFT,630-sw)
+				screen.print(244,y+46,it.v.."   "..it.date,ui.fit(0.75),on and color.white or ui.dim,0x0,__ALEFT,630)
 				local text = __LANG == "ITALIAN" and #it.own > 0 and it.own or it.text
-				ui.wrap(232,y+70,text[1] or "",ui.fit(0.85),ui.text,__ALEFT,670,2)
+				ui.wrap(244,y+70,text[1] or "",ui.fit(0.8),ui.text,__ALEFT,640,2)
 			end
 		end
-		ui.scrollbar(58,limit*146,scroll,limit)
+		ui.scrollbar(98,limit*HIGH,scroll,limit)
 		ui.footer({ {scancel,T("STRING_BACK")}, {saccept,T("RT_OPEN")} },T("STRING_CLOSE"))
 	end
 	while true do
@@ -294,7 +387,7 @@ function lab_page(from)
 		if ui.up() then scroll:up() end
 		if ui.down() then scroll:down() end
 		if ui.cancel() then break end
-		if buttons.start then exit_bye_bye() end
+		if buttons.start then undress() exit_bye_bye() end
 		if buttons.accept and list[scroll.sel] then
 			page(list[scroll.sel])
 			buttons.interval(10,6)
@@ -304,18 +397,19 @@ function lab_page(from)
 	for i=1, #list do put("seen_"..list[i].id,list[i].code) end
 	fresh = nil
 end
+function lab_page(from)
+	if from and from.paint then ui.zoom(from,L("Laboratorio","The Lab")) end
+	wear()
+	local able, why = pcall(pages)
+	undress()
+	if not able then error(why,0) end
+end
 
--- The thread has another list: those already on the console are offered, as for any plugin
+-- The thread has another list: the number beside R says so. Nothing here is ever installed by itself
 function lab_poll()
 	if not lab_open() or not files.exists(UPDATES.."lab.txt") then return end
 	files.delete(UPDATES.."lab.txt")
 	list, fresh = nil, nil
-	for i=1, #lab_list() do
-		local it = list[i]
-		if due(it) and os.message(T("HUB_UPDATE_INSTALLED",1).."\n\n"..it.title.."  "..it.v,1) == 1 and lab_install(it) then
-			said(it,L("Installato. Riavvia la Vita quando esci dall'app.","Installed. Restart the Vita when you leave the app."))
-		end
-	end
 end
 
 -- The rows for Settings & About, none while it is closed
@@ -323,6 +417,7 @@ function lab_rows(rows)
 	if not lab_open() then return end
 	rows[#rows+1] = { head = L("Pieno potenziale","Full Potential"), icon = ICON.options }
 	rows[#rows+1] = { text = L("Potenziale sbloccato","Potential unleashed"), desc = L("Spento, questa sezione sparisce.","Off, this section goes away."), on = true, funct = function () put("open","0") end }
-	rows[#rows+1] = { text = L("Cerca le prove all'avvio","Look for tests at start"), desc = L("Avvisa quando c'è una prova nuova di quelle installate.","Says when one of those installed has a newer test."), on = get("look","1") == "1", funct = function () put("look",get("look","1") == "1" and "0" or "1") end }
+	rows[#rows+1] = { text = L("Cerca le prove all'avvio","Look for tests at start"), desc = L("Mostra un numero accanto a R. Scaricare e installare resta a mano.","Shows a number beside R. Downloading and installing stay by hand."), on = get("look","1") == "1", funct = function () put("look",get("look","1") == "1" and "0" or "1") end }
+	rows[#rows+1] = { text = L("Suoni della schermata","Sounds of the page"), desc = L("Anche se quelli dell'app sono spenti.","Also when those of the app are off."), on = get("sounds","1") == "1", funct = function () put("sounds",get("sounds","1") == "1" and "0" or "1") end }
 	rows[#rows+1] = { text = L("Laboratorio","The Lab"), desc = L("Anteprime e materiale extra. Anche con R nella pagina principale.","Previews and extra material. Also with R on the home page."), value = tostring(#lab_list()), funct = function (_, from) lab_page(from) end }
 end
