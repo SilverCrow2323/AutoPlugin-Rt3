@@ -84,15 +84,19 @@ end
 
 ------------------------------------------------------------------ all of them
 -- How many are here, how many there are, and the bytes that are missing
+-- Only names: a file with the wrong size never gets into these folders
+local function names_in(dir)
+	local out, list = {}, files.exists(dir) and files.list(dir) or {}
+	for i=1, #(list or {}) do if list[i].name then out[list[i].name:lower()] = true end end
+	return out
+end
 function assets_count()
-	local here, total, bytes = 0, 0, 0
-	local all, n = 0, 0
-	for _ in pairs(FILES) do all += 1 end
+	local here, total, bytes, dirs = 0, 0, 0, {}
 	for rel, size in pairs(FILES) do
-		n += 1
-		ui.tick(n,all)
+		local dir = files.nofile(rel)
+		if not dirs[dir] then dirs[dir] = names_in("resources/"..dir) end
 		total += 1
-		if asset_here(rel) then here += 1 else bytes += size end
+		if dirs[dir][files.nopath(rel):lower()] then here += 1 else bytes += size end
 	end
 	return here, total, bytes
 end

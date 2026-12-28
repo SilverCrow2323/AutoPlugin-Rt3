@@ -45,7 +45,24 @@ ui.size = 110
 local real_print, real_width, real_flip = screen.print, screen.textwidth, screen.flip
 -- a little more than the engine says: some fonts are drawn wider than they are measured
 local SAFE = 1.04
-function screen.textwidth(text, size) return real_width(tostring(text), (size or 1)*ui.size/100)*SAFE end
+-- The engine measures a text letter by letter, and pages ask for the same ones at every frame
+local widths, nwidths = {}, 0
+function screen.textwidth(text, size)
+	text, size = tostring(text), (size or 1)*ui.size/100
+	local of = widths[size]
+	if not of then of = {} widths[size] = of end
+	local w = of[text]
+	if not w then
+		if nwidths > 900 then
+			widths, nwidths, of = {}, 0, {}
+			widths[size] = of
+		end
+		w = real_width(text,size)*SAFE
+		of[text] = w
+		nwidths += 1
+	end
+	return w
+end
 
 -- The windows drawn in this frame: every text stays inside the last one drawn around it, or inside the screen
 local boxes, nboxes = {}, 0
@@ -77,8 +94,9 @@ end
 -- Text cut to a width, remembered because it is asked again at every frame
 local cuts, ncuts = {}, 0
 local function cut(text, size, width)
-	local key = size.."|"..width.."|"..ui.size.."|"..text
-	if cuts[key] then return cuts[key] end
+	local key = width*65536+size*ui.size
+	local of = cuts[key]
+	if of and of[text] then return of[text] end
 	local out = text
 	if screen.textwidth(out,size) > width then
 		local letters = {}
@@ -90,8 +108,9 @@ local function cut(text, size, width)
 		end
 		out = table.concat(letters,"",1,lo).."..."
 	end
-	if ncuts > 400 then cuts, ncuts = {}, 0 end
-	cuts[key] = out
+	if ncuts > 400 then cuts, ncuts, of = {}, 0, nil end
+	if not of then of = {} cuts[key] = of end
+	of[text] = out
 	ncuts += 1
 	return out
 end
@@ -99,14 +118,22 @@ end
 -- The size, not under 80 %, at which a text stays in a width
 local sizes, nsizes = {}, 0
 local function fits(text, size, width)
-	local key = size.."|"..width.."|"..ui.size.."|"..text
-	if not sizes[key] then
-		if nsizes > 400 then sizes, nsizes = {}, 0 end
+	local key = width*65536+size*ui.size
+	local of = sizes[key]
+	if not of or not of[text] then
+		if nsizes > 400 then sizes, nsizes, of = {}, 0, nil end
+		if not of then of = {} sizes[key] = of end
 		local w = screen.textwidth(text,size)
-		sizes[key] = w > width and math.max(size*width/w,size*0.8) or size
+		of[text] = w > width and math.max(size*width/w,size*0.8) or size
 		nsizes += 1
 	end
-	return sizes[key]
+	return of[text]
+end
+-- Another font: everything has other measures
+local real_font = font.setdefault
+function font.setdefault(...)
+	widths, nwidths, cuts, ncuts, sizes, nsizes = {}, 0, {}, 0, {}, 0
+	return real_font(...)
 end
 
 function screen.print(x, y, text, size, tint, shadow, align, width)
@@ -790,6 +817,7 @@ end
 
 -- Pictures are read once and only when they come on screen
 local pictures, npictures = {}, 0
+function ui.picture_forget(path, w) pictures[path..w] = nil end	-- it has been downloaded, or is another one
 function ui.picture(path, w, h)
 	local key = path..w
 	if pictures[key] == nil then

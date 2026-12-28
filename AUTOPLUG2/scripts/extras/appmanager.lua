@@ -32,12 +32,16 @@ local function free_space(mem)
 	return info and tonumber(info.free) or nil
 end
 
-function am_memories()
+-- Shown at every frame, asked to the console every two seconds
+local memories, asked_at = nil, 0
+function am_memories(now)
+	if memories and not now and os.clock()-asked_at < 2 and os.clock() >= asked_at then return memories end
 	local list = {}
 	for i=1, #MEMORIES do
 		local free = free_space(MEMORIES[i])
 		if free then list[#list+1] = { name = MEMORIES[i], free = free } end
 	end
+	memories, asked_at = list, os.clock()
 	return list
 end
 
@@ -342,7 +346,7 @@ function am_make_vpk(a, mem)
 end
 
 local function pick_memory(a, title, but)
-	local options, list = {}, am_memories()
+	local options, list = {}, am_memories(true)
 	for i=1, #list do
 		if list[i].name != but then options[#options+1] = { text = list[i].name, value = T("RT_AM_FREE",am_text(list[i].free)), mem = list[i].name, free = list[i].free } end
 	end

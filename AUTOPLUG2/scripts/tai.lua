@@ -220,12 +220,23 @@ function tai.find(id, path)
 	return nil
 end
 
+-- Every page asks for hundreds of names: they are put in order once for each version of the list
+local names, names_of = {}, nil
 function tai.findALL(path)
-	local ids = {}
-	for id in pairs(tai.gameid) do
-		local index = tai.find(id, path)
-		if index then ids[#ids+1] = { section = id, index = index } end
+	if not path then return {} end
+	if names_of != tai.gameid then
+		names, names_of = {}, tai.gameid
+		for id, sect in pairs(tai.gameid) do
+			for i=1, #sect.prx do
+				local name = basename(sect.prx[i].path)
+				local at = names[name]
+				if not at then at = {} names[name] = at end
+				if not (at[#at] and at[#at].section == id) then at[#at+1] = { section = id, index = i } end
+			end
+		end
 	end
+	local ids, at = {}, names[basename(path)]
+	for i=1, at and #at or 0 do ids[i] = { section = at[i].section, index = at[i].index } end
 	return ids
 end
 

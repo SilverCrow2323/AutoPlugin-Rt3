@@ -631,6 +631,11 @@ class Look(Base):
         # one bad file: the console is not touched
         w=self.app(); f=self.lab(); f['t/engine.self']=b'SCE\0enginX'; f['t/engine.self']+=b'!'; self.serve(w,f); w.g.lab_fetch(); c=self.cfg(w); self.assertFalse(w.g.lab_install(w.g.lab_list()[1])); self.assertEqual(self.cfg(w),c); self.assertFalse(os.path.exists(w.path('ur0:tai/settingsdeploy.suprx')))
         for bad in('+a|1|0|vs0:app/','+../a|1|0|ur0:tai/','+a|1|0|ur0:tai/../','#KERNEL|ux0:x.skprx'): self.assertTrue(v.g.lab_read('@t|1|1|2026-01-01|||T\n'+bad)[1].bad,bad)
+    def test_settings_are_kept(self):
+        v=self.app(); v.lua.execute('RD=0 local r=ini.read ini.read=function(...) RD=RD+1 return r(...) end'); v.g.dofile('scripts/settings_file.lua'); p='ux0:data/AUTOPLUGRT/config.ini'
+        rd=lambda *a:v.g.ini.read(p,*a)
+        self.assertEqual((rd('A','b','x'),rd('A','b','y'),v.g.RD),('x','y',1)); v.g.ini.write(p,'A','b','1'); self.assertEqual((rd('A','b','x'),rd('A','b','x'),v.g.RD),('1','1',2)); rd('UPDATE','day',''); rd('UPDATE','day',''); self.assertEqual(v.g.RD,4)
+        v.g.ini.read('ux0:other.ini','A','b',''); self.assertEqual(v.g.RD,5)
     def test_back_held_down(self):
         v=self.app(); v.lua.execute('INI["WARNING/hide"]="1"'); v.answer=0
         self.assertEqual(v.start(['','','','triangle']+['']*14+['cancel+']*12+['','']),'open'); self.assertFalse(any('AutoPlugin?' in str(m) for m in v.msgs),v.msgs)

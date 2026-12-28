@@ -11,6 +11,7 @@
 
 --Activamos Paleta de Colores Precargados
 color.loadpalette()
+dofile("scripts/settings_file.lua")
 
 snd = sound.load("ux0:data/AUTOPLUGRT/bg/bg.mp3",1) or sound.load("ux0:data/AUTOPLUGRT/bg/bg.ogg")
 -- An error in the intro must never keep the app from starting

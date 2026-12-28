@@ -72,9 +72,11 @@ function lab_list()
 end
 -- 0 when it is not on the console, or something else has been put over it
 function lab_has(it)
+	if it.has then return it.has end
 	local code, first = tonumber(get("has_"..it.id,"0")) or 0, get("file_"..it.id)
 	local path, size = first:match("^(.*)|(%d+)$")
-	return code > 0 and path and files.exists(path) and file_size(path) == tonumber(size) and code or 0
+	it.has = code > 0 and path and files.exists(path) and file_size(path) == tonumber(size) and code or 0
+	return it.has
 end
 local function due(it) local has = lab_has(it) return has > 0 and has < it.code end
 local fresh = nil
@@ -183,6 +185,7 @@ function lab_install(it)
 	local first = it.files[1]
 	if first then put("file_"..it.id,first.to..files.nopath(first.name).."|"..first.size) end
 	put("has_"..it.id,it.code)
+	it.has = nil
 	put("seen_"..it.id,it.code)
 	fresh = nil
 	for i=1, #plugins do if plugins[i].KEY == it.key then plugin_mark(plugins[i]) end end	-- an update of the app leaves it there, until the plugin itself is newer
@@ -203,6 +206,7 @@ function lab_remove(it)
 		end
 	end
 	put("has_"..it.id,"0")
+	it.has = nil
 	fresh = nil
 	change = true
 	if not obj then tai.sync() return true end
@@ -238,7 +242,10 @@ local function pictures()
 	for i=1, #lab_list() do
 		local it = list[i]
 		local path = DIR..it.code.."_"..it.id..".png"
-		if it.picture != "" and wlan.isconnected() and not files.exists(path) then http_file(url_of(it.picture),path) end
+		if it.picture != "" and wlan.isconnected() and not files.exists(path) then
+			http_file(url_of(it.picture),path)
+			ui.picture_forget(path,180)
+		end
 	end
 end
 function lab_page(from)
