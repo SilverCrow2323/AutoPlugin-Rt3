@@ -81,7 +81,7 @@ static bool app_gim(const char *id, uint8_t *out) {
 	sceClibStrncpy(path, ICONS_DIR "/", sizeof path);
 	sceClibStrncpy(path + sizeof ICONS_DIR, id, ID_SIZE);
 	sceClibStrncpy(path + sizeof ICONS_DIR + ID_SIZE - 1, ".gim", 5);
-	return read_file(path, (char *)out, GIM_FILE) == GIM_FILE;
+	return read_file(path, (char *)out, GIM_FILE) == GIM_FILE || image_symbol(G_BOX, 90, 100, 115, out); // never an empty one: Settings would show a white square, or stop
 }
 static void make_copy(void) {
 	int block;

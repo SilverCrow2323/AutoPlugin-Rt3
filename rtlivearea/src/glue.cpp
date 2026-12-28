@@ -34,8 +34,13 @@ static const IDParam &make_id(IdHolder *h, uint32_t hash) {
 }
 
 extern "C" void *paf_new(unsigned size) asm("_Znwj");
-extern "C" void *surface_ctor(void *self, void *pool, int w, int h, int mode, int order, int, int, bool) asm("_ZN3paf5graph7SurfaceC1EPNS0_11SurfacePoolEii9ImageMode10ImageOrderiib");
-extern "C" int surface_copy(void *self, int page, const void *px, int order, int line, int level) asm("_ZN3paf5graph7Surface4CopyEiPKv10ImageOrderii");
+extern "C" void paf_delete(void *p) asm("_ZdlPv");
+// What Paf's SharedPtr is: the object, and who counts its holders. A function that gives one back writes it where its
+// first argument points; one that takes it is handed its address
+struct Counter { void *object; int holders, weak; void (*end)(void *); };
+struct Shared { void *object; Counter *count; };
+extern "C" void memory_file(Shared *out, const void *bytes, unsigned size, int *error) asm("_ZN3paf7MemFile4OpenEPKvjPi");
+extern "C" void surface_load(void **out, void *pool, const Shared *file, void *option) asm("_ZN3paf5graph7Surface4LoadEPNS0_11SurfacePoolENS_6common9SharedPtrINS_4FileEEEPNS1_10LoadOptionE");
 extern "C" int surface_hold(void *self) asm("_ZN3paf5graph7Surface6AddRefEv");
 extern "C" int plane_texture(void *self, void **surface, int obj, unsigned index) asm("_ZN3paf2ui5Plane10SetTextureERKNS_13intrusive_ptrINS_5graph7SurfaceEEEij");
 extern "C" int text_style(void *self, int what, unsigned from, unsigned len, int value) asm("_ZN3paf2ui4Text17SetStyleAttributeENS_5graph18TextStyleAttributeEjji");
@@ -123,8 +128,9 @@ bool w_overlay(void) {
 	return over;
 }
 
-// Pictures, made from their points and not read by Paf's own decoder, the way Engram (badmanwazzy37, MIT) makes
-// its own: a Surface in one of Paf's pools, given to a plane.
+// Pictures. A console on 3.65 doesn't show a Surface made here and filled from its points (psp2xmb's notes from the console:
+// no holders, Copy refused; ours were white squares). What it does show is a PNG that Paf reads from a File, with red, green,
+// blue and alpha for each point, never a palette: so the points become one, in memory, and Paf makes the Surface.
 // Without our page there is no pool of ours, and SceShell's own has 15 to 47 KB left (measured by originalflava for
 // psp2xmb): one on a block of memory of ours, mapped for the GPU, as animbubble (badmanwazzy37) makes it on a console
 static void *made_pool(void) {
@@ -133,7 +139,7 @@ static void *made_pool(void) {
 	if (tried) return pool;
 	tried = true;
 	int block;
-	void *base = take_memory("rtlivearea_pool", 512 * 1024, &block);
+	void *base = take_gpu_memory("rtlivearea_pool", 512 * 1024, &block);
 	int r = base ? sceGxmMapMemory(base, 512 * 1024, (SceGxmMemoryAttribFlags)3) : -1; // read and write
 	void *p = r >= 0 ? paf_new(0x100) : 0;
 	if (object(p)) {
@@ -162,23 +168,29 @@ static int pools(void **out) { // the first is ours, unless pics.pool is 3
 	for (int i = 0; i < count; i++) out[i] = known[i];
 	return count;
 }
-// Eight bits for each of the four, one row after the other: what Engram, vtatheme and the file manager use on a console.
-// The sixteen-bit pictures of before 2.2 were nobody else's idea, and were not seen by the only one who tried them
+static void file_done(Shared *f) {
+	Counter *c = f->count;
+	if (!f->object || !c || __sync_fetch_and_sub(&c->holders, 1) != 1) return;
+	c->end(c->object);
+	if (__sync_fetch_and_sub(&c->weak, 1) == 1) paf_delete(c);
+}
 static void *surface(const void *px, int w, int h) {
+	static uint8_t *file;
 	void *pool[3];
-	int n = pools(pool), code = -1;
+	int n = pools(pool), code = -1, size = 0;
+	if (!file && !object(file = (uint8_t *)paf_new(PLAIN_FILE))) { file = 0; return 0; }
 	for (int i = 0; i < n; i++) {
-		int room = room_in(pool[i]), need = w * h * 4 + 1024 + (i || pics.pool == 3 ? SPARE : 0);
+		int room = room_in(pool[i]), need = w * h * 4 + 4096 + (i || pics.pool == 3 ? SPARE : 0);
 		if (!i) pics.free_kb = room / 1024;
 		if (room < need) continue;
-		void *m = paf_new(0x400);
-		if (!object(m)) return 0;
-		sceClibMemset(m, 0, 0x400);
-		surface_ctor(m, pool[i], w, h, ImageMode_RGBA8888, ImageOrder_Linear, 1, 1, false);
-		surface_hold(m);
-		code = surface_copy(m, 0, px, ImageOrder_Linear, w * 4, 0);
-		if (code >= 0) return m;
-		surface_release(m);
+		if (!size && !(size = image_plain((const uint8_t *)px, w, h, file))) return 0;
+		Shared from = {0, 0};
+		void *s = 0;
+		code = 0;
+		memory_file(&from, file, (unsigned)size, &code);
+		if (code >= 0 && object(from.object) && object(from.count)) surface_load(&s, pool[i], &from, 0);
+		file_done(&from);
+		if (object(s)) return s;
 	}
 	pics.code = (unsigned)code;
 	static int said;

@@ -60,13 +60,15 @@ void write_file(const char *path, const char *text, int n) {
 	sceIoWrite(f, text, n);
 	sceIoClose(f);
 }
-void *take_memory(const char *name, int size, int *block) {
+static void *take(const char *name, SceKernelMemBlockType type, int size, int *block) {
 	void *base = 0;
-	SceUID id = sceKernelAllocMemBlock(name, SCE_KERNEL_MEMBLOCK_TYPE_USER_RW, (size + 0xFFF) & ~0xFFF, NULL);
+	SceUID id = sceKernelAllocMemBlock(name, type, (size + 0xFFF) & ~0xFFF, NULL);
 	if (id < 0 || sceKernelGetMemBlockBase(id, &base) < 0) { log_line("no memory for %s: %08X\n", name, (unsigned)id); return 0; }
 	*block = id;
 	return base;
 }
+void *take_memory(const char *name, int size, int *block) { return take(name, SCE_KERNEL_MEMBLOCK_TYPE_USER_RW, size, block); }
+void *take_gpu_memory(const char *name, int size, int *block) { return take(name, SCE_KERNEL_MEMBLOCK_TYPE_USER_RW_UNCACHE, size, block); }
 bool exists(const char *path) { SceIoStat s; return sceIoGetstat(path, &s) >= 0; }
 
 void find_language(void) {

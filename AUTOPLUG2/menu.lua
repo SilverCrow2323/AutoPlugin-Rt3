@@ -27,9 +27,13 @@ function menu_gral()
 	local fights = stats.errors + stats.conflicts
 
 	buttons.interval(10,6)
+	-- The back button asks to close only on a home that has been there for a while: whoever presses it more than
+	-- once to leave a page has not asked to leave the app
+	local calm, refreshed = 45, false
 	while true do
 		power.tick(0)
 		ui.read()
+		if calm > 0 then calm -= 1 end
 
 		ui.home_header("v"..APP_RELEASE, hw.model().."   "..__VERSION)
 
@@ -91,12 +95,14 @@ function menu_gral()
 		if ticks == 0 then
 			if update_works then update_works() end
 			update_poll()
+			if not refreshed then refreshed = true plugins_refresh() end
 			news_poll()
 		end
 
 		if news > 0 and not asked and __UPDATE == 1 then
 			asked = true
 			psvita_plugins_online()
+			calm = 45
 		end
 
 		if ui.layout == "list" then
@@ -112,10 +118,15 @@ function menu_gral()
 			tiles[sel].funct({ x = 330, y = 230, w = 300, h = 60, paint = ui.back })
 			stats = config_stats()
 			fights = stats.errors + stats.conflicts
+			calm = 45
 		end
 		if buttons.released.triangle then
 			news_page({ x = 940-nw, y = 466, w = nw, h = 34, paint = ui.back })
-		elseif ui.cancel() and os.message(T("STRING_CLOSE").."?",1) == 1 then exit_bye_bye() end
+			calm = 45
+		elseif ui.cancel() and calm == 0 then
+			if os.message(T("STRING_CLOSE").."?",1) == 1 then exit_bye_bye() end
+			calm = 45
+		end
 		if buttons.start then exit_bye_bye() end
 		vol_mp3()
 	end

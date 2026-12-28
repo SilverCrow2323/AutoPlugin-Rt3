@@ -22,6 +22,18 @@ function asset_url(rel)
 	return string.format("https://raw.githubusercontent.com/%s/%s/master/%s/resources/%s", APP_REPO, APP_PROJECT, APP_FOLDER, rel)
 end
 
+-- How large the repository's is, or nil
+function asset_size(rel) local name = asset_name(rel) return name and FILES[name] end
+-- The files of a plugin that were kept from an older version of the list
+function asset_forget(obj)
+	if obj.archive then return end
+	local list = needed_files(obj)
+	for i=1, #list do
+		local size = asset_size("plugins/"..list[i])
+		if size and files.exists(path_plugins..list[i]) and file_size(path_plugins..list[i]) != size then files.delete(path_plugins..list[i]) end
+	end
+end
+
 function asset_here(rel) return file_ok("resources/"..rel) end
 
 -- The list of the repository, when the one in the app is older than the files

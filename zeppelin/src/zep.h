@@ -51,6 +51,7 @@ typedef struct {
 typedef struct {
 	Entry e[LINES];
 	int n, done, exists, bad, open;   // open: index of the load that never came back, or -1
+	int still;                        // everything had loaded, and the picture on the screen never changed after
 	char mount[40], day[20];
 } Log;
 

@@ -1125,3 +1125,7 @@ KOREAN["RT_ZK_REPORT_D"] = "플러그인별 결과를 구역별로 보여 주고
 KOREAN["RT_APP_X_VITATUNER"] = "fps, 프레임 시간, 클럭 프로필 오버레이를 설치합니다"
 KOREAN["RT_ASK_INSTALLER"] = "%s 파일이 제작자 페이지에 더 이상 없습니다. 제작자의 설치 앱을 받을까요? 플러그인을 설치하고 config.txt를 씁니다."
 KOREAN["RT_TOP"] = "추천"
+KOREAN["RT_PS_HALT"] = "LiveArea 전에 멈춤"
+KOREAN["RT_PS_HALT_WHY"] = "모든 플러그인이 오류 없이 로드됐지만 홈 화면이 나오지 않았습니다(또는 20초 안에 전원이 꺼졌습니다). 보통 *main의 플러그인 중 하나입니다. 하나씩 꺼 보세요."
+KOREAN["RT_PS_SUSPECT"] = "로드됨, 원인일 수 있음"
+KOREAN["RT_PU_DONE"] = "플러그인을 업데이트했습니다. Vita를 재시작하세요:"

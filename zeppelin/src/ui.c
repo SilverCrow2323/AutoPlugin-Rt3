@@ -263,8 +263,8 @@ static void log_page(void) {
 		for (;;) {
 			const char *when = view.day[0] ? view.day : file_of(name);
 			if (tui) text_head(when); else head(when);
-			const char *state = !view.exists ? t(S_TITLE_FIRST) : view.open >= 0 ? t(S_TITLE_STUCK) : view.done ? NULL : t(S_TITLE_CUT);
-			uint32_t sc = !view.exists ? C_DIM : view.open >= 0 || view.bad ? C_RED : view.done ? C_CYAN : C_AMBER;
+			const char *state = !view.exists ? t(S_TITLE_FIRST) : view.open >= 0 ? t(S_TITLE_STUCK) : view.done && !view.still ? NULL : t(S_TITLE_CUT);
+			uint32_t sc = !view.exists ? C_DIM : view.open >= 0 || view.bad || view.still ? C_RED : view.done ? C_CYAN : C_AMBER;
 			if (state) copy(b, state, sizeof b); else with_number(b, sizeof b, t(view.bad ? S_TITLE_BAD : S_TITLE_OK), view.bad ? view.bad : view.n);
 			if (tui) {
 				put_text(1, 1, "TAI ZEPPELIN FRONTBERICHT", T_HIGH, 0);

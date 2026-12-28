@@ -607,6 +607,18 @@ class More(unittest.TestCase):
         C.c_bool.in_dll(lib, 'apps_icons').value = True; lib.settings_rows(out, 1 << 17); s.assertIn(b'icon="tex_rla_NPXS10003"', out.value); s.assertNotIn(b'tex_spanner', out.value)
         import re; made = {bytes(m) for m in re.findall(rb'tex_rla_(i_\w+)', out.value)}; table = (C.c_char * (14 * 14)).in_dll(lib, 'SYMBOL').raw; known = {table[i * 14:i * 14 + 10].split(b'\0')[0] for i in range(14)}; s.assertEqual(made, known)
         gim = C.create_string_buffer(7632); s.assertEqual(lib.image_symbol(4, 90, 100, 115, gim), 7632); s.assertEqual(gim.raw[:4], b'MIG.'); s.assertEqual(gim.raw[0x80], 64); s.assertGreater(len(set(gim.raw[0x80:0x80 + 6400])), 8)
+    def test_settings_icons_are_packed(s):
+        lib = library(); gim = (C.c_uint8 * 7632)(); out = (C.c_uint8 * 9000)(); import random
+        for g in range(17):
+            lib.image_symbol(g, 200, 30, 40, gim); n = lib.rco_pack(gim, 7632, out); s.assertEqual(zlib.decompress(bytes(out[:n])), bytes(gim)); s.assertLess(n, 2600)
+        for k in (2, 30, 256): b = bytes(random.randrange(k) for _ in range(7632)); n = lib.rco_pack(b, 7632, out); s.assertEqual(zlib.decompress(bytes(out[:n])), b)
+    def test_pictures_are_the_kind_paf_reads(s):
+        lib = library(); out = (C.c_uint8 * 90000)(); import random
+        for w, h in ((4, 4), (80, 80), (192, 108)):
+            px = bytes(random.randrange(256) for _ in range(w * h * 4)); n = lib.image_plain(px, w, h, out); b = bytes(out[:n]); s.assertEqual(struct.unpack('>IIBBBBB', b[16:29]), (w, h, 8, 6, 0, 0, 0))
+            at, raw = 8, b''
+            while at < n: k = int.from_bytes(b[at:at + 4], 'big'); s.assertEqual(int.from_bytes(b[at + 8 + k:at + 12 + k], 'big'), zlib.crc32(b[at + 4:at + 8 + k])); raw += b[at + 8:at + 8 + k] if b[at + 4:at + 8] == b'IDAT' else b''; at += 12 + k
+            raw = zlib.decompress(raw); s.assertEqual(b''.join(raw[y * (w * 4 + 1) + 1:(y + 1) * (w * 4 + 1)] for y in range(h)), px)
     def test_settings_icons(s):
         """A file like Settings' own goes in, with two pictures; it comes out with ours after them"""
         lib = library(); H = lambda t: int.from_bytes(hashlib.sha1(t.encode()).digest()[:4], 'big'); s.assertEqual(lib.name_hash(b'tex_system'), 0x7D17AB35); s.assertEqual(lib.name_hash(b'tex_rla_NPXS10003'), H('tex_rla_NPXS10003'))
@@ -614,13 +626,13 @@ class More(unittest.TestCase):
         size = 28 + 80; tree = el(1, [], N, N, N, 28, 28) + el(2, [], 0, N, N, 56, 56 + size) + el(3, tex(0), 28, N, 56 + size, N, N) + el(3, tex(1), 28, 56, N, N, N)
         parts = [tree, b'str\0', struct.pack('<4I', 56, H('tex_a'), 56 + size, H('tex_system')), b'k' * 20, b'c' * 6, b's' * 12, b'i' * 8, b'f' * 4, b'picture-1       picture-2']; head, body = b'RCOF' + struct.pack('<I', 0x110), b''
         for p in parts: head += struct.pack('<II', 0x50 + len(body), len(p)); body += p + bytes(-len(p) % 16)
-        raw = head + body; apps = (C.c_char * 20)(*b'NPXS10003\0NPXS10009\0'); GIM = C.CFUNCTYPE(C.c_bool, C.c_char_p, C.c_void_p); fill = GIM(lambda i, o: (C.memset(o, i[8], 7632), True)[1]); out = C.create_string_buffer(1 << 17); n = lib.rco_add(raw, len(raw), out, 1 << 17, apps, 2, fill); s.assertGreater(n, 15000); o = out.raw[:n]
+        raw = head + body; apps = (C.c_char * 20)(*b'NPXS10003\0NPXS10009\0'); GIM = C.CFUNCTYPE(C.c_bool, C.c_char_p, C.c_void_p); fill = GIM(lambda i, o: (C.memset(o, i[8], 7632), True)[1]); out = C.create_string_buffer(1 << 17); n = lib.rco_add(raw, len(raw), out, 1 << 17, apps, 2, fill); s.assertGreater(n, 600); o = out.raw[:n]
         sec = [struct.unpack_from('<II', o, 8 + 8 * i) for i in range(9)]; got = [o[a:a + l] for a, l in sec]; s.assertEqual([got[i] for i in (1, 3, 4, 5, 6, 7)], [parts[i] for i in (1, 3, 4, 5, 6, 7)]); s.assertTrue(got[8].startswith(parts[8])); table = dict(struct.unpack('<II', got[2][i:i + 8])[::-1] for i in range(0, len(got[2]), 8)); s.assertEqual(len(table), 4)
         at, seen = struct.unpack_from('<I', got[0], 28 + 20)[0], []
         while at != N: seen.append(at); at = struct.unpack_from('<I', got[0], at + 16)[0]
         s.assertEqual(seen, [table[H(t)] for t in ('tex_a', 'tex_system', 'tex_rla_NPXS10003', 'tex_rla_NPXS10009')]); s.assertEqual(struct.unpack_from('<I', got[0], 28 + 24)[0], seen[-1])
         for e, c in zip(seen[2:], b'39'): a, l = struct.unpack_from('<II', got[0], e + 28 + 16 + 8); s.assertEqual(zlib.decompress(got[8][a:a + l]), bytes([c]) * 7632); s.assertEqual(got[2][struct.unpack_from('<I', got[0], e + 28 + 64 + 8)[0]:][:4], struct.pack('<I', e))
-        s.assertLess(lib.rco_add(o, n, C.create_string_buffer(1 << 18), 1 << 18, apps, 2, fill), 1 << 18); s.assertLess(lib.rco_add(raw[:90], 90, out, 1 << 17, apps, 2, fill), 0); s.assertLess(lib.rco_add(raw, len(raw), out, 9000, apps, 2, fill), 0)
+        s.assertLess(lib.rco_add(o, n, C.create_string_buffer(1 << 18), 1 << 18, apps, 2, fill), 1 << 18); s.assertLess(lib.rco_add(raw[:90], 90, out, 1 << 17, apps, 2, fill), 0); s.assertLess(lib.rco_add(raw, len(raw), out, 600, apps, 2, fill), 0)
     def test_gim(s):
         lib = library(); data, _, _ = png(80, 80); work = C.create_string_buffer(data, WORK); g = C.create_string_buffer(7632); s.assertEqual(lib.image_gim(work, len(data), g), 7632); g = g.raw; s.assertTrue(g.startswith(b'MIG.00.1PSP')); s.assertEqual(struct.unpack_from('<HH', g, 0x48), (80, 80)); s.assertEqual(g[0x19D0 + 255 * 4 + 3], 0); s.assertEqual(g[0x80], 255)
 

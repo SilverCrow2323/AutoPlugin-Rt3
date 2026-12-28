@@ -1480,3 +1480,7 @@ ITALIAN["RT_ZK_REPORT_D"] = "Cosa è successo a ogni plugin, sezione per sezione
 ITALIAN["RT_APP_X_VITATUNER"] = "Installa un pannello con fps, tempi dei fotogrammi e profili di velocità"
 ITALIAN["RT_ASK_INSTALLER"] = "I file di %s non sono più sulla pagina dell'autore. Prendo il suo installer? È un'app: installa il plugin e scrive config.txt."
 ITALIAN["RT_TOP"] = "In evidenza"
+ITALIAN["RT_PS_HALT"] = "Bloccato prima della LiveArea"
+ITALIAN["RT_PS_HALT_WHY"] = "Tutti i plugin si erano caricati senza errori, ma la schermata principale non è arrivata (o la Vita è stata spenta entro 20 secondi). Di solito è uno di quelli in *main: spegnili uno alla volta."
+ITALIAN["RT_PS_SUSPECT"] = "Caricato, può essere la causa"
+ITALIAN["RT_PU_DONE"] = "Plugin aggiornati. Riavvia la Vita per usarli:"

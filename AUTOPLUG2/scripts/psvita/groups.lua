@@ -182,6 +182,10 @@ function group_page(group, from)
 	from = from or { x = 20, y = 253, w = 920, h = 38, paint = ui.back }
 	ui.zoom(from, group_name(group))
 	local want, seen = group_start(group), look_inside(group)
+	-- "touched" is what whoever holds the console has changed; "pending" is also a plugin that was already there
+	-- half installed or off, and that is no reason to ask before leaving
+	local function mark() local out = {} for i=1, #group.members do out[i] = want[group.members[i].key] and "1" or "0" end return table.concat(out) end
+	local opened = mark()
 	local scroll, limit = newScroll(group.members,7), 7
 	for i=1, #group.members do if is_best(group, group.members[i].key) then for _=2, i do scroll:down() end break end end
 	buttons.interval(10,6)
@@ -189,13 +193,13 @@ function group_page(group, from)
 		ui.read()
 		ui.header(group_name(group), T("RT_G_TITLE"))
 		local pending = false
+		for i=1, #group.members do if (want[group.members[i].key] == true) != (seen[i].state == "on") then pending = true end end
 		local y = 58
 		for i=scroll.ini, scroll.lim do
 			local m = group.members[i]
 			if m then
-				local state, indent = seen[i].state, m.needs and 26 or 0
+				local indent = m.needs and 26 or 0
 				local on = want[m.key] == true
-				if on != (state == "on") then pending = true end
 				ui.row(20,y,920,38,i == scroll.sel)
 				if m.x then
 					ui.radio(48+indent,y+19,on)
@@ -228,17 +232,24 @@ function group_page(group, from)
 		if ui.up() then scroll:up() end
 		if ui.down() then scroll:down() end
 		if ui.cancel() then
-			if not pending or group_state(group) == "off" or os.message(T("RT_G_LEAVE"),1) == 1 then
+			if not pending or mark() == opened or os.message(T("RT_G_LEAVE"),1) == 1 then
 				ui.zoom(from, group_name(group), true)
 				ui.still = before
 				return
 			end
 		end
 		if m and buttons.accept then group_choose(group, want, m.key, not want[m.key]) end
-		if m and buttons.released.triangle then plugin_info(m.obj, { x = 20, y = 58+(scroll.sel-scroll.ini)*40, w = 920, h = 38, paint = ui.back }) seen = look_inside(group) end
+		if m and buttons.released.triangle then
+			local same = mark() == opened
+			plugin_info(m.obj, { x = 20, y = 58+(scroll.sel-scroll.ini)*40, w = 920, h = 38, paint = ui.back })
+			seen = look_inside(group)
+			-- it can be installed or removed from its own page
+			if same then want = group_start(group) opened = mark() end
+		end
 		if buttons.released.square and pending then
 			group_apply(group, want)
 			want, seen = group_start(group), look_inside(group)
+			opened = mark()
 		end
 		if buttons.start then exit_bye_bye() end
 		vol_mp3()

@@ -191,6 +191,18 @@ class Screens(Base):
     def test_a_folder_opens_and_nothing_moves_inside(self):
         v=self.app(); v.lua.execute('snow=true MOVED=0 local d=motion.draw motion.draw=function() if not ui.still then MOVED=MOVED+1 end d() end Z={} local z=ui.zoom ui.zoom=function(f,t,c) Z[#Z+1]=c and "close" or "open" STILL=ui.still z(f,t,c) end local l=ui.logo ui.logo=function(...) return l(...) end')
         v.play('group_page(GROUPS[3])',['down']*5+['cancel']); self.assertEqual((list(v.g.Z.values()),v.g.STILL,v.g.MOVED,v.g.ui.still),(['open','close'],True,0,None)); v.play('autoplugin()',['','cancel']); self.assertGreater(v.g.MOVED,0)
+    def test_a_folder_asks_only_after_a_change(self):
+        asks=lambda v:any('senza applicare' in str(m) for m in v.msgs)
+        for state in ('none','on','off','lost'):
+            v=self.app(lang='ITALIAN'); v.answer=1
+            if state!='none':
+                for g in v.g.GROUPS.values():
+                    m=g.members[1].obj; [v.write('ur0:tai/'+x.split('/')[-1],'x') for x in (m.path,) if state!='lost']; sec=m.section
+                    c=v.read('ur0:tai/config.txt'); v.write('ur0:tai/config.txt',c.replace('*%s\n'%sec,'*%s\n%sur0:tai/%s\n'%(sec,'#' if state=='off' else '',m.path),1))
+                v.lua.execute('tai.load()')
+            for i in range(1,len(v.g.GROUPS)+1):
+                v.msgs.clear(); v.play(f'group_page(GROUPS[{i}])',['','down','down','up','cancel','']); self.assertFalse(asks(v),(state,i,v.msgs))
+        v.msgs.clear(); v.play('group_page(GROUPS[1])',['','accept','cancel','']); a=asks(v); v.msgs.clear(); v.play('group_page(GROUPS[1])',['','down','accept','cancel','']); self.assertTrue(a or asks(v))
     def test_backgrounds(self):
         v=self.app(); v.lua.execute('N=0 local i=getmetatable(image.load("imgs/snow1.png")).__index local b=i.blit i.blit=function(...) N=N+1 return b(...) end snow=true motion.draw() SNOW=N motion.draw() AGAIN=N snow=false screen.flip()'); self.assertEqual((v.g.SNOW,v.g.AGAIN),(30,30))
         for th in ('rt','classic','ap2','mega'):
@@ -600,8 +612,14 @@ class Look(Base):
     def test_back_held_down(self):
         v=self.app(); v.lua.execute('INI["WARNING/hide"]="1"'); v.answer=0
         self.assertEqual(v.start(['','','','triangle']+['']*14+['cancel+']*12+['','']),'open'); self.assertFalse(any('AutoPlugin?' in str(m) for m in v.msgs),v.msgs)
-        self.assertEqual(v.start(['','','','triangle']+['']*14+['cancel+']*12+['','cancel','']),'open'); self.assertTrue(any('AutoPlugin?' in str(m) for m in v.msgs),v.msgs)
+        self.assertEqual(v.start(['','','','triangle']+['']*14+['cancel+']*12+['','cancel']+['']*50+['cancel','']),'open'); self.assertTrue(any('AutoPlugin?' in str(m) for m in v.msgs),v.msgs)
         v.lua.execute('LEFT=0 local m=ui.menu ui.menu=function(...) m(...) LEFT=LEFT+1 end'); v.play('menu_settings()',['']+['up']*3+['accept','']+['cancel+']*9+['']); self.assertEqual(v.g.LEFT,0 if v.g.LEFT==0 else 1)
+        # pressed more than once to leave a page, during a dialog or a download, or while the app was busy
+        left=lambda k:(v.msgs.clear(),v.start(k),any('AutoPlugin?' in str(m) for m in v.msgs))[2]
+        self.assertFalse(left(['','','','triangle']+['']*14+['cancel','','cancel','','','cancel','','']))
+        v.lua.execute('function CLOSED(n) local r=0 for i=1,n do ui.press() if ui.cancel() then r=r+1 end end return r end')
+        v.play('buttons.read() buttons.read() N=CLOSED(4)',['','cancel+','cancel+','cancel+','cancel+','cancel+']); self.assertEqual(v.g.N,0)
+        v.play('ui.press() local c=os.clock os.clock=function() return c()+5 end ui.press() A=ui.cancel() os.clock=c N=CLOSED(3)',['','cancel+','cancel+','','cancel+']); self.assertEqual((v.g.A,v.g.N),(False,1))
     def test_leaving_looks_for_conflicts(self):
         v=self.app(BASE.replace('*KERNEL\n','*KERNEL\nur0:tai/0syscall6.skprx\nur0:tai/reF00D.skprx\n'),files=['ur0:tai/0syscall6.skprx','ur0:tai/reF00D.skprx','ur0:tai/mine.skprx','ur0:tai/yamt.suprx','ur0:tai/other.suprx'])
         v.lua.execute('change=true N=0 popup_menu=function(t,l) N=N+1 return 1 end')
@@ -619,13 +637,30 @@ class Look(Base):
     def test_report_of_a_start(self):
         v=self.app(BASE.replace('*KERNEL\n','*KERNEL\nur0:tai/taizeppelin.skprx\n')); v.write('ur0:tai/zeppelin/boot.txt','ZEPPELIN 1\nD 28.12.2026 08:01:02\nT 08:01:03\n> 1 K ur0:tai/mine.skprx\n= 1 80010002 00000000\nDONE\n')
         v.lua.execute('ITEMS=nil ui.menu=function(t,f) ITEMS=f() TITLE=t end zeppelin_report()'); self.assertEqual(v.g.TITLE,'TAI ZEPPELIN FRONTBERICHT'); it=[dict(x.items()) for x in v.g.ITEMS.values()]
-        bad=next(x for x in it if x.get('say')); self.assertIn('08:01:03',bad['say']); self.assertTrue(bad['on']); off=[x for x in it if x.get('on') is False]; self.assertEqual(len(off),1); off[0]['funct'](); self.assertIn('\nur0:tai/off.skprx',self.cfg(v))
-        hen=next(x for x in it if 'henkaku' in x.get('desc','')); hen['funct'](); self.assertIn('\nur0:tai/henkaku.suprx',self.cfg(v)); self.assertEqual(v.g.zeppelin_settings().graphic,'square')
+        bad=next(x for x in it if x.get('say')); self.assertIn('08:01:03',bad['say']); self.assertEqual(bad['value'],'ON'); self.assertEqual(len([x for x in it if x.get('value')=='OFF']),1)
+        self.assertFalse([x for x in it if x.get('funct') or x.get('step') or x.get('square') or x.get('on') is not None])  # a report is only for reading
+        self.assertEqual(v.g.zeppelin_settings().graphic,'square')
+    def test_a_start_that_stopped_after_the_plugins(self):
+        log='ZEPPELIN 1\nD 28.12.2026 12:01:02\nT 12:01:03\n> 1 K ur0:tai/mine.skprx\n= 1 40010A01 00000000\n> 2 U ur0:tai/henkaku.suprx\n= 2 40010A02 00000000\n> 3 U ur0:tai/rtlivearea.suprx\n= 3 40010A03 00000000\n'
+        cfg=BASE.replace('*KERNEL\n','*KERNEL\nur0:tai/taizeppelin.skprx\n')+'*main\nur0:tai/rtlivearea.suprx\n'
+        for tail,halt in (('',True),('STILL\nDONE\n',True),('DONE\n',False)):
+            v=self.app(cfg,lang='ITALIAN'); v.write('ur0:tai/zeppelin/boot.1.txt',log+tail); v.write('ur0:tai/zeppelin/boot.txt',log+'DONE\n'); l=v.g.zeppelin_log(1); self.assertEqual(bool(l.halt),halt)
+            if halt: self.assertEqual(list(l.suspects.values()),['ur0:tai/rtlivearea.suprx'])
+            v.answer=0; v.g.zeppelin_start(); self.assertEqual(any('rtlivearea' in str(m) for m in v.msgs),halt); n=len(v.msgs); v.g.zeppelin_start(); self.assertEqual(len(v.msgs),n)
+            v.lua.execute('ui.menu=function(t,f) ITEMS=f() end zeppelin_report()'); red=[x.say for x in v.g.ITEMS.values() if x.say]; self.assertEqual(len(red),2 if halt else 0,red); self.assertFalse([x for x in v.g.ITEMS.values() if x.funct])
+    def test_plugins_follow_the_app(self):
+        own=lambda v:(v.read('ur0:tai/rtlivearea.suprx') or '')[:3]
+        v=self.app(BASE+'*main\nur0:tai/rtlivearea.suprx\n*KERNEL\n#ur0:tai/taizeppelin.skprx\n',lang='ITALIAN'); v.write('ur0:tai/rtlivearea.suprx','SCEold'); v.write('ur0:tai/taizeppelin.skprx','SCEold'); before=v.read('ur0:tai/config.txt').count('rtlivearea')
+        v.g.plugins_refresh(); size=v.g.asset_size
+        for f in ('rtlivearea.suprx','taizeppelin.skprx'): self.assertEqual(v.g.file_size('ur0:tai/'+f),size('plugins/'+f),f)
+        self.assertTrue(any('Plugin aggiornati' in str(m) for m in v.msgs),v.msgs); self.assertTrue(v.g.change); self.assertIn('#ur0:tai/taizeppelin.skprx',v.read('ur0:tai/config.txt')); self.assertIsNotNone(v.g.tai.find('main','rtlivearea.suprx'))
+        v.msgs.clear(); v.g.plugins_refresh(); self.assertEqual(v.msgs,[])
+        v=self.app(BASE,lang='ITALIAN'); v.g.plugins_refresh(); self.assertEqual(v.msgs,[]); self.assertEqual(v.lua.eval('INI["UPDATE/plugins"]'),v.g.APP_RELEASE)
     def test_main_page_buttons(self):
         v=self.app(); v.lua.execute('INI["WARNING/hide"]="1"'); v.answer=0; self.assertEqual(v.start(['','cancel','','triangle']+['']*14+['cancel','','accept','','cancel','','']),'open'); self.assertEqual(v.msgs,[])  # the press that closes a page does not ask to leave the app
-        v=self.app(); v.lua.execute('INI["WARNING/hide"]="1"'); v.answer=0; v.start(['','cancel','','accept','','cancel','','cancel','']); self.assertEqual(len(v.msgs),1)
+        v=self.app(); v.lua.execute('INI["WARNING/hide"]="1"'); v.answer=0; v.start(['','cancel','','accept','','cancel']+['']*50+['cancel','']); self.assertEqual(len(v.msgs),1)
         v=self.app(); v.lua.execute('INI["WARNING/hide"]="1"'); v.answer=1
-        with self.assertRaises(Exception) as e: v.start(['','','cancel','','cancel',''])
+        with self.assertRaises(Exception) as e: v.start(['']*50+['cancel']+['']*50+['cancel',''])
         self.assertIn('EXIT',str(e.exception))
     def test_news_from_the_net(self):
         v=self.app(); base='https://raw.githubusercontent.com/SilverCrow2323/AutoPlugin-Rt3/master/AUTOPLUG2/news/'; mine=open(ROOT+'/AUTOPLUG2/news/index.txt').read()

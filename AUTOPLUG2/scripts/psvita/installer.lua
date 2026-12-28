@@ -207,7 +207,7 @@ function plugin_cache(obj)
 	return path_plugins
 end
 
-local function needed_files(obj)
+function needed_files(obj)
 	local list = tai_files(obj)
 	if obj.config then list[#list+1] = obj.config end
 	if obj.config2 then list[#list+1] = obj.config2 end
@@ -252,6 +252,8 @@ function ensure_plugin_assets(obj)
 	local optional = qm_files(obj)
 	local tmp = "ux0:data/AUTOPLUGRT/plugin_download/"
 
+	-- one kept from before an update of the app is not the one of the list
+	if wlan.isconnected() then asset_forget(obj) end
 	local missing = {}
 	for i=1, #wanted do
 		if not file_ok(cache..wanted[i]) and not files.exists(cache..wanted[i].."/") then missing[#missing+1] = wanted[i] end
@@ -746,6 +748,7 @@ function plugins_installation(obj, opts)
 	if app and with_app then install_companion(obj, app) end
 
 	rt_log("+ "..title.." "..(obj.v or ""))
+	plugin_mark(obj)
 	if not opts.quiet then
 		if back2 then back2:blit(0,0) end
 		ui.note(title.."\n\n"..T("STRING_INSTALLED"))

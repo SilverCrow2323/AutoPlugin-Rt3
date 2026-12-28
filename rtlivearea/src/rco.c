@@ -11,7 +11,7 @@
 #define TEX_SYSTEM 0x7D17AB35u // name_hash("tex_system"): ours are made after it
 #define HEAD 28
 #define ATTRIBUTE 16
-#define PACKED (GIM_FILE + 11)
+#define PACKED (GIM_FILE / 8 * 9 + 64) // at most
 
 static uint32_t rol(uint32_t v, int n) { return v << n | v >> (32 - n); }
 uint32_t name_hash(const char *s) { // SHA-1 of less than 56 letters
@@ -50,6 +50,43 @@ static void texture_name(const char *id, char *out) {
 	*out = 0;
 }
 
+// zlib, with the codes the format gives by itself and repeats of what is just before or in the line above: small pictures
+// of few colours become 1 or 2 KB, as in the files Sony and Tweaks Reborn make
+static struct { uint8_t *o; uint32_t bits; int n; } z;
+static void bits(uint32_t v, int n) { z.bits |= v << z.n; z.n += n; while (z.n >= 8) { *z.o++ = (uint8_t)z.bits; z.bits >>= 8; z.n -= 8; } }
+static void code(uint32_t v, int n) { uint32_t r = 0; for (int i = 0; i < n; i++) r |= (v >> i & 1) << (n - 1 - i); bits(r, n); } // these go in with the first bit first
+static void symbol(int s) { if (s < 144) code(0x30 + (uint32_t)s, 8); else if (s < 256) code(0x190 + (uint32_t)s - 144, 9); else if (s < 280) code((uint32_t)s - 256, 7); else code(0xC0 + (uint32_t)s - 280, 8); }
+int rco_pack(const uint8_t *in, int size, uint8_t *out) {
+	static const uint16_t FROM[29] = {3, 4, 5, 6, 7, 8, 9, 10, 11, 13, 15, 17, 19, 23, 27, 31, 35, 43, 51, 59, 67, 83, 99, 115, 131, 163, 195, 227, 258};
+	static const uint8_t MORE[29] = {0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 2, 2, 2, 2, 3, 3, 3, 3, 4, 4, 4, 4, 5, 5, 5, 5, 0};
+	static const struct { uint8_t back, code, more, rest; } BACK[3] = {{1, 0, 0, 0}, {4, 3, 0, 0}, {GIM_SIDE, 12, 5, GIM_SIDE - 65}};
+	uint32_t s1 = 1, s2 = 0;
+	z.o = out; z.bits = 0; z.n = 0;
+	*z.o++ = 0x78; *z.o++ = 0xDA;
+	bits(3, 3); // the last piece, the format's own codes
+	for (int i = 0; i < size;) {
+		int best = 0, way = 0;
+		for (int k = 0; k < 3; k++) {
+			int n = 0;
+			while (i >= BACK[k].back && n < 258 && i + n < size && in[i + n] == in[i + n - BACK[k].back]) n++;
+			if (n > best) { best = n; way = k; }
+		}
+		if (best < 3) { symbol(in[i++]); continue; }
+		int l = 28;
+		while (FROM[l] > best) l--;
+		symbol(257 + l);
+		bits((uint32_t)(best - FROM[l]), MORE[l]);
+		code(BACK[way].code, 5);
+		bits(BACK[way].rest, BACK[way].more);
+		i += best;
+	}
+	symbol(256);
+	if (z.n) bits(0, 8 - z.n);
+	for (int k = 0; k < size; k++) { s1 = (s1 + in[k]) % 65521; s2 = (s2 + s1) % 65521; }
+	*z.o++ = (uint8_t)(s2 >> 8); *z.o++ = (uint8_t)s2; *z.o++ = (uint8_t)(s1 >> 8); *z.o++ = (uint8_t)s1;
+	return (int)(z.o - out);
+}
+
 int rco_add(const uint8_t *in, int size, uint8_t *out, int most, const AppId *apps, int count, bool (*gim)(const char *id, uint8_t *out)) {
 	if (size < 0x50 || in[0] != 'R' || in[1] != 'C' || in[2] != 'O' || in[3] != 'F' || get(in, 4) != 0x110 || count < 1) return -1;
 	for (int s = 0x08; s <= 0x48; s += 8) if (get(in, s) > (uint32_t)size || get(in, s + 4) > (uint32_t)size - get(in, s)) return -2;
@@ -60,10 +97,21 @@ int rco_add(const uint8_t *in, int size, uint8_t *out, int most, const AppId *ap
 	int last = (int)get(in, tree + parent + 24);
 	if (last + each != tree_size) return -5; // the pictures aren't at the end of the tree: not a file we know
 	int ids = (int)get(in, 0x1C), files = (int)get(in, 0x4C);
-	if (size + count * (each + 8 + PACKED + 16) + 512 > most) return -6;
+	static uint8_t raw[GIM_FILE], packed[PACKED];
+	static int long_[RCO_MOST], start_[RCO_MOST];
+	if (count > RCO_MOST) return -7;
+	int room = size + 512, place = even(files);
+	for (int i = 0; i < count; i++) { // how long each is comes first in the file, so they are made twice
+		if (!gim(apps[i].id, raw)) return -8;
+		long_[i] = rco_pack(raw, GIM_FILE, packed);
+		start_[i] = place;
+		place = even(place + long_[i]);
+		room += each + 8 + long_[i] + 16;
+	}
+	if (room > most) return -6;
 
 	copy(out, in, tree + tree_size);
-	int at = tree + tree_size, before = last, first_file = even(files);
+	int at = tree + tree_size, before = last;
 	for (int i = 0; i < count; i++) {
 		int here = at - tree;
 		copy(out + at, in + tree + model, each);
@@ -73,7 +121,7 @@ int rco_add(const uint8_t *in, int size, uint8_t *out, int most, const AppId *ap
 		for (int a = 0; a < attributes; a++) {
 			int o = at + HEAD + a * ATTRIBUTE, type = (int)get(out, o + 4);
 			if (type == 1) put(out, o + 8, GIM_FILE);
-			else if (type == 8) { put(out, o + 8, (uint32_t)(first_file + i * even(PACKED))); put(out, o + 12, PACKED); }
+			else if (type == 8) { put(out, o + 8, (uint32_t)start_[i]); put(out, o + 12, (uint32_t)long_[i]); }
 			else if (type == 11) put(out, o + 8, (uint32_t)(ids + i * 8));
 		}
 		put(out, tree + before + 16, (uint32_t)here);
@@ -95,14 +143,9 @@ int rco_add(const uint8_t *in, int size, uint8_t *out, int most, const AppId *ap
 		}
 		for (int i = 0; s == 0x48 && i < count; i++) {
 			while ((at - start) % 16) out[at++] = 0;
-			uint8_t *z = out + at, *raw = z + 7;
-			if (!gim(apps[i].id, raw)) for (int k = 0; k < GIM_FILE; k++) raw[k] = 0;
-			z[0] = 0x78; z[1] = 0x01; z[2] = 1; // zlib, one piece, as it is
-			z[3] = (uint8_t)GIM_FILE; z[4] = (uint8_t)(GIM_FILE >> 8); z[5] = (uint8_t)~GIM_FILE; z[6] = (uint8_t)(~GIM_FILE >> 8);
-			uint32_t s1 = 1, s2 = 0;
-			for (int k = 0; k < GIM_FILE; k++) { s1 = (s1 + raw[k]) % 65521; s2 = (s2 + s1) % 65521; }
-			raw[GIM_FILE] = (uint8_t)(s2 >> 8); raw[GIM_FILE + 1] = (uint8_t)s2; raw[GIM_FILE + 2] = (uint8_t)(s1 >> 8); raw[GIM_FILE + 3] = (uint8_t)s1;
-			at += PACKED;
+			if (!gim(apps[i].id, raw) || rco_pack(raw, GIM_FILE, packed) != long_[i]) return -9;
+			copy(out + at, packed, long_[i]);
+			at += long_[i];
 		}
 		put(out, s, (uint32_t)start);
 		put(out, s + 4, (uint32_t)(at - start));

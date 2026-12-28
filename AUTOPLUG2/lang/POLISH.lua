@@ -1125,3 +1125,7 @@ POLISH["RT_ZK_REPORT_D"] = "Co stało się z każdą wtyczką, sekcja po sekcji,
 POLISH["RT_APP_X_VITATUNER"] = "Instaluje panel z fps, czasem klatek i profilami taktowania"
 POLISH["RT_ASK_INSTALLER"] = "Plików %s nie ma już na stronie autora. Pobrać jego instalator? To aplikacja: instaluje wtyczkę i zapisuje config.txt."
 POLISH["RT_TOP"] = "Polecane"
+POLISH["RT_PS_HALT"] = "Zatrzymany przed LiveArea"
+POLISH["RT_PS_HALT_WHY"] = "Wszystkie wtyczki wczytały się bez błędów, ale ekran główny się nie pojawił (albo Vitę wyłączono w ciągu 20 sekund). Zwykle to jedna z *main: wyłączaj je po kolei."
+POLISH["RT_PS_SUSPECT"] = "Wczytana, możliwa przyczyna"
+POLISH["RT_PU_DONE"] = "Wtyczki zaktualizowane. Uruchom Vitę ponownie:"

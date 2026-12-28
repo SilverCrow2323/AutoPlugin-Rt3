@@ -1481,3 +1481,7 @@ ENGLISH_US["RT_ZK_REPORT_D"] = "What happened to every plugin, section by sectio
 ENGLISH_US["RT_APP_X_VITATUNER"] = "Installs an overlay with frame rate, frame times and clock profiles"
 ENGLISH_US["RT_ASK_INSTALLER"] = "The files of %s are no longer on its author's page. Get his installer instead? It is an app: it installs the plugin and writes config.txt."
 ENGLISH_US["RT_TOP"] = "Featured"
+ENGLISH_US["RT_PS_HALT"] = "Stopped before the LiveArea"
+ENGLISH_US["RT_PS_HALT_WHY"] = "All the plugins had loaded without errors, but the home screen did not come (or the Vita was turned off within 20 seconds). It is usually one of those in *main: turn them off one at a time."
+ENGLISH_US["RT_PS_SUSPECT"] = "Loaded, may be the cause"
+ENGLISH_US["RT_PU_DONE"] = "Plugins updated. Restart the Vita to use them:"

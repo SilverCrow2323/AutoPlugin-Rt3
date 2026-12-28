@@ -7,7 +7,17 @@ Made and tested on a PS Vita 1000 (OLED), firmware 3.65 Ensō, with SD2Vita. **S
 
 Same app, same Title ID `RTAP00001`: one replaces the other. [User guide](https://github.com/SilverCrow2323/AutoPlugin-Rt3/blob/master/docs/GUIDE.md) · [Guida in italiano](https://github.com/SilverCrow2323/AutoPlugin-Rt3/blob/master/docs/GUIDA.it.md)
 
-## New
+## Fixed in 3.1.1
+
+- A folder of plugins asks about unsaved changes only if you changed something.
+- Back: pressing it more than once to leave a page, or during a download, no longer asks to leave the app.
+- The report of the last start is only for reading. Plugins are turned on and off in the plugin manager.
+- When the app updates itself, the installed plugins follow by themselves. Those turned off stay off.
+- The report of the last start says when the Vita stopped after the last plugin, and which ones to look at.
+- **RtLiveArea 2.2.1**. The pictures are given to the console in the only way it accepts on 3.65: no more white squares, and widgets and Quick Panel, which use the same pictures, should no longer stop it. The icons in the Vita's Settings are smaller files, made like Sony's.
+- **Tai Zeppelin 2.0.1**. It looks at the screen after the last plugin has loaded: if the picture never changes, the log says that the start stopped there.
+
+## New in 3.1
 
 - One look for every list: the same rows, ON and OFF switches in green and red, and coloured labels for installed, not installed and to update.
 - The day each plugin came out, and an order by date. Outdated plugins show or hide from Settings & About; the first time a window asks.

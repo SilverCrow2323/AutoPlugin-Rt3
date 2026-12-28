@@ -234,12 +234,13 @@ void log_read(Log *l, const char *path) {
 	char hour[9] = "";
 	int n = io_read(path, text2, TEXT_MAX - 1);
 	l->day[0] = 0;
-	l->n = l->done = l->bad = 0; l->open = -1; l->exists = n > 0; l->mount[0] = 0;
+	l->n = l->done = l->bad = l->still = 0; l->open = -1; l->exists = n > 0; l->mount[0] = 0;
 	if (n <= 0) return;
 	if (n >= TEXT_MAX) n = TEXT_MAX - 1;
 	text2[n] = 0;
 	for (const char *p = text2; *p;) {
 		if (starts(p, "DONE")) l->done = 1;
+		else if (starts(p, "STILL")) l->still = 1;
 		else if (starts(p, "D ") || starts(p, "T ")) {
 			char *to = *p == 'D' ? l->day : hour;
 			int most = *p == 'D' ? (int)sizeof l->day : (int)sizeof hour, k = 0;
@@ -413,6 +414,10 @@ void report_write(const Log *l, const char *path) {
 			entry_text(why, sizeof why, e);
 			n = put(row, put(row, put(row, n, sizeof row, "      *"), sizeof row, why), sizeof row, "*\n");
 		}
+		io_write(path, row, n, 1);
+	}
+	if (l->still || (!l->done && l->open < 0 && l != &view)) {      // no plugin failed, and yet
+		n = put(row, put(row, put(row, 0, sizeof row, "\n      *"), sizeof row, text_of(S_TITLE_CUT)), sizeof row, "*\n");
 		io_write(path, row, n, 1);
 	}
 	int k = clashes(pair, 16);

@@ -1125,3 +1125,7 @@ PORTUGUESE_BR["RT_ZK_REPORT_D"] = "O que aconteceu com cada plugin, por seção,
 PORTUGUESE_BR["RT_APP_X_VITATUNER"] = "Instala um painel com fps, tempos de quadro e perfis de velocidade"
 PORTUGUESE_BR["RT_ASK_INSTALLER"] = "Os arquivos de %s não estão mais na página do autor. Usar o instalador dele? É um app: instala o plugin e escreve o config.txt."
 PORTUGUESE_BR["RT_TOP"] = "Em destaque"
+PORTUGUESE_BR["RT_PS_HALT"] = "Parou antes da LiveArea"
+PORTUGUESE_BR["RT_PS_HALT_WHY"] = "Todos os plugins carregaram sem erros, mas a tela inicial não veio (ou o Vita foi desligado em menos de 20 segundos). Costuma ser um dos de *main: desligue um por vez."
+PORTUGUESE_BR["RT_PS_SUSPECT"] = "Carregado, pode ser a causa"
+PORTUGUESE_BR["RT_PU_DONE"] = "Plugins atualizados. Reinicie o Vita para usá-los:"

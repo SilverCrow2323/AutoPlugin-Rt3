@@ -392,14 +392,28 @@ static int load_plugin(SceUID pid, const char *path, SceSize args, void *argp, i
 	return ret;
 }
 
+// Whether the screen is alive: SceShell gives the display one picture after the other, a console that has stopped leaves the
+// same one. Only looked at, the way vita-udcd-uvc by xerpi does. -1: it can't be known
+static int picture(uintptr_t *now) {
+	SceDisplayFrameBufInfo d;
+	for (int i = 0; i < 2; i++) {
+		memset(&d, 0, sizeof d);
+		d.size = sizeof d;
+		if (ksceDisplayGetProcFrameBufInternal(-1, 0, i, &d) >= 0 && d.paddr) { *now = d.paddr; return 0; }
+	}
+	return -1;
+}
 // The start is over when nothing has been loaded for 20 seconds
 static int end_thread(SceSize n, void *p) {
-	int quiet = 0, last = -1;
-	while (quiet < 20) {
-		ksceKernelDelayThread(1000 * 1000);
-		if (last == moved) quiet++; else quiet = 0;
+	int quiet = 0, last = -1, changes = 0, seen = 0;
+	uintptr_t was = 0, now = 0;
+	while (quiet < 20 * 16) {
+		ksceKernelDelayThread(62 * 1000);
+		if (last == moved) quiet++; else quiet = changes = seen = 0;
 		last = moved;
+		if (picture(&now) >= 0) { seen++; changes += now != was; was = now; }
 	}
+	if (seen > 200 && changes < 4) log_note("STILL", "");
 	finished = 1;
 	ksceKernelLockMutex(lock, 1, NULL);
 	log_note("DONE", "");

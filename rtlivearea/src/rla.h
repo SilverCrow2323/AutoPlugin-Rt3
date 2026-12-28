@@ -7,7 +7,7 @@
 extern "C" {
 #endif
 
-#define RLA_VERSION "2.2.0"
+#define RLA_VERSION "2.2.1"
 #define DIR "ur0:data/rtlivearea"
 #define CONFIG_PATH DIR "/config.txt"
 #define LOG_PATH DIR "/log.txt"
@@ -138,6 +138,8 @@ int image_panel(int w, int h, float radius, const uint8_t colour[4], uint8_t *pn
 int image_wide(ReadAt read, void *file, uint8_t *work, int w, int h, const uint8_t colour[3], uint32_t *out); // 1, 0 if it can't be done
 #define WIDE_W 192
 #define WIDE_H 108
+#define PLAIN_FILE ((WIDE_W * 4 + 1) * WIDE_H + 128)
+int image_plain(const uint8_t *px, int w, int h, uint8_t *png); // the only kind Paf reads: four bytes a point, no palette
 int image_light(uint8_t *png);
 int image_glyph(int glyph, const uint8_t colour[3], uint8_t *png);              // one of ours, 32 x 32
 int image_gim(uint8_t *work, int file, uint8_t *gim);             // GIM_FILE, for Settings
@@ -183,6 +185,8 @@ extern Card card;
 // ---- rco.c: Settings' own pictures, and ours ----
 uint32_t name_hash(const char *name); // the first 4 bytes of its SHA-1
 typedef struct { char id[ID_SIZE]; } AppId;
+#define RCO_MOST (SYMBOLS + APPS_MAX)
+int rco_pack(const uint8_t *in, int size, uint8_t *out);
 int rco_add(const uint8_t *in, int size, uint8_t *out, int most, const AppId *apps, int count, bool (*gim)(const char *id, uint8_t *out));
 
 // ---- chime.c ----
@@ -323,6 +327,7 @@ void w_font(Widget *w, int family, int len); // after its text
 Widget *w_new(Widget *parent, const char *type, uint32_t id, uint32_t style);
 void *paf_memory(unsigned size); // from the heap SceShell shares with Paf
 void *take_memory(const char *name, int size, int *block);
+void *take_gpu_memory(const char *name, int size, int *block); // what the CPU writes there the GPU sees at once
 void log_line(const char *fmt, ...) __attribute__((format(printf, 1, 2)));
 
 #ifdef __cplusplus

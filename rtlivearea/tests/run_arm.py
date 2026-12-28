@@ -132,8 +132,21 @@ def copy(a): uc.mem_write(a[0], bytes(uc.mem_read(a[1], a[2]))); return a[0]
 def pad(a): uc.mem_write(a[1] + 8, struct.pack('<IBBBB', state['pad'], 128, 128, 128, 128)); return 1
 opened, surfaces = [], {}
 def stack(n): return struct.unpack(f'<{n}I', uc.mem_read(uc.reg_read(UC_ARM_REG_SP), 4 * n))
-def ctor(a): w, h = a[2], a[3]; mode, order, x, y, z = stack(5); assert a[1] == POOL and 1 <= w <= 256 and 1 <= h <= 256 and mode == 4 and (order, x, y, z & 255) == (1, 1, 1, 0), (w, h, mode, order); surfaces[a[0]] = 0; shapes[a[0]] = (w, h, mode); return a[0]
-def points(a): w, h, mode = shapes[a[0]]; line, level = stack(2); assert surfaces[a[0]] == 1 and a[1] == 0 and a[3] == 1 and line == w * 4 and level == 0; uc.mem_read(a[2], line * h); return 0
+def packed_in(b):  # every picture of the file, unpacked
+    b = bytes(b); out, i = [], b.find(b'\x78\xda')
+    while i >= 0:
+        try: out.append(zlib.decompressobj().decompress(b[i:]))
+        except zlib.error: pass
+        i = b.find(b'\x78\xda', i + 1)
+    return out
+mem_files, freed = {}, []  # a File over bytes in memory, held by Paf's SharedPtr: object, {object, holders, weak, how it ends}
+file_end = 0xF0000100; uc.mem_write(file_end, struct.pack('<I', 0xE12FFF1E))
+def mem_file(a):
+    x, c = alloc(64), alloc(16); mem_files[x] = bytes(uc.mem_read(a[1], a[2])); uc.mem_write(c, struct.pack('<IiiI', x, 1, 1, file_end)); uc.mem_write(a[0], struct.pack('<II', x, c)); return a[0]
+def load_file(a):  # as on a console: PNG with four bytes a point and no palette, or nothing
+    b = mem_files[u32(uc.mem_read(a[2], 4), 0)]; w, h, depth, kind = struct.unpack('>IIBB', b[16:26]); assert a[1] == POOL and a[3] == 0 and (depth, kind) == (8, 6) and 1 <= w <= 256 and 1 <= h <= 256; assert len(zlib.decompress(b[41:41 + struct.unpack('>I', b[33:37])[0]])) == (w * 4 + 1) * h
+    x = alloc(64); uc.mem_write(x + 24, struct.pack('<I', 1)); surfaces[x] = 1; shapes[x] = (w, h, 4); uc.mem_write(a[0], struct.pack('<I', x)); return a[0]
+def delete(a): freed.append(a[0]); return 0
 def texture(a): x = u32(uc.mem_read(a[1], 4), 0); assert surfaces[x] >= 1 and a[2] == 0 and a[3] == 0; pictures[a[0]] = shapes[x]; uc.mem_write(x + 24, struct.pack('<I', surfaces[x] + 1)); return 0
 def snprintf(a):
     out, i, s, args = '', 0, cstr(a[2]), [a[3], *stack(10)]
@@ -146,14 +159,13 @@ def snprintf(a):
         i += 1
     uc.mem_write(a[0], out.encode()[:a[1] - 1] + b'\0'); return len(out)
 shapes = {}
-def load(a): buf, n = a[2], struct.unpack('<Q', uc.mem_read(uc.reg_read(UC_ARM_REG_SP), 8))[0]; assert a[1] == POOL; unpng(bytes(uc.mem_read(buf, n))); x = alloc(64); surfaces[x] = 1; uc.mem_write(a[0], struct.pack('<I', x)); return a[0]
 def buffer(a): t = next(v[1] for v in own.values() if v[0] == a[0]); p = alloc(len(t) * 2 + 2); uc.mem_write(p, t.encode('utf-16le')); uc.mem_write(a[1], struct.pack('<I', p)); uc.mem_write(a[2], struct.pack('<I', len(t))); return 0
 def touch(a): uc.mem_write(a[1] + 12, struct.pack('<I', 0)); return 1
 ROT, regs, log_, web = 0x58, {'brightness': 32779}, [], {}
 def did(*a): log_.append(a); return 0
 def web_read(a): b = T.RSS[web['at']:web['at'] + min(a[2], 300)]; uc.mem_write(a[1], b); web['at'] += len(b); return len(b)
 running = {}; loaded = []
-CALLS = {0xC61E34FC: lambda a: 0, 0xEEC40427: pool_made, 0x5BC341E4: lambda a: 4, 0x02DB3F5F: lambda a: state.update(sound=state.get('sound', 0) + 1) or 0, 0x69E2E6B5: lambda a: 0, 0x79F9E63A: lambda a: (uc.mem_write(a[0], struct.pack('<I', 0x2001)) or 0) if cstr(a[1]) in running else -1, 0xE853ABCB: lambda a: loaded.append(cstr(a[0])) or 55, 0x2DCC4AFA: lambda a: -1, 0x9DCB4B7A: lambda a: 0x1003, 0x5E86319A: lambda a: uc.mem_write(a[0], struct.pack('<III', 0, 0, state.get('over', 0))) or 0, 0xBF4213A3: lambda a: (uc.mem_write(a[1] + 56, struct.pack('<I', 1)) or 0) if state.get('game') and a[0] == 0xFFFFFFFD else 0x80802012, 0x2085D15D: lambda a: 87, 0x1E490401: lambda a: 0, 0x2E77B201: lambda a: 0, 0x67705391: lambda a: uc.mem_write(a[1], struct.pack("<Q", 57 << 30)) or uc.mem_write(a[2], struct.pack("<Q", 12900 << 20)) or 0, 0xFF082DF0: touch, 0x6412F2D4: lambda a: opened.append(cstr(a[0])) or 0x50004, 0x003C634F: lambda a: opened.append(cstr(a[1])) or 0, 0xA91E15EE: lambda a: 0, 0xFC5CD359: lambda a: alloc(a[0]), 0x0AED177D: lambda a: 0, 0x7C8B2A63: ctor, 0xE57728C4: points, 0x29FC820B: lambda a: surfaces.update({a[0]: surfaces[a[0]] + 1}) or 1, 0x440A9334: texture, 0x56739225: lambda a: 0, 0x88AAD8BC: lambda a: 0,
+CALLS = {0xC61E34FC: lambda a: 0, 0xEEC40427: pool_made, 0x5BC341E4: lambda a: 4, 0x02DB3F5F: lambda a: state.update(sound=state.get('sound', 0) + 1) or 0, 0x69E2E6B5: lambda a: 0, 0x79F9E63A: lambda a: (uc.mem_write(a[0], struct.pack('<I', 0x2001)) or 0) if cstr(a[1]) in running else -1, 0xE853ABCB: lambda a: loaded.append(cstr(a[0])) or 55, 0x2DCC4AFA: lambda a: -1, 0x9DCB4B7A: lambda a: 0x1003, 0x5E86319A: lambda a: uc.mem_write(a[0], struct.pack('<III', 0, 0, state.get('over', 0))) or 0, 0xBF4213A3: lambda a: (uc.mem_write(a[1] + 56, struct.pack('<I', 1)) or 0) if state.get('game') and a[0] == 0xFFFFFFFD else 0x80802012, 0x2085D15D: lambda a: 87, 0x1E490401: lambda a: 0, 0x2E77B201: lambda a: 0, 0x67705391: lambda a: uc.mem_write(a[1], struct.pack("<Q", 57 << 30)) or uc.mem_write(a[2], struct.pack("<Q", 12900 << 20)) or 0, 0xFF082DF0: touch, 0x6412F2D4: lambda a: opened.append(cstr(a[0])) or 0x50004, 0x003C634F: lambda a: opened.append(cstr(a[1])) or 0, 0xA91E15EE: lambda a: 0, 0xFC5CD359: lambda a: alloc(a[0]), 0x0AED177D: lambda a: 0, 0x19FE55A8: mem_file, 0xB228A257: load_file, 0x1B77082E: delete, 0x29FC820B: lambda a: surfaces.update({a[0]: surfaces[a[0]] + 1}) or 1, 0x440A9334: texture, 0x56739225: lambda a: 0, 0x88AAD8BC: lambda a: 0,
     0x8CBA03D5: lambda a: snprintf(a), 0x9FAF51CF: lambda a: surfaces.update({a[0]: surfaces[a[0]] - 1}) or 0, 0xCDE30B64: lambda a: POOLS[0], 0x67094D42: buffer, 0x2467B7D7: lambda a: 0, 0x7F98B644: lambda a: (state.get('pads', old_pad), state.update(pads=a[0]))[0],
     0x627CDA4E: color, 0x0572EDDC: clock, 0xBDB32767: motion, 0x28034AC9: lambda a: 0, 0xAF32CB1D: lambda a: 0, 0x917EA390: lambda a: 0, 0x112E0EAE: lambda a: 1, 0x16DDF3DC: reg, 0xE265498B: strstr, 0xB9D5EBDE: block, 0xB8EF5818: lambda a: uc.mem_write(a[1], struct.pack('<I', state['block'])) or 0,
     0xFDB32293: read, 0x34EFD876: write, 0xC70B8886: lambda a: 0, 0x6C60AC61: open_, 0x52315AD7: pread, 0xBCA5B623: stat, 0x9670D39F: lambda a: 0, 0xE20ED0F3: lambda a: files.pop(cstr(a[0]), 0) and 0, 0xA9C3CED6: pad,
@@ -205,7 +217,7 @@ if SETTINGS:
     parts = [el(1, [], N, N, N, 28, 28) + el(2, [], 0, N, N, 56, 56) + el(3, [(1, 1, 9, 0), (2, 8, 0, 9), (5, 11, 0, 0)], 28, N, N, N, N), b'a', struct.pack('<2I', 56, H('tex_system'))] + [b'x' * k for k in (3, 5, 7, 8, 4)] + [b'a picture']; head, body = b'RCOF' + struct.pack('<I', 0x110), b''
     for q in parts: head += struct.pack('<II', 0x50 + len(body), len(q)); body += q + bytes(-len(q) % 16)
     files.update({D + 'apps.txt': bytearray('NPXS10003 Browser\nNPXS10015 Impostazioni\n'.encode()), D + 'icons/NPXS10003.gim': bytearray(b'G' * 7632), 'vs0:app/NPXS10015/system_settings_plugin.rco': bytearray(head + body)})
-    assert call(exports[0x935CD196], 0, 0) == 0; assert set(hooked) == {0x2DCC4AFA} and not state['thread']; assert files[D + 'settings.rco'].startswith(b'RCOF') and b'G' * 7632 in files[D + 'settings.rco'] and len(files[D + 'settings.stamp']) == 8
+    assert call(exports[0x935CD196], 0, 0) == 0; assert set(hooked) == {0x2DCC4AFA} and not state['thread']; assert files[D + 'settings.rco'].startswith(b'RCOF') and b'G' * 7632 in packed_in(files[D + 'settings.rco']) and len(files[D + 'settings.stamp']) == 8
     old(0x2DCC4AFA, 6); call(hooked[0x2DCC4AFA][0], text_at('vs0:other.suprx'), 0, 0, 0); assert len(hooked) == 1
     call(hooked[0x2DCC4AFA][0], text_at('vs0:app/NPXS10015/system_settings_core.suprx'), 0, 0, 0); assert set(hooked) == {0x2DCC4AFA, 0x19FE55A8, 0x16DDF3DC, 0xD72EA399, 0x58421DD1, 0x19CEFDA7, 0xF702E40A, 0xF5354FEF, 0xE188382F, 0x41D320C5}
     for nid in set(hooked) - {0x2DCC4AFA}: old(nid, 4)
@@ -236,7 +248,7 @@ if SETTINGS:
     p = alloc(16); call(hooked[0x58421DD1][0], text_at('/CONFIG/RTLA'), p, 0); assert u32(uc.mem_read(p + 8, 4), 0) == 0x40000
     print('in Settings: page added to Theme & Background, values, words and pass-through ok'); sys.exit()
 files['ur0:data/rtlivearea/config.txt'] = bytearray(b'style=0\n' if XMB else b'style=1\nview=labels\nshape=1\n')
-if '--nopage' in sys.argv: files[D + 'paging'] = bytearray(b'o0'); files[D + 'version'] = bytearray(b'2.2.0')
+if '--nopage' in sys.argv: files[D + 'paging'] = bytearray(b'o0'); files[D + 'version'] = bytearray(b'2.2.1')
 assert call(exports[0x935CD196], 0, 0) == 0 and state['hook'] and state['thread']
 print(f'{count} relocations, module_start ok, config: {bytes(files["ur0:data/rtlivearea/config.txt"])}')
 state['hook'] = hooked[0xFB5E3E74][0]
@@ -323,4 +335,5 @@ for _ in range(12): state['thread'] or worker(12)
 assert state['thread'], 'no thread for the files'; call(state['thread'], 0, 0, sp=0x7002FF00); assert D + 'feeds/new' not in files and b'Dal file' in files[D + 'news.bin'] and struct.unpack_from('<I', files[D + 'news.bin'], 4)[0] == 1
 if OLD: print('without a page of our own: the way of 1.4 ok'); sys.exit()
 for m_ in () if '--alone' in sys.argv else ('--settings', '--engram', '--xmb', '--nopage'): subprocess.run([sys.executable, __file__, sys.argv[1], m_], check=True)
+assert len(freed) == len(mem_files) > 20, (len(freed), len(mem_files))  # every file is given back
 print('styles, buttons, pictures, one page, hidden apps, opening, an app in place, live settings and start guard ok;', len(used), 'of', len(set(stubs.values())), 'imports used'); print(bytes(files['ur0:data/rtlivearea/log.txt']).decode())

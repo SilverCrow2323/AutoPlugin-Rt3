@@ -226,10 +226,13 @@ static void cut(const Picture *p, int side, int shape, uint8_t *out, uint8_t pal
 static uint8_t *put32(uint8_t *o, uint32_t v) { o[0] = (uint8_t)(v >> 24); o[1] = (uint8_t)(v >> 16); o[2] = (uint8_t)(v >> 8); o[3] = (uint8_t)v; return o + 4; }
 static uint8_t *piece(uint8_t *start, uint32_t len) { // its body is there: size before it, sum after it
 	put32(start, len);
+	static const uint32_t table[16] = {0, 0x1DB71064, 0x3B6E20C8, 0x26D930AC, 0x76DC4190, 0x6B6B51F4, 0x4DB26158, 0x5005713C, 0xEDB88320, 0xF00F9344, 0xD6D6A3E8, 0xCB61B38C,
+		0x9B64C2B0, 0x86D3D2D4, 0xA00AE278, 0xBDBDF21C}; // four bits at a time: 80 KB in a frame would be felt otherwise
 	uint32_t c = 0xFFFFFFFFu;
 	for (uint32_t i = 0; i < len + 4; i++) {
 		c ^= start[4 + i];
-		for (int k = 0; k < 8; k++) c = c >> 1 ^ (0xEDB88320u & (0u - (c & 1)));
+		c = c >> 4 ^ table[c & 15];
+		c = c >> 4 ^ table[c & 15];
 	}
 	return put32(start + 8 + len, ~c);
 }
@@ -264,6 +267,33 @@ static int write_png(const uint8_t *px, int w, int h, uint8_t pal[256][4], uint8
 	kind(o, "IEND");
 	o = piece(o, 0);
 	return (int)(o - png);
+}
+int image_plain(const uint8_t *px, int w, int h, uint8_t *png) {
+	static const uint8_t SIGN[8] = {0x89, 'P', 'N', 'G', 13, 10, 26, 10};
+	uint32_t left = (uint32_t)((w * 4 + 1) * h), room = 0, s1 = 1, s2 = 0;
+	uint8_t *o = png;
+	for (int i = 0; i < 8; i++) *o++ = SIGN[i];
+	uint8_t *b = put32(put32(kind(o, "IHDR"), (uint32_t)w), (uint32_t)h);
+	*b++ = 8; *b++ = 6; *b++ = 0; *b++ = 0; *b++ = 0;
+	o = piece(o, 13);
+	b = kind(o, "IDAT");
+	uint8_t *start = b;
+	*b++ = 0x78; *b++ = 0x01;
+	for (int y = 0; y < h; y++) for (int x = -1; x < w * 4; x++) {
+		if (!room) { // pieces of 65535 at most, as they are
+			room = left > 65535 ? 65535 : left;
+			left -= room;
+			*b++ = !left; *b++ = (uint8_t)room; *b++ = (uint8_t)(room >> 8); *b++ = (uint8_t)~room; *b++ = (uint8_t)(~room >> 8);
+		}
+		room--;
+		*b = x < 0 ? 0 : *px++;
+		if ((s1 += *b++) >= 65521) s1 -= 65521;
+		if ((s2 += s1) >= 65521) s2 -= 65521;
+	}
+	b = put32(b, s2 << 16 | s1);
+	o = piece(o, (uint32_t)(b - start));
+	kind(o, "IEND");
+	return (int)(piece(o, 0) - png);
 }
 int image_tile(uint8_t *work, int file, int shape, uint8_t *png) {
 	static uint8_t pal[256][4];

@@ -23,14 +23,14 @@
 	paf_stub _ZN3paf6Plugin13PageOpenParamC1Ev, 0x4D9A9DD0, 0x34FE1331
 	paf_stub _ZN3paf6Plugin8PageOpenERKNS_7IDParamERKNS0_13PageOpenParamE, 0x4D9A9DD0, 0x30B442D9
 	.section .vitalink.fstubs.ScePafGraphics,"ax",%progbits
-	paf_stub _ZN3paf5graph7SurfaceC1EPNS0_11SurfacePoolEii9ImageMode10ImageOrderiib, 0xA070D6A7, 0x7C8B2A63
-	paf_stub _ZN3paf5graph7Surface4CopyEiPKv10ImageOrderii, 0xA070D6A7, 0xE57728C4
+	paf_stub _ZN3paf5graph7Surface4LoadEPNS0_11SurfacePoolENS_6common9SharedPtrINS_4FileEEEPNS1_10LoadOptionE, 0xA070D6A7, 0xB228A257
 	paf_stub _ZN3paf5graph7Surface6AddRefEv, 0xA070D6A7, 0x29FC820B
 	paf_stub _ZN3paf5graph11SurfacePoolC1EPviPKcPKNS_6memory13HeapAllocator6OptionENS1_10MemoryTypeE, 0xA070D6A7, 0xEEC40427
 	paf_stub _ZN3paf5graph7Surface7ReleaseEv, 0xA070D6A7, 0x9FAF51CF
 	paf_stub _ZN3paf5gutil21GetDefaultSurfacePoolEv, 0xA070D6A7, 0xCDE30B64
 	.section .vitalink.fstubs.ScePafMisc,"ax",%progbits
 	paf_stub _ZN3paf11inputdevice3pad16SetDeviceHandlerEPFvPNS1_4DataEE, 0x3D643CE8, 0x7F98B644
+	paf_stub _ZN3paf7MemFile4OpenEPKvjPi, 0x3D643CE8, 0x19FE55A8
 	.section .vitalink.fstubs.ScePafWidget,"ax",%progbits
 	paf_stub _ZN3paf2ui6Widget4ShowEPNS_5TimerEifPFvS3_PNS0_12AnimListenerEPvS6_S6_E, 0x073F8C68, 0xFF5BC957
 	paf_stub _ZN3paf2ui6Widget4HideEPNS_5TimerEifPFvS3_PNS0_12AnimListenerEPvS6_S6_E, 0x073F8C68, 0x4588699E
@@ -46,6 +46,7 @@
 	paf_stub _ZN3paf2ui4Text17SetStyleAttributeENS_5graph18TextStyleAttributeEjji, 0x073F8C68, 0x56739225
 	paf_stub _ZN3paf2ui4Text18SetLayoutAttributeENS_5graph19TextLayoutAttributeEb, 0x073F8C68, 0x88AAD8BC
 	.section .vitalink.fstubs.ScePafStdc,"ax",%progbits
+	paf_stub _ZdlPv, 0xA7D28DAE, 0x1B77082E
 	paf_stub _Znwj, 0xA7D28DAE, 0xFC5CD359
 	.section .vitalink.fstubs.SceGxm,"ax",%progbits
 	paf_stub sceGxmMapMemory, 0xF76B66BD, 0xC61E34FC

@@ -28,6 +28,7 @@ function zeppelin_log(back)
 		elseif line:sub(1,2) == "T " then hour = line:sub(3)
 		elseif line:sub(1,2) == "D " then log.day = line:sub(3)
 		elseif line:sub(1,4) == "DONE" then log.done = true
+		elseif line:sub(1,5) == "STILL" then log.still = true
 		elseif line:sub(1,2) == "M " then log.mount = line:sub(3)
 		elseif line:sub(1,2) == "- " then log[#log+1] = { path = line:match("^%- %d+ %a (.+)$") or "?", skipped = true, ended = true }
 		else
@@ -47,6 +48,15 @@ function zeppelin_log(back)
 	if not log.done and back > 0 then
 		for i=1, #log do if not log[i].ended then log.stuck = log[i] end end
 	end
+	-- every plugin had loaded, and the LiveArea did not come: those of SceShell go on working after that, and are the ones to look at
+	log.halt = not log.stuck and (log.still or (not log.done and back > 0)) or nil
+	if log.halt then
+		log.suspects = {}
+		for i=1, #log do
+			local e = log[i]
+			if e.path and e.kernel == false and not e.why and files.nopath(e.path):lower() != "henkaku.suprx" and tai.find("main",files.nopath(e.path)) then e.suspect = true log.suspects[#log.suspects+1] = e.path end
+		end
+	end
 	return log
 end
 
@@ -63,7 +73,7 @@ local function summary(log, back)
 	if not log then return "-", ui.dim end
 	if log.stuck then return T("RT_PS_STOPPED",files.nopath(log.stuck.path)), ui.red end
 	if log.bad > 0 then return T("RT_PS_BAD",log.bad,#log), ui.red end
-	if not log.done and back > 0 then return T("RT_PS_CUT"), ui.amber end
+	if log.halt then return T("RT_PS_HALT"), ui.red end
 	return T("RT_PS_GOOD",#log), ui.cyan
 end
 
@@ -104,7 +114,7 @@ local function troubles()
 end
 
 -- The report of a start. The same order as config.txt, section by section, with what happened to each plugin: the ones
--- that failed in red with the reason under them, the ones that are off in grey, and a switch on every row
+-- that failed in red with the reason under them, the ones that are off in grey. It is only for reading: plugins are turned on and off in the manager
 local function report_page(back)
 	local log = zeppelin_log(back)
 	if not log then os.message(T("RT_PS_EMPTY")) return end
@@ -117,7 +127,7 @@ local function report_page(back)
 	ui.menu("TAI ZEPPELIN FRONTBERICHT", function ()
 		local text, tint = summary(log,back)
 		local items, sections, last = { { head = text, icon = ICON.log } }, config_sections(), 0
-		items[2] = { text = log.day or (back == 0 and T("RT_PS_NOW") or T("RT_PS_AGO",back)), desc = log.mount and "ux0: "..log.mount or T("RT_N_PLUGINS",#log), tint = tint }
+		items[2] = { text = log.day or (back == 0 and T("RT_PS_NOW") or T("RT_PS_AGO",back)), desc = log.mount and "ux0: "..log.mount or T("RT_N_PLUGINS",#log), tint = tint, say = log.halt and T("RT_PS_HALT_WHY") or nil }
 		local here = {}
 		for i=1, #sections do
 			items[#items+1] = { head = section_name(sections[i].id), icon = ICON.file }
@@ -125,17 +135,13 @@ local function report_page(back)
 				local item = sections[i].items[j]
 				local e = seen[item.path:lower()]
 				here[item.path:lower()] = true
-				local bad = item.on and e and (e.why or (not e.ended and back > 0))
-				local why = e and reason(e)
+				local bad = item.on and e and (e.why or (not e.ended and back > 0) or (e.suspect and sections[i].id == "main"))
+				local why = e and (e.suspect and T("RT_PS_SUSPECT") or reason(e))
 				last += 1
-				items[#items+1] = { text = last..".  "..plugin_name_of(item.path), on = item.on,
+				items[#items+1] = { text = last..".  "..plugin_name_of(item.path), value = item.on and "ON" or "OFF", chip = item.on and ui.green or ui.dim,
 					tint = not item.on and ui.dim or bad and ui.red or nil,
 					desc = (e and e.hour and e.hour.."   " or "")..item.path..(e and e.skipped and "   "..why or ""),
-					say = bad and (e.hour and e.hour.."   " or "")..why.."   "..item.path or nil,
-					funct = function ()
-						if item.system then os.message(T("RT_LOCKED")) return end
-						config_toggle(sections[i].id, item)
-					end }
+					say = bad and (e.hour and e.hour.."   " or "")..why.."   "..item.path or nil }
 			end
 		end
 		-- loaded then, and no longer in the file
@@ -150,7 +156,7 @@ local function report_page(back)
 		local fights = config_conflicts()
 		if #fights > 0 then
 			items[#items+1] = { head = T("RT_CF"), icon = ICON.recovery }
-			for i=1, #fights do items[#items+1] = { text = fights[i].a.."   x   "..fights[i].b, say = T("RT_CK_EXIT_PAIR"), tint = ui.red, funct = conflicts_menu } end
+			for i=1, #fights do items[#items+1] = { text = fights[i].a.."   x   "..fights[i].b, say = T("RT_CK_EXIT_PAIR"), tint = ui.red } end
 		end
 		return items
 	end, { right = log.day })
@@ -158,7 +164,9 @@ end
 -- From the page of the config files
 function zeppelin_report()
 	if not zeppelin_on() then os.message(T("RT_PS_HOW")) return zeppelin_menu() end
-	report_page(0)
+	-- the start that is going on has opened the app, so it went well: the one before is shown when it did not
+	local before = zeppelin_log(1)
+	report_page(before and (before.stuck or before.halt) and 1 or 0)
 end
 
 -- ---- its options, that it reads while the Vita starts: name = value
@@ -247,6 +255,13 @@ function zeppelin_start()
 	if not zeppelin_on() then return end
 	zeppelin_language()
 	local log = zeppelin_log(1)
+	if log and log.halt then
+		local mark = "halt"..(log.day or "")..#log
+		if ini.read(__PATH_INI,"ZEPPELIN","seen","") == mark then return end
+		ini.write(__PATH_INI,"ZEPPELIN","seen",mark)
+		if #log.suspects > 0 and os.message(T("RT_PS_HALT").."\n\n"..T("RT_PS_HALT_WHY").."\n\n"..table.concat(log.suspects,"\n",1,math.min(6,#log.suspects)).."\n\n"..T("RT_ZK_REPORT").."?",1) == 1 then report_page(1) end
+		return
+	end
 	if not log or not log.stuck then return end
 	local path = log.stuck.path
 	local mark = path..#log

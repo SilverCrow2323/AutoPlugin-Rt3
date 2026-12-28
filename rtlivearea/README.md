@@ -1,6 +1,6 @@
 # RtLiveArea
 
-A plugin that gives the PS Vita (firmware 3.65) another home screen, with a quick panel from the top and a page of news. Options are in Sony's Settings. **Version 2.2.0, a beta.** Made and tested on a PS Vita 1000 (OLED), 3.65 Ensō. Still in development: what is new here has yet to be tried on the console. If the Vita does not start, hold L while turning it on.
+A plugin that gives the PS Vita (firmware 3.65) another home screen, with a quick panel from the top and a page of news. Options are in Sony's Settings. **Version 2.2.1, a beta.** Made and tested on a PS Vita 1000 (OLED), 3.65 Ensō. Still in development: what is new here has yet to be tried on the console. If the Vita does not start, hold L while turning it on.
 
 ![The styles](../docs/images/styles.png)
 
@@ -18,6 +18,7 @@ In Settings only the page of the style in use shows its options. The first four 
 ![Android](../docs/images/launcher.png)
 
 
+- 2.2.1: the pictures are PNG files in memory that Paf reads by itself, the only way a console on 3.65 shows them. Before, they were white squares, and could stop the console.
 - The pictures of the applications are drawn in another way, the one that the other home plugins use, and Preferences says how many are ready.
 - In the Vita's Settings the options are in sections, each with its icon: Change Layout, LiveArea Widgets, Quick Panel, System Applications, Vita Discover, Preferences. In Preferences each part turns on and off.
 - Widgets on the Vita's own home screen: clock, day, battery or free space, one for each corner.
@@ -36,7 +37,7 @@ SceShell keeps its bubbles, its 3-4-3 grid, folders, order and edit mode. Each f
 
 **Buttons.** Paf looks for the next bubble by its size without the scale, 138 px, and jumps over close ones. While a bubble is selected, the plugin takes the D-pad and the stick out of what Paf reads (`inputdevice::pad::SetDeviceHandler`, as LiveArea Search does), chooses the next bubble from the view, leaves only that one selectable and lets one press through. The selection stays Sony's. If it doesn't follow three times, the buttons are left to Sony.
 
-**Pictures.** `icon0.png` is decoded and cut by a worker thread and given to Paf as a surface made from its points (`src/glue.cpp`), as Engram does. If the Vita stops while the first ones are loaded, the next start does without.
+**Pictures.** `icon0.png` is decoded and cut by a worker thread. Its points become a PNG with four bytes each and no palette, in memory, which Paf opens as a `MemFile` and loads with `Surface::Load` (`src/glue.cpp`), the way psp2xmb does. A `Surface` made and filled by hand is refused on 3.65. If the Vita stops while the first ones are loaded, the next start does without.
 
 **Android, VitaFlix and PSVBBN** are the plugin's own: SceShell's bubbles wait underneath, unseen and untouched. Apps open with `psgm:open`, Sony's with `sceAppMgrLaunchAppByName2ForShell`.
 

@@ -342,19 +342,28 @@ function ui.up() return buttons.up or buttons.analogly < -60 end
 function ui.down() return buttons.down or buttons.analogly > 60 end
 -- The back button counts when it is pressed, not while it stays down: the press that closes a page must not
 -- close the one below too. ui.press: the buttons, ui.read: the same for the pages with the PS button
-local down, was_down, used = false, false, false
-function ui.press()
-	buttons.read()
+-- It is watched in buttons.read itself, so that dialogs and downloads, which read on their own, are counted too
+local down, was_down, used, stale, last_read = false, false, false, false, os.clock()
+local raw_read = buttons.read
+function buttons.read(...)
+	local now = os.clock()
+	local r = raw_read(...)
 	local h = buttons.held
 	was_down, down, used = down, h and (h.circle or h.cross) and true or false, false
+	-- pressed while the app was busy and nobody was reading: it was meant for what was on the screen before
+	if not down then stale = false
+	elseif not was_down and now-last_read > 0.3 then stale = true end
+	last_read = os.clock()
+	return r
 end
+function ui.press() buttons.read() end
 function ui.read()
 	ui.press()
 	ps_button()
 end
 -- and one press answers once: a page that closes gives the control back in the same turn, and the one below asks too
 function ui.cancel()
-	if used or not buttons.cancel or (was_down and down) then return false end
+	if used or stale or not buttons.cancel or (was_down and down) then return false end
 	used = true
 	return true
 end
@@ -494,7 +503,7 @@ function ui.message(text, mode, title)
 		if buttons.accept then answer = 1
 		elseif buttons.cancel then answer = 0 end
 	end
-	for i=1, 30 do if not held() then break end buttons.read() ui.back() screen.flip() end
+	for i=1, 120 do if not held() then break end buttons.read() ui.back() screen.flip() end
 	ui.still = before
 	buttons.interval(10,6)
 	return answer

@@ -57,3 +57,5 @@ python3 tests/shots.py pictures        # after the test
 `src/font.h` and `src/strings.h` are written by the scripts in `tools/`.
 
 MIT licence. The menu at boot follows EmergencyMount by teakhanirons (MIT). The mount points were documented by motoharu, xyz, yifanlu, TheFloW and CelesteBlue.
+
+**A start that stops after the plugins.** When nothing has been loaded for 20 seconds the start is over. In that time the plugin only looks at which picture the display shows (`ksceDisplayGetProcFrameBufInternal`): if it never changes it writes `STILL` in the log. Then no plugin failed, and those under `*main` are the ones to look at.
