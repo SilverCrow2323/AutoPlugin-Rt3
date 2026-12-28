@@ -4,7 +4,7 @@
 
 > Written by `scripts/release/make_docs.py`: do not edit it by hand.
 
-**270** PS Vita plugins, **36** PSP plugins for Adrenaline and **86** apps and installers. A plugin in this list may not suit
+**270** PS Vita plugins, **36** PSP plugins for Adrenaline and **87** apps and installers. A plugin in this list may not suit
 every firmware or model: the app checks the known limits and conflicts before it installs anything. *Older* means that a better version is in the list too.
 
 ## PS Vita
@@ -452,6 +452,7 @@ Downloaded from their authors when you choose them.
 | [VITAident](https://github.com/joel16/VitaIdent) | joel16 | Model, firmware, battery and memories of the console in detail |
 | [VitaJS](https://github.com/AlphaSystemsPL/PSVitaJS) | AlphaSystemsPL | Write Vita games in JavaScript |
 | [vitals](https://github.com/nyirsh/vitals) | nyirsh | Modern secure connections (TLS 1.2 and 1.3) for browser, apps and games |
+| [VitaNetView](https://github.com/radi7777/VitaNetView) | radi7777 | Small, fast web browser based on NetSurf: HTTPS, zoom and bookmarks, no JavaScript |
 | [VitaShell](https://github.com/TheOfficialFloW/VitaShell) | TheFloW | VitaShell is an alternative replacement of the PS Vita's LiveArea. It offers you a file manager, package installer, built-in FTP and much more. |
 | [VitaShell (Yoti)](https://github.com/RealYoti/VitaShell) | RealYoti | VitaShell is an alternative replacement of the PS Vita's LiveArea. It offers you a file manager, package installer, built-in FTP and much more. |
 | [VitaShell Enhanced](https://github.com/Zushikina-kun/VitaShellEnhanced) | Zushikina-kun | VitaShell with a better QR reader. It installs beside the normal one |

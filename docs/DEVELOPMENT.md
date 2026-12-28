@@ -70,8 +70,8 @@ Every plugin of the list is installed and removed on a simulated console. What i
 ## Build
 
 ```sh
-python3 scripts/release/build_vpk.py --version 3.1.5 --edition standard --output dist
-python3 scripts/release/build_vpk.py --version 3.1.5 --edition full --output dist
+python3 scripts/release/build_vpk.py --version 3.1.6 --edition standard --output dist
+python3 scripts/release/build_vpk.py --version 3.1.6 --edition full --output dist
 ```
 
 The Standard edition leaves out the plugin files listed in `AUTOPLUG2/plugins/files.lua` and downloads them from the `master` branch: publish the sources before a Standard VPK. `sce_sys/package` must not exist, because a `head.bin` with another Title ID stops the install at 99%.
@@ -102,6 +102,8 @@ It commits only when the tests pass. `scripts/release/upstream.json` remembers w
 ## New releases of the authors
 
 `check-authors.yml` runs every night and keeps one issue with the plugins and apps that have a newer release, and the files of it that we do not install.
+
+`shots.yml` runs every week: `get_shots.py` looks for the screenshots of the apps that have none, and keeps them in `plugins/shots`.
 
 `update-plugins.yml` runs every day and updates by itself the plugins whose new release has the same files in the same places, after two days. Kernel plugins, previews and anything with other parts are left to a person: they are in the summary of the run. `python3 scripts/release/update_plugins.py report.md --dry` only says what it would do.
 

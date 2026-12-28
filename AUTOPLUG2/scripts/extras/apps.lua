@@ -169,8 +169,7 @@ function downloads(start)
 	refresh()
 	build()
 	buttons.interval(10,6)
-	while true do
-		ui.read()
+	local function paint()
 		ui.header(T("RT_APPS"), sel.." / "..#list)
 		ui.tabs(58,names,tab)
 		-- three columns, three rows on screen
@@ -215,9 +214,14 @@ function downloads(start)
 		end
 		local a = list[sel]
 		if a then ui.desc(462,T(a.desc)) end
-		local keys = { {scancel,T("STRING_BACK")}, {saccept,(a and status[a.id]) and T("RT_UPDATE_APP") or T("HUB_INSTALL")} }
+		local keys = { {scancel,T("STRING_BACK")}, {saccept,T("RT_IN_CARD")} }
 		if a and status[a.id] then keys[3] = {__TRIANGLE,T("RT_OPEN")} end
 		ui.footer(keys, T("STRING_CLOSE"))
+	end
+	while true do
+		ui.read()
+		paint()
+		local a = list[sel]
 		screen.flip()
 
 		if buttons.left and sel > 1 then sel -= 1 end
@@ -233,19 +237,11 @@ function downloads(start)
 		if ui.cancel() then return end
 		if buttons.start then exit_bye_bye() end
 		if a and buttons.accept then
-			local soon = a.cat == "PREVIEW" and not previews[a.id] and not a.out
-			if soon or not a.warn or os.message(T(a.warn),1) == 1 then
-				app_get(a)
-				refresh()
-			end
+			local x, y, w = 20, 92, 920
+			if sel > wide then x, y, w = 20+col_of(sel)*310, 92+(row_of(sel)-top)*116, 300 end
+			if app_card(a,{ x = x, y = y, w = w, h = 108, paint = function () ui.back() paint() end }) then refresh() end
 		end
-		if a and status[a.id] and buttons.released.triangle then
-			-- leaving the app without this would lose the changes to config.txt
-			if os.message(T("RT_LAUNCH",a.name),1) == 1 then
-				if change or ReloadConfig then tai.sync() end
-				game.launch(a.id)
-			end
-		end
+		if a and status[a.id] and buttons.released.triangle then app_launch(a) end
 		vol_mp3()
 	end
 end

@@ -1,0 +1,33 @@
+name: Screenshots of the apps
+
+# Once a week, and when asked: the pictures of the apps that have none yet.
+on:
+  schedule:
+    - cron: '17 6 * * 1'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: sync-upstream
+  cancel-in-progress: false
+
+jobs:
+  shots:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: |
+          pip install pillow
+          python3 scripts/release/get_shots.py
+          git add plugins/shots AUTOPLUG2/plugins/shots.lua
+          if git diff --cached --quiet; then echo "Nothing new"; exit 0; fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -q -m "Screenshots of the apps"
+          git pull --rebase -q
+          git push -q

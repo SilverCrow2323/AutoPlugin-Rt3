@@ -75,6 +75,18 @@ class Standard(Base):
         self.assertTrue(v.g.psp_install('ux0:',by['langPatch.prx'])); self.assertEqual(R('language.txt'),'5'); v.write(D+'language.txt','2'); v.g.psp_install('ux0:',by['langPatch.prx']); self.assertEqual(R('language.txt'),'2')
         v.lua.execute('__VERSION="3.65"'); i=by['pspnet_inet_kermit_redirect.prx']; self.assertTrue(v.g.psp_install('ux0:',i),v.msgs); self.assertIn('pspemu_inet_multithread.suprx',self.cfg(v)); self.assertIn('kermit_redirect.prx 1',R('game.txt')); v.g.psp_remove('ux0:',i); self.assertNotIn('pspemu_inet_multithread',self.cfg(v)); self.assertNotIn('kermit',R('game.txt'))
         v.lua.execute('__VERSION="3.68"'); self.assertFalse(v.g.psp_install('ux0:',i)); self.assertNotIn('kermit',R('game.txt'))
+    def test_app_window(self):
+        import re as R
+        v=self.app(); v.lua.execute('INI["LOOK/lab"]="1" SEEN={} local p=screen.print screen.print=function(x,y,t,...) SEEN[tostring(t)]=true return p(x,y,t,...) end LAUNCHED=nil game.launch=function(i) LAUNCHED=i end GOT={} app_get=function(a) GOT[#GOT+1]=a.name INSTALLED[a.id]=true end local e,d=game.exists,game.delete game.exists=function(i) return INSTALLED[i]==true or e(i) end game.delete=function(i) INSTALLED[i]=nil end')
+        a=next(x for x in v.g.apps.values() if x.id=='VNSF00001'); self.assertGreater(v.g.app_shots['radi7777_VitaNetView'],1); raw='https://raw.githubusercontent.com/SilverCrow2323/AutoPlugin-Rt3/master/plugins/shots/radi7777_VitaNetView_'
+        for i in (1,2): v.answers[raw+f'{i}.jpg']=open(ROOT+f'/plugins/shots/radi7777_VitaNetView_{i}.jpg','rb').read()
+        v.answers['https://api.github.com/repos/radi7777/VitaNetView/releases/latest']=b'[{"tag_name":"v0.7","prerelease":false,"published_at":"2027-01-01T00:00:00Z","assets":[{"name":"VitaNetView.vpk","size":9,"browser_download_url":"https://github.com/radi7777/VitaNetView/releases/download/v0.7/VitaNetView.vpk"}]}]'
+        v.g.A=a; W='app_card(A,{x=20,y=92,w=300,h=108,paint=ui.back})'; v.play(W,['','','','r','','','square','','square','accept','','up','accept','','cancel'])
+        self.assertIn(raw+'1.jpg',v.http); self.assertIn(raw+'2.jpg',v.http); self.assertTrue(v.g.SEEN['v0.7']); self.assertEqual(list(v.g.GOT.values()),['VitaNetView']); self.assertEqual(v.g.LAUNCHED,'VNSF00001')
+        v.play(W,['','','','down','down','accept','','cancel']); self.assertFalse(v.g.game.exists('VNSF00001'))
+        n=len(v.http); v.play(W,['','','','cancel']); self.assertEqual(len(v.http),n)  # kept, not asked again
+        for k,c in v.g.app_shots.items():
+            for i in range(1,c+1): self.assertTrue(os.path.exists(f'{ROOT}/plugins/shots/{k}_{i}.jpg'))
     def test_a_package_with_another_name(self):
         v=self.app(); f=v.lua.eval('function(want,...) local r={files={}} for _,n in ipairs{...} do r.files[#r.files+1]={name=n} end local x=app_file({latest=want,url="x/"..want},r) return x and x.name end')
         self.assertEqual(f('vitals-psv-app.vpk','ps3-vitals-app.pkg','psv-vitals-app.vpk'),'psv-vitals-app.vpk'); self.assertIsNone(f('a.vpk','b.vpk','c.vpk')); self.assertEqual(f('a-1.0.vpk','b.vpk','a-1.2.vpk'),'a-1.2.vpk')
@@ -546,7 +558,7 @@ class Look(Base):
         v.play('plugins_menu()',['accept','r','accept','r','accept','r','accept','l','accept','cancel']); W=list(v.g.WENT.values()); self.assertEqual(W,['autoplugin','pluginsmanager','quickmenu_editor','zeppelin_menu','quickmenu_editor'])
     def test_kodi_is_on_top(self):
         v=self.app(); v.lua.execute('SEEN={} local p=screen.print screen.print=function(x,y,t,...) SEEN[#SEEN+1]=tostring(t) return p(x,y,t,...) end'); v.play('downloads()',['','down','down','up','up','','cancel']); t=list(v.g.SEEN.values()); self.assertIn(v.g.T('RT_TOP'),t); self.assertEqual([x for x in t if ' / ' in x][-1].split(' / ')[0],'1')
-        self.assertEqual(len({x for x in t if x=='Kodi for Vita'}),1); v.answer=0; v.write('ux0:data/AUTOPLUGRT/updates/x','1'); v.lua.execute('preview_read=function() return {tag="v1",file={url="u",name="a.vpk"}} end'); v.play('downloads()',['','accept','','cancel']); self.assertIn('\n\n',v.msgs[-1]); self.assertEqual(len(v.g.INSTALLED),0)
+        self.assertEqual(len({x for x in t if x=='Kodi for Vita'}),1); v.answer=0; v.write('ux0:data/AUTOPLUGRT/updates/x','1'); v.lua.execute('preview_read=function() return {tag="v1",file={url="u",name="a.vpk"}} end'); v.play('downloads()',['','accept','','accept','','cancel','','cancel']); self.assertIn('\n\n',v.msgs[-1]); self.assertEqual(len(v.g.INSTALLED),0)
     def test_installer_when_the_files_are_gone(self):
         v=self.app(); v.lua.execute('__VERSION="3.65" GOT={} http_file=function(u,d) GOT[#GOT+1]=u return false end LAUNCHED=nil game.launch=function(i) LAUNCHED=i end app_get=function(a) GOT[#GOT+1]=a.url INSTALLED[a.id]=true end'); r=self.rec(v,'VITATUNER'); ex=v.lua.eval('function(o) return plugins_installation(o) end')
         v.lua.execute('local e=game.exists game.exists=function(i) return INSTALLED[i]==true or e(i) end'); self.assertFalse(ex(r)); self.assertEqual(v.g.LAUNCHED,'VTIN00001'); self.assertIn('archive.org',list(v.g.GOT.values())[-1]); self.assertNotIn('vitatuner',self.cfg(v).lower())
@@ -554,10 +566,10 @@ class Look(Base):
     def test_previews(self):
         api='https://api.github.com/repos/SilverCrow2323/kodi-vita/releases?per_page=10'
         v=self.app(); T=[]; v.lua.execute('SEEN={} local p=screen.print screen.print=function(x,y,t,...) SEEN[tostring(t)]=true return p(x,y,t,...) end'); v.answers[api]=b'[]'
-        v.play('downloads(6)',['','','accept','','cancel']); self.assertTrue(v.g.SEEN['COMING SOON']); self.assertIn('Kodi for Vita',str(v.msgs[-1])); self.assertEqual(len(v.g.INSTALLED),0)
+        v.play('downloads(6)',['','','accept','','accept','','cancel','','cancel']); self.assertTrue(v.g.SEEN['COMING SOON']); self.assertIn('Kodi for Vita',str(v.msgs[-1])); self.assertEqual(len(v.g.INSTALLED),0)
         v.answers[api]=b'[{"tag_name":"v0.10-pre","prerelease":true,"assets":[{"size":5,"browser_download_url":"https://github.com/SilverCrow2323/kodi-vita/releases/download/v0.10-pre/kodi.txt"},{"size":9,"browser_download_url":"https://github.com/SilverCrow2323/kodi-vita/releases/download/v0.10-pre/KodiVita.vpk"}]},{"tag_name":"v0.9","prerelease":true,"assets":[{"size":9,"browser_download_url":"https://github.com/SilverCrow2323/kodi-vita/releases/download/v0.9/KodiVita.vpk"}]}]'
         a=next(a for a in v.g.apps.values() if a.cat=='PREVIEW'); self.assertTrue(v.g.preview_ask(a)); self.assertEqual(v.g.preview_read(a).tag,'v0.10-pre')
-        v.play('downloads(6)',['','','accept','','cancel']); self.assertTrue(v.g.SEEN['v0.10-pre']); self.assertIn('https://github.com/SilverCrow2323/kodi-vita/releases/download/v0.10-pre/KodiVita.vpk',v.http); self.assertEqual(len(v.g.INSTALLED),1)
+        v.play('downloads(6)',['','','accept','','accept','','cancel','','cancel']); self.assertTrue(v.g.SEEN['v0.10-pre']); self.assertIn('https://github.com/SilverCrow2323/kodi-vita/releases/download/v0.10-pre/KodiVita.vpk',v.http); self.assertEqual(len(v.g.INSTALLED),1)
         v.g.lab_set(False); v.lua.execute('SEEN={}'); v.play('downloads()',['','r','r','r','r','','cancel']); self.assertIsNone(v.g.SEEN[v.g.T('RT_APPS_PREVIEW')]); v.g.lab_set(True)
     def test_switch(self):
         v=self.app(files=['ur0:tai/mine.skprx']); r=self.rec(v,'VITACOMPA'); self.assertTrue(self.add(v,'VITACOMPA')); on=self.cfg(v); self.assertEqual(v.g.plugin_look(r),'on')

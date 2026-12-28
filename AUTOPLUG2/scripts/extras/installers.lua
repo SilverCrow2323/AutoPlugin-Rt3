@@ -188,12 +188,11 @@ local function launch(d)
 	written = files.read(CONFIG) or ""
 	game.launch(d.a.id)
 end
-local function drop(d)
-	local a = d.a
-	local on = d.plugin == "on" or a.hand
+function installer_drop(a)
+	local on = installer_plugin(a) == "on" or a.hand
 	if a.hand then
-		if os.message(T("RT_IN_DROP_HAND",a.name),1) != 1 then return end
-	elseif os.message(T("RT_IN_DROP",a.name),1) != 1 then return end
+		if os.message(T("RT_IN_DROP_HAND",a.name),1) != 1 then return false end
+	elseif os.message(T("RT_IN_DROP",a.name),1) != 1 then return false end
 	-- the plugin can go with it only when it is nothing but lines and files
 	if on and not a.hand and os.message(T("RT_IN_DROP_PLUGIN",a.name),1) == 1 then
 		local add = app_addon(a)
@@ -203,9 +202,9 @@ local function drop(d)
 		change = true
 	end
 	game.delete(a.id)
-	if game.exists(a.id) then os.message(T("RT_APP_FAILED",a.name)) return end
+	if game.exists(a.id) then os.message(T("RT_APP_FAILED",a.name)) return false end
 	app_follow(a,"")
-	ui.picture_forget("imgs/apps/"..a.id..".png",80)
+	return true
 end
 local function plugin_note(d)
 	local a, add = d.a, app_addon(d.a)
@@ -238,8 +237,8 @@ function installers_page()
 	build()
 	written = files.read(CONFIG) or ""
 	buttons.interval(10,6)
-	while true do
-		ui.read()
+	local row_y = TOP
+	local function paint()
 		-- what is chosen, with the title of its panel, is always whole on the screen
 		local first = lines[sel-1] and lines[sel-1].head and sel-1 or sel
 		if first < top then top = first end
@@ -256,6 +255,7 @@ function installers_page()
 		-- the title of a panel alone at the bottom says nothing
 		while lines[i] and y+tall(lines[i])+(lines[i].head and 88 or 0) <= BOTTOM do
 			paint_row(lines[i],y,i == sel,not focus)
+			if i == sel then row_y = y end
 			y += tall(lines[i])
 			i += 1
 		end
@@ -266,7 +266,12 @@ function installers_page()
 		end
 		paint_card(d,cmd,focus)
 		if focus then ui.footer({ {scancel,T("STRING_BACK")}, {saccept,T("RT_G_SELECT")} },T("STRING_CLOSE"))
-		else ui.footer({ {scancel,T("STRING_BACK")}, {saccept,T("RT_IN_CARD")}, {__SQUARE,T("RT_IN_SORT")} },T("STRING_CLOSE")) end
+		else ui.footer({ {scancel,T("STRING_BACK")}, {saccept,T("RT_IN_CARD")}, {__SQUARE,T("RT_IN_SORT")}, {__TRIANGLE,T("RT_AC_SHOTS")} },T("STRING_CLOSE")) end
+		return d
+	end
+	while true do
+		ui.read()
+		local d = paint()
 		screen.flip()
 
 		ticks += 1
@@ -280,7 +285,7 @@ function installers_page()
 				local id, a = all[cmd].id, d.a
 				if id == "launch" then launch(d)
 				elseif id == "plugin" then plugin_note(d)
-				elseif id == "drop" then drop(d)
+				elseif id == "drop" then installer_drop(a)
 				elseif not a.warn or os.message(T(a.warn),1) == 1 then app_get(a) end
 				build(a)
 				written = files.read(CONFIG) or ""
@@ -291,6 +296,11 @@ function installers_page()
 			if ui.down() then move(1) end
 			if ui.cancel() then return end
 			if buttons.accept or buttons.right then focus, cmd = true, d.there and 1 or 2 end
+			if buttons.released.triangle then
+				app_card(d.a,{ x = X, y = row_y, w = W, h = 83, paint = function () ui.back() paint() end })
+				build(d.a)
+				written = files.read(CONFIG) or ""
+			end
 			if buttons.released.square then
 				by = by % #SORTS + 1
 				ini.write(__PATH_INI,"LOOK","installers",tostring(by))

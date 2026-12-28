@@ -9,6 +9,12 @@ Made and tested on a PS Vita 1000 (OLED), firmware 3.65 Ensō, with SD2Vita. **S
 
 Same app, same Title ID `RTAP00001`: one replaces the other. [User guide](https://github.com/SilverCrow2323/AutoPlugin-Rt3/blob/master/docs/GUIDE.md) · [Guida in italiano](https://github.com/SilverCrow2323/AutoPlugin-Rt3/blob/master/docs/GUIDA.it.md)
 
+## New in 3.1.6
+
+- In the apps, X now opens a window: screenshots, version, date and size, what it does and what it fights with, and the buttons to open, install and uninstall it. L and R change the picture, Square shows it on the whole screen.
+- The same window opens from the plugin installers with Triangle.
+- New: VitaNetView, a small browser based on NetSurf.
+
 ## New in 3.1.5
 
 - New for Adrenaline: XMB Item Hider, with the Category Lite made for it, and langPatch, which sets PSP games to the language of this app.
