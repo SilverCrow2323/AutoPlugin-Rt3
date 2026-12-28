@@ -121,6 +121,7 @@ function menu_settings()
 			{ text = T("RT_CR"), desc = T("RT_CR_DESC"), value = APP_RELEASE, funct = credits_menu },
 		}, {}
 		for i=1, #rows do if rows[i] then out[#out+1] = rows[i] end end
+		lab_rows(out)
 		return out
 	end)
 end

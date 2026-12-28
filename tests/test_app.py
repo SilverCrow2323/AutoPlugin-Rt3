@@ -609,6 +609,28 @@ class Look(Base):
         for l in open(d+'index.txt'): self.assertTrue(os.path.exists(ROOT+'/AUTOPLUG2/'+l.split('|')[3]))
         for f in ids:
             for p in re.findall(r'\(screenshots/([^)]+)\)',open(d+'ITALIAN/'+f+'.md',encoding='utf-8').read()): self.assertTrue(os.path.exists(ROOT+'/screenshots/'+p),p)
+    CODE='right left down up right left down up start'.split()
+    def lab(s):
+        """The other repository, as it would answer"""
+        import zlib
+        f={'t/settingsdeploy.suprx':b'SCE\0test two','t/engine.self':b'SCE\0engine','t/p.png':b'\x89PNG'}
+        l='@t|2|2.0 test 2|2026-12-28|t/p.png|INSTALLP_DESC_SETTINGSDEPLOY|Settings Deploy\n=Text\n=it Testo\n'+''.join('+%s|%d|%08X|%s\n'%(n,len(f[n]),zlib.crc32(f[n]),d) for n,d in(('t/settingsdeploy.suprx','ur0:tai/'),('t/engine.self','ur0:data/settingsdeploy/')))+'#NPXS10015|ur0:tai/settingsdeploy.suprx\n'
+        f['list.txt']=l.encode(); return f
+    def serve(s,v,f): v.net=True; v.answers={'https://raw.githubusercontent.com/SilverCrow2323/spdw-lab/main/'+k:b for k,b in f.items()}
+    def test_way_in(self):
+        v=self.app(); v.lua.execute('INI["WARNING/hide"]="1" SUNG=0 local l=sound.load sound.load=function(p,...) if p:find("up.wav") then SUNG=SUNG+1 end return l(p,...) end'); v.answer=0; k=[x for c in self.CODE for x in(c,'')]
+        v.play('dofile("menu.lua")',['']*4+k+['']*30); self.assertTrue(v.g.lab_open()); self.assertEqual(v.g.SUNG,1); self.assertFalse(any('?' in str(m) for m in v.msgs),v.msgs)
+        rows=lambda:v.lua.eval('(function() local r={} lab_rows(r) return r end)()'); r=[dict(x.items()) for x in rows().values()]; self.assertEqual(len(r),4); r[1]['funct'](); self.assertFalse(v.g.lab_open()); self.assertEqual(len(rows()),0)
+        w=self.app(); w.lua.execute('INI["WARNING/hide"]="1"'); w.answer=0; w.lua.execute('exit_bye_bye=function() LEFT=true end'); w.play('dofile("menu.lua")',['']*4+['right','','left','','down','','up','','right','','left','','down','','down','','start','','']); self.assertFalse(w.g.lab_open()); self.assertTrue(w.g.LEFT)
+        self.serve(v,{}); v.http.clear(); v.play('dofile("menu.lua")',['']*3+['r']+['']*5); self.assertFalse([u for u in v.http if 'spdw' in u],'closed: nobody asks')
+    def test_lab(self):
+        v=self.app(); f=self.lab(); self.serve(v,f); v.lua.execute('INI["LAB/open"]="1"'); v.play('lab_page()',['','accept','','accept','','cancel','','cancel']); self.assertEqual(v.g.lab_has(v.g.lab_list()[1]),2,v.msgs)
+        self.assertEqual(v.read('ur0:tai/settingsdeploy.suprx'),'SCE\0test two'); self.assertTrue(os.path.exists(v.path('ur0:data/settingsdeploy/engine.self'))); self.assertIn('ur0:tai/settingsdeploy.suprx',self.cfg(v)); self.assertFalse(v.g.plugin_stale(self.rec(v,'SETTINGSDEPLOY')))
+        f['list.txt']=f['list.txt'].replace(b'@t|2|2.0 test 2',b'@t|3|2.0 test 3'); self.serve(v,f); self.assertTrue(v.g.lab_fetch()); self.assertFalse(v.g.lab_fetch()); v.write('ux0:data/AUTOPLUGRT/updates/lab.txt','1'); v.g.lab_poll(); self.assertEqual(v.g.lab_has(v.g.lab_list()[1]),3)
+        self.assertTrue(v.g.lab_remove(v.g.lab_list()[1])); self.assertEqual(v.g.lab_has(v.g.lab_list()[1]),0); self.assertFalse(os.path.exists(v.path('ur0:data/settingsdeploy/engine.self'))); self.assertNotEqual(v.read('ur0:tai/settingsdeploy.suprx'),'SCE\0test two')
+        # one bad file: the console is not touched
+        w=self.app(); f=self.lab(); f['t/engine.self']=b'SCE\0enginX'; f['t/engine.self']+=b'!'; self.serve(w,f); w.g.lab_fetch(); c=self.cfg(w); self.assertFalse(w.g.lab_install(w.g.lab_list()[1])); self.assertEqual(self.cfg(w),c); self.assertFalse(os.path.exists(w.path('ur0:tai/settingsdeploy.suprx')))
+        for bad in('+a|1|0|vs0:app/','+../a|1|0|ur0:tai/','+a|1|0|ur0:tai/../','#KERNEL|ux0:x.skprx'): self.assertTrue(v.g.lab_read('@t|1|1|2026-01-01|||T\n'+bad)[1].bad,bad)
     def test_back_held_down(self):
         v=self.app(); v.lua.execute('INI["WARNING/hide"]="1"'); v.answer=0
         self.assertEqual(v.start(['','','','triangle']+['']*14+['cancel+']*12+['','']),'open'); self.assertFalse(any('AutoPlugin?' in str(m) for m in v.msgs),v.msgs)

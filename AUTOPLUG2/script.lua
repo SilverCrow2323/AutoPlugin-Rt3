@@ -166,6 +166,7 @@ dofile("scripts/extras/care.lua")
 dofile("scripts/extras/newsfiles.lua")
 dofile("scripts/extras/newsletter.lua")
 dofile("scripts/extras/vpn.lua")
+dofile("scripts/extras/lab.lua")
 
 pcall(livearea_job)
 

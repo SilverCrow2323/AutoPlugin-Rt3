@@ -85,10 +85,21 @@ function menu_gral()
 			draw.fillrect(904,471,30,24,ui.magenta)
 			screen.print(919,475,tostring(unread),ui.fit(0.8),color.black,0x0,__ACENTER)
 		end
+		local rest = 890-nw
+		if lab_open() then
+			local n = lab_fresh()
+			local lw = 58+(n > 0 and 30 or 0)
+			draw.fillrect(928-nw-lw,466,lw,34,ui.panel)
+			draw.rect(928-nw-lw,466,lw,34,ui.amber)
+			screen.print(942-nw-lw,474,"R",ui.fit(0.9),ui.amber,0x0,__ALEFT)
+			screen.print(964-nw-lw,474,n > 0 and "+"..n or "Rt",ui.fit(0.8),n > 0 and ui.magenta or ui.dim,0x0,__ALEFT)
+			rest = rest-lw-12
+		end
 		-- the tiles say what they hold: here only what needs a look
-		if fights > 0 then screen.print(24,474,T("RT_CK_FOUND",fights),ui.fit(0.9),ui.red,0x0,__ALEFT,890-nw)
-		elseif news > 0 then screen.print(24,474,T("MENU_PSVITA_CHECK_ONLINE_PLUGINS").."  +"..news,ui.fit(0.9),ui.magenta,0x0,__ALEFT,890-nw) end
+		if fights > 0 then screen.print(24,474,T("RT_CK_FOUND",fights),ui.fit(0.9),ui.red,0x0,__ALEFT,rest)
+		elseif news > 0 then screen.print(24,474,T("MENU_PSVITA_CHECK_ONLINE_PLUGINS").."  +"..news,ui.fit(0.9),ui.magenta,0x0,__ALEFT,rest) end
 		ui.footer({ {saccept,T("RT_OPEN")}, {scancel,T("STRING_CLOSE")} })
+		lab_paint()
 		screen.flip()
 
 		ticks = (ticks + 1) % 30
@@ -97,8 +108,10 @@ function menu_gral()
 			update_poll()
 			if not refreshed then refreshed = true plugins_refresh() end
 			news_poll()
+			lab_poll()
 		end
 
+		local opened = lab_keys()
 		if news > 0 and not asked and __UPDATE == 1 then
 			asked = true
 			psvita_plugins_online()
@@ -127,7 +140,11 @@ function menu_gral()
 			if os.message(T("STRING_CLOSE").."?",1) == 1 then exit_bye_bye() end
 			calm = 45
 		end
-		if buttons.start then exit_bye_bye() end
+		if buttons.released.r and lab_open() then
+			lab_page({ x = 640, y = 466, w = 300, h = 34, paint = ui.back })
+			calm = 45
+		end
+		if buttons.start and not opened then exit_bye_bye() end
 		vol_mp3()
 	end
 end
