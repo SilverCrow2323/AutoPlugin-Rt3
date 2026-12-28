@@ -632,6 +632,19 @@ class Look(Base):
         # one bad file: the console is not touched
         w=self.app(); f=self.lab(); f['t/engine.self']=b'SCE\0enginX'; f['t/engine.self']+=b'!'; self.serve(w,f); w.g.lab_fetch(); c=self.cfg(w); self.assertFalse(w.g.lab_install(w.g.lab_list()[1])); self.assertEqual(self.cfg(w),c); self.assertFalse(os.path.exists(w.path('ur0:tai/settingsdeploy.suprx')))
         for bad in('+a|1|0|vs0:app/','+../a|1|0|ur0:tai/','+a|1|0|ur0:tai/../','#KERNEL|ux0:x.skprx'): self.assertTrue(v.g.lab_read('@t|1|1|2026-01-01|||T\n'+bad)[1].bad,bad)
+    def test_lab_apps_and_archives(self):
+        import zlib
+        v=self.app(); f={'t/data.zip':b'PK\x03\x04data','t/big.skprx':b'SCE\0big'}; vpk=b'PK\x03\x04app'; R='https://github.com/SilverCrow2323/spdw-lab/releases/download/big-1/Big.vpk'
+        l='@big|1|test 1|2026-12-29|||Big\n=Text\n!big-1:Big.vpk|%d|%08X|BIGG00001\n*t/data.zip|%d|%08X|ux0:data/big/\n'%(len(vpk),zlib.crc32(vpk),len(f['t/data.zip']),zlib.crc32(f['t/data.zip']))
+        plug='+t/big.skprx|%d|%08X|ur0:tai/\n#KERNEL|ur0:tai/big.skprx\n'%(len(f['t/big.skprx']),zlib.crc32(f['t/big.skprx']))
+        def serve(text): f['list.txt']=text.encode(); self.serve(v,f); v.answers[R]=vpk; v.g.lab_fetch(); v.lua.execute('INI["LAB/open"]="1"'); v.write('ux0:data/AUTOPLUGRT/updates/lab.txt','1'); v.g.lab_poll(); return v.g.lab_list()[1]
+        it=serve(l); self.assertFalse(it.bad); self.assertFalse(v.g.lab_install(it)); self.assertEqual(v.g.lab_has(it),0)  # the installer did nothing
+        v.lua.execute('GOT={} BYE=0 exit_bye_bye=function() BYE=BYE+1 end game.install=function(p) GOT[#GOT+1]=p HERE=true return 1 end local e=game.exists game.exists=function(id) if id=="BIGG00001" then return HERE==true end return e(id) end game.delete=function(id) if id=="BIGG00001" then HERE=false end end files.extract=function(a,b) OPEN=b return 1 end change=false')
+        v.play('lab_page()',['','accept','','accept','','cancel','','cancel']); it=v.g.lab_list()[1]; self.assertEqual(v.g.lab_has(it),1,v.msgs); self.assertEqual(v.g.OPEN,'ux0:data/big/'); self.assertEqual(v.g.BYE,0); self.assertFalse(v.g.change)  # no plugin: no restart
+        it=serve(l.replace('|1|test 1','|2|test 2')+plug); v.http.clear(); self.assertTrue(v.g.lab_install(it),v.msgs); self.assertFalse([u for u in v.http if 'vpk' in u or 'zip' in u]); self.assertTrue(v.g.change); self.assertIn('ur0:tai/big.skprx',self.cfg(v)); self.assertEqual(len(v.g.GOT),1)
+        self.assertTrue(v.g.lab_remove(it)); self.assertFalse(v.g.HERE); self.assertNotIn('big.skprx',self.cfg(v)); self.assertEqual(v.lua.eval('select(2,lab_parts(lab_list()[1]))'),0)
+        v.lua.execute('os.devinfo=function() return {free=1000,max=2000,used=1000} end'); v.http.clear(); self.assertFalse(v.g.lab_install(it)); self.assertFalse([u for u in v.http if 'vpk' in u])
+        for bad in('!a.vpk|1|0|../x','!../a.vpk|1|0|BIGG00001','!a.zip|1|0|BIGG00001','*a.zip|1|0|vs0:x/'): self.assertTrue(v.g.lab_read('@t|1|1|2026-01-01|||T\n'+bad)[1].bad,bad)
     def test_settings_are_kept(self):
         v=self.app(); v.lua.execute('RD=0 local r=ini.read ini.read=function(...) RD=RD+1 return r(...) end'); v.g.dofile('scripts/settings_file.lua'); p='ux0:data/AUTOPLUGRT/config.ini'
         rd=lambda *a:v.g.ini.read(p,*a)

@@ -4,12 +4,19 @@
 	list.txt, one record a thing. Only read, never run:
 	@id|code|version|date|picture|KEY of the plugin it takes the place of|title
 	=text		=it text		+file|bytes|crc32|folder it goes to		#SECTION|line of config.txt
+	!file.vpk|bytes|crc32|TITLEID		*file.zip|bytes|crc32|folder it is opened in
+	A file is in the repository, or tag:file for one of its releases (the only way over 100 MB)
 ]]
 LAB_REPO = "SilverCrow2323/spdw-lab"
 local DIR = "ux0:data/AUTOPLUGRT/lab/"
 local INI = "ux0:data/AUTOPLUGRT/config.ini"
 local PLACES = { "ur0:tai/", "ur0:data/", "ux0:data/" }
-local function url_of(name) return "https://raw.githubusercontent.com/"..LAB_REPO.."/main/"..name end
+local function url_of(name)
+	local tag, file = name:match("^([^:]+):([^:]+)$")
+	if tag then return "https://github.com/"..LAB_REPO.."/releases/download/"..tag.."/"..file end
+	return "https://raw.githubusercontent.com/"..LAB_REPO.."/main/"..name
+end
+local function bare(name) return files.nopath((name:gsub("^.*:",""))) end
 local function get(key, default) return ini.read(INI,"LAB",key,default or "") end
 local function put(key, value) ini.write(INI,"LAB",key,tostring(value)) end
 local function whole(path)
@@ -32,12 +39,15 @@ function lab_read(text)
 		elseif it and sign == "=" then
 			local own = rest:match("^it (.*)$")
 			if own then it.own[#it.own+1] = own else it.text[#it.text+1] = rest end
-		elseif it and sign == "+" then
-			local name, size, crc, to = rest:match("^([%w%-_%./]+)|(%d+)|(%x+)|(.+)$")
+		elseif it and (sign == "+" or sign == "*") then
+			local name, size, crc, to = rest:match("^([%w%-_%./:]+)|(%d+)|(%x+)|(.+)$")
 			local good = false
 			for i=1, #PLACES do if to and to:sub(1,#PLACES[i]) == PLACES[i] then good = true end end
-			if good and not rest:find("..",1,true) and to:sub(-1) == "/" then it.files[#it.files+1] = { name = name, size = tonumber(size), crc = crc:upper(), to = to }
+			if good and not rest:find("..",1,true) and to:sub(-1) == "/" then it.files[#it.files+1] = { name = name, size = tonumber(size), crc = crc:upper(), to = to, zip = sign == "*" or nil }
 			else it.bad = true end
+		elseif it and sign == "!" then
+			local name, size, crc, id = rest:match("^([%w%-_%./:]+%.vpk)|(%d+)|(%x+)|(%u%u%u%u%w%w%w%w%w)$")
+			if id and not name:find("..",1,true) then it.files[#it.files+1] = { name = name, size = tonumber(size), crc = crc:upper(), id = id } else it.bad = true end
 		elseif it and sign == "#" then
 			local section, path = rest:match("^([%w!]+)|(ur0:tai/[%w%-_%.]+)$")
 			if path then it.lines[#it.lines+1] = { section = section, path = path } else it.bad = true end
@@ -70,12 +80,23 @@ function lab_list()
 	if not list then list = lab_read(whole(DIR.."list.txt")) end
 	return list
 end
+-- What the console cannot tell by itself (an app, an opened archive) is written down with its crc
+local function key_of(it, f) return "crc_"..(f.id or it.id.."_"..bare(f.name):gsub("[^%w]","_")) end
+local function in_place(it, f)
+	if f.id then return game.exists(f.id) and get(key_of(it,f)) == f.crc end
+	if f.zip then return files.exists(f.to) and get(key_of(it,f)) == f.crc end
+	local path = f.to..bare(f.name)
+	return files.exists(path) and file_size(path) == f.size
+end
 -- 0 when it is not on the console, or something else has been put over it
 function lab_has(it)
 	if it.has then return it.has end
 	local code, first = tonumber(get("has_"..it.id,"0")) or 0, get("file_"..it.id)
 	local path, size = first:match("^(.*)|(%d+)$")
-	it.has = code > 0 and path and files.exists(path) and file_size(path) == tonumber(size) and code or 0
+	local there = first == "zip"
+	if first:sub(1,4) == "app:" then there = game.exists(first:sub(5))
+	elseif path then there = files.exists(path) and file_size(path) == tonumber(size) end
+	it.has = code > 0 and there and code or 0
 	return it.has
 end
 local function due(it) local has = lab_has(it) return has > 0 and has < it.code end
@@ -199,8 +220,7 @@ function lab_parts(it)
 	local parts, good = {}, 0
 	for i=1, #it.files do
 		local f = it.files[i]
-		local name = files.nopath(f.name)
-		parts[#parts+1] = { name = name, at = f.to, good = files.exists(f.to..name) and file_size(f.to..name) == f.size }
+		parts[#parts+1] = { name = bare(f.name), at = f.id or f.to, good = in_place(it,f) }
 	end
 	for i=1, #it.lines do
 		local l = it.lines[i]
@@ -221,30 +241,57 @@ function lab_install(it)
 		end
 	end
 	if not wlan.isconnected() then os.message(T("UPDATE_WIFI_IS_ON")) return false end
+	-- only what is missing: a big app that has not changed is not downloaded again
+	local todo, bytes, bad, plug = {}, 20*1024*1024, nil, #it.lines > 0
+	for i=1, #it.files do
+		local f = it.files[i]
+		if not in_place(it,f) then
+			todo[#todo+1] = f
+			bytes += f.size*((f.id or f.zip) and 3 or 1)	-- unpacked, and the installer keeps a copy
+		end
+	end
+	local room = os.devinfo("ux0:")
+	if room and room.free and room.free < bytes then
+		said(it,L("Serve più spazio su ux0: ","More room is needed on ux0: ")..tostring(files.sizeformat(bytes)))
+		return false
+	end
 	local tmp = DIR.."tmp/"
 	files.delete(tmp)
 	files.mkdir(tmp)
-	local bad = nil
-	for i=1, #it.files do
-		local f = it.files[i]
-		local name = files.nopath(f.name)
+	for i=1, #todo do
+		local f = todo[i]
+		local name = bare(f.name)
 		ui.back()
-		ui.wait(it.title,name,(i-1)/#it.files)
+		ui.wait(it.title,name.."   "..tostring(files.sizeformat(f.size)),(i-1)/#todo)
+		__file = name
 		local ok = http_file(url_of(f.name),tmp..name) and file_size(tmp..name) == f.size
 		local able, crc = pcall(files.crc32,tmp..name)
 		if ok and able and crc and type(crc) == "number" and string.format("%08X",crc % 4294967296) != f.crc then ok = false end
 		if not ok then bad = name break end
 	end
-	for i=1, #it.files do
+	for i=1, #todo do
 		if bad then break end
-		local name = files.nopath(it.files[i].name)
-		if not put_file(tmp..name,it.files[i].to) then bad = name end
+		local f = todo[i]
+		local name = bare(f.name)
+		if f.id then
+			__file = it.title
+			local res = game.install(tmp..name,false)
+			-- the old one stays when it fails, so being there is not enough
+			if not game.exists(f.id) or res == false or (type(res) == "number" and res < 0) then bad = name else put(key_of(it,f),f.crc) end
+		elseif f.zip then
+			files.mkdir(f.to)
+			local res = files.extract(tmp..name,f.to)
+			if res == false or (type(res) == "number" and res < 0) then bad = name else put(key_of(it,f),f.crc) end
+		elseif not put_file(tmp..name,f.to) then bad = name end
+		if f.to == "ur0:tai/" then plug = true end
+		files.delete(tmp..name)
 	end
+	__file = ""
 	files.delete(tmp)
 	if bad then said(it,L("Non riuscito: ","It did not work: ")..bad) return false end
 	for i=1, #it.lines do plugin_put_line(it.lines[i].section,it.lines[i].path) end
 	if #it.lines > 0 then tai.sync() end
-	change = true
+	if plug then change = true end	-- an app alone needs no restart
 	local parts, good = lab_parts(it)
 	if good < #parts then
 		for i=1, #parts do if not parts[i].good then bad = (bad and bad..", " or "")..parts[i].name end end
@@ -252,7 +299,7 @@ function lab_install(it)
 		return false
 	end
 	local first = it.files[1]
-	if first then put("file_"..it.id,first.to..files.nopath(first.name).."|"..first.size) end
+	if first then put("file_"..it.id,first.id and "app:"..first.id or first.zip and "zip" or first.to..bare(first.name).."|"..first.size) end
 	put("has_"..it.id,it.code)
 	it.has = nil
 	put("seen_"..it.id,it.code)
@@ -267,23 +314,31 @@ function lab_remove(it)
 	local obj, keep = usual(it), {}
 	local need = obj and needed_files(obj) or {}
 	for i=1, #need do keep[need[i]:lower()] = true end
+	local plug = #it.lines > 0
 	for i=1, #it.files do
-		local name = files.nopath(it.files[i].name)
-		if not keep[name:lower()] then
+		local f = it.files[i]
+		local name = bare(f.name)
+		if f.id then
+			if game.exists(f.id) then game.delete(f.id) end
+			put(key_of(it,f),"")
+		elseif f.zip then put(key_of(it,f),"")	-- what was in it may hold the user's own by now: it stays
+		elseif not keep[name:lower()] then
+			if f.to == "ur0:tai/" then plug = true end
 			remove_line(name)
-			files.delete(it.files[i].to..name)
+			files.delete(f.to..name)
 		end
 	end
 	put("has_"..it.id,"0")
 	it.has = nil
 	fresh = nil
-	change = true
+	if plug or obj then change = true end
 	if not obj then tai.sync() return true end
 	drop_plugin_assets(obj)
 	return plugins_installation(obj,{ quiet = true, app = false })
 end
 
 local function restart(it, text)
+	if not change then said(it,text) return end
 	if os.message(it.title.."  "..it.v.."\n\n"..text.."\n\n"..L("Riavviare adesso?","Restart now?"),1) == 1 then exit_bye_bye() end
 end
 local function parts_page(it)
@@ -309,7 +364,7 @@ local function page(it)
 				end
 			end }
 		end
-		if #parts > 0 then rows[#rows+1] = { text = L("Componenti","Parts"), icon = ICON.files, value = good.." / "..#parts, chip = good == #parts and ui.green or has > 0 and ui.red or nil, desc = L("File e righe di config.txt di cui è fatta","Its files and its lines in config.txt"), funct = function () parts_page(it) end } end
+		if #parts > 0 then rows[#rows+1] = { text = L("Componenti","Parts"), icon = ICON.files, value = good.." / "..#parts, chip = good == #parts and ui.green or has > 0 and ui.red or nil, desc = L("App, file e righe di config.txt di cui è fatta","Its apps, files and lines in config.txt"), funct = function () parts_page(it) end } end
 		if has > 0 then
 			rows[#rows+1] = { text = usual(it) and L("Torna alla versione normale","Back to the normal version") or L("Togli","Remove"), icon = ICON.install, desc = usual(it) and plugin_title(usual(it)).."  "..(usual(it).v or "") or nil, funct = function ()
 				if os.message(it.title.."?",1) != 1 then return end
