@@ -11,7 +11,7 @@ const Field FIELDS[] = {F(style, STYLE_COUNT - 1), F(menu, 1),
 	F(a_pages, 1), F(a_shape, SHAPE_COUNT - 2), F(a_size, 2), F(a_labels, 1), F(a_back, 4),
 	F(f_accent, 4), F(f_art, 1), F(f_info, 1),
 	F(b_color, 3), F(b_lights, 1), F(b_info, 1),
-	F(o_color, 3), F(intro, 1), F(shade, 1),
+	F(o_color, 3), F(intro, 1), F(shade, 1), F(tall, 1), F(glass, 2), F(music, 1), F(launch, 1), F(power, 1), F(p_layout, 1), F(p_widget, 1), F(p_hide, 1), F(combo_on, 1), F(w1, CORNER_COUNT - 1), F(w2, CORNER_COUNT - 1), F(w3, CORNER_COUNT - 1), F(w4, CORNER_COUNT - 1),
 	F(auto_news, 1), F(auto_info, 1), F(news, 1), F(feed1, 1), F(feed2, 1), F(feed3, 1), F(feed4, 1), F(feed5, 1), F(feed6, 1),
 	F(feed7, 1), F(feed8, 1), F(feed9, 1), F(feed10, 1), F(feed11, 1), F(feed12, 1), F(feed13, 1), F(feed14, 1)};
 const int FIELD_COUNT = sizeof FIELDS / sizeof *FIELDS;
@@ -22,7 +22,7 @@ void config_defaults(Config *c) {
 	*c = (Config){.view = VIEW_VITA, .size = 1, .labels = 1, .text = 1, .zoom = 1, .combo = 1, .menu = 1,
 		.intro = 1, .a_pages = 1, .a_shape = SHAPE_CIRCLE - 1, .a_size = 1, .a_labels = 1, .a_text = 1, .a_back = 1,
 		.f_art = 1, .f_info = 1, .f_size = 1, .b_lights = 1, .b_info = 1,
-		.shade = 1, .glass = 1, .music = 1, .launch = 1, .power = 1, .day = 1, .q1 = 1, .q2 = 2, .q3 = 3, .q4 = 4, .auto_news = 1, .auto_info = 1, .news = 1, .feed1 = 1, .feed7 = 1, .feed8 = 1, .feed10 = 1};
+		.p_layout = 1, .p_widget = 1, .p_hide = 1, .combo_on = 1, .shade = 1, .glass = 1, .music = 1, .launch = 1, .power = 1, .day = 1, .q1 = 1, .q2 = 2, .q3 = 3, .q4 = 4, .auto_news = 1, .auto_info = 1, .news = 1, .feed1 = 1, .feed7 = 1, .feed8 = 1, .feed10 = 1};
 }
 int style_next(int style, int step) { // the app in place of the home screen is chosen in Settings
 	static const uint8_t ROUND[5] = {STYLE_ORIGINAL, STYLE_ANDROID, STYLE_FLIX, STYLE_BBN, STYLE_OSD};
@@ -33,12 +33,16 @@ int style_next(int style, int step) { // the app in place of the home screen is 
 void config_style(const Config *c, Config *e) {
 	*e = *c;
 	e->pages = PAGES_SONY;
-	if (c->style == STYLE_CUSTOM) return;
+	if (!c->p_widget) e->w1 = e->w2 = e->w3 = e->w4 = 0;
+	if (!c->p_hide) for (int i = 0; i < HIDES; i++) e->hide[i][0] = 0;
+	if (!c->combo_on) e->combo = 0;
+	if (!c->p_layout) e->style = STYLE_ORIGINAL;
+	if (e->style == STYLE_CUSTOM) return;
 	for (int i = 0; i < PAGE_VIEWS; i++) e->page[i] = 0;
 	e->view = VIEW_VITA;
 	e->shape = SHAPE_VITA;
 	e->dots = e->zoom = e->dim = 0;
-	switch (c->style) {
+	switch (e->style) {
 	case STYLE_ANDROID:
 		e->pages = c->a_pages ? PAGES_BOARD : PAGES_ONE;
 		e->view = VIEW_LABELS;

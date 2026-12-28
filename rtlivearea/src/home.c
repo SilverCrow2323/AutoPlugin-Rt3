@@ -67,7 +67,7 @@ static bool shown_valid;
 static int shown_next;
 static float shown_alpha, alpha_set, caption_alpha;
 static Widget *away, *away_dots; // SceShell's, put away while our own page is in use
-static bool page_up, page_held;
+static bool page_up, page_held; // page_up: ours is what is on the screen
 
 float absf(float v) { return v < 0 ? -v : v; }
 static bool same(float a, float b) { return absf(a - b) < SAME; }
@@ -229,7 +229,7 @@ static bool move(const Scene *v, Widget *w) {
 	int i = index_of(c, v->mask, grid_slot(t->bx, t->by));
 	bool selected = v->has && i == v->cursor;
 	Place to = layout_place(c, i, count_of(c, v->mask), v->cursor);
-	if (c->view != VIEW_VITA || c->shape) { // Sony's own light is under our picture
+	if ((c->view != VIEW_VITA && c->view != VIEW_PACK) || c->shape) { // Sony's own light is under our picture
 		if (selected && !view_follows(c->view)) to.s *= 1 + 0.12f * (c->zoom || c->view != VIEW_VITA ? c->zoom : 1);
 		if (v->has && !selected) to.a *= 1 - 0.3f * c->dim;
 	}
@@ -705,6 +705,12 @@ static void page_off(void) {
 }
 
 Config *home_config;
+// Sony's bubbles are what is on the screen: neither a LiveArea nor a folder
+static bool corners_calm(void) {
+	if (!strip && frame % 30 == 0) strip = find(home, STRIP, 0);
+	Widget *across = strip && w_count(strip) > 0 ? w_child(strip, 0) : 0;
+	return across && absf(w_pos(across)[0]) < 3 && w_scale(across)[0] > 0.98f && !(box && folder_open(home, 0));
+}
 static void desk_frame_or_launcher(Config *cfg, const Names *names, uint32_t gen, const Input *in, Widget *holder, bool on, bool front, float ox, float oy);
 // false: not for our page, the rest of home_frame goes on
 static bool page_frame(Config *own, Config *cfg, const Names *names, uint32_t gen, const Input *in, Widget *scene, uint32_t pressed, bool select) {
@@ -715,11 +721,12 @@ static bool page_frame(Config *own, Config *cfg, const Names *names, uint32_t ge
 	bool ready = names && names->count;
 	waited = wanted && !ready ? waited + 1 : 0;
 	if (waited > 900) wanted = false; // no list of the apps: better Sony's bubbles than nothing
+	corners_frame(cfg, in, root && !wanted && cfg->style == STYLE_ORIGINAL && !in->stop && !edit && home_showing && !in->covered && !above(in) && corners_calm());
 	if (!wanted) {
 		if (page_held && strip) { w_hear(scene, had[0]); w_hear(strip, had[1]); }
 		page_held = false;
 		if (away) put_away(scene, false);
-		if (page_up || home_page) { page_off(); pad_strip = pad_inject = 0; }
+		if (home_page) { page_off(); pad_strip = pad_inject = 0; }
 		return false;
 	}
 	if (!home_page) { home_page = true; shown_valid = false; tiles_forget(); LOG("our own page is in use\n"); }
@@ -732,7 +739,7 @@ static bool page_frame(Config *own, Config *cfg, const Names *names, uint32_t ge
 	calm = front ? calm + 1 : 0;
 	home_ours = true;
 	home_front = front = calm > 8;
-	if (own->combo && front && select && (pressed & (0x20 | 0x80))) {
+	if (cfg->combo && front && select && (pressed & (0x20 | 0x80))) {
 		own->style = style_next(own->style, pressed & 0x20 ? 1 : -1);
 		home_config_changed = 1;
 		over_toast(STYLE_NAMES[text_language ? 1 : 0][own->style]);
@@ -759,7 +766,7 @@ static bool page_frame(Config *own, Config *cfg, const Names *names, uint32_t ge
 	tiles_layer(root, true);
 	tiles_begin();
 	desk_frame_or_launcher(cfg, names, gen, in, root, true, front, x, -16.0f); // the bar with the clock is above
-	if (front && own->combo && select) { pad_strip |= PAF_DPAD; pad_inject = 0; }
+	if (front && cfg->combo && select) { pad_strip |= PAF_DPAD; pad_inject = 0; }
 	tiles_end();
 	static int waits;
 	if (front && tiles_missing() ? ++waits == 600 : (waits = 0)) log_line("pictures: %d still missing after 10 s (job %d, asked %d)\n", tiles_missing(), job.state, tile_asked);
@@ -778,15 +785,15 @@ void home_frame(Config *own, const Names *names, uint32_t gen, const Input *give
 	if (cfg->pages == PAGES_APP && !home_hide) cfg->pages = PAGES_SONY;
 	if (home_no_pictures && cfg->pages != PAGES_APP) cfg->pages = PAGES_SONY; // a page without its icons is no use: the Vita's own, this once
 	frame++;
-	text_font = own->style == STYLE_ANDROID ? own->a_font : own->style == STYLE_FLIX ? own->f_font : own->style == STYLE_BBN ? own->b_font : 0;
+	text_font = cfg->style == STYLE_ANDROID ? own->a_font : own->style == STYLE_FLIX ? own->f_font : own->style == STYLE_BBN ? own->b_font : 0;
 	text_font = text_font ? text_font + 1 : 0;
-	if (style_was != own->style || font_was != text_font) { // everything is written and placed again
+	if (style_was != cfg->style || font_was != text_font) { // everything is written and placed again
 		if (style_was >= 0) anew = true;
-		style_was = own->style;
+		style_was = cfg->style;
 		font_was = text_font;
 	}
 	home_ours = false;
-	if (own->combo && (in->buttons & PAD_SELECT)) { calm_in = *in; calm_in.dir = DIR_NONE; calm_in.buttons &= ~0xF0u; in = &calm_in; } // these are for us
+	if (cfg->combo && (in->buttons & PAD_SELECT)) { calm_in = *in; calm_in.dir = DIR_NONE; calm_in.buttons &= ~0xF0u; in = &calm_in; } // these are for us
 	home_front = false;
 	Widget *scene = w_home();
 	if (scene != home) { forget(); home = scene; if (scene) LOG("home page found\n"); }
@@ -798,6 +805,7 @@ void home_frame(Config *own, const Names *names, uint32_t gen, const Input *give
 	if (!scene) { if (home_page) page_off(); return; }
 	if (!home_showing && !in->stop) { // an app is in front: rest, but don't forget
 		for (int i = 0; i < track_count; i++) tracks[i].seen = frame;
+		corners_frame(cfg, in, false);
 		if (page_up) { page_up = false; w_page_show(false); }
 		return;
 	}
@@ -840,7 +848,7 @@ void home_frame(Config *own, const Names *names, uint32_t gen, const Input *give
 	static int calm;
 	calm = in_front ? calm + 1 : 0;
 	home_front = in_front = calm > 8;
-	if (own->combo && home_front && (given->buttons & PAD_SELECT) && (pressed & (0x20 | 0x80))) { // SELECT + right or left: the next style
+	if (cfg->combo && home_front && (given->buttons & PAD_SELECT) && (pressed & (0x20 | 0x80))) { // SELECT + right or left: the next style
 		own->style = style_next(own->style, pressed & 0x20 ? 1 : -1);
 		home_config_changed = 1;
 		over_toast(STYLE_NAMES[text_language ? 1 : 0][own->style]);
@@ -938,6 +946,10 @@ void home_frame(Config *own, const Names *names, uint32_t gen, const Input *give
 			}
 		} else if (page == front) stuck_since = 0;
 		mask &= ~gone;
+		if (gone && c.view == VIEW_VITA && calm_page && in->engram != ENGRAM_LOOSE && !(in->engram_places && in->engram)) { // the others close the ranks
+			c.view = VIEW_PACK;
+			on = true;
+		}
 
 		int total = count_of(&c, mask);
 		int cursor = index < PAGES ? cursors[index] : 0;
@@ -984,7 +996,7 @@ void home_frame(Config *own, const Names *names, uint32_t gen, const Input *give
 	}
 	if (!walked) { Scene none = {.c = &front_config}; walk(&none, -1, in, false); }
 	desk_was = desk;
-	if (in_front && own->combo && (given->buttons & PAD_SELECT)) { pad_strip |= PAF_DPAD; pad_inject = 0; }
+	if (in_front && cfg->combo && (given->buttons & PAD_SELECT)) { pad_strip |= PAF_DPAD; pad_inject = 0; }
 	f.ready = f.ready && !folder && !desk;
 	texts_step(&shot, names, gen, in, &f);
 	float ox = w_pos(box)[0], oy = w_pos(box)[1];

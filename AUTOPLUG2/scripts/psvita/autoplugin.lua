@@ -44,8 +44,8 @@ end
 -- 1 categories with the similar ones in a folder, 2 cards, 3 list and details, 4 by state
 VIEWS = 4
 local SECTIONS = { "cat", "", "", "state" }
--- 1 as in the catalogue, 2 A to Z, 3 by author
-ORDERS = 3
+-- 1 as in the catalogue, 2 A to Z, 3 by author, 4 the newest first
+ORDERS = 4
 __VIEW = tonumber(ini.read(__PATH_INI,"VIEW","kind","0")) or 0
 __ORDER = tonumber(ini.read(__PATH_INI,"VIEW","order","1")) or 1
 if __ORDER < 1 or __ORDER > ORDERS then __ORDER = 1 end
@@ -69,6 +69,7 @@ function order_set(n)
 end
 function order_step(way) order_set((__ORDER-1+way) % ORDERS + 1) end
 
+local function math_max_text(a, b) return a > b and a or b end
 -- The list in the order chosen. Whoever has no author goes last
 function view_sort(list)
 	if __ORDER == 1 then return list end
@@ -80,10 +81,24 @@ function view_sort(list)
 			local who = obj.isgroup and plugin_author(obj.group.members[1].obj) or plugin_author(obj)
 			title = (who == "" and "~" or who:lower()).."\1"..title
 		end
+		if __ORDER == 4 then -- of a group, its newest one. Who has no date goes last
+			local day = obj.date or obj.upd or ""
+			if obj.isgroup then for j=1, #obj.group.members do local m = obj.group.members[j].obj day = math_max_text(day,m.date or m.upd or "") end end
+			title = string.format("%09d",99999999-(tonumber((day:gsub("%-",""))) or 0)).."\1"..title
+		end
 		key[obj], out[i] = title.."\1"..obj.KEY, obj
 	end
 	table.sort(out, function (a, b) return key[a] < key[b] end)
 	return out
+end
+
+-- The day it came out, as it is written in this language. Without a release: the last change of its source
+local DAY_FIRST = { ITALIAN = "/", FRENCH = "/", SPANISH = "/", PORTUGUESE_BR = "/", GERMAN = ".", POLISH = ".", RUSSIAN = "." }
+function plugin_day(obj)
+	local y, m, d = (obj.date or obj.upd or ""):match("^(%d+)%-(%d+)%-(%d+)$")
+	if not y then return "", "RT_I_DATE" end
+	local s = DAY_FIRST[__LANG]
+	return s and d..s..m..s..y or y.."-"..m.."-"..d, obj.date and "RT_I_DATE" or "RT_I_UPD"
 end
 
 function game_only(obj)
@@ -221,10 +236,11 @@ function autoplugin()
 				if i == scroll.sel then ui.row(5,y-7,938,36,true) end
 				if marked[obj.KEY] then draw.fillrect(5,y-7,5,36,ui.cyan) end
 				if obj.isgroup then ui.folder(14,y+2,states[obj.KEY] != "off") else ui.led(25,y+10,states[obj.KEY]) end
-				ui.titled(46,y,plugin_title(obj),1.0,ui.by_state and states[obj.KEY] != "off" and tint or ui.text,530,obj.lab)
+				ui.titled(46,y,plugin_title(obj),1.0,ui.by_state and states[obj.KEY] != "off" and tint or ui.text,obj.isgroup and 530 or 430,obj.lab)
+				if not obj.isgroup then screen.print(580,y+3,plugin_day(obj),0.75,ui.dim,0x0,__ARIGHT) end
 				screen.print(735,y+2,obj.isgroup and T("RT_N_PLUGINS",#obj.group.members) or obj.old and (T("RT_OLD").."  "..(obj.v or "")) or obj.v or "",0.85,ui.dim,0x0,__ARIGHT,150)
 				if states[obj.KEY] != "off" then
-					screen.print(930,y+2,state,0.8,tint,0x0,__ARIGHT,160)
+					ui.chip(934,y+2,state,0.75,tint,170)
 					if obj.isgroup then ui.led(752,y+10,states[obj.KEY]) end
 				end
 			end
@@ -256,8 +272,8 @@ function autoplugin()
 			if obj.lab then ui.dev(x+244,y+42) end
 			screen.print(x+40,y+36,plugin_author(obj),0.75,ui.dim,0x0,__ALEFT,obj.lab and 198 or 254)
 			if ui.small then ui.small:blitsprite(x+8,y+46,ICON[CAT_ICON[obj.cat]] or 0) end
-			screen.print(x+40,y+57,obj.v or "",0.75,ui.dim,0x0,__ALEFT,110)
-			if states[obj.KEY] != "off" then screen.print(x+294,y+57,state,0.75,tint,0x0,__ARIGHT,140) end
+			screen.print(x+40,y+57,states[obj.KEY] == "off" and plugin_day(obj) != "" and (obj.v or "").."  "..plugin_day(obj) or obj.v or "",0.75,ui.dim,0x0,__ALEFT,states[obj.KEY] == "off" and 250 or 110)
+			if states[obj.KEY] != "off" then ui.chip(x+296,y+56,state,0.7,tint,150) end
 		end
 		local lines = math.ceil(#list/3)
 		if lines > 4 then
@@ -298,8 +314,8 @@ function autoplugin()
 		ui.frame(428,81,518,405,ui.line)
 		if ui.small then ui.small:blitsprite(442,94,ICON[CAT_ICON[obj.cat]] or 0) end
 		ui.titled(480,98,plugin_title(obj),1.05,ui.cyan,452,obj.lab)
-		screen.print(442,130,T("HUB_CAT_"..obj.cat)..(obj.v and obj.v != "" and "   "..obj.v or "")..(obj.old and "   "..T("RT_OLD") or ""),0.8,ui.dim,0x0,__ALEFT,300)
-		screen.print(932,130,states[obj.KEY] == "off" and T("HUB_STATE_OFF") or state,0.8,states[obj.KEY] == "off" and ui.dim or tint,0x0,__ARIGHT,180)
+		screen.print(442,130,T("HUB_CAT_"..obj.cat)..(obj.v and obj.v != "" and "   "..obj.v or "")..(plugin_day(obj) != "" and "   "..plugin_day(obj) or "")..(obj.old and "   "..T("RT_OLD") or ""),0.8,ui.dim,0x0,__ALEFT,300)
+		ui.chip(934,130,state,0.75,tint,190)
 		draw.fillrect(442,154,490,1,ui.line)
 		local ty = 166
 		ty += ui.wrap(442,ty,obj.desc or "",0.9,ui.text,__ALEFT,490,7) + 12

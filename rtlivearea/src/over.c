@@ -21,6 +21,7 @@ bool over_asked;
 static Widget *host, *layer;
 static bool quick, failed;
 static int what, row, col, sure, hold, rest, picking = -1, quiet_volume, tapped = -1;
+static bool pulled, pushed; // by a finger that still holds it, down or back up: it is where the finger is
 static float down, long_; // how far it has come down, and how far it is drawn out
 static bool leaving, tall, was_ok = true, was_back = true, fresh = true;
 static uint32_t pad_was, plane_key[PLANES], text_key[TEXTS];
@@ -81,10 +82,10 @@ static bool ready(void) {
 	log_line("panel: made, over %s\n", quick ? "the quick menu" : "the home screen");
 	return true;
 }
-static void leave(void) { leaving = true; picking = -1; sure = 0; }
+static void leave(void) { pulled = pushed = false; leaving = true; picking = -1; sure = 0; }
 static void up(int kind) {
 	what = kind;
-	leaving = false;
+	leaving = pulled = pushed = false;
 	row = col = hold = sure = 0;
 	down = 0;
 	picking = tapped = -1;
@@ -579,6 +580,7 @@ static void faces(const Config *c, const Names *names) {
 		face[i].size = 0;
 		face[i].bad = false;
 		name_icon(names, n, job.path, sizeof job.path);
+		copy(job.id, n->id, ID_SIZE);
 		job.shape = SHAPE_ROUND;
 		face_asked = i;
 		over_asked = true;
@@ -630,7 +632,9 @@ static void toast(void) { // a plate and a text of their own: the panel's pieces
 	toast_left--;
 }
 #define PILL_X (-428.0f)
-static const float PILL_Y[2] = {-96, -196};
+#define PILLS 5 // style, panel, and three that turn on and off: the layouts, the corners, the hidden apps
+static const float PILL_Y[PILLS] = {-128, -212, -44, 40, 124};
+static const uint8_t PILL_G[PILLS] = {G_STYLE, G_DOWN, G_BOX, G_PLUS, G_CLOSE};
 static void pills(Config *c, const Input *in) { // the quick menu makes its page anew each time: so do we
 	static bool was, moved;
 	static float x0, y0;
@@ -642,22 +646,27 @@ static void pills(Config *c, const Input *in) { // the quick menu makes its page
 		if (!l) return;
 		w_set_size(l, 0, 0);
 		w_set_pos(l, 0, 0);
-		for (int i = 0; i < 6; i++) { // plate, picture and word, twice. The plates keep the finger from what is under them
+		for (int i = 0; i < 3 * PILLS; i++) { // plate, picture and word of each. The plates keep the finger from what is under them
 			int kind = i % 3, k = i / 3;
 			Widget *p = w_new_quick(l, kind == 2 ? "text" : "plane", PILL_ID + (uint32_t)i, kind == 2 ? STYLE_QUICK_TEXT : STYLE_QUICK_PLANE);
 			if (!p) return;
 			if (kind) w_ghost(p, true);
-			if (kind == 0) { dress_in(p, SHAPE_DISC, 0); w_set_size(p, 60, 60); w_set_color(p, 0.19f, 0.22f, 0.29f, 1); place_text(p, PILL_X, PILL_Y[k], 1, 1); }
-			if (kind == 1) { dress_in(p, SHAPE_GLYPH, k ? G_DOWN : G_STYLE); w_set_size(p, 32, 32); w_set_color(p, 1, 1, 1, 1); place_text(p, PILL_X, PILL_Y[k], 1, 1); }
-			if (kind == 2) { w_set_size(p, 240, TALL_QUICK); place_text(p, PILL_X, PILL_Y[k] - 44, 0.5f, 1); }
+			if (kind == 0) { dress_in(p, SHAPE_DISC, 0); w_set_size(p, 52, 52); w_set_color(p, 0.19f, 0.22f, 0.29f, 1); place_text(p, PILL_X, PILL_Y[k], 1, 1); }
+			if (kind == 1) { dress_in(p, SHAPE_GLYPH, PILL_G[k]); w_set_size(p, 28, 28); w_set_color(p, 1, 1, 1, 1); place_text(p, PILL_X, PILL_Y[k], 1, 1); }
+			if (kind == 2) { w_set_size(p, 240, TALL_QUICK); place_text(p, PILL_X, PILL_Y[k] - 36, 0.5f, 1); }
 		}
 	}
-	int now = c->style + 1;
+	int now = c->style + 1 + 16 * c->p_layout + 32 * c->p_widget + 64 * c->p_hide;
 	if (said != now) {
-		for (int k = 0; k < 2; k++) {
+		for (int k = 0; k < PILLS; k++) {
 			Widget *t = kid(l, PILL_ID + (uint32_t)k * 3 + 2);
 			uint16_t s[LINE + 8];
-			int n = cut(k ? say("Panel", "Pannello") : STYLE_NAMES[text_language ? 1 : 0][c->style], s, 200);
+			const char *const w[PILLS] = {STYLE_NAMES[text_language ? 1 : 0][c->p_layout ? c->style : STYLE_ORIGINAL], "Quick Panel", "Layout", "Widget", say("Hidden", "Nascoste")};
+			Widget *plate = kid(l, PILL_ID + (uint32_t)k * 3);
+			bool on = (k == 2 && c->p_layout) || (k == 3 && c->p_widget) || (k == 4 && c->p_hide);
+			if (plate && on) w_set_color(plate, 0.10f, 0.52f, 0.86f, 1); // lit, as in the panel
+			else if (plate) w_set_color(plate, 0.19f, 0.22f, 0.29f, 1);
+			int n = cut(w[k], s, 200);
 			s[n] = 0;
 			if (!t) continue;
 			w_set_size(t, 240, TALL_QUICK);
@@ -672,9 +681,13 @@ static void pills(Config *c, const Input *in) { // the quick menu makes its page
 	if (what != NOTHING || !c->menu) { was = in->touch; moved = true; return; }
 	if (in->touch && !was) { x0 = in->tx; y0 = in->ty; moved = false; }
 	if (in->touch && (absf(in->tx - x0) > 20 || absf(in->ty - y0) > 20)) moved = true;
-	if (!in->touch && was && !moved) for (int k = 0; k < 2; k++) if (absf(x0 - PILL_X) < 44 && absf(y0 - PILL_Y[k]) < 48) {
-		if (k && c->shade) up(SHADE);
-		if (!k) { c->style = style_next(c->style, 1); home_config_changed = 1; }
+	if (!in->touch && was && !moved) for (int k = 0; k < PILLS; k++) if (absf(x0 - PILL_X) < 44 && absf(y0 - PILL_Y[k]) < 41) {
+		if (k == 1 && c->shade) up(SHADE);
+		if (k == 2) c->p_layout = !c->p_layout;
+		if (k == 3) c->p_widget = !c->p_widget;
+		if (k == 4) c->p_hide = !c->p_hide;
+		if (k > 1) home_config_changed = 1;
+		if (!k) { c->p_layout = 1; c->style = style_next(c->style, 1); home_config_changed = 1; }
 	}
 	was = in->touch;
 }
@@ -700,12 +713,13 @@ void over_frame(Config *c, const Names *names, uint32_t gen, const Input *in) {
 		bool select = in->buttons & 1;
 		if (c->shade && (menu ? pressed & 1 : select && pressed & 0x40)) up(SHADE);
 		else if (c->news && !menu && select && pressed & 0x10) up(NEWS);
-		if (in->touch && !edge.down) { edge.bad = in->ty < 238; edge.x = in->tx; edge.y = in->ty; }
-		if (c->shade && in->touch && !edge.bad && edge.y - in->ty > 46 && absf(in->tx - edge.x) < edge.y - in->ty) {
+		if (in->touch && !edge.down) { edge.bad = in->ty < 226; edge.x = in->tx; edge.y = in->ty; }
+		if (c->shade && in->touch && !edge.bad && edge.y - in->ty > 14 && absf(in->tx - edge.x) < edge.y - in->ty) {
 			edge.bad = true;
 			up(SHADE);
 			finger.down = finger.moved = true; // the same finger goes on
 			finger.act = A_NONE;
+			pulled = true;
 			finger.x = in->tx;
 			finger.y = finger.y0 = in->ty;
 		}
@@ -725,9 +739,22 @@ void over_frame(Config *c, const Names *names, uint32_t gen, const Input *in) {
 		else down += 0.05f;
 		finger.down = in->touch;
 	} else {
-		if (!leaving && down > 0.6f) { keys(c, names, gen, in); if (what == SHADE || what == NEWS) touch(c, in); }
+		if ((pulled || pushed) && !in->touch) { // let go: it stays if it is far enough
+			bool stays = down > (pushed ? 0.8f : 0.35f);
+			pulled = pushed = finger.down = false;
+			if (!stays) leave();
+		}
+		if (!pulled && !leaving && what == SHADE && in->touch && finger.down && finger.moved && finger.act != A_BRIGHT && finger.act != A_VOLUME && in->ty > finger.y0 + 14) pushed = true;
+		if (pushed) {
+			down = 1 - (in->ty - finger.y0) / (COMPACT + (FULL - COMPACT) * long_);
+			down = down < 0 ? 0 : down > 1 ? 1 : down;
+		} else if (pulled) {
+			float far = 272 - in->ty;
+			down = far < COMPACT ? far / COMPACT : 1;
+			tall = far > COMPACT + 60; // further than its short form: the whole of it
+		} else if (!leaving && down > 0.6f) { keys(c, names, gen, in); if (what == SHADE || what == NEWS) touch(c, in); }
 		else if (!in->touch) finger.down = false;
-		if (what != TORCH) down += ((leaving ? 0.0f : 1.0f) - down) * 0.24f;
+		if (what != TORCH && !pulled && !pushed) down += ((leaving ? 0.0f : 1.0f) - down) * 0.24f;
 		if (absf(down - 1) < 0.004f) down = 1;
 		float to = tall || c->tall ? 1 : 0;
 		long_ += (to - long_) * 0.24f;

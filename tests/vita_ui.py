@@ -83,7 +83,7 @@ class App(Vita):
           for _,b in ipairs{"up","down","left","right","l","r","accept","cancel","square","triangle","start","select"} do buttons[b]=(k==b); buttons.released[b]=(k==b) end end
         osk={init=function() return OSK end}; power={tick=function() end,restart=function() error("RESTART",0) end}
         sound={load=function() end,loop=function() end}; splash={zoom=function() end} math.random=math.random; font={load=function(p) return PY.exists(p) and {p=UI.real(p)} or nil end,setdefault=function(f) UI.setfont(type(f)=="table" and f.p or "") end,type=function() return 2 end}
-        channel={new=function() return {push=function() end,pop=function() return cont_global end,available=function() return 0 end} end}
+        channel={new=function(p) return {push=function() end,pop=function() return (p==nil or p=='PLUGINS_PORT') and cont_global or atomic.new(0) end,available=function() return 0 end} end}
         atomic={new=function(v) return {get=function() return v end,set=function(_,n) v=n end,lost=function() end} end}
         thread={new=function() return {} end}; wlan={isconnected=function() return true end}
         INI={} ini={read=function(_,a,b,d) local v=INI[a..'/'..b] if v==nil then return d end return v end,write=function(_,a,b,v) INI[a..'/'..b]=tostring(v) end}
@@ -112,7 +112,7 @@ class App(Vita):
         s.thread_errors=[]
         def spawn(p):
             t=Vita(s.app,s.fs); t.net=s.net; t.fetch=s.fetch
-            t.lua.execute('wlan={isconnected=function() return true end} CONT=0 channel={new=function() return {pop=function() return {set=function(_,n) CONT=n end,lost=function() end} end} end}')
+            t.lua.execute('wlan={isconnected=function() return true end} CONT=0 channel={new=function(p) return {pop=function() return {get=function() return 0 end,set=function(_,n) if p=="PLUGINS_PORT" then CONT=n end end,lost=function() end} end} end}')
             try: t.run(p)
             except Exception as e: s.thread_errors.append(str(e)[:300])
             s.count=t.lua.eval('CONT')
@@ -121,7 +121,7 @@ class App(Vita):
         s.lua.execute('xpcall=function(f) f() return true end')
         # the answers of os.message come from the test, whatever window the app puts in its place
         s.lua.execute('do local m,d=os.message,os.dialog if m then os.message,os.dialog=nil,nil setmetatable(os,{__index={message=m,dialog=d},__newindex=function(t,k,v) if k~="message" and k~="dialog" then rawset(t,k,v) end end}) end end')
-        if not s.first: s.lua.execute('INI["LOOK/lab"]=INI["LOOK/lab"] or "1" for l in io.lines("news/index.txt") do local id,rev=l:match("^([^|]+)|[^|]+|(%d+)") INI["NEWS/"..id]=rev end')
+        if not s.first: s.lua.execute('INI["LOOK/lab"]=INI["LOOK/lab"] or "1" INI["LOOK/first"]="1" for l in io.lines("news/index.txt") do local id,rev=l:match("^([^|]+)|[^|]+|(%d+)") INI["NEWS/"..id]=rev end')
         s.lua.execute('if INI["LOOK/intro"]==nil then INI["LOOK/intro"]="0" end files.read,files.write=nil,nil thread={new=function(p) SPAWN(p) return {geterror=function() end} end} change,ReloadConfig=nil,nil')
         return s.play('dofile("script.lua")',list(keys))
     def play(s,call,keys):

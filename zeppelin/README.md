@@ -1,6 +1,6 @@
 # Tai Zeppelin
 
-A kernel plugin for AutoPlugin Rt:3rd: a menu before the other plugins start, and a log of what loads. Tried by its author on a PS Vita 1000 (OLED), firmware 3.65 Ensō, also during the start.
+A kernel plugin for AutoPlugin Rt:3rd: a menu before the other plugins start, and a log of what loads. Made and tested on a PS Vita 1000 (OLED), 3.65 Ensō. Still in development: what is new here has yet to be tried on the console. If the Vita does not start, hold L while turning it on.
 
 ![Main page](../docs/images/zeppelin.png)
 
@@ -12,10 +12,17 @@ Hold a button while the console starts:
 
 | Buttons | Version |
 | --- | --- |
-| **Square** | Text. Lighter: it draws straight on the screen and needs half the memory |
-| **R + Square** | Graphics |
+| **Square** | Graphics |
+| **R + Square** | Text. Lighter: it draws straight on the screen and needs half the memory |
 
-Both do the same things. After a start that a plugin has stopped, the graphic one opens by itself.
+Both do the same things. After a start that a plugin has stopped, the graphic one opens by itself. Other buttons are chosen in *Options* or in AutoPlugin Rt; one of the two can be turned off, never both. They are in `ur0:tai/zeppelin/settings.txt`: `graphic=square`, `text=r+square`, `ux0=auto`, `wait=20`.
+
+- File manager before the plugins load: copy, move, rename, delete, new folder, read a text. Left and right skip a page in every list.
+- Memory and SD does what EmergencyMount did: the memories as a USB drive on the PC. It also checks an SD card that the Vita wants to format, and can keep it as ux0: at every start.
+- The report of every start, TAI ZEPPELIN FRONTBERICHT, has day and hour, a number, the hour to the second and the path of each plugin, and the reason under those that failed.
+- It looks for plugins that should not be together. henkaku can no longer be turned off by mistake.
+
+`src/pages.h` has the lists, the memories and the file manager. `tools/clash.py` writes the pairs of plugins that cannot stay together from the catalogue. The USB drive follows EmergencyMount and VitaShell; before the SD driver has loaded, the microSD is made readable with the two patches of StorageMgr, only while the menu is open and only over the code they were made for. The mark that a PC leaves on an exFAT card (one bit of its first sector) is removed only when asked.
 
 *Turn off those with problems* turns off in `config.txt`, for good, the plugin that stopped the last start and those that gave an error. *Leave out* does it for one start only. Before every change the file is copied to `ur0:tai/zeppelin/config.bak`.
 

@@ -46,7 +46,7 @@ void intro_frame(const Config *c, const Input *in, bool fresh_start) {
 	bool has = c->style == STYLE_ANDROID || c->style == STYLE_FLIX || c->style == STYLE_BBN || c->style == STYLE_OSD;
 	if (frame == -2) return;
 	if (frame == -1) {
-		if (!fresh_start || !c->intro || !has || in->stop) { if (!fresh_start || in->stop) frame = -2; return; }
+		if (!fresh_start || !c->intro || !c->p_layout || !has || in->stop) { if (!fresh_start || in->stop) frame = -2; return; }
 		if (!scene || !home_showing || in->covered) return; // the lock screen is still there
 		if (!make(scene, c->style)) { frame = -2; Widget *l = kid(scene, INTRO_LAYER); if (l) w_set_alpha(l, 0); return; }
 		host = scene;

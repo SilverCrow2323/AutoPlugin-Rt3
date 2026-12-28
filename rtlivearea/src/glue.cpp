@@ -34,7 +34,6 @@ static const IDParam &make_id(IdHolder *h, uint32_t hash) {
 }
 
 extern "C" void *paf_new(unsigned size) asm("_Znwj");
-extern "C" void *pool_get(int index) asm("_ZN3paf5graph11SurfacePool7GetPoolEi");
 extern "C" void *surface_ctor(void *self, void *pool, int w, int h, int mode, int order, int, int, bool) asm("_ZN3paf5graph7SurfaceC1EPNS0_11SurfacePoolEii9ImageMode10ImageOrderiib");
 extern "C" int surface_copy(void *self, int page, const void *px, int order, int line, int level) asm("_ZN3paf5graph7Surface4CopyEiPKv10ImageOrderii");
 extern "C" int surface_hold(void *self) asm("_ZN3paf5graph7Surface6AddRefEv");
@@ -42,6 +41,7 @@ extern "C" int plane_texture(void *self, void **surface, int obj, unsigned index
 extern "C" int text_style(void *self, int what, unsigned from, unsigned len, int value) asm("_ZN3paf2ui4Text17SetStyleAttributeENS_5graph18TextStyleAttributeEjji");
 extern "C" int text_layout(void *self, int what, bool value) asm("_ZN3paf2ui4Text18SetLayoutAttributeENS_5graph19TextLayoutAttributeEb");
 extern "C" void *default_pool(void) asm("_ZN3paf5gutil21GetDefaultSurfacePoolEv");
+extern "C" void pool_ctor(void *self, void *memory, int size, const char *name, const void *option, int type) asm("_ZN3paf5graph11SurfacePoolC1EPviPKcPKNS_6memory13HeapAllocator6OptionENS1_10MemoryTypeE");
 extern "C" void surface_release(void *self) asm("_ZN3paf5graph7Surface7ReleaseEv");
 typedef void (*PadHandler)(inputdevice::pad::Data *);
 extern "C" PadHandler set_pad_handler(PadHandler f) asm("_ZN3paf11inputdevice3pad16SetDeviceHandlerEPFvPNS1_4DataEE");
@@ -69,6 +69,7 @@ static void pad_handler(inputdevice::pad::Data *d) { // each reading of the butt
 }
 
 extern "C" {
+void *paf_memory(unsigned size) { return paf_new(size); }
 void paf_buttons(bool on) {
 	if (on == pad_ours) return;
 	if (on) { pad_before = set_pad_handler(pad_handler); log_line("buttons: handler in, %s before it\n", pad_before ? "one" : "none"); }
@@ -123,50 +124,65 @@ bool w_overlay(void) {
 }
 
 // Pictures, made from their points and not read by Paf's own decoder, the way Engram (badmanwazzy37, MIT) makes
-// its own: a Surface in one of Paf's pools, given to a plane of the same style as ours. The pools are small: the
-// default one first, then the text cache, as Engram found out.
-static void pool_name(void *pool, char *out) {
-	const char *n = (const char *)((const uint32_t *)pool)[4];
-	int k = 0;
-	if (object((const void *)((uintptr_t)n & ~3u))) for (; k < 31 && n[k] >= 32 && n[k] < 127; k++) out[k] = n[k];
-	out[k] = 0;
+// its own: a Surface in one of Paf's pools, given to a plane.
+// Without our page there is no pool of ours, and SceShell's own has 15 to 47 KB left (measured by originalflava for
+// psp2xmb): one on a block of memory of ours, mapped for the GPU, as animbubble (badmanwazzy37) makes it on a console
+static void *made_pool(void) {
+	static void *pool;
+	static bool tried;
+	if (tried) return pool;
+	tried = true;
+	int block;
+	void *base = take_memory("rtlivearea_pool", 512 * 1024, &block);
+	int r = base ? sceGxmMapMemory(base, 512 * 1024, (SceGxmMemoryAttribFlags)3) : -1; // read and write
+	void *p = r >= 0 ? paf_new(0x100) : 0;
+	if (object(p)) {
+		sceClibMemset(p, 0, 0x100);
+		pool_ctor(p, base, 512 * 1024, "rtlivearea_pool", 0, 0);
+		pool = p;
+	}
+	log_line("pictures: a pool of our own, %08X\n", (unsigned)r);
+	return pool;
 }
-static int pools(void **out) {
+static int room_in(void *pool) { return object(*(void **)pool) ? (int)((graph::SurfacePool *)pool)->GetFreeSize() : 0; }
+#define SPARE (24 * 1024) // of SceShell's: Paf stops the console when one is full
+static int pools(void **out) { // the first is ours, unless pics.pool is 3
 	static void *known[3];
 	static int count = -1;
 	if (count > 0) { for (int i = 0; i < count; i++) out[i] = known[i]; return count; }
 	count = 0;
 	Plugin *mine = Plugin::Find("rtlivearea_plugin");
-	if (object(mine) && object(mine->surface_pool)) known[count++] = mine->surface_pool; // SceShell's own only when it is full
+	void *own = object(mine) && object(mine->surface_pool) ? (void *)mine->surface_pool : 0;
+	pics.pool = own ? 1 : 2;
+	if (!own) own = made_pool();
+	if (own) known[count++] = own; else pics.pool = 3;
 	void *first = default_pool();
 	if (object(first) && first != known[0]) known[count++] = first;
-	if (import_target((const void *)pool_get)) for (int i = 0; i < 16 && count < 3; i++) {
-		void *p = pool_get(i);
-		char name[32];
-		if (!object(p) || p == first || p == known[0]) continue;
-		pool_name(p, name);
-		log_line("pool %d: %s, %u KB\n", i, name, (unsigned)((const uint32_t *)p)[3] / 1024);
-		if (!sceClibStrcmp(name, "ScePafTextSurfaceCache")) known[count++] = p;
-	}
-	log_line("pictures: %d pools\n", count);
+	for (int i = 0; i < count; i++) log_line("pool %d: %d KB free\n", i, room_in(known[i]) / 1024);
 	for (int i = 0; i < count; i++) out[i] = known[i];
 	return count;
 }
-static void *surface(const void *px, int w, int h, int mode, int line) {
+// Eight bits for each of the four, one row after the other: what Engram, vtatheme and the file manager use on a console.
+// The sixteen-bit pictures of before 2.2 were nobody else's idea, and were not seen by the only one who tried them
+static void *surface(const void *px, int w, int h) {
 	void *pool[3];
-	int n = pools(pool), code = 0;
+	int n = pools(pool), code = -1;
 	for (int i = 0; i < n; i++) {
+		int room = room_in(pool[i]), need = w * h * 4 + 1024 + (i || pics.pool == 3 ? SPARE : 0);
+		if (!i) pics.free_kb = room / 1024;
+		if (room < need) continue;
 		void *m = paf_new(0x400);
 		if (!object(m)) return 0;
 		sceClibMemset(m, 0, 0x400);
-		surface_ctor(m, pool[i], w, h, mode, ImageOrder_Linear, 1, 1, false);
+		surface_ctor(m, pool[i], w, h, ImageMode_RGBA8888, ImageOrder_Linear, 1, 1, false);
 		surface_hold(m);
-		code = surface_copy(m, 0, px, ImageOrder_Linear, line, 0);
+		code = surface_copy(m, 0, px, ImageOrder_Linear, w * 4, 0);
 		if (code >= 0) return m;
 		surface_release(m);
 	}
+	pics.code = (unsigned)code;
 	static int said;
-	if (said < 12) { said++; log_line("picture %dx%d: no room, %08X\n", w, h, (unsigned)code); }
+	if (said < 12) { said++; log_line("picture %dx%d: no room, %08X, %d KB free\n", w, h, (unsigned)code, pics.free_kb); }
 	return 0;
 }
 static uint32_t keep_as; // the next picture that is made is kept under this key
@@ -179,14 +195,10 @@ static bool dress(Widget *w, void *s) {
 	surface_release(s); // the widget has its own hold on it
 	return r >= 0;
 }
-bool w_wide(Widget *w, const uint16_t *px, int width, int height) {
-	void *s = surface(px, width, height, ImageMode_XBGR0565, width * 2);
-	return s && dress(w, s);
-}
 // Few pictures for many planes: the same button, the same small picture, is in Paf's memory once. There are about
 // 90 KB for all of it. `key` says what it is; the ones that no plane shows any more go when room is needed.
 bool w_full(Widget *w, const uint32_t *px, int width, int height) {
-	void *s = surface(px, width, height, ImageMode_RGBA8888, width * 4);
+	void *s = surface(px, width, height);
 	return s && dress(w, s);
 }
 static int holders(void *s) { return ((graph::Surface *)s)->m_ref_count; }
@@ -204,24 +216,17 @@ bool w_picture(Widget *w, const uint8_t *png, int size) { // as image.c writes i
 	static uint32_t px[TILE_SIDE * TILE_SIDE];
 	if (!png) { // a white point: the plane's own colour
 		static const uint32_t WHITE[16] = {~0u, ~0u, ~0u, ~0u, ~0u, ~0u, ~0u, ~0u, ~0u, ~0u, ~0u, ~0u, ~0u, ~0u, ~0u, ~0u};
-		void *s = surface(WHITE, 4, 4, ImageMode_RGBA8888, 16);
+		void *s = surface(WHITE, 4, 4);
 		return s && dress(w, s);
 	}
 	int wide = (int)be(png + 16), high = (int)be(png + 20);
 	const uint8_t *colour = png + 41, *clear = png + 821, *at = png + 1096;
 	if (size < 1100 || wide < 1 || high < 1 || wide * high > TILE_SIDE * TILE_SIDE || at + (wide + 1) * high > png + size) return false;
-	bool solid = true;
 	for (int y = 0; y < high; y++) for (int x = 0; x < wide; x++) {
 		int i = at[y * (wide + 1) + 1 + x];
-		solid = solid && clear[i] == 255;
 		px[y * wide + x] = colour[i * 3] | colour[i * 3 + 1] << 8 | colour[i * 3 + 2] << 16 | (uint32_t)clear[i] << 24;
 	}
-	if (solid && wide > 8) {
-		uint16_t *o = (uint16_t *)px;
-		for (int i = 0; i < wide * high; i++) { uint32_t c = px[i]; o[i] = (uint16_t)((c >> 19 & 31) << 11 | (c >> 10 & 63) << 5 | (c >> 3 & 31)); }
-		return w_wide(w, o, wide, high);
-	}
-	void *s = surface(px, wide, high, ImageMode_RGBA8888, wide * 4);
+	void *s = surface(px, wide, high);
 	return s && dress(w, s);
 }
 bool w_keep(Widget *w, uint32_t key, const uint8_t *png, int size) {

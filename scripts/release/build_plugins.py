@@ -7,9 +7,9 @@ import json,re,sys,zipfile,hashlib
 from pathlib import Path
 ROOT=Path(__file__).resolve().parents[2]; APP=ROOT/'AUTOPLUG2'
 PLUGINS={
-    'taizeppelin':dict(name='Tai Zeppelin',guide='taizeppelin.md',readme='zeppelin/README.md',licence='zeppelin/LICENSE',tried='Tested and working on a PS Vita 1000 (OLED), firmware 3.65 Ensō, also during the start.'),
-    'rtlivearea':dict(name='RtLiveArea',guide='rtlivearea.md',readme='rtlivearea/README.md',licence='rtlivearea/LICENSE',tried='1.2 has run on a PS Vita 1000 (OLED), firmware 3.65 Ensō. **2.1.1 is a beta: the page of its own, new in 2.0, has only passed the tests on a PC and on an emulated ARM CPU.**'),
-    'settingsdeploy':dict(name='SettingsDeploy',guide='settingsdeploy.md',readme='settingsdeploy/README.md',licence='settingsdeploy/LICENSE',tried='Tested and working on a PS Vita 1000 (OLED), firmware 3.65 Ensō.'),
+    'taizeppelin':dict(name='Tai Zeppelin',guide='taizeppelin.md',readme='zeppelin/README.md',licence='zeppelin/LICENSE',tried='Made and tested on a PS Vita 1000 (OLED), firmware 3.65 Ensō. **Still in development: what is new in 2.0 has yet to be tried on the console.**'),
+    'rtlivearea':dict(name='RtLiveArea',guide='rtlivearea.md',readme='rtlivearea/README.md',licence='rtlivearea/LICENSE',tried='Made and tested on a PS Vita 1000 (OLED), firmware 3.65 Ensō. **2.2.0 is a beta, still in development: what is new has only passed the tests on a PC and on an emulated ARM CPU.**'),
+    'settingsdeploy':dict(name='SettingsDeploy',guide='settingsdeploy.md',readme='settingsdeploy/README.md',licence='settingsdeploy/LICENSE',tried='Made and tested on a PS Vita 1000 (OLED), firmware 3.65 Ensō. **Still in development: what is new in 1.1 has yet to be tried on the console.**'),
 }
 def record(key):
     for r in re.split(r'\n(?=\{ name = )',(APP/'plugins/plugins.lua').read_text(encoding='utf-8')):
@@ -21,8 +21,10 @@ def build(key,out):
     m=re.search(r'\bsections = \{([^}]*)\}',r); sections=[one(r,'section')]+(re.findall(r'"([^"]+)"',m[1]) if m else [])
     lines='\n'.join('*%s\nur0:tai/%s'%(s,file) for s in sections); data=(APP/'resources/plugins'/file).read_bytes()
     first='\n`taizeppelin.skprx` goes on the first line under `*KERNEL`.\n' if 'top = true' in r else ''
+    extra=re.findall(r'\{file="([^"]+)", to="([^"]+)"',(re.search(r'extra = \{(.*?)\}\}',r) or ['',''])[1]+'}')
+    more=''.join(f'\nCopy `{a}` to `{b}`.\n' for a,b in extra)
     howto=f'''Copy `{file}` to `ur0:tai/`, add these lines to `ur0:tai/config.txt` and restart. Keep a copy of `config.txt` on a PC first.
-{first}
+{more}{first}
 ```
 {lines}
 ```
@@ -32,7 +34,7 @@ If the Vita does not start, turn it on holding **L**: plugins are skipped.
     base=f'{key}-v{ver}'; z=out/f'{base}.zip'
     with zipfile.ZipFile(z,'w',zipfile.ZIP_DEFLATED) as f:
         def put(n,b): i=zipfile.ZipInfo(f'{base}/{n}',(2026,1,1,0,0,0)); i.compress_type=zipfile.ZIP_DEFLATED; f.writestr(i,b)
-        put(file,data); put('INSTALL.md',f'# {p["name"]} {ver}\n\n{howto}'); put('LICENSE.txt',(ROOT/p['licence']).read_bytes())
+        put(file,data); [put(a,(APP/'resources/plugins'/a).read_bytes()) for a,_ in extra]; put('INSTALL.md',f'# {p["name"]} {ver}\n\n{howto}'); put('LICENSE.txt',(ROOT/p['licence']).read_bytes())
         for g in sorted((APP/'guides').glob('*/'+p['guide'])): put(f'guides/{g.parent.name}.md',g.read_bytes())
     guide=(APP/'guides/ENGLISH_US'/p['guide']).read_text(encoding='utf-8'); guide=re.sub(r'^#[^\n]*\n+','',guide)
     italian=re.sub(r'^#[^\n]*\n+','',(APP/'guides/ITALIAN'/p['guide']).read_text(encoding='utf-8'))

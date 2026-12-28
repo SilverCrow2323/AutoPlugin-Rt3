@@ -26,6 +26,25 @@ function rt_log(text)
 	end)
 end
 
+-- Where the app is, in a file that goes away when it closes well. If it is still there at the next start the app was
+-- stopped from outside or stood still, and the diary says in which page
+local WHERE, last_page = DIR.."where.txt", nil
+function rt_trail(name)
+	name = tostring(name)
+	if name == last_page then return end
+	last_page = name
+	pcall(function ()
+		local fp = io.open(WHERE, "w")
+		if fp then fp:write(os.date("%H:%M:%S").."  "..name) fp:close() end
+	end)
+end
+function rt_trail_start()
+	local text = read_all(WHERE)
+	if text and text != "" then rt_log("The last time it was not closed with its own key. It was at: "..text) end
+	rt_trail("start")
+end
+function rt_trail_end() pcall(files.delete, WHERE) end
+
 -- Closing or restarting is not an error, however the engine does it
 local leaving = false
 for _, f in ipairs({ { os, "exit" }, { os, "restart" }, { power, "restart" } }) do

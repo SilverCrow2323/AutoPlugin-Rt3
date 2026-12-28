@@ -1,4 +1,4 @@
-# RtLiveArea 2.1
+# RtLiveArea 2.2
 
 ## Do czego służy
 
@@ -43,6 +43,16 @@ Android, VitaFlix, PSVBBN i OSDPS2 mają własne, raz po starcie Vity. Dowolny p
 W Ustawieniach Vity: **Motyw i tło > Home Screen > Downloads**. *Automatic*: AutoPlugin Rt pobiera wiadomości i opisy w tle, gdy jest otwarty. *Now*: przełącznik otwiera AutoPlugin Rt, który pobiera je od razu. Także bez iTLS-Enso.
 
 W Ustawieniach Vity: Motyw i tło > Home Screen > Vita Discover. 14 źródeł zostaje; pod nimi jest miejsce na sześć własnych. Wpisz adres kanału RSS lub Atom. Aby usunąć, wyczyść tekst.
+
+## 2.2
+
+- Ikony aplikacji są rysowane inaczej, tak jak w innych wtyczkach ekranu głównego, a Preferencje pokazują, ile jest gotowych.
+- W Ustawieniach Vity opcje są w sekcjach, każda z ikoną: Change Layout, LiveArea Widgets, Quick Panel, System Applications, Vita Discover, Preferences. W Preferences włączysz i wyłączysz każdą część.
+- Widżety na ekranie głównym Vity: zegar, dzień, bateria lub wolne miejsce, po jednym w rogu.
+- Quick Panel podąża za palcem: przeciągnij w dół od górnej krawędzi, w górę by zamknąć. Trzymając PS masz też trzy przełączniki: układy, widżety, ukryte aplikacje.
+- Ukryte aplikacje nie zostawiają dziur: pozostałe bąbelki się przesuwają. Foldery są zbędne.
+
+Zrobione i przetestowane na PS Vita 1000 (OLED), 3.65 Ensō. Wciąż w rozwoju: nowości trzeba jeszcze wypróbować na konsoli. Jeśli Vita się nie uruchamia, włącz ją trzymając L.
 
 ## Uwaga
 

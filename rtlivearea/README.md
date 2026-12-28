@@ -1,6 +1,6 @@
 # RtLiveArea
 
-A plugin that gives the PS Vita (firmware 3.65) another home screen, with a quick panel from the top and a page of news. Options are in Sony's Settings. **Version 2.1.1, a beta. 1.2 has run on a PS Vita 1000 (OLED), 3.65 Ensō; the page of its own, new in 2.0, has only passed the tests on a PC and on an emulated ARM CPU.**
+A plugin that gives the PS Vita (firmware 3.65) another home screen, with a quick panel from the top and a page of news. Options are in Sony's Settings. **Version 2.2.0, a beta.** Made and tested on a PS Vita 1000 (OLED), 3.65 Ensō. Still in development: what is new here has yet to be tried on the console. If the Vita does not start, hold L while turning it on.
 
 ![The styles](../docs/images/styles.png)
 
@@ -16,6 +16,13 @@ A plugin that gives the PS Vita (firmware 3.65) another home screen, with a quic
 In Settings only the page of the style in use shows its options. The first four pages of ours cover the home screen: Engram waits while they are on. **SELECT + left or right** goes round them. *Theme & Background > Official Applications* opens or hides Sony's apps.
 
 ![Android](../docs/images/launcher.png)
+
+
+- The pictures of the applications are drawn in another way, the one that the other home plugins use, and Preferences says how many are ready.
+- In the Vita's Settings the options are in sections, each with its icon: Change Layout, LiveArea Widgets, Quick Panel, System Applications, Vita Discover, Preferences. In Preferences each part turns on and off.
+- Widgets on the Vita's own home screen: clock, day, battery or free space, one for each corner.
+- The Quick Panel follows the finger: drag it down from the top edge, back up to close it. While you hold PS there are also three switches: layouts, widgets, hidden applications.
+- Hidden applications leave no hole: the other bubbles of the page move up. No folder is needed.
 
 ## How it works
 

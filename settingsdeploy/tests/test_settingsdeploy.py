@@ -27,6 +27,8 @@ class Page(unittest.TestCase):
         x=TOP.encode(); p=C.create_string_buffer(x); a=s.l.page_place(p,len(x))-C.addressof(p); X.fromstring(x[:a]+s.rows().encode()+x[a:]); s.assertTrue(x[a:].startswith(b'</setting_list>\n</system')); y=x[:a]+s.rows().encode()+x[a:]
         r=X.fromstring(y)[0]; s.assertEqual(r[-1].get('id'),'sdpl_l_main')
         for z in (y,x.replace(b'system_settings_plugin',b'theme_settings_plugin'),x[:200],b''): s.assertIsNone(s.l.page_place(C.create_string_buffer(z),len(z)))
+    def test_error_has_its_number(s):
+        C.c_int.in_dll(s.l,'page_error').value=4; C.c_int.in_dll(s.l,'page_code').value=-2147418110; s.assertTrue(s.text('sdpl_error',1).endswith('(80010002)')); C.c_int.in_dll(s.l,'page_code').value=0; s.assertTrue(s.text('sdpl_error',0).endswith('.')); C.c_int.in_dll(s.l,'page_error').value=0
     def test_not_ours(s):
         for i in ('msg_x','sdpl_t_999','sdpl_t_00','sdpl_t_0011','sdpl_','sdpl_h_','rla_t_style',''): s.assertIsNone(s.text(i,0),i)
         s.assertEqual(s.l.press_of(b'id_ms'),-1); s.assertEqual(s.l.press_of(None),-1); s.assertFalse(s.l.value_of(b'zzz')); s.assertEqual(s.l.page_rows(C.create_string_buffer(100),100),0)

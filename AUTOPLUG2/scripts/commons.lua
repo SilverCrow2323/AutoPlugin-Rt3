@@ -57,7 +57,20 @@ function exit_bye_bye()
 	os.exit()
 ]]
 	-- opening and closing the app never writes config.txt
-	if change or ReloadConfig then tai.sync() end
+	if change or ReloadConfig then
+		tai.sync()
+		-- the last look before the restart: plugins that fight each other, and lines that would stop the start
+		if conflicts_exit then
+			rt_trail("Exit: conflicts")
+			local ok, why = pcall(conflicts_exit)
+			if not ok then rt_log("ERROR conflicts_exit "..tostring(why)) end
+			change = true
+			tai.sync()
+		end
+	end
+	rt_trail("Exit")
+	if net_close then net_close() end
+	rt_trail_end()
 
 	if change then ReloadConfig = false end
 

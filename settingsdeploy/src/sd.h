@@ -2,7 +2,7 @@
 #pragma once
 #include <stdint.h>
 #include <stdbool.h>
-#define VERSION "1.0"
+#define VERSION "1.1"
 #define CATEGORY "/CONFIG/SDPL"
 #define DIR "ur0:data/settingsdeploy"
 #define HELPER_PATH DIR "/vd.suprx"

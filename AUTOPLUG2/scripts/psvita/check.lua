@@ -238,57 +238,28 @@ local function signature(list)
 end
 
 function check_menu()
-	local limit = 9
-	local list = config_check()
-	local scroll = newScroll(list,limit)
-	local function again()
+	local list
+	ui.menu(T("RT_CK"), function ()
 		list = config_check()
-		local old = scroll
-		scroll = newScroll(list,limit)
-		if old.lim <= #list then scroll.sel, scroll.ini, scroll.lim = old.sel, old.ini, old.lim end
-	end
-	buttons.interval(10,6)
-	while true do
-		ui.read()
-		ui.header(T("RT_CK"), #list > 0 and (scroll.sel.." / "..#list) or "OK")
-		local y = 58
-		for i=scroll.ini, scroll.lim do
+		local items = {}
+		if #list == 0 then return { { text = T("RT_CK_OK"), tint = ui.green } } end
+		local by, order = {}, {}
+		for i=1, #list do
 			local x = list[i]
-			if x then
-				ui.row(20,y,920,36,i == scroll.sel)
-				screen.print(40,y+9,files.nopath(x.file),1.0,x.fix and ui.text or ui.dim,0x0,__ALEFT,560)
-				screen.print(925,y+10,x.section,0.85,ui.amber,0x0,__ARIGHT,300)
-			end
-			y += 38
+			if not by[x.section] then by[x.section] = {} order[#order+1] = x.section end
+			table.insert(by[x.section], { text = files.nopath(x.file), say = x.text, desc = x.text, key = T("RT_CK_FIX"), funct = x.fix and function ()
+				if apply(x) then tai.sync() end
+			end or nil, square = { T("RT_CK_FIXALL"), function ()
+				if os.message(T("RT_CK_ASK"),1) == 1 then repairs_window(config_repair_all()) end
+			end } })
 		end
-		ui.scrollbar(58,limit*38,scroll,limit)
-		local x = list[scroll.sel]
-		if x then
-			draw.fillrect(20,410,920,88,ui.panel)
-			ui.wrap(34,418,x.text,0.95,x.fix and ui.cyan or ui.amber,__ALEFT,890,4)
-		else screen.print(480,230,T("RT_CK_OK"),1.1,ui.cyan,0x0,__ACENTER) end
-		local keys = { {scancel,T("RT_CK_LATER")} }
-		if x and x.fix then keys[#keys+1] = {saccept,T("RT_CK_FIX")} end
-		if #list > 0 then keys[#keys+1] = {__SQUARE,T("RT_CK_FIXALL")} end
-		ui.footer(keys, T("STRING_CLOSE"))
-		screen.flip()
-
-		if ui.up() then scroll:up() end
-		if ui.down() then scroll:down() end
-		if ui.cancel() then
-			ini.write(__PATH_INI,"CHECK","seen",signature(list))
-			return
+		for i=1, #order do
+			items[#items+1] = { head = order[i]:find("[%.%-]") and order[i] or section_name(order[i]), icon = ICON.file }
+			for j=1, #by[order[i]] do items[#items+1] = by[order[i]][j] end
 		end
-		if buttons.start then exit_bye_bye() end
-		if x and buttons.accept and x.fix then
-			if apply(x) then tai.sync() end
-			again()
-		elseif #list > 0 and buttons.released.square and os.message(T("RT_CK_ASK"),1) == 1 then
-			repairs_window(config_repair_all())
-			again()
-		end
-		vol_mp3()
-	end
+		return items
+	end, { right = function () return #list > 0 and tostring(#list) or "OK" end })
+	ini.write(__PATH_INI,"CHECK","seen",signature(list))
 end
 
 -- Called at every start. What the user has already seen and left as it is does not open the page again

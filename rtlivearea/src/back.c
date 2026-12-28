@@ -130,7 +130,7 @@ bool back_art(const char *id, float x, float y, float w, float h, float a) {
 	if (id && !same && card.state == JOB_DONE && card.has_art) {
 		bool mine = true;
 		for (int i = 0; i < ID_SIZE - 1; i++) mine = mine && card.id[i] == id[i];
-		if (mine && t && w_wide(t, card.px, WIDE_W, WIDE_H)) { for (int i = 0; i < ID_SIZE; i++) art_of[i] = id[i]; same = true; }
+		if (mine && t && w_full(t, card.px, WIDE_W, WIDE_H)) { for (int i = 0; i < ID_SIZE; i++) art_of[i] = id[i]; same = true; }
 	}
 	put(B_ART, x, y, w, h, 1, 1, 1, same ? a : 0);
 	return same;

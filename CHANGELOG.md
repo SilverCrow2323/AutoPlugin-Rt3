@@ -1,5 +1,20 @@
 # Changelog
 
+## 3.1.0
+
+- One look for every list: the same rows, ON and OFF switches in green and red, and coloured labels for installed, not installed and to update.
+- The day each plugin came out, and an order by date. Outdated plugins show or hide from Settings & About; the first time a window asks.
+- Back from a page no longer asks to leave the app. Before the restart it looks for plugins that should not be together and asks which one stays.
+- SD2Vita: StorageMgr, YAMT or none, vita-memio, Turbo Storage or none, one choice in each box. Screen and speed: plain names, switches and bars.
+- VPN: without a profile, a QR code opens the guide to make one for free.
+- **Tai Zeppelin 2.0**. Hold Square for the graphic menu or R + Square for the text one while the Vita starts. In Options, or in AutoPlugin, choose other buttons or turn one of the two off. File manager before the plugins load: copy, move, rename, delete, new folder, read a text. Left and right skip a page in every list. Memory and SD does what EmergencyMount did: the memories as a USB drive on the PC. It also checks an SD card that the Vita wants to format, and can keep it as ux0: at every start. The report of every start, TAI ZEPPELIN FRONTBERICHT, has day and hour, a number, the hour to the second and the path of each plugin, and the reason under those that failed. It looks for plugins that should not be together. henkaku can no longer be turned off by mistake.
+- **SettingsDeploy 1.1**. The entries said that VitaDeploy was missing even when it was installed: Settings is not allowed to look into the folder of an app. Now the kernel looks. The kernel parts of VitaDeploy, by SKGleba, come with the plugin: SD2Vita on grw0:, battery, volume limit and formatting work without the app. Another firmware, App Downloader and internal memory card still open it. File Manager opens VitaShell. When something does not work the message has the number that the console gave.
+- **RtLiveArea 2.2.0** (beta). The pictures of the applications are drawn in another way, the one that the other home plugins use, and Preferences says how many are ready. In the Vita's Settings the options are in sections, each with its icon: Change Layout, LiveArea Widgets, Quick Panel, System Applications, Vita Discover, Preferences. In Preferences each part turns on and off. Widgets on the Vita's own home screen: clock, day, battery or free space, one for each corner. The Quick Panel follows the finger: drag it down from the top edge, back up to close it. While you hold PS there are also three switches: layouts, widgets, hidden applications. Hidden applications leave no hole: the other bubbles of the page move up. No folder is needed.
+- Downloads of the app and those behind it no longer run together, and closing waits for them: a freeze could come from there. If the app stands still, the diary says in which page at the next start.
+- **Kodi for Vita** has a wide box at the top of the apps. Before it installs, a notice says that its many files can take a while.
+- **VitaTuner Installer** is among the apps: the author has taken the files of the plugin off GitHub, so the plugin's own entry now offers his installer. **FileManager** 1.04 test installs directly, from Brewology.
+- **EmergencyMount** is under Memory: Tai Zeppelin does its work.
+
 ## 3.0.9
 
 - **RtLiveArea 2.1.1** (beta): **news sources of your own** are added in the Vita's Settings, *Home Screen > Vita Discover*, with the system's keyboard, six at most. The 14 that were there stay. A new source is downloaded the next time this app is open.

@@ -240,7 +240,43 @@ function warning_page()
 end
 
 -- Asked once: also what is still being tried?
-function lab_ask()
-	if ini.read(__PATH_INI,"LOOK","lab","") != "" then return end
-	lab_set(text_window(T("RT_LAB_TITLE"),{ T("RT_LAB_1"), T("RT_LAB_2"), T("RT_LAB_3"), amber = 2 },{ {saccept,T("RT_LAB_YES"),"accept"}, {scancel,T("RT_LAB_NO"),"cancel"} }) == "accept")
+-- The first time: the few choices that change what is seen, all in one window. The same ones are in Settings & About
+function first_page()
+	if ini.read(__PATH_INI,"LOOK","first","") != "" then return end
+	ini.write(__PATH_INI,"LOOK","first","1")
+	local lab, old, up, fix = ini.read(__PATH_INI,"LOOK","lab","0") == "1", ini.read(__PATH_INI,"LOOK","old","0") == "1", __UPDATE == 1, __AUTO == 1
+	local rows = {
+		{ "RT_SET_LAB", "RT_SET_LAB_DESC", function () return lab end, function () lab = not lab end },
+		{ "RT_SET_OLD", "RT_SET_OLD_DESC", function () return old end, function () old = not old end },
+		{ "RT_SET_UP", "RT_SET_PLUGINS_DESC", function () return up end, function () up = not up end },
+		{ "RT_SET_FIX", "RT_SET_FIX_DESC", function () return fix end, function () fix = not fix end },
+	}
+	local sel, x, y, w = 1, 90, 72, 780
+	local h = 128 + #rows*58
+	buttons.interval(10,6)
+	while true do
+		ui.read()
+		ui.back()
+		ui.window(x,y,w,h)
+		draw.fillrect(x,y,w,42,ui.sel)
+		screen.print(480,y+11,T("RT_FIRST"),ui.fit(1.05),ui.cyan,0x0,__ACENTER,w-40)
+		for i=1, #rows do
+			local ry = y+54+(i-1)*58
+			ui.row(x+12,ry,w-24,52,i == sel)
+			screen.print(x+32,ry+7,T(rows[i][1]),ui.fit(1.0),ui.text,0x0,__ALEFT,w-150)
+			screen.print(x+32,ry+31,(T(rows[i][2]):gsub("%s*\n%s*"," ")),ui.fit(0.7),ui.dim,0x0,__ALEFT,w-150)
+			ui.switch(x+w-28,ry+26,rows[i][3]())
+		end
+		screen.print(480,y+h-66,T("RT_LAB_3"),ui.fit(0.75),ui.dim,0x0,__ACENTER,w-40)
+		ui.buttons(y+h-44,34,{ {saccept,T("RT_CHANGE")}, {scancel,T("RT_FIRST_OK")} })
+		screen.flip()
+		if ui.up() then sel = sel > 1 and sel-1 or #rows end
+		if ui.down() then sel = sel < #rows and sel+1 or 1 end
+		if buttons.accept then rows[sel][4]() end
+		if ui.cancel() or buttons.start then break end
+	end
+	ini.write(__PATH_INI,"LOOK","old",old and "1" or "0")
+	lab_set(lab)
+	__UPDATE, __AUTO = up and 1 or 0, fix and 1 or 0
+	write_config()
 end

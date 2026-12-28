@@ -232,7 +232,7 @@ static Keep keep;
 static bool alive(const char *id) { SceUID pid = -1; return id[0] && sceAppMgrGetIdByName(&pid, id) >= 0 && pid > 0; }
 static void keep_look(const Config *c) {
 	static Seen s;
-	if (c->style != STYLE_APP || stay_out) { if (home_hide) keep_forget(&keep); home_hide = false; return; }
+	if (c->style != STYLE_APP || !c->p_layout || stay_out) { if (home_hide) keep_forget(&keep); home_hide = false; return; }
 	SceCtrlData pad;
 	sceClibMemset(&pad, 0, sizeof pad);
 	sceCtrlPeekBufferPositive(0, &pad, 1);
@@ -366,8 +366,17 @@ static void refresh_names(void) {
 // ---- icons, on the worker thread ----
 static uint8_t *image_work;
 static int image_block;
+static bool work_ready(void) {
+	if (!image_work) image_work = take_memory("rtlivearea_icons", IMAGE_WORK, &image_block);
+	if (!image_work) { // no block to be had: what SceShell and Paf share has 2 MB and more
+		uint8_t *p = paf_memory(IMAGE_WORK);
+		if ((uintptr_t)p >= 0x80000000u && (uintptr_t)p < 0xE0000000u) image_work = p;
+		log_line("icons: memory from the shared heap, %d\n", image_work != 0);
+	}
+	return image_work != 0;
+}
 static int icon_file(const char *path) { // read into the memory for pictures; its size
-	if (!image_work && !(image_work = take_memory("rtlivearea_icons", IMAGE_WORK, &image_block))) return 0;
+	if (!work_ready()) return 0;
 	int n = read_file(path, (char *)image_work, 96 * 1024);
 	return n > 0 && n < 96 * 1024 ? n : 0;
 }
@@ -375,8 +384,14 @@ static bool a_picture(void) { // one the home screen waits for
 	static int count;
 	if (job.state != JOB_ASKED) return false;
 	if (!count) write_file(TRYING_PATH, "", 0);
-	int n = icon_file(job.path);
-	job.size = n ? image_tile(image_work, n, job.shape, job.png) : 0;
+	job.size = 0;
+	for (int i = 0; i < 4 && !job.size; i++) { // where app.db says, and the usual places
+		static const char *const FROM[4] = {"%s", "ur0:appmeta/%s/icon0.png", "ux0:app/%s/sce_sys/icon0.png", "vs0:app/%s/sce_sys/icon0.png"};
+		char path[80];
+		sceClibSnprintf(path, sizeof path, FROM[i], i ? job.id : job.path);
+		int n = icon_file(path);
+		job.size = n ? image_tile(image_work, n, job.shape, job.png) : 0;
+	}
 	__sync_synchronize();
 	job.state = job.size ? JOB_DONE : JOB_FAILED;
 	if (++count == 6) sceIoRemove(TRYING_PATH);
@@ -397,7 +412,7 @@ static void a_card(void) { // version, year and description of the app the home 
 	card.has_art = false;
 	if (card.art && !home_no_pictures) {
 		static const char *const FROM[4] = {"ur0:appmeta/%s/pic0.png", "ux0:app/%s/sce_sys/pic0.png", "ur0:appmeta/%s/livearea/contents/bg0.png", "ur0:appmeta/%s/livearea/contents/bg.png"};
-		if (!image_work) image_work = take_memory("rtlivearea_icons", IMAGE_WORK, &image_block);
+		work_ready();
 		for (int i = 0; i < 4 && image_work && !card.has_art; i++) {
 			sceClibSnprintf(path, sizeof path, FROM[i], card.id);
 			SceUID f = sceIoOpen(path, SCE_O_RDONLY, 0);
@@ -440,6 +455,19 @@ static void sony_apps(const Names *list) {
 	log_line("%d Sony apps for Settings\n", count);
 }
 
+// For the page in Settings: if the pictures don't come, there is something to read there and to send us
+static void tell(void) {
+	static Pictures was;
+	static uint32_t turn;
+	if (turn++ % 20 || !sceClibMemcmp(&was, &pics, sizeof was)) return;
+	was = pics;
+	char s[200];
+	int n = sceClibSnprintf(s, sizeof s, text_language ? "Icone: %d chieste, %d pronte, %d illeggibili, %d senza posto. Memoria %s, %d KB liberi, codice %08X. Versione " RLA_VERSION :
+		"Icons: %d asked for, %d ready, %d unreadable, %d without room. Memory %s, %d KB free, code %08X. Version " RLA_VERSION, was.asked, was.made, was.unread, was.no_room,
+		was.pool == 1 ? "A" : was.pool == 2 ? "B" : "C", was.free_kb, was.code);
+	write_file(STATUS_PATH, s, n);
+}
+
 static int worker(SceSize n, void *arg) {
 	(void)n; (void)arg;
 	bool stable = false;
@@ -450,6 +478,7 @@ static int worker(SceSize n, void *arg) {
 		if (first_frame) { look_around(); Config now = cfg; keep_look(&now); sys_step(&now, app_in_front); }
 		if (intro_sound) { intro_sound = false; sys_chime(cfg.style); }
 		a_card();
+		tell();
 		while (running && a_picture()) { sceKernelDelayThread(2 * 1000); look_around(); }
 		if (tick % 5) { for (int i = 0; i < 5 && job.state != JOB_ASKED && card.state != JOB_ASKED; i++) sceKernelDelayThread(20 * 1000); continue; } // the rest every half second
 		if (!stable && first_frame && sceKernelGetProcessTimeWide() - first_frame > 30 * 1000 * 1000ull) {
@@ -494,7 +523,7 @@ static int worker(SceSize n, void *arg) {
 			sceClibMemcpy(board, board_text, sizeof board);
 			write_file(BOARD_PATH, board, sceClibStrnlen(board, sizeof board));
 		}
-		if (cfg.style == STYLE_ANDROID && tick % 50 == 0) {
+		if ((cfg.style == STYLE_ANDROID || cfg.w1 || cfg.w2 || cfg.w3 || cfg.w4) && tick % 50 == 0) {
 			uint64_t most = 0, left = 0;
 			battery = scePowerGetBatteryLifePercent();
 			charging = scePowerIsBatteryCharging();
@@ -525,6 +554,15 @@ int module_start(SceSize n, const void *arg) {
 	sceClibMemset(&pad, 0, sizeof pad);
 	sceCtrlPeekBufferPositive(0, &pad, 1);
 	if (pad.buttons & SCE_CTRL_LTRIGGER) { log_line("L held: off for this start\n"); return SCE_KERNEL_START_SUCCESS; }
+
+	char version[16] = "";
+	int v = read_file(VERSION_PATH, version, sizeof version - 1);
+	version[v > 0 ? v : 0] = 0;
+	if (sceClibStrcmp(version, RLA_VERSION)) { // another version than the last time: what went wrong then may be mended
+		sceIoRemove(PAGING_PATH); sceIoRemove(TRYING_PATH); sceIoRemove(BOOTING_PATH);
+		write_file(VERSION_PATH, RLA_VERSION, sizeof RLA_VERSION - 1);
+		log_line("a new version: a clean try\n");
+	}
 
 	// Two starts in a row that don't reach 30 s of home screen turn the plugin off
 	char tries = '0';

@@ -57,6 +57,8 @@ static int load_xml(void *out, const char *xml, int size, void *more) {
 		static char own[2048];
 		int own_len = read_file(FEEDS_PATH, own, sizeof own);
 		own_load(own, own_len > 0 ? own_len : 0);
+		int said = read_file(STATUS_PATH, pictures_said, sizeof pictures_said - 1);
+		pictures_said[said > 0 ? said : 0] = 0;
 		read_config();
 		int head = (int)(at - xml);
 		int rows = size < XML_MAX ? settings_rows(memory + head, XML_MAX - size) : 0;
@@ -74,6 +76,7 @@ static int load_xml(void *out, const char *xml, int size, void *more) {
 
 // ---- icons ----
 static bool app_gim(const char *id, uint8_t *out) {
+	for (int i = 0; i < SYMBOLS; i++) if (same(id, SYMBOL[i].id)) return image_symbol(SYMBOL[i].glyph, SYMBOL[i].r, SYMBOL[i].g, SYMBOL[i].b, out);
 	char path[64];
 	sceClibStrncpy(path, ICONS_DIR "/", sizeof path);
 	sceClibStrncpy(path + sizeof ICONS_DIR, id, ID_SIZE);
@@ -82,11 +85,15 @@ static bool app_gim(const char *id, uint8_t *out) {
 }
 static void make_copy(void) {
 	int block;
-	uint8_t *in = take_memory("rtlivearea_rco", 3 * RCO_ROOM, &block);
+	uint8_t *in = take_memory("rtlivearea_rco", 4 * RCO_ROOM, &block);
 	if (!in) return;
 	int n = read_file(RCO, (char *)in, RCO_ROOM);
 	if (n > 0 && n < RCO_ROOM) {
-		uint32_t sum[2] = {2166136261u, 0}, was[2]; // the copy is made again when the original, the apps or their icons change
+		static AppId all[SYMBOLS + APPS_MAX];
+		int count = 0;
+		for (; count < SYMBOLS; count++) sceClibMemcpy(all[count].id, SYMBOL[count].id, ID_SIZE);
+		for (int i = 0; i < apps_count; i++) all[count++] = apps[i];
+		uint32_t sum[2] = {2166136261u, name_hash(RLA_VERSION)}, was[2]; // the copy is made again when the original, the apps or their icons change
 		for (int i = 0; i < n; i++) sum[0] = (sum[0] ^ in[i]) * 16777619u;
 		for (int i = 0; i < apps_count; i++) {
 			char path[64];
@@ -97,7 +104,7 @@ static void make_copy(void) {
 		}
 		if (exists(RCO_COPY) && read_file(RCO_STAMP, (char *)was, 8) == 8 && was[0] == sum[0] && was[1] == sum[1]) copy_ready = true;
 		else {
-			int size = rco_add(in, n, in + RCO_ROOM, 2 * RCO_ROOM, apps, apps_count, app_gim);
+			int size = rco_add(in, n, in + RCO_ROOM, 3 * RCO_ROOM, all, count, app_gim);
 			log_line("Settings: icons, %d\n", size);
 			if (size > 0) {
 				sceIoRemove(RCO_STAMP);
@@ -247,7 +254,7 @@ void settings_start(void) {
 	static char list[APPS_MAX * 48];
 	int n = read_file(APPS_PATH, list, sizeof list);
 	if (n > 0) apps_load(list, n);
-	if (apps_count) make_copy();
+	make_copy();
 	hooks[LOAD] = taiHookFunctionImport(&refs[LOAD], "SceSettings", 0xCAE9ACE6, 0x2DCC4AFA, load_module); // SceLibKernel
 }
 void settings_stop(void) {

@@ -20,8 +20,19 @@ void plat_show(void);                                           // back buffer t
 void plat_delay(int ms);
 void plat_off(int restart);
 const char *plat_firmware(void);
+void plat_clock(char out[20]);                                  // "28.12.2026 08:01:02", empty when there is no clock
+typedef struct { char name[100]; int64_t size; uint8_t dir; } Item;
+int io_list(const char *dir, Item *out, int max);               // how many, or < 0
+int64_t io_size(const char *path);                              // -1: a folder, -2: not there
+int io_mkdir(const char *path);
+int io_rmdir(const char *path);
+int io_copy(const char *from, const char *to);                  // one file, read back in size
+int io_exists(const char *path);
+void *plat_memory(int size);                                    // for the file manager only, zero: gives it back. NULL: there is none
+int plat_sector(uint8_t b[512], int write);                     // the first one of the SD in the game slot
+int plat_usb(int which, int on);                                // a memory (UX0_..., 5 is ur0:) as a USB drive
 
-enum { B_UP = 1, B_DOWN = 2, B_LEFT = 4, B_RIGHT = 8, B_X = 16, B_O = 32, B_SQUARE = 64, B_TRI = 128, B_L = 256, B_R = 512, B_START = 1024 };
+enum { B_UP = 1, B_DOWN = 2, B_LEFT = 4, B_RIGHT = 8, B_X = 16, B_O = 32, B_SQUARE = 64, B_TRI = 128, B_L = 256, B_R = 512, B_START = 1024, B_SELECT = 2048 };
 
 // one line of config.txt that names a plugin
 typedef struct {
@@ -32,7 +43,7 @@ typedef struct {
 
 // one load written in the log
 typedef struct {
-	char path[PATH_LEN];
+	char path[PATH_LEN], hour[9];
 	int id, ret, start;
 	uint8_t kernel, ended, skipped;
 } Entry;
@@ -40,7 +51,7 @@ typedef struct {
 typedef struct {
 	Entry e[LINES];
 	int n, done, exists, bad, open;   // open: index of the load that never came back, or -1
-	char mount[40];
+	char mount[40], day[20];
 } Log;
 
 typedef struct {
@@ -49,6 +60,8 @@ typedef struct {
 	char file[40];
 } Config;
 
+// settings.txt
+typedef struct { unsigned graphic, text; int ux0, wait; } Options;   // buttons of the two menus (0: off), ux0: for every start, seconds
 enum { SKIP_NONE, SKIP_ALL, SKIP_KEEP };
 enum { UX0_AUTO, UX0_CARD, UX0_INTERNAL, UX0_SD, UX0_USB, UX0_COUNT };
 enum { WHY_KEYS, WHY_STUCK, WHY_LOOP };
@@ -56,6 +69,7 @@ enum { WHY_KEYS, WHY_STUCK, WHY_LOOP };
 extern Config cfg;
 extern Log prev, view;
 extern char text[TEXT_MAX], text2[TEXT_MAX];
+extern Options opt;
 extern int skip_mode, ux0_choice, lang, prev2_done, tui;
 
 // core.c
@@ -67,8 +81,20 @@ int put(char *buf, int at, int max, const char *s);
 int put_hex(char *buf, int at, int max, unsigned v);
 int put_int(char *buf, int at, int max, int v);
 void settings_read(void);
+int settings_write(void);
+unsigned keys_next(unsigned now, unsigned other, int way);      // the next choice of buttons, never the one of the other menu
+void keys_name(unsigned keys, char *out, int max, int nice);
+int keys_which(unsigned held);                                  // 1 graphic, 2 text, 0 none
+int is_core(const char *path);                                  // henkaku, taihen: never turned off
+int clashes(uint8_t (*out)[2], int max);                        // pairs of lines that are on and should not be together
+enum { SD_NONE, SD_GOOD, SD_DIRTY, SD_PART, SD_OTHER };
+int sd_judge(const uint8_t *sector);
+void report_write(const Log *l, const char *path);
+const char *text_of(int s);
+void entry_text(char *out, int max, const Entry *e);
 int config_read(void);
 int config_save(void);
+void config_again(void);                                        // reads it again, what is left out this time stays left out
 void log_read(Log *l, const char *path);
 void log_name(char *out, int back);
 void log_rotate(void);
@@ -87,4 +113,5 @@ int entry_reason(const Entry *e);
 
 // ui.c
 extern uint32_t *screen;
+void files_page(void);
 int menu_run(int why);                                          // 0 go on, 1 the console is going off

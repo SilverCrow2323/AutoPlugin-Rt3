@@ -5,11 +5,6 @@
 
 local function active(section, file) return tai.find(section, file) != nil end
 
-local function next_of(list, value)
-	for i=1, #list do if list[i] == value then return list[i % #list + 1] end end
-	return list[1]
-end
-
 ---------------------------------------------------------------- Sharpscale: ur0:data/sharpscale/config.bin
 -- int mode, int psone_ar, bool bilinear, bool unlock_fb_size, 2 bytes of padding
 
@@ -46,7 +41,7 @@ local function sharp_menu()
 		return {
 			{ text = T("RT_SS_MODE"), value = modes[c.mode+1], desc = T("RT_SS_MODE_DESC"), funct = function () c.mode = (c.mode+1) % 4 sharp_write(c) end },
 			{ text = T("RT_SS_PS1"), value = ratios[c.ar+1], desc = T("RT_SS_PS1_DESC"), funct = function () c.ar = (c.ar+1) % 3 sharp_write(c) end },
-			{ text = T("RT_SS_FILTER"), value = c.bilinear == 1 and "Bilinear" or "Point", desc = T("RT_SS_FILTER_DESC"), funct = function () c.bilinear = 1-c.bilinear sharp_write(c) end },
+			{ text = T("RT_SS_FILTER"), value = T(c.bilinear == 1 and "RT_SS_SOFT" or "RT_SS_SHARP"), desc = T("RT_SS_FILTER_DESC"), funct = function () c.bilinear = 1-c.bilinear sharp_write(c) end },
 			{ text = T("RT_SS_UNLOCK"), on = c.unlock == 1, desc = T("RT_SS_UNLOCK_DESC"), funct = function () c.unlock = 1-c.unlock sharp_write(c) end },
 		}
 	end)
@@ -105,53 +100,79 @@ end
 
 ---------------------------------------------------------------- "key = value" files
 
--- fields: { key, list of values, description }
+-- What the plugin calls its options stays in the file: here each one has a plain name.
+-- fields: { key = its name in the file, text, desc, and one of
+--   yes, no          a switch
+--   from, to, step   a bar; one that goes below zero has its middle marked
+--   list = { value, text of that value, ... }   a choice
+--   def              what the plugin does when the file does not say }
 local function values_menu(title, path, fields)
-	local function get(text, key)
-		return ("\n"..text):match("\n%s*"..key:gsub("%.","%%.").."%s*=%s*([^\r\n#]-)%s*[\r\n#]")
+	local function place(key) return key:gsub("%.","%%.") end
+	local function get(text, key) return ("\n"..text):match("\n%s*"..place(key).."%s*=%s*([^\r\n#]-)%s*[\r\n#]") end
+	local function put(key, new)
+		local text = files.exists(path) and files.read(path) or ""
+		local done, out = false, {}
+		for line in (text:gsub("\r",""):gsub("\n+$","").."\n"):gmatch("(.-)\n") do
+			if not done and line:match("^%s*"..place(key).."%s*=") then line = key.." = "..new done = true end
+			out[#out+1] = line
+		end
+		if not done then out[#out+1] = key.." = "..new end
+		local result = table.concat(out,"\n").."\n"
+		files.write(path,result)
+		if files.read(path) == result then change = true else os.message(T("RT_WRITE_FAILED",path)) end
 	end
 	ui.menu(title, function ()
-		local text = (files.exists(path) and files.read(path) or "")
+		local text = (files.exists(path) and files.read(path) or "").."\n"
 		local items = {}
 		for i=1, #fields do
-			local key, list = fields[i][1], fields[i][2]
-			local now = get(text.."\n",key)
-			items[i] = { text = key, value = now or "-", desc = T(fields[i][3]),
-				funct = function ()
-					local new = next_of(list,now)
-					local done, out = false, {}
-					for line in (text:gsub("\r",""):gsub("\n+$","").."\n"):gmatch("(.-)\n") do
-						if not done and line:match("^%s*"..key:gsub("%.","%%.").."%s*=") then line = key.." = "..new done = true end
-						out[#out+1] = line
+			local f = fields[i]
+			if f.head then items[i] = { head = T(f.head), icon = f.icon }
+			else
+				local now = get(text,f.key) or f.def
+				local it = { text = T(f.text), desc = T(f.desc) }
+				if f.yes then
+					it.on = now == f.yes
+					it.funct = function () put(f.key, it.on and f.no or f.yes) end
+				elseif f.from then
+					local n = math.max(f.from,math.min(f.to,tonumber(now) or tonumber(f.def) or 0))
+					it.bar = { f.from, f.to, n }
+					it.tint = f.tint
+					it.step = function (way)
+						local new = math.max(f.from,math.min(f.to,n+way*f.step))
+						if new != n then put(f.key,tostring(new)) end
 					end
-					if not done then out[#out+1] = key.." = "..new end
-					local result = table.concat(out,"\n").."\n"
-					files.write(path,result)
-					if files.read(path) == result then change = true else os.message(T("RT_WRITE_FAILED",path)) end
-				end }
+				else
+					local at = 1
+					for k=1, #f.list, 2 do if f.list[k] == now then at = k end end
+					it.value = T(f.list[at+1])
+					it.step = function (way) put(f.key, f.list[(at-1+way*2) % #f.list + 1]) end
+				end
+				items[i] = it
+			end
 		end
 		return items
 	end)
 end
 
-local function range(a, b, step)
-	local t = {}
-	for i=a, b, step do t[#t+1] = tostring(i) end
-	return t
-end
-
 local function bright_menu()
 	values_menu("VitaBrightEX","ur0:tai/vitabrightex.cfg", {
-		{ "night_mode_enabled", {"0","1"}, "RT_VB_NIGHT" }, { "night_mode_threshold", range(0,16,1), "RT_VB_LEVEL" },
-		{ "color_r_bias", range(-32,32,4), "RT_VB_BIAS" }, { "color_g_bias", range(-32,32,4), "RT_VB_BIAS" }, { "color_b_bias", range(-32,32,4), "RT_VB_BIAS" },
-		{ "oled_dim_workaround", {"1","0"}, "RT_VB_DIM" },
+		{ key = "night_mode_enabled", text = "RT_VB_N_NIGHT", desc = "RT_VB_NIGHT", yes = "1", no = "0", def = "0" },
+		{ key = "night_mode_threshold", text = "RT_VB_N_LEVEL", desc = "RT_VB_LEVEL", from = 0, to = 16, step = 1, def = "0" },
+		{ head = "RT_VB_N_OLED", icon = ICON.screen },
+		{ key = "color_r_bias", text = "RT_VB_N_RED", desc = "RT_VB_BIAS", from = -32, to = 32, step = 4, def = "0", tint = ui.red },
+		{ key = "color_g_bias", text = "RT_VB_N_GREEN", desc = "RT_VB_BIAS", from = -32, to = 32, step = 4, def = "0", tint = ui.green },
+		{ key = "color_b_bias", text = "RT_VB_N_BLUE", desc = "RT_VB_BIAS", from = -32, to = 32, step = 4, def = "0", tint = color.new(90,150,255) },
+		{ key = "oled_dim_workaround", text = "RT_VB_N_DIM", desc = "RT_VB_DIM", yes = "1", no = "0", def = "1" },
 	})
 end
 
 local function cpu_menu()
+	local three = { "on", "RT_CPU_FAST", "off", "RT_CPU_NOT", "keep", "RT_CPU_SONY" }
 	values_menu("CPU Tweaks","ur0:tai/cpu_tweaks.ini", {
-		{ "enable", {"once","on","off"}, "RT_CPU_ENABLE" }, { "actlr.l2_prefetch_hint", {"on","off","keep"}, "RT_CPU_PREFETCH" },
-		{ "pl310.data_prefetch", {"on","off","keep"}, "RT_CPU_PREFETCH" }, { "log", {"on","off"}, "RT_CPU_LOG" },
+		{ key = "enable", text = "RT_CPU_N_ENABLE", desc = "RT_CPU_ENABLE", list = { "once", "RT_CPU_ONCE", "on", "RT_CPU_ALWAYS", "off", "RT_CPU_NOT" }, def = "once" },
+		{ key = "actlr.l2_prefetch_hint", text = "RT_CPU_N_CPU", desc = "RT_CPU_PREFETCH", list = three, def = "on" },
+		{ key = "pl310.data_prefetch", text = "RT_CPU_N_CACHE", desc = "RT_CPU_PREFETCH", list = three, def = "on" },
+		{ key = "log", text = "RT_CPU_N_LOG", desc = "RT_CPU_LOG", yes = "on", no = "off", def = "on" },
 	})
 end
 

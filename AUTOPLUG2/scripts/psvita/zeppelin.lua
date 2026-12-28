@@ -4,6 +4,7 @@
 	taizeppelin.skprx (source in /zeppelin) writes ur0:tai/zeppelin/boot.txt at every start:
 	"> id K path" before a plugin loads, "= id result start" after it, "- 0 K path" when it is left out,
 	"M name" for the memory put on ux0:, "DONE" when the start is over. boot.1.txt is the start before, up to 5.
+	From 2.0 also "D day hour" for the start and "T hour" before each plugin. settings.txt holds its options.
 ]]
 
 local DIR, FILE = "ur0:tai/zeppelin/", "taizeppelin.skprx"
@@ -18,12 +19,14 @@ function zeppelin_log(back)
 	local path = DIR..(back == 0 and "boot.txt" or "boot."..back..".txt")
 	local text = files.exists(path) and files.read(path)
 	if not text or text == "" then return nil end
-	local log, by_id = { bad = 0, text = text }, {}
+	local log, by_id, hour = { bad = 0, text = text }, {}, nil
 	for line in (text:gsub("\r","").."\n"):gmatch("(.-)\n") do
 		local id, kind, file = line:match("^> (%d+) (%a) (.+)$")
 		if id then
-			by_id[id] = { path = file, kernel = kind == "K" }
+			by_id[id] = { path = file, kernel = kind == "K", hour = hour }
 			log[#log+1] = by_id[id]
+		elseif line:sub(1,2) == "T " then hour = line:sub(3)
+		elseif line:sub(1,2) == "D " then log.day = line:sub(3)
 		elseif line:sub(1,4) == "DONE" then log.done = true
 		elseif line:sub(1,2) == "M " then log.mount = line:sub(3)
 		elseif line:sub(1,2) == "- " then log[#log+1] = { path = line:match("^%- %d+ %a (.+)$") or "?", skipped = true, ended = true }
@@ -100,44 +103,85 @@ local function troubles()
 	return out
 end
 
-local function log_page(back)
+-- The report of a start. The same order as config.txt, section by section, with what happened to each plugin: the ones
+-- that failed in red with the reason under them, the ones that are off in grey, and a switch on every row
+local function report_page(back)
 	local log = zeppelin_log(back)
 	if not log then os.message(T("RT_PS_EMPTY")) return end
-	local limit = 11
-	local scroll = newScroll(log,limit)
-	buttons.interval(10,6)
-	while true do
-		ui.read()
-		ui.header(T("RT_PS"), back == 0 and T("RT_PS_NOW") or T("RT_PS_AGO",back))
-		local text, tint = summary(log,back)
-		screen.print(20,58,text,0.95,tint,0x0,__ALEFT,640)
-		if log.mount then screen.print(940,58,"ux0: "..log.mount,0.85,ui.amber,0x0,__ARIGHT) end
-		local y = 86
-		for i=scroll.ini, scroll.lim do
-			local e = log[i]
-			if e then
-				local why, col = reason(e)
-				ui.row(10,y,932,32,i == scroll.sel)
-				screen.print(48,y+7,tostring(i),0.75,ui.dim,0x0,__ARIGHT)
-				draw.fillrect(58,y+11,9,9,col == ui.dim and ui.cyan or col)
-				screen.print(78,y+7,e.path,0.95,ui.text,0x0,__ALEFT,500)
-				screen.print(930,y+8,why,0.85,col,0x0,__ARIGHT,330)
-			end
-			y += 34
-		end
-		ui.scrollbar(86,limit*34,scroll,limit)
-		local e = log[scroll.sel]
-		local keys = { {scancel,T("STRING_BACK")} }
-		if e then keys[2] = {saccept,T("HUB_TURN_OFF")} end
-		ui.footer(keys, T("STRING_CLOSE"))
-		screen.flip()
-		if ui.up() then scroll:up() end
-		if ui.down() then scroll:down() end
-		if ui.cancel() then return end
-		if buttons.start then exit_bye_bye() end
-		if buttons.accept and e then ask_off(e.path) end
-		vol_mp3()
+	local seen = {}
+	for i=1, #log do
+		local key = log[i].path:lower()
+		-- one that loads in many places: the worst result
+		if not seen[key] or log[i].why or not log[i].ended then seen[key] = log[i] log[i].place = i end
 	end
+	ui.menu("TAI ZEPPELIN FRONTBERICHT", function ()
+		local text, tint = summary(log,back)
+		local items, sections, last = { { head = text, icon = ICON.log } }, config_sections(), 0
+		items[2] = { text = log.day or (back == 0 and T("RT_PS_NOW") or T("RT_PS_AGO",back)), desc = log.mount and "ux0: "..log.mount or T("RT_N_PLUGINS",#log), tint = tint }
+		local here = {}
+		for i=1, #sections do
+			items[#items+1] = { head = section_name(sections[i].id), icon = ICON.file }
+			for j=1, #sections[i].items do
+				local item = sections[i].items[j]
+				local e = seen[item.path:lower()]
+				here[item.path:lower()] = true
+				local bad = item.on and e and (e.why or (not e.ended and back > 0))
+				local why = e and reason(e)
+				last += 1
+				items[#items+1] = { text = last..".  "..plugin_name_of(item.path), on = item.on,
+					tint = not item.on and ui.dim or bad and ui.red or nil,
+					desc = (e and e.hour and e.hour.."   " or "")..item.path..(e and e.skipped and "   "..why or ""),
+					say = bad and (e.hour and e.hour.."   " or "")..why.."   "..item.path or nil,
+					funct = function ()
+						if item.system then os.message(T("RT_LOCKED")) return end
+						config_toggle(sections[i].id, item)
+					end }
+			end
+		end
+		-- loaded then, and no longer in the file
+		local first = true
+		for i=1, #log do
+			if not here[log[i].path:lower()] then
+				here[log[i].path:lower()] = true
+				if first then items[#items+1] = { head = T("RT_PS_GONE"), icon = ICON.file } first = false end
+				items[#items+1] = { text = plugin_name_of(log[i].path), desc = (log[i].hour and log[i].hour.."   " or "")..log[i].path, say = log[i].why and T(log[i].why).."   "..log[i].path or nil, tint = log[i].why and ui.red or ui.dim }
+			end
+		end
+		local fights = config_conflicts()
+		if #fights > 0 then
+			items[#items+1] = { head = T("RT_CF"), icon = ICON.recovery }
+			for i=1, #fights do items[#items+1] = { text = fights[i].a.."   x   "..fights[i].b, say = T("RT_CK_EXIT_PAIR"), tint = ui.red, funct = conflicts_menu } end
+		end
+		return items
+	end, { right = log.day })
+end
+-- From the page of the config files
+function zeppelin_report()
+	if not zeppelin_on() then os.message(T("RT_PS_HOW")) return zeppelin_menu() end
+	report_page(0)
+end
+
+-- ---- its options, that it reads while the Vita starts: name = value
+local KEYS = { "square", "triangle", "circle", "cross", "up", "down", "left", "right", "select", "start", "r", "r+square", "r+triangle", "r+circle", "r+cross", "r+up", "r+down", "r+left", "r+right" }
+function zeppelin_settings()
+	local text, out = files.exists(DIR.."settings.txt") and files.read(DIR.."settings.txt") or "", { graphic = "square", text = "r+square", ux0 = "auto", wait = "20" }
+	for key, value in text:lower():gmatch("(%w+)%s*=%s*([%w%+]+)") do if out[key] then out[key] = value end end
+	return out
+end
+local function settings_write(o)
+	files.mkdir(DIR)
+	files.write(DIR.."settings.txt","graphic="..o.graphic.."\ntext="..o.text.."\nux0="..o.ux0.."\nwait="..o.wait.."\n")
+end
+local function key_name(k) return k == "off" and T("RT_ZK_OFF") or (k:gsub("^%l",string.upper):gsub("%+(%l)",function (c) return " + "..c:upper() end)) end
+local function key_row(o, which, other, name)
+	return { text = T(name), desc = T("RT_ZK_DESC"), value = key_name(o[which]), step = function (way)
+		local list, at = {}, 1
+		for i=1, #KEYS do if KEYS[i] != o[other] then list[#list+1] = KEYS[i] end end
+		if o[other] != "off" then list[#list+1] = "off" end
+		for i=1, #list do if list[i] == o[which] then at = i end end
+		o[which] = list[(at-1+way) % #list + 1]
+		settings_write(o)
+	end }
 end
 
 local function record()
@@ -157,12 +201,17 @@ function zeppelin_menu()
 		local on = zeppelin_on()
 		local items = {
 			{ head = T("RT_S_RECOVERY"), icon = ICON.recovery },
-			{ text = T(on and "RT_PS_REMOVE" or "RT_PS_INSTALL"), desc = T("RT_PS_HOW"), value = T(on and "HUB_STATE_ON" or "HUB_STATE_OFF"), funct = function ()
+			{ text = T(on and "RT_PS_REMOVE" or "RT_PS_INSTALL"), desc = T("RT_PS_HOW"), value = T(on and "HUB_STATE_ON" or "HUB_STATE_OFF"), key = T("RT_CHANGE"), funct = function ()
 				if on then
 					if os.message(T("RT_PS_REMOVE").."?",1) == 1 then plugin_uninstall_record(record()) tai.sync() end
 				elseif plugins_installation(record()) then zeppelin_language() end
 			end },
 		}
+		if on then
+			local o = zeppelin_settings()
+			items[#items+1] = key_row(o,"graphic","text","RT_ZK_GFX")
+			items[#items+1] = key_row(o,"text","graphic","RT_ZK_TUI")
+		end
 		local bad = troubles()
 		if #bad > 0 then
 			items[#items+1] = { text = T("RT_PS_OFF_ALL",#bad), desc = table.concat(bad,"   "), tint = ui.amber, funct = function ()
@@ -179,7 +228,7 @@ function zeppelin_menu()
 				if first then items[#items+1] = { head = T("RT_S_LOGS"), icon = ICON.log } first = false end
 				local value, tint = summary(log,back)
 				items[#items+1] = { text = back == 0 and T("RT_PS_NOW") or T("RT_PS_AGO",back), desc = value, tint = tint != ui.cyan and tint or nil,
-					value = #log > 0 and tostring(#log) or "-", funct = function () log_page(back) end }
+					value = #log > 0 and tostring(#log) or "-", funct = function () report_page(back) end }
 			end
 		end
 		return items

@@ -72,96 +72,43 @@ function config_remove(id, item)
 	return true
 end
 
+-- The name of a plugin as the rest of the app writes it: the one of the catalogue without its author, or the file
+function plugin_name_of(path)
+	local known = catalogue_name(files.nopath(path):lower())
+	return known and plugin_title(known) or files.nopath(path), known
+end
+-- What a section of config.txt is for, beside its name
+function section_name(id)
+	local up = id:upper()
+	if up == "KERNEL" then return "*KERNEL" elseif up == "MAIN" then return "*main  -  LiveArea" elseif up == "ALL" then return "*ALL" end
+	if up == "NPXS10015" then return "*NPXS10015  -  "..T("RT_SEC_SETTINGS") end
+	local name = game_title_of and game_title_of(id)
+	return "*"..id..(name and "  -  "..name or "")
+end
+
 function pluginsmanager()
-
-	local sections, over, maxv = config_sections(), 1, 9
-	if #sections == 0 then os.message(LANGUAGE["UNINSTALLP_NO_PLUGINS"]) return end
-	local scroll = newScroll(sections[over].items, maxv)
-
-	local function reload()
-		local sel, ini, lim, id = scroll.sel, scroll.ini, scroll.lim, sections[over].id
-		sections = config_sections()
-		if #sections == 0 then return false end
-		if over > #sections then over = #sections end
-		local items = sections[over].items
-		scroll = newScroll(items, maxv)
-		if sections[over].id == id and lim <= #items then scroll.sel, scroll.ini, scroll.lim = sel, ini, lim end
-		return true
-	end
-
-	buttons.interval(10,6)
-	while true do
-		ui.press()
-		ps_button()
-
-		local items = sections[over].items
-		local item = items[scroll.sel]
-
-		if back2 then back2:blit(0,0) end
-		motion.draw()
-
-		ui.bar(44)
-		screen.print(400,13,LANGUAGE["UNINSTALLP_TITLE"],1.0,ui.text,0x0,__ACENTER)
-		screen.print(742,13,over.." / "..#sections,0.9,ui.cyan,0x0,__ARIGHT)
-		if buttonskey2 then buttonskey2:blitsprite(10,53,2) buttonskey2:blitsprite(930,53,3) end
-		screen.print(480,55,"*"..sections[over].id.."  ("..#items..")",1.0,ui.cyan,0x0,__ACENTER)
-
-		local y = 88
-		for i=scroll.ini, scroll.lim do
-			local it = items[i]
-			if it then
-				if i == scroll.sel then ui.row(5,y-7,938,36,true) end
-				local tint = ui.text
-				if it.system then tint = ui.amber elseif not it.on then tint = ui.dim elseif not it.exists then tint = ui.amber end
-				ui.led(25,y+10,not it.on and "idle" or it.exists and "on" or "part")
-				screen.print(42,y,it.path,1.0,tint,0x0,__ALEFT,740)
-				if not it.on then screen.print(930,y+2,T("HUB_LINE_OFF"),0.8,ui.yellow,0x0,__ARIGHT) end
-			end
-			y += 38
-		end
-		if #items > maxv then
-			local h = maxv*38
-			draw.fillrect(950,81,6,h,color.shine)
-			local size = math.max(h*maxv/#items,16)
-			draw.fillrect(950,81+(h-size)*(scroll.sel-1)/(#items-1),6,size,ui.cyan)
-		end
-
-		if item then
-			local text = item.known and (item.known.name or "") or ""
-			if item.system then text = LANGUAGE["UNINSTALLP_SYSTEM_PLUGIN"]
-			elseif not item.exists then text = LANGUAGE["MISSING_PLUGIN"] end
-			screen.print(480,448,text,1.0,ui.cyan,0x0,__ACENTER,920)
-		end
-
-		local keys = { {scancel, T("STRING_BACK")} }
-		if item and not item.system then
-			keys[2] = {saccept, item.on and T("HUB_TURN_OFF") or T("HUB_TURN_ON")}
-			keys[3] = {__SQUARE, T("HUB_UNINSTALL")}
-		end
-		draw_keys(keys,10,516)
-		if buttonskey3 then buttonskey3:blitsprite(915,513,1) end
-		screen.print(910,518,LANGUAGE["STRING_CLOSE"],0.9,ui.text,0x0,__ARIGHT)
-		screen.flip()
-
-		if buttons.up or buttons.analogly < -60 then scroll:up() end
-		if buttons.down or buttons.analogly > 60 then scroll:down() end
-		if buttons.released.l or buttons.released.left then
-			over = over - 1 if over < 1 then over = #sections end
-			scroll = newScroll(sections[over].items, maxv)
-		elseif buttons.released.r or buttons.released.right then
-			over = over + 1 if over > #sections then over = 1 end
-			scroll = newScroll(sections[over].items, maxv)
-		elseif buttons.accept and item then
-			if config_toggle(sections[over].id, item) and not reload() then return end
-		elseif buttons.released.square and item and not item.system then
-			if os.dialog(item.path, LANGUAGE["UNINSTALLP_QUESTION"], __DIALOG_MODE_OK_CANCEL) == true then
-				-- a known plugin goes with its other parts, an unknown line goes alone
-				if not (item.on and item.known and plugin_uninstall_record(item.known)) then config_remove(sections[over].id, item) end
-				if not reload() then return end
+	if #config_sections() == 0 then os.message(LANGUAGE["UNINSTALLP_NO_PLUGINS"]) return end
+	ui.menu(LANGUAGE["UNINSTALLP_TITLE"], function ()
+		local items, sections = {}, config_sections()
+		for i=1, #sections do
+			local id = sections[i].id
+			items[#items+1] = { head = section_name(id), icon = ICON.file }
+			for j=1, #sections[i].items do
+				local item = sections[i].items[j]
+				items[#items+1] = { text = plugin_name_of(item.path), desc = item.path, on = item.on, tint = not item.on and ui.dim or nil,
+					say = item.on and not item.exists and LANGUAGE["MISSING_PLUGIN"].."  -  "..item.path or nil,
+					funct = function ()
+						-- without henkaku no homebrew and no plugin settings: it stays
+						if item.system then os.message(T("RT_LOCKED")) return end
+						config_toggle(id, item)
+					end,
+					square = not item.system and { T("HUB_UNINSTALL"), function ()
+						if os.dialog(item.path, LANGUAGE["UNINSTALLP_QUESTION"], __DIALOG_MODE_OK_CANCEL) != true then return end
+						-- a known plugin goes with its other parts, an unknown line goes alone
+						if not (item.on and item.known and plugin_uninstall_record(item.known)) then config_remove(id, item) end
+					end } or nil }
 			end
 		end
-		if ui.cancel() then break end
-		if buttons.start then exit_bye_bye() end
-		vol_mp3()
-	end
+		return items
+	end)
 end

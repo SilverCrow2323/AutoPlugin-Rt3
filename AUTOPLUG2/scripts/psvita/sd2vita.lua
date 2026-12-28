@@ -319,6 +319,39 @@ local function choose(id, s)
 	elseif id != "what" then plugin_info(record(id)) end
 end
 
+-- Of the plugins that cannot stay together one is chosen, or none
+local SPEED = { "vitamemio_kernel.skprx", "storageturbo_kernel.skprx" }
+local function pick_driver(id, s)
+	if id == "yamt" and not files.exists(YAMT) then return yamt_install(s) end
+	if id == "storagemgr" and s.storagemgr == "off" then return storagemgr_install(s) end
+	local name = { storagemgr = "StorageMgr", yamt = "YAMT" }
+	local other = s.storagemgr == "on" and "storagemgr" or s.yamt == "on" and "yamt" or s.gamesd == "on" and "gamesd" or nil
+	if id == "none" then
+		if not other or os.message(T("RT_SD_ASK_AWAY",name[other] or other),1) != 1 then return end
+	elseif other and os.message(T("RT_SD_SWAP",name[other] or other,name[id]),1) != 1 then return end
+	if s.gamesd == "on" then remove_line("gamesd.skprx") end
+	if s.storagemgr == "on" and id != "storagemgr" then plugin_switch(record("storagemgr.skprx")) end
+	if s.yamt == "on" and id != "yamt" then yamt_turn(false) end
+	if id == "storagemgr" and s.storagemgr == "idle" then plugin_switch(record("storagemgr.skprx")) end
+	if id == "yamt" and s.yamt == "idle" then yamt_turn(true) end
+	change = true
+	tai.sync()
+	os.message(T("RT_SD_REBOOT"))
+end
+local function pick_speed(id)
+	for i=1, #SPEED do
+		local r = record(SPEED[i])
+		if r and SPEED[i] != id and plugin_look(r) != "off" and plugin_look(r) != "idle" then plugin_switch(r) end
+	end
+	local r = id != "none" and record(id)
+	if r then
+		local look = plugin_look(r)
+		if look == "idle" then plugin_switch(r) elseif look != "on" then plugins_installation(r) end
+	end
+	change = true
+	tai.sync()
+end
+
 function sd2vita()
 	ui.back()
 	message_wait()
@@ -326,22 +359,31 @@ function sd2vita()
 	local function build()
 		local list = {
 			{ id = "what", name = T("RT_SD_WHAT"), desc = T("RT_SD_WHAT_DESC").."\n\n"..T("RT_SD_PREPARE") },
-			{ id = "storagemgr", name = "StorageMgr", state = s.storagemgr, desc = T("RT_SD_MGR_DESC") },
-			{ id = "yamt", name = "YAMT", state = s.yamt, desc = T("RT_SD_YAMT_IS"), note = (not s.enso or (s.fw != "3.60" and s.fw != "3.65")) and T("RT_SD_NOT_HERE") or nil },
-			{ id = "psvsd", name = "Accessory Mount Plugin", state = s.psvsd, desc = T("RT_SD_PSVSD_IS") },
+			{ head = T("RT_SD_G_DRIVER"), rows = 3 },
+			{ id = "storagemgr", of = "driver", name = "StorageMgr", state = s.storagemgr, desc = T("RT_SD_MGR_DESC") },
+			{ id = "yamt", of = "driver", name = "YAMT", state = s.yamt, desc = T("RT_SD_YAMT_IS"), note = (not s.enso or (s.fw != "3.60" and s.fw != "3.65")) and T("RT_SD_NOT_HERE") or nil },
 		}
-		if s.gamesd == "on" then table.insert(list,2,{ id = "gamesd", name = "gamesd", state = "on", desc = T("RT_SD_GAMESD_IS") }) end
-		local more = { { "usbmc.skprx", "usbmc" }, { "vitamemio_kernel.skprx", "vita-memio" }, { "storageturbo_kernel.skprx", "Turbo Storage" } }
-		for i=1, #more do
-			local r = record(more[i][1])
-			if r then list[#list+1] = { id = more[i][1], name = more[i][2], state = plugin_look(r), desc = r.desc, small = true } end
+		if s.gamesd == "on" then list[2].rows = 4 list[#list+1] = { id = "gamesd", of = "driver", name = "gamesd", state = "on", desc = T("RT_SD_GAMESD_IS") } end
+		list[#list+1] = { id = "none", of = "driver", name = T("RT_SD_NOBODY"), chosen = s.storagemgr != "on" and s.yamt != "on" and s.gamesd != "on", desc = T("RT_SD_NOBODY_D") }
+		list[#list+1] = { head = T("RT_SD_G_SPEED"), rows = 3 }
+		local names, any = { "vita-memio", "Turbo Storage" }, false
+		for i=1, #SPEED do
+			local r = record(SPEED[i])
+			local look = r and plugin_look(r) or "off"
+			if look == "on" then any = true end
+			if r then list[#list+1] = { id = SPEED[i], of = "speed", name = names[i], state = look, desc = r.desc.."\n"..T(i == 1 and "RT_G_MEMIO" or "RT_G_TURBOST") } end
 		end
+		list[#list+1] = { id = "none", of = "speed", name = T("RT_SD_NOBODY"), chosen = not any, desc = T("RT_SD_NOSPEED_D") }
+		list[#list+1] = { head = T("RT_SD_G_MORE"), rows = 2 }
+		list[#list+1] = { id = "psvsd", name = "Accessory Mount Plugin", state = s.psvsd, desc = T("RT_SD_PSVSD_IS") }
+		local r = record("usbmc.skprx")
+		if r then list[#list+1] = { id = "usbmc.skprx", name = "usbmc", state = plugin_look(r), desc = r.desc } end
 		return list
 	end
 	local list = build()
 	local none = s.by == nil
 	-- on the one that is there, or on the one to choose
-	for i=1, #list do if (list[i].state == "on" and not list[i].small) or (none and list[i].id == sd_best(s)) then sel = sel or i end end
+	for i=1, #list do if list[i].of == "driver" and (list[i].state == "on" or (none and list[i].id == sd_best(s))) then sel = sel or i end end
 	sel = sel or 1
 	buttons.interval(10,6)
 	while true do
@@ -364,36 +406,58 @@ function sd2vita()
 			y += 70
 		end
 		if s.clash then ui.wrap(34,470,T("RT_SD_CLASH"),0.8,ui.red,__ALEFT,412,1) end
-		-- what can look after it
+		-- what can look after it: a box for those that take each other's place, with a round mark for the chosen one
+		local ry = 56
 		for i=1, #list do
 			local it = list[i]
-			local ry = 56 + (i-1)*33
-			ui.row(474,ry,466,32,i == sel)
-			if it.state then ui.led(493,ry+16,it.state) end
-			screen.print(512,ry+7,it.name,it.small and 0.85 or 1.0,it.state == "on" and ui.green or ui.text,0x0,__ALEFT,250)
-			local tag, tint = "", ui.dim
-			if it.state and it.state != "off" then tag, tint = state_text(it.state)
-			elseif none and it.id == sd_best(s) then tag, tint = T("RT_G_BEST"), ui.magenta
-			elseif it.note then tag = it.note end
-			screen.print(930,ry+9,tag,0.75,tint,0x0,__ARIGHT,170)
+			if it.head then
+				ry += 4
+				draw.fillrect(474,ry,466,24+it.rows*27,ui.panel)
+				ui.frame(474,ry,466,24+it.rows*27,ui.line)
+				screen.print(486,ry+5,it.head,ui.fit(0.75),ui.cyan,0x0,__ALEFT,440)
+				ry += 23
+			else
+				ui.row(476,ry,462,26,i == sel)
+				local on = it.state == "on" or it.chosen
+				if it.of then
+					ui.radio(494,ry+13,on)
+				elseif it.state then ui.led(494,ry+13,it.state) end
+				screen.print(512,ry+4,it.name,ui.fit(0.9),on and ui.green or ui.text,0x0,__ALEFT,240)
+				if it.state and it.state != "off" then local tag, tint = state_text(it.state) ui.chip(934,ry+5,tag,0.65,tint,170)
+				elseif none and it.of == "driver" and it.id == sd_best(s) then screen.print(930,ry+5,T("RT_G_BEST"),0.75,ui.magenta,0x0,__ARIGHT,170)
+				elseif it.note then screen.print(930,ry+5,it.note,0.75,ui.dim,0x0,__ARIGHT,170) end
+				ry += 27
+			end
 		end
-		local top = 62 + #list*33
+		local top = ry+6
 		draw.fillrect(474,top,466,496-top,ui.panel)
 		ui.frame(474,top,466,496-top,ui.line)
 		local it = list[sel]
-		ui.wrap(488,top+12,it.desc or "",0.85,ui.text,__ALEFT,440,math.floor((496-top-20)/(18*ui.size/100)))
+		local size = 0.85
+		while size > 0.5 and #ui.lines(it.desc or "",size,440)*math.floor(21*size*ui.size/100+0.5) > 482-top do size -= 0.05 end
+		ui.wrap(488,top+8,it.desc or "",size,ui.text,__ALEFT,440)
 		local keys = { {scancel,T("STRING_BACK")} }
-		if it.id != "what" then keys[2] = {saccept,it.state == "off" and T("HUB_INSTALL") or T("HUB_ACTIONS")} end
+		local chosen = it.state == "on" or it.chosen
+		if it.of then
+			if not chosen then keys[2] = {saccept,T("RT_SD_PICK")} end
+			if it.state and it.state != "off" then keys[#keys+1] = {__TRIANGLE,T("RT_SD_SET")} end
+		elseif it.id != "what" then keys[2] = {saccept,it.state == "off" and T("HUB_INSTALL") or T("HUB_ACTIONS")} end
 		if s.storagemgr != "off" then keys[#keys+1] = {__SQUARE,"storage_config.txt"} end
 		ui.footer(keys,T("STRING_CLOSE"))
 		screen.flip()
 
-		if ui.up() then sel = sel > 1 and sel-1 or #list end
-		if ui.down() then sel = sel < #list and sel+1 or 1 end
+		if ui.up() then repeat sel = sel > 1 and sel-1 or #list until not list[sel].head end
+		if ui.down() then repeat sel = sel < #list and sel+1 or 1 until not list[sel].head end
 		if ui.cancel() then return end
 		if buttons.start then exit_bye_bye() end
 		local did = false
-		if buttons.accept and it.id != "what" then choose(it.id, s) did = true
+		if buttons.accept and it.of then
+			if chosen then
+				if it.id != "none" then choose(it.id, s) did = true end
+			elseif it.of == "driver" then pick_driver(it.id, s) did = true
+			else pick_speed(it.id) did = true end
+		elseif buttons.accept and it.id != "what" then choose(it.id, s) did = true
+		elseif buttons.released.triangle and it.of and it.state and it.state != "off" then choose(it.id, s) did = true
 		elseif buttons.released.square and s.storagemgr != "off" then sd_config_editor() did = true end
 		if did then
 			s = sd_look()

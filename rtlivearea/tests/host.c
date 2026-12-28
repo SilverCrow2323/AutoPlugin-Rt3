@@ -56,7 +56,7 @@ int overlay, pictures;
 int overlay_always; // counted as never there, once told
 bool w_overlay(void) { return overlay && !overlay_always; }
 void w_overlay_none(void) { overlay_always = 1; }
-bool w_wide(Widget *w, const uint16_t *px, int width, int height) { ok(w); free(w->px); w->px = memcpy(malloc((size_t)(width * height) * 2), px, (size_t)(width * height) * 2); w->wide = width << 16 | height; return true; }
+static bool h_set_wide(Widget *w, const uint16_t *px, int width, int height) { ok(w); free(w->px); w->px = memcpy(malloc((size_t)(width * height) * 2), px, (size_t)(width * height) * 2); w->wide = width << 16 | height; return true; }
 int h_wide(Widget *w) { return w->wide; }
 void *h_px(Widget *w) { return w->px; }
 uint32_t h_style(Widget *w) { return w->style; }
@@ -83,7 +83,7 @@ int h_kept(void) { int n = 0; for (int i = 0; i < 40; i++) n += kept[i].cost; re
 bool w_full(Widget *w, const uint32_t *px, int width, int height) {
 	uint16_t *o = malloc((size_t)(width * height) * 2);
 	for (int i = 0; i < width * height; i++) o[i] = (uint16_t)((px[i] >> 19 & 31) << 11 | (px[i] >> 10 & 63) << 5 | (px[i] >> 3 & 31));
-	bool r = w_wide(w, o, width, height); free(o); return r;
+	bool r = h_set_wide(w, o, width, height); free(o); return r;
 }
 int h_state(Widget *w, int k) { return k == 0 ? w->events : k == 1 ? w->focus_on : k == 2 ? 0 : k == 3 ? w->pic != 0 : k == 5 ? w->visible : w->focused; }
 // Paf's search as it seems to be: the nearest that lies wholly beyond the selected one, by sizes without their scale
@@ -158,6 +158,7 @@ void w_set_size(Widget *w, float x, float y) { ok(w)->size[0] = x; w->size[1] = 
 void w_set_alpha(Widget *w, float a) { ok(w)->alpha = a; }
 void w_set_text(Widget *w, const uint16_t *t, int len) { memcpy(ok(w)->text, t, len * 2); w->len = len; texts_set++; }
 Widget *w_new(Widget *p, const char *type, uint32_t id, uint32_t style) { (void)type; Widget *w = h_new(ok(p), id, 0, 0, 10); w->style = style; return w; }
+void *paf_memory(unsigned n) { return malloc(n); }
 void log_line(const char *f, ...) { va_list a; va_start(a, f); size_t n = strlen(log_text); vsnprintf(log_text + n, sizeof log_text - n, f, a); va_end(a); }
 
 static int read_at(void *f, uint32_t off, void *out, int size) { if (fseek(f, off, SEEK_SET)) return -1; return (int)fread(out, 1, size, f); }

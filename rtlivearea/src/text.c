@@ -22,11 +22,21 @@ PAIR(OSD_EN, "Blue", "Violet", "Green", "Grey");
 PAIR(OSD_IT, "Blu", "Viola", "Verde", "Grigio");
 PAIR(BBN_EN, "Blue", "Silver", "Violet", "Black");
 PAIR(BBN_IT, "Blu", "Argento", "Viola", "Nero");
+PAIR(CORNER_EN, "None", "Clock", "Day", "Battery", "Free Space");
+PAIR(CORNER_IT, "Nessuno", "Orologio", "Giorno", "Batteria", "Spazio libero");
 PAIR(SIZE_EN, "Small", "Normal", "Large");
 PAIR(SIZE_IT, "Piccola", "Normale", "Grande");
 static const Row LOOK[] = {
 	{"style", {"LiveArea Style", "Stile LiveArea"}, {"What the home screen looks like. The page of the chosen style, below, has its options.",
 		"Com'è fatta la schermata principale. La pagina dello stile scelto, qui sotto, ha le sue opzioni."}, T(STYLE), STYLE_COUNT},
+	{"intro", {"Start Animation and Sound", "Animazione e suono d'avvio"}, {"Each style has its own. It is shown once, when the Vita has started. Any button ends it.", "Ogni stile ha i suoi. Si vede una volta, quando la Vita è partita. Un tasto qualsiasi la chiude."}, {0, 0}, 0},
+};
+#define CORNER_HINT {"Beside the bubbles of the Vita's own style. It is there on every page.", "Accanto alle bolle dello stile della Vita. C'è in ogni pagina."}
+static const Row CORNER_ROWS[] = {
+	{"w1", {"Top Left", "In alto a sinistra"}, CORNER_HINT, T(CORNER), CORNER_COUNT},
+	{"w2", {"Top Right", "In alto a destra"}, CORNER_HINT, T(CORNER), CORNER_COUNT},
+	{"w3", {"Bottom Left", "In basso a sinistra"}, CORNER_HINT, T(CORNER), CORNER_COUNT},
+	{"w4", {"Bottom Right", "In basso a destra"}, CORNER_HINT, T(CORNER), CORNER_COUNT},
 };
 static const Row ANDROID_ROWS[] = {
 	{"a_pages", {"Pages", "Pagine"}, {"Dashboards and drawer: pages side by side, with the apps and widgets you choose. Square or a long touch opens the menu.",
@@ -39,8 +49,8 @@ static const Row ANDROID_ROWS[] = {
 static const Row FLIX_ROWS[] = {
 	{"f_accent", {"Colour", "Colore"}, {"Of the title.", "Del titolo."}, T(ACCENT), 5},
 	{"f_art", {"Large Picture", "Immagine grande"}, {"The start picture of the chosen app, behind its name.", "L'immagine di avvio dell'app scelta, dietro il suo nome."}, {0, 0}, 0},
-	{"f_info", {"Description", "Descrizione"}, {"Downloads, below, gets them. You can write your own in ur0:data/rtlivearea/info/<title id>.txt",
-		"Si scaricano da Scaricamenti, più sotto. Puoi scrivere le tue in ur0:data/rtlivearea/info/<title id>.txt"}, {0, 0}, 0},
+	{"f_info", {"Description", "Descrizione"}, {"Vita Discover, Downloads gets them. You can write your own in ur0:data/rtlivearea/info/<title id>.txt",
+		"Si scaricano da Scaricamenti, in Vita Discover. Puoi scrivere le tue in ur0:data/rtlivearea/info/<title id>.txt"}, {0, 0}, 0},
 };
 static const Row BBN_ROWS[] = {
 	{"b_color", {"Colour", "Colore"}, {"Of the background and its lights.", "Dello sfondo e delle sue luci."}, T(BBN), 4},
@@ -73,25 +83,51 @@ static const Row GET_ROWS[] = {
 	{"get_info", {"Download the Descriptions Now", "Scarica ora le descrizioni"}, {"Opens AutoPlugin Rt, which looks for all the games without one. The switch goes back by itself.",
 		"Apre AutoPlugin Rt, che cerca tutti i giochi senza descrizione. L'interruttore torna spento da solo."}, {0, 0}, 0},
 };
-static const Row MORE_ROWS[] = {
-	{"intro", {"Start Animation and Sound", "Animazione e suono d'avvio"}, {"Each style has its own. It is shown once, when the Vita has started. Any button ends it.", "Ogni stile ha i suoi. Si vede una volta, quando la Vita è partita. Un tasto qualsiasi la chiude."}, {0, 0}, 0},
-	{"shade", {"Quick Panel", "Pannello rapido"}, {"Swipe down from the top of the home screen, or press SELECT + Down. In a game: hold PS, then SELECT or the same swipe.",
-		"Scorri giù dal bordo alto della schermata principale, o premi SELECT + Giù. In un gioco: tieni premuto PS, poi SELECT o lo stesso gesto."}, {0, 0}, 0},
-	{"menu", {"Buttons in the Quick Menu", "Tasti nel menu rapido"}, {"Style and Panel, beside the list you see while holding PS.", "Stile e Pannello, accanto all'elenco che vedi tenendo premuto PS."}, {0, 0}, 0},
-	{"enabled", {"RtLiveArea", "RtLiveArea"}, {"It turns itself off after two starts that did not finish. Turn it on again and restart the Vita. The reason may be in ur0:data/rtlivearea/log.txt",
+PAIR(GLASS_EN, "Solid", "Glass", "Clear Glass");
+PAIR(GLASS_IT, "Pieno", "Vetro", "Vetro chiaro");
+static const Row PANEL_ROWS[] = { // which of the plugin's parts it is: also in Preferences
+	{"tall", {"Always Open It Whole", "Aprilo sempre intero"}, {"Off: the first pull shows the buttons and the two bars, the next one the rest.", "Spento: il primo gesto mostra i tasti e le due barre, il secondo il resto."}, {0, 0}, 0},
+	{"glass", {"Background", "Sfondo"}, {"How much is seen through it.", "Quanto si vede attraverso."}, T(GLASS), 3},
+	{"music", {"Music", "Musica"}, {"The track being played and its buttons.", "Il brano in corso e i suoi tasti."}, {0, 0}, 0},
+	{"launch", {"Your Applications", "Le tue app"}, {"Six places for the ones you choose: Square on one of them changes it.", "Sei posti per quelle che scegli: Quadrato su uno di loro lo cambia."}, {0, 0}, 0},
+	{"power", {"Standby, Restart, Turn Off", "Standby, Riavvia, Spegni"}, {"The last row.", "L'ultima riga."}, {0, 0}, 0},
+};
+static const Row MORE_ROWS[] = { // what is off is neither drawn nor listened to
+	{"p_layout", {"Layouts", "Layout"}, {"Off: always the Vita's own home screen, whatever the chosen style.", "Spento: sempre la schermata principale della Vita, qualunque sia lo stile scelto."}, {0, 0}, 0},
+	{"p_widget", {"LiveArea Widgets", "Widget LiveArea"}, {"Those in the corners of the Vita's own home screen.", "Quelli negli angoli della schermata principale della Vita."}, {0, 0}, 0},
+	{"p_hide", {"Hidden Applications", "App nascoste"}, {"Off: all of them are seen again. The choices are kept.", "Spento: si rivedono tutte. Le scelte restano."}, {0, 0}, 0},
+	{"shade", {"Quick Panel", "Quick Panel"}, {"The panel from the top of the screen. Its page has the options.", "Il pannello dal bordo alto dello schermo. La sua pagina ha le opzioni."}, {0, 0}, 0},
+	{"menu", {"Buttons in the Quick Menu", "Tasti nel menu rapido"}, {"Beside what you see while holding PS: style, Quick Panel, and three that turn on and off the layouts, the widgets and the hidden applications.",
+		"Accanto a quello che vedi tenendo premuto PS: stile, Quick Panel e tre che accendono e spengono layout, widget e app nascoste."}, {0, 0}, 0},
+	{"combo_on", {"SELECT + Left or Right", "SELECT + Sinistra o Destra"}, {"Changes the style from the home screen.", "Cambia lo stile dalla schermata principale."}, {0, 0}, 0},
+	{"enabled", {"The Whole Plugin", "Tutto il plugin"}, {"It turns itself off after two starts that did not finish. Turn it on again and restart the Vita. The reason may be in ur0:data/rtlivearea/log.txt",
 		"Si spegne da solo dopo due avvii non finiti. Riaccendilo e riavvia la Vita. Il motivo può essere in ur0:data/rtlivearea/log.txt"}, {0, 0}, 0},
 };
-static const struct { const char *id, *title[2]; const Row *rows; int count, style; } SECTIONS[] = { // style: whose page it is
-	{"look", {"", ""}, LOOK, 1, -1},
-	{"android", {"Android Area", "Android Area"}, ANDROID_ROWS, 5, STYLE_ANDROID},
-	{"flix", {"VitaFlix", "VitaFlix"}, FLIX_ROWS, 3, STYLE_FLIX},
-	{"bbn", {"PSVBBN", "PSVBBN"}, BBN_ROWS, 3, STYLE_BBN},
-	{"osd", {"OSDPS2", "OSDPS2"}, OSD_ROWS, 1, STYLE_OSD},
-	{"app", {"Custom LiveArea", "Custom LiveArea"}, APP_ROWS, 1, STYLE_APP},
-	{"news", {"Vita Discover", "Vita Discover"}, NEWS_ROWS, 1 + FEEDS + FEEDS_OWN, -1},
-	{"get", {"Downloads", "Scaricamenti"}, GET_ROWS, 4, -1},
-	{"more", {"Start, Panel and Buttons", "Avvio, pannello e tasti"}, MORE_ROWS, 4, -1},
+enum { S_MAIN, S_LAYOUT, S_WIDGET, S_PANEL, S_APPS, S_NEWS, S_MORE }; // the first ones, in their places below
+static const struct { const char *id, *title[2]; const Row *rows; int count, style, in; const char *note[2]; } SECTIONS[] = { // style: whose page it is. in: the page it is on
+	{"main", {"Home Screen", "Schermata principale"}, 0, 0, -1, -1, {0, 0}},
+	{"layout", {"Change Layout", "Cambio layout"}, LOOK, 2, -1, S_MAIN, {0, 0}},
+	{"widget", {"LiveArea Widgets", "Widget LiveArea"}, CORNER_ROWS, 4, -1, S_MAIN, {"In the corners of the Vita's own home screen. With Android they go on the dashboards: hold Square there, then Put a widget here.",
+		"Negli angoli della schermata principale della Vita. Con Android stanno nelle dashboard: lì tieni premuto Quadrato, poi Metti un widget qui."}},
+	{"panel", {"Quick Panel", "Quick Panel"}, PANEL_ROWS, 5, -1, S_MAIN, {"Drag it down with a finger from the top of the home screen, or press SELECT + Down; drag it back up to close it. In a game: hold PS, then the same.",
+		"Trascinalo giù col dito dal bordo alto della schermata principale, o premi SELECT + Giù; trascinalo su per chiuderlo. In un gioco: tieni premuto PS, poi lo stesso."}},
+	{"apps", {"System Applications", "App di sistema"}, 0, 0, -1, S_MAIN, {"Open them from here, or hide their bubbles. What is hidden leaves no hole: the other bubbles of the page move up. No folder is needed.",
+		"Aprile da qui, o nascondi le loro bolle. Chi è nascosto non lascia buchi: le altre bolle della pagina si avvicinano. Non servono cartelle."}},
+	{"news", {"Vita Discover", "Vita Discover"}, NEWS_ROWS, 1 + FEEDS + FEEDS_OWN, -1, S_MAIN, {0, 0}},
+	{"more", {"Preferences", "Preferenze"}, MORE_ROWS, 7, -1, S_MAIN, {"The parts of the plugin that are in use. Turn off those you do not need. For Vita Discover: its first switch.",
+		"Le parti del plugin in uso. Spegni quelle che non ti servono. Per Vita Discover: il suo primo interruttore."}},
+	{"android", {"Android Area", "Android Area"}, ANDROID_ROWS, 5, STYLE_ANDROID, S_LAYOUT, {0, 0}},
+	{"flix", {"VitaFlix", "VitaFlix"}, FLIX_ROWS, 3, STYLE_FLIX, S_LAYOUT, {0, 0}},
+	{"bbn", {"PSVBBN", "PSVBBN"}, BBN_ROWS, 3, STYLE_BBN, S_LAYOUT, {0, 0}},
+	{"osd", {"OSDPS2", "OSDPS2"}, OSD_ROWS, 1, STYLE_OSD, S_LAYOUT, {0, 0}},
+	{"app", {"Custom LiveArea", "Custom LiveArea"}, APP_ROWS, 1, STYLE_APP, S_LAYOUT, {0, 0}},
+	{"get", {"Downloads", "Scaricamenti"}, GET_ROWS, 4, -1, S_NEWS, {0, 0}},
 };
+// Their pictures, white on a tile: tex_rla_i_<the first six letters of the section>
+const struct Symbol SYMBOL[SYMBOLS] = {{"i_main", G_STYLE, 70, 90, 200}, {"i_layout", G_BOX, 105, 70, 200}, {"i_widget", G_PLUS, 20, 140, 160}, {"i_panel", G_SUN, 230, 160, 20}, {"i_apps", G_GEAR, 90, 100, 115}, {"i_news", G_NEWS, 215, 110, 30},
+	{"i_more", G_TOOLS, 60, 130, 90}, {"i_androi", G_STYLE, 70, 165, 80}, {"i_flix", G_FILM, 200, 30, 40}, {"i_bbn", G_GLOBE, 40, 110, 190}, {"i_osd", G_PAD, 40, 50, 130}, {"i_app", G_PLAY, 150, 80, 170}, {"i_get", G_DOWN, 30, 125, 200},
+	{"i_intro", G_NOTE, 190, 60, 130}};
+char pictures_said[200];
 #define SECTION_COUNT ((int)(sizeof SECTIONS / sizeof *SECTIONS))
 
 // ---- small strings ----
@@ -124,16 +160,17 @@ static void put_number(Out *o, int v) {
 // ---- the rows ----
 // Ids: rla_t_<key> title, rla_h_<key> hint, rla_i_<key>x<n> item, rla_s_<section>. Two lists with the
 // same item ids crash Settings (Engram's finding), so the key is part of them.
-static void list(Out *o, const char *key, int count) {
+static void list(Out *o, const char *key, int count, const char *icon) {
 	if (count == TYPED) { // no hint: Sony's rows of this kind have none
 		if (eq(key, "own1")) put(o, "<label id=\"rla_n_own\" title=\"rla_n_own\"/>");
-		const char *const parts[] = {"<text_field id=\"rla_", key, "\" title=\"rla_t_", key, "\" icon=\"tex_spanner\" key=\"/CONFIG/RTLA/", key, "\" keyboard_type=\"basic_latin\" max_length=\"183\"/>"};
+		const char *const parts[] = {"<text_field id=\"rla_", key, "\" title=\"rla_t_", key, "\" icon=\"", icon, "\" key=\"/CONFIG/RTLA/", key, "\" keyboard_type=\"basic_latin\" max_length=\"183\"/>"};
 		for (unsigned i = 0; i < sizeof parts / sizeof *parts; i++) put(o, parts[i]);
 		return;
 	}
-	const char *const open[4] = {"<list id=\"rla_", "\" title=\"rla_t_", "\" icon=\"tex_spanner\" hint=\"rla_h_", "\" key=\"/CONFIG/RTLA/"};
+	const char *const open[4] = {"<list id=\"rla_", "\" title=\"rla_t_", "\" hint=\"rla_h_", "\" key=\"/CONFIG/RTLA/"};
 	if (!count) put(o, "<toggle_switch id=\"rla_");
 	for (int i = 0; i < 4; i++) {
+		if (i == 2) { put(o, "\" icon=\""); put(o, icon); }
 		if (i || count) put(o, open[i]);
 		put(o, key);
 	}
@@ -176,19 +213,17 @@ void apps_load(const char *t, int size) { // "NPXS10003 Browser" and a line brea
 	}
 }
 static void app_rows(Out *o) {
-	put(o, "<setting_list id=\"rtlivearea_apps\" title=\"rla_s_apps\" icon=\"tex_spanner\">");
 	for (int i = 0; i < apps_count; i++) {
-		const char *id = apps[i].id;
-		const char *const parts[] = {"<setting_list id=\"rla_app_", id, "\" title=\"rla_a_", id, "\" icon=\"", apps_icons ? "tex_rla_" : "tex_spanner", apps_icons ? id : "",
-			"\"><toggle_switch id=\"rla_open_", id, "\" title=\"rla_t_open\" icon=\"tex_spanner\" hint=\"rla_h_open\" key=\"/CONFIG/RTLA/open", id, "\"/>"};
+		const char *id = apps[i].id, *tex = apps_icons ? "tex_rla_" : "tex_spanner", *mine = apps_icons ? id : "";
+		const char *const parts[] = {"<setting_list id=\"rla_app_", id, "\" title=\"rla_a_", id, "\" icon=\"", tex, mine,
+			"\"><toggle_switch id=\"rla_open_", id, "\" title=\"rla_t_open\" icon=\"", tex, mine, "\" hint=\"rla_h_open\" key=\"/CONFIG/RTLA/open", id, "\"/>"};
 		for (unsigned k = 0; k < sizeof parts / sizeof *parts; k++) put(o, parts[k]);
 		if (!eq(id, SETTINGS_ID)) {
 			put(o, "<toggle_switch id=\"rla_hide_"); put(o, id);
-			put(o, "\" title=\"rla_t_hide\" icon=\"tex_spanner\" hint=\"rla_h_hide\" key=\"/CONFIG/RTLA/hide"); put(o, id); put(o, "\"/>");
+			put(o, "\" title=\"rla_t_hide\" icon=\""); put(o, tex); put(o, mine); put(o, "\" hint=\"rla_h_hide\" key=\"/CONFIG/RTLA/hide"); put(o, id); put(o, "\"/>");
 		}
 		put(o, "</setting_list>");
 	}
-	put(o, "</setting_list>");
 }
 
 // ---- the apps that can take the place of the home screen ----
@@ -228,29 +263,36 @@ static const char *state_of(int s, int l) { // the first line of a style's page
 	return l ? "È lo stile in uso." : "This is the style in use.";
 }
 
+static void icon_of(const char *id, char *out) { // tex_rla_i_<id>
+	const char *t = apps_icons ? "tex_rla_i_" : "tex_spanner";
+	int n = 0;
+	while (*t) out[n++] = *t++;
+	for (int i = 0; apps_icons && i < 6 && id[i]; i++) out[n++] = id[i];
+	out[n] = 0;
+}
+static void section(Out *o, int s) {
+	char icon[24], own[24];
+	const char *id = SECTIONS[s].id;
+	icon_of(id, icon);
+	put(o, "<setting_list id=\""); put(o, s ? "rla_l_" : "rtlivearea_settings"); if (s) put(o, id);
+	put(o, "\" title=\"rla_s_"); put(o, id);
+	put(o, "\" icon=\""); put(o, icon); put(o, "\">");
+	if (SECTIONS[s].style >= 0 || SECTIONS[s].note[0]) { put(o, "<label id=\"rla_n_"); put(o, id); put(o, "\" title=\"rla_n_"); put(o, id); put(o, "\"/>"); }
+	for (int r = 0; r < SECTIONS[s].count; r++) {
+		const Row *row = &SECTIONS[s].rows[r];
+		bool first = eq(row->key, "intro");
+		if (first) icon_of("intro", own);
+		if (row->count != LAUNCHERS_MAX) list(o, row->key, row->count, first ? own : icon);
+		else if (launchers_count) list(o, row->key, launchers_count, icon);
+	}
+	if (s == S_APPS) app_rows(o);
+	for (int k = s + 1; k < SECTION_COUNT; k++) if (SECTIONS[k].in == s && (k != S_APPS || apps_count)) section(o, k);
+	if (s == S_MORE) put(o, "<label id=\"rla_n_state\" title=\"rla_n_state\"/>");
+	put(o, "</setting_list>");
+}
 int settings_rows(char *out, int size) {
 	Out o = {out, 0, size, false};
-	put(&o, "<setting_list id=\"rtlivearea_settings\" title=\"rla_s_main\" icon=\"tex_spanner\">");
-	for (int s = 0; s < SECTION_COUNT; s++) {
-		if (s) {
-			put(&o, "<setting_list id=\"rla_l_");
-			put(&o, SECTIONS[s].id);
-			put(&o, "\" title=\"rla_s_");
-			put(&o, SECTIONS[s].id);
-			put(&o, "\" icon=\"tex_spanner\">");
-		}
-		if (SECTIONS[s].style >= 0) {
-			put(&o, "<label id=\"rla_n_"); put(&o, SECTIONS[s].id); put(&o, "\" title=\"rla_n_"); put(&o, SECTIONS[s].id); put(&o, "\"/>");
-		}
-		for (int r = 0; r < SECTIONS[s].count; r++) {
-			const Row *row = &SECTIONS[s].rows[r];
-			if (row->count != LAUNCHERS_MAX) list(&o, row->key, row->count);
-			else if (launchers_count) list(&o, row->key, launchers_count);
-		}
-		if (s) put(&o, "</setting_list>");
-	}
-	put(&o, "</setting_list>");
-	if (apps_count) app_rows(&o);
+	section(&o, S_MAIN);
 	return o.full ? 0 : o.n;
 }
 
@@ -262,14 +304,12 @@ const char *text_for(const char *id) {
 		for (int i = 0; i < apps_count; i++) if (eq(key, apps[i].id)) return app_names[i];
 		return 0;
 	}
-	if (eq(id, "s_apps")) return l ? "Applicazioni ufficiali" : "Official Applications";
 	if (eq(id, "t_open")) return l ? "Apri ora" : "Open Now";
 	if (eq(id, "h_open")) return l ? "Si apre subito, anche se è nascosta dalla home. L'interruttore torna spento da solo." : "It opens at once, even when hidden from the home screen. The switch goes back by itself.";
 	if (eq(id, "t_hide")) return l ? "Nascondi dalla home" : "Hide from the Home Screen";
-	if (eq(id, "h_hide")) return l ? "Non viene disinstallata e il suo posto resta suo: spegni l'interruttore per rivederla." : "It isn't uninstalled and keeps its place: turn this off to see it again.";
+	if (eq(id, "h_hide")) return l ? "Non viene disinstallata: spegni l'interruttore per rivederla dov'era. Sulla sua pagina le altre bolle occupano il suo posto." : "It isn't uninstalled: turn this off to see it again where it was. The other bubbles of its page take its place.";
 	key = after(id, "s_");
 	if (key) {
-		if (eq(key, "main")) return l ? "Schermata principale" : "Home Screen";
 		for (int s = 0; s < SECTION_COUNT; s++) if (eq(key, SECTIONS[s].id)) return SECTIONS[s].title[l];
 		return 0;
 	}
@@ -279,7 +319,8 @@ const char *text_for(const char *id) {
 	if (key && key[0] > '0' && key[0] <= '0' + FEEDS_OWN && !key[1] && own_feeds[key[0] - '1'].name[0]) return own_feeds[key[0] - '1'].name;
 	key = after(id, "n_");
 	if (key) {
-		for (int s = 0; s < SECTION_COUNT; s++) if (SECTIONS[s].style >= 0 && eq(key, SECTIONS[s].id)) return state_of(s, l);
+		for (int s = 0; s < SECTION_COUNT; s++) if (eq(key, SECTIONS[s].id)) return SECTIONS[s].style >= 0 ? state_of(s, l) : SECTIONS[s].note[l];
+		if (eq(key, "state")) return pictures_said[0] ? pictures_said : l ? "Icone: ancora nessuna notizia dalla schermata principale." : "Icons: nothing heard from the home screen yet.";
 		return 0;
 	}
 	const char *t = after(id, "t_"), *h = after(id, "h_"), *item = after(id, "i_");

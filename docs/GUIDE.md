@@ -140,13 +140,21 @@ News and descriptions of the games: *Home Screen > Downloads*, in Settings too. 
 
 ## SettingsDeploy
 
-**SettingsDeploy**: the menu of VitaDeploy as the last entry of the Vita's Settings. Most entries need the VitaDeploy app, which is among the apps. Those marked with ! can erase a memory or change the firmware, and ask for a switch first.
+**SettingsDeploy**: the menu of VitaDeploy as the last entry of the Vita's Settings. Another firmware, App Downloader and internal memory card need the VitaDeploy app, which is among the apps; the rest works without it. Those marked with ! can erase a memory or change the firmware, and ask for a switch first.
 
 Tested and working on a PS Vita 1000 (OLED), 3.65 Ensō. If the entry is not there, check its two lines in `config.txt` (`*NPXS10015`, `*NPXS10016`) and restart the Vita. It is made for firmware 3.60 and 3.65.
 
 ## Tai Zeppelin
 
 A plugin made for this app. It works on a PS Vita 1000, 3.65 Ensō. Keep a copy of `config.txt` on a PC before you install it. It is in *Vita plugins > Tai Zeppelin*.
+
+- Hold Square for the graphic menu or R + Square for the text one while the Vita starts. In Options, or in AutoPlugin, choose other buttons or turn one of the two off.
+- File manager before the plugins load: copy, move, rename, delete, new folder, read a text. Left and right skip a page in every list.
+- Memory and SD does what EmergencyMount did: the memories as a USB drive on the PC. It also checks an SD card that the Vita wants to format, and can keep it as ux0: at every start.
+- The report of every start, TAI ZEPPELIN FRONTBERICHT, has day and hour, a number, the hour to the second and the path of each plugin, and the reason under those that failed.
+- It looks for plugins that should not be together. henkaku can no longer be turned off by mistake.
+
+Made and tested on a PS Vita 1000 (OLED), 3.65 Ensō. Still in development: what is new here has yet to be tried on the console. If the Vita does not start, hold L while turning it on.
 
 ![Tai Zeppelin](images/zeppelin.png)
 
@@ -177,7 +185,7 @@ Language, font, text size, look, animated wave, start animation, list view, auto
 | --- | --- |
 | The Vita stops or restarts while starting | Turn it on holding **L**, open the app, *Vita plugins > Restore the previous config.txt* |
 | You do not know which plugin it is | With Tai Zeppelin installed, look at *Vita plugins > Tai Zeppelin* |
-| L does not help | The cause may be in `boot_config.txt`. Hold **Triangle** at start if EmergencyMount is installed, or use Safe Mode |
+| L does not help | The cause may be in `boot_config.txt`. Open Tai Zeppelin and use *Files* or *Memory and SD* > USB, or Safe Mode |
 | Safe Mode | Console off, then hold **R + PS + power** for 5 seconds. Do not format the memory card unless you have a copy |
 | Install stops at 99% with `0x80870005` | Fixed in 3.0.0-beta.3. Use the latest VPK |
 | A plugin cannot be downloaded | Check Wi-Fi. A few files are only on Brewology and their links can stop working. Nothing is written to the config when a download fails |

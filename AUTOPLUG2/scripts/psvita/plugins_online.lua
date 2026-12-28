@@ -88,33 +88,16 @@ function psvita_plugins_online()
 	if #failed > 0 then os.message(T("HUB_BATCH_SKIPPED").."\n"..table.concat(failed, "\n")) end
 
 	table.sort(changes, function (a,b) return string.lower(a.obj.name)<string.lower(b.obj.name) end)
-	local maxim, y1 = 10, 85
-	local scroll = newScroll(changes, maxim)
-	buttons.interval(10,6)
-	while true do
-		ui.press()
-		ps_button()
-		if back then back:blit(0,0) end
-		motion.draw()
-
-		ui.bar(55)
-		screen.print(480,20,LANGUAGE["MENU_TITLE_PLUGINS_ONLINE"].." ("..#changes..")",1.0,ui.text,0x0,__ACENTER)
-		local y = y1
-		for i=scroll.ini, scroll.lim do
-			if i == scroll.sel then ui.row(17,y-12,925,40,true) end
-			local obj = changes[i].obj
-			screen.print(30,y,plugin_title(obj).." "..(obj.v or ""),1.0,ui.text,0x0,__ALEFT,640)
-			local label = changes[i].new and LANGUAGE["LANG_FILE_NEW"] or (updated[obj.KEY] and LANGUAGE["STRING_INSTALLED"] or LANGUAGE["LANG_FILE_UPDATE"])
-			screen.print(935,y,label,1.0,ui.cyan,0x0,__ARIGHT)
-			y += 40
+	ui.menu(LANGUAGE["MENU_TITLE_PLUGINS_ONLINE"], function ()
+		local items = {}
+		for i=1, #changes do
+			local obj, new = changes[i].obj, changes[i].new
+			local label, tint = LANGUAGE["LANG_FILE_UPDATE"], ui.magenta
+			if new then label, tint = LANGUAGE["LANG_FILE_NEW"], ui.cyan
+			elseif updated[obj.KEY] then label, tint = T("HUB_STATE_ON"), ui.green
+			elseif plugin_state(obj) != "off" then label = T("RT_TO_UPDATE") end
+			items[i] = { text = plugin_title(obj).."  "..(obj.v or ""), desc = plugin_day(obj) != "" and plugin_day(obj).."  -  "..(obj.desc or "") or obj.desc, value = label, chip = tint, funct = function () plugin_info(obj) end }
 		end
-		draw_keys({ {scancel, T("STRING_BACK")} },10,516)
-		screen.flip()
-
-		if buttons.up or buttons.analogly < -60 then scroll:up() end
-		if buttons.down or buttons.analogly > 60 then scroll:down() end
-		if buttons.start then exit_bye_bye() end
-		if ui.cancel() then break end
-		vol_mp3()
-	end
+		return items
+	end, { right = tostring(#changes) })
 end

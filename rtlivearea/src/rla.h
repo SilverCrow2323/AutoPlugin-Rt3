@@ -7,7 +7,7 @@
 extern "C" {
 #endif
 
-#define RLA_VERSION "2.1.1"
+#define RLA_VERSION "2.2.0"
 #define DIR "ur0:data/rtlivearea"
 #define CONFIG_PATH DIR "/config.txt"
 #define LOG_PATH DIR "/log.txt"
@@ -17,6 +17,8 @@ extern "C" {
 #define APPS_PATH DIR "/apps.txt"     // Sony's apps, written by the home screen for Settings
 #define PAGE_PATH DIR "/page.rco"     // our own page, written from what is in the plugin
 #define PAGING_PATH DIR "/paging"     // there while that page is opened: if the Vita stops there, the next start does without
+#define STATUS_PATH DIR "/status.txt" // how the pictures are doing, in words, for the page in Settings
+#define VERSION_PATH DIR "/version"   // the one that started last: a new one gets a clean try
 #define OPEN_PATH DIR "/open"         // an app Settings wants open
 #define BOARD_PATH DIR "/desk.txt"   // the dashboards
 #define ICONS_DIR DIR "/icons"
@@ -25,7 +27,8 @@ extern "C" {
 // ---- config.c ----
 enum { VIEW_VITA, VIEW_LABELS, VIEW_TIDY, VIEW_LIST2, VIEW_LIST1, VIEW_HERO, VIEW_HONEY, VIEW_RING,
 	VIEW_CROSS, VIEW_FLOW, VIEW_WHEEL, VIEW_DOCK, VIEW_CLOCK, VIEW_STAIRS, VIEW_EDGES, VIEW_WAVE,
-	VIEW_STRIP, VIEW_CARDS, VIEW_TILES, VIEW_SHELVES, VIEW_BROWSER, VIEW_COUNT };
+	VIEW_STRIP, VIEW_CARDS, VIEW_TILES, VIEW_SHELVES, VIEW_BROWSER, VIEW_COUNT,
+	VIEW_PACK = VIEW_COUNT }; // the Vita's own places, without the holes of the hidden apps
 #define PAGE_VIEWS 10
 #define TITLE_SIZE 25
 #define CONFIG_TEXT 3072
@@ -49,6 +52,8 @@ typedef struct {
 	int shade, tall, glass, music, launch, power, day, q1, q2, q3, q4;    // the panel from above
 	int news, feed1, feed2, feed3, feed4, feed5, feed6, feed7, feed8, feed9, feed10, feed11, feed12, feed13, feed14;                   // Vita Discover
 	int o_color, intro; // OSDPS2; the animation and the sound a style starts with
+	int p_layout, p_widget, p_hide, combo_on; // Preferences: the parts that are in use
+	int w1, w2, w3, w4; // the corners of the Vita's own home screen: CORNER_
 	int auto_news, auto_info; // AutoPlugin Rt downloads them by itself when it is open
 	int page[PAGE_VIEWS]; // 0 as the others, else a view + 1
 	char title[PAGE_VIEWS][TITLE_SIZE];
@@ -56,6 +61,7 @@ typedef struct {
 	char app[SHADE_APPS][ID_SIZE]; // the panel's own, "" where free
 	char launcher[ID_SIZE]; // the app in place of the home screen
 } Config;
+enum { CORNER_NONE, CORNER_CLOCK, CORNER_DATE, CORNER_BATTERY, CORNER_SPACE, CORNER_COUNT };
 typedef struct { const char *key; int offset, most; } Field;
 int style_next(int style, int step); // round the styles that can change while the home screen is there
 extern const Field FIELDS[];
@@ -120,8 +126,8 @@ int utf8_to_16(const char *s, int len, uint16_t *out, int most);
 // ---- image.c: an app's icon, cut to a shape ----
 #define ICON_SIDE 128 // the largest taken
 #define IMAGE_WORK (96 * 1024 + (ICON_SIDE * 4 + 1) * ICON_SIDE + 1024)
-#define TILE_SIDE 96  // a square one, without see-through points: two bytes each on the console
-#define ROUND_SIDE 72 // the others: four
+#define TILE_SIDE 80  // of a square one. Four bytes a point on the console, like every picture there that is known to work
+#define ROUND_SIDE 72 // of the others
 #define TILE_FILE (57 + 780 + 268 + (TILE_SIDE + 1) * TILE_SIDE + 11 + 12 + 12)
 #define GIM_SIDE 80
 #define GIM_FILE 7632
@@ -129,12 +135,13 @@ int utf8_to_16(const char *s, int len, uint16_t *out, int most);
 int image_tile(uint8_t *work, int file, int shape, uint8_t *png); // TILE_FILE
 int image_panel(int w, int h, float radius, const uint8_t colour[4], uint8_t *png); // a plain one with round corners
 // A large picture (pic0.png), read a piece at a time, made w x h, fading into colour at the left and below
-int image_wide(ReadAt read, void *file, uint8_t *work, int w, int h, const uint8_t colour[3], uint16_t *out); // 1, 0 if it can't be done
-#define WIDE_W 256
-#define WIDE_H 145
+int image_wide(ReadAt read, void *file, uint8_t *work, int w, int h, const uint8_t colour[3], uint32_t *out); // 1, 0 if it can't be done
+#define WIDE_W 192
+#define WIDE_H 108
 int image_light(uint8_t *png);
 int image_glyph(int glyph, const uint8_t colour[3], uint8_t *png);              // one of ours, 32 x 32
 int image_gim(uint8_t *work, int file, uint8_t *gim);             // GIM_FILE, for Settings
+int image_symbol(int glyph, uint8_t r, uint8_t g, uint8_t b, uint8_t *gim); // one of ours, the same way
 
 enum { G_MUTE, G_AWAKE, G_TORCH, G_NEWS, G_GEAR, G_PLAY, G_MOON, G_CAMERA, G_PAUSE, G_PREV, G_NEXT, G_RESTART, G_POWER, G_VOLUME, G_SUN, G_PLUS, G_CLOSE,
 	G_PAD, G_NOTE, G_FILM, G_GLOBE, G_TOOLS, G_BOX, G_STYLE, G_DOWN, G_COUNT };
@@ -170,7 +177,7 @@ uint32_t minutes_of(int year, int month, int day, int hour, int minute);
 typedef struct { char id[ID_SIZE], version[8], year[5], line[64], text[640]; } Info;
 void info_read(Info *i, const char *id, const uint8_t *sfo, int size, const char *text, int len);
 // One at a time: the home screen asks, the worker thread answers
-typedef struct { volatile int state; char id[ID_SIZE]; bool art; Info info; bool has_art; uint16_t px[WIDE_W * WIDE_H]; uint8_t back[3]; } Card;
+typedef struct { volatile int state; char id[ID_SIZE]; bool art; Info info; bool has_art; uint32_t px[WIDE_W * WIDE_H]; uint8_t back[3]; } Card;
 extern Card card;
 
 // ---- rco.c: Settings' own pictures, and ours ----
@@ -203,6 +210,9 @@ bool row_belongs(const char *id, int style);    // false: a row of a style that 
 extern int apps_count;
 extern AppId apps[APPS_MAX];
 extern bool apps_icons; // Settings has our pictures of them
+#define SYMBOLS 14
+extern const struct Symbol { char id[ID_SIZE]; uint8_t glyph, r, g, b; } SYMBOL[SYMBOLS]; // and of our pages: tex_rla_<id>
+extern char pictures_said[200]; // STATUS_PATH
 void apps_load(const char *text, int len);
 extern int text_language; // 0 English, 1 Italian
 const char *text_for(const char *id);           // NULL if the id isn't ours
@@ -218,6 +228,7 @@ typedef struct { uint32_t buttons; int engram; bool engram_places; int hour, min
 	int dir; bool ok, back, touch, covered; float tx, ty;
 	int battery; bool charging; int free_mb, total_mb; } Input; // dir: D-pad or left stick. tx, ty: from the middle of the screen, y up
 void home_frame(Config *c, const Names *names, uint32_t names_gen, const Input *in);
+void corners_frame(const Config *c, const Input *in, bool on); // widgets.c
 void home_release(void); // before Engram, or before home_frame: the bubbles as the others left them
 extern int home_config_changed; // the buttons changed the view: save it
 extern bool home_showing;       // the home screen is in front
@@ -263,8 +274,10 @@ extern char board_text[4096];
 extern volatile int board_changed;
 // One icon at a time goes to the worker thread and comes back as a PNG
 enum { JOB_NONE, JOB_ASKED, JOB_DONE, JOB_FAILED };
-typedef struct { volatile int state; char path[64]; int shape, size; uint8_t png[TILE_FILE]; } Job;
+typedef struct { volatile int state; char path[64], id[ID_SIZE]; int shape, size; uint8_t png[TILE_FILE]; } Job;
 extern Job job;
+typedef struct { int asked, made, unread, no_room, pool, free_kb; unsigned code; } Pictures; // pool: 1 our page's, 2 one we made, 3 only SceShell's
+extern Pictures pics;
 
 // ---- glue.cpp (Paf), or tests/host.c ----
 enum { BUSY_POS = 1, BUSY_SCALE = 2, BUSY_COLOR = 4 };
@@ -306,9 +319,10 @@ bool w_reuse(Widget *w, uint32_t key); // the picture kept under that key, if th
 bool w_keep(Widget *w, uint32_t key, const uint8_t *png, int size);
 bool w_picture(Widget *w, const uint8_t *png, int size); // one of image.c's; NULL: none
 bool w_full(Widget *w, const uint32_t *px, int width, int height); // 8 bits each: red first
-bool w_wide(Widget *w, const uint16_t *px, int width, int height); // 5 bits blue, 6 green, 5 red
 void w_font(Widget *w, int family, int len); // after its text
 Widget *w_new(Widget *parent, const char *type, uint32_t id, uint32_t style);
+void *paf_memory(unsigned size); // from the heap SceShell shares with Paf
+void *take_memory(const char *name, int size, int *block);
 void log_line(const char *fmt, ...) __attribute__((format(printf, 1, 2)));
 
 #ifdef __cplusplus

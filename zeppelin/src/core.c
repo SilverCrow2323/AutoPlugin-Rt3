@@ -1,10 +1,12 @@
 // Tai Zeppelin - config.txt, log of the plugins, what to skip. MIT licence.
 #include "zep.h"
 #include "strings.h"
+#include "clash.h"
 
 Config cfg;
 Log prev, view;
 char text[TEXT_MAX], text2[TEXT_MAX];
+Options opt = { B_SQUARE, B_R | B_SQUARE, 0, 20 };
 int skip_mode, ux0_choice, lang, prev2_done, tui;
 
 int str_len(const char *s) { int n = 0; while (s[n]) n++; return n; }
@@ -62,8 +64,66 @@ static int starts(const char *s, const char *what) {
 	return 1;
 }
 
+// ---- settings.txt: graphic, text (buttons), ux0, wait
+static const struct { unsigned b; const char *id, *nice; } KEY[] = { { B_SQUARE, "square", "Square" }, { B_TRI, "triangle", "Triangle" }, { B_O, "circle", "Circle" }, { B_X, "cross", "Cross" },
+	{ B_UP, "up", "Up" }, { B_DOWN, "down", "Down" }, { B_LEFT, "left", "Left" }, { B_RIGHT, "right", "Right" }, { B_SELECT, "select", "Select" }, { B_START, "start", "Start" }, { B_R, "r", "R" } };
+static const unsigned CHOICES[] = { B_SQUARE, B_TRI, B_O, B_X, B_UP, B_DOWN, B_LEFT, B_RIGHT, B_SELECT, B_START, B_R, B_R | B_SQUARE, B_R | B_TRI, B_R | B_O, B_R | B_X, B_R | B_UP, B_R | B_DOWN, B_R | B_LEFT, B_R | B_RIGHT, 0 };
+#define KEYS ((int)(sizeof KEY / sizeof *KEY))
+#define CHOICE_COUNT ((int)(sizeof CHOICES / sizeof *CHOICES))
+static const char *const UX0_ID[UX0_COUNT] = { "auto", "card", "internal", "sd2vita", "usb" };
+void keys_name(unsigned keys, char *out, int max, int nice) {
+	int n = 0;
+	out[0] = 0;
+	if (!keys) { put(out, 0, max, "off"); return; }
+	if (keys & B_R && keys != B_R) n = put(out, n, max, nice ? "R + " : "r+"), keys &= ~B_R;
+	for (int i = 0; i < KEYS; i++) if (KEY[i].b == keys) put(out, n, max, nice ? KEY[i].nice : KEY[i].id);
+}
+static unsigned keys_read(const char *s, unsigned old) {
+	char b[24];
+	for (int i = 0; i < CHOICE_COUNT; i++) { keys_name(CHOICES[i], b, sizeof b, 0); if (str_same(b, s)) return CHOICES[i]; }
+	return old;
+}
+unsigned keys_next(unsigned now, unsigned other, int way) {
+	int at = 0;
+	for (int i = 0; i < CHOICE_COUNT; i++) if (CHOICES[i] == now) at = i;
+	do at = (at + way + CHOICE_COUNT) % CHOICE_COUNT; while (CHOICES[at] == other);      // so both can never be off
+	return CHOICES[at];
+}
+int keys_which(unsigned held) {        // all the buttons of a menu; the one that asks for more of them wins
+	int g = opt.graphic && (held & opt.graphic) == opt.graphic, t = opt.text && (held & opt.text) == opt.text;
+	if (g && t) return (opt.text & opt.graphic) == opt.graphic ? 2 : 1;
+	return g ? 1 : t ? 2 : 0;
+}
+static void options_read(void) {
+	char b[256], key[12], value[24];
+	int n = io_read(DIR "settings.txt", b, sizeof b - 1);
+	for (int i = 0; i < n;) {
+		int k = 0, v = 0;
+		for (; i < n && b[i] != '=' && b[i] != '\n'; i++) if (b[i] > ' ' && k < 11) key[k++] = b[i];
+		key[k] = 0;
+		if (i < n && b[i] == '=') for (i++; i < n && b[i] != '\n'; i++) if (b[i] > ' ' && v < 23) value[v++] = b[i];
+		value[v] = 0;
+		i++;
+		if (str_same(key, "graphic")) opt.graphic = keys_read(value, opt.graphic);
+		else if (str_same(key, "text")) opt.text = keys_read(value, opt.text);
+		else if (str_same(key, "ux0")) { for (int u = 0; u < UX0_COUNT; u++) if (str_same(value, UX0_ID[u])) opt.ux0 = u; }
+		else if (str_same(key, "wait") && v) { const char *p = value; int s = get_int(&p); if (!*p && s <= 120) opt.wait = s; }
+	}
+	if (opt.graphic == opt.text) { opt.graphic = B_SQUARE; opt.text = B_R | B_SQUARE; }
+	ux0_choice = opt.ux0;
+}
+int settings_write(void) {
+	char b[160], k[24];
+	int n = put(b, 0, sizeof b, "graphic=");
+	keys_name(opt.graphic, k, sizeof k, 0); n = put(b, n, sizeof b, k); n = put(b, n, sizeof b, "\ntext=");
+	keys_name(opt.text, k, sizeof k, 0); n = put(b, n, sizeof b, k); n = put(b, n, sizeof b, "\nux0=");
+	n = put(b, n, sizeof b, UX0_ID[opt.ux0]); n = put(b, n, sizeof b, "\nwait="); n = put_int(b, n, sizeof b, opt.wait); n = put(b, n, sizeof b, "\n");
+	return io_write(DIR "settings.txt", b, n, 0);
+}
+
 void settings_read(void) {
 	char b[64];
+	options_read();
 	int n = io_read(DIR "lang.txt", b, sizeof b - 1);
 	lang = 0;
 	if (n < 2) return;
@@ -139,7 +199,7 @@ int config_save(void) {
 	for (int i = 0; i < n;) {
 		int turn = 0;
 		while (next < cfg.n && cfg.line[next].at < i) next++;
-		if (next < cfg.n && cfg.line[next].at == i && cfg.line[next].on != cfg.line[next].was) turn = cfg.line[next].on ? 1 : -1;
+		if (next < cfg.n && cfg.line[next].at == i && cfg.line[next].on != cfg.line[next].was && (cfg.line[next].on || !is_core(cfg.line[next].path))) turn = cfg.line[next].on ? 1 : -1;
 		if (turn < 0) { if (out + 1 >= TEXT_MAX) return -1; fresh[out++] = '#'; }
 		if (turn > 0) while (i < n && (text[i] == ' ' || text[i] == '\t' || text[i] == '#')) i++;
 		while (i < n) {
@@ -158,23 +218,34 @@ int config_save(void) {
 		return -1;
 	}
 	// what was turned off now must not load now either
+	config_again();
+	return 0;
+}
+void config_again(void) {
 	static char skipped[LINES][PATH_LEN];
 	int k = 0;
 	for (int i = 0; i < cfg.n; i++) if (cfg.line[i].skip || (cfg.line[i].was && !cfg.line[i].on)) copy(skipped[k++], cfg.line[i].path, PATH_LEN);
 	config_read();
 	for (int i = 0; i < k; i++) skip_path(skipped[i]);
-	return 0;
 }
 
 // ---- log: "> id K path" before a load, "= id result start" after it, "DONE" when the console has started
 void log_read(Log *l, const char *path) {
+	char hour[9] = "";
 	int n = io_read(path, text2, TEXT_MAX - 1);
+	l->day[0] = 0;
 	l->n = l->done = l->bad = 0; l->open = -1; l->exists = n > 0; l->mount[0] = 0;
 	if (n <= 0) return;
 	if (n >= TEXT_MAX) n = TEXT_MAX - 1;
 	text2[n] = 0;
 	for (const char *p = text2; *p;) {
 		if (starts(p, "DONE")) l->done = 1;
+		else if (starts(p, "D ") || starts(p, "T ")) {
+			char *to = *p == 'D' ? l->day : hour;
+			int most = *p == 'D' ? (int)sizeof l->day : (int)sizeof hour, k = 0;
+			for (p += 2; *p && *p != '\n' && k < most - 1;) to[k++] = *p++;
+			to[k] = 0;
+		}
 		else if (starts(p, "M ")) {
 			int k = 0;
 			for (p += 2; *p && *p != '\n' && k < (int)sizeof l->mount - 1;) l->mount[k++] = *p++;
@@ -182,6 +253,7 @@ void log_read(Log *l, const char *path) {
 		} else if ((*p == '>' || *p == '-') && p[1] == ' ' && l->n < LINES) {
 			Entry *e = &l->e[l->n];
 			int k = 0;
+			copy(e->hour, hour, sizeof e->hour);
 			e->skipped = e->ended = *p == '-'; e->ret = e->start = 0;
 			p += 2;
 			e->id = get_int(&p);
@@ -255,19 +327,25 @@ void log_name(char *out, int back) {
 	put(out, n, 48, ".txt");
 }
 void log_rotate(void) {
-	char a[48], b[48];
-	static const char head[] = "ZEPPELIN 1\n";
+	char a[48], b[48], head[48];
+	int size = put(head, 0, sizeof head, "ZEPPELIN 1\n");
+	plat_clock(b);
+	if (b[0]) size = put(head, put(head, put(head, size, sizeof head, "D "), sizeof head, b), sizeof head, "\n");
 	log_name(a, KEEP);
 	io_remove(a);
 	for (int i = KEEP - 1; i >= 0; i--) { log_name(a, i); log_name(b, i + 1); io_rename(a, b); }
 	log_name(a, 0);
 	io_remove(a);
-	io_write(a, head, sizeof head - 1, 0);
+	io_write(a, head, size, 0);
 }
 static void log_line(const char *s, int n) { io_write(DIR "boot.txt", s, n, 1); }
 void log_begin(int id, int kernel, const char *path) {
-	static char b[PATH_LEN + 24];
-	int skipped = id < 0, n = put(b, 0, sizeof b, skipped ? "- " : "> ");
+	static char b[PATH_LEN + 40];
+	char now[20];
+	int skipped = id < 0, n = 0;
+	plat_clock(now);
+	if (now[0]) n = put(b, put(b, put(b, 0, sizeof b, "T "), sizeof b, now + 11), sizeof b, "\n");
+	n = put(b, n, sizeof b, skipped ? "- " : "> ");
 	n = put_int(b, n, sizeof b, skipped ? 0 : id);
 	n = put(b, n, sizeof b, kernel ? " K " : " U ");
 	n = put(b, n, sizeof b - 1, path);
@@ -287,6 +365,65 @@ void log_note(const char *kind, const char *value) {
 	log_line(b, put(b, n, sizeof b, "\n"));
 }
 
+// ---- plugins that fight each other, and the two that hold up all the others
+int is_core(const char *path) {
+	const char *f = file_of(path);
+	return str_same(f, "henkaku.suprx") || str_same(f, "henkaku.skprx") || str_same(f, "taihen.skprx");
+}
+int clashes(uint8_t (*out)[2], int max) {
+	int n = 0;
+	for (int a = 0; a < cfg.n; a++) for (int b = a + 1; b < cfg.n; b++) {
+		const Line *x = &cfg.line[a], *y = &cfg.line[b];
+		int hit = 0;
+		if (!x->on || !y->on || n >= max) continue;
+		const char *f = file_of(x->path), *g = file_of(y->path);
+		if (str_same(f, g)) hit = str_same(x->section, y->section);                       // written twice in one section
+		else for (unsigned i = 0; !hit && i < sizeof CLASH / sizeof *CLASH; i++)
+			hit = (str_same(f, CLASH[i][0]) && str_same(g, CLASH[i][1])) || (str_same(g, CLASH[i][0]) && str_same(f, CLASH[i][1]));
+		if (hit) { out[n][0] = (uint8_t)a; out[n++][1] = (uint8_t)b; }
+	}
+	return n;
+}
+
+// ---- the SD card. The Vita wants exFAT from the first sector, and asks to format what it cannot mount
+int sd_judge(const uint8_t *s) {
+	static const char exfat[] = "EXFAT   ";
+	int same = 1;
+	for (int i = 0; i < 8; i++) same &= s[3 + i] == (uint8_t)exfat[i];
+	if (same) return s[106] & 2 ? SD_DIRTY : SD_GOOD;                                    // VolumeFlags: VolumeDirty
+	if (s[510] == 0x55 && s[511] == 0xAA && (s[3] != 'M' && s[3] != 'm') && (s[446] == 0 || s[446] == 0x80) && s[450]) return SD_PART;
+	return SD_OTHER;
+}
+
+// ---- the report that people read: numbered, with the hour, and under the plugins that failed the reason in italics
+void report_write(const Log *l, const char *path) {
+	static char row[PATH_LEN + 96];
+	uint8_t pair[16][2];
+	int n = put(row, 0, sizeof row, "TAI ZEPPELIN FRONTBERICHT\n");
+	n = put(row, put(row, n, sizeof row, l->day), sizeof row, "\n\n");
+	if (io_write(path, row, n, 0) < 0) return;
+	for (int i = 0; i < l->n; i++) {
+		const Entry *e = &l->e[i];
+		n = i < 9 ? put(row, 0, sizeof row, "  ") : i < 99 ? put(row, 0, sizeof row, " ") : 0;
+		n = put(row, put_int(row, n, sizeof row, i + 1), sizeof row, ". ");
+		if (e->hour[0]) n = put(row, put(row, n, sizeof row, e->hour), sizeof row, "  ");
+		n = put(row, put(row, n, sizeof row, e->path), sizeof row, "\n");
+		if (entry_bad(e) || !e->ended || e->skipped) {
+			char why[80];
+			entry_text(why, sizeof why, e);
+			n = put(row, put(row, put(row, n, sizeof row, "      *"), sizeof row, why), sizeof row, "*\n");
+		}
+		io_write(path, row, n, 1);
+	}
+	int k = clashes(pair, 16);
+	if (k) { n = put(row, 0, sizeof row, "\nKONFLIKTE\n"); io_write(path, row, n, 1); }
+	for (int i = 0; i < k; i++) {
+		n = put(row, put(row, 0, sizeof row, "  - "), sizeof row, file_of(cfg.line[pair[i][0]].path));
+		n = put(row, put(row, put(row, n, sizeof row, "  x  "), sizeof row, file_of(cfg.line[pair[i][1]].path)), sizeof row, "\n");
+		io_write(path, row, n, 1);
+	}
+}
+
 // ---- what to load
 static int storage_driver(const char *file) {
 	static const char *const names[] = { "storagemgr.skprx", "yamt.skprx", "yamt_helper.skprx", "yamt_kernel.skprx", "gamesd.skprx", "usbmc.skprx",
@@ -298,8 +435,8 @@ int must_skip(const char *path) {
 	const char *file = file_of(path);
 	for (int i = 0; i < cfg.n; i++) {
 		if (!str_same(cfg.line[i].path, path)) continue;
-		if (cfg.line[i].skip) return 1;
-		if (skip_mode == SKIP_NONE || str_same(file, "henkaku.suprx") || str_same(file, "henkaku.skprx")) return 0;
+		if (cfg.line[i].skip && !is_core(path)) return 1;
+		if (skip_mode == SKIP_NONE || is_core(path)) return 0;
 		return !(skip_mode == SKIP_KEEP && storage_driver(file));
 	}
 	return 0;

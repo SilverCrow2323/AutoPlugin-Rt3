@@ -27,6 +27,8 @@
 #define OVER_ID 0x524C4800u
 #define INTRO_LAYER 0x524C413Bu
 #define INTRO_ID 0x524C4C00u
+#define CORNER_LAYER 0x524C413Cu
+#define CORNER_ID 0x524C4D00u
 #define STYLE_QUICK_PLANE 0xE5AFF5EAu // styles of power_manage_plugin, as Engram (MIT) names them
 #define STYLE_QUICK_TEXT 0x5628B4F8u  // 32 px, bold, centred
 Widget *kid(Widget *w, uint32_t id);

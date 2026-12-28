@@ -26,7 +26,7 @@
 	paf_stub _ZN3paf5graph7SurfaceC1EPNS0_11SurfacePoolEii9ImageMode10ImageOrderiib, 0xA070D6A7, 0x7C8B2A63
 	paf_stub _ZN3paf5graph7Surface4CopyEiPKv10ImageOrderii, 0xA070D6A7, 0xE57728C4
 	paf_stub _ZN3paf5graph7Surface6AddRefEv, 0xA070D6A7, 0x29FC820B
-	paf_stub _ZN3paf5graph11SurfacePool7GetPoolEi, 0xA070D6A7, 0x0AED177D
+	paf_stub _ZN3paf5graph11SurfacePoolC1EPviPKcPKNS_6memory13HeapAllocator6OptionENS1_10MemoryTypeE, 0xA070D6A7, 0xEEC40427
 	paf_stub _ZN3paf5graph7Surface7ReleaseEv, 0xA070D6A7, 0x9FAF51CF
 	paf_stub _ZN3paf5gutil21GetDefaultSurfacePoolEv, 0xA070D6A7, 0xCDE30B64
 	.section .vitalink.fstubs.ScePafMisc,"ax",%progbits
@@ -47,4 +47,6 @@
 	paf_stub _ZN3paf2ui4Text18SetLayoutAttributeENS_5graph19TextLayoutAttributeEb, 0x073F8C68, 0x88AAD8BC
 	.section .vitalink.fstubs.ScePafStdc,"ax",%progbits
 	paf_stub _Znwj, 0xA7D28DAE, 0xFC5CD359
+	.section .vitalink.fstubs.SceGxm,"ax",%progbits
+	paf_stub sceGxmMapMemory, 0xF76B66BD, 0xC61E34FC
 	.section .note.GNU-stack,"",%progbits

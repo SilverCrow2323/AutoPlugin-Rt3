@@ -1,4 +1,4 @@
-# RtLiveArea 2.1
+# RtLiveArea 2.2
 
 ## 用途
 
@@ -43,6 +43,16 @@ Android、VitaFlix、PSVBBN、OSDPS2 各有一套，Vita 启动后播放一次�
 位于 Vita 设置的 **主题与背景 > Home Screen > Downloads**。*Automatic*：AutoPlugin Rt 打开时在后台获取新闻和游戏简介。*Now*：开关会打开 AutoPlugin Rt 并立即下载。没有 iTLS-Enso 也可以。
 
 位于 Vita 设置的 主题与背景 > Home Screen > Vita Discover。原有 14 个来源仍在，下方可添加六个自己的来源。 输入 RSS 或 Atom 源地址。清空即可删除。
+
+## 2.2
+
+- 应用图标改用其他主屏插件的绘制方式，偏好设置会显示已就绪的数量。
+- 在 Vita 设置中，选项按区段排列并带图标：Change Layout、LiveArea Widgets、Quick Panel、System Applications、Vita Discover、Preferences。在 Preferences 中可开关每个部分。
+- Vita 原生主屏上的小组件：时钟、日期、电量或剩余空间，每个角一个。
+- Quick Panel 跟随手指：从上边缘拖下，向上拖回即关闭。按住 PS 时还有三个开关：布局、小组件、隐藏的应用。
+- 隐藏的应用不留空位：本页其他气泡会补上，无需文件夹。
+
+在 PS Vita 1000（OLED）3.65 Ensō 上开发并测试。仍在开发中：本版新内容尚未在主机上验证。若 Vita 无法启动，请按住 L 开机。
 
 ## 注意
 

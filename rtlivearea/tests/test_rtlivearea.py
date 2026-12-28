@@ -4,13 +4,13 @@ import ctypes as C, hashlib, os, random, shutil, sqlite3, struct, subprocess, te
 HERE = os.path.dirname(os.path.abspath(__file__)); SRC = HERE + '/../src/'
 TMP = tempfile.mkdtemp(); SO = TMP + '/rla.so'
 subprocess.run(['cc', '-std=gnu17', '-g', '-O1', '-Wall', '-Wextra', '-Werror', '-Wno-missing-field-initializers', '-fno-builtin', '-fsanitize=undefined', '-fno-sanitize-recover', '-shared', '-fPIC',
-                HERE + '/host.c', *(SRC + f + '.c' for f in ('home', 'keep', 'intro', 'chime', 'desk', 'tiles', 'layout', 'names', 'config', 'text', 'image', 'rco', 'board', 'launcher', 'over', 'news', 'glyphs', 'show', 'back', 'info')), '-o', SO], check=True)
+                HERE + '/host.c', *(SRC + f + '.c' for f in ('home', 'keep', 'intro', 'chime', 'desk', 'tiles', 'widgets', 'layout', 'names', 'config', 'text', 'image', 'rco', 'board', 'launcher', 'over', 'news', 'glyphs', 'show', 'back', 'info')), '-o', SO], check=True)
 VIEWS = ['vita', 'labels', 'tidy', 'list2', 'list1', 'hero', 'honey', 'ring', 'cross', 'flow', 'wheel', 'dock', 'clock', 'stairs', 'edges', 'wave', 'strip', 'cards', 'tiles', 'shelves', 'browser']
 CAPTIONS = ('honey', 'ring', 'flow', 'dock', 'clock', 'edges', 'wave')
 FOLLOW = VIEWS[8:12] + VIEWS[16:]
 GRID = [(-229, 158), (0, 158), (229, 158), (-336, 4), (-112, 4), (112, 4), (336, 4), (-229, -150), (0, -150), (229, -150)]
 SELECT, L, R = 1, 0x100, 0x200
-KEYS = ('view', 'size', 'labels', 'text', 'color', 'zoom', 'dim', 'dots', 'combo', 'pages', 'shape', 'sort', 'style', 'menu', 'a_pages', 'a_shape', 'a_size', 'a_labels', 'a_text', 'a_color', 'a_back', 'a_font', 'f_accent', 'f_art', 'f_info', 'f_size', 'f_font', 'b_color', 'b_lights', 'b_start', 'b_info', 'b_font', 'shade', 'tall', 'glass', 'music', 'launch', 'power', 'day', 'q1', 'q2', 'q3', 'q4', 'news', 'feed1', 'feed2', 'feed3', 'feed4', 'feed5', 'feed6', 'feed7', 'feed8', 'feed9', 'feed10', 'feed11', 'feed12', 'feed13', 'feed14', 'o_color', 'intro', 'auto_news', 'auto_info')
+KEYS = ('view', 'size', 'labels', 'text', 'color', 'zoom', 'dim', 'dots', 'combo', 'pages', 'shape', 'sort', 'style', 'menu', 'a_pages', 'a_shape', 'a_size', 'a_labels', 'a_text', 'a_color', 'a_back', 'a_font', 'f_accent', 'f_art', 'f_info', 'f_size', 'f_font', 'b_color', 'b_lights', 'b_start', 'b_info', 'b_font', 'shade', 'tall', 'glass', 'music', 'launch', 'power', 'day', 'q1', 'q2', 'q3', 'q4', 'news', 'feed1', 'feed2', 'feed3', 'feed4', 'feed5', 'feed6', 'feed7', 'feed8', 'feed9', 'feed10', 'feed11', 'feed12', 'feed13', 'feed14', 'o_color', 'intro', 'p_layout', 'p_widget', 'p_hide', 'combo_on', 'w1', 'w2', 'w3', 'w4', 'auto_news', 'auto_info')
 class Config(C.Structure): _fields_ = [(n, C.c_int) for n in KEYS] + [('page', C.c_int * 10), ('title', (C.c_char * 25) * 10), ('hide', (C.c_char * 10) * 40), ('app', (C.c_char * 10) * 6), ('launcher', C.c_char * 10)]
 class Input(C.Structure): _fields_ = [('buttons', C.c_uint32), ('engram', C.c_int), ('engram_places', C.c_bool)] + [(n, C.c_int) for n in ('hour', 'minute', 'day', 'month', 'year')] + [('stop', C.c_bool), ('stick_l', C.c_int), ('stick_r', C.c_int), ('dir', C.c_int), ('ok', C.c_bool), ('back', C.c_bool), ('touch', C.c_bool), ('covered', C.c_bool), ('tx', C.c_float), ('ty', C.c_float)] + [('battery', C.c_int), ('charging', C.c_bool), ('free_mb', C.c_int), ('total_mb', C.c_int)]
 class Place(C.Structure): _fields_ = [(n, C.c_float) for n in 'xysa']
@@ -64,7 +64,7 @@ class Home:
         for i, slots in enumerate(pages):
             s.page.append(n(s.plane, 2, 0, -512 * i, 960)); s.inner.append(n(s.page[i], 3, 0, 0, 960)); s.own.append(n(s.inner[i], 0xC6063E76, 0, 0, 960))
             s.b.append({k: n(s.own[i], 10 + k, *GRID[k], 138) for k in slots})
-        s.mine = n(None, 0x4DC5A72A, 0, 0, 0) if own else None; s.lib.h_page(s.mine); s.lib.h_root(s.root); s.cfg = Config(view=VIEWS.index(view), size=1, labels=1, text=1, combo=1, style=1, a_shape=2, a_size=1, a_labels=1, a_text=1, f_art=1, f_info=1, f_size=1, b_lights=1, b_info=1); s.input = Input(hour=9, minute=5, day=3, month=12, year=2026, dir=-1)
+        s.mine = n(None, 0x4DC5A72A, 0, 0, 0) if own else None; s.lib.h_page(s.mine); s.lib.h_root(s.root); s.cfg = Config(view=VIEWS.index(view), size=1, labels=1, text=1, combo=1, combo_on=1, p_layout=1, p_widget=1, p_hide=1, style=1, a_shape=2, a_size=1, a_labels=1, a_text=1, f_art=1, f_info=1, f_size=1, b_lights=1, b_info=1); s.input = Input(hour=9, minute=5, day=3, month=12, year=2026, dir=-1)
         for k, v in cfg.items(): setattr(s.cfg, k, v)
         s.names = Names(); s.gen = 1
         if names:
@@ -82,8 +82,8 @@ class Home:
                 for page, own in zip(s.page, s.own): s.lib.h_engram(own, s.lib.h_get(s.plane, 1) + s.lib.h_get(page, 1))
             s.input.covered = s.input.covered or s.lib.over_up(); s.lib.home_frame(s.cfg, s.names, s.gen, s.input); s.lib.over_frame(s.cfg, s.names, s.gen, s.input); s.lib.h_paf(); s.input.covered = s.front
             if s.lib.h_job():
-                job = C.addressof(C.c_char.in_dll(s.lib, 'job')); size = C.c_int.from_address(job + 72).value; k = C.c_int.in_dll(s.lib, 'tile_asked').value
-                if size: s.pictures[k] = C.string_at(job + 76, size)
+                job = C.addressof(C.c_char.in_dll(s.lib, 'job')); size = C.c_int.from_address(job + 84).value; k = C.c_int.in_dll(s.lib, 'tile_asked').value
+                if size: s.pictures[k] = C.string_at(job + 88, size)
         return s
     def view(s, name): s.cfg.view = VIEWS.index(name); return s
     def at(s, w): return tuple(round(s.lib.h_get(w, k), 2) for k in range(3))
@@ -224,7 +224,7 @@ class Tests(unittest.TestCase):
             open(TMP + '/d.db', 'wb').write(d); lib.h_load(n, (TMP + '/d.db').encode()); s.assertLessEqual(n.count, 400)
     def test_config(s):
         lib = library(); c = Config(); out = C.create_string_buffer(3072); lib.config_defaults(C.byref(c)); on = {k: getattr(c, k) for k in KEYS if getattr(c, k)}
-        s.assertEqual(on, dict(size=1, labels=1, text=1, zoom=1, combo=1, menu=1, intro=1, a_pages=1, a_shape=2, a_size=1, a_labels=1, a_text=1, a_back=1, f_art=1, f_info=1, f_size=1, b_lights=1, b_info=1, shade=1, glass=1, music=1, launch=1, power=1, day=1, q1=1, q2=2, q3=3, q4=4, auto_news=1, auto_info=1, news=1, feed1=1, feed7=1, feed8=1, feed10=1))
+        s.assertEqual(on, dict(size=1, labels=1, text=1, zoom=1, combo=1, menu=1, intro=1, p_layout=1, p_widget=1, p_hide=1, combo_on=1, a_pages=1, a_shape=2, a_size=1, a_labels=1, a_text=1, a_back=1, f_art=1, f_info=1, f_size=1, b_lights=1, b_info=1, shade=1, glass=1, music=1, launch=1, power=1, day=1, q1=1, q2=2, q3=3, q4=4, auto_news=1, auto_info=1, news=1, feed1=1, feed7=1, feed8=1, feed10=1))
         t = '# mine\r\n view = list1 \r\nsize=2\nanim=\nzzz\nstyle=4\na_font=8\nq1=5\ncombo=0\nf_accent=9\na_size=2\npage3 = ring\ntitle1= Giochi PSP \ntitle10=Città lontanissima è bella\nhide=NPXS10002\nhide=NPXS10015\nhide=short\nshape=2\nlauncher=VITASHELL\napp2=PCSE00001'.encode()
         lib.config_parse(C.byref(c), t, len(t)); n = lib.config_print(C.byref(c), out, 3072); v = out.value.decode(); s.assertEqual(n, len(out.value))
         s.assertTrue(v.startswith('style=4\nmenu=1\n')); s.assertTrue(v.endswith('title1=Giochi PSP\ntitle10=Città lontanissima è b\nhide=NPXS10002\napp2=PCSE00001\nlauncher=VITASHELL\n'), v); s.assertIn('\na_size=2\n', v)
@@ -330,12 +330,14 @@ class Tests(unittest.TestCase):
         style = [(e.getAttribute('value'), lib.text_for(e.getAttribute('title').encode()).decode()) for e in d.getElementsByTagName('list')[0].getElementsByTagName('list_item')]
         s.assertEqual(style, [('0', 'Quella della Vita'), ('2', 'Android'), ('3', 'VitaFlix'), ('4', 'PSVBBN'), ('7', 'OSDPS2'), ('6', 'Custom LiveArea')])
         # only the page of the style in use has its rows, the others say why
-        pages = [e for e in d.documentElement.childNodes if e.tagName == 'setting_list']; s.assertEqual([lib.text_for(e.getAttribute('title').encode()).decode() for e in pages][:7], ['Android Area', 'VitaFlix', 'PSVBBN', 'OSDPS2', 'Custom LiveArea', 'Vita Discover', 'Scaricamenti'])
+        sub = lambda e: [x for x in e.childNodes if x.tagName == 'setting_list']; name = lambda e: lib.text_for(e.getAttribute('title').encode()).decode(); top = sub(d.documentElement)
+        s.assertEqual([name(e) for e in top], ['Cambio layout', 'Widget LiveArea', 'Quick Panel', 'Vita Discover', 'Preferenze']); pages = sub(top[0]); s.assertEqual([name(e) for e in pages], ['Android Area', 'VitaFlix', 'PSVBBN', 'OSDPS2', 'Custom LiveArea']); s.assertEqual([name(e) for e in sub(top[3])], ['Scaricamenti'])
+        s.assertEqual([e.getAttribute('id') for e in top[1].childNodes], ['rla_n_widget', 'rla_w1', 'rla_w2', 'rla_w3', 'rla_w4']); s.assertEqual(top[4].lastChild.getAttribute('id'), 'rla_n_state')
         for style in (0, 2, 3, 4, 6, 7):
             C.c_int.in_dll(lib, 'style_now').value = style
             for k, e in enumerate(pages):
-                first, *rows = e.childNodes; mine = k > 4 or (2, 3, 4, 7, 6)[k] == style
-                if k < 5: s.assertEqual(first.tagName, 'label'); s.assertTrue(lib.row_belongs(first.getAttribute('id').encode(), style)); s.assertEqual('Non è lo stile' in lib.text_for(first.getAttribute('title').encode()).decode(), not mine)
+                first, *rows = e.childNodes; mine = (2, 3, 4, 7, 6)[k] == style
+                s.assertEqual(first.tagName, 'label'); s.assertTrue(lib.row_belongs(first.getAttribute('id').encode(), style)); s.assertEqual('Non è lo stile' in lib.text_for(first.getAttribute('title').encode()).decode(), not mine)
                 for r in rows: s.assertEqual(lib.row_belongs(r.getAttribute('id').encode(), style), mine, (style, r.getAttribute('id')))
             s.assertTrue(lib.row_belongs(b'rla_style', style)); s.assertTrue(lib.row_belongs(b'msg_x', style)); s.assertTrue(lib.row_belongs(None, style))
     def test_place_in_theme_and_background(s):
@@ -508,7 +510,7 @@ class More(unittest.TestCase):
     def test_reads_pngs(s):
         lib = library()
         for kind, depth, w in ((3, 8, 128), (3, 4, 128), (3, 2, 100), (3, 1, 128), (2, 8, 128), (6, 8, 128), (3, 8, 88)):
-            data, lines, pal = png(w, w, kind, depth, filters=True); side, colours, px = unpng(tile(lib, data, 1)); s.assertEqual(side, 96)
+            data, lines, pal = png(w, w, kind, depth, filters=True); side, colours, px = unpng(tile(lib, data, 1)); s.assertEqual(side, 80)
             if w == 88 and kind == 3:
                 bad = sum(sum(abs(a - b) for a, b in zip(colours[px[y][x]][:3], pal[lines[y][x] * 3:lines[y][x] * 3 + 3])) for y in range(0)) or 0
             s.assertTrue(all(colours[v][3] == 255 for l in px for v in l), (kind, depth))
@@ -594,11 +596,17 @@ class More(unittest.TestCase):
         order = (C.c_uint16 * 400)(); c = Config(); k = lib.names_apps(C.byref(n), C.byref(c), order, 400); t = [n.list[i] for i in order[:k]]; s.assertEqual([''.join(map(chr, a.text[:a.len])) for a in t], ['B', 'Set', 'C', 'In 1', 'In 2'])
         out = C.create_string_buffer(64); lib.name_icon(C.byref(n), C.byref(t[1]), out, 64); s.assertEqual(out.value, b'vs0:app/NPXS10015/icon0.png'); lib.name_icon(C.byref(n), C.byref(t[3]), out, 64); s.assertEqual(out.value, b'ur0:appmeta/PCSF00001/icon0.png')
         lib.config_hide(C.byref(c), b'NPXS10009', True); s.assertEqual(lib.names_apps(C.byref(n), C.byref(c), order, 400), 4)
+    def test_hidden_bubbles_leave_no_hole(s):
+        h = More().pictured(); h.cfg.style = 0; h.cfg.view = 0; h.cfg.shape = 0; h.run(60); own = h.own[h.front_page if hasattr(h, 'front_page') else 0]; kids = [h.lib.h_kid(own, i) for i in range(10)]; was = [(h.lib.h_get(w, 0), h.lib.h_get(w, 1)) for w in kids]
+        s.assertTrue(h.lib.config_hide(C.byref(h.cfg), b'PCSE00001', True)); h.run(120); now = [(round(h.lib.h_get(w, 0)), round(h.lib.h_get(w, 1))) for w in kids]; gone = [i for i, w in enumerate(kids) if h.lib.h_get(w, 3) < .1]; s.assertEqual(len(gone), 1, now); g = gone[0]
+        s.assertEqual([now[i] for i in range(10) if i != g], [tuple(round(v) for v in p) for p in was[:9]]); h.lib.config_hide(C.byref(h.cfg), b'PCSE00001', False); h.run(120); s.assertEqual([(round(h.lib.h_get(w, 0)), round(h.lib.h_get(w, 1))) for w in kids], [tuple(round(v) for v in p) for p in was])
     def test_official_applications(s):
         import xml.dom.minidom as X; lib = library(); out = C.create_string_buffer(1 << 17); t = 'NPXS10003 Browser\nNPXS10015 Impostazioni\nbad\nNPXS10009 Musica è\n'.encode(); lib.apps_load(t, len(t)); lib.settings_rows(out, 1 << 17)
         d = X.parseString('<a>' + out.value.decode() + '</a>'); ids = [e.getAttribute('id') for e in d.getElementsByTagName('*') if e.getAttribute('id')]; s.assertEqual(len(ids), len(set(ids))); keys = [e.getAttribute('key').split('/')[-1] for e in d.getElementsByTagName('toggle_switch')]
-        s.assertTrue({'openNPXS10003', 'hideNPXS10003', 'openNPXS10015', 'hideNPXS10009'} <= set(keys)); s.assertNotIn('hideNPXS10015', keys); s.assertEqual(lib.text_for(b'rla_a_NPXS10009').decode(), 'Musica è'); s.assertEqual(lib.text_for(b'rla_s_apps'), b'Official Applications')
-        C.c_bool.in_dll(lib, 'apps_icons').value = True; lib.settings_rows(out, 1 << 17); s.assertIn(b'icon="tex_rla_NPXS10003"', out.value)
+        s.assertTrue({'openNPXS10003', 'hideNPXS10003', 'openNPXS10015', 'hideNPXS10009'} <= set(keys)); s.assertNotIn('hideNPXS10015', keys); s.assertEqual(lib.text_for(b'rla_a_NPXS10009').decode(), 'Musica è'); s.assertEqual(lib.text_for(b'rla_s_apps'), b'System Applications')
+        C.c_bool.in_dll(lib, 'apps_icons').value = True; lib.settings_rows(out, 1 << 17); s.assertIn(b'icon="tex_rla_NPXS10003"', out.value); s.assertNotIn(b'tex_spanner', out.value)
+        import re; made = {bytes(m) for m in re.findall(rb'tex_rla_(i_\w+)', out.value)}; table = (C.c_char * (14 * 14)).in_dll(lib, 'SYMBOL').raw; known = {table[i * 14:i * 14 + 10].split(b'\0')[0] for i in range(14)}; s.assertEqual(made, known)
+        gim = C.create_string_buffer(7632); s.assertEqual(lib.image_symbol(4, 90, 100, 115, gim), 7632); s.assertEqual(gim.raw[:4], b'MIG.'); s.assertEqual(gim.raw[0x80], 64); s.assertGreater(len(set(gim.raw[0x80:0x80 + 6400])), 8)
     def test_settings_icons(s):
         """A file like Settings' own goes in, with two pictures; it comes out with ours after them"""
         lib = library(); H = lambda t: int.from_bytes(hashlib.sha1(t.encode()).digest()[:4], 'big'); s.assertEqual(lib.name_hash(b'tex_system'), 0x7D17AB35); s.assertEqual(lib.name_hash(b'tex_rla_NPXS10003'), H('tex_rla_NPXS10003'))
@@ -717,13 +725,13 @@ class Show(unittest.TestCase):
         r = random.Random(2)
         for _ in range(500): b = bytearray(sfo[:r.randrange(len(sfo))]); [b.__setitem__(r.randrange(len(b)), r.randrange(256)) for _ in range(4) if b]; lib.info_read(C.byref(i), b'PCSE00120', bytes(b), len(b), text, r.randrange(-1, len(text)))
     def test_large_picture(s):
-        import io; lib = library(); READ = C.CFUNCTYPE(C.c_int, C.c_void_p, C.c_uint32, C.c_void_p, C.c_int); work = (C.c_uint32 * (WORK // 4 + 1))(); out = (C.c_uint16 * (256 * 145))(); dark = (C.c_uint8 * 3)(20, 20, 20)
+        import io; lib = library(); READ = C.CFUNCTYPE(C.c_int, C.c_void_p, C.c_uint32, C.c_void_p, C.c_int); work = (C.c_uint32 * (WORK // 4 + 1))(); out = (C.c_uint32 * (192 * 108))(); dark = (C.c_uint8 * 3)(20, 20, 20)
         def go(d):
             def rd(f, at, o, n): b = d[at:at + n]; C.memmove(o, b, len(b)); return len(b)
-            return lib.image_wide(READ(rd), None, work, 256, 145, dark, out)
+            return lib.image_wide(READ(rd), None, work, 192, 108, dark, out)
         for w, h, kind, depth in ((960, 544, 3, 8), (840, 500, 6, 8), (960, 544, 2, 8), (960, 544, 3, 4)):
-            s.assertEqual(go(png(w, h, kind, depth, filters=True)[0]), 1); p = out[144 * 256]; s.assertLess(abs((p & 31) * 8 - 20), 12)
-        white = png(960, 544, 2, data=[b'\xff' * 2880] * 544)[0]; s.assertEqual(go(white), 1); s.assertEqual(out[10 * 256 + 250], 0xFFFF); s.assertLess(out[10 * 256] & 31, 5)
+            s.assertEqual(go(png(w, h, kind, depth, filters=True)[0]), 1); p = out[107 * 192]; s.assertLess(abs((p & 255) - 20), 12)
+        white = png(960, 544, 2, data=[b'\xff' * 2880] * 544)[0]; s.assertEqual(go(white), 1); s.assertEqual(out[10 * 192 + 188], 0xFFFFFFFF); s.assertLess(out[10 * 192] & 255, 40)
         d = png(960, 544, 3, filters=True)[0]; r = random.Random(3); s.assertEqual(go(b''), 0); s.assertEqual(go(d[:len(d) // 2]), 0)
         for _ in range(12): b = bytearray(d[:r.randrange(100, len(d))]); [b.__setitem__(r.randrange(len(b)), r.randrange(256)) for _ in range(3)]; go(bytes(b))
 
@@ -832,6 +840,19 @@ class Over(unittest.TestCase):
         s.finger(h, (0, -240), (0, -150), (0, 0)); h.run(60); s.assertNotIn('Standby', s.seen(h)); s.finger(h, (0, 40), (0, 120), (0, 200)); h.run(60); s.assertFalse(h.lib.over_up())
         s.finger(h, (0, 100), (0, 0), (0, -100)); h.run(30); s.assertFalse(h.lib.over_up())  # a scroll of the page is a scroll of the page
         s.finger(h, (0, 265), (100, 262), (200, 250)); s.assertFalse(h.lib.over_up())
+    def test_it_follows_the_finger(s):
+        h = s.home(); glass = lambda: h.at(h.lib.h_kid(h.named(0x524C4137), 0))[1]
+        def move(*path):
+            for y in path: h.input.touch, h.input.tx, h.input.ty = True, 0, y; h.run(2)
+        move(260, 240, 200, 172); a = glass(); h.run(40); s.assertEqual(glass(), a); move(120); s.assertAlmostEqual(a - glass(), 52, delta=1); move(60); h.input.touch = False; h.run(60); s.assertTrue(h.lib.over_up()); s.assertNotIn('Standby', s.seen(h))
+        move(50, 80, 110); b = glass(); h.run(40); s.assertEqual(glass(), b); h.input.touch = False; h.run(60); s.assertFalse(h.lib.over_up())  # drawn back up
+        move(260, 240, 200); h.input.touch = False; h.run(60); s.assertFalse(h.lib.over_up())  # let go too early
+        move(260, 200, 0, -100); h.input.touch = False; h.run(60); s.assertIn('Standby', s.seen(h))  # all the way
+    def test_switches_in_the_quick_menu(s):
+        h = s.home(); h.cfg.menu = 1; h.lib.h_menu(h.lib.h_new(None, 0xE83F6AF0, 0, 0, 960)); h.run(20)
+        for y, name in ((-44, 'p_layout'), (40, 'p_widget'), (124, 'p_hide')):
+            for want in (0, 1): C.c_int.in_dll(h.lib, 'home_config_changed').value = 0; s.finger(h, (-428, y)); s.assertEqual(getattr(h.cfg, name), want, name); s.assertEqual(C.c_int.in_dll(h.lib, 'home_config_changed').value, 1)
+        s.assertFalse(h.lib.over_up()); s.finger(h, (-428, -212)); h.run(40); s.assertTrue(h.lib.over_up())
     def test_keys_and_bars(s):
         h = s.open(s.home()); s.tap(h, OK); s.assertEqual(s.asked(h), [('awake', 1)]); s.go(h, 1); s.go(h, 3); s.assertEqual(h.sys.bright, 55); s.assertEqual(s.asked(h), [('bright', 55)]); s.tap(h, OK); s.go(h, 2); s.assertEqual(s.asked(h), [('volume', 11)])
         s.finger(h, (-198, 84)); s.assertEqual(h.sys.bright, 50); s.finger(h, (258, 84), (900, 84)); s.assertEqual(h.sys.volume, 30); s.asked(h)

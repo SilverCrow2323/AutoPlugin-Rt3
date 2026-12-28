@@ -1,4 +1,4 @@
-# RtLiveArea 2.1
+# RtLiveArea 2.2
 
 ## À quoi ça sert
 
@@ -43,6 +43,16 @@ Android, VitaFlix, PSVBBN et OSDPS2 ont les leurs, une seule fois après le dém
 Dans les Paramètres de la Vita : **Thème et arrière-plan > Home Screen > Downloads**. *Automatic* : AutoPlugin Rt récupère les actualités et les descriptions en arrière-plan quand il est ouvert. *Now* : l'interrupteur ouvre AutoPlugin Rt, qui les télécharge aussitôt. Même sans iTLS-Enso.
 
 Dans les Paramètres de la Vita : Thème et arrière-plan > Home Screen > Vita Discover. Les 14 sources sont toujours là ; en dessous, six places pour les tiennes. Saisis l'adresse d'un flux RSS ou Atom. Pour en retirer une, efface le texte.
+
+## 2.2
+
+- Les icônes des applications sont dessinées autrement, comme dans les autres plugins d'accueil, et Préférences dit combien sont prêtes.
+- Dans les Paramètres de la Vita, les options sont en sections, chacune avec son icône : Change Layout, LiveArea Widgets, Quick Panel, System Applications, Vita Discover, Preferences. Dans Preferences, chaque partie s'active ou se coupe.
+- Widgets sur l'accueil de la Vita : horloge, jour, batterie ou espace libre, un par coin.
+- Le Quick Panel suit le doigt : fais-le glisser du bord haut, et vers le haut pour le fermer. En maintenant PS, il y a aussi trois interrupteurs : layouts, widgets, applis cachées.
+- Les applis cachées ne laissent pas de trou : les autres bulles se rapprochent. Pas besoin de dossiers.
+
+Fait et testé sur PS Vita 1000 (OLED), 3.65 Ensō. Encore en développement : les nouveautés doivent encore être essayées sur la console. Si la Vita ne démarre pas, allume-la en maintenant L.
 
 ## Attention
 

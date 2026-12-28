@@ -37,6 +37,11 @@ files.delete("ux0:data/AUTOPLUGRT/updates/news.txt")
 PLUGINS_PORT = channel.new("PLUGINS_PORT")
 cont_global = atomic.new(0)
 PLUGINS_PORT:push(cont_global)
+NET_BACK, NET_FRONT = atomic.new(0), atomic.new(0)	-- who is using the network: see scripts/net.lua
+channel.new("NET_BACK"):push(NET_BACK)	-- one box each: the order cannot be mistaken
+channel.new("NET_FRONT"):push(NET_FRONT)
+dofile("scripts/net.lua")
+net_guard(NET_FRONT,NET_BACK)
 THIDS = thread.new("scripts/thread/thread_plugins.lua")
 
 if files.exists("ux0:/app/ONEUPDATE") then
@@ -64,6 +69,7 @@ end
 dofile("addons/motion.lua")
 dofile("scripts/commons.lua")
 dofile("scripts/report.lua")
+rt_trail_start()
 dofile("scripts/scroll.lua")
 dofile("scripts/ui.lua")
 os.message, os.dialog = ui.message, ui.dialog	-- the engine's own windows let long texts out
@@ -167,7 +173,7 @@ pcall(livearea_job)
 if ini.read(__PATH_INI,"WARNING","hide","0") != "1" then
 	warning_page()
 end
-lab_ask()
+first_page()
 news_start()
 
 care_start()

@@ -208,6 +208,7 @@ function ui.bar(h)
 end
 
 function ui.header(title, right)
+	if rt_trail then rt_trail(title) end
 	ui.back()
 	ui.bar(44)
 	local rw = right and math.min(screen.textwidth(right,0.85),420) or 0
@@ -221,6 +222,7 @@ end
 
 -- Home page: the logo in the middle, what it runs on at the sides
 function ui.home_header(left, right)
+	if rt_trail then rt_trail("Home") end
 	ui.main = true
 	ui.back()
 	ui.main = false
@@ -319,7 +321,7 @@ function ui.led(x, y, state)
 		draw.circle(x,y,4,ui.panel,20)
 		return
 	end
-	local tint = (state == "on" and ui.green) or (state == "idle" and ui.yellow) or ui.orange
+	local tint = (state == "on" and ui.green) or (state == "idle" and ui.red) or ui.orange
 	draw.circle(x,y,9,tint:a(60),24)
 	draw.circle(x,y,6,tint,24)
 	draw.circle(x-2,y-2,2,color.white:a(170),12)
@@ -340,17 +342,22 @@ function ui.up() return buttons.up or buttons.analogly < -60 end
 function ui.down() return buttons.down or buttons.analogly > 60 end
 -- The back button counts when it is pressed, not while it stays down: the press that closes a page must not
 -- close the one below too. ui.press: the buttons, ui.read: the same for the pages with the PS button
-local down, was_down = false, false
+local down, was_down, used = false, false, false
 function ui.press()
 	buttons.read()
 	local h = buttons.held
-	was_down, down = down, h and (h.circle or h.cross) and true or false
+	was_down, down, used = down, h and (h.circle or h.cross) and true or false, false
 end
 function ui.read()
 	ui.press()
 	ps_button()
 end
-function ui.cancel() return buttons.cancel and not (was_down and down) end
+-- and one press answers once: a page that closes gives the control back in the same turn, and the one below asks too
+function ui.cancel()
+	if used or not buttons.cancel or (was_down and down) then return false end
+	used = true
+	return true
+end
 
 -- What there is to do, for the percentage of the waiting box: ui.step(done, total, text) before each part,
 -- ui.step() at the end. The progress of a download counts inside its part.
@@ -571,10 +578,59 @@ end
 
 -- ON or OFF, the same everywhere. x: its right side, y: its middle
 function ui.switch(x, y, on)
-	draw.fillrect(x-58,y-12,58,24,on and ui.sel or ui.panel)
-	draw.rect(x-58,y-12,58,24,on and ui.cyan or ui.line)
-	draw.fillrect(on and x-14 or x-55,y-9,11,18,on and ui.cyan or ui.dim)
-	screen.print(on and x-36 or x-21,y-8,on and "ON" or "OFF",0.75,on and ui.cyan or ui.dim,0x0,__ACENTER)
+	local tint = on and ui.green or ui.red
+	draw.fillrect(x-58,y-12,58,24,on and color.new(16,84,44) or color.new(84,22,32))
+	draw.rect(x-58,y-12,58,24,tint)
+	draw.fillrect(on and x-14 or x-55,y-9,11,18,tint)
+	screen.print(on and x-36 or x-21,y-8,on and "ON" or "OFF",0.75,color.white,0x0,__ACENTER)
+end
+
+-- A bar from the least to the most, with - and + at its ends and the number beside it. When it goes below zero it
+-- fills from the middle. x: its right side, y: its middle
+function ui.slider(x, y, bar, tint, on)
+	local from, to, now = bar[1], bar[2], bar[3]
+	local x1, w = x-262, 200
+	local function at(v) return x1+math.floor(w*(v-from)/(to-from)) end
+	local zero = from < 0 and at(0) or x1
+	screen.print(x1-16,y-10,"-",1.0,on and ui.text or ui.dim,0x0,__ACENTER)
+	screen.print(x1+w+16,y-10,"+",1.0,on and ui.text or ui.dim,0x0,__ACENTER)
+	draw.fillrect(x1,y-4,w,8,ui.sel)
+	local a, b = math.min(zero,at(now)), math.max(zero,at(now))
+	if b > a then draw.fillrect(a,y-4,b-a,8,tint) end
+	if from < 0 then draw.fillrect(zero-1,y-9,2,18,ui.dim) end
+	draw.fillrect(at(now)-4,y-10,8,20,on and color.white or tint)
+	screen.print(x,y-9,(from < 0 and now > 0 and "+" or "")..now,0.85,on and ui.text or ui.dim,0x0,__ARIGHT)
+end
+
+-- The words that say how something is, each with its colour, the same in every page: green for what is there and works,
+-- red for off, orange for half there, magenta for what waits for an update, grey for what is not there
+local STATE = { HUB_STATE_ON = "green", HUB_STATE_ON_SHORT = "green", HUB_LINE_OFF = "red", HUB_STATE_PART = "orange", HUB_STATE_OFF = "dim", LANG_FILE_UPDATE = "magenta", LANG_FILE_NEW = "cyan" }
+function ui.state_of(text)
+	for key, tint in pairs(STATE) do if text == T(key) then return ui[tint] end end
+end
+-- A word in a box of its colour. x: its right side, y: the top of the word. Gives back how wide it is
+function ui.chip(x, y, text, size, tint, width)
+	text = tostring(text)
+	size = ui.fit(size or 0.8)
+	local w = math.min(screen.textwidth(text,size),(width or 200)-16)+16
+	local h = math.floor(22*size*ui.size/100)+6
+	draw.fillrect(x-w,y-4,w,h,color.new(6,12,24))
+	draw.rect(x-w,y-4,w,h,tint)
+	draw.fillrect(x-w,y-4,4,h,tint)
+	screen.print(x-7,y,text,size,tint == ui.dim and ui.text or tint,0x0,__ARIGHT,w-14)
+	return w
+end
+
+-- One of several: a ring, full for the one that is chosen. x, y: its middle
+function ui.radio(x, y, on)
+	draw.circle(x,y,8,on and ui.green or ui.dim,24)
+	draw.circle(x,y,6,color.new(8,14,30),24)
+	if on then draw.circle(x,y,4,ui.green,24) end
+end
+-- Any of several: a box with a mark
+function ui.check(x, y, on)
+	draw.rect(x-8,y-8,16,16,on and ui.green or ui.dim)
+	if on then draw.fillrect(x-5,y-5,10,10,ui.green) end
 end
 
 -- The stamp on what is still being tried, a little crooked. y: the middle of the line
@@ -593,11 +649,15 @@ end
 -- Generic menu. items: a table or a function that builds it, each { text, desc, value, funct } or { head, icon } for the title of a section
 -- Every entry has a line of its own description under the name; the whole of it is in the panel at the bottom
 local ROW = 54
-function ui.menu(title, items)
+-- opts: right (what the header says at its right), sel (the row to start from)
+-- of a row: square = { word, funct } the square button, say = what is wrong with it, in red in the place of desc
+function ui.menu(title, items, opts)
+	opts = opts or {}
 	local build = type(items) == "function" and items or function () return items end
 	local list = build()
 	local limit = 7
 	local scroll = newScroll(list,limit)
+	for _=2, opts.sel or 1 do scroll:down() end
 	buttons.interval(10,6)
 	local function icon_of(n) -- the one of its section
 		for i=n, 1, -1 do if list[i] and (list[i].icon or list[i].head) then return list[i].icon end end
@@ -622,7 +682,7 @@ function ui.menu(title, items)
 		else ui.wrap(x,475-lines*math.floor(21*size*ui.size/100+0.5)/2,text,size,ui.text,__ALEFT,924-x,2) end
 	end
 	local function paint()
-		ui.header(title, #list > limit*2 and "L / R" or nil)
+		ui.header(title, type(opts.right) == "function" and opts.right() or opts.right or #list > limit*2 and "L / R" or nil)
 		local y = 62
 		local x = list[1] and list[1].head and 66 or 40
 		for i=scroll.ini, scroll.lim do
@@ -632,9 +692,11 @@ function ui.menu(title, items)
 				ui.row(20,y,920,ROW-4,i == scroll.sel)
 				local vw = it.on != nil and 58 or it.value and math.min(screen.textwidth(tostring(it.value),0.9),360) or 0
 				if it.step and i == scroll.sel then vw += 40 end
+				if it.bar then vw = 330 end
 				local room = vw > 0 and 890-vw-x or 850
 				local name = it.text or ""
-				screen.print(x,y+(it.desc and 5 or 15),name,ui.fit(1.0),it.tint or ui.text,0x0,__ALEFT,room)
+				local under = it.say or it.desc
+				screen.print(x,y+(under and 5 or 15),name,ui.fit(1.0),it.tint or ui.text,0x0,__ALEFT,room)
 				if it.tag then -- a small label after the name
 					local tx = x+screen.textwidth(name,ui.fit(1.0))+14
 					local w = screen.textwidth(it.tag,ui.fit(0.6))+14
@@ -644,12 +706,15 @@ function ui.menu(title, items)
 					end
 				end
 				if it.dev then ui.dev(x+screen.textwidth(name,ui.fit(1.0))+10,y+15) end
-				if it.desc then screen.print(x,y+29,(tostring(it.desc):gsub("%s*\n%s*"," ")),ui.fit(0.75),ui.dim,0x0,__ALEFT,room) end
+				if under then screen.print(x+(it.say and 8 or 0),y+29,(tostring(under):gsub("%s*\n%s*"," ")),ui.fit(0.75),it.say and ui.red or ui.dim,0x0,__ALEFT,room) end
+				if it.say then draw.fillrect(x,y+30,3,14,ui.red) end
 				if it.on != nil then ui.switch(925,y+math.floor((ROW-4)/2),it.on)
+				elseif it.bar then ui.slider(925,y+math.floor((ROW-4)/2),it.bar,it.tint or ui.cyan,i == scroll.sel)
 				elseif it.step and i == scroll.sel then
 					screen.print(925,y+15,">",0.9,ui.magenta,0x0,__ARIGHT)
 					screen.print(905,y+15,tostring(it.value),0.9,ui.cyan,0x0,__ARIGHT,340)
 					screen.print(905-vw+20,y+15,"<",0.9,ui.magenta,0x0,__ARIGHT)
+				elseif it.value and (it.chip or ui.state_of(it.value)) then ui.chip(925,y+15,it.value,0.85,it.chip or ui.state_of(it.value),360)
 				elseif it.value then screen.print(925,y+15,tostring(it.value),0.9,ui.cyan,0x0,__ARIGHT,360) end
 			end
 			y += ROW
@@ -657,7 +722,10 @@ function ui.menu(title, items)
 		ui.scrollbar(62,limit*ROW,scroll,limit)
 		panel()
 		local it = list[scroll.sel]
-		ui.footer({ {scancel,T("STRING_BACK")}, {saccept,it and (it.step or it.on != nil) and T("RT_CHANGE") or T("RT_OPEN")} }, T("STRING_CLOSE"))
+		local keys = { {scancel,T("STRING_BACK")} }
+		if it and (it.funct or it.step) then keys[2] = {saccept,it.key or (it.step or it.on != nil) and T("RT_CHANGE") or T("RT_OPEN")} end
+		if it and it.square then keys[#keys+1] = {__SQUARE,it.square[1]} end
+		ui.footer(keys, T("STRING_CLOSE"))
 	end
 	-- L and R: the first entry of the section before or after
 	local function jump(step)
@@ -698,6 +766,14 @@ function ui.menu(title, items)
 			list = build()
 			scroll = newScroll(list,limit)
 			if lim <= #list then scroll.sel, scroll.ini, scroll.lim = sel, ini, lim scroll:settle() end
+			if #list == 0 then return end
+		elseif buttons.released.square and list[scroll.sel] and list[scroll.sel].square then
+			list[scroll.sel].square[2](list[scroll.sel])
+			local sel, ini, lim = scroll.sel, scroll.ini, scroll.lim
+			list = build()
+			scroll = newScroll(list,limit)
+			if lim <= #list then scroll.sel, scroll.ini, scroll.lim = sel, ini, lim scroll:settle() end
+			if #list == 0 then return end
 		end
 		vol_mp3()
 	end

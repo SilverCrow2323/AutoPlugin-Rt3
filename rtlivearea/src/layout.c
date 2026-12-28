@@ -25,7 +25,7 @@ int grid_slot(float x, float y) {
 void grid_pos(int slot, float *x, float *y) { *x = GRID[slot][0]; *y = GRID[slot][1]; }
 
 bool view_packs(int v) { return v != VIEW_VITA && v != VIEW_LABELS && v != VIEW_HONEY; }
-bool view_follows(int v) { return v == VIEW_CROSS || v == VIEW_FLOW || v == VIEW_WHEEL || v == VIEW_DOCK || v >= VIEW_STRIP; }
+bool view_follows(int v) { return v == VIEW_CROSS || v == VIEW_FLOW || v == VIEW_WHEEL || v == VIEW_DOCK || (v >= VIEW_STRIP && v < VIEW_COUNT); }
 
 bool view_across(int v) { return v == VIEW_FLOW || v == VIEW_DOCK || (v >= VIEW_STRIP && v <= VIEW_SHELVES); }
 
@@ -53,6 +53,7 @@ Place layout_place(const Config *c, int i, int n, int cur) {
 	if (n < 1) n = 1;
 	if (cur > n - 1) cur = n - 1; // a slot with nothing in it, past the last one
 	if (cur < 0) cur = 0;
+	if (c->view == VIEW_PACK) return p;
 	if (view_packs(c->view) && i > n - 1) i = n - 1;
 	switch (c->view) {
 	case VIEW_LABELS:

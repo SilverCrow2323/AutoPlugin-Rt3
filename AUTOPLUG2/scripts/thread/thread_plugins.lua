@@ -13,6 +13,9 @@ dofile("scripts/psvita/catalog.lua")
 
 PLUGINS_PORT = channel.new("PLUGINS_PORT")
 cont_global = PLUGINS_PORT:pop()
+NET_BACK, NET_FRONT = channel.new("NET_BACK"):pop(), channel.new("NET_FRONT"):pop()
+dofile("scripts/net.lua")
+net_guard(NET_BACK,NET_FRONT,true)
 cont_plugins = 0
 
 -- Newer versions of this app and of the apps it follows. The home page reads the answers when the .txt is there

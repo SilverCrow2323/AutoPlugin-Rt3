@@ -91,6 +91,8 @@ function menu_settings()
 			{ text = T("RT_ORDER"), desc = T("RT_ORDER_DESC"), value = order_name(), step = order_step },
 			{ text = T("RT_SET_LAB"), dev = true, desc = T("RT_SET_LAB_DESC"), on = lab_on(), funct = function () lab_set(not lab_on()) end },
 
+			{ text = T("RT_SET_OLD"), desc = T("RT_SET_OLD_DESC"), on = old_on(), funct = function () old_set(not old_on()) end },
+
 			{ head = T("RT_S_APP"), icon = ICON.system },
 			{ text = T("RT_SET_FIX"), desc = T("RT_SET_FIX_DESC"), on = __AUTO == 1, funct = function ()
 				__AUTO = 1 - __AUTO

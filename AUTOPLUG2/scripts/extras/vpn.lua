@@ -75,7 +75,10 @@ function vpn_menu()
 				os.message(T("RT_VPN_DONE",p.name))
 			end }
 		end
-		if #list == 0 then items[#items+1] = { text = T("RT_VPN_NONE"), desc = "ux0:"..PROFILES } end
+		-- the page where Proton makes a WireGuard profile, also with its free account
+		if #list == 0 then items[#items+1] = { text = T("RT_VPN_NONE"), value = "QR", desc = T("RT_VPN_NONE_DESC"), funct = function (_, from)
+			credits_card({ name = T("RT_VPN_GET"), role = "Proton VPN Free  -  WireGuard", text = T("RT_VPN_GET_TEXT"), link = "https://protonvpn.com/support/wireguard-configurations" }, from)
+		end } end
 		items[#items+1] = { head = T("RT_S_OPTIONS"), icon = ICON.options }
 		items[#items+1] = { text = T("RT_VPN_FREE"), desc = T("RT_VPN_FREE_DESC"), funct = function ()
 			if os.message(T("RT_VPN_FREE_DESC"),1) != 1 then return end

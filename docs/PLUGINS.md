@@ -4,18 +4,18 @@
 
 > Written by `scripts/release/make_docs.py`: do not edit it by hand.
 
-**269** PS Vita plugins, **32** PSP plugins for Adrenaline and **85** apps and installers. A plugin in this list may not suit
+**269** PS Vita plugins, **32** PSP plugins for Adrenaline and **86** apps and installers. A plugin in this list may not suit
 every firmware or model: the app checks the known limits and conflicts before it installs anything. *Older* means that a better version is in the list too.
 
 ## PS Vita
 
-- [Essentials](#essentials) (26)
+- [Essentials](#essentials) (25)
 - [Home screen](#home-screen) (46)
 - [Display](#display) (23)
 - [Performance](#performance) (24)
 - [Controls](#controls) (42)
 - [Network and USB](#network-and-usb) (34)
-- [Storage](#storage) (7)
+- [Storage](#storage) (8)
 - [Games](#games) (44)
 - [System](#system) (23)
 
@@ -27,7 +27,6 @@ every firmware or model: the app checks the known limits and conflicts before it
 | [Adrenaline by TheOfficialFloW (Fix double touch)](https://github.com/TheOfficialFloW/Adrenaline) | Allows you to run adrenaline with a single touch. Note: Adrenaline´s latest version must be installed | `adrenaline_kernel.skprx` |
 | [CapUnlocker by GrapheneCt](https://github.com/GrapheneCt/CapUnlocker) | Unlocks some non-game capabilities for PS Vita homebrew apps. | `CapUnlocker.skprx` |
 | [Download Enabler by TheOfficialFloW (VitaTweaks)](https://github.com/TheOfficialFloW/VitaTweaks) | Download files through your browser | `download_enabler.suprx` |
-| [EmergencyMount by teakhanirons](https://github.com/teakhanirons/EmergencyMount) | This plugin provides a brick protection for Vita. Simply hold triangle on boot and you will be presented with a menu to mount partitions (the same ones as Vitashell plus... | `EmergencyMount.skprx` |
 | [FdFix by TheOfficialFloW](https://github.com/TheOfficialFloW/FdFix) | This plugin fixes an issue in PS Vita homebrews where file descriptors are invalidated after suspend and resume. | `fd_fix.skprx` |
 | [FreePSM by Li](https://silica.codes/Li/freepsm) | Enables Debug PSM InAppPurchases in retail PSM Runtime | `FreePSM.suprx` |
 | [Kubridge by TheOfficialFloW/bythos14](https://github.com/bythos14/kubridge) | Kernel-user bridge module for PS Vita (Needed for ported MaxPayne game) | `kubridge.skprx` |
@@ -248,6 +247,7 @@ every firmware or model: the app checks the known limits and conflicts before it
 
 | Plugin | What it does | Files |
 | --- | --- | --- |
+| [EmergencyMount by teakhanirons](https://github.com/teakhanirons/EmergencyMount) *(older)* | This plugin provides a brick protection for Vita. Simply hold triangle on boot and you will be presented with a menu to mount partitions (the same ones as Vitashell plus... | `EmergencyMount.skprx` |
 | [IOStaging Vita by bythos14](https://github.com/psv-plugins-archive/IOStaging) *(older)* | Plugin to improve PS Vita sequential I/O speeds | `iostaging.skprx` |
 | [Turbo Storage by juanjsebgarcia](https://github.com/juanjsebgarcia/vita-turbo-storage) | Speeds up SD2Vita and official memory-card reads and writes. Requires kernel, Home screen and Settings modules; the QuickMenuReborn module is optional. | `storageturbo_kernel.skprx`, `storageturbo.suprx`, `storageturbo_settings.suprx` |
 | [usbmc by yifanlu](https://github.com/yifanlu/usbmc) | USB storage as Vita memory card | `usbmc.skprx` |
@@ -451,6 +451,7 @@ Downloaded from their authors when you choose them.
 | [VitaShell (Yoti)](https://github.com/RealYoti/VitaShell) | RealYoti | VitaShell is an alternative replacement of the PS Vita's LiveArea. It offers you a file manager, package installer, built-in FTP and much more. |
 | [VitaShell Enhanced](https://github.com/Zushikina-kun/VitaShellEnhanced) | Zushikina-kun | VitaShell with a better QR reader. It installs beside the normal one |
 | [VitaSSH](https://github.com/r3st1a/vitassh) | r3st1a | SSH terminal, with keyboard on screen |
+| [VitaTuner Installer](https://github.com/WolffsRoom/VitaTuner) | WolffsRoom | Installs an overlay with frame rate, frame times and clock profiles |
 | [VitaTweakBox](https://github.com/BMK-Studio/VitaTweakBox) | BMK-Studio | Many system tweaks in one app |
 | [VitaUSBStream](https://github.com/BMK-Studio/VitaUSBStream) | BMK-Studio | The Vita's picture and sound over USB, turned on and off from the app |
 | [VitDirStat](https://github.com/liambsulliva/vitdirstat) | liambsulliva | Shows what fills the memory, as a map |

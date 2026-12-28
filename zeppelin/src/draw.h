@@ -1,6 +1,7 @@
 // Tai Zeppelin - drawing on a picture of 960 x 544. MIT licence.
 // The file that includes this has `screen`, and the buttons' names from zep.h or bb.h.
 #pragma once
+#pragma GCC optimize("O2")
 #include "font.h"
 #define DRAW static __attribute__((unused))
 extern uint32_t *screen;
@@ -14,6 +15,7 @@ extern uint32_t *screen;
 #define C_CYAN RGB(28, 230, 186)
 #define C_MAGENTA RGB(236, 64, 160)
 #define C_RED RGB(255, 74, 88)
+#define C_GREEN RGB(80, 230, 120)
 #define C_AMBER RGB(255, 178, 60)
 #define C_PANEL RGB(9, 20, 36)
 #define C_LINE RGB(26, 58, 78)
@@ -29,7 +31,7 @@ DRAW void box(int x, int y, int w, int h, uint32_t c) {
 	if (y < 0) h += y, y = 0;
 	if (x + w > W) w = W - x;
 	if (y + h > H) h = H - y;
-	for (int j = 0; j < h; j++) for (int i = 0; i < w; i++) screen[(y + j) * W + x + i] = c;
+	for (int j = 0; j < h; j++) { uint32_t *p = screen + (y + j) * W + x; for (int i = 0; i < w; i++) *p++ = c; }
 }
 DRAW void frame_box(int x, int y, int w, int h, uint32_t fill, uint32_t line) {
 	box(x, y, w, h, fill);
@@ -61,6 +63,7 @@ DRAW int width(const Font *f, const char *s) {
 	while (*s) { s = next_char(s, &c); const Glyph *g = glyph(f, c); if (g) w += g->step; }
 	return w;
 }
+static int slant;                                                     // 1: italics
 // most: widest it can be, 0 = no limit. Longer texts end with ..
 DRAW int say(const Font *f, int x, int y, const char *s, uint32_t col, int most) {
 	int cut = most && width(f, s) > most, dots = cut ? width(f, "..") : 0, x0 = x;
@@ -71,7 +74,7 @@ DRAW int say(const Font *f, int x, int y, const char *s, uint32_t col, int most)
 		if (!g) { s = after; continue; }
 		if (cut && x + g->step - x0 > most - dots) { cut = 0; s = ".."; most = 0; continue; }
 		for (int j = 0, k = 0; j < g->h; j++) for (int i = 0; i < g->w; i++, k++) {
-			int a = f->px[g->at + k / 2] >> (k & 1 ? 0 : 4) & 15, px = x + g->x + i, py = y + g->y + j;
+			int a = f->px[g->at + k / 2] >> (k & 1 ? 0 : 4) & 15, px = x + g->x + i + (slant ? (f->line - g->y - j) / 5 : 0), py = y + g->y + j;
 			if (a && px >= 0 && px < W && py >= 0 && py < H) screen[py * W + px] = mix(screen[py * W + px], col, a);
 		}
 		x += g->step;
@@ -110,7 +113,8 @@ DRAW int wrap(const Font *f, int x, int y, const char *s, uint32_t col, int most
 DRAW void back_page(void) {
 	for (int y = 0; y < H; y++) {
 		uint32_t c = RGB(3 + y / 90, 7 + y / 45, 18 + y / 24);
-		for (int x = 0; x < W; x++) screen[y * W + x] = c;
+		uint32_t *p = screen + y * W;
+		for (int x = 0; x < W; x++) *p++ = c;
 	}
 	for (int y = 96; y < 500; y += 32) box(0, y, W, 1, RGB(7, 19, 33));
 	for (int x = 0; x < W; x += 48) box(x, 84, 1, 420, RGB(7, 19, 33));
@@ -122,6 +126,8 @@ DRAW int icon(int x, int y, int b) {
 	else if (b == B_SQUARE) { l = RGB(240, 130, 200); box(x + 6, y + 6, 12, 2, l); box(x + 6, y + 16, 12, 2, l); box(x + 6, y + 6, 2, 12, l); box(x + 16, y + 6, 2, 12, l); }
 	else if (b == B_O) {
 		for (int j = -7; j <= 7; j++) for (int i = -7; i <= 7; i++) { int d = i * i + j * j; if (d <= 46 && d >= 28) screen[(y + 12 + j) * W + x + 12 + i] = C_RED; }
-	} else say(&small, x + 12 - width(&small, b == B_L ? "L" : "R") / 2, y + 2, b == B_L ? "L" : "R", l, 0);
+	} else if (b == B_TRI) for (int j = 0; j < 12; j++) { l = RGB(110, 230, 180); int w = j / 2 + 1; if (j > 9) box(x + 12 - w, y + 5 + j, w * 2, 1, l); else { box(x + 11 - w, y + 5 + j, 2, 1, l); box(x + 11 + w, y + 5 + j, 2, 1, l); } }
+	else if (b == B_LEFT || b == B_RIGHT) for (int i = 0; i < 7; i++) box(b == B_LEFT ? x + 8 + i : x + 15 - i, y + 12 - i, 1, 2 * i + 1, l);
+	else say(&small, x + 12 - width(&small, b == B_L ? "L" : "R") / 2, y + 2, b == B_L ? "L" : "R", l, 0);
 	return x + 31;
 }

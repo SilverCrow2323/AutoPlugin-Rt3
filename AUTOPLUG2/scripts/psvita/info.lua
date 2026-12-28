@@ -25,7 +25,7 @@ end
 
 function state_text(state)
 	if state == "on" then return T("HUB_STATE_ON"), ui.green
-	elseif state == "idle" then return T("HUB_LINE_OFF"), ui.yellow
+	elseif state == "idle" then return T("HUB_LINE_OFF"), ui.red
 	elseif state == "part" then return T("HUB_STATE_PART"), ui.orange end
 	return T("HUB_STATE_OFF"), ui.dim
 end
@@ -495,6 +495,9 @@ local function make_plugin_rows(obj, screenshot)
 	end
 	pair(T("HUB_STATE"), (state_text(plugin_look(obj))), select(2,state_text(plugin_look(obj))))
 	if obj.v and obj.v != "" then pair(T("RT_I_VERSION"), obj.v) end
+	local day, said = plugin_day(obj)
+	if day != "" then pair(T(said), day) end
+	if obj.old then pair("", T("RT_OLD"), ui.amber) end
 	local lines = plugin_lines(obj)
 	for i=1, #lines do
 		local where = {}
@@ -707,10 +710,10 @@ function plugin_info(obj, from)
 		local room = w-116-side-16
 		local tr = obj.lab and room-ui.DEV-10 or room
 		ui.titled(x+112,y+14,title,ui.fit_width(title,1.5,tr),ui.text,room,obj.lab)
-		local line = (obj.v and obj.v != "" and obj.v.."   " or "")..plugin_author(obj)
+		local line = (obj.v and obj.v != "" and obj.v.."   " or "")..(plugin_day(obj) != "" and plugin_day(obj).."   " or "")..plugin_author(obj)
 		screen.print(x+112,y+50,line,0.95,ui.cyan,0x0,__ALEFT,room-190)
 		local state, tint = state_text(look)
-		screen.print(x+112+room,y+50,state,0.95,tint,0x0,__ARIGHT,180)
+		ui.chip(x+112+room,y+50,state,0.85,tint,180)
 		if url then screen.print(x+112,y+74,(url:gsub("^https://","")),0.8,ui.dim,0x0,__ALEFT,room) end
 		-- the parts, two in a row; when they are more than six the ones around the chosen one
 		local first = math.max(0,math.floor((sel-1)/2)-1)

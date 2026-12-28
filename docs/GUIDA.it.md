@@ -142,13 +142,21 @@ Notizie e descrizioni dei giochi: *Schermata principale > Scaricamenti*, sempre 
 
 ## SettingsDeploy
 
-**SettingsDeploy**: il menu di VitaDeploy come ultima voce delle Impostazioni della Vita. Quasi tutte le voci richiedono l'app VitaDeploy, che è tra le app. Quelle con ! possono cancellare una memoria o cambiare firmware, e chiedono prima di accendere un interruttore.
+**SettingsDeploy**: il menu di VitaDeploy come ultima voce delle Impostazioni della Vita. Altro firmware, Scarica app e memory card interna richiedono l'app VitaDeploy, che è tra le app; il resto funziona senza. Quelle con ! possono cancellare una memoria o cambiare firmware, e chiedono prima di accendere un interruttore.
 
 Testato e funzionante su PS Vita 1000 (OLED), 3.65 Ensō. Se la voce non compare, controlla le sue due righe in `config.txt` (`*NPXS10015`, `*NPXS10016`) e riavvia la Vita. È fatto per i firmware 3.60 e 3.65.
 
 ## Tai Zeppelin
 
 Un plugin fatto per quest'app. Funziona su PS Vita 1000, 3.65 Ensō. Tieni una copia di `config.txt` sul PC prima di installarlo. È in *Plugin Vita > Tai Zeppelin*.
+
+- All'avvio della Vita tieni premuto Quadrato per il menu grafico o R + Quadrato per quello testuale. In Opzioni, o in AutoPlugin, scegli altri tasti o spegni uno dei due.
+- File manager prima che partano i plugin: copia, sposta, rinomina, cancella, nuova cartella, leggi un testo. Sinistra e destra saltano una pagina in ogni elenco.
+- Memoria e SD fa quello che faceva EmergencyMount: le memorie come chiavetta USB sul PC. In più controlla la SD che la Vita vuole formattare e può tenerla come ux0: a ogni avvio.
+- Il rapporto di ogni avvio, TAI ZEPPELIN FRONTBERICHT, ha data e ora, elenco numerato, orario al secondo e percorso di ogni plugin, e il motivo sotto quelli che non sono andati.
+- Cerca i plugin che non dovrebbero stare insieme. henkaku non si può più spegnere per sbaglio.
+
+Fatto e testato su PS Vita 1000 (OLED), 3.65 Ensō. È ancora in fase di sviluppo: le novità di questa versione vanno ancora provate sulla console. Se la Vita non parte, accendila tenendo premuto L.
 
 ![Tai Zeppelin](images/zeppelin.png)
 
@@ -179,7 +187,7 @@ Lingua, font, dimensione del testo, stile, onda animata, animazione iniziale, vi
 | --- | --- |
 | La Vita si blocca o si riavvia all'accensione | Accendila tenendo premuto **L**, apri l'app e ripristina il `config.txt` precedente da *Plugin Vita* |
 | Non sai quale plugin è | Con Tai Zeppelin installato, guarda *Plugin Vita > Tai Zeppelin* |
-| L non basta | La causa può essere in `boot_config.txt`. Tieni premuto **Triangolo** all'avvio se hai EmergencyMount, oppure usa la Safe Mode |
+| L non basta | La causa può essere in `boot_config.txt`. Apri Tai Zeppelin e usa *File* o *Memoria e SD* > USB, oppure la Safe Mode |
 | Safe Mode | A console spenta tieni premuti **R + PS + accensione** per 5 secondi. Non formattare la memoria se non ne hai una copia |
 | L'installazione si ferma al 99% con `0x80870005` | Corretto nella 3.0.0-beta.3. Usa l'ultimo VPK |
 | Un plugin non si scarica | Controlla il Wi-Fi. Alcuni file sono solo su Brewology e i link possono smettere di funzionare. Se un download fallisce, il config non viene toccato |

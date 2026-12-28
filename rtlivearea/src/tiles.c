@@ -1,5 +1,5 @@
 // Pictures of our own, over the bubbles or on the page with all the apps: the app's icon cut to a shape.
-// They are 88 px, 8 bits a point, and 24 at most: SceShell has little memory for pictures to spare.
+// They are 80 px and 24 at most: SceShell has little memory for pictures to spare.
 #include "home.h"
 
 typedef struct { uint32_t key, used; bool shown, set, asked; } Tile; // key: which icon and shape
@@ -10,7 +10,9 @@ int tile_asked = -1; // which one is being made
 static int idle;
 static Widget *layer, *last_tile;
 static bool layer_failed, old_ones; // old_ones: on the page from before, with pictures nobody keeps count of
-static uint32_t now, bad[32]; // the icons that can't be shown
+static uint32_t now;
+static struct { uint32_t key, again; int tries; } bad[32]; // the icons that could not be shown: asked for again after a while, three times
+Pictures pics;
 static int bad_next;
 
 static uint32_t key_of(const Name *n, int shape) {
@@ -70,7 +72,7 @@ void tile_turn(const float *r) { // like the bubble under it, which Engram turns
 bool tile_show(int k, const Names *names, const Name *name, int shape, float x, float y, float s, float a) {
 	if (!layer || !name || !name->id[0] || !shape || home_no_pictures) return false;
 	uint32_t key = key_of(name, shape);
-	for (int i = 0; i < 32; i++) if (bad[i] == key) return false;
+	for (int i = 0; i < 32; i++) if (bad[i].key == key && (bad[i].tries > 2 || now < bad[i].again)) return false;
 	if (k < 0) { // the one that has it, else one that nobody has used for a frame
 		for (int i = 0; i < TILES && k < 0; i++) if (tiles[i].key == key && tiles[i].used != now) k = i;
 		for (int i = 0; i < TILES && k < 0; i++) if (!tiles[i].key) k = i;
@@ -89,7 +91,9 @@ bool tile_show(int k, const Names *names, const Name *name, int shape, float x, 
 	if (!t->set) {
 		if (!t->asked && job.state == JOB_NONE && !over_asked && tile_asked < 0) {
 			name_icon(names, name, job.path, sizeof job.path);
+			for (int i = 0; i < ID_SIZE; i++) job.id[i] = name->id[i];
 			job.shape = shape;
+			pics.asked++;
 			__sync_synchronize();
 			job.state = JOB_ASKED;
 			tile_asked = k;
@@ -114,10 +118,18 @@ void tiles_end(void) {
 		Widget *w = layer ? kid(layer, TILE_ID + (uint32_t)tile_asked) : 0;
 		bool ok = w && job.state == JOB_DONE && w_picture(w, job.png, job.size);
 		t->set = ok;
+		pics.made += ok;
 		if (!ok && w && job.state == JOB_DONE) { // no room: the ones nobody has seen for longest give theirs back
 			for (int i = 0; i < TILES; i++) if (tiles[i].set && !tiles[i].shown) { w_picture(kid(layer, TILE_ID + (uint32_t)i), 0, 0); tiles[i] = (Tile){0}; }
 			t->key = 0;
-		} else if (!ok) { bad[bad_next++ % 32] = t->key; t->key = 0; log_line("no picture from %s\n", job.path); }
+			pics.no_room++;
+		} else if (!ok) {
+			int b = 0;
+			while (b < 32 && bad[b].key != t->key) b++;
+			if (b == 32) { b = bad_next++ % 32; bad[b].tries = 0; }
+			bad[b].key = t->key; bad[b].tries++; bad[b].again = now + 600;
+			pics.unread++;
+			t->key = 0; log_line("no picture from %s\n", job.path); }
 		tile_asked = -1;
 		__sync_synchronize();
 		job.state = JOB_NONE;

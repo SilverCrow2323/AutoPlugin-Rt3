@@ -592,6 +592,19 @@ end
 
 -- opts: section (skips the game picker), app (true/false, nil asks), quiet, skip (files left out of config.txt)
 -- Returns true when the plugin is in config.txt
+-- The app of the author that installs this plugin: got if it is not here, then opened. It writes config.txt by itself,
+-- so nothing of ours is left waiting
+function installer_run(obj, title)
+	local a
+	for i=1, #apps do if apps[i].id == obj.installer then a = apps[i] end end
+	if not a or os.message(T("RT_ASK_INSTALLER", title), 1) != 1 then return false end
+	if not game.exists(a.id) then app_get(a) end
+	if not game.exists(a.id) or os.message(T("RT_LAUNCH", a.name), 1) != 1 then return false end
+	if change or ReloadConfig then tai.sync() end
+	game.launch(a.id)
+	return false
+end
+
 function plugins_installation(obj, opts)
 	opts = opts or {}
 	local title = plugin_title(obj)
@@ -636,7 +649,12 @@ function plugins_installation(obj, opts)
 
 	-- 1. files
 	local ok, bad = ensure_plugin_assets(obj)
-	if not ok then os.message(T("HUB_DOWNLOAD_FAILED", title, bad or "?")); return false end
+	if not ok then
+		-- its files are gone from where the author kept them, but there is an installer of his
+		if obj.installer and not opts.quiet and wlan.isconnected() then return installer_run(obj, title) end
+		os.message(T("HUB_DOWNLOAD_FAILED", title, bad or "?"))
+		return false
+	end
 
 	local cache, dir = plugin_cache(obj), path_tai..(obj.dir or "")
 	local function fail(file)

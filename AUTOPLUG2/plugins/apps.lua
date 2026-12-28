@@ -29,6 +29,7 @@ apps = {
 { name = "ViXEn Helper", author = "isage", id = "VXNH00001", cat = "PLUGIN", desc = "RT_APP_X_VIXENHELPER", repo = "isage/vixen-helper", latest = "VXHelper.vpk", url = "https://github.com/isage/vixen-helper/releases/download/v1.1/VXHelper.vpk", },
 { name = "VitaTweakBox", author = "BMK-Studio", id = "VTBX00001", cat = "PLUGIN", desc = "RT_APP_X_VITATWEAKBOX", repo = "BMK-Studio/VitaTweakBox", url = "https://github.com/BMK-Studio/VitaTweakBox/releases/download/3.1/VTBX00001-03.10-VitaTweakBox.vpk", },
 { name = "AdrenalineRA", author = "vhenwie", id = "PSPEMUCFW", lab = true, cat = "PLUGIN", desc = "RT_APP_X_ADRENALINERA", warn = "RT_APP_X_ADRRA_WARN", repo = "vhenwie/AdrenalineRA", url = "https://github.com/vhenwie/AdrenalineRA/releases/download/v1.0.1/AdrenalineRA-1.0.1.vpk", },
+{ name = "VitaTuner Installer", author = "WolffsRoom", id = "VTIN00001", lab = true, cat = "PLUGIN", desc = "RT_APP_X_VITATUNER", repo = "WolffsRoom/VitaTuner", url = "https://archive.org/download/psvitaalive-vitatuner-installer/vitatuner-installer%20v0.46.2.vpk", },
 { name = "Moonlight", author = "xyzz", id = "XYZZ00002", cat = "TOOL", desc = "RT_APP_MOONLIGHT", repo = "xyzz/vita-moonlight", latest = "moonlight.vpk", url = "https://github.com/xyzz/vita-moonlight/releases/latest/download/moonlight.vpk", },
 { name = "VitaSSH", author = "r3st1a", id = "VSSH00004", cat = "TOOL", desc = "RT_APP_SSH", repo = "r3st1a/vitassh", url = "https://github.com/r3st1a/vitassh/releases/download/v1.0.0/vitassh-1.0.0.vpk", },
 { name = "PSV Cleaner", author = "theheroGAC", id = "CLEAN0000", cat = "TOOL", desc = "RT_APP_CLEANER", repo = "theheroGAC/PSV-Cleaner", latest = "PSV_Cleaner.vpk", url = "https://github.com/theheroGAC/PSV-Cleaner/releases/download/1.18/PSV_Cleaner.vpk", },
@@ -75,6 +76,7 @@ apps = {
 { name = "Trophies Fixer", author = "Yoti", id = "TROPHYFIX", cat = "TOOL", desc = "RT_APP_X_TROPHIESFIXER", repo = "Yoti/psv_trophfix", latest = "trophies_fixer.vpk", url = "https://github.com/Yoti/psv_trophfix/releases/download/v1.1/trophies_fixer.vpk", },
 { name = "GCToolKit", author = "oestriot", id = "GCTK10000", cat = "TOOL", desc = "RT_APP_X_GCTOOLKIT", repo = "oestriot/GcToolKit", latest = "GcToolKit.vpk", url = "https://github.com/oestriot/GcToolKit/releases/download/v1.9/GcToolKit.vpk", },
 { name = "VitaDrive", author = "v-man92-commits", id = "VITADRIVE", lab = true, cat = "TOOL", desc = "RT_APP_X_VITADRIVE", repo = "v-man92-commits/VitaDrive", latest = "VitaDrive.vpk", url = "https://github.com/v-man92-commits/VitaDrive/releases/download/0.1/VitaDrive.vpk", },
+{ name = "FileManager", author = "WolffsRoom", id = "FILEMGR01", lab = true, cat = "TOOL", desc = "RT_APP_X_FILEMANAGER", warn = "RT_APP_X_FM_WARN", repo = "WolffsRoom/FileManager", url = "https://store.brewology.com/dl/29599/FILEMGR01-01.04-FileManager_brewology_com.vpk", },
 { name = "LiveArea Designer", author = "robin994", id = "LIVAREA01", cat = "DEV", desc = "RT_APP_X_LIVEAREADESIGNER", repo = "robin994/LiveAreaDesigner", latest = "LIVAREA01.vpk", url = "https://github.com/robin994/LiveAreaDesigner/releases/download/v1.31/LIVAREA01.vpk", },
 { name = "VitaJS", author = "AlphaSystemsPL", id = "VITAJS001", cat = "DEV", desc = "RT_APP_X_VITAJS", repo = "AlphaSystemsPL/PSVitaJS", url = "https://github.com/AlphaSystemsPL/PSVitaJS/releases/download/0.5.1/vitajs-0.5.1.vpk", },
 { name = "RepoHub", author = "robDevs", id = "REPOHUB01", cat = "DEV", desc = "RT_APP_X_REPOHUB", repo = "robDevs/RepoHub", latest = "RepoHub.vpk", url = "https://github.com/robDevs/RepoHub/releases/download/v0.15/RepoHub.vpk", },
@@ -86,7 +88,6 @@ apps = {
 { name = "NeoVitaDB Downloader", author = "robin994", id = "NEOVITADB", cat = "STORE", desc = "RT_APP_X_NEOVITADBDOWNLOADER", repo = "robin994/NeoVitaDB-Downloader", latest = "NeoVitaDB.vpk", url = "https://github.com/robin994/NeoVitaDB-Downloader/releases/download/v2.9.1/NeoVitaDB.vpk", },
 -- out: its version when this list was written, for when GitHub does not answer
 -- cat PREVIEW: the latest release or prerelease with a VPK, as soon as there is one. Nothing to change here then
-{ name = "Kodi for Vita", author = "SilverCrow2323 [SPDW Factory Lab]", id = "SPDWKODI1", lab = true, cat = "PREVIEW", desc = "RT_APP_KODI", warn = "RT_APP_KODI_WARN", repo = "SilverCrow2323/kodi-vita", url = "https://github.com/SilverCrow2323/kodi-vita/releases", },
-{ name = "FileManager", author = "WolffsRoom", id = "FILEMGR01", lab = true, cat = "PREVIEW", desc = "RT_APP_X_FILEMANAGER", warn = "RT_APP_X_FM_WARN", out = "v1.04-test", repo = "WolffsRoom/FileManager", url = "https://github.com/WolffsRoom/FileManager/releases", },
+{ name = "Kodi for Vita", author = "SilverCrow2323 [SPDW Factory Lab]", id = "SPDWKODI1", lab = true, top = true, cat = "PREVIEW", desc = "RT_APP_KODI", warn = "RT_APP_KODI_WARN", repo = "SilverCrow2323/kodi-vita", url = "https://github.com/SilverCrow2323/kodi-vita/releases", },
 
 }

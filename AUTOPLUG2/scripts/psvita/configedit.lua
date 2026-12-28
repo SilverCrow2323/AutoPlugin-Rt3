@@ -408,6 +408,7 @@ function config_items(items, part)
 	end
 	add{ head = T("RT_S_RECOVERY"), icon = ICON.recovery }
 	add{ text = T("RT_PS"), desc = T("RT_PS_DESC"), value = T(zeppelin_on() and "HUB_STATE_ON" or "HUB_STATE_OFF"), funct = zeppelin_menu }
+	add{ text = T("RT_ZK_REPORT"), desc = T("RT_ZK_REPORT_D"), funct = zeppelin_report }
 	add{ text = T("RT_VIEW_LAST"), desc = T("RT_VIEW_LAST_DESC"), funct = view_last }
 	add{ text = T("HUB_RESTORE"), desc = T("HUB_RESTORE_DESC"), funct = restore_config }
 	add{ text = T("MENU_EXTRAS_RESET_CONFIG"), desc = T("MENU_EXTRAS_INSTALL_DESC_RESET_CONFIG"), funct = reset_config }

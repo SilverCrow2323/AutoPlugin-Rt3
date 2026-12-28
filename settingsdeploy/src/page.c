@@ -12,8 +12,8 @@ typedef struct { int kind; const char *id, *title[2], *hint[2]; int value; } Row
 static const Row ROWS[] = {
 	{LIST, "main", SAME("VitaDeploy"), NONE, 0},
 	{BUTTON, "henkaku", {"Install HENkaku", "Installa HENkaku"}, {"Opens the browser at jailbreak.psp2.dev. With Enso the console already starts with HENkaku.", "Apre il browser su jailbreak.psp2.dev. Con Ensō la console parte già con HENkaku."}, DO_HENKAKU},
-	{BUTTON, "files", {"File Manager", "Gestore file"}, {"The one inside VitaDeploy.", "Quello dentro VitaDeploy."}, DO_FILES},
-	{BUTTON, "get", {"Get VitaDeploy", "Scarica VitaDeploy"}, {"Most entries are done by VitaDeploy, which has to be installed: it is among the tools of AutoPlugin Rt.", "Quasi tutte le voci le esegue VitaDeploy, che dev'essere installato: è tra gli strumenti di AutoPlugin Rt."}, DO_GET},
+	{BUTTON, "files", {"File Manager", "Gestore file"}, {"VitaShell. Without it, the one inside VitaDeploy.", "VitaShell. Se manca, quello dentro VitaDeploy."}, DO_FILES},
+	{BUTTON, "get", {"Get VitaDeploy", "Scarica VitaDeploy"}, {"Only for: another OS, App Downloader, internal memory card, near. The rest works without it. It is among the tools of AutoPlugin Rt.", "Serve solo per: altro firmware, Scarica app, memory card interna, near. Il resto funziona senza. È tra gli strumenti di AutoPlugin Rt."}, DO_GET},
 	{LIST, "fw", {"Install a Different OS", "Installa un altro firmware"}, NONE, 0},
 	{SWITCH, "armed", {"I Know What I Am Doing", "So cosa sto facendo"}, {"The entries marked with ! work only while this is on. It goes off after each one.", "Le voci con ! funzionano solo se è acceso. Dopo ognuna si spegne."}, 0},
 	{BUTTON, "quick", {"! Quick 3.65 Install", "! Installa subito 3.65"}, {"Downloads 3.65, with Enso and the recommended plugins, and installs it at once. ur0:tai is replaced.", "Scarica 3.65, con Ensō e i plugin consigliati, e lo installa subito. ur0:tai viene sostituita."}, DO_QUICK},
@@ -117,18 +117,28 @@ int page_rows(char *out, int size) {
 	return o.full || depth ? 0 : o.n;
 }
 
-int page_error; // why the last button did nothing
+int page_error, page_code; // why the last button did nothing, and the number the console gave
 const char *page_text(const char *id) {
 	static const char *const ERRORS[][2] = {
-		{"It did not work. VitaDeploy has to be installed and, for the entries with !, I Know What I Am Doing has to be on.", "Non ha funzionato. VitaDeploy dev'essere installato e, per le voci con !, dev'essere acceso So cosa sto facendo."},
+		{"It did not work.", "Non ha funzionato."},
 		{"First turn on I Know What I Am Doing. If it looks on already, turn it off and on.", "Prima accendi So cosa sto facendo. Se sembra già acceso, spegnilo e riaccendilo."},
-		{"VitaDeploy is not installed. It is among the tools of AutoPlugin Rt.", "VitaDeploy non è installato. È tra gli strumenti di AutoPlugin Rt."},
+		{"This entry is done by the VitaDeploy app, which is not there. Open Get VitaDeploy: it is among the tools of AutoPlugin Rt.", "Questa voce la esegue l'app VitaDeploy, che non c'è. Apri Scarica VitaDeploy: è tra gli strumenti di AutoPlugin Rt."},
 		{"This console came with a newer firmware than that one: it cannot go below it.", "Questa console è uscita con un firmware più nuovo di quello: non può scendere sotto."},
-		{"VitaDeploy's kernel module did not answer.", "Il modulo kernel di VitaDeploy non ha risposto."},
+		{"The kernel part did not start. Install SettingsDeploy again from AutoPlugin Rt and restart the Vita.", "La parte kernel non è partita. Reinstalla SettingsDeploy da AutoPlugin Rt e riavvia la Vita."},
 	};
 	int l = page_language ? 1 : 0;
 	if (!(id = after(id, "sdpl_"))) return 0;
-	if (eq(id, "error")) return ERRORS[page_error >= 0 && page_error < 5 ? page_error : 0][l];
+	if (eq(id, "error")) {
+		static char said[300];
+		Out o = {said, 0, sizeof said, false};
+		put(&o, ERRORS[page_error >= 0 && page_error < 5 ? page_error : 0][l]);
+		if (page_code) {
+			char n[12] = " (00000000)";
+			for (int i = 0; i < 8; i++) n[2 + i] = "0123456789ABCDEF"[(uint32_t)page_code >> (28 - 4 * i) & 15];
+			put(&o, n);
+		}
+		return said;
+	}
 	if (eq(id, "done")) return l ? "Fatto." : "Done.";
 	if ((id[0] != 't' && id[0] != 'h') || id[1] != '_') return 0;
 	int n = 0;

@@ -1,4 +1,4 @@
-# RtLiveArea 2.1
+# RtLiveArea 2.2
 
 ## できること
 
@@ -43,6 +43,16 @@ Android、VitaFlix、PSVBBN、OSDPS2にはそれぞれ専用のものがあり�
 Vitaの「設定」の **テーマ&背景 > Home Screen > Downloads** で行います。*Automatic*: AutoPlugin Rtを開いている間に、ニュースとゲームの説明を裏で取得します。*Now*: AutoPlugin Rtが開き、すぐにダウンロードします。iTLS-Ensoがなくても使えます。
 
 Vitaの「設定」> テーマ&背景 > Home Screen > Vita Discover。14のソースはそのまま、その下に自分のものを6つまで追加できます。 RSSまたはAtomフィードのアドレスを入力。削除するには空にします。
+
+## 2.2
+
+- アプリのアイコンは他のホーム系プラグインと同じ方式で描画し、準備できた数を環境設定に表示します。
+- Vitaの設定では項目がアイコン付きのセクションに分かれます：Change Layout、LiveArea Widgets、Quick Panel、System Applications、Vita Discover、Preferences。Preferencesで各機能をオン・オフできます。
+- Vita本来のホームにウィジェット：時計・日付・電池・空き容量を四隅に1つずつ。
+- Quick Panelは指に追従します。上端から引き下ろし、戻すと閉じます。PS長押し中にもレイアウト・ウィジェット・非表示アプリの切替があります。
+- 隠したアプリの隙間は残らず、他のアイコンが詰まります。フォルダーは不要です。
+
+PS Vita 1000（有機EL）3.65 Ensōで開発・動作確認。まだ開発中で、今回の新機能は実機確認前です。起動しないときはLを押しながら電源を入れてください。
 
 ## 注意
 

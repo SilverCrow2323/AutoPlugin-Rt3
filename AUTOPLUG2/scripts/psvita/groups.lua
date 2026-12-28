@@ -14,8 +14,14 @@ end
 
 -- What is still being tried (lab = true in the lists) shows only to who wants it, or has it installed
 function lab_on() return ini.read(__PATH_INI,"LOOK","lab","1") == "1" end
+-- The same for those that a newer one has replaced (old = true)
+function old_on() return ini.read(__PATH_INI,"LOOK","old","1") == "1" end
+function old_set(on)
+	ini.write(__PATH_INI,"LOOK","old",on and "1" or "0")
+	groups_build()
+end
 function lab_hides(obj)
-	if not obj.lab or lab_on() then return false end
+	if not (obj.lab and not lab_on()) and not (obj.old and not old_on()) then return false end
 	if obj.isgroup or not plugin_look then return false end
 	return plugin_look(obj) == "off"
 end
@@ -192,20 +198,16 @@ function group_page(group, from)
 				if on != (state == "on") then pending = true end
 				ui.row(20,y,920,38,i == scroll.sel)
 				if m.x then
-					draw.circle(48+indent,y+19,8,on and ui.cyan or ui.dim,24)
-					if not on then draw.circle(48+indent,y+19,6,color.new(8,14,30),24) end
-				else
-					draw.rect(40+indent,y+11,16,16,on and ui.cyan or ui.dim)
-					if on then draw.fillrect(43+indent,y+14,10,10,ui.cyan) end
-				end
-				ui.titled(72+indent,y+10,seen[i].title,1.0,on and ui.text or ui.dim,450,m.obj.lab)
-				screen.print(690,y+12,m.obj.v or "",0.8,ui.dim,0x0,__ARIGHT,150)
+					ui.radio(48+indent,y+19,on)
+				else ui.check(48+indent,y+19,on) end
+				ui.titled(72+indent,y+10,seen[i].title,1.0,on and ui.text or ui.dim,430,m.obj.lab)
+				screen.print(700,y+12,(m.obj.v or "").."  "..plugin_day(m.obj),0.75,ui.dim,0x0,__ARIGHT,190)
 				local tag, tint = "", ui.cyan
 				if seen[i].look != "off" then tag, tint = state_text(seen[i].look)
 				elseif is_best(group, m.key) then tag, tint = T("RT_G_BEST"), ui.magenta
 				elseif m.needs then tag, tint = T("RT_G_ADDON"), ui.dim
 				elseif m.obj.old then tag, tint = T("RT_OLD"), ui.dim end
-				screen.print(930,y+12,tag,0.8,tint,0x0,__ARIGHT)
+				if tag != "" then ui.chip(934,y+12,tag,0.75,tint,200) end
 			end
 			y += 40
 		end
@@ -287,11 +289,16 @@ function config_conflicts()
 	return out
 end
 
+-- n: the one that stays
+local function drop_one(c, n)
+	if c.oa then plugin_uninstall_record(n == 1 and c.ob or c.oa) else plugin_drop(n == 1 and c.b or c.a) end
+end
+
 -- Asks which of the two stays
 local function settle(c)
 	local n = popup_menu(T("RT_CF_KEEP"), { c.a, c.b })
 	if not n then return false end
-	if c.oa then plugin_uninstall_record(n == 1 and c.ob or c.oa) else plugin_drop(n == 1 and c.b or c.a) end
+	drop_one(c, n)
 	return true
 end
 
@@ -308,6 +315,22 @@ function conflicts_start()
 	if done then tai.sync() end
 end
 
+-- Before the restart. First the repairs that need no choice, then each pair of plugins that cannot stay together: who is
+-- there decides.
+function conflicts_exit()
+	ui.back()
+	message_wait(T("RT_CK_EXIT"))
+	if __AUTO == 1 then config_repair_all(true) end
+	local seen = {}
+	for _=1, 12 do
+		local list, c = config_conflicts(), nil
+		for i=1, #list do if not c and not seen[list[i].a.."+"..list[i].b] then c = list[i] end end
+		if not c then break end
+		seen[c.a.."+"..c.b] = true
+		local n = popup_menu(T("RT_CK_EXIT_PAIR"), { T("RT_CF_KEEP").."  "..c.a, T("RT_CF_KEEP").."  "..c.b, T("RT_CF_BOTH") })
+		if n == 1 or n == 2 then drop_one(c, n) tai.sync() end
+	end
+end
 function conflicts_menu()
 	ui.menu(T("RT_CF"), function ()
 		local items, list = {}, config_conflicts()

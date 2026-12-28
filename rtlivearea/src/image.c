@@ -113,8 +113,8 @@ static bool open_png(uint8_t *work, int size, Picture *p) {
 	static const uint8_t SIGN[8] = {0x89, 'P', 'N', 'G', 13, 10, 26, 10};
 	for (int i = 0; i < 8; i++) if (size < 57 || work[i] != SIGN[i]) return false;
 	p->w = (int)be32(work + 16); p->h = (int)be32(work + 20); p->depth = work[24]; p->type = work[25];
-	int parts = p->type == 6 ? 4 : p->type == 2 ? 3 : p->type == 3 ? 1 : 0;
-	if (p->w < 8 || p->h < 8 || p->w > ICON_SIDE || p->h > ICON_SIDE || !parts || work[28] || p->depth > 8 || (p->depth != 8 && p->type != 3)) return false;
+	int parts = p->type == 6 ? 4 : p->type == 2 ? 3 : p->type == 4 ? 2 : p->type == 3 || p->type == 0 ? 1 : 0;
+	if (p->w < 8 || p->h < 8 || p->w > ICON_SIDE || p->h > ICON_SIDE || !parts || work[28] || p->depth > 8 || (p->depth != 8 && p->type != 3 && p->type != 0)) return false;
 	for (int i = 0; i < 256; i++) { p->pal[i][0] = p->pal[i][1] = p->pal[i][2] = 0; p->pal[i][3] = 255; }
 	int data = 0, at = 8; // the pieces of the picture, one after the other at the start of work
 	while (at + 12 <= size) {
@@ -154,6 +154,10 @@ static void pixel(const Picture *p, int x, int y, int *c) {
 	if (p->type == 3) {
 		int i = p->depth == 8 ? line[x] : line[x * p->depth / 8] >> (8 - p->depth - x * p->depth % 8) & ((1 << p->depth) - 1);
 		for (int k = 0; k < 4; k++) c[k] = p->pal[i][k];
+	} else if (p->type == 0 || p->type == 4) { // greys
+		int i = p->type == 4 ? line[x * 2] : p->depth == 8 ? line[x] : (line[x * p->depth / 8] >> (8 - p->depth - x * p->depth % 8) & ((1 << p->depth) - 1)) * 255 / ((1 << p->depth) - 1);
+		c[0] = c[1] = c[2] = i;
+		c[3] = p->type == 4 ? line[x * 2 + 1] : 255;
 	} else {
 		int n = p->type == 6 ? 4 : 3;
 		for (int k = 0; k < 4; k++) c[k] = k < n ? line[x * n + k] : 255;
@@ -300,17 +304,42 @@ int image_glyph(int glyph, const uint8_t c[3], uint8_t *png) {
 }
 
 // The kind of picture Settings has its icons in, as Tweaks Reborn (badmanwazzy37, MIT) found out
-int image_gim(uint8_t *work, int file, uint8_t *gim) {
+static void gim_head(uint8_t *gim) {
 	static const struct { uint16_t at; uint32_t v; } HEAD[] = {{0, 0x2E47494D}, {4, 0x312E3030}, {8, 0x505350}, {0x10, 2}, {0x14, 0x1DC0}, {0x18, 0x10}, {0x1C, 0x10},
 		{0x20, 3}, {0x24, 0x1DB0}, {0x28, 0x10}, {0x2C, 0x10}, {0x30, 4}, {0x34, 0x1950}, {0x38, 0x1950}, {0x3C, 0x10}, {0x40, 0x30}, {0x44, 5}, {0x48, 0x500050},
 		{0x4C, 0x100008}, {0x50, 0x20001}, {0x58, 0x30}, {0x5C, 0x40}, {0x60, 0x1940}, {0x68, 0x10001}, {0x6C, 0x10003}, {0x70, 0x40},
 		{0x1980, 5}, {0x1984, 0x450}, {0x1988, 0x450}, {0x198C, 0x10}, {0x1990, 0x30}, {0x1994, 3}, {0x1998, 0x10100}, {0x199C, 0x100020}, {0x19A0, 0x20001},
 		{0x19A8, 0x30}, {0x19AC, 0x40}, {0x19B0, 0x440}, {0x19B8, 0x10002}, {0x19BC, 0x10003}, {0x19C0, 0x40}};
-	Picture p;
-	if (!open_png(work, file, &p)) return 0;
 	for (int i = 0; i < GIM_FILE; i++) gim[i] = 0;
 	for (unsigned i = 0; i < sizeof HEAD / sizeof *HEAD; i++) for (int k = 0; k < 4; k++) gim[HEAD[i].at + k] = (uint8_t)(HEAD[i].v >> k * 8);
+}
+int image_gim(uint8_t *work, int file, uint8_t *gim) {
+	Picture p;
+	if (!open_png(work, file, &p)) return 0;
+	gim_head(gim);
 	cut(&p, GIM_SIDE, SHAPE_ROUND, gim + 0x80, (uint8_t (*)[4])(gim + 0x19D0));
+	return GIM_FILE;
+}
+int image_symbol(int glyph, uint8_t r, uint8_t g, uint8_t b, uint8_t *gim) { // white on a tile of that colour
+	uint8_t (*pal)[4] = (uint8_t (*)[4])(gim + 0x19D0), base[3] = {r, g, b};
+	gim_head(gim);
+	for (int i = 0; i < 256; i++) for (int k = 0; k < 4; k++) { // 0 to 63: more and more white; 64 to 79: the soft edge
+		int w = i < 64 ? i * 255 / 63 : 0;
+		pal[i][k] = (uint8_t)(k < 3 ? (base[k] * (255 - w) + 255 * w) / 255 : i < 64 ? 255 : i < 80 ? (i - 64) * 17 : 0);
+	}
+	for (int y = 0; y < GIM_SIDE; y++) for (int x = 0; x < GIM_SIDE; x++) {
+		float in = inside(SHAPE_ROUND, ((float)x + 0.5f) * 2 / GIM_SIDE - 1, ((float)y + 0.5f) * 2 / GIM_SIDE - 1, 2.0f / GIM_SIDE);
+		float gx = ((float)x + 0.5f - GIM_SIDE / 2) / 1.75f + 15.5f, gy = ((float)y + 0.5f - GIM_SIDE / 2) / 1.75f + 15.5f, v = 0;
+		if (gx >= 0 && gy >= 0 && gx < 31 && gy < 31) {
+			int ix = (int)gx, iy = (int)gy;
+			float fx = gx - (float)ix, fy = gy - (float)iy;
+			for (int k = 0; k < 4; k++) {
+				int at = (iy + k / 2) * 32 + ix + k % 2, q = at & 1 ? GLYPHS[glyph][at / 2] & 15 : GLYPHS[glyph][at / 2] >> 4;
+				v += (float)q * (k % 2 ? fx : 1 - fx) * (k / 2 ? fy : 1 - fy);
+			}
+		}
+		gim[0x80 + y * GIM_SIDE + x] = (uint8_t)(in >= 0.97f ? (int)(v * 63 / 15) : 64 + (int)(in * 15));
+	}
 	return GIM_FILE;
 }
 
@@ -324,7 +353,7 @@ static struct {
 	uint8_t *piece, *line, *before;
 	uint32_t *sum; // of the small line that is being made
 	int x, y, small, w, h, row, step; bool bad;
-	const uint8_t *colour; uint16_t *to; Picture p;
+	const uint8_t *colour; uint32_t *to; Picture p;
 } wide;
 static bool more_of(In *in) {
 	while (!wide.left) { // the next piece of the picture; what is between two is a sum of 4 bytes and 8 of head
@@ -343,7 +372,6 @@ static bool more_of(In *in) {
 	return true;
 }
 static void small_line(void) {
-	static const uint8_t DITHER[4][4] = {{0, 8, 2, 10}, {12, 4, 14, 6}, {3, 11, 1, 9}, {15, 7, 13, 5}};
 	int y = wide.small, w = wide.w;
 	float fy = (float)(wide.h - 1 - y) / ((float)wide.h * 0.45f);
 	fy = fy > 1 ? 1 : fy;
@@ -353,9 +381,7 @@ static void small_line(void) {
 		k = k * k * (3 - 2 * k);
 		int v[3];
 		for (int i = 0; i < 3; i++) v[i] = (int)((float)(wide.sum[x * 4 + i] / n) * k + (float)wide.colour[i] * (1 - k));
-		int d = DITHER[y & 3][x & 3], r = v[0] + d / 2, g = v[1] + d / 4, b = v[2] + d / 2;
-		r = r > 255 ? 255 : r; g = g > 255 ? 255 : g; b = b > 255 ? 255 : b;
-		wide.to[y * w + x] = (uint16_t)((b >> 3) << 11 | (g >> 2) << 5 | r >> 3);
+		wide.to[y * w + x] = (uint32_t)v[0] | (uint32_t)v[1] << 8 | (uint32_t)v[2] << 16 | 0xFF000000u;
 	}
 	for (int i = 0; i < w * 4; i++) wide.sum[i] = 0;
 	wide.small++;
@@ -395,15 +421,15 @@ static bool give(uint8_t v) {
 	if (wide.x > wide.row) whole_line();
 	return !wide.bad;
 }
-int image_wide(ReadAt read, void *file, uint8_t *work, int w, int h, const uint8_t colour[3], uint16_t *out) {
+int image_wide(ReadAt read, void *file, uint8_t *work, int w, int h, const uint8_t colour[3], uint32_t *out) {
 	Picture *p = &wide.p;
 	uint8_t *head = work; // the start of the file: size, colours
 	uint32_t at = 8;
 	for (unsigned i = 0; i < sizeof wide; i++) ((uint8_t *)&wide)[i] = 0;
 	if (read(file, 0, head, 33) != 33 || be32(head) != 0x89504E47 || be32(head + 12) != 0x49484452) return 0;
 	p->w = (int)be32(head + 16); p->h = (int)be32(head + 20); p->depth = head[24]; p->type = head[25];
-	int parts = p->type == 6 ? 4 : p->type == 2 ? 3 : p->type == 3 ? 1 : 0;
-	if (p->w < 64 || p->h < 36 || p->w > WIDE_MOST || p->h > WIDE_MOST || !parts || head[28] || p->depth > 8 || (p->depth != 8 && p->type != 3) || w > p->w * 4) return 0;
+	int parts = p->type == 6 ? 4 : p->type == 2 ? 3 : p->type == 4 ? 2 : p->type == 3 || p->type == 0 ? 1 : 0;
+	if (p->w < 64 || p->h < 36 || p->w > WIDE_MOST || p->h > WIDE_MOST || !parts || head[28] || p->depth > 8 || (p->depth != 8 && p->type != 3 && p->type != 0) || w > p->w * 4) return 0;
 	for (int i = 0; i < 256; i++) { p->pal[i][0] = p->pal[i][1] = p->pal[i][2] = 0; p->pal[i][3] = 255; }
 	for (int i = 0; i < 64; i++) {
 		if (read(file, at, head, 8) != 8) return 0;

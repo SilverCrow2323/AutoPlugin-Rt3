@@ -208,9 +208,8 @@ function games_menu()
 				if cover then cover:blit(32,y+4) end
 				screen.print(100,y+9,plugin_title(g),1.0,ui.text,0x0,__ALEFT,600)
 				screen.print(100,y+34,((g.revived or g.game) and (g.revived or g.game).."   " or "")..(g.revived and g.here or table.concat(g.games or {},"  ")),0.8,here and ui.cyan or ui.dim,0x0,__ALEFT,600)
-				screen.print(925,y+9,state,0.9,tint,0x0,__ARIGHT)
-				ui.led(915-screen.textwidth(state,0.9),y+18,plugin_look(g))
-				screen.print(925,y+34,g.v or "",0.8,ui.dim,0x0,__ARIGHT)
+				ui.chip(932,y+9,state,0.8,tint,200)
+				screen.print(925,y+36,(g.v or "").."  "..plugin_day(g),0.75,ui.dim,0x0,__ARIGHT)
 			elseif g then
 				draw.fillrect(20,y,920,60,ui.panel)
 				ui.row(20,y,920,60,i == scroll.sel)

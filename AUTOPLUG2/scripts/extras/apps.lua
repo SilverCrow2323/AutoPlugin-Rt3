@@ -114,11 +114,19 @@ function downloads(start)
 	end
 	look(lab_on())
 	local tab, list, sel, top, status = tabs[start or 1] and start or 1, {}, 1, 0, {}
+	local wide = 0	-- 1: the first of the list has a row of its own
+	local function row_of(i) return i <= wide and 0 or wide + math.floor((i-1-wide)/3) end
+	local function col_of(i) return i <= wide and 0 or (i-1-wide)%3 end
 	local function build()
 		list, sel, top = {}, 1, 0
 		for i=1, #apps do
 			local hidden = apps[i].lab and not lab_on() and not status[apps[i].id]
-			if (tab == 1 or apps[i].cat == tabs[tab]) and not hidden then list[#list+1] = apps[i] end
+			if (tab == 1 or apps[i].cat == tabs[tab]) and not hidden and not apps[i].top then list[#list+1] = apps[i] end
+		end
+		-- the one to show goes above all the others, as wide as the page
+		wide = 0
+		for i=1, #apps do
+			if apps[i].top and wide == 0 and (tab == 1 or apps[i].cat == tabs[tab]) then wide = 1 table.insert(list,1,apps[i]) end
 		end
 	end
 	local function refresh() for i=1, #apps do status[apps[i].id] = app_status(apps[i]) or false end end
@@ -130,11 +138,28 @@ function downloads(start)
 		ui.header(T("RT_APPS"), sel.." / "..#list)
 		ui.tabs(58,names,tab)
 		-- three columns, three rows on screen
-		local row = math.floor((sel-1)/3)
+		local row = row_of(sel)
 		if row < top then top = row elseif row > top+2 then top = row-2 end
-		for i=top*3+1, math.min(#list,top*3+9) do
+		if wide == 1 and top == 0 then
+			local a, on, pre = list[1], sel == 1, previews[list[1].id]
+			draw.fillrect(20,92,920,108,on and ui.sel or ui.panel)
+			draw.fillrect(20,92,6,108,ui.magenta)
+			draw.rect(20,92,920,108,on and ui.cyan or ui.magenta)
+			if on then draw.rect(21,93,918,106,ui.cyan) end
+			local icon = ui.picture("imgs/apps/"..a.id..".png",80,80) or ui.picture("imgs/nocover.png",80,80)
+			if icon then icon:blit(40,106) end
+			ui.titled(136,104,a.name,1.35,ui.text,480,a.lab)
+			screen.print(136,136,a.author,0.8,ui.cyan,0x0,__ALEFT,480)
+			ui.wrap(136,158,T(a.desc),0.8,ui.dim,__ALEFT,560,2)
+			ui.chip(928,104,T("RT_TOP"),0.75,ui.magenta,220)
+			if status[a.id] and pre and app_followed(a) != pre.tag then ui.chip(928,166,T("RT_PRE_NEW",pre.tag),0.8,ui.magenta,220)
+			elseif status[a.id] then ui.chip(928,166,T("RT_INSTALLED_V",status[a.id]),0.8,ui.green,220)
+			else ui.chip(928,166,pre and pre.tag or a.out or "COMING SOON",0.8,(pre or a.out) and ui.green or ui.amber,220) end
+		end
+		for i=wide+1, #list do
+		  if row_of(i) >= top and row_of(i) <= top+2 then
 			local a = list[i]
-			local x, y = 20 + ((i-1)%3)*310, 92 + (math.floor((i-1)/3)-top)*116
+			local x, y = 20 + col_of(i)*310, 92 + (row_of(i)-top)*116
 			draw.fillrect(x,y,300,108,ui.panel)
 			if i == sel then
 				draw.fillrect(x,y,300,108,ui.sel)
@@ -148,8 +173,9 @@ function downloads(start)
 			if a.lab then ui.dev(x+240,y+82) end
 			if a.cat == "PREVIEW" and not status[a.id] then screen.print(x+104,y+74,pre and pre.tag or a.out or "COMING SOON",0.8,(pre or a.out) and ui.green or ui.amber,0x0,__ALEFT,130)
 			elseif pre and status[a.id] and app_followed(a) != pre.tag then screen.print(x+104,y+74,T("RT_PRE_NEW",pre.tag),0.8,ui.green,0x0,__ALEFT,130)
-			elseif status[a.id] then screen.print(x+104,y+74,T("RT_INSTALLED_V",status[a.id]),0.8,ui.cyan,0x0,__ALEFT,186)
-			else screen.print(x+104,y+74,T("HUB_STATE_OFF"),0.8,ui.dim,0x0,__ALEFT,186) end
+			elseif status[a.id] then ui.chip(x+292,y+74,T("RT_INSTALLED_V",status[a.id]),0.75,ui.green,190)
+			else ui.chip(x+292,y+74,T("HUB_STATE_OFF"),0.75,ui.dim,190) end
+		  end
 		end
 		local a = list[sel]
 		if a then ui.desc(462,T(a.desc)) end
@@ -160,9 +186,12 @@ function downloads(start)
 
 		if buttons.left and sel > 1 then sel -= 1 end
 		if buttons.right and sel < #list then sel += 1 end
-		if ui.up() and sel > 3 then sel -= 3 end
+		if ui.up() then
+			if sel > wide+3 then sel -= 3 elseif sel > wide and wide == 1 then sel = 1 end
+		end
 		if ui.down() then
-			if sel+3 <= #list then sel += 3 elseif math.floor((sel-1)/3) < math.floor((#list-1)/3) then sel = #list end
+			if sel <= wide then sel = math.min(wide+1,#list)
+			elseif sel+3 <= #list then sel += 3 elseif row_of(sel) < row_of(#list) then sel = #list end
 		end
 		if buttons.released.l then tab = (tab-2) % #tabs + 1 build() elseif buttons.released.r then tab = tab % #tabs + 1 build() end
 		if ui.cancel() then return end
