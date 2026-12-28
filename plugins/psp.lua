@@ -9,9 +9,9 @@ Online_Plugins = {
   desc = LANGUAGE["CAMERA_PATCH_DESC"], KEY = "CAMERA_PATCH_DESC", v = "v1", version = "0001", },
 { name = "Camera Patch Lite Alt by bosshunter", file = "camera_patch_lite_alt.prx", path = "camera_patch_lite_alt.prx", cat = "CONTROLS", txt = {"game"}, clash = {"camera_patch_lite.prx"}, link = "https://raw.githubusercontent.com/bosshunter/camera-patch-lite-alt/HEAD/README.md",
   desc = LANGUAGE["RT_PSP_CAMERA_ALT"], KEY = "RT_PSP_CAMERA_ALT", v = "v0.2", version = "0001", },
-{ name = "Lang Swapper", file = "LangSwapper.prx", path = "LangSwapper.prx", cat = "SYSTEM", txt = {"game"},
+{ name = "Lang Swapper", file = "LangSwapper.prx", path = "LangSwapper.prx", cat = "SYSTEM", clash = {"langPatch.prx"}, txt = {"game"},
   desc = LANGUAGE["LANGSWAPPER_DESC"], KEY = "LANGSWAPPER_DESC", v = "", version = "0001", },
-{ name = "Category Lite by Codestation", file = "category_lite.prx", path = "category_lite.prx", cat = "SYSTEM", txt = {"vsh"},
+{ name = "Category Lite by Codestation", file = "category_lite.prx", path = "category_lite.prx", cat = "SYSTEM", clash = {"category_lite_xmbih.prx"}, txt = {"vsh"},
   desc = LANGUAGE["CATEGORYLITE_DESC"], KEY = "CATEGORYLITE_DESC", v = "", version = "0001", },
 { name = "Kingdom Hearts BBS Undub", file = "bbsfmUndub.prx", path = "bbsfmUndub.prx", cat = "GAMES", txt = {"game"}, ids = "Kingdom Hearts Birth by Sleep",
   desc = LANGUAGE["KHBBS_UNDUB_DESC"], KEY = "KHBBS_UNDUB_DESC", v = "", version = "0001", },
@@ -65,8 +65,14 @@ Online_Plugins = {
   desc = LANGUAGE["WARRIORS_REMASTERED_DESC"], KEY = "WARRIORS_REMASTERED_DESC", v = "", version = "0001", },
 { name = "Tony Hawk Remastered Controls by TheFloW", file = "tonyhawk_remastered.prx", path = "tonyhawk_remastered.prx", cat = "CONTROLS", txt = {"game"}, link = "https://raw.githubusercontent.com/TheOfficialFloW/RemasteredControls/HEAD/README.md",
   desc = LANGUAGE["TONYHAWKS_REMASTERED_DESC"], KEY = "TONYHAWKS_REMASTERED_DESC", v = "", version = "0001", },
-{ name = "Adrenaline Disc Swap by shoui520", file = "adrenaline_disc_swap.prx", path = "adrenaline_disc_swap.prx", cat = "SYSTEM", txt = {"game"}, link = "https://raw.githubusercontent.com/shoui520/adrenaline_disc_swap/HEAD/README.md",
-  desc = LANGUAGE["RT_PSP_DISCSWAP"], KEY = "RT_PSP_DISCSWAP", v = "v0.2.0", version = "0001", },
+{ name = "XMB Item Hider by wad11656", file = "xmbih.prx", path = "xmbih.prx", cat = "SYSTEM", txt = {"vsh"}, dir = "seplugins/xmbih/", with = {"xmbih.ini", "xmbih_ch1.txt", "xmbih_ch2.txt", "xmbih_de.txt", "xmbih_en.txt", "xmbih_es.txt", "xmbih_fr.txt", "xmbih_it.txt", "xmbih_ja.txt", "xmbih_ko.txt", "xmbih_nl.txt", "xmbih_pt.txt", "xmbih_ru.txt"}, link = "https://raw.githubusercontent.com/wad11656/XMB-Item-Hider-PSP/HEAD/README.md",
+  desc = LANGUAGE["RT_PSP_XMBIH"], KEY = "RT_PSP_XMBIH", v = "v2.2", version = "0001", date = "2026-12-14", },
+{ name = "Category Lite for XMB Item Hider by wad11656", file = "category_lite_xmbih.prx", path = "category_lite_xmbih.prx", cat = "SYSTEM", txt = {"vsh"}, dir = "seplugins/categories_lite/", with = {"category_lite_bg.txt", "category_lite_ch1.txt", "category_lite_ch2.txt", "category_lite_de.txt", "category_lite_en.txt", "category_lite_es.txt", "category_lite_fr.txt", "category_lite_it.txt", "category_lite_ja.txt", "category_lite_ko.txt", "category_lite_nl.txt", "category_lite_pl.txt", "category_lite_pt.txt", "category_lite_ru.txt"}, clash = {"category_lite.prx"}, link = "https://raw.githubusercontent.com/wad11656/game-categories-lite/HEAD/README.md",
+  desc = LANGUAGE["RT_PSP_CATXMBIH"], KEY = "RT_PSP_CATXMBIH", v = "v1.85", version = "0001", date = "2026-12-14", },
+{ name = "langPatch by The Lemon Man / zSamyMan", file = "langPatch.prx", path = "langPatch.prx", cat = "SYSTEM", txt = {"game"}, lang = "language.txt", clash = {"LangSwapper.prx"}, link = "https://raw.githubusercontent.com/zSamyMan/langPatch/HEAD/README.md",
+  desc = LANGUAGE["RT_PSP_LANGPATCH"], KEY = "RT_PSP_LANGPATCH", v = "v0.2", version = "0001", },
+{ name = "pspemu inet multithread by Kethen", file = "pspnet_inet_kermit_redirect.prx", path = "pspnet_inet_kermit_redirect.prx", cat = "SYSTEM", txt = {"game"}, vita = "pspemu_inet_multithread.suprx", lab = true, link = "https://raw.githubusercontent.com/Kethen/pspemu_inet_multithread/HEAD/README.md",
+  desc = LANGUAGE["RT_PSP_INET"], KEY = "RT_PSP_INET", v = "2026.07.20", version = "0001", date = "2026-07-20", },
 
 }
 

@@ -9,12 +9,19 @@ Made and tested on a PS Vita 1000 (OLED), firmware 3.65 Ensō, with SD2Vita. **S
 
 Same app, same Title ID `RTAP00001`: one replaces the other. [User guide](https://github.com/SilverCrow2323/AutoPlugin-Rt3/blob/master/docs/GUIDE.md) · [Guida in italiano](https://github.com/SilverCrow2323/AutoPlugin-Rt3/blob/master/docs/GUIDA.it.md)
 
+## New in 3.1.5
+
+- New for Adrenaline: XMB Item Hider, with the Category Lite made for it, and langPatch, which sets PSP games to the language of this app.
+- New, still to be tried: pspemu inet multithread for online PSP games. Both of its parts, PSP and Vita, go in together.
+- God of War 544p goes to version 2: God of War 2 as well, and the US version.
+- Fixed: Adrenaline Disc Swap was in the list twice.
+
 ## New in 3.1.4
 
 - The app looks for its new version at every start again. It waits for the Wi-Fi, and if the check behind it does not answer it asks from the home page.
 - Downgrade the app, in Settings & About: every build from 3.0.0 on, to download and install in place of the one in use.
 - On the home page two plates: the version of the app, and the console in use with its model and firmware. Start no longer closes the app from there.
-- New: Start Screen Plus, which takes the place of Start Screen Music, and Adrenaline Disc Swap. Newer: Return to Launcher 1.3.1. nestfolder and LiveArea NoLimits are now known not to work together.
+- New: Start Screen Plus, which takes the place of Start Screen Music. Newer: Return to Launcher 1.3.1. nestfolder and LiveArea NoLimits are now known not to work together.
 - Plugin installers have a page of their own: a list with version, date and conflicts, and a card to launch, install or uninstall each one. Those that do the same thing are together: one or none.
 
 ## New in 3.1.3

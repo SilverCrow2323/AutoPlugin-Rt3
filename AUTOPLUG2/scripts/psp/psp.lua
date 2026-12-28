@@ -99,6 +99,13 @@ local function psp_asset(obj, file, url)
 	return http_file(url, psp_files..file)
 end
 
+-- The half that runs on the Vita's side, a plugin of the other list (vita = its file)
+local function vita_part(obj)
+	for i=1, #plugins do if obj.vita and plugins[i].path == obj.vita then return plugins[i] end end
+end
+-- The numbers that the PSP gives to the languages
+local PSP_LANG = { JAPANESE = 0, FRENCH = 2, SPANISH = 3, GERMAN = 4, ITALIAN = 5, DUTCH = 6, PORTUGUESE = 7, PORTUGUESE_BR = 7, RUSSIAN = 8, KOREAN = 9, CHINESE_T = 10, CHINESE_S = 11 }
+
 function psp_install(mount, obj)
 	local title = plugin_title(obj)
 	local clash = {}
@@ -124,6 +131,14 @@ function psp_install(mount, obj)
 			if not put_file(psp_files..f,dir) then os.message(T("HUB_COPY_FAILED",title,f)) return false end
 		end
 	end
+	-- its settings, when there are none yet: the language of the app
+	if obj.lang and not files.exists(dir..obj.lang) then files.write(dir..obj.lang,tostring(PSP_LANG[__LANG] or 1)) end
+	local half = vita_part(obj)
+	if half and plugin_state(half) != "on" then
+		if not plugins_installation(half,{ quiet = true, app = false }) then return false end
+		change = true
+		tai.sync()
+	end
 	for i=1, #clash do psp_remove(mount,clash[i]) end
 	for k=1, #obj.txt do
 		if not psp_set(mount,obj.txt[k],psp_line(obj,obj.file),true) then return false end
@@ -135,6 +150,12 @@ function psp_install(mount, obj)
 end
 
 function psp_remove(mount, obj)
+	local half = vita_part(obj)
+	if half and plugin_state(half) != "off" then
+		plugin_uninstall_record(half)
+		change = true
+		tai.sync()
+	end
 	for k=1, #PSP_TXT do
 		if files.exists(psp_txt(mount,PSP_TXT[k])) then
 			psp_set(mount,PSP_TXT[k],psp_line(obj,obj.file),nil)

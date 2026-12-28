@@ -4,7 +4,7 @@
 
 > Written by `scripts/release/make_docs.py`: do not edit it by hand.
 
-**269** PS Vita plugins, **33** PSP plugins for Adrenaline and **86** apps and installers. A plugin in this list may not suit
+**270** PS Vita plugins, **36** PSP plugins for Adrenaline and **86** apps and installers. A plugin in this list may not suit
 every firmware or model: the app checks the known limits and conflicts before it installs anything. *Older* means that a better version is in the list too.
 
 ## PS Vita
@@ -14,7 +14,7 @@ every firmware or model: the app checks the known limits and conflicts before it
 - [Display](#display) (23)
 - [Performance](#performance) (24)
 - [Controls](#controls) (42)
-- [Network and USB](#network-and-usb) (34)
+- [Network and USB](#network-and-usb) (35)
 - [Storage](#storage) (8)
 - [Games](#games) (44)
 - [System](#system) (23)
@@ -224,6 +224,7 @@ every firmware or model: the app checks the known limits and conflicts before it
 | Mac-Address-Hidden by Princess of Sleeping | Hides the Vita's MAC address in system UI. It does not randomize or change the actual network address. | `Mac-Address-Hidden.suprx` |
 | [PluginRPC by RegularRabbit05](https://github.com/RegularRabbit05/PluginRPC-vita) | Shows on Discord what you are playing. Put your key in ux0:data/pluginrpc/key.txt | `pluginrpc.suprx` |
 | [ps-vita-mqtt by hudsonbrendon](https://github.com/hudsonbrendon/ps-vita-mqtt-plugin) | Publishes battery, Wi-Fi and system information to a user-configured MQTT broker for Home Assistant. Requires a manual config file; traffic is plain HTTP without TLS. | `ps-vita-mqtt.suprx` |
+| [pspemu inet multithread by Kethen (Vita part)](https://github.com/Kethen/pspemu_inet_multithread) | Half of pspemu inet multithread. Install it from the PSP plugins, which puts in both parts | `pspemu_inet_multithread.suprx` |
 | [psvita-usb-audio-midi by intermynd-instruments](https://github.com/intermynd-instruments/psvita-usb-audio-midi) | Makes the Vita act as a USB MIDI and USB audio device for a computer, intended for the DS-8 Drumstream groovebox. | `psvita_usb_audio_midi.skprx` |
 | [randomize-mac by shoui520](https://github.com/shoui520/vita-randomize-mac) | Assigns a new random MAC address at every boot. This can affect Wi-Fi authentication, router reservations and network services. | `randomize_mac.skprx` |
 | [uac-pstv by SJK132](https://github.com/SJK132/uac-pstv-host) | USB audio output for a PS TV: send system audio to a USB sound card, DAC or USB headphone adapter. PS TV only; output only. | `uac_pstv.skprx` |
@@ -272,7 +273,7 @@ every firmware or model: the app checks the known limits and conflicts before it
 | [Dumping addcont IDs by cuevavirus](https://github.com/cuevavirus/AddcontIDDumper) | Application that may be helpful locating fake DLC | `aciddumper.skprx` |
 | [déjàvu: Vita SaveState Plugin by TheOfficialFloW](https://github.com/TheOfficialFloW/dejavu) | Allows you to make a snapshot of the RAM at any point and later restore it. It allows you save in games where it is officially not possible. | `dejavu.skprx` |
 | [forcelang by xdanieldzd](https://github.com/xdanieldzd/forcelang) *(older)* | A taiHEN plugin for overriding an application's language | `forcelang.suprx`, `ioplus.skprx` |
-| [God of War 544p 60 FPS by Psdroid09](https://github.com/Psdroid09/GoW_PSD09V1) | God of War 1 at 544p and 60 FPS, European version. Turn VitaGrafix off for this game. | `GoW_PSD09.suprx` |
+| [God of War 1 and 2 544p by Psdroid09](https://github.com/Psdroid09/GoW_PSD09V1) | God of War 1 and 2 at 544p, European and US versions: 1 with free FPS, 2 at 30. Turn VitaGrafix off for this game | `GoW_PSDV2.suprx` |
 | [Gravity Rush 544p by junminlee2004](https://github.com/junminlee2004/GR544P) | 544p resolution and graphics optimizations for Gravity Rush only. Do not enable globally unless the game-specific patch is intended. | `GR544P.suprx` |
 | [HELLDIVERS Third Person by CanOfPringles](https://github.com/CanOfPringles/hd1-vita-third-person) | HELLDIVERS in third person, camera behind the shoulder, as in the second one. US version with the last update. Beta: single player tried, co-op not much. | `hd1_tpv.suprx` |
 | [HonRipper by GrapheneCt](https://github.com/GrapheneCt/HonRipper) | HonRipper is the plugin for PS Vita Sony Reader application (PCSC80012) that is designed to extract contents of Sony's .MNH (Marlin-Hon) book format. | `HonRipper.suprx` |
@@ -337,12 +338,12 @@ every firmware or model: the app checks the known limits and conflicts before it
 
 | Plugin | What it does | Files |
 | --- | --- | --- |
-| [Adrenaline Disc Swap by shoui520](https://github.com/shoui520/adrenaline_disc_swap) | Changes disc in multi-disc games. Start the game from the PSP menu, not from a bubble. | `adrenaline_disc_swap.prx` |
-| [Adrenaline Disc Swap by shoui520](https://github.com/shoui520/adrenaline_disc_swap) | Changes disc in multi-disc games. Start the game from the PSP menu, not from a bubble. | `adrenaline_disc_swap.prx` |
+| [Adrenaline Disc Swap by shoui520](https://github.com/shoui520/adrenaline_disc_swap) | Changes the disc of games on more than one UMD, without leaving the game. SELECT + L + R | `adrenaline_disc_swap.prx` |
 | Allefresher by Beyley | A set of CFW plugins for patching LittleBigPlanet games to allow connecting to custom servers. | `Allefresher.prx` |
 | [Camera Patch Lite Alt by bosshunter](https://github.com/bosshunter/camera-patch-lite-alt) | Right stick camera for more PSP games | `camera_patch_lite_alt.prx` |
 | Camera Patch Lite by TheFloW | This plugin can add right analog stick support to PSP games on the Adrenaline | `camera_patch_lite.prx` |
 | Category Lite by Codestation | Organize all your games, emulators, homebrews, games, into their own folders under the Games Directory | `category_lite.prx` |
+| [Category Lite for XMB Item Hider by wad11656](https://github.com/wad11656/game-categories-lite) | The Category Lite to use together with XMB Item Hider, in place of the usual one | `category_lite_xmbih.prx` |
 | [Chili Con Carnage Remastered Controls by Ardetis](https://github.com/Ardetis/RemasteredControls_Chili-Con-Carnage_psp) | Two-stick controls for Chili Con Carnage | `ccc_remastered.prx` |
 | CXMB by Poison | CXMB allows users to use custom CTF themes in PSP/THEMES | `cxmb.prx` |
 | [GePatch 960x544 by Fevzy](https://github.com/Fevzy/GePatch-Adrenaline) | Newer GePatch at 960x544. Its author tested it on Tekken 6. | `ge_patch_2x.prx` |
@@ -353,6 +354,7 @@ every firmware or model: the app checks the known limits and conflicts before it
 | [Kingdom Hearts BBS Remastered Controls by TheFloW](https://github.com/TheOfficialFloW/RemasteredControls) | Dual Analogs Enabler for Kingdom Hearts: Birth by Sleep and Kingdom Hearts: Birth by Sleep Final Mix | `khbbs_remastered.prx` |
 | Kingdom Hearts BBS Undub | UNDUB version (Audio in Japanese) for the game Kingdom Hearts: Birth By Sleep/Final Mix | `bbsfmUndub.prx` |
 | Lang Swapper | It sets games home menu and the save data utility to the language your PSP is set to on games with different region language | `LangSwapper.prx` |
+| [langPatch by The Lemon Man / zSamyMan](https://github.com/zSamyMan/langPatch) | PSP games in the language of this app. To change it: the number in seplugins/language.txt | `langPatch.prx` |
 | Leda by Dark Alex / Neur0n | LEDA is a plugin designed to provide compatibility with legacy software/homebrew that uses 1.50 kernel. | `leda.prx` |
 | Manhunt Unlock by Freakler | Unlock for the Manhunt 2 prototype | `manhuntunlock.prx` |
 | [Metal Gear Solid Remastered Controls by TheFloW](https://github.com/TheOfficialFloW/RemasteredControls) | Dual Analogs Enabler for Metal Gear Solid: Peace Walker and Metal Gear Solid: Portable Ops | `mgs_remastered.prx` |
@@ -362,6 +364,7 @@ every firmware or model: the app checks the known limits and conflicts before it
 | [Prince of Persia Remastered Controls by TheFloW](https://github.com/TheOfficialFloW/RemasteredControls) | Dual Analogs Enabler for Prince of Persia: Revelations and Prince of Persia: Rival Swords | `pop_remastered.prx` |
 | [PSP GTA Trophies by Freakler](https://github.com/Freakler/psp-gta_trophies) | Trophies for Liberty & Vice City Stories! | `gta_trophies.prx` |
 | [pspdoc by qwikrazor87](https://github.com/qwikrazor87/pspdoc) | A PSP/ePSP plugin to dump PSP DOCUMENT.DAT manuals to PNG images. | `pspdoc.prx` |
+| [pspemu inet multithread by Kethen](https://github.com/Kethen/pspemu_inet_multithread) | Another network for online PSP games. It puts in its Vita part too. Only 3.60 and 3.65 | `pspnet_inet_kermit_redirect.prx` |
 | [Ratchet and Clank Size Matters Analog Camera by rafitalocotron](https://github.com/rafitalocotron/RatchetSizeMatters-RemasteredControls) | True analog camera, USA version only | `ratchet_remastered_analog.prx` |
 | [Ratchet and Clank Size Matters Remastered Controls by TheFloW](https://github.com/TheOfficialFloW/RemasteredControls) | Dual Analogs Enabler for Ratchet & Clank: Size Matters (UCUS-98633 / USA) | `ratchet_remastered.prx` |
 | [Resistance Retribution Infected Mode by thedooberdude](https://github.com/thedooberdude/resistance-retribution-infected-mode-eu) | Infected Mode without a PS3, European version only | `resistance_retribution_infected_eu.prx` |
@@ -370,6 +373,7 @@ every firmware or model: the app checks the known limits and conflicts before it
 | [The Warriors Remastered Controls by TheFloW](https://github.com/TheOfficialFloW/RemasteredControls) | Dual Analogs Enabler for The Warriors | `warriors_remastered.prx` |
 | [Tomb Raider Remastered Controls by TheFloW](https://github.com/TheOfficialFloW/RemasteredControls) | Dual Analogs Enabler for Tomb Raider: Anniversary and Tomb Raider: Legend | `tombraider_remastered.prx` |
 | [Tony Hawk Remastered Controls by TheFloW](https://github.com/TheOfficialFloW/RemasteredControls) | Dual Analogs Enabler for Tony Hawks Project 8 | `tonyhawk_remastered.prx` |
+| [XMB Item Hider by wad11656](https://github.com/wad11656/XMB-Item-Hider-PSP) | Hides items and whole categories of the PSP menu. L + R + START opens its settings | `xmbih.prx` |
 
 ## Apps and installers
 

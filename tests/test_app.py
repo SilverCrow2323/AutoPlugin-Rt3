@@ -68,6 +68,17 @@ class Standard(Base):
         for o in list(v.g.psp_catalog.values()):
             with self.subTest(o.file): self.assertTrue(v.g.psp_install(1,o),v.msgs); self.assertEqual(v.log,[])
         v.write('ur0:tai/boot_config.txt','load\tos0:x\n'); self.assertTrue(v.g.anim_enable('resources/bootanim/Falo.rcf'),v.msgs); self.assertEqual(os.path.getsize(v.path('ur0:tai/boot.rcf')),int(self.files()['bootanim/Falo.rcf']))
+    def test_psp_plugins_of_more_parts(self):
+        v=self.app(standard=True,lang='ITALIAN'); by={o.file:o for o in v.g.psp_catalog.values()}; D='ux0:pspemu/seplugins/'; R=lambda f:v.read(D+f)
+        self.assertTrue(v.g.psp_install('ux0:',by['category_lite.prx'])); self.assertTrue(v.g.psp_install('ux0:',by['xmbih.prx']),v.msgs); self.assertTrue(v.g.psp_install('ux0:',by['category_lite_xmbih.prx']),v.msgs)
+        t=R('vsh.txt').lower(); self.assertIn('ms0:/seplugins/xmbih/xmbih.prx 1',t); self.assertIn('ms0:/seplugins/categories_lite/category_lite_xmbih.prx 1',t); self.assertNotIn('/category_lite.prx',t); self.assertTrue(os.path.exists(v.path(D+'xmbih/xmbih_it.txt'))); self.assertTrue(os.path.exists(v.path(D+'xmbih/xmbih.ini')))
+        self.assertTrue(v.g.psp_install('ux0:',by['langPatch.prx'])); self.assertEqual(R('language.txt'),'5'); v.write(D+'language.txt','2'); v.g.psp_install('ux0:',by['langPatch.prx']); self.assertEqual(R('language.txt'),'2')
+        v.lua.execute('__VERSION="3.65"'); i=by['pspnet_inet_kermit_redirect.prx']; self.assertTrue(v.g.psp_install('ux0:',i),v.msgs); self.assertIn('pspemu_inet_multithread.suprx',self.cfg(v)); self.assertIn('kermit_redirect.prx 1',R('game.txt')); v.g.psp_remove('ux0:',i); self.assertNotIn('pspemu_inet_multithread',self.cfg(v)); self.assertNotIn('kermit',R('game.txt'))
+        v.lua.execute('__VERSION="3.68"'); self.assertFalse(v.g.psp_install('ux0:',i)); self.assertNotIn('kermit',R('game.txt'))
+    def test_nothing_is_there_twice(self):
+        v=self.app()
+        for l in (v.g.plugins,v.g.psp_catalog):
+            k=[o.KEY for o in l.values() if o.KEY]; self.assertEqual([x for x in set(k) if k.count(x)>1],[])
     def previews(self,**k):
         """The app with pictures made of pixels, and sounds that remember what they played."""
         v=self.app(**k); v.raw=[]

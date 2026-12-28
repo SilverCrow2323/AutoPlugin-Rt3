@@ -10,7 +10,7 @@ A plugin is updated by itself only when all of this is true; anything else is wr
  - what its README says about config.txt and folders has not changed;
  - nothing of it goes under *KERNEL or in the boot config: one of those that is wrong stops the console from starting.
 Needs lupa (pip install lupa)."""
-import datetime, io, json, os, re, sys, urllib.request, zipfile
+import datetime, io, json, os, re, sys, time, urllib.error, urllib.request, zipfile
 from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from check_authors import PARTS, numbers, plain
@@ -29,8 +29,14 @@ def get(url):
     ask = urllib.request.Request(url, headers={"User-Agent": "AutoPlugin-Rt3"})
     if "api.github.com" in url and os.environ.get("GITHUB_TOKEN"):
         ask.add_header("Authorization", "Bearer " + os.environ["GITHUB_TOKEN"])
-    with urllib.request.urlopen(ask, timeout=60) as answer:
-        return answer.read()
+    for wait in (5, 20, 60, 0):  # a busy server answers a little later
+        try:
+            with urllib.request.urlopen(ask, timeout=60) as answer:
+                return answer.read()
+        except urllib.error.HTTPError as e:
+            if e.code < 500 and e.code != 429 or not wait:
+                raise
+        time.sleep(wait)
 
 
 class Release:
