@@ -14,6 +14,15 @@ ROOT = Path(__file__).resolve().parents[2]
 OUT, INDEX = ROOT / "plugins/shots", ROOT / "AUTOPLUG2/plugins/shots.lua"
 ALIVE = "https://raw.githubusercontent.com/VegettoSan/PSVitaAlive/main/catalog.json"
 MOST = 4
+MANY = {"SKGleba/VitaTools"}  # many programs in one repository: the pictures are of the others
+
+
+def same_or_empty(data, before):
+    """True for a picture with nothing on it, or that is already there"""
+    small = [Image.open(io.BytesIO(d)).convert("L").resize((96, 54)) for d in [data] + before]
+    if small[0].getextrema()[1] - small[0].getextrema()[0] < 40:
+        return True
+    return any(sum(abs(a - b) for a, b in zip(small[0].tobytes(), o.tobytes())) / 5184 < 2 for o in small[1:])
 
 
 def get(url):
@@ -68,7 +77,9 @@ def main(every=False):
         same = [x for x in store if f"github.com/{repo.lower()}/" in (json.dumps(x) + "/").lower().replace('"', "/")]
         same.sort(key=lambda x: x.get("tid") != tid)
         urls = (same[0].get("ss") or []) if same else []
-        n = 0
+        n, before = 0, []
+        if repo in MANY:
+            continue
         for u in urls + [None]:
             for v in readme_pictures(repo) if u is None and n == 0 else [u] if u else []:
                 try:
@@ -76,10 +87,15 @@ def main(every=False):
                 except Exception as e:
                     print("  ", v, type(e).__name__)
                     continue
-                if data:
+                if data and not same_or_empty(data, before):
                     n += 1
+                    before.append(data)
                     (OUT / f"{key(repo)}_{n}.jpg").write_bytes(data)
         print(repo, n)
+    index()
+
+
+def index():
     count = {}
     for p in OUT.glob("*.jpg"):
         k = p.stem.rsplit("_", 1)[0]
