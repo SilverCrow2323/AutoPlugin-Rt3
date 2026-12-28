@@ -388,6 +388,7 @@ Downloaded from their authors when you choose them.
 | [BrewStore](https://github.com/theheroGAC/BrewStoreVita) | theheroGAC | The Brewology catalogue on the Vita |
 | [Bubblix Manager](https://github.com/theheroGAC/Bubblix-Manager) | theheroGAC | Makes and manages bubbles for PSP and PS1 games, with Adrenaline 7 to 8.2 |
 | [Caffeine](https://github.com/M-Essa11/Caffeine-for-Vita) | M-Essa11 | Quick Menu button that keeps the Vita awake |
+| [Codi on Vita](https://github.com/SilverCrow2323/kodi-vita) | SilverCrow2323 [SPDW Factory Lab] | Media center based on Kodi, with skins and Python add-ons. Unofficial port, still being developed |
 | [Content Manager Pro](https://github.com/shoui520/vita-content-manager-pro) | shoui520 | Music, videos and photos between PC and Vita |
 | [Crystal PSM](https://github.com/EliCrystal2001/CrystalPSM) | EliCrystal2001 | Installs the PSM Runtime, needed by PlayStation Mobile games |
 | [Emu4Vita++](https://github.com/noword/Emu4VitaPlus) | noword | Emulators in one app: consoles, handhelds, computers and arcade, from libretro |
@@ -401,7 +402,6 @@ Downloaded from their authors when you choose them.
 | [HomeTidy](https://github.com/orenatobr/hometidy-vita) | orenatobr | Puts the bubbles of the home page in order |
 | [Imago](https://github.com/SevyW/imago) | SevyW | Installs and manages custom themes |
 | [iTLS-Enso](https://github.com/SKGleba/iTLS-Enso) | SKGleba | Adds TLS v1.2 to Enso enabled devices |
-| [Kodi for Vita](https://github.com/SilverCrow2323/kodi-vita) | SilverCrow2323 [SPDW Factory Lab] | The real Kodi on the Vita, with its skins and Python add-ons. Unofficial port, still being developed |
 | [LinuxOnVita](https://github.com/devwithzachary/LinuxOnVita) | devwithzachary | Linux 6.12 with Alpine, started from an app. Beta |
 | [LiveArea Designer](https://github.com/robin994/LiveAreaDesigner) | robin994 | Draws the LiveArea of your app and shows how it looks |
 | [LumiVita](https://github.com/Shimakaze909/lumivita) | Shimakaze909 | Controls the LEDs of the Vita, also to the rhythm of the sound |

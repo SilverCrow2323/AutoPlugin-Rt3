@@ -4,6 +4,7 @@
 	list.txt, one record a thing. Only read, never run:
 	@id|code|version|date|picture|KEY of the plugin it takes the place of|title
 	=text		=it text		+file|bytes|crc32|folder it goes to		#SECTION|line of config.txt
+	!TITLEID|name of a VPK among those files: an app, it is installed and the VPK is not kept
 ]]
 LAB_REPO = "SilverCrow2323/spdw-lab"
 local DIR = "ux0:data/AUTOPLUGRT/lab/"
@@ -41,6 +42,9 @@ function lab_read(text)
 		elseif it and sign == "#" then
 			local section, path = rest:match("^([%w!]+)|(ur0:tai/[%w%-_%.]+)$")
 			if path then it.lines[#it.lines+1] = { section = section, path = path } else it.bad = true end
+		elseif it and sign == "!" then
+			local app, vpk = rest:match("^([A-Z0-9]+)|([%w%-_%.]+%.vpk)$")
+			if app and #app == 9 then it.app, it.vpk = app, vpk else it.bad = true end
 		end
 	end
 	return list
@@ -73,6 +77,10 @@ end
 -- 0 when it is not on the console, or something else has been put over it
 function lab_has(it)
 	if it.has then return it.has end
+	if it.app then
+		it.has = game.exists(it.app) and tonumber(get("app_"..it.id,"0")) or 0
+		return it.has
+	end
 	local code, first = tonumber(get("has_"..it.id,"0")) or 0, get("file_"..it.id)
 	local path, size = first:match("^(.*)|(%d+)$")
 	it.has = code > 0 and path and files.exists(path) and file_size(path) == tonumber(size) and code or 0
@@ -200,7 +208,8 @@ function lab_parts(it)
 	for i=1, #it.files do
 		local f = it.files[i]
 		local name = files.nopath(f.name)
-		parts[#parts+1] = { name = name, at = f.to, good = files.exists(f.to..name) and file_size(f.to..name) == f.size }
+		if name == it.vpk then parts[#parts+1] = { name = it.title, at = it.app, good = lab_has(it) >= it.code }
+		else parts[#parts+1] = { name = name, at = f.to, good = files.exists(f.to..name) and file_size(f.to..name) == f.size } end
 	end
 	for i=1, #it.lines do
 		local l = it.lines[i]
@@ -238,13 +247,24 @@ function lab_install(it)
 	for i=1, #it.files do
 		if bad then break end
 		local name = files.nopath(it.files[i].name)
-		if not put_file(tmp..name,it.files[i].to) then bad = name end
+		if name == it.vpk then
+			__file = it.title
+			local res = game.install(tmp..name,false)
+			__file = ""
+			-- an older one stays when it fails, so being there is not enough
+			if not game.exists(it.app) or res == false or (type(res) == "number" and res < 0) then bad = name
+			else
+				put("app_"..it.id,it.code)
+				it.has = nil
+				files.delete(it.files[i].to..name)	-- left by a version that could only download it
+			end
+		elseif not put_file(tmp..name,it.files[i].to) then bad = name end
 	end
 	files.delete(tmp)
 	if bad then said(it,L("Non riuscito: ","It did not work: ")..bad) return false end
 	for i=1, #it.lines do plugin_put_line(it.lines[i].section,it.lines[i].path) end
 	if #it.lines > 0 then tai.sync() end
-	change = true
+	if not it.app or #it.lines > 0 then change = true end
 	local parts, good = lab_parts(it)
 	if good < #parts then
 		for i=1, #parts do if not parts[i].good then bad = (bad and bad..", " or "")..parts[i].name end end
@@ -264,6 +284,12 @@ local function usual(it)
 	for i=1, #plugins do if it.key != "" and plugins[i].KEY == it.key then return plugins[i] end end
 end
 function lab_remove(it)
+	if it.app then
+		game.delete(it.app)
+		it.has = nil
+		if game.exists(it.app) then return false end
+		put("app_"..it.id,"0")
+	end
 	local obj, keep = usual(it), {}
 	local need = obj and needed_files(obj) or {}
 	for i=1, #need do keep[need[i]:lower()] = true end
@@ -277,6 +303,7 @@ function lab_remove(it)
 	put("has_"..it.id,"0")
 	it.has = nil
 	fresh = nil
+	if it.app and #it.lines == 0 then return true end
 	change = true
 	if not obj then tai.sync() return true end
 	drop_plugin_assets(obj)
@@ -284,6 +311,7 @@ function lab_remove(it)
 end
 
 local function restart(it, text)
+	if it.app and #it.lines == 0 then said(it,text) return end
 	if os.message(it.title.."  "..it.v.."\n\n"..text.."\n\n"..L("Riavviare adesso?","Restart now?"),1) == 1 then exit_bye_bye() end
 end
 local function parts_page(it)
@@ -303,7 +331,7 @@ local function page(it)
 		local whole_it = has >= it.code and good == #parts
 		if whole_it then rows[#rows+1] = { text = L("Installato","Installed"), icon = ICON.install, tint = ui.green, desc = it.v }
 		else
-			rows[#rows+1] = { text = has == 0 and L("Scarica e installa","Download and install") or has < it.code and L("Scarica e aggiorna","Download and update") or L("Rimetti i pezzi che mancano","Put back what is missing"), tint = GOLD, icon = ICON.install, desc = L("È una prova: può non funzionare. Dopo, da qui si torna alla versione normale.","It is a test: it may not work. Afterwards you can go back from here."), funct = function ()
+			rows[#rows+1] = { text = has == 0 and L("Scarica e installa","Download and install") or has < it.code and L("Scarica e aggiorna","Download and update") or L("Rimetti i pezzi che mancano","Put back what is missing"), tint = GOLD, icon = ICON.install, desc = it.app and L("È una prova: può non funzionare. Tieni la Vita accesa e carica.","It is a test: it may not work. Keep the Vita on and charged.") or L("È una prova: può non funzionare. Dopo, da qui si torna alla versione normale.","It is a test: it may not work. Afterwards you can go back from here."), funct = function ()
 				if os.message(it.title.."  "..it.v.."\n\n"..L("È una versione di prova. Installarla?","This is a test version. Install it?"),1) == 1 and lab_install(it) then
 					restart(it,L("Installato: ","Installed: ")..#parts.." / "..#parts..L(" componenti al loro posto."," parts in their place."))
 				end
@@ -312,7 +340,7 @@ local function page(it)
 		if #parts > 0 then rows[#rows+1] = { text = L("Componenti","Parts"), icon = ICON.files, value = good.." / "..#parts, chip = good == #parts and ui.green or has > 0 and ui.red or nil, desc = L("File e righe di config.txt di cui è fatta","Its files and its lines in config.txt"), funct = function () parts_page(it) end } end
 		if has > 0 then
 			rows[#rows+1] = { text = usual(it) and L("Torna alla versione normale","Back to the normal version") or L("Togli","Remove"), icon = ICON.install, desc = usual(it) and plugin_title(usual(it)).."  "..(usual(it).v or "") or nil, funct = function ()
-				if os.message(it.title.."?",1) != 1 then return end
+				if os.message((it.app and L("Disinstallare ","Uninstall ") or "")..it.title.."?",1) != 1 then return end
 				if lab_remove(it) then restart(it,L("Fatto.","Done.")) else said(it,L("Non riuscito.","It did not work.")) end
 			end }
 		end

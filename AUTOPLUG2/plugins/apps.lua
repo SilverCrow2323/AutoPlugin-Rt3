@@ -88,6 +88,6 @@ apps = {
 { name = "NeoVitaDB Downloader", author = "robin994", id = "NEOVITADB", cat = "STORE", desc = "RT_APP_X_NEOVITADBDOWNLOADER", repo = "robin994/NeoVitaDB-Downloader", latest = "NeoVitaDB.vpk", url = "https://github.com/robin994/NeoVitaDB-Downloader/releases/download/v2.9.1/NeoVitaDB.vpk", },
 -- out: its version when this list was written, for when GitHub does not answer
 -- cat PREVIEW: the latest release or prerelease with a VPK, as soon as there is one. Nothing to change here then
-{ name = "Kodi for Vita", author = "SilverCrow2323 [SPDW Factory Lab]", id = "SPDWKODI1", lab = true, top = true, cat = "PREVIEW", desc = "RT_APP_KODI", warn = "RT_APP_KODI_WARN", repo = "SilverCrow2323/kodi-vita", url = "https://github.com/SilverCrow2323/kodi-vita/releases", },
+{ name = "Codi on Vita", author = "SilverCrow2323 [SPDW Factory Lab]", id = "SPDWKODI1", lab = true, top = true, cat = "PREVIEW", desc = "RT_APP_KODI", warn = "RT_APP_KODI_WARN", repo = "SilverCrow2323/kodi-vita", url = "https://github.com/SilverCrow2323/kodi-vita/releases", },
 
 }
