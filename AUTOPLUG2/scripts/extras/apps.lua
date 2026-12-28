@@ -16,6 +16,14 @@ local APP_ADDON = { FTPV00001 = "INSTALLP_DESC_FTPFORVITA", CFNE00001 = "INSTALL
 
 -- The installer does not know what is already there: ask before two plugins fight
 local function app_clash(a)
+	local there = {}
+	for i=1, #(a.clash or {}) do if plugin_file_active(a.clash[i]) then there[#there+1] = a.clash[i] end end
+	if #there > 0 then
+		if os.message(T("HUB_CLASH",a.name,table.concat(there,"\n")),1) != 1 then return false end
+		for i=1, #there do plugin_drop(there[i]) end
+		tai.sync()
+		change = true
+	end
 	for i=1, #plugins do
 		if plugins[i].KEY == APP_ADDON[a.id] then
 			local rivals, lines = plugin_rivals(plugins[i]), plugin_clashes(plugins[i])

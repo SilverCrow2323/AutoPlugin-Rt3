@@ -4,7 +4,7 @@
 
 > Written by `scripts/release/make_docs.py`: do not edit it by hand.
 
-**269** PS Vita plugins, **32** PSP plugins for Adrenaline and **86** apps and installers. A plugin in this list may not suit
+**269** PS Vita plugins, **33** PSP plugins for Adrenaline and **86** apps and installers. A plugin in this list may not suit
 every firmware or model: the app checks the known limits and conflicts before it installs anything. *Older* means that a better version is in the list too.
 
 ## PS Vita
@@ -92,7 +92,7 @@ every firmware or model: the app checks the known limits and conflicts before it
 | [Shellbat by nowrep](https://github.com/nowrep/vita-shellbat) | Battery percent in statusbar | `shellbat.suprx` |
 | [Shellbat Mod by devnoname120](https://github.com/nowrep/vita-shellbat) | Battery percent and IP address in statusbar | `shellbat_mod.suprx` |
 | [Shellsecbat by OperationNT414C](https://github.com/OperationNT414C/ShellSecBat) | Battery percent in statusbar: ShellBat and LastSeconds fusion (SELECT + L or SELECT + R visualize your drive state) | `shellsecbat.suprx` |
-| Start Screen Music by rodingley | Adds music playback controls to the PS Vita lock screen. | `startscreenmusic.suprx` |
+| [Start Screen Plus by rodingley](https://github.com/rodingley/startscreenplus_vita) | Music controls and notifications on the lock screen, and a peel with the back button. It was Start Screen Music | `StartScreenPlus.suprx` |
 | [TrophyShot by FMudanyali](https://github.com/FMudanyali/TrophyShot) | Just like in PS4, it takes a screenshot whenever you unlock a trophy. | `TrophyShot.suprx` |
 | [Tweaks Reborn by chazzarchibald-ops](https://github.com/chazzarchibald-ops/vita-tweaks-plugins) | Adds hidden and extra options to the Settings app, with a switch for every taiHEN plugin. | `tweaks.suprx` |
 | vbsound (SPDW BootAnim) | Boot sound | `vbsound.suprx` |
@@ -337,6 +337,7 @@ every firmware or model: the app checks the known limits and conflicts before it
 
 | Plugin | What it does | Files |
 | --- | --- | --- |
+| [Adrenaline Disc Swap by shoui520](https://github.com/shoui520/adrenaline_disc_swap) | Changes disc in multi-disc games. Start the game from the PSP menu, not from a bubble. | `adrenaline_disc_swap.prx` |
 | [Adrenaline Disc Swap by shoui520](https://github.com/shoui520/adrenaline_disc_swap) | Changes disc in multi-disc games. Start the game from the PSP menu, not from a bubble. | `adrenaline_disc_swap.prx` |
 | Allefresher by Beyley | A set of CFW plugins for patching LittleBigPlanet games to allow connecting to custom servers. | `Allefresher.prx` |
 | [Camera Patch Lite Alt by bosshunter](https://github.com/bosshunter/camera-patch-lite-alt) | Right stick camera for more PSP games | `camera_patch_lite_alt.prx` |

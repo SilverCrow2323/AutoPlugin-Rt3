@@ -103,6 +103,8 @@ It commits only when the tests pass. `scripts/release/upstream.json` remembers w
 
 `check-authors.yml` runs every night and keeps one issue with the plugins and apps that have a newer release, and the files of it that we do not install.
 
+`update-plugins.yml` runs every day and updates by itself the plugins whose new release has the same files in the same places, after two days. Kernel plugins, previews and anything with other parts are left to a person: they are in the summary of the run. `python3 scripts/release/update_plugins.py report.md --dry` only says what it would do.
+
 ## Previews
 
 An app of `plugins/apps.lua` with `cat = "PREVIEW"`, `lab = true` and a `repo` says COMING SOON until that repository has a release, or a prerelease, with a `.vpk`. The newest one is offered from then on. Drafts do not count, and the VPK must have the Title ID written in the list.

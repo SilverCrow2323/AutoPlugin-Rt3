@@ -1,0 +1,47 @@
+name: Newer plugins
+
+# Every day: the plugins of the list whose new release has the same parts in the same places are updated here.
+# The rest is only written in the summary. Nothing is published when a test fails.
+on:
+  schedule:
+    - cron: '41 5 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: sync-upstream
+  cancel-in-progress: false
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Ask the authors' repositories
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: |
+          pip install lupa pillow
+          python3 scripts/release/update_plugins.py "$RUNNER_TEMP/report.md"
+          python3 scripts/release/sync_catalog.py
+          python3 scripts/release/make_docs.py
+          cat "$RUNNER_TEMP/report.md" >> "$GITHUB_STEP_SUMMARY"
+      - name: Test
+        run: |
+          if git diff --quiet; then exit 0; fi
+          cd tests && python3 -W ignore -m unittest test_tai test_app
+      - name: Publish the new list
+        run: |
+          git add -A AUTOPLUG2 plugins docs/PLUGINS.md
+          if git diff --cached --quiet; then echo "Nothing new"; exit 0; fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          { echo "Newer plugins from their authors"; echo; sed '/^To be looked at/,$d' "$RUNNER_TEMP/report.md"; } > "$RUNNER_TEMP/message.txt"
+          git commit -F "$RUNNER_TEMP/message.txt"
+          git pull --rebase
+          git push

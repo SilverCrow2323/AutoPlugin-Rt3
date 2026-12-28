@@ -65,5 +65,7 @@ psp_catalog = {
   desc = LANGUAGE["WARRIORS_REMASTERED_DESC"], KEY = "WARRIORS_REMASTERED_DESC", v = "", version = "0001", },
 { name = "Tony Hawk Remastered Controls by TheFloW", file = "tonyhawk_remastered.prx", path = "tonyhawk_remastered.prx", cat = "CONTROLS", txt = {"game"}, link = "https://raw.githubusercontent.com/TheOfficialFloW/RemasteredControls/HEAD/README.md",
   desc = LANGUAGE["TONYHAWKS_REMASTERED_DESC"], KEY = "TONYHAWKS_REMASTERED_DESC", v = "", version = "0001", },
+{ name = "Adrenaline Disc Swap by shoui520", file = "adrenaline_disc_swap.prx", path = "adrenaline_disc_swap.prx", cat = "SYSTEM", txt = {"game"}, link = "https://raw.githubusercontent.com/shoui520/adrenaline_disc_swap/HEAD/README.md",
+  desc = LANGUAGE["RT_PSP_DISCSWAP"], KEY = "RT_PSP_DISCSWAP", v = "v0.2.0", version = "0001", },
 
 }

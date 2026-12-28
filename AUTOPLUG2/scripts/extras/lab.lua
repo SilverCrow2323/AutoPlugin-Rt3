@@ -8,12 +8,16 @@
 	!TITLEID|file.vpk, one of the files above that is an app: versions before 3.1.3 only download it
 	?text		?it text, what to look at in this version		%card.md		%it card.md, its whole page
 	A file is in the repository, or tag:file for one of its releases (the only way over 100 MB)
+	found.txt, same records: things of others found by the daily search, their files at their authors' on GitHub.
+	~text		~it text, a thing whose way of installing is still to be agreed: it is shown and nothing can be put in
 ]]
 LAB_REPO = "SilverCrow2323/spdw-lab"
 local DIR = "ux0:data/AUTOPLUGRT/lab/"
 local INI = "ux0:data/AUTOPLUGRT/config.ini"
 local PLACES = { "ur0:tai/", "ur0:data/", "ux0:data/" }
+local LISTS = { "list.txt", "found.txt" }
 local function url_of(name)
+	if name:sub(1,8) == "https://" then return name end
 	local tag, file = name:match("^([^:]+):([^:]+)$")
 	if tag then return "https://github.com/"..LAB_REPO.."/releases/download/"..tag.."/"..file end
 	return "https://raw.githubusercontent.com/"..LAB_REPO.."/main/"..name
@@ -30,6 +34,13 @@ local function whole(path)
 end
 function lab_open() return get("open") == "1" end
 
+-- The only addresses outside of our repository
+local function good_url(name)
+	if not name:find(":/",1,true) then return true end
+	return name:match("^https://github%.com/[%w%-_%.]+/[%w%-_%.]+/releases/download/[%w%-_%.]+/[%w%-_%.]+$") != nil
+		or name:match("^https://raw%.githubusercontent%.com/[%w%-_%./]+%.md$") != nil
+end
+
 function lab_read(text)
 	local list, it = {}, nil
 	for line in ((text or "").."\n"):gmatch("(.-)\r?\n") do
@@ -44,22 +55,25 @@ function lab_read(text)
 		elseif it and sign == "?" then
 			local own = rest:match("^it (.*)$")
 			if own then it.look_own[#it.look_own+1] = own else it.look[#it.look+1] = rest end
+		elseif it and sign == "~" then
+			local own = rest:match("^it (.*)$")
+			if own then it.waits_own = own else it.waits = rest end
 		elseif it and sign == "%" then
 			local own = rest:match("^it (.*)$")
 			local name = own or rest
-			if name:match("^[%w%-_%./]+%.md$") and not name:find("..",1,true) then if own then it.card_own = name else it.card = name end end
+			if name:match("^[%w%-_%./:]+%.md$") and good_url(name) and not name:find("..",1,true) then if own then it.card_own = name else it.card = name end end
 		elseif it and (sign == "+" or sign == "*") then
 			local name, size, crc, to = rest:match("^([%w%-_%./:]+)|(%d+)|(%x+)|(.+)$")
 			local good = false
 			for i=1, #PLACES do if to and to:sub(1,#PLACES[i]) == PLACES[i] then good = true end end
-			if good and not rest:find("..",1,true) and to:sub(-1) == "/" then it.files[#it.files+1] = { name = name, size = tonumber(size), crc = crc:upper(), to = to, zip = sign == "*" or nil }
+			if good and good_url(name) and not rest:find("..",1,true) and to:sub(-1) == "/" then it.files[#it.files+1] = { name = name, size = tonumber(size), crc = crc:upper(), to = to, zip = sign == "*" or nil }
 			else it.bad = true end
 		elseif it and sign == "!" then
 			local name, size, crc, id = rest:match("^([%w%-_%./:]+%.vpk)|(%d+)|(%x+)|(%u%u%u%u%w%w%w%w%w)$")
 			local app, of = rest:match("^(%u%u%u%u%w%w%w%w%w)|([%w%-_%.]+%.vpk)$")
 			local done = false
 			for i=1, #it.files do if app and bare(it.files[i].name) == of then it.files[i].id = app done = true end end
-			if id and not name:find("..",1,true) then it.files[#it.files+1] = { name = name, size = tonumber(size), crc = crc:upper(), id = id } elseif not done then it.bad = true end
+			if id and good_url(name) and not name:find("..",1,true) then it.files[#it.files+1] = { name = name, size = tonumber(size), crc = crc:upper(), id = id } elseif not done then it.bad = true end
 		elseif it and sign == "#" then
 			local section, path = rest:match("^([%w!]+)|(ur0:tai/[%w%-_%.]+)$")
 			if path then it.lines[#it.lines+1] = { section = section, path = path } else it.bad = true end
@@ -72,16 +86,22 @@ end
 function lab_fetch()
 	if not wlan.isconnected() then return false end
 	files.mkdir(DIR)
-	files.delete(DIR.."new")
-	local res = http.download(url_of("list.txt"),DIR.."new")
-	local text = res and res.headers and res.headers.status_code == 200 and whole(DIR.."new") or ""
-	files.delete(DIR.."new")
-	if #lab_read(text) == 0 or text == whole(DIR.."list.txt") then return false end
-	local fp = io.open(DIR.."list.txt","wb")
-	if not fp then return false end
-	fp:write(text)
-	fp:close()
-	return true
+	local new = false
+	for i=1, #LISTS do
+		files.delete(DIR.."new")
+		local res = http.download(url_of(LISTS[i]),DIR.."new")
+		local text = res and res.headers and res.headers.status_code == 200 and whole(DIR.."new") or ""
+		files.delete(DIR.."new")
+		if #lab_read(text) > 0 and text != whole(DIR..LISTS[i]) then
+			local fp = io.open(DIR..LISTS[i],"wb")
+			if fp then
+				fp:write(text)
+				fp:close()
+				new = true
+			end
+		end
+	end
+	return new
 end
 if not ui then return end	-- the thread needs no more than this
 
@@ -89,7 +109,16 @@ local function L(it, en) return __LANG == "ITALIAN" and it or en end
 local GOLD, FIRE = color.new(255,214,64), color.new(255,120,16)
 local list = nil
 function lab_list()
-	if not list then list = lab_read(whole(DIR.."list.txt")) end
+	if not list then
+		list = {}
+		for n=1, #LISTS do
+			local more = lab_read(whole(DIR..LISTS[n]))
+			for i=1, #more do
+				more[i].found = n == 2
+				list[#list+1] = more[i]
+			end
+		end
+	end
 	return list
 end
 -- What the console cannot tell by itself (an app, an opened archive) is written down with its crc
@@ -243,6 +272,7 @@ function lab_parts(it)
 end
 -- All the files first, each one checked, and only then the console is touched
 function lab_install(it)
+	if it.waits then return false end
 	if it.bad then said(it,L("Questa scheda ha bisogno di una versione più nuova dell'app.","This one needs a newer version of the app.")) return false end
 	for i=1, #plugins do -- made for the same firmwares as the plugin it takes the place of
 		local p = plugins[i]
@@ -411,6 +441,7 @@ local function card_text(it)
 		text = markdown_plain(whole(path)) or ""
 	end
 	if text == "" then text = table.concat(mine(it,it.own,it.text),"\n\n") end
+	if it.waits then text = text.."\n\n## "..L("Installazione da confermare","Installing: to be agreed").."\n\n"..mine(it,{ it.waits_own },{ it.waits })[1] end
 	local look = looks(it)
 	if #look > 0 then text = text.."\n\n## "..L("Novità da verificare","New here, to be looked at").."\n" end
 	for i=1, #look do text = text.."\n- "..look[i].."  ("..verdict(tried(it,i))..")" end
@@ -459,6 +490,8 @@ local function page(it)
 		local parts, good = lab_parts(it)
 		local whole_it = has >= it.code and good == #parts
 		if whole_it then rows[#rows+1] = { text = L("Installato","Installed"), icon = ICON.install, tint = ui.green, desc = it.v }
+		elseif it.waits then
+			rows[#rows+1] = { text = L("Installazione da confermare","Installing: to be agreed"), tint = GOLD, icon = ICON.install, desc = mine(it,{ it.waits_own },{ it.waits })[1], funct = function () card(it) end }
 		elseif #parts > 0 then
 			rows[#rows+1] = { text = has == 0 and L("Scarica e installa","Download and install") or has < it.code and L("Scarica e aggiorna","Download and update") or L("Rimetti i pezzi che mancano","Put back what is missing"), tint = GOLD, icon = ICON.install, desc = L("È una prova: può non funzionare. Dopo, da qui si torna alla versione normale.","It is a test: it may not work. Afterwards you can go back from here."), funct = function ()
 				if os.message(it.title.."  "..it.v.."\n\n"..L("È una versione di prova. Installarla?","This is a test version. Install it?"),1) == 1 and lab_install(it) then
@@ -512,7 +545,7 @@ local function pages()
 				local pic = picture(it)
 				if pic then pic:blit(46,y+11) end
 				local has = lab_has(it)
-				local state = due(it) and T("RT_TO_UPDATE") or has > 0 and L("Installato","Installed") or (tonumber(get("seen_"..it.id,"0")) or 0) < it.code and T("RT_NEWS_NEW") or ""
+				local state = due(it) and T("RT_TO_UPDATE") or has > 0 and L("Installato","Installed") or it.found and L("Candidato","Candidate") or (tonumber(get("seen_"..it.id,"0")) or 0) < it.code and T("RT_NEWS_NEW") or ""
 				local sw = state != "" and screen.textwidth(state,0.75)+20 or 0
 				if sw > 0 then
 					draw.fillrect(902-sw,y+20,sw,22,due(it) and GOLD or has > 0 and ui.green or FIRE)

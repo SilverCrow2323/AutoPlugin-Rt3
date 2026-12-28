@@ -632,6 +632,18 @@ class Look(Base):
         # one bad file: the console is not touched
         w=self.app(); f=self.lab(); f['t/engine.self']=b'SCE\0enginX'; f['t/engine.self']+=b'!'; self.serve(w,f); w.g.lab_fetch(); c=self.cfg(w); self.assertFalse(w.g.lab_install(w.g.lab_list()[1])); self.assertEqual(self.cfg(w),c); self.assertFalse(os.path.exists(w.path('ur0:tai/settingsdeploy.suprx')))
         for bad in('+a|1|0|vs0:app/','+../a|1|0|ur0:tai/','+a|1|0|ur0:tai/../','#KERNEL|ux0:x.skprx'): self.assertTrue(v.g.lab_read('@t|1|1|2026-01-01|||T\n'+bad)[1].bad,bad)
+    def test_lab_candidates(self):
+        import zlib
+        v=self.app(); f=self.lab(); d=b'SCE\0zz'; U='https://github.com/a/zz/releases/download/v1.0/zz.suprx'; M='https://raw.githubusercontent.com/a/zz/v1.0/README.md'
+        f['found.txt']=('@found-zz|1|v1.0|2027-01-01|||ZZ\n=Text\n+%s|%d|%08X|ur0:tai/\n#main|ur0:tai/zz.suprx\n%%%s\n@found-yy|1|v2|2027-01-01|||YY\n=Text\n~More than one part\n~it Ha piu parti\n'%(U,len(d),zlib.crc32(d),M)).encode()
+        self.serve(v,f); v.answers[U]=d; v.answers[M]=b'# ZZ\n\nHello'; v.lua.execute('INI["LAB/open"]="1"'); self.assertTrue(v.g.lab_fetch()); self.assertFalse(v.g.lab_fetch()); l=v.g.lab_list(); self.assertEqual(len(l),3); a,b=l[2],l[3]
+        self.assertFalse(a.bad); self.assertTrue(v.g.lab_install(a),v.msgs); self.assertEqual(v.read('ur0:tai/zz.suprx'),'SCE\0zz'); self.assertFalse(v.g.lab_install(b)); self.assertEqual(b.waits,'More than one part')
+        v.play('lab_page()',['','down','','down','','accept','','accept','','cancel','','cancel','','cancel']); self.assertTrue(v.g.lab_remove(a)); self.assertNotIn('zz.suprx',self.cfg(v))
+        for u in('https://evil.example/a/zz/releases/download/v1/z.suprx','https://github.com/a/zz/raw/z.suprx'): self.assertTrue(v.g.lab_read('@t|1|1|2026-01-01|||T\n+%s|1|0|ur0:tai/'%u)[1].bad,u)
+    def test_nestfolder_and_no_limits(self):
+        v=self.app(); a=next(x for x in v.g.apps.values() if x.id=='NESTF0001'); v.write('ur0:tai/livearea_nolimits.suprx','SCE\0'); v.lua.execute('plugin_put_line("main","ur0:tai/livearea_nolimits.suprx") tai.sync()'); v.answer=0; v.net=True; v.g.app_get(a); self.assertTrue(any('livearea_nolimits' in str(m) for m in v.msgs),v.msgs); self.assertIn('livearea_nolimits',self.cfg(v))
+        v.answer=1; v.g.app_get(a); self.assertNotIn('ur0:tai/livearea_nolimits.suprx\n',re.sub(r'(?m)^#.*\n','',self.cfg(v)))
+        r=next(x for x in v.g.plugins.values() if x.path=='livearea_nolimits.suprx'); v.write('ur0:tai/nestfolder.suprx','SCE\0'); v.lua.execute('plugin_put_line("main","ur0:tai/nestfolder.suprx") tai.sync()'); self.assertEqual(list(v.g.plugin_clashes(r).values()),['nestfolder.suprx'])
     def test_lab_apps_and_archives(self):
         import zlib
         v=self.app(); f={'t/data.zip':b'PK\x03\x04data','t/big.skprx':b'SCE\0big'}; vpk=b'PK\x03\x04app'; R='https://github.com/SilverCrow2323/spdw-lab/releases/download/big-1/Big.vpk'
