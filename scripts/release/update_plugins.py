@@ -129,7 +129,7 @@ def apps_new(text, get=get):
     """Version, date and address of the installers and apps. The app asks for their latest release by itself already:
     this is what the page shows before it has asked."""
     done = []
-    for row in re.findall(r'(?m)^\{ name = .*?\bv = "[^"]*".*$', text):
+    for row in re.findall(r'(?m)^\{ name = .*$', text):
         repo, m = re.search(r'repo = "([^"]+)"', row), LINK.search(row)
         if not repo or not m or m[2] == "latest":
             continue
@@ -139,9 +139,13 @@ def apps_new(text, get=get):
             print(repo[1], type(e).__name__, e)
             continue
         name = new.same_as(m[3])
+        if not name:  # it has another name now: there is no doubt when it is the only package for the Vita
+            packs = [n for n in new.files if n.lower().endswith(".vpk")]
+            name = packs[0] if len(packs) == 1 else None
         if new.pre or not name or new.tag == m[2] or numbers(new.tag) <= numbers(m[2]):
             continue
         other = row.replace(f"/releases/download/{m[2]}/{m[3]}", f"/releases/download/{new.tag}/{name}")
+        other = other.replace(f'latest = "{m[3]}"', f'latest = "{name}"')
         other = re.sub(r'\bv = "[^"]*"', 'v = "v' + new.tag.lstrip("v.") + '"', other, count=1)
         other = re.sub(r'\bdate = "[^"]*"', f'date = "{new.day}"', other, count=1)
         text = text.replace(row, other)

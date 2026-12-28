@@ -88,11 +88,14 @@ function preview_read(a)
 	return best
 end
 
--- The VPK of a release: the name asked for, or the one that is the same but for the version
+-- The VPK of a release: the name asked for, or the one that is the same but for the version, or the only one
 function app_file(a, rel)
 	local function plain(n) return (n:lower():gsub("%d+","#"):gsub("[%.#]+","#")) end
 	local want = a.latest or a.url:match("([^/]+)$")
 	for i=1, #rel.files do if rel.files[i].name == want then return rel.files[i] end end
 	for i=1, #rel.files do if rel.files[i].name:lower():match("%.vpk$") and plain(rel.files[i].name) == plain(want) then return rel.files[i] end end
-	return nil
+	-- another name altogether: no doubt when it is the only package of the release
+	local only, many = nil, 0
+	for i=1, #rel.files do if rel.files[i].name:lower():match("%.vpk$") then only, many = rel.files[i], many+1 end end
+	return many == 1 and only or nil
 end

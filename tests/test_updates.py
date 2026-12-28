@@ -40,5 +40,6 @@ class Installers(unittest.TestCase):
     def test_cards(s):
         row = '{ name = "ZZ", id = "ZZZZ00001", cat = "PLUGIN", v = "v1.0", date = "2026-01-01", repo = "a/zz", url = "https://github.com/a/zz/releases/download/v1.0/zz_1.0.vpk", },'
         t, d = U.apps_new('apps = {\n' + row + '\n}', Web({'zz_1.0.vpk': b'a'}, {'zz_1.2.vpk': b'b'})); s.assertEqual(len(d), 1); s.assertIn('v = "v1.2", date = "2027-01-05"', t); s.assertIn('/v1.2/zz_1.2.vpk"', t); s.assertIn('ZZ', d[0])
+        r2 = '{ name = "YY", repo = "a/zz", latest = "old-yy.vpk", url = "https://github.com/a/zz/releases/download/v1.0/old-yy.vpk", },'; t, d = U.apps_new(r2, Web({}, {'yy-new.vpk': b'b', 'yy.zip': b''})); s.assertIn('latest = "yy-new.vpk"', t); s.assertIn('/v1.2/yy-new.vpk', t); s.assertEqual(U.apps_new(r2, Web({}, {'a.vpk': b'', 'b.vpk': b''}))[1], [])
         s.assertEqual(U.apps_new(row, Web({'zz_1.0.vpk': b'a'}, {'other.zip': b'b'})), (row, []))
 if __name__ == '__main__': unittest.main()

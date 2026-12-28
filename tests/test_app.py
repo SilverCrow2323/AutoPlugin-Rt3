@@ -75,6 +75,9 @@ class Standard(Base):
         self.assertTrue(v.g.psp_install('ux0:',by['langPatch.prx'])); self.assertEqual(R('language.txt'),'5'); v.write(D+'language.txt','2'); v.g.psp_install('ux0:',by['langPatch.prx']); self.assertEqual(R('language.txt'),'2')
         v.lua.execute('__VERSION="3.65"'); i=by['pspnet_inet_kermit_redirect.prx']; self.assertTrue(v.g.psp_install('ux0:',i),v.msgs); self.assertIn('pspemu_inet_multithread.suprx',self.cfg(v)); self.assertIn('kermit_redirect.prx 1',R('game.txt')); v.g.psp_remove('ux0:',i); self.assertNotIn('pspemu_inet_multithread',self.cfg(v)); self.assertNotIn('kermit',R('game.txt'))
         v.lua.execute('__VERSION="3.68"'); self.assertFalse(v.g.psp_install('ux0:',i)); self.assertNotIn('kermit',R('game.txt'))
+    def test_a_package_with_another_name(self):
+        v=self.app(); f=v.lua.eval('function(want,...) local r={files={}} for _,n in ipairs{...} do r.files[#r.files+1]={name=n} end local x=app_file({latest=want,url="x/"..want},r) return x and x.name end')
+        self.assertEqual(f('vitals-psv-app.vpk','ps3-vitals-app.pkg','psv-vitals-app.vpk'),'psv-vitals-app.vpk'); self.assertIsNone(f('a.vpk','b.vpk','c.vpk')); self.assertEqual(f('a-1.0.vpk','b.vpk','a-1.2.vpk'),'a-1.2.vpk')
     def test_nothing_is_there_twice(self):
         v=self.app()
         for l in (v.g.plugins,v.g.psp_catalog):

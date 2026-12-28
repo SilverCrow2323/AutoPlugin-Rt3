@@ -15,6 +15,7 @@ Same app, same Title ID `RTAP00001`: one replaces the other. [User guide](https:
 - New, still to be tried: pspemu inet multithread for online PSP games. Both of its parts, PSP and Vita, go in together.
 - God of War 544p goes to version 2: God of War 2 as well, and the US version.
 - Fixed: Adrenaline Disc Swap was in the list twice.
+- Apps and installers at their latest versions, vitals 2.9 among them: its package had changed name and the app went on taking 2.1.
 
 ## New in 3.1.4
 
