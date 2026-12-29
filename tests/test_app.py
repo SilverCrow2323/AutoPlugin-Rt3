@@ -480,6 +480,9 @@ class Look(Base):
     def test_build_boot_goes_away(self):
         v=self.app(BASE.replace('*KERNEL\n','*KERNEL\nur0:tai/buildboot.skprx\n',1) if '*KERNEL\n' in BASE else '*KERNEL\nur0:tai/buildboot.skprx\n'+BASE); v.write('ur0:tai/buildboot.skprx','x'); v.g.zeppelin_start(); self.assertNotIn('buildboot',self.cfg(v)); self.assertTrue(v.lua.eval('files.exists("ur0:tai/buildboot.skprx")')); v.g.zeppelin_start(); self.assertFalse(v.lua.eval('files.exists("ur0:tai/buildboot.skprx")'))
         v=self.app(BASE); self.assertEqual(v.g.driver_position(),1); self.add(v,'ZEPPELIN'); self.assertEqual(v.g.driver_position(),2)
+    def test_rtexplorer(self):
+        v=self.app(BASE); v.g['__VERSION']='3.65'; self.assertTrue(self.add(v,'RTEXPLORER')); c=self.cfg(v); self.assertEqual(c.count('rtexplorer'),1); self.assertRegex(c,r'\*NPXS10015\n(ur0:.*\n)*ur0:tai/rtexplorer.suprx')
+        for f in ('rtexplorer_k.skprx','rtexplorer_ui.suprx','rtexplorer.rco'): self.assertTrue(os.path.exists(v.path('ur0:data/rtexplorer/'+f)),f)
     def test_settingsdeploy(self):
         v=self.app(BASE); v.g['__VERSION']='3.65'; self.assertTrue(self.add(v,'SETTINGSDEPLOY')); c=self.cfg(v); self.assertEqual(c.count('ur0:tai/settingsdeploy.suprx'),2); self.assertRegex(c,r'\*NPXS10015\n(ur0:.*\n)*ur0:tai/settingsdeploy.suprx')
     def test_livearea_downloads(self):

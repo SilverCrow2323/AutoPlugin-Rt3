@@ -1239,6 +1239,7 @@ ENGLISH_US["RT_APP_DEPLOY_WARN"] = "VitaDeploy can change the firmware and forma
 ENGLISH_US["RT_APP_EMU4"] = "Emulators in one app: consoles, handhelds, computers and arcade, from libretro"
 ENGLISH_US["RT_APP_EMU4_WARN"] = "The package is about 200 MB. Download it now?"
 ENGLISH_US["INSTALLP_DESC_SETTINGSDEPLOY"] = "VitaDeploy's menu inside the Vita's Settings: firmware, app downloads, SD2Vita, formatting, battery, and Install HENkaku. Most entries need the VitaDeploy app."
+ENGLISH_US["INSTALLP_DESC_RTEXPLORER"] = "A file manager inside the Vita's Settings, in Sony's own style: open, copy, move, rename, delete, new folder, details, texts. Nothing is loaded until it is opened. Beta: never tried on a console yet."
 ENGLISH_US["INSTALLP_DESC_RTLIVEAREA"] = "Another home screen: Android, VitaFlix, PSVBBN, OSDPS2, or an app of yours in its place. Each style has its own start animation and sound. Also a quick panel and a page of news. Options in Settings > Theme & Background. Firmware 3.65 only."
 ENGLISH_US["RT_LA_DESC"] = "Its options are in the Vita's Settings: Theme & Background > Home Screen"
 ENGLISH_US["RT_LA_SONY_DESC"] = "All its options are in the Vita's Settings: Theme & Background > Home Screen. The style, the news and the downloads are chosen there"

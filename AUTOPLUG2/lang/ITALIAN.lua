@@ -1238,6 +1238,7 @@ ITALIAN["RT_APP_DEPLOY_WARN"] = "VitaDeploy può cambiare firmware e formattare 
 ITALIAN["RT_APP_EMU4"] = "Emulatori in una sola app: console, portatili, computer e arcade, da libretro"
 ITALIAN["RT_APP_EMU4_WARN"] = "Il pacchetto è di circa 200 MB. Lo scarico adesso?"
 ITALIAN["INSTALLP_DESC_SETTINGSDEPLOY"] = "Il menu di VitaDeploy dentro le Impostazioni della Vita: firmware, download di app, SD2Vita, formattazione, batteria e Installa HENkaku. Quasi tutte le voci richiedono l'app VitaDeploy."
+ITALIAN["INSTALLP_DESC_RTEXPLORER"] = "Un gestore di file dentro le Impostazioni della Vita, nello stile di Sony: apri, copia, sposta, rinomina, elimina, nuova cartella, dettagli, testi. Finché non lo apri non carica niente. Beta: mai provato finora su una console."
 ITALIAN["INSTALLP_DESC_RTLIVEAREA"] = "Un'altra schermata principale: Android, VitaFlix, PSVBBN, OSDPS2, o una tua app al suo posto. Ogni stile ha animazione e suono d'avvio. In più un pannello rapido e una pagina di notizie. Opzioni in Impostazioni > Tema e sfondo. Solo firmware 3.65."
 ITALIAN["RT_LA_DESC"] = "Le opzioni sono nelle Impostazioni della Vita: Tema e sfondo > Schermata principale"
 ITALIAN["RT_LA_SONY_DESC"] = "Tutte le sue opzioni sono nelle Impostazioni della Vita: Tema e sfondo > Schermata principale. Da lì si scelgono lo stile, le notizie e gli scaricamenti"
