@@ -1,10 +1,20 @@
 --[[
-	AutoPlugin Rt - QR codes for the links. Bytes, correction level L, versions 1 to 5: up to 106 letters.
+	AutoPlugin Rt - QR codes for the links. Bytes, correction level L, versions 1 to 15: up to 520 letters.
 	Licensed by Creative Commons Attribution-ShareAlike 4.0
 ]]
 
--- data and correction bytes of each version, all in one block; where the small square goes
-local SIZES = { { 19, 7 }, { 34, 10 }, { 55, 15, }, { 80, 20 }, { 108, 26 } }
+-- of each version: the correction bytes of a block, then its blocks as { how many, data bytes of each }
+local SIZES = {
+	{ 7, { 1, 19 } }, { 10, { 1, 34 } }, { 15, { 1, 55 } }, { 20, { 1, 80 } }, { 26, { 1, 108 } }, { 18, { 2, 68 } }, { 20, { 2, 78 } }, { 24, { 2, 97 } }, { 30, { 2, 116 } },
+	{ 18, { 2, 68 }, { 2, 69 } }, { 20, { 4, 81 } }, { 24, { 2, 92 }, { 2, 93 } }, { 26, { 4, 107 } }, { 30, { 3, 115 }, { 1, 116 } }, { 22, { 5, 87 }, { 1, 88 } },
+}
+-- from version 7 on, where the lines of small squares cross
+local CROSS = { [7] = { 6, 22, 38 }, [8] = { 6, 24, 42 }, [9] = { 6, 26, 46 }, [10] = { 6, 28, 50 }, [11] = { 6, 30, 54 }, [12] = { 6, 32, 58 }, [13] = { 6, 34, 62 }, [14] = { 6, 26, 46, 66 }, [15] = { 6, 26, 48, 70 } }
+local function room_of(ver)
+	local n = 0
+	for i=2, #SIZES[ver] do n = n + SIZES[ver][i][1]*SIZES[ver][i][2] end
+	return n
+end
 -- level L with each of the eight masks
 local FORMAT = { "111011111000100", "111001011110011", "111110110101010", "111100010011101", "110011000101111", "110001100011000", "110110001000001", "110100101110110" }
 
@@ -88,22 +98,39 @@ end
 -- text -> { size, rows = { [0..size-1] = { [0..size-1] = true for black } } }, or nil when it is too long
 function qr_make(text)
 	local ver = nil
-	for v=1, #SIZES do if not ver and #text+2 <= SIZES[v][1] then ver = v end end
+	for v=1, #SIZES do if not ver and #text+(v > 9 and 3 or 2) <= room_of(v) then ver = v end end
 	if not ver then return nil end
-	local room, n = SIZES[ver][1], 17+4*ver
+	local room, n = room_of(ver), 17+4*ver
 
 	-- the text as bytes: 0100, its length, the letters, then filling. Everything is half a byte off
-	local half = { 4, floor(#text/16), #text % 16 }
+	local half = { 4 }
+	if ver > 9 then half[2], half[3] = floor(#text/4096), floor(#text/256) % 16 end
+	half[#half+1] = floor(#text/16) % 16
+	half[#half+1] = #text % 16
 	for i=1, #text do
 		local b = text:byte(i)
-		half[#half+1], half[#half+2] = floor(b/16), b % 16
+		half[#half+1] = floor(b/16)
+		half[#half+1] = b % 16
 	end
 	half[#half+1] = 0
-	local data, fill = {}, 236
-	for i=1, #half, 2 do data[#data+1] = half[i]*16 + (half[i+1] or 0) end
-	while #data < room do data[#data+1] = fill fill = fill == 236 and 17 or 236 end
-	local ec = correction(data, SIZES[ver][2])
-	for i=1, #ec do data[#data+1] = ec[i] end
+	local flat, fill = {}, 236
+	for i=1, #half, 2 do flat[#flat+1] = half[i]*16 + (half[i+1] or 0) end
+	while #flat < room do flat[#flat+1] = fill fill = fill == 236 and 17 or 236 end
+	-- in blocks, each with its correction; then one byte from each block in turn
+	local blocks, checks, at, longest = {}, {}, 0, 0
+	for g=2, #SIZES[ver] do
+		for _=1, SIZES[ver][g][1] do
+			local block, size = {}, SIZES[ver][g][2]
+			for i=1, size do block[i] = flat[at+i] end
+			at = at + size
+			longest = math.max(longest,size)
+			blocks[#blocks+1] = block
+			checks[#checks+1] = correction(block, SIZES[ver][1])
+		end
+	end
+	local data = {}
+	for i=1, longest do for b=1, #blocks do if blocks[b][i] then data[#data+1] = blocks[b][i] end end end
+	for i=1, SIZES[ver][1] do for b=1, #checks do data[#data+1] = checks[b][i] end end
 
 	-- what is the same in every code
 	local base, fixed = {}, {}
@@ -118,8 +145,24 @@ function qr_make(text)
 	end
 	for i=8, n-9 do set(6,i,i % 2 == 0) set(i,6,i % 2 == 0) end
 	if ver > 1 then
-		local at = n-7
-		for r=-2, 2 do for c=-2, 2 do set(at+r, at+c, math.max(math.abs(r),math.abs(c)) != 1) end end
+		local cross = CROSS[ver] or { 6, n-7 }
+		for i=1, #cross do for k=1, #cross do
+			-- not over the three large squares
+			if not (i == 1 and k == 1 or i == 1 and k == #cross or i == #cross and k == 1) then
+				for r=-2, 2 do for c=-2, 2 do set(cross[i]+r, cross[k]+c, math.max(math.abs(r),math.abs(c)) != 1) end end
+			end
+		end end
+	end
+	if ver > 6 then
+		-- its version, twice: six bits and the twelve that correct them
+		local rest = ver*4096
+		for i=17, 12, -1 do if floor(rest/2^i) % 2 == 1 then rest = xor(rest,7973*2^(i-12)) end end
+		local bits = ver*4096+rest
+		for i=0, 17 do
+			local on = floor(bits/2^i) % 2 == 1
+			set(floor(i/3), n-11+i % 3, on)
+			set(n-11+i % 3, floor(i/3), on)
+		end
 	end
 	set(n-8,8,true)
 	local spots = {}	-- the fifteen bits of the format, twice
@@ -152,7 +195,8 @@ function qr_make(text)
 	end
 
 	local best, least = nil, nil
-	for m=0, 7 do
+	-- a large one with few masks: trying them all takes seconds
+	for m=0, ver > 6 and 1 or 7 do
 		local g = {}
 		for r=0, n-1 do g[r] = {} for k=0, n-1 do g[r][k] = base[r][k] end end
 		for i=1, #place do

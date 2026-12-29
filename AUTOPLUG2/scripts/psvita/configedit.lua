@@ -91,7 +91,12 @@ local function boot_restore()
 end
 
 -- mode "tai" or "boot"
+local edit_page
 local function edit_lines(mode)
+	edit_page(mode)
+	ui.unsaved = nil
+end
+edit_page = function (mode)
 	local boot = mode == "boot"
 	local lines = {}
 	local function reload()
@@ -119,6 +124,7 @@ local function edit_lines(mode)
 		return "- load\t"..path
 	end
 	buttons.interval(10,6)
+	ui.unsaved = function () return dirty end
 	while true do
 		ui.read()
 		ui.header((boot and "boot_config.txt" or "config.txt")..(dirty and "  *" or ""), scroll.sel.." / "..#lines)
@@ -138,8 +144,8 @@ local function edit_lines(mode)
 		screen.print(480,488,locked(scroll.sel) and T("RT_BOOT_LOCKED") or T("RT_EDIT_HINT"),0.8,ui.dim,0x0,__ACENTER)
 		local keys = { {scancel,T("STRING_BACK")} }
 		if not locked(scroll.sel) then keys[2] = {saccept,"# "..T("HUB_TURN_ON").." / "..T("HUB_TURN_OFF")} end
-		keys[#keys+1] = {__TRIANGLE,T("HUB_ACTIONS")}
-		ui.footer(keys,T("RT_SAVE"))
+		keys[#keys+1] = {__SQUARE,T("RT_SAVE")}
+		ui.footer(keys,true)
 		screen.flip()
 
 		if ui.up() then scroll:up() end
@@ -150,7 +156,7 @@ local function edit_lines(mode)
 			if lines[n]:match("^%s*#") then lines[n] = lines[n]:gsub("^%s*#+%s*","") else lines[n] = "#"..lines[n] end
 			dirty = true
 		end
-		if buttons.released.triangle then
+		if buttons.start then
 			local items, what = { T("RT_LINE_ADD") }, { "add" }
 			if not locked(n) then
 				items = { T("RT_LINE_EDIT"), T("RT_LINE_ADD"), T("RT_LINE_UP"), T("RT_LINE_DOWN"), T("RT_LINE_DELETE") }
@@ -169,7 +175,7 @@ local function edit_lines(mode)
 			elseif k == "down" and n < #lines and not locked(n+1) then lines[n], lines[n+1] = lines[n+1], lines[n] scroll:down() dirty = true end
 			rescroll()
 		end
-		local save = buttons.start
+		local save = buttons.released.square
 		if ui.cancel() then
 			if not dirty then return end
 			local k = popup_menu(T("RT_SAVE_Q"), { T("RT_SAVE"), T("RT_DISCARD"), T("STRING_BACK") })
@@ -180,10 +186,10 @@ local function edit_lines(mode)
 			if boot then
 				if os.message(T("RT_BOOT_WARNING"),1) == 1 and boot_write(lines) then ui.say(T("RT_SAVED")) return end
 			else
-				local old = tai.raw
+				local old, fights = tai.raw, config_conflicts()
 				tai.raw = lines
 				tai.parse()
-				if tai.sync() != false then change = true ui.say(T("RT_SAVED")) return end
+				if tai.sync() != false then change = true ui.say(T("RT_SAVED")) conflicts_new(fights) return end
 				tai.raw = old
 				tai.parse()
 			end
@@ -242,14 +248,13 @@ function view_text(title, text, keys)
 		end
 		ui.scrollbar(56,limit*33,scroll,limit)
 		if keys then screen.print(480,488,T("RT_VIEW_HINT"),0.8,ui.dim,0x0,__ACENTER) end
-		ui.footer({ {scancel,T("STRING_BACK")}, keys and {__TRIANGLE,T("RT_PF_RESTORE")} or nil },T("STRING_CLOSE"))
+		ui.footer({ {scancel,T("STRING_BACK")}, keys and {__SQUARE,T("RT_PF_RESTORE")} or nil })
 		screen.flip()
 		if ui.up() then scroll:up() end
 		if ui.down() then scroll:down() end
 		if buttons.released.l then for i=1, limit do scroll:up() end elseif buttons.released.r then for i=1, limit do scroll:down() end end
 		if ui.cancel() then return false end
-		if buttons.start then exit_bye_bye() end
-		if buttons.released.triangle and keys and keys() then return true end
+		if buttons.released.square and keys and keys() then return true end
 		vol_mp3()
 	end
 end

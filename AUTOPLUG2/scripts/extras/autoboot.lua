@@ -76,8 +76,7 @@ function autoboot()
 		if buttonskey then buttonskey:blitsprite(10,523,scancel) end
 		screen.print(45,525,LANGUAGE["STRING_BACK"],1.0,ui.text,0x0, __ALEFT)
 
-		if buttonskey3 then buttonskey3:blitsprite(920,518,1) end
-		screen.print(915,522,LANGUAGE["STRING_CLOSE"],1.0,ui.text,0x0, __ARIGHT)
+		ui.panel_hint()
 
 		screen.flip()
 
@@ -85,20 +84,16 @@ function autoboot()
 
 		if ui.cancel() then break end
 
-		--Exit
-		if buttons.start then
-			exit_bye_bye()
-		end
 
 		vol_mp3()
 
 		if scroll.maxim > 0 then
 			if buttons.left or buttons.right then xscroll = 10 end
 
-			if buttons.up or buttons.analogly < -60 then
+			if ui.up() then
 				if scroll:up() then xscroll = 10 end
 			end
-			if buttons.down or buttons.analogly > 60 then
+			if ui.down() then
 				if scroll:down() then xscroll = 10 end
 			end
 

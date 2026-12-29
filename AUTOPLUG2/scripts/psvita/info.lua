@@ -18,6 +18,7 @@ function draw_keys(keys, x, y, size)
 	for i=1, #keys do
 		if buttonskey then buttonskey:blitsprite(x, y, keys[i][1]) end
 		screen.print(x+26, y+2, keys[i][2], size, ui.text, color.black, __ALEFT)
+		input.spot(x-8, y-10, 42+screen.textwidth(keys[i][2], size), 38, input.action(keys[i][1]))
 		x += 26 + screen.textwidth(keys[i][2], size) + 26
 	end
 	return x
@@ -418,10 +419,10 @@ local function draw_rows_bar(rows, scroll_y, x, w, body_y, body_h)
 end
 
 local function update_document_scroll(scroll_y, max_scroll)
-    if buttons.up then scroll_y -= 32 end
-    if buttons.down then scroll_y += 32 end
-    if buttons.analogly < -60 then scroll_y -= math.max(9,math.floor(math.abs(buttons.analogly)/3)) end
-    if buttons.analogly > 60 then scroll_y += math.max(9,math.floor(math.abs(buttons.analogly)/3)) end
+    -- with a stick the page glides, with the arrows and the finger it goes by steps
+    if buttons.up and input.stick == 0 then scroll_y -= 32 end
+    if buttons.down and input.stick == 0 then scroll_y += 32 end
+    scroll_y += math.floor(input.stick)
     if scroll_y < 0 then scroll_y = 0 end
     if scroll_y > max_scroll then scroll_y = max_scroll end
     return scroll_y
@@ -458,11 +459,13 @@ function popup_menu(title, items, behind)
 	while true do
 		ui.press()
 		under()
+		input.cover()
 		ui.window(x, y, w, h)
 		ui.wrap(480, y+18, title, 1.0, ui.text, __ACENTER, w-40, 3)
 		if sel < first then first = sel elseif sel > first+most-1 then first = sel-most+1 end
 		for i=first, first+most-1 do
 			local ry = y + top + (i-first)*40
+			input.row(x+8, ry, w-16, 38, i == sel)
 			if i == sel then draw.fillrect(x+8, ry, w-(#items > most and 24 or 16), 36, color.shine:a(90)) end
 			local size = ui.fit_width(items[i],1.0,w-60)
 			screen.print(480, ry+18-math.floor(step*size/2), items[i], size, ui.text, 0x0, __ACENTER, w-60)
@@ -473,8 +476,8 @@ function popup_menu(title, items, behind)
 			draw.fillrect(x+w-10, y+top+bar*(first-1)/#items, 4, bar*most/#items, ui.cyan)
 		end
 		screen.flip()
-		if buttons.up or buttons.analogly < -60 then sel = sel - 1 if sel < 1 then sel = #items end end
-		if buttons.down or buttons.analogly > 60 then sel = sel + 1 if sel > #items then sel = 1 end end
+		if ui.up() then sel = sel - 1 if sel < 1 then sel = #items end end
+		if ui.down() then sel = sel + 1 if sel > #items then sel = 1 end end
 		if buttons.accept then return leave(sel) end
 		if ui.cancel() then return leave(nil) end
 		vol_mp3()
@@ -515,7 +518,11 @@ local function make_plugin_rows(obj, screenshot)
 	for i=1, #lines do for k=1, #lines[i].sections do local w = lines[i].sections[k]:upper() if w == "KERNEL" or w == "MAIN" then kernel = true end end end
 	pair(T("RT_I_RESTART"), T(kernel and "RT_I_RESTART_YES" or "RT_I_RESTART_NO"))
 	if obj.needs then pair(T("HUB_NEEDS"), table.concat(obj.needs, ", "), ui.amber) end
-	if obj.clash then pair(T("HUB_NOT_WITH"), table.concat(obj.clash, ", "), ui.amber) end
+	-- always there: that none is known is worth reading too
+	local fights = plugin_fights(obj)
+	pair(T("HUB_NOT_WITH"), #fights > 0 and table.concat(fights, ", ") or T("RT_CF_UNKNOWN"), #fights > 0 and ui.amber or nil)
+	local mine = note_of(obj)
+	if mine then pair(T("RT_NOTE"), mine, ui.green) end
 	add_wrapped(rows, "", "text")
 	add_wrapped(rows, T("RT_I_USE"), "heading", 0.85, 850)
 	if obj.readme then
@@ -539,10 +546,12 @@ function plugin_action(obj, behind)
 	if #games > 0 then add(T("HUB_OTHER_GAME"), "game") end
 	add(T("HUB_REINSTALL"), "again")
 	add(T("HUB_UNINSTALL"), "remove")
+	add(T("RT_NOTE"), "note")
 	local n = popup_menu(plugin_title(obj).."  -  "..state_text(look), items, behind)
 	if not n then return false end
 
 	if what[n] == "switch" then return plugin_switch(obj) end
+	if what[n] == "note" then return note_edit(obj) end
 	if what[n] == "game" then return plugins_installation(obj) end
 	if what[n] == "again" then
 		local idle = plugin_idle_lines(obj)
@@ -739,6 +748,7 @@ function plugin_info(obj, from)
 		local keys = { {scancel, T("STRING_BACK")} }
 		if boxes[sel] and not boxes[sel].fixed then keys[#keys+1] = {saccept, T("RT_G_SELECT")} end
 		keys[#keys+1] = {__SQUARE, look == "off" and T("HUB_INSTALL") or todo and T("RT_G_APPLY") or T("HUB_ACTIONS")}
+		keys[#keys+1] = {__TRIANGLE, T("RT_NOTE")}
 		draw_keys(keys, x+14, y+WIN.h-30)
 	end
 	paint()
@@ -763,6 +773,7 @@ function plugin_info(obj, from)
 		if buttons.released.square then
 			if look == "off" or boxes_changed(boxes) then changed = apply_boxes(obj, boxes) else changed = plugin_action(obj, paint) end
 		end
+		if buttons.released.triangle and note_edit(obj) then rows = make_plugin_rows(obj, screenshot) end
 		if changed then boxes, look, rows = make_boxes(obj), plugin_look(obj), make_plugin_rows(obj, screenshot) end
 		vol_mp3()
 	end

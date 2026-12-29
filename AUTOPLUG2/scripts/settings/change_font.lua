@@ -79,12 +79,11 @@ function change_font()
 		if open(it) then font.setdefault(open(it)) end
 		screen.print(40,458,T("MENU_SETTINGS_CHANGE_FONT_DESC"),1.0,ui.text,0x0,__ALEFT,880)
 		mine()
-		ui.footer({ {scancel,T("STRING_BACK")}, {saccept,T("RT_USE")} }, T("STRING_CLOSE"))
+		ui.footer({ {scancel,T("STRING_BACK")}, {saccept,T("RT_USE")} })
 		screen.flip()
 
 		if ui.up() then scroll:up() close() end
 		if ui.down() then scroll:down() close() end
-		if buttons.start then exit_bye_bye() end
 		if buttons.accept and open(it) then
 			now, __FONT = it.id, it.id
 			if it.kind then fnt, type_fnt = nil, it.kind

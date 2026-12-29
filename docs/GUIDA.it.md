@@ -61,11 +61,19 @@ Chiede sempre prima per i file mancanti, i nomi di sezione insoliti, un plugin c
 | Tasto | Uso |
 | --- | --- |
 | X / O | Apre o conferma / torna indietro (invertiti dove li inverte la console) |
-| Triangolo | Dettagli |
-| Quadrato | Seleziona più voci |
+| Triangolo | Apre la scheda: dettagli, conflitti, note |
+| Quadrato | La seconda azione della riga: segna, applica, salva. È scritta in basso |
 | L / R | Cambia scheda |
-| Select | Nella lista plugin, su uno installato: accende o spegne. Altrove: cerca, e la vista della lista |
-| Start | Chiude l'app, tranne che nella pagina principale: lì si esce con il tasto indietro |
+| Start | Le opzioni della pagina: cerca, ordina, vista, memoria |
+| Select | Il pannello rapido, da ogni pagina |
+| Levette | Sinistra: scorre piano. Destra: veloce |
+| Touch | Trascina per scorrere, tocca per scegliere, tocca ancora per aprire |
+
+In *Impostazioni > Comandi* i tasti si possono scambiare. Nessuno si può spegnere; touch e levette sì.
+
+## Pannello rapido
+
+**Select** lo apre sopra qualsiasi pagina. Contiene i sei posti del menu, l'avvio di VitaShell, PKGj e delle app che aggiungi, le tue note, la newsletter, lo stato della console e le modifiche fatte in questa sessione. Da qui si chiude anche l'app.
 
 La barra in basso mostra sempre i tasti validi nella pagina. Se qualcosa nel config è cambiato, la console si riavvia quando chiudi l'app.
 
@@ -73,15 +81,19 @@ La barra in basso mostra sempre i tasti validi nella pagina. Se qualcosa nel con
 
 Scegli un plugin e premi X. Se è per un solo gioco, l'app chiede quale. `config.txt` viene scritto solo quando tutti i file sono stati scaricati e copiati.
 
-**Cartelle.** Nella vista *Categorie + cartelle* i plugin sullo stesso argomento stanno in una pagina sola: i Quick Menu con i loro add-on, Bluetooth Turbo con i codec, le versioni di rePatch e altri. La versione consigliata è già selezionata e sotto è spiegata la differenza.
+**Cartelle.** Nella vista *Categorie + cartelle* i plugin sullo stesso argomento stanno in una pagina sola, con un nome che dice di cosa si occupano: Screenshot, Barra di stato, Schermata di blocco, Overclock e frequenze, Audio e volume. Quando una cartella contiene solo versioni dello stesso plugin ha il suo nome, come rePatch. Dentro, un **riquadro** raccoglie quelli tra cui sceglierne uno solo; fuori dal riquadro ne metti quanti ne vuoi. Se due litigano lo stesso, l'app toglie il primo dalla scelta e te lo dice.
 
 **Plugin installati.** Ogni riga di `config.txt`, accesa o spenta, anche dei plugin che l'app non conosce.
 
-**Conflitti.** Se due plugin non devono stare accesi insieme, lo sai prima di installare. Quelli già presenti nei tuoi file sono in *Plugin > Errori e conflitti*.
+**Conflitti.** Ogni scheda dice con quali plugin non va d'accordo. Se ne attivi uno che litiga con un altro già acceso, l'app ti avvisa prima. Quelli già presenti nei tuoi file sono in *Plugin > Errori e conflitti*.
+
+**Note.** Nella scheda di un plugin, Triangolo scrive una nota. Sono tutte in *Impostazioni > Le mie note* e restano in `ux0:data/AUTOPLUGRT/notes`: il rapporto errori non le contiene.
+
+**Solo ciò che funziona qui.** I plugin e le app per un altro modello o firmware sono nascosti. In *Impostazioni > Questa console* si spegne il filtro e si corregge il modello, se è stato riconosciuto male.
 
 **Luci.** Verde: installato. Giallo: installato ma spento (la sua riga in config.txt ha un #). Arancione: manca qualcosa, reinstallalo. Solo un anello: non installato.
 
-**Vista della lista.** Premi Select nella lista su un plugin non installato, oppure usa le Impostazioni. Ce ne sono quattro: categorie con cartelle, schede, elenco e dettagli, per stato. Lo stesso menu le ordina come nel catalogo, dalla A alla Z o per autore.
+**Vista della lista.** Premi Start nella lista. Ce ne sono quattro: categorie con cartelle, schede, elenco e dettagli, per stato. Lo stesso menu le ordina come nel catalogo, dalla A alla Z o per autore.
 
 **Dettagli (Triangolo).** Una finestra con nome, versione, autore, descrizione, README e il codice QR della pagina del progetto. Le caselle sono le parti del plugin e la sua app: sinistra e destra per scegliere, X per spuntare, Quadrato per installare o applicare.
 
@@ -89,13 +101,15 @@ Scegli un plugin e premi X. Se è per un solo gioco, l'app chiede quale. `config
 
 **Tornare alla versione precedente.** In *Impostazioni*, dopo un aggiornamento di AutoPlugin. Succede anche da solo se una versione nuova non arriva alla pagina iniziale per due volte.
 
+**Segnalare un problema.** In *Impostazioni > Rapporto errori*: scegli il tipo, scrivi due righe e inquadra il codice QR col telefono. Si apre GitHub con la segnalazione già scritta: controllala e premi Submit. Serve un account GitHub.
+
 **Rapporto errori.** In *Impostazioni*. Scrive `ux0:data/AUTOPLUGRT/report.txt` con versioni, plugin, file di configurazione e ultimi errori. Leggilo prima di mandarlo: contiene l'elenco dei tuoi plugin e gli ID dei tuoi giochi.
 
 **SD2Vita.** In *Console*: le memorie della console, il driver acceso e quelli tra cui scegliere. Quadrato apre il file di StorageMgr. Prima di mettere la microSD come `ux0:` copiaci tutto `ux0:` della memory card.
 
 **I plugin per un solo gioco** non sono in questa lista. Stanno in *Plugin per i giochi*: tutti insieme nella scheda *Catalogo*, oppure per titolo.
 
-**Aggiornamenti.** Da *Plugin* l'app legge la lista di questo repository e aggiorna solo i plugin che hai installato.
+**Aggiornamenti.** Da *Plugin*, e all'avvio, l'app legge la lista di questo repository e propone di aggiornare i plugin che hai installato. Dopo un aggiornamento di AutoPlugin lo fa da sola. Se la versione nuova ha altri file o sta in un'altra sezione, le righe vecchie escono da `config.txt` ed entrano le nuove; il plugin resta acceso o spento com'era, negli stessi giochi, e le sue impostazioni non vengono toccate. Per un plugin copiato a mano, diverso da quello del catalogo, chiede una volta sola.
 
 **AutoPlugin si aggiorna da sola.** All'avvio cerca su GitHub una versione più nuova. Se c'è la scarica, controlla ogni file, la installa e si riavvia. Il tasto indietro durante il download rimanda al giorno dopo. Se la console si spegne a metà, alla riapertura riprende da dove era.
 
@@ -105,13 +119,19 @@ Scegli un plugin e premi X. Se è per un solo gioco, l'app chiede quale. `config
 
 Vanno in `pspemu/seplugins` per Adrenaline. L'app modifica singole righe di `vsh.txt`, `game.txt` e `pops.txt` e lascia le altre come sono. Chiudi e riapri Adrenaline per applicare.
 
+Adrenaline 8 legge i plugin da `plugins.txt`: per quelli aggiunti da qui usa *Recovery Menu > Advanced > Import classic plugins*.
+
+**Le tre Adrenaline.** In *PSP*: Adrenaline 8, Adrenaline 7 e AdrenalineRA a confronto, ciascuna con il suo installer. Ne può stare una sola alla volta.
+
 ## App, giochi e memoria
 
 Il **gestore di giochi e app** elenca giochi, app e titoli PSP/PSM con il loro peso. Per ognuno puoi salvare o ripristinare i salvataggi, spegnere un aggiornamento o una mod senza cancellarli, copiarlo o spostarlo su un'altra memoria e disinstallarlo. Degli homebrew puoi anche creare il VPK.
 
+Sinistra e destra passano da tutte le memorie a una sola, per esempio da `ux0:` a `uma0:`. Quadrato segna più titoli; Start li sposta tutti insieme, dopo aver controllato lo spazio.
+
 I salvataggi vengono copiati in `ux0:data/AUTOPLUGRT/saves` e valgono sulla stessa Vita.
 
-La **pulizia della memoria** mostra le cartelle di titoli non installati. Guarda bene prima di cancellare: un salvataggio può essere di un gioco che usi da cartuccia, e una cartella dati può essere di un'app che la lista non conosce. Con Triangolo colleghi una cartella alla sua app.
+La **pulizia della memoria** mostra le cartelle di titoli non installati. Guarda bene prima di cancellare: un salvataggio può essere di un gioco che usi da cartuccia, e una cartella dati può essere di un'app che la lista non conosce. Con Start colleghi una cartella alla sua app.
 
 ## Config e avvio
 

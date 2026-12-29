@@ -1,5 +1,25 @@
 # Changelog
 
+## 3.3.0
+
+- SELECT opens the quick panel from any page: the six places, VitaShell, PKGj and the apps you add, the console and what you changed in this session.
+- The same buttons everywhere: Triangle the card, Square the second action, START the options. In Settings you can swap them.
+- Touch screen, left stick slow and right stick fast. Each can be turned off.
+- Five styles for the home page, one for each theme or the one you choose.
+- Personal notes on each plugin, only on your console.
+- Games and apps: go from ux0: to uma0:, mark several and move them together.
+- PSP: the three Adrenaline side by side, with their installers.
+- Conflicts written in every card, and a notice when a plugin fights with one that is already on.
+- Only what works on your console is listed: it can be turned off in Settings.
+- The whole catalogue in folders by topic: Screenshots, Status bar, Lock screen, Audio and 30 more. Where only one can stay, the choices are in a frame. The essentials have their own box.
+- Updates: a plugin with new parts takes the place of the old one, and config.txt follows. It stays on or off, in the same games.
+- Guides in numbered steps, the changelogs in one place, the news of the catalogue with their cards.
+- Report a problem: a QR code opens it on GitHub, already written.
+- New in the lists: Area Play, VitaDbg and a vitacompanion that lets the Vita sleep. None of them has been tried here on a console yet.
+- The start animation: the picture gives way in scattered points, and the new SPDW Factory mark closes it.
+- Codi on Vita is the new name of the media center; its notice before the install is shorter.
+- Adrenaline 8 reads PSP plugins from `plugins.txt`. For the ones added by this app use its *Recovery Menu > Advanced > Import classic plugins*.
+
 ## 3.1.0
 
 - One look for every list: the same rows, ON and OFF switches in green and red, and coloured labels for installed, not installed and to update.

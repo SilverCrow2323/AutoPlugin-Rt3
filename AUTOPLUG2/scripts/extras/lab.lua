@@ -484,11 +484,10 @@ local function card(it)
 		screen.print(22,69,it.title,ui.fit_width(it.title,1.05,560),GOLD,0x0,__ALEFT,560)
 		screen.print(936,71,it.v.."   "..it.date.."   SPDW Factory",0.8,color.white,0x0,__ARIGHT,340)
 		ui.frame(x,y,w,h,FIRE)
-		ui.footer({ {scancel,T("STRING_BACK")} },T("STRING_CLOSE"))
+		ui.footer({ {scancel,T("STRING_BACK")} })
 		screen.flip()
 		scroll = doc_page.scroll(scroll,most)
 		if ui.cancel() or buttons.released.triangle then break end
-		if buttons.start then exit_bye_bye() end
 		vol_mp3()
 	end
 	buttons.read()
@@ -580,7 +579,7 @@ local function pages()
 			end
 		end
 		ui.scrollbar(98,limit*HIGH,scroll,limit)
-		ui.footer({ {scancel,T("STRING_BACK")}, {saccept,T("RT_OPEN")}, {__TRIANGLE,L("Scheda completa","Whole card")} },T("STRING_CLOSE"))
+		ui.footer({ {scancel,T("STRING_BACK")}, {saccept,T("RT_OPEN")}, {__TRIANGLE,L("Scheda completa","Whole card")} })
 	end
 	while true do
 		ui.read()
@@ -589,7 +588,6 @@ local function pages()
 		if ui.up() then scroll:up() end
 		if ui.down() then scroll:down() end
 		if ui.cancel() then break end
-		if buttons.start then undress() exit_bye_bye() end
 		if buttons.accept and list[scroll.sel] then
 			page(list[scroll.sel])
 			buttons.interval(10,6)
@@ -606,6 +604,7 @@ function lab_page(from)
 	local able, why = pcall(pages)
 	undress()
 	if not able then error(why,0) end
+	if from and from.paint then ui.zoom(from,L("Laboratorio","The Lab"),true) end
 end
 
 -- The thread has another list: the number beside R says so. Nothing here is ever installed by itself

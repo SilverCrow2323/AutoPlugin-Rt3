@@ -4,17 +4,17 @@
 
 > Written by `scripts/release/make_docs.py`: do not edit it by hand.
 
-**271** PS Vita plugins, **36** PSP plugins for Adrenaline and **87** apps and installers. A plugin in this list may not suit
+**272** PS Vita plugins, **36** PSP plugins for Adrenaline and **89** apps and installers. A plugin in this list may not suit
 every firmware or model: the app checks the known limits and conflicts before it installs anything. *Older* means that a better version is in the list too.
 
 ## PS Vita
 
 - [Essentials](#essentials) (26)
 - [Home screen](#home-screen) (46)
-- [Display](#display) (23)
+- [Display](#display) (21)
 - [Performance](#performance) (24)
-- [Controls](#controls) (42)
-- [Network and USB](#network-and-usb) (35)
+- [Controls](#controls) (44)
+- [Network and USB](#network-and-usb) (36)
 - [Storage](#storage) (8)
 - [Games](#games) (44)
 - [System](#system) (23)
@@ -105,7 +105,6 @@ every firmware or model: the app checks the known limits and conflicts before it
 
 | Plugin | What it does | Files |
 | --- | --- | --- |
-| [8BitVita by Ibrahim778](https://github.com/Ibrahim778/8BitVita) | Basically just X1Vita but with 8bitdo vid, pid, & mappings. (Compatible 8bitdo controllers: Lite, Pro, Pro+, Pro 2, & Zero 2) | `8BitVita.skprx` |
 | [LCD Colour Space Changer by cuevavirus](https://github.com/psv-plugins-archive/lcd-colour-crunch) | Change the LCD colour space with one click and force colour space settings in PSPEmu applications(only for PSVITA 2000). | `pspemu-colour-crunch.skprx` |
 | [nosleep by NamelessGhoul0](https://github.com/NamelessGhoul0/nosleep) | This is just a simple plugin for taihen / enso Vita that disables the sleep timer. | `nosleep.skprx` |
 | [PSOneScrot by cuevavirus](https://github.com/psv-plugins-archive/psonescrot) | Take proper PNG screenshots for PS1 games (Open settings in the quick menu, Open official settings if using adrenaline, Select screenshot). | `psonescrot.skprx` |
@@ -127,7 +126,6 @@ every firmware or model: the app checks the known limits and conflicts before it
 | VitaSaver by Tobic-99 | Animated screensaver after 30 seconds of inactivity on the LiveArea. While visible, it consumes input until the screen is touched. | `vitasaver.skprx` |
 | [VitaWarm by AgiLityOps](https://github.com/AgiLityOps/VitaWarm) | Warm light for the evening, from the Quick Menu. Its author has only tried it on a Vita 2000, 3.65. | `VitaWarm-v1.5.4.skprx`, `VitaWarmMenu-v1.5.4.suprx` |
 | [VitaZoom by Garryth69](https://github.com/Garryth69/vitazoom) | Zoom on top of any game, by touch or right stick. Beta. | `vitazoom.skprx` |
-| [ViXEn by isage](https://github.com/isage/vixen) | Vita X-input Enabler. PSVita kernel driver for x-input gamepads (xbox360) | `vixen.skprx` |
 
 ### Performance
 
@@ -162,6 +160,7 @@ every firmware or model: the app checks the known limits and conflicts before it
 
 | Plugin | What it does | Files |
 | --- | --- | --- |
+| [8BitVita by Ibrahim778](https://github.com/Ibrahim778/8BitVita) | Basically just X1Vita but with 8bitdo vid, pid, & mappings. (Compatible 8bitdo controllers: Lite, Pro, Pro+, Pro 2, & Zero 2) | `8BitVita.skprx` |
 | [AnalogsEnhancer by Rinnegatamante/Yoti](https://github.com/Yoti/AnalogsEnhancer) | Allows you to configure a deadzone or enable software rescaling of analog inputs | `AnalogsEnhancer.skprx` |
 | AnalogsEnhancer MOD by Haasman0 | AnalogsEnhancer fork adding an outer deadzone and scaling to both analogue sticks. Replaces the original AnalogsEnhancer binary. | `AnalogsEnhancer_mod.skprx` |
 | [AnalogStickDisable by Hack-Usagi](https://github.com/Hack-Usagi/AnalogStickDisable) | Plugin to completely disable PSVita's analog stick | `AnalogStickDisable.skprx` |
@@ -202,6 +201,7 @@ every firmware or model: the app checks the known limits and conflicts before it
 | [VitaKeyboard by MarkOfTheLand](https://github.com/mswlandi/vitakeyboard) | VitaKeyboard is a plugin and application for PS Vita that lets you use it as a USB Keyboard. The host will think your vita is an actual keyboard | `hidkeyboard.skprx` |
 | [VitaPad by carlelieser](https://github.com/carlelieser/vitapad) | Use your PlayStation Vita as USB gamepad with front/rear touchpad controls. | `vitapad.skprx` |
 | [vitastick by xerpi](https://github.com/xerpi/vitastick) | PSVita as a USB game controller (Require vitastick.vpk) | `vitastick.skprx` |
+| [ViXEn by isage](https://github.com/isage/vixen) | Vita X-input Enabler. PSVita kernel driver for x-input gamepads (xbox360) | `vixen.skprx` |
 | [VolLightbarCtrlWithDS4 by CallmeBK](https://github.com/CallmeBK/VolLightbarCtrlWithDS4) | PS Vita - Control volume using DS4 controller. DS4 lightbar used as DS4 battery indicator | `VolLightbarCtrlWithDS4.skprx` |
 | [X1Vita by Ibrahim778](https://github.com/Ibrahim778/X1Vita) | Control your vita with Xbox one controllers! This plugin is not compatible with the other ds vita plugins yet!!!! | `X1Vita.skprx` |
 
@@ -239,6 +239,7 @@ every firmware or model: the app checks the known limits and conflicts before it
 | [Vita2TV USB Fix by agourdon](https://github.com/agourdon/vita2tv-usb-fix) | Experimental kernel fix for a freeze that can occur while streaming the Vita screen over USB. | `vita2tv_usb_fix.skprx` |
 | [Vita3g-disable by VictorGamer072YT](https://github.com/VictorGamer072YT/vita3g-disable) | This is the proper way of disabling 3g. This has the effect of essentially tricking the system into thinking this is a regular WiFi only Vita | `vita3g-disable.suprx` |
 | [VitaCam by Divi-0](https://github.com/Divi-0/VitaCam) | Streams the Vita screen to a PC as a 60 FPS USB or Wi-Fi webcam, including audio. Do not load it together with VitaStream. | `vitacam.skprx`, `vitacam_settings.suprx` |
+| [Vitacompanion (sleep allowed) by emheal](https://github.com/emheal/vitacompanion-nosleep-off) | vitacompanion that lets the Vita go to sleep: the original keeps it awake from the start. FTP on port 1337, commands on 1338. | `vitacompanion.suprx`, `vitacompanion_kernel.skprx` |
 | [Vitacompanion by devnoname120](https://github.com/devnoname120/vitacompanion) | Plugin to ease the development of homebrews and plugins on the PS Vita | `vitacompanion.suprx`, `vitacompanion_kernel.skprx` |
 | [VitaDock++ PS Fix by Streety-1](https://github.com/Streety-1/VitaDockPlusPlus) | Keeps the Vita screen off while using the VitaDock++ Raspberry Pi 5 USB dock. | `vitadock_psfix.skprx` |
 | [VitaPresence by Electry](https://github.com/Electry/VitaPresence) | Change your Discord rich presence to your currently playing PS Vita game! | `VitaPresence.skprx` |
@@ -387,6 +388,7 @@ Downloaded from their authors when you choose them.
 | [Adrenaline 8](https://github.com/isage/Adrenaline) | isage / TheFloW | PSP and PS1 on the Vita, isage's fork: Epinephrine firmware, or ARK |
 | [Adrenaline Bubble Manager](https://github.com/ONElua/AdrenalineBubbleManager) | ONElua | Makes home screen bubbles for the PSP and PS1 games of Adrenaline |
 | [AdrenalineRA](https://github.com/vhenwie/AdrenalineRA) | vhenwie | Adrenaline with RetroAchievements |
+| [Area Play](https://github.com/NexArea-Official/AreaPlay) | NexArea-Official | All your games on one screen: Vita, PSP, PS1, retro consoles, with covers by itself |
 | [AutoPlugin](https://github.com/theheroGAC/Autoplugin) | theheroGAC | The first AutoPlugin, last version 4.21 |
 | [AutoPlugin II](https://github.com/ONElua/AutoPlugin2) | ONElua | ONElua's original AutoPlugin II, which this app comes from |
 | [Battery Fixer](https://github.com/SKGleba/PSP2-batteryFixer) | SKGleba | Fixes most of PSVita's battery-related problems |
@@ -445,6 +447,7 @@ Downloaded from their authors when you choose them.
 | [VitaBright LUT Editor](https://github.com/devnoname120/vitabright-lut-editor) | devnoname120 | Edits the brightness table of VitaBright |
 | [VitaCell](https://github.com/shadowmedicis/VitaCell) | shadowmedicis | Battery health, its history and a real duration test |
 | [VitaCockpit](https://github.com/ghostmeson/vitacockpit) | ghostmeson | System dashboard and config.txt viewer |
+| [VitaDbg](https://github.com/nas-t/VitaDbg) | nas-t | For who writes homebrew: debug an app on the Vita from VS Code or GDB |
 | [VitaDeploy](https://github.com/SKGleba/VitaDeploy) | SKGleba | Firmware, formatting, downloads. SettingsDeploy uses it for the entries it puts in Settings |
 | [VitaDoctor](https://github.com/theheroGAC/VitaDoctor) | theheroGAC | Tests the hardware: screen, buttons, touch, sound and more |
 | [VitaDrive](https://github.com/v-man92-commits/VitaDrive) | v-man92-commits | The Vita as a USB drive or CD/DVD for the PC, from a disc image |

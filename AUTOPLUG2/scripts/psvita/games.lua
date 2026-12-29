@@ -105,13 +105,12 @@ local function game_page(g)
 		ui.scrollbar(178,limit*38,scroll,limit)
 		local r = rows[scroll.sel]
 		if r then ui.desc(468,r.obj.desc) end
-		ui.footer({ {scancel,T("STRING_BACK")}, {saccept,(r and r.state == "on") and T("HUB_UNINSTALL") or T("HUB_INSTALL")}, {__TRIANGLE,T("HUB_DETAILS")} }, T("STRING_CLOSE"))
+		ui.footer({ {scancel,T("STRING_BACK")}, {saccept,(r and r.state == "on") and T("HUB_UNINSTALL") or T("HUB_INSTALL")}, {__TRIANGLE,T("HUB_DETAILS")} })
 		screen.flip()
 
 		if ui.up() then scroll:up() end
 		if ui.down() then scroll:down() end
 		if ui.cancel() then return end
-		if buttons.start then exit_bye_bye() end
 		if r and buttons.accept then
 			if r.all then plugin_action(r.obj)
 			elseif r.state == "on" then plugin_remove_from(r.obj, g.id)
@@ -138,7 +137,7 @@ function games_menu()
 	-- the whole catalogue first: what exists, also for games that are not here
 	local names, tab, query = { T("RT_GAME_LIST"), T("RT_WITH_PLUGINS"), T("HUB_CAT_ALL") }, 1, ""
 	local made = {}
-	for i=1, #plugins do if game_only(plugins[i]) and not plugins[i].REMOVE then made[#made+1] = plugins[i] end end
+	for i=1, #plugins do if game_only(plugins[i]) and not plugins[i].REMOVE and not device_hides(plugins[i]) then made[#made+1] = plugins[i] end end
 	table.sort(made, function (a,b)
 		local x, y = (a.game or plugin_title(a)):lower(), (b.game or plugin_title(b)):lower()
 		if x == y then return plugin_title(a):lower() < plugin_title(b):lower() end
@@ -150,6 +149,7 @@ function games_menu()
 	for i=1, #made do made[i].here = app_ids(made[i])[1] end
 	for i=1, #VITAGRAFIX_GAMES do VITAGRAFIX_GAMES[i].here = one_here(VITAGRAFIX_GAMES[i].ids) end
 	local list, scroll, limit = {}, nil, 6
+	local only = ini.read(__PATH_INI,"LOOK","gameshere","0") == "1"	-- square: those of the games that are here, or all
 	local function build(keep)
 		local old = keep and scroll or nil
 		list = {}
@@ -166,10 +166,10 @@ function games_menu()
 					end
 				end
 			end
-			part("Official Apps Revived", ICON.network, made, function (r) return r.revived != nil end)
+			part("Official Apps Revived", ICON.network, made, function (r) return r.revived != nil and (not only or r.here != nil) end)
 			part(T("RT_GM_HERE"), ICON.vita, made, function (r) return r.here != nil and not r.revived end)
-			part(T("RT_GM_OTHER"), ICON.games, made, function (r) return r.here == nil and not r.revived end)
-			part(T("RT_GM_GRAFIX"), ICON.screen, VITAGRAFIX_GAMES, function () return true end)
+			if not only then part(T("RT_GM_OTHER"), ICON.games, made, function (r) return r.here == nil and not r.revived end) end
+			part(T("RT_GM_GRAFIX"), ICON.screen, VITAGRAFIX_GAMES, function (r) return not only or r.here != nil end)
 		end
 		for i=1, tab == 1 and 0 or #all do
 			local g = all[i]
@@ -229,21 +229,26 @@ function games_menu()
 		if #list == 0 then screen.print(480,250,T("HUB_NO_GAMES"),1.0,ui.text,0x0,__ACENTER) end
 		local keys = { {scancel,T("STRING_BACK")}, {saccept,T("RT_OPEN")} }
 		if tab == 1 and list[scroll.sel] then keys = { keys[1], {saccept,plugin_look(list[scroll.sel].ids and grafix or list[scroll.sel]) == "off" and T("HUB_INSTALL") or T("HUB_ACTIONS")}, {__TRIANGLE,T("HUB_DETAILS")} } end
-		ui.footer(keys, T("STRING_CLOSE"), T("HUB_SEARCH"))
+		if tab == 1 then keys[#keys+1] = {__SQUARE,T(only and "RT_GM_ALL" or "RT_GM_ONLY")} end
+		ui.footer(keys, T("HUB_SEARCH"))
 		screen.flip()
 
 		if ui.up() then scroll:up() end
 		if ui.down() then scroll:down() end
 		if buttons.released.l or buttons.released.left then tab = tab > 1 and tab-1 or 3 build() end
 		if buttons.released.r or buttons.released.right then tab = tab % 3 + 1 build() end
-		if buttons.released.select then
+		if tab == 1 and buttons.released.square then
+			only = not only
+			ini.write(__PATH_INI,"LOOK","gameshere",only and "1" or "0")
+			build()
+		end
+		if buttons.start then
 			local text = osk.init(T("HUB_SEARCH"),query)
 			if text != nil then query = text build() end
 		end
 		if ui.cancel() then
 			if query != "" then query = "" build() else return end
 		end
-		if buttons.start then exit_bye_bye() end
 		local g = list[scroll.sel]
 		if g and tab == 1 and not g.head then
 			-- a patch of VitaGrafix comes with VitaGrafix

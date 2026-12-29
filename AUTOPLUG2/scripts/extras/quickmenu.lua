@@ -138,14 +138,13 @@ function config_quickmenu()
 			screen.print(480, 400, menuext[scroll.sel].desc,1,ui.cyan,0x0,__ACENTER)
 		end
 
-		if buttonskey then buttonskey:blitsprite(10, 498, __TRIANGLE) end
+		if buttonskey then buttonskey:blitsprite(10, 498, __SQUARE) end
         screen.print(40, 500, LANGUAGE["QUICKMENU_MENU_UPDATE_CONFIG"], 1, ui.text, color.black, __ALEFT)
 
 		if buttonskey then buttonskey:blitsprite(10,523,scancel) end
 		screen.print(40,525,LANGUAGE["STRING_BACK"],1,ui.text,0x0, __ALEFT)
 
-		if buttonskey3 then buttonskey3:blitsprite(920,518,1) end
-		screen.print(915,522,LANGUAGE["STRING_CLOSE"],1,ui.text,0x0, __ARIGHT)
+		ui.panel_hint()
 
 		screen.flip()
 
@@ -153,10 +152,6 @@ function config_quickmenu()
 
 		if ui.cancel() then break end
 
-		--Exit
-		if buttons.start then
-			exit_bye_bye()
-		end
 
 		vol_mp3()
 
@@ -164,14 +159,14 @@ function config_quickmenu()
 
 			if buttons.left or buttons.right then xscroll = 10 end
 
-			if buttons.up or buttons.analogly < -60 then
+			if ui.up() then
 				if scroll:up() then xscroll = 10 end
 			end
-			if buttons.down or buttons.analogly > 60 then
+			if ui.down() then
 				if scroll:down() then xscroll = 10 end
 			end
 
-			if buttons.triangle then
+			if buttons.square then
 
 				if back2 then back2:blit(0,0) end
 					message_wait(LANGUAGE["QUICKMENU_MENU_UPDATING"])

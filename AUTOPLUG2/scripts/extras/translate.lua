@@ -166,21 +166,21 @@ function translate()
         if buttonskey then buttonskey:blitsprite(5, 473, scancel) end
         screen.print(30, 475, LANGUAGE["SD2VITA_CONFIG_CANCEL"], 1, ui.text, color.black, __ALEFT)
 
-        if buttonskey then buttonskey:blitsprite(5, 498, __TRIANGLE) end
+        if buttonskey then buttonskey:blitsprite(5, 498, __SQUARE) end
         screen.print(30, 500, LANGUAGE["SAVE_TRANSLATIONS"], 1, ui.text, color.black, __ALEFT)
 
         screen.flip()
 
         --Controls
-        if buttons.up or buttons.analogly < -60 then
+        if ui.up() then
             if scroll:up() then xscr1,xscr2,xscr3 = {},{},{} end
         end
 
-        if buttons.down or buttons.analogly > 60 then
+        if ui.down() then
             if scroll:down() then xscr1,xscr2,xscr3 = {},{},{} end
         end
 
-        if buttons.triangle then
+        if buttons.square then
             save_translation()
             unsaved_translation = false
 			--Update

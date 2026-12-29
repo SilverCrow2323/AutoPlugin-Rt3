@@ -110,6 +110,8 @@ function pluginsmanager()
 					funct = function ()
 						-- without henkaku no homebrew and no plugin settings: it stays
 						if item.system then os.message(T("RT_LOCKED")) return end
+						-- one that is turned on again must not find an enemy already there
+						if not item.on and item.known and plugin_can_switch(item.known) then plugin_switch(item.known) return end
 						config_toggle(id, item)
 					end,
 					square = not item.system and { T("HUB_UNINSTALL"), function ()

@@ -8,19 +8,21 @@ Installs, updates and repairs the plugins of your PS Vita from one app, with a c
 
 # How to use it
 - Copy ur0:tai/config.txt to a PC, then open the app
-- Open Plugins, then the catalogue, choose one and press Square to install it
-- Press Select on an installed plugin to turn it on or off
+- Open Plugins, then the catalogue, choose one and press Cross to install it
+- Press Cross on an installed plugin to turn it on or off
+- Select opens the quick panel from any page, Start the options of the page
 - Restart the Vita when you have finished: the app checks for conflicts first
 - If the Vita does not start, turn it on holding L, open the app and choose Plugins > Config files and recovery > Restore the previous config.txt
 
 # What it does
 - Plugins by category and by game, with their date, parts, conflicts and firmware
+- Folders by topic, with a frame around the plugins that cannot stay together
 - Backup and profiles of config.txt, and an undo for updates
 - SD2Vita, screen and speed, boot animations and sounds, Quick Menu
 - Apps, saves and useless files, in 11 languages
 - Tai Zeppelin, RtLiveArea, SettingsDeploy and Esplora Risorse are in the plugin list
 
-Based on AutoPlugin II by theheroGAC and ONElua (CC BY-SA 4.0). Used on a PS Vita 1000 (OLED) with firmware 3.65 Ensō. Still in development: what is new in 3.2.2 has only passed tests on a PC. Written with the help of AI.
+Based on AutoPlugin II by theheroGAC and ONElua (CC BY-SA 4.0). Used on a PS Vita 1000 (OLED) with firmware 3.65 Ensō. Still in development: what is new in 3.3.0 has only passed tests on a PC. Written with the help of AI.
 
 ## Tai Zeppelin
 

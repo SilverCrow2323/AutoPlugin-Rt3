@@ -161,6 +161,7 @@ end
 
 dofile("scripts/psvita/menu_psvita.lua")
 dofile("scripts/psp/psp.lua")
+dofile("scripts/psp/adrenaline.lua")
 dofile("scripts/extras/menu_extras.lua")
 dofile("scripts/settings/menu_settings.lua")
 dofile("scripts/extras/downloads.lua")
@@ -171,10 +172,14 @@ dofile("scripts/update.lua")
 dofile("scripts/extras/appmanager.lua")
 dofile("scripts/extras/care.lua")
 dofile("scripts/extras/toolkit.lua")
+dofile("scripts/extras/notes.lua")
 dofile("scripts/extras/newsfiles.lua")
+dofile("scripts/extras/catalognews.lua")
 dofile("scripts/extras/newsletter.lua")
 dofile("scripts/extras/vpn.lua")
 dofile("scripts/extras/lab.lua")
+dofile("scripts/extras/quick.lua")
+dofile("scripts/homes.lua")
 
 pcall(livearea_job)
 
