@@ -47,7 +47,7 @@ function download_install(url,name)
 							--os.message(__file)
 							--os.message(files.nofile(url).."download/"..files.nopath(links[i].href).."/"..name)
 							local res = http.download(files.nofile(url).."download/"..files.nopath(links[i].href).."/"..name,"ux0:data/AUTOPLUGRT/vpks/"..name)
-							if res.headers and res.headers.status_code == 200 and files.exists("ux0:data/AUTOPLUGRT/vpks/"..name) then
+							if res and res.headers and res.headers.status_code == 200 and files.exists("ux0:data/AUTOPLUGRT/vpks/"..name) then
 								__icon = get_icon0("ux0:data/AUTOPLUGRT/vpks/"..name)
 								if __icon then __icon:center() end						
 								game.install("ux0:data/AUTOPLUGRT/vpks/"..name,false)

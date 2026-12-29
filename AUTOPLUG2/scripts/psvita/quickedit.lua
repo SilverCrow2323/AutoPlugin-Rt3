@@ -82,13 +82,39 @@ function quicklauncher_menu()
 					quicklauncher_write(list)
 				end
 			end }
+			items[2] = { text = T("RT_QL_TYPE"), desc = T("RT_QL_TYPE_D"), funct = function ()
+				local typed = osk.init(T("RT_QL_TYPE"),"",200)
+				if not typed or typed == "" then return end
+				-- more than one at once too, with whatever between them
+				local used, added = {}, 0
+				for i=1, #list do used[list[i]] = true end
+				for id in typed:upper():gmatch("%w+") do
+					if #id == 9 and not used[id] and #list < LAUNCHER_MOST then
+						used[id] = true
+						list[#list+1] = id
+						added += 1
+					end
+				end
+				if added == 0 then os.message(T("RT_QL_BAD")) else quicklauncher_write(list) end
+			end }
 		end
+		if #list > 1 then
+			items[#items+1] = { text = T("RT_QL_SORT"), desc = QUICKLAUNCHER, funct = function ()
+				table.sort(list,function (a,b) return (names[a] or a):lower()..a < (names[b] or b):lower()..b end)
+				quicklauncher_write(list)
+			end }
+			items[#items+1] = { text = T("RT_QL_EMPTY"), desc = QUICKLAUNCHER, funct = function ()
+				if os.message(T("RT_QL_EMPTY").."?",1) == 1 then quicklauncher_write({}) end
+			end }
+		end
+		if #list > 0 then items[#items+1] = { head = "QuickLauncher", icon = ICON.quickmenu } end
 		for i=1, #list do
 			items[#items+1] = { text = i..".  "..(names[list[i]] or list[i]), value = names[list[i]] and list[i] or T("RT_QL_GONE"), tint = not names[list[i]] and ui.amber or nil, desc = T("RT_QL_APP"), funct = function ()
-				local n = popup_menu(names[list[i]] or list[i], { T("RT_LINE_UP"), T("RT_LINE_DOWN"), T("RT_LINE_DELETE") })
+				local n = popup_menu(names[list[i]] or list[i], { T("RT_LINE_UP"), T("RT_LINE_DOWN"), T("RT_LINE_DELETE"), T("RT_QL_TOP") })
 				if n == 1 and i > 1 then list[i], list[i-1] = list[i-1], list[i]
 				elseif n == 2 and i < #list then list[i], list[i+1] = list[i+1], list[i]
-				elseif n == 3 then table.remove(list,i) else return end
+				elseif n == 3 then table.remove(list,i)
+				elseif n == 4 then table.insert(list,1,table.remove(list,i)) else return end
 				quicklauncher_write(list)
 			end }
 		end

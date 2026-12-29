@@ -309,13 +309,32 @@ class Check(Base):
             v=self.vita(bad); v.lua.execute(f'INI["WARNING/hide"]="1" INI["TAI/auto"]="{auto}"'); v.answer=0; v.start(['','','accept','','cancel','']) if auto=='1' else v.start(['','','cancel','']); c=v.read('ur0:tai/config.txt')
             if auto=='0': self.assertEqual(c,bad); continue
             self.assertIn('\nur0:tai/gone.skprx',c); self.assertIn('#hello',c); self.assertIn('#ur0:tai/a.skprx',c); self.assertIn('ur0:tai/c.suprx\nur0:tai/yamt.suprx',c); self.assertEqual(v.read('ur0:tai/config.txt.bak'),bad); self.assertIn('yamt.suprx',v.read('ux0:data/AUTOPLUGRT/repairs.txt')); self.assertIn('hello',v.read('ux0:data/AUTOPLUGRT/repairs.txt'))
+    def test_settings_files(self):
+        v=self.app(BASE); I='ur0:tai/cpu_tweaks.ini'; v.write(I,'# when\nenable = once  # off | on\n\nlog = on\npl310.prefetch_offset = 15\r\n[more]\nleft=0,n;right=0,n;n\n'); v.write('ux0:data/some/app.cfg','a=1'); v.write('ur0:tai/readme.txt','x=1'); v.write('ur0:data/bin.ini',"a=1\0b")
+        got=sorted(x.path for x in v.g.textconfig_list().values()); self.assertIn(I,got); self.assertIn('ux0:data/some/app.cfg',got); self.assertNotIn('ur0:tai/readme.txt',got); self.assertNotIn('ur0:tai/config.txt',got)
+        self.assertEqual([tuple(v.g.field_split(x)) for x in ('left=0,n;right=0,n;n','k = v  # note','k =','a.b[0]=x#1')],[('left=','left','0,n;right=0,n;n',''),('k = ','k','v','  # note'),('k =','k','',''),('a.b[0]=','a.b[0]','x#1','')])
+        v.lua.execute('OSK="on"'); v.play(f"textconfig_edit('{I}')",['accept','down','accept','cancel']); t=v.read(I); self.assertIn('enable = on  # off | on\n',t); self.assertIn('log = off\n',t); self.assertIn(b'prefetch_offset = 15\r\n',open(v.path(I),'rb').read()); self.assertTrue(v.read(I+'.bak'))
+        v.lua.execute('OSK="7"'); v.play(f"textconfig_edit('{I}')",['down','down','accept','cancel']); self.assertIn(b'prefetch_offset = 7\r\n',open(v.path(I),'rb').read())
+        now=v.read(I); v.lua.execute('OSK="new"'); v.play(f"textconfig_edit('{I}')",['down']*4+['accept','cancel']); self.assertEqual(v.read(I),now+'new=new\n')
+        v.play(f"textconfig_edit('{I}')",['down']*7+['accept','cancel','cancel']); self.assertEqual(v.read(I),now)
+        v.msgs.clear(); v.play("textconfig_edit('ur0:data/bin.ini')",['cancel']); self.assertTrue(v.msgs)
+        v.play('textconfig_menu()',['down','up','accept','cancel','cancel'])
+    def test_quicklauncher_typed(self):
+        v=self.app(BASE,files=['ur0:appmeta/VITASHELL/icon0.png','ur0:appmeta/PCSB00245/icon0.png']); Q='ux0:data/quicklauncher.txt'; v.write(Q,'VITASHELL'); v.answer=0
+        v.lua.execute('OSK="pcse00001, PCSB00245;vitashell no"'); v.play('quicklauncher_menu()',['down','accept','cancel']); self.assertEqual(v.read(Q),'VITASHELL;PCSE00001;PCSB00245')
+        v.lua.execute('OSK="bad"'); v.msgs.clear(); v.play('quicklauncher_menu()',['down','accept','cancel']); self.assertTrue(v.msgs); v.play('quicklauncher_menu()',['down']*6+['accept','down','down','down','accept','cancel']); self.assertEqual(v.read(Q),'PCSB00245;VITASHELL;PCSE00001')
+        v.answer=1; v.lua.execute('QUICKLAUNCHER="ux0:data/quicklauncher.txt"')
+    def test_analogs_and_yamt(self):
+        v=self.app(BASE); A='ur0:tai/AnaEnCfg.txt'; self.add(v,'ANALOGSENHANCER'); v.write(A,'left=0,n;right=0,n;n'); v.play('screen_menu()',['down']*4+['accept','right','right','down','accept','down','right','down','down','accept','cancel','cancel']); self.assertEqual(v.read(A),'left=6,y;right=3,n;y')
+        v.write('ur0:tai/yamt.skprx','x'); v.write('ur0:tai/boot_config.txt','- load\tur0:tai/yamt.skprx\n'); v.write('ur0:tai/yamt.cfg','4112'); v.play('yamt_editor()',['down','down','down','accept','cancel']); self.assertEqual(v.read('ur0:tai/yamt.cfg'),'4121'); v.play('yamt_editor()',['down','down','down','down','accept','cancel']); self.assertEqual(v.read('ur0:tai/yamt.cfg'),'4112')
+        v.play('yamt_editor()',['accept','cancel']); self.assertEqual(v.read('ur0:tai/yamt.cfg'),'4012'); v.play('yamt_editor()',['accept','cancel']); self.assertEqual(v.read('ur0:tai/yamt.cfg'),'4112')
     def test_quicklauncher_without_its_plugin(self):
         v=self.app(BASE,files=['vs0:app/NPXS10015/sce_sys/icon0.png']); Q='ux0:data/quicklauncher.txt'; self.assertNotEqual(v.g.quicklauncher_value(),'2'); v.write(Q,'VITASHELL;PCSB00245'); self.assertEqual(v.g.quicklauncher_value(),'2'); v.answer=0; v.play('quicklauncher_menu()',['accept','accept','cancel']); self.assertEqual(v.read(Q),'VITASHELL;PCSB00245;NPXS10015'); self.assertNotIn('QuickMenuReborn',self.cfg(v)); v.play('console_menu()',['','down','cancel'])
     def test_quicklauncher(self):
         v=App(self.GOOD,games=Manager.G,files=['ur0:tai/a.skprx','ur0:tai/henkaku.suprx','ur0:tai/yamt.suprx','ur0:tai/b.suprx','ur0:appmeta/VITASHELL/icon0.png','ur0:appmeta/PCSB00245/icon0.png','vs0:app/NPXS10015/sce_sys/icon0.png']); self.addCleanup(v.close)
         v.write('ux0:data/quicklauncher.txt','VITASHELL;\n pcsb00245 ;\n'); self.assertEqual(self.found(v),[('ux0:data','quicklauncher.txt')]); v.g.config_repair_all(); self.assertEqual(v.read('ux0:data/quicklauncher.txt'),'VITASHELL;PCSB00245'); self.assertEqual(self.found(v),[])
         self.add(v,'QUICKMENUREBORN'); self.add(v,'QUICKLAUNCHER'); v.play('quicklauncher_menu()',['accept','accept','cancel']); self.assertEqual(v.read('ux0:data/quicklauncher.txt'),'VITASHELL;PCSB00245;NPXS10015')
-        v.play('quicklauncher_menu()',['down','down','accept','accept','cancel']); self.assertEqual(v.read('ux0:data/quicklauncher.txt'),'PCSB00245;VITASHELL;NPXS10015')
+        v.play('quicklauncher_menu()',['down']*5+['accept','accept','cancel']); self.assertEqual(v.read('ux0:data/quicklauncher.txt'),'PCSB00245;VITASHELL;NPXS10015')
 class Online(Base):
     URL='https://raw.githubusercontent.com/SilverCrow2323/AutoPlugin-Rt3/master/plugins/plugins.lua'
     def setUp(self):

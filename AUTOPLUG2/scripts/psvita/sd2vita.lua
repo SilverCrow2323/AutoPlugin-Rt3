@@ -250,7 +250,17 @@ function yamt_editor()
 			if y[key] != 0 and y[key] == y[other] then y[other] = 0 end
 			yamt_write(y)
 		end } end
-		return { one("ux0"), one("uma0") }
+		local on = yamt_state() == "on"
+		return {
+			{ text = T("RT_YM_ON"), desc = T("RT_YM_ON_D"), on = on, funct = function ()
+				if on and os.message(T("RT_YM_OFF_ASK"),1) != 1 then return end
+				yamt_turn(not on)
+				y = yamt_read() or y
+			end },
+			one("ux0"), one("uma0"),
+			{ text = T("RT_YM_SWAP"), desc = T("RT_SD_YAMT_DESC"), funct = function () y.ux0, y.uma0 = y.uma0, y.ux0 yamt_write(y) end },
+			{ text = T("RT_YM_BORN"), desc = T("RT_YM_BORN_D"), funct = function () y.ux0, y.uma0 = 1, 2 yamt_write(y) end },
+		}
 	end)
 end
 

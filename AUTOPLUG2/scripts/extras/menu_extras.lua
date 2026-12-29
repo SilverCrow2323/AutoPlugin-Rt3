@@ -92,6 +92,7 @@ function console_menu()
 		add{ text = T("RT_S_START"), desc = T("RT_S_START_DESC"), funct = startup_menu }
 		add{ text = T("RT_QUICKMENU"), desc = T("RT_QUICKMENU_DESC"), funct = quickmenu_editor }
 		add{ text = "QuickLauncher", desc = T("RT_QL_DESC").."\n"..QUICKLAUNCHER, value = quicklauncher_value(), funct = quicklauncher_menu }
+		add{ text = T("RT_TF"), desc = T("RT_TF_D"), funct = textconfig_menu }
 		add{ text = "VPN", dev = true, desc = T("RT_VPN_DESC"), funct = vpn_menu }
 		add{ head = T("RT_TK_TEST"), icon = ICON.log }
 		add{ text = T("RT_TK_SPEED"), desc = T("RT_TK_SPEED_D"), funct = speed_menu }

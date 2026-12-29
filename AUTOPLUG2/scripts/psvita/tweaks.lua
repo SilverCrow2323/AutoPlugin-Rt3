@@ -168,12 +168,59 @@ end
 
 local function cpu_menu()
 	local three = { "on", "RT_CPU_FAST", "off", "RT_CPU_NOT", "keep", "RT_CPU_SONY" }
+	local keep = { "keep", "RT_CPU_SONY", "on", "HUB_STATE_ON_SHORT", "off", "HUB_LINE_OFF" }
 	values_menu("CPU Tweaks","ur0:tai/cpu_tweaks.ini", {
 		{ key = "enable", text = "RT_CPU_N_ENABLE", desc = "RT_CPU_ENABLE", list = { "once", "RT_CPU_ONCE", "on", "RT_CPU_ALWAYS", "off", "RT_CPU_NOT" }, def = "once" },
 		{ key = "actlr.l2_prefetch_hint", text = "RT_CPU_N_CPU", desc = "RT_CPU_PREFETCH", list = three, def = "on" },
 		{ key = "pl310.data_prefetch", text = "RT_CPU_N_CACHE", desc = "RT_CPU_PREFETCH", list = three, def = "on" },
+		{ key = "pl310.prefetch_offset", text = "RT_CPU_OFFSET", desc = "RT_CPU_OFFSET_D", list = { "0", "0", "1", "1", "2", "2", "3", "3", "4", "4", "5", "5", "6", "6", "7", "7", "15", "15", "31", "31", "keep", "RT_CPU_SONY" }, def = "15" },
 		{ key = "log", text = "RT_CPU_N_LOG", desc = "RT_CPU_LOG", yes = "on", no = "off", def = "on" },
+		-- 23 lines ahead and the double linefill are left out: with this chip they can spoil what is in memory
+		{ head = "RT_CPU_ADV", icon = ICON.options },
+		{ key = "actlr.l1_dside_prefetch", text = "L1 prefetch", desc = "RT_CPU_ADV_D", list = keep, def = "keep" },
+		{ key = "actlr.write_full_zeros", text = "Write full zeros", desc = "RT_CPU_ADV_D", list = keep, def = "keep" },
+		{ key = "actlr.alloc_one_way", text = "Allocate in one way", desc = "RT_CPU_ADV_D", list = keep, def = "keep" },
+		{ key = "pl310.instr_prefetch", text = "Instruction prefetch", desc = "RT_CPU_ADV_D", list = keep, def = "keep" },
+		{ key = "pl310.prefetch_drop", text = "Prefetch drop", desc = "RT_CPU_ADV_D", list = keep, def = "keep" },
+		{ key = "pl310.incr_double_linefill", text = "Incremental linefill", desc = "RT_CPU_ADV_D", list = keep, def = "keep" },
+		{ head = "RT_TK_TEST", icon = ICON.log },
+		{ key = "benchmark", text = "RT_CPU_BENCH", desc = "RT_CPU_BENCH_D", yes = "once", no = "off", def = "off" },
+		{ key = "benchmark.clocks", text = "RT_CPU_CLOCKS", desc = "RT_CPU_BENCH_D", yes = "max", no = "keep", def = "max" },
+		{ key = "probe", text = "RT_CPU_PROBE", desc = "RT_CPU_PROBE_D", yes = "once", no = "off", def = "off" },
 	})
+end
+
+---------------------------------------------------------------- AnalogsEnhancer: ur0:tai/AnaEnCfg.txt
+-- One line of at most 31 characters: left=0,n;right=0,n;n   dead zone 0-127, smooth start; the last is the full range
+local ANALOGS = "ur0:tai/AnaEnCfg.txt"
+function analogs_read()
+	local text = files.exists(ANALOGS) and files.read(ANALOGS) or ""
+	local l, ls, r, rs, wide = text:match("left=(%d+),(%a);right=(%d+),(%a);(%a)")
+	return { left = math.min(tonumber(l) or 0,127), soft_l = ls == "y", right = math.min(tonumber(r) or 0,127), soft_r = rs == "y", wide = wide == "y" }
+end
+function analogs_write(a)
+	local function yn(v) return v and "y" or "n" end
+	local text = string.format("left=%d,%s;right=%d,%s;%s",a.left,yn(a.soft_l),a.right,yn(a.soft_r),yn(a.wide))
+	files.write(ANALOGS,text)
+	if files.read(ANALOGS) != text then os.message(T("RT_WRITE_FAILED",ANALOGS)) return false end
+	change = true
+	return true
+end
+local function analogs_menu()
+	ui.menu("AnalogsEnhancer", function ()
+		local a, out = analogs_read(), {}
+		local function bar(key, text) out[#out+1] = { text = T(text), desc = T("RT_AN_DEAD_D"), bar = { 0, 127, a[key] }, step = function (way)
+			local new = math.max(0,math.min(127,a[key]+way*3))
+			if new != a[key] then a[key] = new analogs_write(a) end
+		end } end
+		local function yes(key, text, desc) out[#out+1] = { text = T(text), desc = T(desc), on = a[key], funct = function () a[key] = not a[key] analogs_write(a) end } end
+		bar("left","RT_AN_LEFT")
+		yes("soft_l","RT_AN_SOFT_L","RT_AN_SOFT_D")
+		bar("right","RT_AN_RIGHT")
+		yes("soft_r","RT_AN_SOFT_R","RT_AN_SOFT_D")
+		yes("wide","RT_AN_WIDE","RT_AN_WIDE_D")
+		return out
+	end)
 end
 
 ---------------------------------------------------------------- the menus
@@ -209,6 +256,8 @@ function screen_menu()
 			tool(files.exists("ur0:tai/vitabrightex.cfg"),"INSTALLP_DESC_VITABRIGHTEX","VitaBrightEX",T("RT_VB_DESC"),bright_menu),
 			{ head = T("HUB_CAT_PERF"), icon = ICON.speed },
 			tool(active("KERNEL","cpu_tweaks.skprx"),"INSTALLP_DESC_CPUTWEAKS","CPU Tweaks",T("RT_CPU_DESC"),cpu_menu),
+			{ head = T("HUB_CAT_CONTROLS"), icon = ICON.controls },
+			tool(active("KERNEL","AnalogsEnhancer.skprx"),"INSTALLP_DESC_ANALOGSENHANCER","AnalogsEnhancer",T("RT_AN_D"),analogs_menu),
 		}
 	end)
 end

@@ -14,7 +14,7 @@ dofile("lang/Langdatabase.lua")--Official
 function update_lang(tb)
 
 	local res = http.download(string.format("https://raw.githubusercontent.com/%s/%s/master/Translations/Langdatabase.lua", APP_REPO, APP_PROJECT), "ux0:data/AUTOPLUGRT/lang/Langdatabase.lua")
-	if res.headers and res.headers.status_code == 200 and files.exists("ux0:data/AUTOPLUGRT/lang/Langdatabase.lua") then
+	if res and res.headers and res.headers.status_code == 200 and files.exists("ux0:data/AUTOPLUGRT/lang/Langdatabase.lua") then
 		dofile("ux0:data/AUTOPLUGRT/lang/Langdatabase.lua")
 	else
 		os.message(LANGUAGE["LANG_ONLINE_FAILDB"].."\n\n"..LANGUAGE["UPDATE_WIFI_IS_ON"])
@@ -34,7 +34,7 @@ function update_lang(tb)
 						__file = Online_Langs[j].id
 						--os.message("Online_Langs\n"..tmpdir..Online_Langs[j].id..".lua")
 						local res = http.download(string.format("https://raw.githubusercontent.com/%s/%s/master/%s/lang/%s.lua", APP_REPO, APP_PROJECT, APP_FOLDER, Online_Langs[j].id), tmpdir..Online_Langs[j].id..".lua")
-						if res.headers and res.headers.status_code == 200 and files.exists(tmpdir..Online_Langs[j].id..".lua") then
+						if res and res.headers and res.headers.status_code == 200 and files.exists(tmpdir..Online_Langs[j].id..".lua") then
 							files.move(tmpdir..Online_Langs[j].id..".lua","lang/")
 							Langs[i] = Online_Langs[j]
 							if tb then table.insert(tb,Langs[i]) end
@@ -67,7 +67,7 @@ function update_lang(tb)
 			__file = Online_Langs[i].id
 			local res = http.download(string.format("https://raw.githubusercontent.com/%s/%s/master/%s/lang/%s.lua", APP_REPO, APP_PROJECT, APP_FOLDER, Online_Langs[i].id), tmpdir..Online_Langs[i].id..".lua")
 				--os.message("Online_Langs 2\n"..Online_Langs[i].id)
-				if res.headers and res.headers.status_code == 200 and files.exists(tmpdir..Online_Langs[i].id..".lua") then
+				if res and res.headers and res.headers.status_code == 200 and files.exists(tmpdir..Online_Langs[i].id..".lua") then
 				table.insert(tmps, { line = i })
 				__flag = true
 				files.move(tmpdir..Online_Langs[i].id..".lua","lang/")
@@ -88,7 +88,7 @@ function update_lang(tb)
 	if __flag then
 		files.delete(tmpdir.."Langdatabase.lua")
 		local res = http.download(string.format("https://raw.githubusercontent.com/%s/%s/master/%s/lang/Langdatabase.lua", APP_REPO, APP_PROJECT, APP_FOLDER), tmpdir.."Langdatabase.lua")
-		if res.headers and res.headers.status_code == 200 and files.exists(tmpdir.."Langdatabase.lua") then
+		if res and res.headers and res.headers.status_code == 200 and files.exists(tmpdir.."Langdatabase.lua") then
 			files.move(tmpdir.."Langdatabase.lua","lang/")
 			dofile("lang/Langdatabase.lua")--Official
 			if #Langs > 1 then table.sort(Langs ,function (a,b) return string.lower(a.id)<string.lower(b.id) end) end

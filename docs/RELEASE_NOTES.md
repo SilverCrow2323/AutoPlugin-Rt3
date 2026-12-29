@@ -9,6 +9,15 @@ Made and tested on a PS Vita 1000 (OLED), firmware 3.65 Ensō, with SD2Vita. **S
 
 Same app, same Title ID `RTAP00001`: one replaces the other. [User guide](https://github.com/SilverCrow2323/AutoPlugin-Rt3/blob/master/docs/GUIDE.md) · [Guida in italiano](https://github.com/SilverCrow2323/AutoPlugin-Rt3/blob/master/docs/GUIDA.it.md)
 
+## New in 3.2.1
+
+- Fixed: the app could stop while downloading a plugin. At start it looks for news in the background, and when that took long two downloads ran at the same time. Now there is never more than one: yours goes first, the other waits its turn.
+- If the network stands still, the download is given up after 25 seconds instead of blocking the app. Circle leaves the wait.
+- New in Console: Settings files. Every option of plugins and apps is a field to fill in; you can add fields, write the lines by hand and go back to the previous copy.
+- QuickLauncher: type title IDs, sort by name, empty the list, move to the top.
+- YAMT: turn on and off, swap ux0: and uma0:, usual choice.
+- CPU Tweaks: lines read ahead, speed test and the options for experts. New page for AnalogsEnhancer: dead zone, smooth start, full range.
+
 ## New in 3.2.0
 
 - Six places on the home page: Plugins, Apps, Games, PSP, Console, Settings. What serves now and then is one step further in.

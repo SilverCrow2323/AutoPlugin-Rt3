@@ -588,7 +588,7 @@ local function load_details(obj)
 		local tmp, url = "ux0:data/AUTOPLUGRT/tmp.txt", obj.link
 		local who, what = url:match("^https://github%.com/([^/]+)/([^/]+)/?$")
 		if who then url = "https://raw.githubusercontent.com/"..who.."/"..what.."/HEAD/README.md" end
-		if http_file(url, tmp) then obj.readme = readme_useful(markdown_plain(files.read(tmp))) end
+		if http_file(url, tmp) then obj.readme = readme_useful(markdown_plain((files.read(tmp) or ""):sub(1,30000))) end
 		files.delete(tmp)
 	end
 	onNetGetFile = onNetGetFileOld
