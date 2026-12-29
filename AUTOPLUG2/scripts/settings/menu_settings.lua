@@ -92,6 +92,23 @@ local function more_menu()
 	end)
 end
 
+-- Which button does what. Two functions exchange their buttons: none stays without
+local ACTIONS = { { "accept", "RT_KEY_OK", "check" }, { "cancel", "RT_KEY_BACK", "exit" }, { "triangle", "RT_KEY_CARD", "card" }, { "square", "RT_KEY_MORE", "tiles" },
+	{ "l", "RT_KEY_L", "move" }, { "r", "RT_KEY_R", "move" }, { "start", "RT_KEY_START", "options" }, { "select", "RT_KEY_SELECT", "rocket" } }
+function keys_menu()
+	ui.menu(T("RT_KEYS"), function ()
+		local out = { { head = T("RT_KEYS_FACE"), icon = ICON.controls } }
+		for i=1, #ACTIONS do
+			local a = ACTIONS[i]
+			if i == 5 then out[#out+1] = { head = T("RT_KEYS_OTHER"), icon = ICON.controls } end
+			out[#out+1] = { text = T(a[2]), desc = T("RT_KEYS_SWAP"), icon = ICON[a[3]], value = input.names[input.button(a[1])], step = function (way) input.step(a[1],way) end }
+		end
+		out[#out+1] = { head = T("HUB_RESTORE"), icon = ICON.refresh }
+		out[#out+1] = { text = T("RT_KEYS_RESET"), desc = T("RT_KEYS_RESET_DESC"), icon = ICON.refresh, funct = input.usual }
+		return out
+	end)
+end
+
 -- What people change, on one page; the rest behind two doors
 function menu_settings()
 	ui.menu(T("RT_H_SETTINGS"), function ()
@@ -111,6 +128,7 @@ function menu_settings()
 				keep("theme",t.id)
 				ui.apply(t.id)
 			end },
+			{ text = T("RT_SET_HOME"), desc = T("RT_SET_HOME_DESC"), value = home_name(home_choice()), step = home_step },
 			{ text = T("RT_SET_WAVE"), desc = T("RT_MOTION_DESC"), value = T("RT_MOTION_"..motion.kind:upper()), step = function (way)
 				motion.set(other(motion.kinds, function (k) return k == motion.kind end, way))
 				keep("motion",motion.kind)
@@ -122,12 +140,27 @@ function menu_settings()
 			end),
 			switch(T("RT_SET_INTRO"),T("RT_SET_INTRO_DESC"),intro,function () keep("intro",intro and "0" or "1") end),
 
+			{ head = T("RT_S_CONTROLS"), icon = ICON.controls },
+			{ text = T("RT_KEYS"), desc = T("RT_KEYS_DESC"), icon = ICON.controls, value = T(input.changed() and "RT_KEYS_MINE" or "RT_KEYS_USUAL"), funct = keys_menu },
+			{ text = T("RT_TOUCH"), desc = T("RT_TOUCH_DESC"), icon = ICON.phone, on = input.touch, funct = function () input.set("touch",not input.touch) end },
+			{ text = T("RT_STICK_L"), desc = T("RT_STICK_L_DESC"), icon = ICON.move, on = input.left, funct = function () input.set("left",not input.left) end },
+			{ text = T("RT_STICK_R"), desc = T("RT_STICK_R_DESC"), icon = ICON.speed, on = input.right, funct = function () input.set("right",not input.right) end },
+
+			{ head = T("RT_DV"), icon = ICON.vita },
+			{ text = T("RT_DV_FILTER"), desc = T("RT_DV_FILTER_DESC"), value = nil, on = device_filtered(), tag = device_filtered() and T("RT_DV_HIDDEN",device_hidden()) or nil, funct = function () device_filter_set(not device_filtered()) end },
+			{ text = T("RT_DV_MODEL"), desc = T("RT_DV_MODEL_DESC",DEVICE_NAMES[device_real()] or tostring(device_real()),__VERSION), value = device_choice() == "" and T("RT_DV_AUTO",DEVICE_NAMES[device_real()] or tostring(device_real())) or DEVICE_NAMES[device_choice()], step = function (way)
+				local list = { "" }
+				for i=1, #DEVICES do list[i+1] = DEVICES[i] end
+				device_set(other(list, function (m) return m == device_choice() end, way))
+			end },
+
 			{ head = "AutoPlugin Rt:3", icon = ICON.system },
+			{ text = T("RT_NOTES"), desc = T("RT_NOTES_DESC"), value = tostring(#notes_list()), funct = notes_menu },
 			{ text = T("RT_H_UPDATES"), desc = T("RT_H_UPDATES_D"), value = APP_RELEASE, funct = updates_menu },
 			{ text = T("RT_H_MORE"), desc = T("RT_H_MORE_D"), funct = more_menu },
 
 			{ head = T("RT_H_HELP"), icon = ICON.log },
-			{ text = T("RT_KNOW"), desc = T("RT_KNOW_DESC"), value = tostring(#know_list()), funct = know_menu },
+			{ text = T("RT_KNOW"), desc = T("RT_KNOW_DESC"), value = know_done().." / "..#know_list(), funct = know_menu },
 			{ text = T("RT_NEWS"), desc = T("RT_NEWS_DESC"), value = tostring(#news_list()), funct = news_page },
 			{ text = T("RT_RP"), desc = T("RT_RP_DESC"), funct = report_menu },
 			{ text = T("RT_CR"), desc = T("RT_CR_DESC"), funct = credits_menu },

@@ -107,6 +107,78 @@ function report_text()
 	return out
 end
 
+------------------------------------------------------------------ an issue on GitHub
+-- A public app cannot have a key of the repository inside: anybody could take it. So the page of a new issue is
+-- written here, whole, and the phone opens it from the code: who sends it uses their own account
+local KINDS = { "CRASH", "INSTALL", "SCREEN", "IDEA" }
+local LABEL = { CRASH = "Crash", INSTALL = "Install", SCREEN = "Screen", IDEA = "Idea" }
+local function encode(text) return (text:gsub("[^%w%-%._~]", function (c) return c == " " and "+" or string.format("%%%02X",c:byte()) end)) end
+-- Cut without leaving half a letter
+local function first(text, n)
+	if #text <= n then return text end
+	text = text:sub(1,n)
+	while #text > 0 and text:byte(#text) >= 128 and text:byte(#text) < 192 do text = text:sub(1,-2) end
+	if #text > 0 and text:byte(#text) >= 192 then text = text:sub(1,-2) end
+	return text.."..."
+end
+-- The address of the issue, that fits in a code. Neither the notes nor anything about the account is in it
+function report_link(kind, words)
+	local base = "https://github.com/"..APP_REPO.."/"..APP_PROJECT.."/issues/new"
+	local err = nil
+	for line in (read_all(LOG) or ""):gmatch("ERROR [^\n]*\n([^\n]*)") do err = line end
+	local on = 0
+	for i=1, #plugins do if plugin_look(plugins[i]) == "on" then on += 1 end end
+	local about = APP_RELEASE.."  "..tostring(device_real()).."  "..tostring(__VERSION)..(files.exists("ur0:tai/boot_config.txt") and "  Enso" or "").."  "..__LANG.."\n"
+	about = about.."plugins "..on..", conflicts "..#config_conflicts()..", errors "..#config_check()
+	if kind == "CRASH" and err then about = about.."\n"..first(err,90) end
+	-- letters that are not Latin take nine places each: the text gets shorter until it fits
+	for room=260, 20, -20 do
+		local link = base.."?title="..encode(LABEL[kind]..": "..first(words:gsub("%s+"," "),math.min(room,40))).."&body="..encode(first(words,room).."\n\n"..about)
+		if #link <= 440 then return link end
+	end
+	return base
+end
+function report_issue(_, from)
+	local names = {}
+	for i=1, #KINDS do names[i] = T("RT_RP_K_"..KINDS[i]) end
+	local n = popup_menu(T("RT_RP_NEW"),names)
+	if not n then return end
+	local words = osk.init(names[n],"",300)
+	if not words or words:gsub("%s","") == "" then return end
+	ui.back()
+	message_wait()
+	local code = qr_of(report_link(KINDS[n],words))
+	if not code then os.message(T("RT_RP_HOW")) return end
+	from = from or { x = 330, y = 250, w = 300, h = 40, paint = ui.back }
+	local X, Y, W, H = 60, 36, 840, 460
+	local win = { x = X, y = Y, w = W, h = H }
+	local before = ui.still
+	ui.still = true
+	ui.zoom(from,T("RT_RP_NEW"),false,win)
+	buttons.interval(10,6)
+	while true do
+		ui.read()
+		ui.back()
+		ui.window(X,Y,W,H)
+		draw.fillrect(X,Y,W,42,ui.sel)
+		screen.print(X+20,Y+12,T("RT_RP_NEW"),1.05,ui.cyan,0x0,__ALEFT,W-40)
+		local side = qr_draw(code,X+W-376,Y+56,356)
+		local w = W-side-60
+		local ty = Y+58
+		ty += ui.wrap(X+20,ty,T("RT_RP_SCAN"),ui.fit(0.9),ui.text,__ALEFT,w,8)+14
+		screen.print(X+20,ty,names[n],ui.fit(0.9),ui.magenta,0x0,__ALEFT,w)
+		ty += 26
+		ui.wrap(X+20,ty,words,ui.fit(0.8),ui.green,__ALEFT,w,4)
+		ui.wrap(X+20,Y+H-112,T("RT_RP_WHAT"),ui.fit(0.72),ui.dim,__ALEFT,w,4)
+		draw_keys({ {scancel,T("STRING_BACK")} },X+16,Y+H-32)
+		screen.flip()
+		if ui.cancel() then break end
+		vol_mp3()
+	end
+	ui.zoom(from,T("RT_RP_NEW"),true,win)
+	ui.still = before
+end
+
 function report_menu()
 	ui.back()
 	message_wait()
@@ -114,6 +186,7 @@ function report_menu()
 	files.write(REPORT,text)
 	if read_all(REPORT) != text then os.message(T("RT_WRITE_FAILED",REPORT)) return end
 	ui.menu(T("RT_RP"), {
+		{ text = T("RT_RP_NEW"), desc = T("RT_RP_NEW_DESC"), funct = report_issue },
 		{ text = T("RT_RP_READ"), value = "report.txt", desc = REPORT, funct = function () view_text(T("RT_RP"),text) end },
 		{ text = T("RT_RP_SEND"), desc = T("RT_RP_SEND_DESC"), funct = function (_, from)
 			credits_card({ name = T("RT_RP_SEND"), role = REPORT, text = T("RT_RP_HOW"), link = "https://github.com/"..APP_REPO.."/"..APP_PROJECT.."/issues/new" }, from)

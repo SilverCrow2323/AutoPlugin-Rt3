@@ -25,7 +25,8 @@ You need a console with HENkaku or Ensō, and *Enable Unsafe Homebrew* turned on
 
 ## What it does
 
-- **Plugins.** Install, update, remove and search. Plugins about the same thing share one page, with the differences between versions and a recommended choice. Conflicts are shown before you install. Select turns an installed one on or off.
+- **Plugins.** Install, update, remove and search. Folders by topic, with a frame around the ones among which only one can stay, and a recommended choice. Conflicts are in every card and shown before you install. Your notes on each plugin stay on the console.
+- **Quick panel.** Select opens it from any page: the sections of the menu, quick launch for your apps, the state of the console, what you have changed. Buttons, touch and sticks work the same way everywhere.
 - **Plugins by game.** Your games, with the plugins made for each one.
 - **PSP plugins** for Adrenaline, with their lines in `vsh.txt`, `game.txt` and `pops.txt`.
 - **Apps and installers.** Homebrew downloaded from the authors, plus PKG and PSM Runtime installers, and the PSP firmware for Adrenaline.

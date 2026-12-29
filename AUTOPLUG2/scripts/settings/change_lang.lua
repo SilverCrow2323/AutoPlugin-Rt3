@@ -93,23 +93,18 @@ function change_lang()
 		if buttonskey then buttonskey:blitsprite(10,523,scancel) end
 		screen.print(45,525,LANGUAGE["STRING_BACK"],1,ui.text,0x0, __ALEFT)
 
-		if buttonskey3 then buttonskey3:blitsprite(920,518,1) end
-		screen.print(915,522,LANGUAGE["STRING_CLOSE"],1,ui.text,0x0, __ARIGHT)
+		ui.panel_hint()
 
 		screen.flip()
 
-		--Exit
-		if buttons.start then
-			exit_bye_bye()
-		end
 
 		vol_mp3()
 
 		--Ctrls
 		if scroll.maxim > 0 then
 
-			if buttons.up or buttons.analogly < -60 then scroll:up() end
-			if buttons.down or buttons.analogly > 60 then scroll:down() end
+			if ui.up() then scroll:up() end
+			if ui.down() then scroll:down() end
 
 			if buttons.accept then
 

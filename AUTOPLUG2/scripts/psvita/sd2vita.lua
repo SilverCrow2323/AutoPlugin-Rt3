@@ -172,7 +172,7 @@ function sd_config_editor()
 			local ty = 336 + ui.wrap(24,336,T(what),0.95,ui.text,__ALEFT,910,3) + 8
 			if map.GCD == "ux0" then ui.wrap(24,ty,T("RT_SD_COPY"),0.85,ui.amber,__ALEFT,910,3) end
 		end
-		ui.footer({ {scancel,T("STRING_BACK")}, {saccept,T("RT_SD_CHANGE")}, {__SQUARE,T("RT_SD_SAVE")}, {__TRIANGLE,T("RT_SD_BAK")} })
+		ui.footer({ {scancel,T("STRING_BACK")}, {saccept,T("RT_SD_CHANGE")}, {__SQUARE,T("RT_SD_SAVE")} }, T("RT_SD_BAK"))
 		screen.flip()
 
 		if ui.up() and sel > 1 then sel -= 1 end
@@ -190,7 +190,7 @@ function sd_config_editor()
 				for d, m in pairs(READY[ready].map) do map[d] = m end
 			end
 		end
-		if buttons.released.triangle then
+		if buttons.start then
 			local old = files.exists(CONFIG..".bak") and files.read(CONFIG..".bak")
 			if old then map = sd_config_read(old) else os.message(T("RT_SD_NO_BAK")) end
 		end
@@ -453,13 +453,12 @@ function sd2vita()
 			if it.state and it.state != "off" then keys[#keys+1] = {__TRIANGLE,T("RT_SD_SET")} end
 		elseif it.id != "what" then keys[2] = {saccept,it.state == "off" and T("HUB_INSTALL") or T("HUB_ACTIONS")} end
 		if s.storagemgr != "off" then keys[#keys+1] = {__SQUARE,"storage_config.txt"} end
-		ui.footer(keys,T("STRING_CLOSE"))
+		ui.footer(keys)
 		screen.flip()
 
 		if ui.up() then repeat sel = sel > 1 and sel-1 or #list until not list[sel].head end
 		if ui.down() then repeat sel = sel < #list and sel+1 or 1 until not list[sel].head end
 		if ui.cancel() then return end
-		if buttons.start then exit_bye_bye() end
 		local did = false
 		if buttons.accept and it.of then
 			if chosen then

@@ -45,6 +45,7 @@ end
 
 -- QuickLauncher, DolceWiFi... are files loaded by QuickMenuReborn, not lines of their own
 local function is_addon(obj) return obj.path == QMR and obj.config != nil end
+function is_quick_addon(obj) return is_addon(obj) end
 
 local function is_binary(name)
 	local ext = files.ext(name):lower()
@@ -203,7 +204,7 @@ end
 
 -- Archives keep their own folder, so two plugins can ship a file with the same name
 function plugin_cache(obj)
-	if obj.archive then return path_plugins..obj.KEY:lower().."/" end
+	if obj.archive or obj.own then return path_plugins..obj.KEY:lower().."/" end
 	return path_plugins
 end
 
@@ -264,7 +265,7 @@ function ensure_plugin_assets(obj)
 	if #missing == 0 then return true end
 
 	-- the repository of the app first: one place, sizes known. Then the page of the author
-	local sub = obj.archive and "plugins/"..obj.KEY:lower().."/" or "plugins/"
+	local sub = (obj.archive or obj.own) and "plugins/"..obj.KEY:lower().."/" or "plugins/"
 	local left = {}
 	for i=1, #missing do if not asset(sub..missing[i]) then left[#left+1] = missing[i] end end
 	missing = left
@@ -296,6 +297,7 @@ function ensure_plugin_assets(obj)
 		return ok, bad
 	end
 
+	if obj.own then files.mkdir(cache) end
 	for i=1, #missing do
 		__file = missing[i]
 		local url = url_of(obj, missing[i])
@@ -342,6 +344,8 @@ local function used_by_others(obj, file)
 	return false
 end
 
+function plugin_file_wanted(obj, file) return used_by_others(obj, file) end
+
 -- First reason why the plugin cannot run on this console, or nil
 function plugin_blocked(obj)
 	if obj.hw and hw.model() != obj.hw then return T("HUB_ONLY_HW", obj.hw) end
@@ -356,9 +360,70 @@ end
 
 -- The plugin of the list whose main file is this one
 local function record_of(file)
+	local first
 	for i=1, #plugins do
-		if plugins[i].path and plugins[i].path:lower() == file:lower() and not is_addon(plugins[i]) then return plugins[i] end
+		if plugins[i].path and plugins[i].path:lower() == file:lower() and not is_addon(plugins[i]) then
+			-- two can have the same file name in two folders: the one that is active
+			if plugin_state(plugins[i]) != "off" then return plugins[i] end
+			first = first or plugins[i]
+		end
 	end
+	return first
+end
+-- The name of a file of the lists, for who reads
+function plugin_of(file)
+	local obj = record_of(file)
+	return obj and plugin_title(obj) or file
+end
+
+-- The rules of the groups say it too: same letter, alone, no
+local function group_fight(a, b)
+	return a.x and a.x == b.x or a.alone or b.alone or a.no == b.key or b.no == a.key
+end
+local function group_enemies(obj)
+	local out, me = {}, nil
+	for g=1, #GROUPS do
+		local items = GROUPS[g].items
+		for i=1, #items do if "INSTALLP_DESC_"..items[i].key == obj.KEY or items[i].key == obj.KEY then me = items[i] end end
+		if me then
+			for i=1, #items do
+				if items[i] != me and group_fight(me,items[i]) then
+					for p=1, #plugins do if plugins[p].KEY == "INSTALLP_DESC_"..items[i].key or plugins[p].KEY == items[i].key then out[#out+1] = plugins[p] end end
+				end
+			end
+			return out
+		end
+	end
+	return out
+end
+
+-- Every plugin this one is known to fight with, whichever of the two says it, installed or not: names for its card
+function plugin_fights(obj)
+	local names, seen = {}, { [plugin_title(obj)] = true }
+	local function add(name) if not seen[name] then seen[name] = true names[#names+1] = name end end
+	for i=1, #(obj.clash or {}) do add(plugin_of(obj.clash[i])) end
+	for i=1, #(obj.replaces or {}) do if record_of(obj.replaces[i]) then add(plugin_of(obj.replaces[i])) end end
+	local own = is_addon(obj) and {} or tai_files(obj)
+	for i=1, #plugins do
+		local other = plugins[i]
+		if other.KEY != obj.KEY then
+			for j=1, #(other.clash or {}) do if has(own,other.clash[j]) then add(plugin_title(other)) end end
+			for j=1, #(other.replaces or {}) do if has(own,other.replaces[j]) then add(plugin_title(other)) end end
+		end
+	end
+	local group = group_enemies(obj)
+	for i=1, #group do add(plugin_title(group[i])) end
+	table.sort(names, function (a, b) return a:lower() < b:lower() end)
+	return names
+end
+
+-- A file that more than one plugin brings (ioplus, kuio): being there does not say which of them is
+local function shared_file(obj, file)
+	for i=1, #plugins do
+		local other = plugins[i]
+		if other.path and other.path:lower() != obj.path:lower() and (has(other.needs, file) or has({ other.path2 or "", other.path3 or "" }, file)) then return true end
+	end
+	return false
 end
 
 -- True also when only its settings page or its second file has been left in config.txt
@@ -367,7 +432,7 @@ function plugin_file_active(file)
 	local obj = record_of(file)
 	local lines = obj and plugin_lines(obj) or {}
 	for i=2, #lines do
-		if #tai.findALL(lines[i].file) > 0 and not used_by_others(obj, lines[i].file) then return true end
+		if #tai.findALL(lines[i].file) > 0 and not shared_file(obj, lines[i].file) then return true end
 	end
 	return false
 end
@@ -396,6 +461,12 @@ function plugin_clashes(obj)
 				if has(own, other.clash[j]:lower()) then add(other.path) end
 			end
 		end
+	end
+	-- and those of its group, or another version of it. The add-ons of QuickMenuReborn: plugin_rivals
+	if not is_addon(obj) then
+		local group = group_enemies(obj)
+		for i=1, #group do if not is_addon(group[i]) and not has(own, group[i].path:lower()) then add(group[i].path) end end
+		for i=1, #(obj.replaces or {}) do if record_of(obj.replaces[i]) and not has(own, obj.replaces[i]:lower()) then add(obj.replaces[i]) end end
 	end
 	return found
 end
@@ -518,12 +589,14 @@ local function prepare(obj)
 	return true
 end
 
-local function settle(obj)
+local function settle(obj, update)
 	if obj.path == "sharpscale.skprx" and not tai.check("!AKRK00005") then tai.putBeforeSection("ALL", "*!AKRK00005")
 	elseif obj.path == "vsh.suprx" and not tai.check("!PSPEMUCFW") then tai.putBeforeSection("ALL", "*!PSPEMUCFW")
 	elseif obj.path == "ds4touch.skprx" then tai.del("ALL", "ds4touch.suprx")
 	elseif obj.path:sub(1,7) == "reVita_" or obj.path == "reVita.skprx" then
-		if os.message(T("INSTALLP_DESC_REVITA_GYRO").."\n", 1) == 1 and asset("plugins/reVitaMotion.suprx") then
+		local gyro
+		if update then gyro = #tai.findALL("reVitaMotion.suprx") > 0 else gyro = os.message(T("INSTALLP_DESC_REVITA_GYRO").."\n", 1) == 1 end
+		if gyro and asset("plugins/reVitaMotion.suprx") then
 			if put_file(path_plugins.."reVitaMotion.suprx", path_tai) then
 				tai.put("main", path_tai.."reVitaMotion.suprx")
 				change = true
@@ -592,7 +665,8 @@ function plugin_drop_file(obj, file)
 	return #places > 0
 end
 
--- opts: section (skips the game picker), app (true/false, nil asks), quiet, skip (files left out of config.txt)
+-- opts: section (skips the game picker), app (true/false, nil asks), quiet, skip (files left out of config.txt),
+-- update (it is here already: what was chosen about its rivals and its extras stays, and nothing is asked)
 -- Returns true when the plugin is in config.txt
 -- The app of the author that installs this plugin: got if it is not here, then opened. It writes config.txt by itself,
 -- so nothing of ours is left waiting
@@ -614,9 +688,10 @@ function plugins_installation(obj, opts)
 	local reason = plugin_blocked(obj)
 	if reason then os.message(title.."\n\n"..reason); return false end
 
-	local clashes, rivals = plugin_clashes(obj), plugin_rivals(obj)
+	local clashes, rivals = opts.update and {} or plugin_clashes(obj), opts.update and {} or plugin_rivals(obj)
 	if #clashes + #rivals > 0 then
-		local names = table.concat(clashes, "\n")
+		local names = ""
+		for i=1, #clashes do names = names..(i > 1 and "\n" or "")..plugin_of(clashes[i]) end
 		for i=1, #rivals do names = names..(names != "" and "\n" or "")..plugin_title(rivals[i]) end
 		-- storage drivers: removing the active one could hide the memory card
 		if obj.hard then os.message(T("HUB_CLASH_HARD", title, names)); return false end
@@ -642,7 +717,7 @@ function plugins_installation(obj, opts)
 		if not target then return false end
 	end
 
-	if obj.note then os.message(title.."\n\n"..T(obj.note)) end
+	if obj.note and not opts.update then os.message(title.."\n\n"..T(obj.note)) end
 
 	local app, with_app = plugin_companion(obj), opts.app
 	if app and with_app == nil then with_app = os.message(T("HUB_APP_QUESTION", title, app.name), 1) == 1 end
@@ -705,7 +780,7 @@ function plugins_installation(obj, opts)
 	for i=1, #clashes do plugin_drop(clashes[i]) end
 	for i=1, #rivals do plugin_uninstall_record(rivals[i]) end
 	for i=1, #(obj.replaces or {}) do remove_line(obj.replaces[i]) end
-	settle(obj)
+	settle(obj, opts.update)
 	for i=1, #needs do
 		if #tai.findALL(needs[i]) == 0 then
 			tai.put("KERNEL", path_tai..needs[i])
@@ -748,6 +823,7 @@ function plugins_installation(obj, opts)
 	if app and with_app then install_companion(obj, app) end
 
 	rt_log("+ "..title.." "..(obj.v or ""))
+	plugin_former_drop(obj)	-- the lines that only the version before had
 	plugin_mark(obj)
 	if not opts.quiet then
 		if back2 then back2:blit(0,0) end
@@ -902,8 +978,10 @@ function plugin_switch(obj, quiet)
 	local clashes = plugin_clashes(obj)
 	if #clashes > 0 then
 		if quiet then return false end
-		if obj.hard then os.message(T("HUB_CLASH_HARD", title, table.concat(clashes, "\n"))) return false end
-		if os.message(T("RT_SW_CLASH", title, table.concat(clashes, "\n")), 1) != 1 then return false end
+		local names = {}
+		for i=1, #clashes do names[i] = plugin_of(clashes[i]) end
+		if obj.hard then os.message(T("HUB_CLASH_HARD", title, table.concat(names, "\n"))) return false end
+		if os.message(T("RT_SW_CLASH", title, table.concat(names, "\n")), 1) != 1 then return false end
 		for i=1, #clashes do
 			local other = record_of(clashes[i])
 			if not other or not plugin_switch_off(other) then remove_line(clashes[i]) end

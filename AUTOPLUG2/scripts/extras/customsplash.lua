@@ -130,7 +130,7 @@ function customimgsplash()
 			if buttonskey then buttonskey:blitsprite(10,448,saccept) end
 			screen.print(45,450, LANGUAGE["CUSTOMBOOTSPLASH_CONVERT"], 1,ui.text,0x0, __ALEFT)
 
-			if buttonskey3 then buttonskey3:blitsprite(5,472,0) end
+			if buttonskey then buttonskey:blitsprite(10,473,__SQUARE) end
 			screen.print(45,475, LANGUAGE["CUSTOMBOOTSPLASH_IMPORT"], 1,ui.text,0x0, __ALEFT)
 
 		else
@@ -140,8 +140,7 @@ function customimgsplash()
 		if buttonskey then buttonskey:blitsprite(10,523,scancel) end
 		screen.print(35,525,LANGUAGE["STRING_BACK"],1,ui.text,0x0, __ALEFT)
 
-		if buttonskey3 then buttonskey3:blitsprite(920,518,1) end
-		screen.print(915,522,LANGUAGE["STRING_CLOSE"],1,ui.text,0x0, __ARIGHT)
+		ui.panel_hint()
 
 		screen.flip()
 
@@ -155,17 +154,13 @@ function customimgsplash()
 			return install
 		end
 
-		--Exit
-		if buttons.start then
-			exit_bye_bye()
-		end
 
 		vol_mp3()
 
 		if scroll.maxim > 0 then
 
-			if (buttons.up or buttons.analogly < -60) then scroll:up() end
-			if (buttons.down or buttons.analogly > 60) then scroll:down() end
+			if ui.up() then scroll:up() end
+			if ui.down() then scroll:down() end
 
 			if buttons.accept then
 				if os.message(LANGUAGE["CUSTOMBOOTSPLASH_QUESTION"],1) == 1 then
@@ -187,7 +182,7 @@ function customimgsplash()
 				end
 			end
 
-			if buttons.select then
+			if buttons.square then
 				local tmpimg, typeimg = image.import(back)
 				if tmpimg and typeimg == 2 then
 					tmpimg:scale(85)

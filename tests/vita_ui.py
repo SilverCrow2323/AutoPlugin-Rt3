@@ -80,7 +80,8 @@ class App(Vita):
         image={load=function(p,w,h) if PY.exists(p) then return setmetatable({p=p,w=w,h=h},IM) end end}
         buttons={released={},analogly=0,analogry=0,homepopup=function() end,interval=function() end,assign=function() return 1 end}
         buttons.read=function() local k=UI.key() buttons.held={} if k:sub(-1)=="+" then k=k:sub(1,-2) buttons.held.circle=k=="cancel" end  -- "cancel+": still down
-          for _,b in ipairs{"up","down","left","right","l","r","accept","cancel","square","triangle","start","select"} do buttons[b]=(k==b); buttons.released[b]=(k==b) end end
+          for _,b in ipairs{"up","down","left","right","l","r","accept","cancel","square","triangle","start","select"} do buttons[b]=(k==b); buttons.released[b]=(k==b) end buttons.cross,buttons.circle=buttons.accept,buttons.cancel buttons.released.cross,buttons.released.circle=buttons.accept,buttons.cancel end
+        touch={front={{x=0,y=0}},read=function() local t=TOUCH and table.remove(TOUCH,1) or {} touch.front[1]={x=t[1] or 0,y=t[2] or 0,pressed=t[3]=="down",released=t[3]=="up",held=t[3]=="held"} end}
         osk={init=function() return OSK end}; power={tick=function() end,restart=function() error("RESTART",0) end}
         sound={load=function() end,loop=function() end}; splash={zoom=function() end} math.random=math.random; font={load=function(p) return PY.exists(p) and {p=UI.real(p)} or nil end,setdefault=function(f) UI.setfont(type(f)=="table" and f.p or "") end,type=function() return 2 end}
         channel={new=function(p) return {push=function() end,pop=function() return (p==nil or p=='PLUGINS_PORT') and cont_global or atomic.new(0) end,available=function() return 0 end} end}
@@ -105,7 +106,7 @@ class App(Vita):
         for f in ('scripts/language.lua','scripts/commons.lua','scripts/report.lua','scripts/scroll.lua','addons/motion.lua','scripts/ui.lua','scripts/sfx.lua','scripts/tai.lua'):
             s.run(f)
         s.lua.execute('__PATH_INI="ux0:data/AUTOPLUGRT/config.ini" ui.load() snow=false tai.load()')
-        for f in ('scripts/psvita/menu_psvita.lua','scripts/extras/menu_extras.lua','scripts/psp/psp.lua','scripts/settings/menu_settings.lua','scripts/extras/downloads.lua','scripts/extras/apps.lua','scripts/extras/installers.lua','scripts/extras/appcard.lua','scripts/update.lua','scripts/extras/appmanager.lua','scripts/extras/care.lua','scripts/extras/toolkit.lua','scripts/extras/vpn.lua','scripts/extras/newsfiles.lua','scripts/extras/newsletter.lua','scripts/extras/lab.lua'): s.run(f)
+        for f in ('scripts/psvita/menu_psvita.lua','scripts/extras/menu_extras.lua','scripts/psp/psp.lua','scripts/psp/adrenaline.lua','scripts/settings/menu_settings.lua','scripts/extras/downloads.lua','scripts/extras/apps.lua','scripts/extras/installers.lua','scripts/extras/appcard.lua','scripts/update.lua','scripts/extras/appmanager.lua','scripts/extras/care.lua','scripts/extras/toolkit.lua','scripts/extras/vpn.lua','scripts/extras/notes.lua','scripts/extras/newsfiles.lua','scripts/extras/catalognews.lua','scripts/extras/newsletter.lua','scripts/extras/lab.lua','scripts/extras/quick.lua','scripts/homes.lua'): s.run(f)
         s.lua.execute('snow=false img2splashbin=function() end')
     def start(s,keys=()):
         """Runs script.lua itself, like the Vita does; the thread gets a Lua state of its own."""

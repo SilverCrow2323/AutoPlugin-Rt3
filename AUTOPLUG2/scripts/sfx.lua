@@ -44,7 +44,7 @@ function buttons.read(...)
 		if buttons.accept then sfx.play("ok")
 		elseif buttons.cancel then sfx.play("back")
 		elseif up.square or up.triangle or up.select or up.l or up.r then sfx.play("tap")
-		elseif calm == 0 and (buttons.up or buttons.down or buttons.left or buttons.right or math.abs(buttons.analogly) > 60) then
+		elseif calm == 0 and (buttons.up or buttons.down or buttons.left or buttons.right) then
 			-- a button held down ticks slowly
 			sfx.play("move")
 			calm = 8

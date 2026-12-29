@@ -360,9 +360,9 @@ local function move_const(from, to)
 	return _G["__GAME_MOVE_"..from:gsub(":",""):upper().."2"..to:gsub(":",""):upper()]
 end
 
-function am_move(a, to)
+function am_move(a, to, quiet)
 	local how = move_const(a.mem, to)
-	if how == nil then os.message(T("RT_AM_MOVE_NO",a.mem,to)) return false end
+	if how == nil then if not quiet then os.message(T("RT_AM_MOVE_NO",a.mem,to)) end return false end
 	local total = am_size(a.path)
 	local result = busy(T("RT_AM_MOVE"), function () return game.move(a.id, how, total) end)
 	if result == 1 then
@@ -370,8 +370,31 @@ function am_move(a, to)
 		a.path, a.mem = to.."app/"..a.id, to
 		return true
 	end
-	os.message(result == -4 and T("RT_AM_NO_SPACE",to) or T("RT_AM_FAILED"))
+	if not quiet then os.message(result == -4 and T("RT_AM_NO_SPACE",to) or T("RT_AM_FAILED")) end
 	return false
+end
+
+-- Several titles to one memory, one after the other. What cannot move stays, and is said at the end
+function am_move_many(list, to)
+	local go, need, stay = {}, 0, {}
+	for i=1, #list do
+		local a = list[i]
+		if a.mem != to then
+			if a.self or a.kind == "psp" or plugin_inside(a) or move_const(a.mem,to) == nil then stay[#stay+1] = a.title
+			else go[#go+1] = a need += am_size(a.path) end
+		end
+	end
+	if #go == 0 then os.message(T("RT_AM_FAILED")..(#stay > 0 and "\n\n"..table.concat(stay,"\n") or "")) return 0 end
+	if need+16*1024*1024 > (free_space(to) or 0) then os.message(T("RT_AM_NO_SPACE",to).."\n\n"..am_text(need)) return 0 end
+	if os.message(T("RT_AM_MOVE_MANY",#go,am_text(need),to)..(#stay > 0 and "\n\n"..T("RT_AM_STAY").."\n"..table.concat(stay,"\n") or ""),1) != 1 then return 0 end
+	local done = 0
+	for i=1, #go do
+		ui.step(i-1,#go,go[i].title)
+		if am_move(go[i],to,true) then done += 1 else stay[#stay+1] = go[i].title end
+	end
+	ui.step()
+	os.message(T("RT_SD_DONE",done,#go)..(done < #go and "\n\n"..T("RT_AM_STAY").."\n"..table.concat(stay,"\n") or ""))
+	return done
 end
 
 function am_uninstall(a, installed)
@@ -507,13 +530,12 @@ local function title_page(a, installed)
 		end
 		ui.scrollbar(178,limit*38,scroll,limit)
 		if list[scroll.sel] then ui.desc(468,list[scroll.sel].desc) end
-		ui.footer({ {scancel,T("STRING_BACK")}, {saccept,T("RT_G_SELECT")} }, T("STRING_CLOSE"))
+		ui.footer({ {scancel,T("STRING_BACK")}, {saccept,T("RT_G_SELECT")} })
 		screen.flip()
 
 		if ui.up() then scroll:up() end
 		if ui.down() then scroll:down() end
 		if ui.cancel() then return gone end
-		if buttons.start then exit_bye_bye() end
 		if buttons.accept and list[scroll.sel] then
 			list[scroll.sel].funct()
 			if gone then return true end
@@ -527,6 +549,7 @@ local function title_page(a, installed)
 end
 
 ------------------------------------------------------------------ list of titles
+-- L and R: games, apps, PSP. Left and right: all the memories, or one. Square marks, START has the rest
 function app_manager()
 	ui.back()
 	message_wait()
@@ -534,8 +557,9 @@ function app_manager()
 	local kinds = { "game", "app", "psp" }
 	local names = { T("RT_AM_GAMES"), T("RT_AM_APPS"), "PSP / PSM" }
 	local tab, by_size, query = 1, false, ""
-	local list, scroll, limit = {}, nil, 6
-	local idle = 0
+	local list, scroll, limit = {}, nil, 5
+	local idle, marked, nmarked = 0, {}, 0
+	local mems, at, count = { "" }, 1, {}	-- "": every memory
 
 	local function total(a) return am_size(a.path) + (a.data and am_size(a.data) or 0) end
 	local function load()
@@ -545,13 +569,23 @@ function app_manager()
 			local owner = data[i].owner and data[i].owner.app
 			if owner and not owner.data then owner.data = data[i].path end
 		end
+		-- the memories that are there, also the empty ones: a title can go there
+		local now, there = mems[at], am_memories(true)
+		mems, at = { "" }, 1
+		for i=1, #there do if there[i].name != "ur0:" then mems[#mems+1] = there[i].name end end
+		for i=1, #all do if all[i].mem == "ur0:" and mems[#mems] != "ur0:" then mems[#mems+1] = "ur0:" end end
+		for i=1, #mems do if mems[i] == now then at = i end end
+		marked, nmarked = {}, 0
 	end
 	local function build(keep)
 		local old = keep and scroll or nil
-		list = {}
+		list, count = {}, {}
 		for i=1, #all do
 			local a = all[i]
-			if a.kind == kinds[tab] and (query == "" or (a.title.." "..a.id):lower():find(query:lower(),1,true)) then list[#list+1] = a end
+			if a.kind == kinds[tab] and (query == "" or (a.title.." "..a.id):lower():find(query:lower(),1,true)) then
+				count[a.mem], count[""] = (count[a.mem] or 0)+1, (count[""] or 0)+1
+				if mems[at] == "" or a.mem == mems[at] then list[#list+1] = a end
+			end
 		end
 		if by_size then for i=1, #list do ui.tick(i,#list,T("RT_AM_MEASURING")) list[i].total = total(list[i]) end end
 		table.sort(list, function (a,b)
@@ -562,6 +596,42 @@ function app_manager()
 		scroll = newScroll(list,limit)
 		if old and old.lim <= #list then scroll.sel, scroll.ini, scroll.lim = old.sel, old.ini, old.lim end
 	end
+	-- the marked ones, or the one that is chosen
+	local function picked()
+		local out = {}
+		for i=1, #all do if marked[all[i].path] then out[#out+1] = all[i] end end
+		if #out == 0 and list[scroll.sel] then out[1] = list[scroll.sel] end
+		return out
+	end
+	local function move()
+		local what, options, there = picked(), {}, am_memories(true)
+		if #what == 0 then return end
+		for i=1, #there do
+			local some = false
+			for k=1, #what do some = some or what[k].mem != there[i].name end
+			if some then options[#options+1] = { text = there[i].name, value = T("RT_AM_FREE",am_text(there[i].free)), mem = there[i].name } end
+		end
+		if #options == 0 then os.message(T("RT_AM_ONE_MEMORY")) return end
+		local pick = ui.choose(#what == 1 and what[1].title or T("HUB_MARKED",#what), options)
+		if pick and am_move_many(what,pick.mem) > 0 then ui.back() message_wait() load() build(true) end
+	end
+	local function options()
+		local n = nmarked > 0 and T("HUB_MARKED",nmarked) or list[scroll.sel] and list[scroll.sel].title or ""
+		local items = { T("HUB_SEARCH"), T(by_size and "RT_AM_BY_NAME" or "RT_AM_BY_SIZE"), T("RT_AM_MOVE").."  -  "..n, T("RT_AM_MARK_ALL"), T("HUB_UNMARK") }
+		local k = popup_menu(T("RT_OPTIONS"), items)
+		if k == 1 then
+			local text = osk.init(T("HUB_SEARCH"),query)
+			if text != nil then query = text build() end
+		elseif k == 2 then
+			by_size = not by_size
+			if by_size then ui.back() message_wait(T("RT_AM_MEASURING")) end
+			build()
+		elseif k == 3 then move()
+		elseif k == 4 then
+			marked, nmarked = {}, 0
+			for i=1, #list do if not list[i].self then marked[list[i].path] = true nmarked += 1 end end
+		elseif k == 5 then marked, nmarked = {}, 0 end
+	end
 	load()
 	build()
 	buttons.interval(10,6)
@@ -571,16 +641,27 @@ function app_manager()
 		for i=1, math.min(#mem,3) do free = free..mem[i].name.." "..am_text(mem[i].free).."   " end
 		ui.header(T("RT_AM"), T("RT_AM_FREE",free))
 		ui.tabs(58,names,tab)
-		local y, pending = 90, nil
+		-- the memories: how many titles each one has
+		local w = math.floor((920-(#mems-1)*8)/#mems)
+		for i=1, #mems do
+			local x, on = 20+(i-1)*(w+8), i == at
+			draw.fillrect(x,88,w,30,on and ui.sel or ui.panel)
+			draw.rect(x,88,w,30,on and ui.cyan or ui.line)
+			screen.print(x+w/2,94,(mems[i] == "" and T("HUB_CAT_ALL") or mems[i]).."   "..(count[mems[i]] or 0),ui.fit(0.85),on and ui.cyan or ui.dim,0x0,__ACENTER,w-10)
+			input.spot(x,84,w,38,function () at = i build() idle = 0 end)
+		end
+		local y, pending = 126, nil
 		for i=scroll.ini, scroll.lim do
 			local a = list[i]
 			if a then
 				draw.fillrect(20,y,920,60,ui.panel)
 				ui.row(20,y,920,60,i == scroll.sel)
+				if marked[a.path] then draw.fillrect(20,y,8,60,ui.magenta) end
 				local cover = game_cover(a.id,52)
-				if cover then cover:blit(32,y+4) end
+				if cover then cover:blit(36,y+4) end
 				screen.print(100,y+9,a.title,1.0,ui.text,0x0,__ALEFT,560)
-				screen.print(100,y+34,a.id.."   v"..tostring(a.version or "?").."   "..a.mem,0.8,ui.dim,0x0,__ALEFT)
+				screen.print(100,y+34,a.id.."   v"..tostring(a.version or "?"),0.8,ui.dim,0x0,__ALEFT,400)
+				ui.chip(740,y+18,a.mem,0.75,a.mem == "ux0:" and ui.cyan or ui.magenta,90)
 				-- sizes are measured one at a time while no button is pressed
 				local known = sizes[a.path] != nil and (not a.data or sizes[a.data] != nil)
 				if known then
@@ -593,9 +674,19 @@ function app_manager()
 			end
 			y += 64
 		end
-		ui.scrollbar(90,limit*64,scroll,limit)
-		if #list == 0 then screen.print(480,250,T("RT_AM_NOTHING"),1.0,ui.text,0x0,__ACENTER) end
-		ui.footer({ {scancel,T("STRING_BACK")}, {saccept,T("RT_OPEN")}, {__SQUARE,by_size and T("RT_AM_BY_NAME") or T("RT_AM_BY_SIZE")} }, T("STRING_CLOSE"), T("HUB_SEARCH"))
+		-- what is on the page, all together: only what has been measured
+		local sum, whole, picks = 0, true, 0
+		for i=1, #list do
+			if sizes[list[i].path] != nil then sum += sizes[list[i].path] else whole = false pending = pending or list[i] end
+			if marked[list[i].path] then picks += sizes[list[i].path] or 0 end
+		end
+		draw.fillrect(20,450,920,50,ui.panel)
+		draw.fillrect(20,450,3,50,ui.cyan)
+		screen.print(36,465,T("RT_AM_SUM",#list,am_text(sum))..(whole and "" or " ..."),0.9,ui.text,0x0,__ALEFT,560)
+		if nmarked > 0 then screen.print(925,465,T("HUB_MARKED",nmarked).."   "..am_text(picks),0.9,ui.magenta,0x0,__ARIGHT,420) end
+		ui.scrollbar(126,limit*64,scroll,limit)
+		if #list == 0 then screen.print(480,260,T("RT_AM_NOTHING"),1.0,ui.text,0x0,__ACENTER) end
+		ui.footer({ {scancel,T("STRING_BACK")}, {saccept,T("RT_OPEN")}, {__SQUARE,T("HUB_MARK")} }, true)
 		screen.flip()
 
 		if ui.up() or ui.down() then idle = 0 else idle += 1 end
@@ -603,21 +694,20 @@ function app_manager()
 
 		if ui.up() then scroll:up() end
 		if ui.down() then scroll:down() end
-		if buttons.released.l or buttons.released.left then tab = (tab-2) % #kinds + 1 build() idle = 0
-		elseif buttons.released.r or buttons.released.right then tab = tab % #kinds + 1 build() idle = 0 end
-		if buttons.released.square then
-			by_size = not by_size
-			if by_size then ui.back() message_wait(T("RT_AM_MEASURING")) end
-			build()
+		if buttons.released.l then tab = (tab-2) % #kinds + 1 build() idle = 0
+		elseif buttons.released.r then tab = tab % #kinds + 1 build() idle = 0 end
+		if buttons.released.left then at = (at-2) % #mems + 1 build() idle = 0
+		elseif buttons.released.right then at = at % #mems + 1 build() idle = 0 end
+		if buttons.released.square and list[scroll.sel] and not list[scroll.sel].self then
+			local path = list[scroll.sel].path
+			marked[path] = not marked[path] and true or nil
+			nmarked = nmarked + (marked[path] and 1 or -1)
+			scroll:down()
 		end
-		if buttons.released.select then
-			local text = osk.init(T("HUB_SEARCH"),query)
-			if text != nil then query = text build() end
-		end
+		if buttons.start then options() idle = 0 end
 		if ui.cancel() then
-			if query != "" then query = "" build() else return end
+			if query != "" then query = "" build() elseif nmarked > 0 then marked, nmarked = {}, 0 else return end
 		end
-		if buttons.start then exit_bye_bye() end
 		if buttons.accept and list[scroll.sel] then
 			title_page(list[scroll.sel], all)
 			load()
@@ -757,9 +847,7 @@ function cleaner()
 		local x = list[scroll.sel]
 		if not x then screen.print(480,250,T("RT_CL_NOTHING"),1.0,ui.text,0x0,__ACENTER) end
 		if tab == 1 then ui.desc(468,T(x and x.save and "RT_CL_SAVE_DESC" or "RT_CL_LEFT_DESC"),x and x.save and ui.amber or nil) else ui.desc(468,T("RT_CL_DATA_DESC")) end
-		local keys = { {scancel,T("STRING_BACK")}, {saccept,T("RT_DELETE")}, {__SQUARE,T("HUB_MARK")} }
-		if tab == 2 then keys[4] = {__TRIANGLE,T("RT_CL_LINK")} end
-		ui.footer(keys, T("STRING_CLOSE"))
+		ui.footer({ {scancel,T("STRING_BACK")}, {saccept,T("RT_DELETE")}, {__SQUARE,T("HUB_MARK")} }, tab == 2 and T("RT_CL_LINK") or nil)
 		screen.flip()
 
 		if ui.up() or ui.down() then idle = 0 else idle += 1 end
@@ -768,9 +856,8 @@ function cleaner()
 		if ui.down() then scroll:down() end
 		if buttons.released.l or buttons.released.r or buttons.released.left or buttons.released.right then tab = 3-tab build() idle = 0 end
 		if ui.cancel() then return end
-		if buttons.start then exit_bye_bye() end
 		if x and buttons.released.square then marked[x.path] = not marked[x.path] and true or nil scroll:down() end
-		if x and tab == 2 and buttons.released.triangle then
+		if x and tab == 2 and buttons.start then
 			local options = { { text = T("RT_CL_NOBODY"), id = "" } }
 			local sorted = {}
 			for i=1, #installed do sorted[i] = installed[i] end

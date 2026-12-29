@@ -242,7 +242,7 @@ function psp_menu()
 		elseif lines then
 			ui.desc(444,(p.known and plugin_title(p.known) or T("RT_UNKNOWN_PLUGIN"))..(p.exists and "" or "  -  "..LANGUAGE["MISSING_PLUGIN"]))
 		else
-			ui.desc(440,p.desc)
+			ui.desc(440,note_of(p) or p.desc,note_of(p) and ui.green or nil)
 			screen.print(480,466,plugin_author(p)..(p.ids and "   "..p.ids or ""),0.8,ui.dim,0x0,__ACENTER,920)
 		end
 		screen.print(480,486,T("RT_PSP_RESTART"),0.8,ui.dim,0x0,__ACENTER)
@@ -252,20 +252,20 @@ function psp_menu()
 			keys[3] = {__SQUARE,T("HUB_UNINSTALL")}
 		elseif p then
 			keys[2] = {saccept,states[p.KEY] == "off" and T("HUB_INSTALL") or T("HUB_ACTIONS")}
-			if #PMounts > 1 then keys[3] = {__TRIANGLE,T("RT_STORAGE")} end
+			if #PMounts > 1 then keys[3] = {__SQUARE,T("RT_STORAGE")} end
 		end
-		ui.footer(keys, T("STRING_CLOSE"), not lines and T("HUB_SEARCH") or nil)
+		ui.footer(keys, not lines and T("HUB_SEARCH") or nil)
 		screen.flip()
 
 		if ui.up() then scroll:up() end
 		if ui.down() then scroll:down() end
 		if buttons.released.l or buttons.released.left then tab = (tab-2) % #tabs + 1 build()
 		elseif buttons.released.r or buttons.released.right then tab = tab % #tabs + 1 build() end
-		if buttons.released.select and not lines then
+		if buttons.start and not lines then
 			local text = osk.init(T("HUB_SEARCH"),query)
 			if text != nil then query = text build() end
 		end
-		if buttons.released.triangle and #PMounts > 1 then
+		if buttons.released.square and not lines and #PMounts > 1 then
 			mount = mount % #PMounts + 1
 			refresh()
 			build()
@@ -273,7 +273,6 @@ function psp_menu()
 		if ui.cancel() then
 			if query != "" then query = "" build() else return end
 		end
-		if buttons.start then exit_bye_bye() end
 		if p and buttons.released.square and lines then
 			if os.message(p.path.."\n\n"..LANGUAGE["UNINSTALLP_QUESTION"],1) == 1 then psp_set(PMounts[mount],p.kind,p.path,nil) refresh() build(true) end
 		end
@@ -281,9 +280,10 @@ function psp_menu()
 			if lines then psp_set(PMounts[mount],p.kind,p.path,not p.on)
 			else
 				local what = 1
-				if states[p.KEY] != "off" then what = popup_menu(plugin_title(p), { T("HUB_REINSTALL"), T("HUB_UNINSTALL") }) end
+				if states[p.KEY] != "off" then what = popup_menu(plugin_title(p), { T("HUB_REINSTALL"), T("HUB_UNINSTALL"), T("RT_NOTE") }) end
 				if what == 1 then
 					if psp_install(PMounts[mount],p) then ui.say(plugin_title(p).."\n\n"..T("STRING_INSTALLED")) end
+				elseif what == 3 then note_edit(p)
 				elseif what == 2 then
 					psp_remove(PMounts[mount],p)
 					ui.say(plugin_title(p).."\n\n"..T("STRING_UNINSTALLED"))

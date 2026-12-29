@@ -59,11 +59,19 @@ It always asks about missing files, unusual section names, a plugin loaded by bo
 | Button | Use |
 | --- | --- |
 | Cross / Circle | Open or confirm / go back (swapped where the console swaps them) |
-| Triangle | Details |
-| Square | Mark several entries |
+| Triangle | Opens the card: details, conflicts, notes |
+| Square | The second action of the row: mark, apply, save. It is written at the bottom |
 | L / R | Change tab |
-| Select | In the plugin list, on an installed plugin: on or off. Elsewhere: search, and the view of the list |
-| Start | Close the app, but not from the home page: there the back button does |
+| Start | The options of the page: search, order, view, memory |
+| Select | The quick panel, from any page |
+| Sticks | Left: scrolls slowly. Right: fast |
+| Touch | Drag to scroll, tap to choose, tap again to open |
+
+In *Settings > Controls* the buttons can be swapped. None can be turned off; touch and sticks can.
+
+## Quick panel
+
+**Select** opens it over any page. It has the six places of the menu, quick launch for VitaShell, PKGj and the apps you add, your notes, the newsletter, the state of the console and the changes made in this session. The app is closed from here too.
 
 The bar at the bottom always shows what works on the page you are on. When something in the config has changed, the console restarts as you close the app.
 
@@ -71,15 +79,19 @@ The bar at the bottom always shows what works on the page you are on. When somet
 
 Choose a plugin and press Cross. If it is for one game, the app asks which. `config.txt` is written only after every file has been downloaded and copied.
 
-**Folders.** In the view *Categories + folders* plugins about the same thing share a page: the Quick Menus and their add-ons, Bluetooth Turbo and its codecs, the versions of rePatch and others. The recommended version is already marked, and the difference between the versions is written under it.
+**Folders.** In the view *Categories + folders* plugins about the same thing share a page, with a name that says what they do: Screenshots, Status bar, Lock screen, Overclock and clocks, Audio and volume. A folder with only versions of one plugin has its name, like rePatch. Inside, a **frame** holds the ones among which only one can be chosen; outside it take as many as you want. If two still fight, the app takes the first one out of the choice and says so.
 
 **Plugins manager.** Every line of `config.txt`, on or off, also of plugins the app does not know.
 
-**Conflicts.** If two plugins should not be on together, you are told before the install. Those already in your files are in *Plugins > Errors and conflicts*.
+**Conflicts.** Each card says which plugins it does not get along with. If you turn on one that fights with another already on, the app tells you first. Those already in your files are in *Plugins > Errors and conflicts*.
+
+**Notes.** In the card of a plugin, Triangle writes a note. They are all in *Settings > My notes* and stay in `ux0:data/AUTOPLUGRT/notes`: the error report does not have them.
+
+**Only what works here.** Plugins and apps for another model or firmware are hidden. *Settings > This console* turns the filter off, and corrects the model if it was found wrong.
 
 **Lights.** Green: installed. Yellow: installed but turned off (its line in config.txt has a #). Orange: something is missing, reinstall it. Only a ring: not installed.
 
-**List view.** Press Select in the list on a plugin that is not installed, or use Settings. There are four: categories with folders, cards, list and details, by state. The same menu sorts them as in the catalogue, A to Z or by author.
+**List view.** Press Start in the list. There are four: categories with folders, cards, list and details, by state. The same menu sorts them as in the catalogue, A to Z or by author.
 
 **Details (Triangle).** A window with name, version, author, description, README and the QR code of the project's page. The boxes are the parts of the plugin and its app: left and right to choose, Cross to tick, Square to install or apply.
 
@@ -87,13 +99,15 @@ Choose a plugin and press Cross. If it is for one game, the app asks which. `con
 
 **Back to the version before.** In *Settings*, after an update of AutoPlugin. It also happens by itself when a new version does not reach its home page twice.
 
+**Report a problem.** In *Settings > Error report*: choose the kind, write two lines and point the phone at the QR code. GitHub opens with the report already written: check it and press Submit. It needs a GitHub account.
+
 **Error report.** In *Settings*. It writes `ux0:data/AUTOPLUGRT/report.txt` with versions, plugins, config files and the last errors. Read it before you send it: it has the list of your plugins and the IDs of your games.
 
 **SD2Vita.** In *Console*: the memories of the console, the driver that is on and the ones to choose from. Square opens StorageMgr's file. Before you make the microSD `ux0:`, copy the whole `ux0:` of the memory card on it.
 
 **Plugins for single games** are not in this list. They are in *Plugins by game*: all together in the tab *Catalogue*, or by title.
 
-**Updates.** *Plugins > Check for plugin updates* reads the list of this repository and updates only what you have installed.
+**Updates.** From *Plugins*, and at the start, the app reads the list of this repository and offers to update the plugins you have installed. After an update of AutoPlugin it does so by itself. If the new version has other files or goes in another section, the old lines leave `config.txt` and the new ones come in; the plugin stays on or off as it was, in the same games, and its settings are not touched. For a plugin copied by hand, different from the one of the list, it asks once.
 
 **AutoPlugin updates itself.** At start it looks for a newer version on GitHub. If there is one it downloads it, checks every file, installs it and restarts. The back button during the download puts it off to the next day. If the console goes off half way, it goes on from there the next time you open it.
 
@@ -103,13 +117,19 @@ Choose a plugin and press Cross. If it is for one game, the app asks which. `con
 
 These go into `pspemu/seplugins` for Adrenaline. The app edits single lines in `vsh.txt`, `game.txt` and `pops.txt` and leaves the others as they are. Close and reopen Adrenaline to apply the changes.
 
+Adrenaline 8 reads plugins from `plugins.txt`: for the ones added here use *Recovery Menu > Advanced > Import classic plugins*.
+
+**The three Adrenaline.** In *PSP*: Adrenaline 8, Adrenaline 7 and AdrenalineRA side by side, each with its installer. Only one at a time can be there.
+
 ## Apps, games and memory
 
 **Games & app manager** lists games, apps and PSP/PSM titles with their size. For each one you can back up or restore saves, turn an update or a mod off without deleting it, copy or move it to another memory, and uninstall it. For homebrew you can also make a VPK.
 
-Saves are copied to `ux0:data/AUTOPLUGRT/saves` and work on the same Vita.
+Left and right go from all the memories to one, for example from `ux0:` to `uma0:`. Square marks several titles; Start moves them together, after checking the space.
 
-**Clean the memory** shows folders of titles that are not installed. Look before you delete: a save may belong to a game you play from a cartridge, and a data folder may belong to an app the list does not know. Triangle links a folder to its app.
+Saves are copied `ux0:data/AUTOPLUGRT/saves` and work on the same Vita.
+
+**Clean the memory** shows folders of titles that are not installed. Look before you delete: a save may belong to a game you play from a cartridge, and a data folder may belong to an app the list does not know. Start links a folder to its app.
 
 ## Config and boot
 

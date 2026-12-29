@@ -27,10 +27,10 @@ function asset_size(rel) local name = asset_name(rel) return name and FILES[name
 -- The files of a plugin that were kept from an older version of the list
 function asset_forget(obj)
 	if obj.archive then return end
-	local list = needed_files(obj)
+	local list, sub = needed_files(obj), obj.own and obj.KEY:lower().."/" or ""
 	for i=1, #list do
-		local size = asset_size("plugins/"..list[i])
-		if size and files.exists(path_plugins..list[i]) and file_size(path_plugins..list[i]) != size then files.delete(path_plugins..list[i]) end
+		local size = asset_size("plugins/"..sub..list[i])
+		if size and files.exists(path_plugins..sub..list[i]) and file_size(path_plugins..sub..list[i]) != size then files.delete(path_plugins..sub..list[i]) end
 	end
 end
 

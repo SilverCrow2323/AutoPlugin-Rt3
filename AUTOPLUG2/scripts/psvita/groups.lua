@@ -21,6 +21,7 @@ function old_set(on)
 	groups_build()
 end
 function lab_hides(obj)
+	if device_hides(obj) then return true end
 	if not (obj.lab and not lab_on()) and not (obj.old and not old_on()) then return false end
 	if obj.isgroup or not plugin_look then return false end
 	return plugin_look(obj) == "off"
@@ -32,7 +33,7 @@ end
 
 -- Links the records of the list to their group; run again when the list changes
 function groups_build()
-	for i=1, #plugins do plugins[i].group = nil end
+	for i=1, #plugins do plugins[i].group, plugins[i].both, plugins[i].other = nil, nil, nil end
 	for g=1, #GROUPS do
 		local group = GROUPS[g]
 		group.members, group.row = {}, nil
@@ -42,9 +43,11 @@ function groups_build()
 			-- of the two "screen off" builds only the one for this console
 			local oled = hw.model() == "Vita Fat"
 			local other = obj and ((obj.path == "udcd_uvc_lcd_off.skprx" and oled) or (obj.path == "udcd_uvc_oled_off.skprx" and not oled))
+			if other then obj.other = true end
 			if obj and not obj.REMOVE and not other and not lab_hides(obj) then
 				obj.group = group
-				group.members[#group.members+1] = { key = it.key, obj = obj, x = it.x, needs = it.needs, alone = it.alone, no = it.no, note = it.note }
+				group.members[#group.members+1] = { key = it.key, obj = obj, x = it.x, needs = it.needs, alone = it.alone, no = it.no, note = it.note, sec = it.sec, both = it.both }
+				if it.both then obj.both = true end
 			end
 		end
 	end
@@ -55,15 +58,16 @@ function group_name(group) return group.name:sub(1,3) == "RT_" and T(group.name)
 -- What the group looks like in the main list
 function group_row(group)
 	if group.row then return group.row end
-	local first, text = nil, {}
+	local first, text, names = nil, {}, {}
 	local best = group.best and group.best[1]
 	for i=1, #group.members do
 		local m = group.members[i]
 		if m.key == best or not first then first = m.obj end
 		text[#text+1] = m.obj.name.." "..m.obj.path
+		names[#names+1] = (plugin_title(m.obj):gsub("^%(QuickMenuReborn%)%s*",""))
 	end
 	group.row = { group = group, isgroup = true, KEY = "GROUP_"..group.id, name = group_name(group), path = table.concat(text," "),
-		cat = first.cat, desc = first.desc, v = "+"..(#group.members-1) }
+		cat = group.cat or first.cat, also = (group.cat or first.cat) == "ESSENTIAL" and first.also or nil, desc = table.concat(names,", "), v = "+"..(#group.members-1) }
 	return group.row
 end
 
@@ -80,7 +84,19 @@ local function member(group, key)
 	for i=1, #group.members do if group.members[i].key == key then return group.members[i] end end
 end
 
--- Keeps a choice free of conflicts: want is { key = true }
+-- Written in the lists: one of the two names a file of the other
+local function names_it(a, b)
+	local own = b.obj.path:lower()
+	if own == "quickmenureborn.suprx" and (a.needs or b.needs) then return false end
+	for i=1, #(a.obj.clash or {}) do if a.obj.clash[i]:lower() == own then return true end end
+	for i=1, #(a.obj.replaces or {}) do if a.obj.replaces[i]:lower() == own then return true end end
+	return false
+end
+local function fight(m, o)
+	return m.alone or o.alone or (m.x and m.x == o.x) or m.no == o.key or o.no == m.key or names_it(m, o) or names_it(o, m)
+end
+
+-- Keeps a choice free of conflicts: want is { key = true }. Gives back who had to leave, those of the same frame aside
 function group_choose(group, want, key, on)
 	local m = member(group, key)
 	if not on then
@@ -88,16 +104,28 @@ function group_choose(group, want, key, on)
 		for i=1, #group.members do if group.members[i].needs == key then want[group.members[i].key] = nil end end
 		return
 	end
+	local left = {}
 	for i=1, #group.members do
 		local o = group.members[i]
-		if o.key != key and (m.alone or o.alone or (m.x and m.x == o.x) or m.no == o.key or o.no == key) then want[o.key] = nil end
+		if o.key != key and fight(m, o) then
+			if want[o.key] and not (m.x and m.x == o.x) then left[#left+1] = plugin_title(o.obj) end
+			want[o.key] = nil
+		end
 	end
-	if m.needs then want[m.needs] = true end
+	if m.needs then
+		want[m.needs] = true
+		local base = member(group, m.needs)
+		for i=1, #group.members do
+			local o = group.members[i]
+			if base and o.key != base.key and o.key != key and want[o.key] and fight(base, o) then left[#left+1] = plugin_title(o.obj) want[o.key] = nil end
+		end
+	end
 	want[key] = true
 	for i=1, #group.members do
 		local o = group.members[i]
 		if o.needs and not want[o.needs] then want[o.key] = nil end
 	end
+	return left
 end
 
 function group_start(group)
@@ -105,7 +133,7 @@ function group_start(group)
 	for i=1, #group.members do
 		if plugin_state(group.members[i].obj) != "off" then want[group.members[i].key] = true any = true end
 	end
-	if not any then
+	if not any and not group.topic then
 		local best = __VERSION == "3.60" and group.best360 or group.best or {}
 		for i=1, #best do if member(group, best[i]) then want[best[i]] = true end end
 	end
@@ -176,7 +204,12 @@ local function look_inside(group)
 end
 
 -- from: the row it opens from, see ui.zoom. Inside nothing moves in the background
+local page
 function group_page(group, from)
+	page(group, from)
+	ui.unsaved = nil
+end
+page = function (group, from)
 	local before = ui.still
 	ui.still = true
 	from = from or { x = 20, y = 253, w = 920, h = 38, paint = ui.back }
@@ -186,8 +219,36 @@ function group_page(group, from)
 	-- half installed or off, and that is no reason to ask before leaving
 	local function mark() local out = {} for i=1, #group.members do out[i] = want[group.members[i].key] and "1" or "0" end return table.concat(out) end
 	local opened = mark()
-	local scroll, limit = newScroll(group.members,7), 7
-	for i=1, #group.members do if is_best(group, group.members[i].key) then for _=2, i do scroll:down() end break end end
+	ui.unsaved = function () return mark() != opened end
+	-- the rows of the page: the members, and the title of each part before its first one. A part where one leaves the
+	-- place to the other is drawn in a frame (box = its letter)
+	local rows, limit, told = {}, 7, {}
+	for i=1, #group.members do
+		local m, p = group.members[i], group.members[i-1]
+		if i == 1 or p.sec != m.sec or p.x != m.x then
+			local rival = false
+			for j=1, #group.members do if m.x and j != i and group.members[j].x == m.x then rival = true end end
+			local name = m.sec and (m.sec:sub(1,3) == "RT_" and T(m.sec) or m.sec) or nil
+			local how = T(rival and "RT_GS_ONE" or "RT_GS_MANY")
+			local nx = group.members[i+1]
+			-- not said twice in one frame, nor of a plugin that is by itself
+			if name and ((rival and told[m.x]) or (not rival and not (nx and nx.sec == m.sec and nx.x == m.x))) then how = nil end
+			if rival then told[m.x] = true end
+			for j=i, #group.members do if group.members[j].sec == m.sec and group.members[j].alone then how = nil end end
+			if #group.members > 1 then
+				rows[#rows+1] = { head = not how and name or name and name..":  "..how or how:sub(1,1):upper()..how:sub(2), icon = rival and ICON.lock or ICON.options, box = rival and m.x or nil }
+			end
+			rows.now = rival and m.x or nil
+		end
+		rows[#rows+1] = { m = m, at = i, box = rows.now }
+	end
+	local scroll = newScroll(rows,limit)
+	for i=1, #rows do
+		if rows[i].m and is_best(group, rows[i].m.key) then
+			while scroll.sel < i and scroll:down() do end
+			break
+		end
+	end
 	buttons.interval(10,6)
 	while true do
 		ui.read()
@@ -195,19 +256,30 @@ function group_page(group, from)
 		local pending = false
 		for i=1, #group.members do if (want[group.members[i].key] == true) != (seen[i].state == "on") then pending = true end end
 		local y = 58
+		local i = scroll.ini
+		while i <= scroll.lim do
+			local b, n = rows[i] and rows[i].box, 1
+			while b and i+n <= scroll.lim and rows[i+n] and rows[i+n].box == b do n += 1 end
+			if b then
+				draw.fillrect(14,58+(i-scroll.ini)*40-1,930,n*40,color.new(255,176,32,16))
+				draw.rect(14,58+(i-scroll.ini)*40-1,930,n*40,ui.amber)
+			end
+			i += n
+		end
 		for i=scroll.ini, scroll.lim do
-			local m = group.members[i]
-			if m then
+			local m, n = rows[i] and rows[i].m, rows[i] and rows[i].at
+			if rows[i] and rows[i].head then ui.section(20,y+1,920,38,rows[i])
+			elseif m then
 				local indent = m.needs and 26 or 0
 				local on = want[m.key] == true
 				ui.row(20,y,920,38,i == scroll.sel)
 				if m.x then
 					ui.radio(48+indent,y+19,on)
 				else ui.check(48+indent,y+19,on) end
-				ui.titled(72+indent,y+10,seen[i].title,1.0,on and ui.text or ui.dim,430,m.obj.lab)
+				ui.titled(72+indent,y+10,seen[n].title,1.0,on and ui.text or ui.dim,430,m.obj.lab)
 				screen.print(700,y+12,(m.obj.v or "").."  "..plugin_day(m.obj),0.75,ui.dim,0x0,__ARIGHT,190)
 				local tag, tint = "", ui.cyan
-				if seen[i].look != "off" then tag, tint = state_text(seen[i].look)
+				if seen[n].look != "off" then tag, tint = state_text(seen[n].look)
 				elseif is_best(group, m.key) then tag, tint = T("RT_G_BEST"), ui.magenta
 				elseif m.needs then tag, tint = T("RT_G_ADDON"), ui.dim
 				elseif m.obj.old then tag, tint = T("RT_OLD"), ui.dim end
@@ -216,7 +288,7 @@ function group_page(group, from)
 			y += 40
 		end
 		ui.scrollbar(58,limit*40,scroll,limit)
-		local m = group.members[scroll.sel]
+		local m = rows[scroll.sel] and rows[scroll.sel].m
 		if m then
 			-- why this one and not the others, then what it does, then who it fights with
 			draw.fillrect(20,346,920,150,ui.panel)
@@ -224,9 +296,9 @@ function group_page(group, from)
 			local ty = 354
 			if note != "" then ty += ui.wrap(34,ty,note,0.95,ui.cyan,__ALEFT,890,2) + 6 end
 			ui.wrap(34,ty,m.obj.desc or "",0.85,ui.text,__ALEFT,890,note != "" and 3 or 5)
-			if seen[scroll.sel].fights then screen.print(34,474,seen[scroll.sel].fights,0.85,ui.red,0x0,__ALEFT,890) end
+			if seen[rows[scroll.sel].at].fights then screen.print(34,474,seen[rows[scroll.sel].at].fights,0.85,ui.red,0x0,__ALEFT,890) end
 		end
-		ui.footer({ {scancel,T("STRING_BACK")}, {saccept,T("RT_G_SELECT")}, {__TRIANGLE,T("HUB_DETAILS")}, {__SQUARE,T("RT_G_APPLY")} }, T("STRING_CLOSE"))
+		ui.footer({ {scancel,T("STRING_BACK")}, {saccept,T("RT_G_SELECT")}, {__TRIANGLE,T("HUB_DETAILS")}, {__SQUARE,T("RT_G_APPLY")} })
 		screen.flip()
 
 		if ui.up() then scroll:up() end
@@ -238,7 +310,10 @@ function group_page(group, from)
 				return
 			end
 		end
-		if m and buttons.accept then group_choose(group, want, m.key, not want[m.key]) end
+		if m and buttons.accept then
+			local left = group_choose(group, want, m.key, not want[m.key])
+			if left and #left > 0 then ui.say(T("RT_GS_SWAP",table.concat(left,", "))) end
+		end
 		if m and buttons.released.triangle then
 			local same = mark() == opened
 			plugin_info(m.obj, { x = 20, y = 58+(scroll.sel-scroll.ini)*40, w = 920, h = 38, paint = ui.back })
@@ -251,7 +326,6 @@ function group_page(group, from)
 			want, seen = group_start(group), look_inside(group)
 			opened = mark()
 		end
-		if buttons.start then exit_bye_bye() end
 		vol_mp3()
 	end
 end
@@ -291,7 +365,7 @@ function config_conflicts()
 		local ms = GROUPS[g].members or {}
 		for i=1, #ms do
 			for j=i+1, #ms do
-				if (ms[i].x and ms[i].x == ms[j].x) or ms[i].alone or ms[j].alone or ms[i].no == ms[j].key or ms[j].no == ms[i].key then
+				if fight(ms[i], ms[j]) then
 					if plugin_state(ms[i].obj) != "off" and plugin_state(ms[j].obj) != "off" then add(ms[i].obj.path, ms[j].obj.path) end
 				end
 			end
@@ -340,6 +414,18 @@ function conflicts_exit()
 		seen[c.a.."+"..c.b] = true
 		local n = popup_menu(T("RT_CK_EXIT_PAIR"), { T("RT_CF_KEEP").."  "..c.a, T("RT_CF_KEEP").."  "..c.b, T("RT_CF_BOTH") })
 		if n == 1 or n == 2 then drop_one(c, n) tai.sync() end
+	end
+end
+-- After config.txt has been changed by hand or by a profile: only the pairs that were not there before
+function conflicts_new(before)
+	local old, list = {}, config_conflicts()
+	for i=1, #before do old[before[i].a.."+"..before[i].b] = true end
+	for i=1, #list do
+		local c = list[i]
+		if not old[c.a.."+"..c.b] then
+			local n = popup_menu(T("RT_CK_EXIT_PAIR"), { T("RT_CF_KEEP").."  "..plugin_of(c.a), T("RT_CF_KEEP").."  "..plugin_of(c.b), T("RT_CF_BOTH") })
+			if n == 1 or n == 2 then drop_one(c, n) tai.sync() end
+		end
 	end
 end
 function conflicts_menu()

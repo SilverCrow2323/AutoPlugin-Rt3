@@ -40,7 +40,7 @@ local function data()
 		local a = apps[i]
 		if a.cat == "PLUGIN" then
 			local there = installer_there(a)
-			if not a.lab or lab_on() or there then
+			if (not a.lab or lab_on() or there) and not device_hides(a) then
 				local new = app_newest(a,false)
 				local d = { a = a, there = there, plugin = installer_plugin(a), fights = installer_clashes(a), v = a.v or "", date = a.date or "" }
 				if new and new.tag then d.v, d.date = new.tag, new.date or d.date end
@@ -265,8 +265,8 @@ function installers_page()
 			draw.fillrect(622,TOP+math.floor((BOTTOM-TOP-2-h)*(sel-1)/math.max(#lines-1,1)),4,h,ui.cyan)
 		end
 		paint_card(d,cmd,focus)
-		if focus then ui.footer({ {scancel,T("STRING_BACK")}, {saccept,T("RT_G_SELECT")} },T("STRING_CLOSE"))
-		else ui.footer({ {scancel,T("STRING_BACK")}, {saccept,T("RT_IN_CARD")}, {__SQUARE,T("RT_IN_SORT")}, {__TRIANGLE,T("RT_AC_SHOTS")} },T("STRING_CLOSE")) end
+		if focus then ui.footer({ {scancel,T("STRING_BACK")}, {saccept,T("RT_G_SELECT")} })
+		else ui.footer({ {scancel,T("STRING_BACK")}, {saccept,T("RT_IN_CARD")}, {__TRIANGLE,T("RT_AC_SHOTS")} },T("RT_IN_SORT")) end
 		return d
 	end
 	while true do
@@ -297,11 +297,13 @@ function installers_page()
 			if ui.cancel() then return end
 			if buttons.accept or buttons.right then focus, cmd = true, d.there and 1 or 2 end
 			if buttons.released.triangle then
-				app_card(d.a,{ x = X, y = row_y, w = W, h = 83, paint = function () ui.back() paint() end })
-				build(d.a)
+				local around, at = {}, 1
+				for i=1, #lines do if lines[i].d then around[#around+1] = lines[i].d.a if i == sel then at = #around end end end
+				local _, last = app_card(d.a,{ x = X, y = row_y, w = W, h = 83, paint = function () ui.back() paint() end },around,at)
+				build(around[last or at])
 				written = files.read(CONFIG) or ""
 			end
-			if buttons.released.square then
+			if buttons.start then
 				by = by % #SORTS + 1
 				ini.write(__PATH_INI,"LOOK","installers",tostring(by))
 				lines = lines_of(list,by)
@@ -309,7 +311,6 @@ function installers_page()
 				for n=1, #lines do if lines[n].d == d then sel = n end end
 			end
 		end
-		if buttons.start then exit_bye_bye() end
 		vol_mp3()
 	end
 end

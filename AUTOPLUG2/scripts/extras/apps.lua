@@ -18,7 +18,7 @@ function app_addon(a)
 	for i=1, #plugins do if APP_ADDON[a.id] and plugins[i].KEY == APP_ADDON[a.id] then return plugins[i] end end
 end
 -- Active plugins that do not get along with what this one puts in, whichever of the two says so.
--- Gives back their names, then the files and the add-ons they are
+-- Gives back their names, then the files and the add-ons they are. See installer_fights for the ones that are not here
 function installer_clashes(a)
 	local names, lines, adds, own = {}, {}, {}, {}
 	for i=1, #(a.plugs or {}) do own[a.plugs[i]:lower()] = true end
@@ -52,6 +52,30 @@ function installer_clashes(a)
 	return names, lines, adds
 end
 
+-- Everything it is known to fight with, here or not: for its card
+function installer_fights(a)
+	local names, seen = {}, {}
+	local function add(name) if name and not seen[name] then seen[name] = true names[#names+1] = name end end
+	local own = {}
+	for i=1, #(a.plugs or {}) do own[a.plugs[i]:lower()] = true end
+	for i=1, #(a.clash or {}) do add(plugin_of(a.clash[i])) end
+	for i=1, #apps do
+		local b = apps[i]
+		if b != a and b.id != a.id then
+			if a.one and a.one == b.one then add(b.name) end
+			for j=1, #(b.clash or {}) do if own[b.clash[j]:lower()] then add(b.name) end end
+		end
+	end
+	for i=1, #plugins do
+		for j=1, #(plugins[i].clash or {}) do if own[plugins[i].clash[j]:lower()] then add(plugin_title(plugins[i])) end end
+		if plugins[i].path and own[plugins[i].path:lower()] then
+			local more = plugin_fights(plugins[i])
+			for j=1, #more do add(more[j]) end
+		end
+	end
+	return names
+end
+
 -- The installer does not know what is already there: ask before two plugins fight
 local function app_clash(a)
 	local names, lines, adds = installer_clashes(a)
@@ -69,6 +93,7 @@ end
 function app_get(a)
 	local pre = a.cat == "PREVIEW" and preview_read(a)
 	if a.cat == "PREVIEW" and not pre then os.message(a.out and T("HUB_DOWNLOAD_FAILED",a.name,"GitHub") or T("RT_PRE_SOON",a.name)) return end
+	if a.fw and device_wrong(a) then os.message(a.name.."\n\n"..T("HUB_ONLY_FW",table.concat(a.fw," / "),__VERSION)) return end
 	if not app_clash(a) then return end
 	local dir = "ux0:data/AUTOPLUGRT/vpks/"
 	files.mkdir(dir)
@@ -90,6 +115,18 @@ function app_get(a)
 		if game.exists(a.id) then
 			-- from now on it is kept up to date
 			if tag then app_follow(a, tag) end
+			-- a file of its own for each firmware, that goes in its folder and never in config.txt
+			if a.part then
+				local tmp = "ux0:data/AUTOPLUGRT/"..a.part.name
+				local from = a.part.url:gsub("%%f",__VERSION)
+				files.mkdir(a.part.to)
+				if http_file(from,tmp) then
+					files.delete(a.part.to..a.part.name)
+					files.move(tmp,a.part.to)
+				end
+				files.delete(tmp)
+				if not files.exists(a.part.to..a.part.name) then os.message(T("HUB_DOWNLOAD_FAILED",a.name,a.part.name)) end
+			end
 			ui.say(a.name.."\n\n"..T("STRING_INSTALLED"))
 			if a.id == "PSPEMUCFW" and not pbp_there() and os.message(T("RT_PBP_ASK"),1) == 1 then download_pbp() end
 		else os.message(T("RT_APP_FAILED",a.name)) end
@@ -156,7 +193,7 @@ function downloads(start)
 	local function build()
 		list, sel, top = {}, 1, 0
 		for i=1, #apps do
-			local hidden = apps[i].lab and not lab_on() and not status[apps[i].id]
+			local hidden = apps[i].lab and not lab_on() and not status[apps[i].id] or device_hides(apps[i])
 			if (tab == 1 or apps[i].cat == tabs[tab]) and not hidden and not apps[i].top then list[#list+1] = apps[i] end
 		end
 		-- the one to show goes above all the others, as wide as the page
@@ -181,6 +218,7 @@ function downloads(start)
 			draw.fillrect(20,92,6,108,ui.magenta)
 			draw.rect(20,92,920,108,on and ui.cyan or ui.magenta)
 			if on then draw.rect(21,93,918,106,ui.cyan) end
+			input.spot(20,92,920,108,function () if sel == 1 then input.press("accept") else sel = 1 end end)
 			local icon = ui.picture("imgs/apps/"..a.id..".png",80,80) or ui.picture("imgs/nocover.png",80,80)
 			if icon then icon:blit(40,106) end
 			ui.titled(136,104,a.name,1.35,ui.text,480,a.lab)
@@ -200,6 +238,7 @@ function downloads(start)
 				draw.fillrect(x,y,300,108,ui.sel)
 				draw.rect(x,y,300,108,ui.cyan)
 			else draw.rect(x,y,300,108,ui.line) end
+			input.spot(x,y,300,108,function () if i == sel then input.press("accept") else sel = i end end)
 			local icon = ui.picture("imgs/apps/"..a.id..".png",80,80) or ui.picture("imgs/nocover.png",80,80)
 			if icon then icon:blit(x+12,y+14) end
 			screen.print(x+104,y+18,a.name,0.95,ui.text,0x0,__ALEFT,186)
@@ -215,8 +254,8 @@ function downloads(start)
 		local a = list[sel]
 		if a then ui.desc(462,T(a.desc)) end
 		local keys = { {scancel,T("STRING_BACK")}, {saccept,T("RT_IN_CARD")} }
-		if a and status[a.id] then keys[3] = {__TRIANGLE,T("RT_OPEN")} end
-		ui.footer(keys, T("STRING_CLOSE"))
+		if a and status[a.id] then keys[3] = {__SQUARE,T("RT_OPEN")} end
+		ui.footer(keys)
 	end
 	while true do
 		ui.read()
@@ -235,13 +274,14 @@ function downloads(start)
 		end
 		if buttons.released.l then tab = (tab-2) % #tabs + 1 build() elseif buttons.released.r then tab = tab % #tabs + 1 build() end
 		if ui.cancel() then return end
-		if buttons.start then exit_bye_bye() end
 		if a and buttons.accept then
 			local x, y, w = 20, 92, 920
 			if sel > wide then x, y, w = 20+col_of(sel)*310, 92+(row_of(sel)-top)*116, 300 end
-			if app_card(a,{ x = x, y = y, w = w, h = 108, paint = function () ui.back() paint() end }) then refresh() end
+			local touched, last = app_card(a,{ x = x, y = y, w = w, h = 108, paint = function () ui.back() paint() end },list,sel)
+			sel = last or sel
+			if touched then refresh() end
 		end
-		if a and status[a.id] and buttons.released.triangle then app_launch(a) end
+		if a and status[a.id] and buttons.released.square then app_launch(a) end
 		vol_mp3()
 	end
 end

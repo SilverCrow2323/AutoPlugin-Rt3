@@ -11,18 +11,44 @@
 
 function menu_gral()
 
-	-- icon: position in imgs/tiles.png
-	local tiles = {
-		{ text = "RT_H_PLUGINS",	desc = "RT_H_PLUGINS_D",	icon = 0, funct = plugins_menu },
-		{ text = "RT_H_APPS",		desc = "RT_H_APPS_D",		icon = 8, funct = apps_menu },
-		{ text = "RT_H_GAMES",		desc = "RT_GAMES_DESC",		icon = 1, funct = games_menu },
-		{ text = "PSP",				desc = "RT_H_PSP_D",		icon = 2, funct = psp_home },
-		{ text = "RT_H_CONSOLE",	desc = "RT_H_CONSOLE_D",	icon = 6, funct = console_menu },
-		{ text = "RT_H_SETTINGS",	desc = "RT_H_SETTINGS_D",	icon = 7, funct = menu_settings },
-	}
+	-- the six places are in scripts/extras/quick.lua, the ways to show them in scripts/homes.lua
 	local sel, asked, ticks = 1, false, 0
 	local stats = config_stats()
 	local fights = stats.errors + stats.conflicts
+	local state = {}
+	local function look()
+		stats = config_stats()
+		fights = stats.errors + stats.conflicts
+		state.stats, state.fights, state.battery, state.changes, state.disks = stats, fights, care_battery(), #session_changes(), {}
+		local mem = am_memories()
+		for i=1, #mem do
+			local d = os.devinfo(mem[i].name)
+			local max = d and tonumber(d.max) or 0
+			if max > 0 then state.disks[#state.disks+1] = { name = mem[i].name, free = am_text(mem[i].free), part = (max-mem[i].free)/max } end
+		end
+	end
+	look()
+	-- Runs a page. The quick panel of any page leaves it with JUMP, and the place it asks for opens in its stead
+	local function run(page, quiet)
+		while page do
+			local ok, err = xpcall(page, function (e)
+				if type(e) != "string" then return e end
+				local _, trace = pcall(debug.traceback,e,2)
+				return tostring(trace or e)
+			end)
+			page = nil
+			if not ok then
+				if err != JUMP then error(err,0) end
+				ui.still, ui.main, ui.unsaved, __file = nil, false, nil, ""
+				ui.step()
+				buttons.interval(10,6)
+				sel = JUMP.go
+				page = function () PLACES[sel].funct() end
+			end
+		end
+		if not quiet then look() end
+	end
+	home_ready = true
 
 	buttons.interval(10,6)
 	-- The back button asks to close only on a home that has been there for a while: whoever presses it more than
@@ -30,34 +56,20 @@ function menu_gral()
 	local calm, refreshed = 45, false
 	while true do
 		power.tick(0)
-		ui.read()
+		-- the quick panel answers here too, and here it has nothing to leave
+		local before = sel
+		run(ui.read,true)
+		if sel != before then look() calm = 45 end
 		if calm > 0 then calm -= 1 end
 
 		ui.home_header()
 
 		local news = tonumber(cont_global:get())
-		for i=1, #tiles do
-			local x, y, w = 20+(i-1)%3*310, i > 3 and 214 or 80, 300
-			draw.fillrect(x,y,w,126,ui.panel)
-			if i == sel then
-				draw.fillrect(x,y,w,126,ui.sel)
-				ui.frame(x,y,w,126,ui.cyan)
-				draw.fillrect(x,y+122,w,4,ui.cyan)
-			else ui.frame(x,y,w,126,ui.line) end
-			if ui.icons then ui.icons:blitsprite(x+12,y+12,tiles[i].icon) end
-			screen.print(x+88,y+34,T(tiles[i].text),ui.fit_width(T(tiles[i].text),1.05,w-100),i == sel and ui.cyan or ui.text,0x0,__ALEFT,w-100)
-			ui.wrap(x+16,y+82,T(tiles[i].desc),ui.fit(0.75),ui.dim,__ALEFT,w-28,2)
-			local bx = x+w-42
-			local function badge(n, tint)
-				if i > 1 or n == 0 then return end
-				draw.fillrect(bx,y+8,34,24,tint)
-				screen.print(bx+17,y+12,tostring(n),0.8,ui.text,0x0,__ACENTER)
-				bx = bx - 40
-			end
-			badge(fights,ui.red)
-			badge(news,ui.magenta)
-		end
-		status_panel(stats,20,350,920,110)
+		state.news = news
+		local home = home_now()
+		home.paint(sel, state, function (i, x, y, w, h)
+			input.spot(x,y,w,h,function () if i == sel then input.press("accept") else sel = i end end)
+		end)
 
 		-- the news, on triangle
 		local unread = news_unread()
@@ -66,6 +78,7 @@ function menu_gral()
 		draw.rect(940-nw,466,nw,34,unread > 0 and ui.magenta or ui.line)
 		if buttonskey then buttonskey:blitsprite(952-nw,473,__TRIANGLE) end
 		screen.print(980-nw,474,"Rt:Newsletter",ui.fit(0.9),ui.text,0x0,__ALEFT)
+		input.spot(940-nw,462,nw,42,"triangle")
 		if unread > 0 then
 			draw.fillrect(904,471,30,24,ui.magenta)
 			screen.print(919,475,tostring(unread),ui.fit(0.8),color.black,0x0,__ACENTER)
@@ -92,38 +105,34 @@ function menu_gral()
 			if update_works then update_works() end
 			update_poll()
 			if not refreshed then refreshed = true plugins_refresh() end
-			news_poll()
+			run(news_poll,true)
 			lab_poll()
 		end
 
 		lab_keys()
 		if news > 0 and not asked and __UPDATE == 1 and not lab_typing() then
 			asked = true
-			psvita_plugins_online()
+			run(psvita_plugins_online)
 			calm = 45
 		end
 
-		if buttons.left then sel = sel > 1 and sel-1 or #tiles end
-		if buttons.right then sel = sel < #tiles and sel+1 or 1 end
-		if ui.up() or ui.down() then sel = (sel+2) % 6 + 1 end
-		if buttons.accept then 
-			tiles[sel].funct({ x = 20+(sel-1)%3*310, y = sel > 3 and 214 or 80, w = 300, h = 126, paint = ui.back })
-			stats = config_stats()
-			fights = stats.errors + stats.conflicts
+		sel = home.move(sel)
+		if buttons.accept then
+			local x, y, w, h = home.rect(sel)
+			run(function () PLACES[sel].funct({ x = x, y = y, w = w, h = h, paint = ui.back }) end)
 			calm = 45
 		end
 		if buttons.released.triangle then
-			news_page({ x = 940-nw, y = 466, w = nw, h = 34, paint = ui.back })
+			run(function () news_page({ x = 940-nw, y = 466, w = nw, h = 34, paint = ui.back }) end)
 			calm = 45
 		elseif ui.cancel() and calm == 0 then
 			if os.message(T("STRING_CLOSE").."?",1) == 1 then exit_bye_bye() end
 			calm = 45
 		end
 		if buttons.released.r and lab_open() then
-			lab_page({ x = 640, y = 466, w = 300, h = 34, paint = ui.back })
+			run(function () lab_page({ x = 640, y = 466, w = 300, h = 34, paint = ui.back }) end)
 			calm = 45
 		end
-		-- Start does nothing here: it closes the app from the other pages, and here the back button does
 		vol_mp3()
 	end
 end

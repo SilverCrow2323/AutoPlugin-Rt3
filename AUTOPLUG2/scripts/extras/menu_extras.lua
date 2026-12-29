@@ -70,6 +70,7 @@ function psp_home()
 	ui.menu("PSP", function ()
 		return {
 			{ head = "Adrenaline", icon = ICON.disc },
+			{ text = T("RT_ADR"), desc = T("RT_ADR_DESC"), value = adrenaline_here(), funct = adrenaline_page },
 			{ text = T("RT_PSP"), desc = T("RT_PSP_DESC"), funct = psp_menu },
 			{ text = T("RT_PBP"), desc = T("RT_PBP_DESC"), value = T(pbp_there() and "HUB_STATE_ON" or "HUB_STATE_OFF"), funct = download_pbp },
 		}
@@ -98,7 +99,7 @@ function console_menu()
 		add{ text = T("RT_TK_SPEED"), desc = T("RT_TK_SPEED_D"), funct = speed_menu }
 		add{ text = T("RT_ZK_REPORT"), desc = T("RT_ZK_REPORT_D"), funct = zeppelin_report }
 		add{ text = T("RT_TK_LOGS"), desc = T("RT_TK_LOGS_D"), funct = logs_menu }
-		add{ text = T("RT_KNOW"), desc = T("RT_KNOW_DESC"), value = tostring(#know_list()), funct = know_menu }
+		add{ text = T("RT_KNOW"), desc = T("RT_KNOW_DESC"), value = know_done().." / "..#know_list(), funct = know_menu }
 		return out
 	end)
 end

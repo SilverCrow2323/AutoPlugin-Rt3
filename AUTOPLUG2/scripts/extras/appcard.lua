@@ -7,7 +7,8 @@ app_shots = {}
 if files.exists("plugins/shots.lua") then dofile("plugins/shots.lua") end
 
 local WIN = { x = 40, y = 26, w = 880, h = 472, tx = 58, ty = 40, ts = 1.2 }
-local SX, SY, SW, SH = 56, 74, 512, 290
+local SX, SY, SW, SH = 56, 74, 512, 252
+local PW = 448	-- the picture, in the middle of its box
 local RX, RW = 584, 320
 local KEPT = "ux0:data/AUTOPLUGRT/shots/"
 
@@ -58,13 +59,44 @@ end
 
 local KIND = { PLUGIN = "RT_APPS_PLUGINS", TOOL = "RT_APPS_TOOLS", DEV = "RT_APPS_DEV", STORE = "RT_APPS_STORE", PREVIEW = "RT_APPS_PREVIEW" }
 
--- from: { x, y, w, h, paint } the box it opens from. Gives back true when something was installed or taken away
-function app_card(a, from)
+-- More about an app than the line of the list: what its author writes in the README, the useful part of it, as plain text.
+-- Asked once and kept; up to 3.1.6 the whole page was laid out here and could stop the app, so it is short and has no pictures
+local ABOUT, READ, about = "ux0:data/AUTOPLUGRT/about/", 2600, {}
+local asked_about = {}	-- one that has none is not asked for again until the app is opened again
+local function about_file(a) return ABOUT..app_key(a)..".txt" end
+local function about_of(a)
+	if not a.repo then return nil end
+	if about[a] == nil then
+		local text = files.exists(about_file(a)) and files.read(about_file(a)) or ""
+		about[a] = text != "" and text or false
+	end
+	return about[a] or nil
+end
+local function about_get(a)
+	files.mkdir(ABOUT)
+	local tmp, text = ABOUT.."part", nil
+	for _, name in ipairs({ "README.md", "readme.md" }) do
+		if not text and quiet(function () return http_file("https://raw.githubusercontent.com/"..a.repo.."/HEAD/"..name,tmp) end) then text = files.read(tmp) end
+		files.delete(tmp)
+	end
+	if not text then return end
+	text = (readme_useful(markdown_plain(text:sub(1,30000))) or "")
+	text = text:gsub("!%b[]%b()",""):gsub("|[^\n]*",""):gsub("[#*`]+",""):gsub("\n%s*\n%s*\n+","\n\n"):gsub("^%s+","")
+	if #text > READ then text = text:sub(1,READ):gsub("[^\n%.]*$","") end
+	if text:gsub("%s","") != "" then files.write(about_file(a),text) about[a] = nil end
+end
+
+-- from: { x, y, w, h, paint } the box it opens from. list, at: the apps around it, for L and R. Gives back true when
+-- something was installed or taken away, and the place of the last one that was seen
+function app_card(a, from, list, at)
 	local before, touched = ui.still, false
 	ui.still = true
 	ui.zoom(from,a.name,false,WIN)
 	local shots, n, tried, big = app_shots[a.repo and app_key(a) or ""] or 0, 1, {}, false
 	local d, sel
+	local scroll, tall = 0, 0
+	local TY = SY+SH+8	-- the text goes from under the picture to the buttons
+	local TH = WIN.y+WIN.h-TY-6
 	local function look()
 		local there = game.exists(a.id) and installer_there(a) or nil
 		local pre = a.cat == "PREVIEW" and preview_read(a) or nil
@@ -72,7 +104,7 @@ function app_card(a, from)
 		local tag = new and new.tag or a.v or a.url and a.url:match("/releases/download/([^/]+)/") or a.out or ""
 		if tag == "latest" or tag == "mirror" then tag = "" end
 		d = { there = there, v = tag, day = plugin_day({ date = new and new.date or a.date }), size = new and new.file and new.file.size,
-			fights = a.cat == "PLUGIN" and installer_clashes(a) or {} }
+			fights = a.cat == "PLUGIN" and installer_clashes(a) or {}, known = a.cat != "PREVIEW" and table.concat(installer_fights(a),", ") or "" }
 		local mine = a.repo and app_followed(a)
 		d.due = there and mine and tag != "" and mine != tag
 		d.cmd = {
@@ -92,17 +124,41 @@ function app_card(a, from)
 		ui.window(WIN.x,WIN.y,WIN.w,WIN.h)
 		ui.titled(WIN.tx,WIN.ty,a.name,ui.fit_width(a.name,ui.fit(1.2),390),ui.cyan,390,a.lab)
 		-- the picture, or its icon where there is none
+		-- what it is, what it fights with, then what its author writes. The sticks move it
+		local ty, size = TY-math.floor(scroll), ui.fit(0.82)
+		local step = math.floor(21*size*ui.size/100+0.5)
+		local function lines(text, tint)
+			local l = ui.lines(text,size,SW-14)
+			for i=1, #l do
+				if ty > TY-step and ty < TY+TH then screen.print(SX,ty,l[i],size,tint) end
+				ty += step
+			end
+			ty += 6
+		end
+		lines(T(a.desc),ui.text)
+		if #d.fights > 0 then lines(T("RT_IN_FIGHTS",table.concat(d.fights,", ")),ui.red) end
+		lines(T("HUB_NOT_WITH")..": "..(d.known != "" and d.known or T("RT_CF_UNKNOWN")),d.known != "" and ui.amber or ui.dim)
+		if a.warn then lines(T(a.warn):gsub("\n+"," "),ui.amber) end
+		if about_of(a) then lines(about_of(a),ui.dim) end
+		tall = ty+scroll-TY
+		if tall > TH then
+			local h = math.max(20,math.floor(TH*TH/tall))
+			draw.fillrect(SX+SW-4,TY,3,TH,ui.line)
+			draw.fillrect(SX+SW-4,TY+math.floor((TH-h)*scroll/math.max(1,tall-TH)),3,h,ui.cyan)
+		end
+		draw.fillrect(WIN.x+3,WIN.y+44,SX+SW-WIN.x+4,TY-WIN.y-44,color.new(8,13,24))
+		draw.fillrect(WIN.x+3,TY+TH,SX+SW-WIN.x+4,WIN.y+WIN.h-TY-TH-3,color.new(8,13,24))
 		draw.fillrect(SX,SY,SW,SH,color.new(4,8,16))
 		local path = shots > 0 and KEPT..shot_file(a,n)
-		local img = path and files.exists(path) and ui.picture(path,SW,SH)
-		if img then img:blit(SX,SY)
+		local img = path and files.exists(path) and ui.picture(path,PW,SH)
+		if img then img:blit(SX+math.floor((SW-PW)/2),SY)
 		else
 			local icon = ui.picture("imgs/apps/"..a.id..".png",80,80) or ui.picture("imgs/nocover.png",80,80)
-			if icon then icon:blit(SX+SW/2-40,SY+80) end
-			screen.print(SX+SW/2,SY+184,T(shots == 0 and "RT_AC_NONE" or tried[n] and "RT_AC_FAILED" or "STRING_PLEASE_WAIT"),0.85,ui.dim,0x0,__ACENTER,SW-20)
+			if icon then icon:blit(SX+SW/2-40,SY+60) end
+			screen.print(SX+SW/2,SY+164,T(shots == 0 and "RT_AC_NONE" or tried[n] and "RT_AC_FAILED" or "STRING_PLEASE_WAIT"),0.85,ui.dim,0x0,__ACENTER,SW-20)
 		end
 		draw.rect(SX,SY,SW,SH,ui.line)
-		if shots > 1 then screen.print(SX+SW,SY-26,"L / R   "..n.." / "..shots,0.8,ui.dim,0x0,__ARIGHT) end
+		if shots > 1 then screen.print(SX+SW,SY-26,"<  "..n.." / "..shots.."  >",0.8,ui.dim,0x0,__ARIGHT) end
 		if shots > 1 then
 			for i=1, shots do
 				local x = SX+SW/2+(i-(shots+1)/2)*18
@@ -110,10 +166,7 @@ function app_card(a, from)
 				draw.circle(x,SY+SH-14,4,i == n and ui.cyan or ui.dim,20)
 			end
 		end
-		local y = SY+SH+10
-		y += ui.wrap(SX,y,T(a.desc),ui.fit(0.85),ui.text,__ALEFT,SW,#d.fights > 0 and 2 or 3)+6
-		if #d.fights > 0 then ui.wrap(SX,y,T("RT_IN_FIGHTS",table.concat(d.fights,", ")),ui.fit(0.75),ui.red,__ALEFT,SW,2)
-		elseif a.warn then ui.wrap(SX,y,T(a.warn):gsub("\n+"," "),ui.fit(0.75),ui.amber,__ALEFT,SW,2) end
+		local y
 		-- what there is to know
 		local icon = ui.picture("imgs/apps/"..a.id..".png",64,64) or ui.picture("imgs/nocover.png",64,64)
 		if icon then icon:blit(RX,SY) end
@@ -135,11 +188,13 @@ function app_card(a, from)
 			local c, cy = d.cmd[i], 320+(i-1)*42
 			draw.fillrect(RX,cy,RW,37,i == sel and ui.sel or color.new(6,12,24,160))
 			draw.rect(RX,cy,RW,37,i == sel and ui.cyan or ui.line)
+			input.spot(RX,cy,RW,37,function () if i == sel then input.press("accept") else sel = i end end)
 			draw.fillrect(RX,cy,4,37,c.able and ui.cyan or ui.line)
 			screen.print(RX+18,cy+10,c.text,ui.fit_width(c.text,ui.fit(0.9),RW-34),c.able and ui.text or ui.dim,0x0,__ALEFT,RW-34)
 		end
 		local keys = { {scancel,T("STRING_BACK")}, {saccept,T("RT_G_SELECT")} }
 		if img then keys[3] = {__SQUARE,T("RT_AC_BIG")} end
+		if list and #list > 1 then screen.print(WIN.x+WIN.w-14,WIN.y+14,"L / R   "..at.." / "..#list,0.8,ui.dim,0x0,__ARIGHT) end
 		draw.fillrect(0,506,960,38,color.new(4,8,16))	-- the bar of the page behind
 		ui.footer(keys)
 		return img and path
@@ -164,17 +219,33 @@ function app_card(a, from)
 			app_fresh(a)
 			asked[app_key(a)] = true
 			look()
+		elseif a.repo and not asked_about[a] and not about_of(a) then
+			asked_about[a] = true
+			if wlan.isconnected() then about_get(a) end
 		end
 
 		if shots > 1 then
-			if buttons.released.r or buttons.right then n = n % shots + 1 end
-			if buttons.released.l or buttons.left then n = (n-2) % shots + 1 end
+			if buttons.right then n = n % shots + 1 end
+			if buttons.left then n = (n-2) % shots + 1 end
+		end
+		scroll = math.max(0,math.min(scroll+input.stick,tall-TH))
+		-- the app before and the one after
+		local way = buttons.released.r and 1 or buttons.released.l and -1 or 0
+		if way != 0 and list and #list > 1 then
+			at = (at-1+way) % #list + 1
+			a = list[at]
+			shots, n, big, scroll = app_shots[a.repo and app_key(a) or ""] or 0, 1, false, 0
+			tried = {}
+			look()
+			sel = d.there and 1 or 2
+			buttons.interval(10,6)
 		end
 		if big then
 			if ui.cancel() or buttons.released.square then big = false end
 		else
-			if ui.up() and sel > 1 then sel -= 1 end
-			if ui.down() and sel < #d.cmd then sel += 1 end
+			-- up and down of the arrows choose; those of the sticks have moved the text
+			if ui.up() and input.stick == 0 and sel > 1 then sel -= 1 end
+			if ui.down() and input.stick == 0 and sel < #d.cmd then sel += 1 end
 			if path and buttons.released.square then big = true end
 			if ui.cancel() then break end
 			local c = d.cmd[sel]
@@ -196,5 +267,5 @@ function app_card(a, from)
 	ui.zoom(from,a.name,true,WIN)
 	ui.still = before
 	buttons.interval(10,6)
-	return touched
+	return touched, at
 end

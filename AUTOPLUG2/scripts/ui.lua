@@ -5,6 +5,8 @@
 
 ui = {}
 
+dofile("scripts/input.lua")
+
 -- Colours and background. The pages are the same in all of them
 ui.themes = {
 	{ id = "rt", name = "AutoPlugin Rt", 
@@ -72,6 +74,7 @@ function ui.box(x, y, w, h)
 end
 function screen.flip()
 	nboxes = 0
+	input.frame()
 	motion.next_frame()
 	return real_flip()
 end
@@ -189,6 +192,7 @@ function ui.wrap(x, y, text, size, tint, align, width, most)
 end
 
 function ui.load()
+	input.load()
 	ui.size = tonumber(ini.read(__PATH_INI,"LOOK","size","110")) or 110
 	-- who had turned the wave off keeps a still background
 	motion.set(ini.read(__PATH_INI,"LOOK","motion",ini.read(__PATH_INI,"LOOK","wave","1") == "1" and "dots" or "off"))
@@ -244,6 +248,7 @@ end
 
 -- What it runs on: the kind of console, once
 local device = nil
+function ui.device_forget() device = nil end
 local function device_of()
 	if device then return device end
 	local m = tostring(hw.model()):lower()
@@ -291,11 +296,20 @@ function ui.home_header()
 	mid(x+d.wide+85,36,d.cfw,0.6,ui.text,54)
 end
 
--- keys: { {sprite, text}, ... }; right: text next to START
-function ui.footer(keys, right, select_text)
+-- The same button does the same thing on every page:
+--   X opens or confirms, the back button goes back, Triangle opens the card, Square is the second action of the row
+--   (the footer says which), L and R change tab, START has the options of the page, SELECT the quick panel
+-- keys: { {sprite, text}, ... }; start: true or a word, for the pages that have options
+function ui.footer(keys, start)
 	draw.fillrect(0,508,960,36,ui.panel)
 	draw.fillrect(0,506,960,2,ui.line)
-	ui.keys(keys,right,select_text)
+	ui.keys(keys,start and (start == true and T("RT_OPTIONS") or start) or nil,T("RT_QP"))
+end
+-- For the pages that write their buttons one above the other
+function ui.panel_hint()
+	input.pad(920,521,"select")
+	screen.print(915,522,T("RT_QP"),1,ui.text,0x0,__ARIGHT)
+	input.spot(780,512,180,32,"select")
 end
 
 -- The row of buttons at the bottom. When it is too long for the screen the text gets smaller
@@ -311,13 +325,15 @@ function ui.keys(keys, right, select_text)
 	draw_keys(keys,10,516,size)
 	local x = 950
 	if right then
-		if buttonskey3 then buttonskey3:blitsprite(x-35,513,1) end
+		input.pad(x-35,516,"start")
 		screen.print(x-40,518,right,size,ui.text,0x0,__ARIGHT)
+		input.spot(x-44-screen.textwidth(right,size),506,48+screen.textwidth(right,size),38,"start")
 		x -= 55 + screen.textwidth(right,size)
 	end
 	if select_text then
-		if buttonskey3 then buttonskey3:blitsprite(x-35,513,0) end
+		input.pad(x-35,516,"select")
 		screen.print(x-40,518,select_text,size,ui.text,0x0,__ARIGHT)
+		input.spot(x-44-screen.textwidth(select_text,size),506,48+screen.textwidth(select_text,size),38,"select")
 	end
 end
 
@@ -331,6 +347,7 @@ function ui.fit_width(text, size, width)
 end
 
 function ui.row(x, y, w, h, selected)
+	input.row(x,y,w,h,selected)
 	if not selected then return end
 	draw.fillrect(x,y,w,h,ui.sel)
 	draw.fillrect(x,y,4,h,ui.cyan)
@@ -365,7 +382,10 @@ function ui.tabs(y, names, tab)
 		xl -= screen.textwidth(names[p],0.8) + 24
 		xr += screen.textwidth(names[n],0.8) + 24
 	end
-	if buttonskey2 then buttonskey2:blitsprite(10,y-1,2) buttonskey2:blitsprite(930,y-1,3) end
+	input.pad(10,y-1,"l")
+	input.pad(930,y-1,"r")
+	input.spot(0,y-12,380,42,"l")
+	input.spot(580,y-12,380,42,"r")
 end
 
 -- A small light: green on, yellow turned off, orange when something is missing, only the ring when it is not installed
@@ -392,8 +412,9 @@ function ui.folder(x, y, full)
 	end
 end
 
-function ui.up() return buttons.up or buttons.analogly < -60 end
-function ui.down() return buttons.down or buttons.analogly > 60 end
+-- the sticks and the finger are already in here: scripts/input.lua
+function ui.up() return buttons.up end
+function ui.down() return buttons.down end
 -- The back button counts when it is pressed, not while it stays down: the press that closes a page must not
 -- close the one below too. ui.press: the buttons, ui.read: the same for the pages with the PS button
 -- It is watched in buttons.read itself, so that dialogs and downloads, which read on their own, are counted too
@@ -402,15 +423,17 @@ local raw_read = buttons.read
 function buttons.read(...)
 	local now = os.clock()
 	local r = raw_read(...)
-	local h = buttons.held
-	was_down, down, used = down, h and (h.circle or h.cross) and true or false, false
+	was_down, down, used = down, input.held(), false
 	-- pressed while the app was busy and nobody was reading: it was meant for what was on the screen before
 	if not down then stale = false
 	elseif not was_down and now-last_read > 0.3 then stale = true end
 	last_read = os.clock()
 	return r
 end
-function ui.press() buttons.read() end
+function ui.press()
+	buttons.read()
+	if buttons.released.select and quick_panel then quick_panel() end
+end
 function ui.read()
 	ui.press()
 	ps_button()
@@ -497,6 +520,7 @@ function ui.button(x, y, h, key, text, tint)
 		draw.fillrect(x,y,w,h,ui.sel)
 		draw.rect(x,y,w,h,tint or ui.cyan)
 		if buttonskey then buttonskey:blitsprite(x+14,y+math.floor(h/2)-10,key) end
+		input.spot(x,y-4,w,h+8,input.action(key))
 		screen.print(x+42,y+math.floor(h/2-10*size*ui.size/100),text,size,ui.text)
 	end
 	return w
@@ -531,7 +555,7 @@ function ui.message(text, mode, title)
 	local keys = mode == 1 and { {saccept,T("YES")}, {scancel,T("NO")} } or { {saccept,"OK"} }
 	local first, before = 1, ui.still
 	ui.still = true
-	local function held() return buttons.held and (buttons.held.cross or buttons.held.circle) end
+	local held = input.held
 	ui.unroll(x,y,wide,h,ui.back)
 	-- who holds the button that brought here has not answered yet
 	buttons.interval(600,6)
@@ -539,6 +563,7 @@ function ui.message(text, mode, title)
 	while answer == nil do
 		buttons.read()
 		ui.back()
+		input.cover()
 		ui.window(x,y,wide,h)
 		if title then
 			draw.fillrect(x,y,wide,40,ui.sel)
@@ -552,11 +577,12 @@ function ui.message(text, mode, title)
 		draw.fillrect(x+16,y+h-62,wide-32,1,ui.line)
 		ui.buttons(y+h-50,36,keys)
 		screen.flip()
-		if (buttons.up or buttons.analogly < -60) and first > 1 then first -= 1 end
-		if (buttons.down or buttons.analogly > 60) and first+n <= #lines then first += 1 end
+		if buttons.up and first > 1 then first -= 1 end
+		if buttons.down and first+n <= #lines then first += 1 end
 		if buttons.accept then answer = 1
 		elseif buttons.cancel then answer = 0 end
 	end
+	ui.unroll(x,y,wide,h,ui.back,true)
 	for i=1, 120 do if not held() then break end buttons.read() ui.back() screen.flip() end
 	ui.still = before
 	buttons.interval(10,6)
@@ -627,16 +653,59 @@ function ui.unroll(x, y, w, h, paint, closing)
 	end)
 end
 
--- Position of the small icons in imgs/themes/<look>/icons.png
-ICON = { install = 0, vita = 1, options = 2, quickmenu = 3, start = 4, screen = 5, speed = 6, memory = 7, file = 8, recovery = 9, language = 10,
-	look = 11, files = 12, essential = 13, home = 14, controls = 15, network = 16, games = 17, system = 18, sound = 19, log = 20, disc = 21 }
+-- Position of the small icons in imgs/themes/<look>/icons.png. From 22 on they are drawn by scripts/icons.py
+ICON = {
+	install = 0, vita = 1, options = 2, quickmenu = 3, start = 4, screen = 5, speed = 6, memory = 7, file = 8, recovery = 9, language = 10,
+	look = 11, files = 12, essential = 13, home = 14, controls = 15, network = 16, games = 17, system = 18, sound = 19, log = 20, disc = 21,
+	refresh = 22, search = 23, store = 24, note = 25, warning = 26, guide = 27, news = 28, people = 29, bug = 30, size = 31,
+	font = 32, wave = 33, music = 34, list = 35, check = 36, stack = 37, rocket = 38, trash = 39, box = 40, battery = 41,
+	wrench = 42, flask = 43, broom = 44, usb = 45, shield = 46, sun = 47, cpu = 48, image = 49, eye = 50, lock = 51,
+	save = 52, move = 53, plus = 54, psp = 55, cloud = 56, bluetooth = 57, sort = 58, exit = 59, phone = 60, card = 61,
+	tiles = 62, fight = 63, path = 64, trophy = 65,
+}
 
--- Title of a section inside a list
+-- Title of a section inside a list: a small plate with its icon, and a line that closes it on the right
 function ui.section(x, y, w, h, row)
-	if ui.small and row.icon then ui.small:blitsprite(x+8,y+math.floor((h-28)/2),row.icon) end
-	screen.print(x+46,y+math.floor((h-20)/2),row.head,0.95,ui.cyan,0x0,__ALEFT,w-60)
-	local tw = math.min(screen.textwidth(row.head,0.95),w-60)
-	draw.fillrect(x+60+tw,y+math.floor(h/2),w-70-tw,1,ui.line)
+	local size = ui.fit(0.92)
+	local tx = ui.small and row.icon and 46 or 18
+	local tw = math.min(screen.textwidth(row.head,size),w-tx-40)
+	local pw, ph = tx+tw+18, math.min(h-4,34)
+	local py = y+math.floor((h-ph)/2)
+	draw.fillrect(x,py,pw,ph,color.new(6,12,24,235))
+	draw.fillrect(x,py,pw,ph,ui.sel)
+	draw.rect(x,py,pw,ph,ui.line)
+	draw.fillrect(x,py,5,ph,ui.magenta)
+	draw.fillrect(x+pw-3,py,3,ph,ui.cyan)
+	draw.fillrect(x+pw,py+ph-2,w-pw-10,2,ui.line)
+	if ui.small and row.icon then ui.small:blitsprite(x+12,py+math.floor((ph-28)/2),row.icon) end
+	screen.print(x+tx,py+math.floor((ph-20*size*ui.size/110)/2),row.head,size,ui.cyan,0x0,__ALEFT,w-tx-40)
+end
+
+-- The icon of each entry of the menus, by the name of its text; the others say theirs, or have the one of their section
+local ROW_ICON = {
+	RT_VIEW = "store", RT_APPS_PLUGINS = "box", MENU_PSVITA_CHECK_ONLINE_PLUGINS = "refresh", UNINSTALLP_TITLE = "list", RT_H_CHECK = "warning", RT_PF = "stack", RT_H_CONFIG = "file",
+	RT_APPS = "tiles", RT_AM = "games", RT_AM_NOTHING = "eye", RT_PSP = "psp", RT_PBP = "install", RT_ADR = "disc",
+	RT_TK_SAVES = "trophy", RT_CARE = "wrench", RT_S_SCREEN = "sun", RT_S_START = "start", RT_QUICKMENU = "quickmenu", RT_TF = "note", RT_TK_SPEED = "speed", RT_ZK_REPORT = "recovery", RT_TK_LOGS = "log", RT_KNOW = "guide",
+	MENU_SETTINGS_CHANGE_LANGUAGE = "language", RT_SET_SIZE = "size", MENU_SETTINGS_CHANGE_FONT = "font", RT_SET_THEME = "look", RT_SET_HOME = "home", RT_SET_WAVE = "wave", RT_SFX = "sound", RT_SET_INTRO = "eye",
+	RT_H_UPDATES = "refresh", RT_H_MORE = "options", RT_NEWS = "news", RT_RP = "bug", RT_CR = "people", RT_NOTES = "note", RT_DV = "vita", RT_DV_FILTER = "sort", RT_DV_MODEL = "psp", RT_QP = "rocket",
+	RT_W_PLUGINS = "vita", RT_W_APPS = "tiles", RT_UP_CHANGE = "news", RT_SET_LAB = "flask", RT_SET_OLD = "log", RT_SET_FIX = "wrench", RT_SET_WARNING = "warning", MENU_SETTINGS_LANG_ONLINE = "language", RT_ALL = "install", RT_SET_CACHE = "trash",
+	RT_CARE_STATE = "battery", RT_CARE_JUNK = "trash", RT_CLEAN = "broom", RT_CARE_GUARDS = "shield", RT_CARE_ALL = "check", RT_CARE_G_WHAT = "guide", RT_CARE_G_NONE = "check", RT_CF_NONE = "check", RT_CK_OK = "check", RT_CK_LAUNCHER = "home",
+	RT_AM_SAVE_BACKUP = "save", RT_AM_SAVE_RESTORE = "refresh", RT_TK_ALL = "save", RT_PLAY_ALL = "eye", RT_ANIM_CHOOSE = "image", RT_ANIM_TITLE = "image", RT_SOUND_CHOOSE = "music", CUSTOMBOOTSPLASH_TITLE = "image",
+	RT_PS = "recovery", HUB_RESTORE = "refresh", RT_VIEW_LAST = "eye", MENU_EXTRAS_RESET_CONFIG = "trash", RT_BOOT_PLUGINS = "cpu", RT_BOOT_RESTORE = "refresh", RT_BOOT_EMPTY = "eye", RT_PF_NEW = "plus",
+	MENU_EXTRAS_DOWNLOAD_TSV = "install", MENU_EXTRAS_PKGJ_TITLE = "options", RT_QL_ADD = "plus", RT_QL_TYPE = "note", RT_QL_SORT = "sort", RT_QL_EMPTY = "eye", RT_QM_BUTTONS = "tiles", RT_QM_OPTIONS = "options", HUB_STATE = "check",
+	RT_RP_NEW = "phone", RT_RP_READ = "eye", RT_RP_SEND = "cloud", RT_RP_DIARY = "log", RT_SS_MODE = "screen", RT_SS_PS1 = "disc", RT_SS_FILTER = "wave", RT_SS_UNLOCK = "lock", RT_WAVE_CUSTOM = "look",
+	RT_TF_BACK = "refresh", RT_TF_FIELD = "plus", RT_TF_LINES = "list", RT_TF_NONE = "eye", RT_TK_NOLOGS = "eye", RT_VPN_FREE = "essential", RT_VPN_HOW = "guide", RT_VPN_NONE = "eye", RT_YM_ON = "start", RT_YM_SWAP = "move", RT_YM_BORN = "memory",
+	RT_CPU_N_ENABLE = "start", RT_CPU_N_CPU = "cpu", RT_CPU_N_CACHE = "memory", RT_CPU_N_LOG = "log", RT_CPU_OFFSET = "options", RT_CPU_BENCH = "speed", RT_CPU_CLOCKS = "log", RT_CPU_PROBE = "search",
+	RT_VB_N_NIGHT = "eye", RT_VB_N_LEVEL = "sun", RT_VB_N_RED = "look", RT_VB_N_GREEN = "look", RT_VB_N_BLUE = "look", RT_VB_N_DIM = "battery", RT_NEWS_LOG = "log", RT_NEWS_LAST = "news", RT_NEWS_OLD = "box",
+}
+local PLAIN_ICON = { PKGj = "store", SD2Vita = "memory", StorageMgr = "options", YAMT = "move", VPN = "shield", QuickLauncher = "rocket", ["AutoPlugin Rt:3"] = "vita", ["config.txt"] = "file", ["boot_config.txt"] = "cpu", ["Vita Turbo VPN"] = "shield", LinuxOnVita = "system" }
+local by_text, by_lang = {}, nil
+function ui.icon_of(text)
+	if by_lang != __LANG then
+		by_text, by_lang = {}, __LANG
+		for key, name in pairs(ROW_ICON) do by_text[T(key)] = ICON[name] end
+	end
+	return by_text[text] or PLAIN_ICON[text] and ICON[PLAIN_ICON[text]]
 end
 
 -- ON or OFF, the same everywhere. x: its right side, y: its middle
@@ -722,8 +791,16 @@ function ui.menu(title, items, opts)
 	local scroll = newScroll(list,limit)
 	for _=2, opts.sel or 1 do scroll:down() end
 	buttons.interval(10,6)
-	local function icon_of(n) -- the one of its section
-		for i=n, 1, -1 do if list[i] and (list[i].icon or list[i].head) then return list[i].icon end end
+	local function icon_of(n) -- its own, or the one of its section
+		local it = list[n]
+		local mine = it and (it.icon or ui.icon_of(it.text))
+		if mine then return mine end
+		for i=n, 1, -1 do if list[i] and list[i].head then return list[i].icon end end
+	end
+	-- one with an icon: all the names start at the same place
+	local function names_at()
+		for i=1, #list do if not list[i].head and icon_of(i) then return 80 end end
+		return list[1] and list[1].head and 66 or 40
 	end
 	local function panel()
 		local it = list[scroll.sel]
@@ -748,12 +825,14 @@ function ui.menu(title, items, opts)
 		ui.header(title, type(opts.right) == "function" and opts.right() or opts.right or #list > limit*2 and "L / R" or nil)
 		draw.fillrect(20,56,920,limit*ROW+4,ui.panel)	-- the background does not cross the words
 		local y = 58
-		local x = list[1] and list[1].head and 66 or 40
+		local x = names_at()
 		for i=scroll.ini, scroll.lim do
 			local it = list[i]
 			if it and it.head then ui.section(20,y+6,920,ROW-10,it)
 			elseif it then
 				ui.row(20,y,920,ROW-4,i == scroll.sel)
+				local pic = icon_of(i)
+				if ui.small and pic then ui.small:blitsprite(38,y+8,pic,i == scroll.sel and 255 or 190) end
 				local vw = it.on != nil and 58 or it.value and math.min(screen.textwidth(tostring(it.value),0.9),360) or 0
 				if it.step and i == scroll.sel then vw += 40 end
 				if it.bar then vw = 330 end
@@ -792,7 +871,7 @@ function ui.menu(title, items, opts)
 		if it and (it.funct or it.step) then keys[2] = {saccept,it.key or (it.step or it.on != nil) and T("RT_CHANGE") or T("RT_OPEN")} end
 		if it and it.square then keys[#keys+1] = {__SQUARE,it.square[1]} end
 		if opts.triangle then keys[#keys+1] = {__TRIANGLE,opts.triangle[1]} end	-- for the whole page
-		ui.footer(keys, T("STRING_CLOSE"))
+		ui.footer(keys,opts.start != nil)
 	end
 	-- L and R: the first entry of the section before or after
 	local function jump(step)
@@ -823,7 +902,6 @@ function ui.menu(title, items, opts)
 			list = build()
 		end
 		if ui.cancel() then return end
-		if buttons.start then exit_bye_bye() end
 		if buttons.accept and list[scroll.sel] and list[scroll.sel].step then
 			list[scroll.sel].step(1)
 			list = build()
@@ -843,6 +921,7 @@ function ui.menu(title, items, opts)
 			if #list == 0 then return end
 		end
 		if opts.triangle and buttons.released.triangle then opts.triangle[2]() end
+		if opts.start and buttons.start then opts.start() list = build() scroll = newScroll(list,limit) end
 		vol_mp3()
 	end
 end

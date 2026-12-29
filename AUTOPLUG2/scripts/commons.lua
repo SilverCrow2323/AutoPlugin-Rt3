@@ -38,8 +38,9 @@ vol = 0
 if snd then vol = snd:vol() end
 function vol_mp3()
 
+	-- the music, with the right stick to the sides: up and down it runs along the lists
 	if snd then
-		if buttons.analogry < -60 then vol+=1 elseif buttons.analogry > 60 then vol-=1 end
+		if (buttons.analogrx or 0) > 60 then vol+=1 elseif (buttons.analogrx or 0) < -60 then vol-=1 end
 		if vol < 0 then vol = 0 end
 		if vol > 100 then vol = 100 end
 		snd:vol(vol)
@@ -165,3 +166,49 @@ function check_mounts ()
 	end
 end
 check_mounts ()
+
+-- What this console is. Settings can say another model: the list, the installs and the pictures follow it.
+-- The firmware is always the real one: a kernel plugin made for another can stop the start
+DEVICES = { "Vita Fat", "Vita Slim", "PlayStation TV" }
+DEVICE_NAMES = { ["Vita Fat"] = "PS Vita 1000 (OLED)", ["Vita Slim"] = "PS Vita 2000 (LCD)", ["PlayStation TV"] = "PlayStation TV" }
+device_real = device_real or hw.model
+local device_said = ini.read(__PATH_INI,"DEVICE","model","")
+function hw.model() return device_said != "" and device_said or device_real() end
+function device_choice() return device_said end
+function device_set(model)
+	device_said = model or ""
+	ini.write(__PATH_INI,"DEVICE","model",device_said)
+	if ui and ui.device_forget then ui.device_forget() end
+	if groups_build then groups_build() end
+end
+local device_filter = ini.read(__PATH_INI,"DEVICE","filter","1") == "1"
+function device_filtered() return device_filter end
+function device_filter_set(on)
+	device_filter = on
+	ini.write(__PATH_INI,"DEVICE","filter",on and "1" or "0")
+	groups_build()
+end
+-- Made for another model or firmware than this one. The limits are in the lists: hw and fw stop the install,
+-- made only says for which console it was thought
+function device_wrong(obj)
+	local model = hw.model()
+	if obj.hw and obj.hw != model or obj.made and obj.made != model then return true end
+	if obj.path then
+		if model == "PlayStation TV" and obj.path:lower():find("udcd_uvc",1,true) then return true end
+		if obj.path == "pspemu-colour-crunch.skprx" and model != "Vita Slim" then return true end
+	end
+	for i=1, #(obj.fw or {}) do if obj.fw[i] == __VERSION then return false end end
+	return obj.fw != nil
+end
+-- What is installed always shows, also when it is not for this console: there it can be taken away
+function device_hides(obj)
+	if not device_filter or obj.isgroup or not device_wrong(obj) then return false end
+	if obj.path then return plugin_look == nil or plugin_look(obj) == "off" end
+	return not game.exists(obj.id)
+end
+function device_hidden()
+	local n = 0
+	for i=1, #plugins do if not plugins[i].REMOVE and device_hides(plugins[i]) then n += 1 end end
+	for i=1, #apps do if device_hides(apps[i]) then n += 1 end end
+	return n
+end
