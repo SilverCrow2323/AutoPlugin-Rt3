@@ -54,11 +54,17 @@ local function launcher_apps()
 	return out
 end
 
+-- For the menus: how many apps are in the file, whoever wrote it
+function quicklauncher_value()
+	local n = #quicklauncher_read()
+	return n == 0 and plugin_state(by_key("INSTALLP_DESC_QUICKLAUNCHER")) == "off" and T("HUB_LINE_OFF") or tostring(n)
+end
+
 function quicklauncher_menu()
 	local plugin = by_key("INSTALLP_DESC_QUICKLAUNCHER")
-	if plugin and plugin_state(plugin) == "off" then
-		if os.message(T("RT_QL_INSTALL"),1) != 1 or not plugins_installation(plugin) then return end
-	end
+	-- a list that is there can be changed anyway: the plugin may have been put in by hand, or be off for now
+	if plugin and plugin_state(plugin) == "off" and os.message(T("RT_QL_INSTALL"),1) == 1 then plugins_installation(plugin) end
+	if not files.exists(QUICKLAUNCHER) and (not plugin or plugin_state(plugin) == "off") then return end
 	local apps = launcher_apps()
 	local names = {}
 	for i=1, #apps do names[apps[i].id] = apps[i].title end
@@ -66,7 +72,7 @@ function quicklauncher_menu()
 		local list = quicklauncher_read()
 		local items = {}
 		if #list < LAUNCHER_MOST then
-			items[1] = { text = T("RT_QL_ADD"), value = #list.." / "..LAUNCHER_MOST, desc = T("RT_QL_DESC"), funct = function ()
+			items[1] = { text = T("RT_QL_ADD"), value = #list.." / "..LAUNCHER_MOST, desc = T("RT_QL_DESC").."\n"..QUICKLAUNCHER, funct = function ()
 				local options, used = {}, {}
 				for i=1, #list do used[list[i]] = true end
 				for i=1, #apps do if not used[apps[i].id] then options[#options+1] = { text = apps[i].title, value = apps[i].id, id = apps[i].id } end end
@@ -122,7 +128,7 @@ function quickmenu_editor()
 				if on and i == 1 then items[#items+1] = { text = T("RT_QM_OPTIONS"), desc = T("MENU_EXTRAS_QUICKMENU_PLUS"), funct = config_quickmenu } end
 				if i == 2 then
 					items[#items+1] = { text = T("RT_QM_BUTTONS"), desc = T("RT_QM_BUTTONS_DESC"), funct = qmr_menu }
-					items[#items+1] = { text = "QuickLauncher", desc = T("RT_QL_DESC"), value = plugin_state(by_key("INSTALLP_DESC_QUICKLAUNCHER")) != "off" and #quicklauncher_read() or T("HUB_LINE_OFF"), funct = quicklauncher_menu }
+					items[#items+1] = { text = "QuickLauncher", desc = T("RT_QL_DESC").."\n"..QUICKLAUNCHER, value = quicklauncher_value(), funct = quicklauncher_menu }
 				end
 				if on and i == 4 then items[#items+1] = { text = T("RT_QM_OPTIONS"), desc = T("RT_LA_PANEL_DESC"), funct = livearea_where } end
 			end
