@@ -1,26 +1,23 @@
-# SettingsDeploy 1.1
+# SettingsDeploy 2.0 beta
 
 ## Do czego służy
 
-Dodaje menu VitaDeploy (autor SKGleba) do Ustawień Vity, jako ostatnią pozycję: **VitaDeploy**.
+Strona w Ustawieniach Vity do przygotowania konsoli, tuż pod ustawieniami HENkaku. Oparta na VitaDeploy od SKGleba.
 
 ## Jak używać
 
-- **Install HENkaku** otwiera przeglądarkę na jailbreak.psp2.dev
-- **File Manager**, **Install a Different OS**, **App Downloader**: otwiera się VitaDeploy i robi resztę
-- **Miscellaneous**: SD2Vita na grw0:, formatowanie, wewnętrzna karta, bateria, limit głośności, tryb demo
+- Włącz *Wiem, co robię*: do tego czasu narzędzia są szare
+- **Aplikacje** i **polecane wtyczki**: zaznacz je, AutoPlugin pobierze, sprawdzi i zainstaluje
+- **Narzędzia**: SD2Vita na grw0:, bateria, limit głośności, tryb demo, formatowanie
 
-## 1.1
+## 2.0 beta
 
-- Wpisy zgłaszały brak VitaDeploy, choć był zainstalowany: Ustawienia nie mogą zaglądać do folderu aplikacji. Teraz sprawdza to kernel.
-- Części kernela VitaDeploy, autorstwa SKGleba, są w pakiecie: SD2Vita na grw0:, bateria, limit głośności i formatowanie działają bez aplikacji. Inny firmware, App Downloader i karta wewnętrzna nadal ją otwierają.
-- File Manager otwiera VitaShell. Gdy coś nie działa, komunikat podaje numer z konsoli.
-
-Zrobione i przetestowane na PS Vita 1000 (OLED), 3.65 Ensō. Wciąż w rozwoju: nowości trzeba jeszcze wypróbować na konsoli. Jeśli Vita się nie uruchamia, włącz ją trzymając L.
+- Własny silnik: do narzędzi aplikacja VitaDeploy nie jest już potrzebna
+- Strony firmware się otwierają, ale jeszcze nie instalują
 
 ## Uwaga
 
-Części kernela VitaDeploy, autorstwa SKGleba, są w pakiecie: SD2Vita na grw0:, bateria, limit głośności i formatowanie działają bez aplikacji. Inny firmware, App Downloader i karta wewnętrzna nadal ją otwierają. Pozycje z **!** mogą skasować pamięć lub zmienić firmware: działają dopiero po włączeniu *I Know What I Am Doing*. Sprawdzone i działa na PS Vita 1000 (OLED), 3.65 Ensō. Jeśli pozycji nie ma: sprawdź dwie linie w config.txt i uruchom Vitę ponownie.
+Nadal w testach: tylko jeśli chcesz pomóc testować. Formatowanie naprawdę kasuje, a opcja baterii naprawdę działa: nigdy na pamięci, której potrzebujesz. Jeśli Vita nie startuje, włącz ją, trzymając L.
 
 ## Pliki
 

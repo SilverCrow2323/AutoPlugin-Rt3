@@ -138,6 +138,7 @@ function menu_settings()
 				keep("sfx",sfx.level)
 				sfx.play("ok")
 			end),
+			{ text = T("RT_SET_ANIM"), desc = T("RT_SET_ANIM_DESC"), icon = ICON.move, on = ui.anim, funct = function () ui.anim = not ui.anim keep("anim",ui.anim and "1" or "0") end },
 			switch(T("RT_SET_INTRO"),T("RT_SET_INTRO_DESC"),intro,function () keep("intro",intro and "0" or "1") end),
 
 			{ head = T("RT_S_CONTROLS"), icon = ICON.controls },

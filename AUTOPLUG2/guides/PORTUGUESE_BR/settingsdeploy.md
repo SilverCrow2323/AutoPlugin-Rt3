@@ -1,26 +1,23 @@
-# SettingsDeploy 1.1
+# SettingsDeploy 2.0 beta
 
 ## Para que serve
 
-Coloca o menu do VitaDeploy (de SKGleba) nas Configurações do Vita, como última opção: **VitaDeploy**.
+Uma página nas Configurações do Vita para preparar o console, logo abaixo das do HENkaku. Baseada no VitaDeploy de SKGleba.
 
 ## Como usar
 
-- **Install HENkaku** abre o navegador em jailbreak.psp2.dev
-- **File Manager**, **Install a Different OS**, **App Downloader**: o VitaDeploy abre e faz o trabalho
-- **Miscellaneous**: SD2Vita em grw0:, formatação, cartão interno, bateria, limite de volume, modo demonstração
+- Ligue *Sei o que estou fazendo*: até lá as ferramentas ficam cinza
+- **Aplicativos** e **plugins recomendados**: marque-os, o AutoPlugin baixa, confere e instala
+- **Ferramentas**: SD2Vita em grw0:, bateria, limite de volume, modo demo, formatação
 
-## 1.1
+## 2.0 beta
 
-- As entradas diziam que faltava o VitaDeploy mesmo instalado: as Configurações não podem olhar a pasta de um app. Agora quem olha é o kernel.
-- As partes de kernel do VitaDeploy, do SKGleba, vêm com o plugin: SD2Vita em grw0:, bateria, limite de volume e formatação funcionam sem o app. Outro firmware, App Downloader e cartão interno ainda o abrem.
-- File Manager abre o VitaShell. Se algo falhar, a mensagem traz o número dado pelo console.
-
-Feito e testado num PS Vita 1000 (OLED), 3.65 Ensō. Ainda em desenvolvimento: as novidades ainda precisam ser testadas no console. Se o Vita não ligar, segure L ao ligar.
+- Motor próprio: o app VitaDeploy não é mais necessário para as ferramentas
+- As páginas de firmware abrem, mas ainda não instalam
 
 ## Atenção
 
-As partes de kernel do VitaDeploy, do SKGleba, vêm com o plugin: SD2Vita em grw0:, bateria, limite de volume e formatação funcionam sem o app. Outro firmware, App Downloader e cartão interno ainda o abrem. As marcadas com **!** podem apagar memórias ou trocar o firmware: só funcionam depois de ligar *I Know What I Am Doing*. Testado e funcionando no PS Vita 1000 (OLED), 3.65 Ensō. Se a opção não aparecer: confira as duas linhas no config.txt e reinicie o Vita.
+Ainda em teste: só se quiser ajudar a testar. A formatação apaga mesmo e a opção da bateria age mesmo: nunca em uma memória de que você precisa. Se o Vita não ligar, ligue segurando L.
 
 ## Arquivos
 

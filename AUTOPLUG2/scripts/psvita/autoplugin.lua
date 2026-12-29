@@ -109,6 +109,16 @@ function game_only(obj)
 	return true
 end
 
+-- The essential ones in their box, or only in their categories
+function essentials_on() return ini.read(__PATH_INI,"VIEW","ess","1") == "1" end
+-- Which ones the list shows: 1 all, then by their state. Until the app is closed
+local SHOW, STATE = 1, { "", "on", "idle", "part", "off" }
+local function shown(obj, states)
+	if SHOW == 1 or states[obj.KEY] == STATE[SHOW] and not obj.isgroup then return true end
+	if obj.isgroup then for i=1, #obj.group.members do if plugin_look(obj.group.members[i].obj) == STATE[SHOW] then return true end end end
+	return false
+end
+
 -- The list again, with a title above each part
 function view_sections(list, kind, states)
 	if kind == "" then return list end
@@ -119,7 +129,8 @@ function view_sections(list, kind, states)
 	end
 	for i=1, #list do
 		local obj = list[i]
-		if kind == "cat" then
+		if kind == "cat" and obj.also and not essentials_on() then put(obj.also, T("HUB_CAT_"..obj.also), ICON[CAT_ICON[obj.also]], obj)
+		elseif kind == "cat" then
 			put(obj.cat, T("HUB_CAT_"..obj.cat), ICON[CAT_ICON[obj.cat]], obj)
 			-- the essential ones have a box of their own, and are in their category like the others
 			if obj.also then put(obj.also, T("HUB_CAT_"..obj.also), ICON[CAT_ICON[obj.also]], obj) end
@@ -143,14 +154,15 @@ function view_sections(list, kind, states)
 	return rows
 end
 
-function autoplugin()
+-- ask: what to look for from the start
+function autoplugin(ask)
 
 	local TABS = __VIEW != 4 and ALL_TABS or { "ALL", "ON" }
 	local grid, split = __VIEW == 2, __VIEW == 3
 	local card = nil	-- what the details at the side say, made again only when the row changes
 
 	local all, states = hub_plugins(), {}
-	local tab, query = 1, ""
+	local tab, query = 1, type(ask) == "string" and ask or ""
 	local marked, nmarked = {}, 0
 	local list, scroll = {}, nil
 	local box = nil	-- first and last row of the essential ones, when they have their box
@@ -171,7 +183,8 @@ function autoplugin()
 			local obj, key = all[i], TABS[tab]
 			local ok = key == "ALL" or obj.cat == key or obj.also == key or (key == "ON" and states[obj.KEY] != "off")
 			-- the ones for single games: only when they are active or searched for
-			if game_only(obj) and key != "ON" and q == "" then ok = false end
+			if game_only(obj) and key != "ON" and q == "" and (SHOW == 1 or SHOW == 5) then ok = false end
+			ok = ok and shown(obj,states)
 			if ok and q != "" then
 				local text = (plugin_title(obj).." "..(obj.name or "").." "..(obj.path or "").." "..(obj.path2 or "").." "..(obj.desc or "")):lower()
 				ok = text:find(q, 1, true) != nil
@@ -352,6 +365,7 @@ function autoplugin()
 
 
 	local function paint()
+		ui.opened(LANGUAGE["MENU_PSVITA_INSTALL_PLUGINS"])
 		if back2 then back2:blit(0,0) end
 		motion.draw()
 
@@ -360,6 +374,7 @@ function autoplugin()
 		screen.print(400,13,LANGUAGE["MENU_PSVITA_INSTALL_PLUGINS"],1.0,ui.text,0x0,__ACENTER)
 		screen.print(742,13,count > 0 and ((place[scroll.sel] or 1).." / "..(box and scroll.sel > box[1] and scroll.sel <= box[2] and box[2]-box[1] or count)) or "0",0.9,ui.cyan,0x0,__ARIGHT)
 		if query != "" then screen.print(15,13,"\""..query.."\"",0.9,ui.cyan,0x0,__ALEFT,280)
+		elseif SHOW > 1 then screen.print(15,13,T("RT_OP_S_"..SHOW),0.9,ui.amber,0x0,__ALEFT,280)
 		elseif nmarked > 0 then screen.print(15,13,T("HUB_MARKED", nmarked),0.9,ui.cyan,0x0,__ALEFT) end
 
 		-- One row of categories, the current one always in the middle
@@ -467,24 +482,36 @@ function autoplugin()
 
 		-- last: the button that closes the popup must not act on the list too
 		if buttons.start then
-			local first = nmarked > 0 and 1 or 0	-- what to do with the marked ones comes before
-			local items = { T("HUB_SEARCH") }
-			for i=1, VIEWS do items[i+1] = T("RT_VIEW")..": "..T("RT_VIEW_"..i)..(i == __VIEW and "  <" or "") end
-			for i=1, ORDERS do items[VIEWS+1+i] = T("RT_ORDER")..": "..T("RT_ORDER_"..i)..(i == __ORDER and "  <" or "") end
-			if first == 1 then table.insert(items,1,T("HUB_ACTIONS").."  -  "..T("HUB_MARKED",nmarked)) end
-			local n = popup_menu(T("RT_OPTIONS"), items, paint)
-			if n then n -= first end
-			if n == 0 then batch() refresh_states() rebuild(true)
-			elseif n == 1 then
-				local text = osk.init(T("HUB_SEARCH"), query)
-				if text != nil then query = text rebuild() end
-			elseif n and n > VIEWS+1 then
-				order_set(n-VIEWS-1)
-				rebuild()
-			elseif n and n-1 != __VIEW then
-				view_set(n-1)
-				return autoplugin()
-			end
+			local kind = __VIEW
+			options_window(T("RT_OP_TITLE"),function ()
+				local rows = {}
+				local function add(r) rows[#rows+1] = r end
+				local function switch(text, icon, desc, on, funct) add({ text = T(text), icon = icon, desc = desc and T(desc), on = on, funct = funct }) end
+				if nmarked > 0 then add({ text = T("HUB_ACTIONS"), icon = ICON.check, value = T("HUB_MARKED",nmarked), leave = true, funct = batch }) end
+				add({ text = T("HUB_SEARCH"), icon = ICON.search, value = query != "" and "\""..query.."\"" or nil, leave = true, funct = function ()
+					local text = osk.init(T("HUB_SEARCH"), query)
+					if text != nil then query = text end
+				end })
+				if query != "" then add({ text = T("RT_OP_CLEAR"), icon = ICON.search, leave = true, funct = function () query = "" end }) end
+				add({ text = T("RT_OP_VIEW"), icon = ICON.look, desc = T("RT_VIEW_DESC"), value = T("RT_VIEW_"..__VIEW), step = view_step })
+				add({ text = T("RT_OP_ORDER"), icon = ICON.sort, desc = T("RT_ORDER_DESC"), value = T("RT_OP_O_"..__ORDER), step = order_step })
+				add({ text = T("RT_OP_SHOW"), icon = ICON.eye, value = T("RT_OP_S_"..SHOW), step = function (way) SHOW = (SHOW-1+way) % #STATE + 1 end })
+				if __VIEW == 1 then switch("RT_OP_ESS",ICON.essential,nil,essentials_on(),function () ini.write(__PATH_INI,"VIEW","ess",essentials_on() and "0" or "1") end) end
+				switch("RT_DV_FILTER",ICON.vita,"RT_DV_FILTER_DESC",device_filtered(),function () device_filter_set(not device_filtered()) end)
+				switch("RT_OP_LAB",ICON.flask,"RT_SET_LAB_DESC",lab_on(),function () lab_set(not lab_on()) end)
+				switch("RT_OP_OLD",ICON.box,"RT_SET_OLD_DESC",old_on(),function () old_set(not old_on()) end)
+				add({ text = T("RT_OP_RESET"), icon = ICON.refresh, leave = true, funct = function ()
+					view_set(1) order_set(1)
+					SHOW, query = 1, ""
+					ini.write(__PATH_INI,"VIEW","ess","1")
+					device_filter_set(true) lab_set(true) old_set(true)
+				end })
+				return rows
+			end,paint)
+			if __VIEW != kind then return autoplugin(query) end
+			all = hub_plugins()
+			refresh_states()
+			rebuild(true)
 		end
 
 		vol_mp3()

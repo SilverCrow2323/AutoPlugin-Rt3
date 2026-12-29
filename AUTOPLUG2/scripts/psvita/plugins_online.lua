@@ -142,6 +142,8 @@ end
 function plugin_stale(obj)
 	if obj.REMOVE or not obj.version or here(obj) == "off" or plugin_blocked(obj) then return false end
 	local was = ini.read(__PATH_INI,"PLUGV",obj.KEY,"")
+	-- a finished one whose new version is still being tried: only who wants it
+	if was != "" and obj.dev_from and was < obj.dev_from then return false, true end
 	if was != "" then return was < obj.version or #plugin_former(obj) > 0 end
 	if obj.archive then return false end
 	-- of others, put there before versions were written down or by hand: only who holds the console knows
@@ -156,11 +158,20 @@ end
 -- Once for each version of the app, from the home page. No question: they were chosen already, and config.txt keeps its choices
 function plugins_refresh()
 	if ini.read(__PATH_INI,"UPDATE","plugins","") == APP_RELEASE then return end
+	for i=1, #plugins do
+		local p = plugins[i]
+		if p.gone and plugin_look(p) != "off" and os.message(T("RT_PU_GONE",plugin_title(p)),1) == 1 then
+			plugin_erase(p)
+			if #tai.findALL(p.path) == 0 then files.delete(path_tai..p.path) end
+			change = true
+			tai.sync()
+		end
+	end
 	local list, ready, asked, names = {}, true, {}, {}
 	for i=1, #plugins do
 		local stale, ask = plugin_stale(plugins[i])
 		if stale then list[#list+1] = plugins[i]
-		elseif ask then asked[#asked+1] = plugins[i] names[#names+1] = plugin_title(plugins[i]) end
+		elseif ask then asked[#asked+1] = plugins[i] names[#names+1] = plugin_title(plugins[i])..(plugins[i].lab and "  "..(plugins[i].v or "").."  (DEV)" or "") end
 	end
 	for i=1, #list + #asked do
 		local obj = list[i] or asked[i-#list]
@@ -264,7 +275,7 @@ function psvita_plugins_online()
 	local updated, failed = {}, {}
 	if #installed > 0 then
 		local names = {}
-		for i=1, #installed do names[i] = plugin_title(installed[i]).." "..(installed[i].v or "") end
+		for i=1, #installed do names[i] = plugin_title(installed[i]).." "..(installed[i].v or "")..(installed[i].lab and "  (DEV)" or "") end
 		if os.message(T("HUB_UPDATE_INSTALLED", #installed).."\n\n"..table.concat(names, "\n"), 1) == 1 then
 			for i=1, #installed do
 				local obj = installed[i]

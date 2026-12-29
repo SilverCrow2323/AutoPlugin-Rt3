@@ -1,26 +1,23 @@
-# SettingsDeploy 1.1
+# SettingsDeploy 2.0 beta
 
 ## À quoi ça sert
 
-Met le menu de VitaDeploy (de SKGleba) dans les Paramètres de la Vita, en dernière entrée : **VitaDeploy**.
+Une page dans les Paramètres de la Vita pour préparer la console, juste sous ceux de HENkaku. Basée sur VitaDeploy de SKGleba.
 
 ## Utilisation
 
-- **Install HENkaku** ouvre le navigateur sur jailbreak.psp2.dev
-- **File Manager**, **Install a Different OS**, **App Downloader** : VitaDeploy s'ouvre et fait le travail
-- **Miscellaneous** : SD2Vita sur grw0:, formatage, carte mémoire interne, batterie, limite de volume, mode démo
+- Active *Je sais ce que je fais* : avant, les outils sont gris
+- **Applications** et **plugins conseillés** : coche-les, AutoPlugin les télécharge, les vérifie et les installe
+- **Outils** : SD2Vita sur grw0:, batterie, limite de volume, mode démo, formatage
 
-## 1.1
+## 2.0 beta
 
-- Les entrées disaient que VitaDeploy manquait même installé : les Paramètres ne peuvent pas regarder dans le dossier d'une appli. C'est maintenant le noyau qui regarde.
-- Les parties noyau de VitaDeploy, de SKGleba, viennent avec le plugin : SD2Vita sur grw0:, batterie, limite de volume et formatage marchent sans l'appli. Autre firmware, App Downloader et carte interne l'ouvrent encore.
-- File Manager ouvre VitaShell. Si quelque chose échoue, le message donne le numéro de la console.
-
-Fait et testé sur PS Vita 1000 (OLED), 3.65 Ensō. Encore en développement : les nouveautés doivent encore être essayées sur la console. Si la Vita ne démarre pas, allume-la en maintenant L.
+- Son propre moteur : l'app VitaDeploy n'est plus nécessaire pour les outils
+- Les pages firmware s'ouvrent, mais n'installent pas encore
 
 ## Attention
 
-Les parties noyau de VitaDeploy, de SKGleba, viennent avec le plugin : SD2Vita sur grw0:, batterie, limite de volume et formatage marchent sans l'appli. Autre firmware, App Downloader et carte interne l'ouvrent encore. Celles marquées **!** peuvent effacer une mémoire ou changer le firmware : elles ne marchent qu'après avoir activé *I Know What I Am Doing*. Testé et fonctionnel sur PS Vita 1000 (OLED), 3.65 Ensō. Si l'entrée n'apparaît pas : vérifiez les deux lignes dans config.txt et redémarrez la Vita.
+Encore à l'essai : seulement pour aider à tester. Le formatage efface vraiment et l'entrée batterie agit vraiment : jamais sur une mémoire utile. Si la Vita ne démarre pas, allume-la en tenant L.
 
 ## Fichiers
 

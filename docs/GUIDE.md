@@ -12,7 +12,6 @@
 - [PSP plugins](#psp-plugins)
 - [Apps, games and memory](#apps-games-and-memory)
 - [Config and boot](#config-and-boot)
-- [RtLiveArea](#rtlivearea)
 - [SettingsDeploy](#settingsdeploy)
 - [Esplora Risorse](#esplora-risorse)
 - [Tai Zeppelin](#tai-zeppelin)
@@ -91,7 +90,7 @@ Choose a plugin and press Cross. If it is for one game, the app asks which. `con
 
 **Lights.** Green: installed. Yellow: installed but turned off (its line in config.txt has a #). Orange: something is missing, reinstall it. Only a ring: not installed.
 
-**List view.** Press Start in the list. There are four: categories with folders, cards, list and details, by state. The same menu sorts them as in the catalogue, A to Z or by author.
+**Options of the catalogue.** Press Start in the list. In one window, with left and right: *Catalogue view* (categories with folders, cards, list and details, by state), *Sort by* (catalogue, name, author, date), *Show* (all, on, off, incomplete, not installed), the box of the essentials, the plugins still being tried, the older ones and the filter of the console. The last row puts everything back as it was.
 
 **Details (Triangle).** A window with name, version, author, description, README and the QR code of the project's page. The boxes are the parts of the plugin and its app: left and right to choose, Cross to tick, Square to install or apply.
 
@@ -142,31 +141,11 @@ All of it is in **Plugins > Config files and recovery**.
 - **Restore the previous config.txt**: back to the file before the last change.
 - **boot_config.txt**: plugins loaded earlier, with Ensō. System lines are locked. A mistake here cannot be skipped by holding L, so add one plugin at a time.
 
-## RtLiveArea
-
-A plugin that changes the home screen (firmware 3.65 only). *LiveArea Style* chooses among *Android*, *VitaFlix*, *PSVBBN*, *OSDPS2* and *Custom LiveArea*, an app of yours that opens in place of the home screen. Only the page of the style in use has its options. All of it is in the Settings app of the Vita, *Theme & Background > Home Screen*. The first four have a start animation and sound of their own. **1.2 works on a real console; what came after has only passed the tests on a PC.**
-
-| Buttons | What they do |
-| --- | --- |
-| SELECT + left / right | Another style |
-| SELECT + down, or a finger down from the top | Quick panel |
-| In a game: hold PS, then SELECT | Quick panel over the game |
-| SELECT + up | Vita Discover, the news |
-| L, held on the way back | With *Custom LiveArea*: the Vita's own home screen |
-
-The sources of the news are in *Home Screen > Vita Discover*: 14 are ready, and there is room for six of yours, typed with the Vita's keyboard.
-
-News and descriptions of the games: *Home Screen > Downloads*, in Settings too. When automatic, AutoPlugin Rt gets them in the background while it is open; *Download now* opens AutoPlugin Rt, which gets them at once.
-
-![Styles](images/styles.png)
-
-![Android](images/launcher.png)
-
 ## SettingsDeploy
 
-**SettingsDeploy**: the menu of VitaDeploy as the last entry of the Vita's Settings. Another firmware, App Downloader and internal memory card need the VitaDeploy app, which is among the apps; the rest works without it. Those marked with ! can erase a memory or change the firmware, and ask for a switch first.
+**SettingsDeploy** 2.0 beta, with the DEV mark: a page in the Vita's Settings, right below HENkaku's. Tick the recommended apps and plugins there and AutoPlugin installs them; it also has SD2Vita, battery, volume limit and formatting, which erases for real. The firmware pages do not install yet.
 
-Tested and working on a PS Vita 1000 (OLED), 3.65 Ensō. If the entry is not there, check its two lines in `config.txt` (`*NPXS10015`, `*NPXS10016`) and restart the Vita. It is made for firmware 3.60 and 3.65.
+It is still being tried. It is made for firmware 3.60 and 3.65; if the entry is not there, check its two lines in `config.txt` (`*NPXS10015`, `*NPXS10016`) and restart the Vita.
 
 ## Esplora Risorse
 

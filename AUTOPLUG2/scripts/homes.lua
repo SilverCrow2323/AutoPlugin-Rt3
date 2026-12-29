@@ -24,6 +24,36 @@ function home_step(way)
 	for i=1, #HOMES do list[i+1] = HOMES[i].id end
 	for i=1, #list do if list[i] == home_choice() then at = i end end
 	home_set(list[(at-1+way) % #list + 1])
+	home_enter()
+end
+
+------------------------------------------------------------------ what moves
+-- The parts come in from the sides, one after the other; then the light goes from a place to the next, and the picture of
+-- the chosen one breathes. All of it stops with the switch of the animations
+local ticks, light, turned, last = 0, nil, 0, nil
+function home_enter() ticks, light, turned, last = 0, nil, 0, nil end
+function home_tick() ticks += 1 end
+-- 1 when the part n has not come in yet, 0 when it is in its place
+local function away(n)
+	if not ui.anim then return 0 end
+	local t = math.max(0,math.min(1,(ticks-(n-1)*2)/14))
+	return (1-t)*(1-t)*(1-t)
+end
+local function far(n, dots) return math.floor(away(n)*dots) end
+local function breath() return ui.anim and math.floor(math.sin(ticks/16)*3+0.5) or 0 end
+local function glow(x, y, w, h)
+	if not light or not ui.anim or away(6) > 0 then light = { x = x, y = y, w = w, h = h } end
+	for k, v in pairs({ x = x, y = y, w = w, h = h }) do
+		light[k] = light[k]+(v-light[k])*0.35
+		if math.abs(v-light[k]) < 1 then light[k] = v end
+	end
+	return math.floor(light.x), math.floor(light.y), math.floor(light.w), math.floor(light.h)
+end
+local function lit(x, y, w, h)
+	x, y, w, h = glow(x,y,w,h)
+	draw.fillrect(x,y,w,h,ui.sel)
+	ui.frame(x,y,w,h,ui.cyan)
+	return x, y, w, h
 end
 
 local function box(x, y, w, h, on)
@@ -56,17 +86,24 @@ HOMES[1] = { id = "tiles",
 		return sel
 	end,
 	paint = function (sel, state, choose)
-		for i=1, 6 do
+		-- the ones at the sides from the sides, those in the middle from below
+		local function at(i)
 			local x, y, w, h = HOMES[1].rect(i)
-			box(x,y,w,h,i == sel)
-			if i == sel then draw.fillrect(x,y+122,w,4,ui.cyan) end
-			if ui.icons then ui.icons:blitsprite(x+12,y+12,PLACES[i].icon) end
+			local col = (i-1)%3-1
+			return x+col*far(i,360), col == 0 and y+far(i,420) or y, w, h
+		end
+		for i=1, 6 do box(at(i)) end
+		local lx, ly, lw, lh = lit(at(sel))
+		draw.fillrect(lx,ly+lh-4,lw,4,ui.cyan)
+		for i=1, 6 do
+			local x, y, w, h = at(i)
+			if ui.icons then ui.icons:blitsprite(x+12,y+12+(i == sel and breath() or 0),PLACES[i].icon) end
 			screen.print(x+88,y+34,name(i),ui.fit_width(name(i),1.05,w-100),i == sel and ui.cyan or ui.text,0x0,__ALEFT,w-100)
 			ui.wrap(x+16,y+82,desc(i),ui.fit(0.75),ui.dim,__ALEFT,w-28,2)
 			badges(i,x+w-8,y+8,state)
 			choose(i,x,y,w,h)
 		end
-		status_panel(state.stats,20,350,920,110)
+		status_panel(state.stats,20,350+far(6,200),920,110)
 	end,
 }
 
@@ -75,15 +112,16 @@ HOMES[2] = { id = "classic",
 	rect = function (i) return 210, 82+(i-1)*58, 540, 52 end,
 	move = up_down,
 	paint = function (sel, state, choose)
+		if away(6) == 0 or not ui.anim then
+			local x, y, w, h = glow(HOMES[2].rect(sel))
+			draw.fillrect(x,y,w,h,ui.sel)
+			draw.fillrect(x,y,w,2,ui.cyan)
+			draw.fillrect(x,y+h-2,w,2,ui.cyan)
+		end
 		for i=1, 6 do
 			local x, y, w, h = HOMES[2].rect(i)
 			local on = i == sel
-			if on then
-				draw.fillrect(x,y,w,h,ui.sel)
-				draw.fillrect(x,y,w,2,ui.cyan)
-				draw.fillrect(x,y+h-2,w,2,ui.cyan)
-			end
-			screen.print(480,y+13,name(i),on and 1.35 or 1.1,on and ui.cyan or ui.text,0x0,__ACENTER,w-60)
+			screen.print(480+far(i,i % 2 == 0 and 700 or -700),y+13,name(i),on and 1.35 or 1.1,on and ui.cyan or ui.text,0x0,__ACENTER,w-60)
 			badges(i,x+w-8,y+14,state)
 			choose(i,x,y,w,h)
 		end
@@ -98,19 +136,25 @@ HOMES[3] = { id = "card",
 	paint = function (sel, state, choose)
 		for i=1, 6 do
 			local x, y, w, h = HOMES[3].rect(i)
+			box(x-far(i,380),y,w,h)
+		end
+		local lx, ly, _, lh = HOMES[3].rect(sel)
+		lx, ly, _, lh = lit(lx-far(sel,380),ly,330,lh)
+		draw.fillrect(lx,ly,5,lh,ui.cyan)
+		for i=1, 6 do
+			local x, y, w, h = HOMES[3].rect(i)
+			x -= far(i,380)
 			local on = i == sel
-			box(x,y,w,h,on)
-			if on then draw.fillrect(x,y,5,h,ui.cyan) end
 			if ui.small then ui.small:blitsprite(x+16,y+14,ICON[PLACES[i].small]) end
 			screen.print(x+58,y+18,name(i),ui.fit_width(name(i),1.0,w-110),on and ui.cyan or ui.text,0x0,__ALEFT,w-70)
 			badges(i,x+w-8,y+16,state)
 			choose(i,x,y,w,h)
 		end
-		local x, y, w, h = 366, 82, 574, 366
+		local x, y, w, h = 366+far(4,620), 82, 574, 366
 		draw.fillrect(x,y,w,h,ui.panel)
 		ui.frame(x,y,w,h,ui.line)
 		draw.fillrect(x,y,w,88,ui.sel)
-		if ui.icons then ui.icons:blitsprite(x+16,y+12,PLACES[sel].icon) end
+		if ui.icons then ui.icons:blitsprite(x+16,y+12+breath(),PLACES[sel].icon) end
 		screen.print(x+98,y+30,name(sel),1.4,ui.cyan,0x0,__ALEFT,w-120)
 		local ty = y+104 + ui.wrap(x+20,y+104,desc(sel),0.95,ui.text,__ALEFT,w-40,3) + 10
 		draw.fillrect(x+20,ty,w-40,1,ui.line)
@@ -138,27 +182,34 @@ HOMES[4] = { id = "strip",
 		draw.fillrect(0,142,960,128,ui.panel)
 		draw.fillrect(0,142,960,1,ui.line)
 		draw.fillrect(0,269,960,1,ui.line)
-		for d=-2, 2 do
-			local i = (sel-1+d) % 6 + 1
-			if d != 0 then
-				local x, y, w, h = 480+d*190+(d > 0 and 45 or -45)-75, 156, 150, 100
-				box(x,y,w,h,false)
-				if ui.icons then ui.icons:blitsprite(x+43,y+6,PLACES[i].icon) end
-				screen.print(x+w/2,y+75,name(i),ui.fit_width(name(i),0.8,w-10),ui.dim,0x0,__ACENTER,w-8)
-				choose(i,x,y,w,h)
+		-- the strip turns: a card grows as it comes to the middle
+		if last and last != sel then turned += (sel-last+3) % 6 - 3 end
+		last = sel
+		turned = ui.anim and math.abs(turned) > 0.02 and turned*0.72 or 0
+		for n=3, 0, -1 do
+			for way=-1, 1, 2 do
+				local d = n*way
+				local i, p = (sel-1+d) % 6 + 1, d+turned
+				local near = math.max(0,1-math.abs(p))
+				local w, h = math.floor(150+110*near), math.floor(100+100*near)
+				local x = math.floor(480+p*190+45*math.max(-1,math.min(1,p))-w/2)+far(4-n,d < 0 and -700 or 700)
+				local y = 206-math.floor(h/2)
+				if (n > 0 or way == 1) and x < 960 and x+w > 0 then
+					local on = near > 0.5
+					draw.fillrect(x,y,w,h,color.new(6,12,24,240))
+					box(x,y,w,h,on)
+					if on then draw.fillrect(x,y+h-5,w,5,ui.cyan) end
+					if ui.icons then ui.icons:blitsprite(x+math.floor(w/2)-32,y+6+math.floor(14*near)+(near == 1 and breath() or 0),PLACES[i].icon) end
+					local size = 0.8+0.5*near
+					screen.print(x+w/2,y+75+23*near,name(i),ui.fit_width(name(i),math.floor(size*20+0.5)/20,w-10),on and ui.cyan or ui.dim,0x0,__ACENTER,w-8)
+					if near > 0.95 then ui.wrap(x+w/2,y+138,desc(i),ui.fit(0.75),ui.text,__ACENTER,w-24,2) end
+					if i == sel then badges(sel,x+w-8,y+8,state) end
+					choose(i,x,y,w,h)
+				end
 			end
 		end
-		local x, y, w, h = HOMES[4].rect(sel)
-		draw.fillrect(x,y,w,h,color.new(6,12,24,240))
-		box(x,y,w,h,true)
-		draw.fillrect(x,y+h-5,w,5,ui.cyan)
-		if ui.icons then ui.icons:blitsprite(x+98,y+20,PLACES[sel].icon) end
-		screen.print(480,y+98,name(sel),ui.fit_width(name(sel),1.3,w-20),ui.cyan,0x0,__ACENTER,w-16)
-		ui.wrap(480,y+138,desc(sel),ui.fit(0.75),ui.text,__ACENTER,w-24,2)
-		badges(sel,x+w-8,y+8,state)
-		choose(sel,x,y,w,h)
 		for i=1, 6 do draw.fillrect(480+(i-3.5)*22-7,324,14,4,i == sel and ui.cyan or ui.line) end
-		status_panel(state.stats,20,350,920,110)
+		status_panel(state.stats,20,350+far(5,200),920,110)
 	end,
 }
 
@@ -169,31 +220,38 @@ HOMES[5] = { id = "dash",
 	paint = function (sel, state, choose)
 		for i=1, 6 do
 			local x, y, w, h = HOMES[5].rect(i)
-			box(x,y,w,h,i == sel)
+			box(x-far(i,120),y,w,h)
+		end
+		local lx, ly, lw, lh = HOMES[5].rect(sel)
+		lit(lx-far(sel,120),ly,lw,lh)
+		for i=1, 6 do
+			local x, y, w, h = HOMES[5].rect(i)
+			x -= far(i,120)
 			if ui.small then ui.small:blitsprite(x+22,y+14,ICON[PLACES[i].small]) end
 			badges(i,x+w+18,y-4,state)
 			choose(i,x,y,w,h)
 		end
-		draw.fillrect(108,82,832,76,ui.panel)
-		ui.frame(108,82,832,76,ui.cyan)
-		screen.print(128,94,name(sel),1.3,ui.cyan,0x0,__ALEFT,560)
-		screen.print(128,128,desc(sel),0.8,ui.dim,0x0,__ALEFT,790)
-		status_panel(state.stats,108,168,832,110)
+		local r = far(3,880)
+		draw.fillrect(108+r,82,832,76,ui.panel)
+		ui.frame(108+r,82,832,76,ui.cyan)
+		screen.print(128+r,94,name(sel),1.3,ui.cyan,0x0,__ALEFT,560)
+		screen.print(128+r,128,desc(sel),0.8,ui.dim,0x0,__ALEFT,790)
+		status_panel(state.stats,108+far(4,880),168,832,110)
 		-- the memories, how full each one is
-		local list = state.disks
-		draw.fillrect(108,290,408,158,ui.panel)
-		ui.frame(108,290,408,158,ui.line)
-		screen.print(122,298,T("RT_H_MEMORY"),ui.fit(0.8),ui.cyan,0x0,__ALEFT,380)
+		local list, b1, b2 = state.disks, far(5,260), far(6,260)
+		draw.fillrect(108,290+b1,408,158,ui.panel)
+		ui.frame(108,290+b1,408,158,ui.line)
+		screen.print(122,298+b1,T("RT_H_MEMORY"),ui.fit(0.8),ui.cyan,0x0,__ALEFT,380)
 		for i=1, math.min(#list,4) do
-			local d, y = list[i], 322+(i-1)*31
+			local d, y = list[i], 322+b1+(i-1)*31
 			screen.print(122,y,d.name,ui.fit(0.8),ui.text,0x0,__ALEFT,60)
 			draw.fillrect(180,y+6,200,8,ui.line)
 			draw.fillrect(180,y+6,math.floor(200*d.part),8,d.part > 0.95 and ui.red or d.part > 0.85 and ui.amber or ui.cyan)
 			screen.print(504,y,d.free,ui.fit(0.75),ui.dim,0x0,__ARIGHT,116)
 		end
 		-- the battery and this session
-		draw.fillrect(528,290,412,158,ui.panel)
-		ui.frame(528,290,412,158,ui.line)
+		draw.fillrect(528,290+b2,412,158,ui.panel)
+		ui.frame(528,290+b2,412,158,ui.line)
 		local b, n = state.battery, state.changes
 		local out = {}
 		if b.percent then out[1] = { T("RT_CARE_CHARGE"), b.percent.." %"..(b.charging and " +" or "") } end
@@ -201,8 +259,8 @@ HOMES[5] = { id = "dash",
 		out[#out+1] = { T("RT_QP_CHANGES"), tostring(n), n > 0 and ui.magenta }
 		out[#out+1] = { T("RT_NOTES"), tostring(#notes_list()) }
 		for i=1, #out do
-			screen.print(542,302+(i-1)*34,out[i][1],ui.fit(0.85),ui.dim,0x0,__ALEFT,260)
-			screen.print(926,302+(i-1)*34,out[i][2],ui.fit(0.9),out[i][3] or ui.text,0x0,__ARIGHT)
+			screen.print(542,302+b2+(i-1)*34,out[i][1],ui.fit(0.85),ui.dim,0x0,__ALEFT,260)
+			screen.print(926,302+b2+(i-1)*34,out[i][2],ui.fit(0.9),out[i][3] or ui.text,0x0,__ARIGHT)
 		end
 	end,
 }

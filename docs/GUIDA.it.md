@@ -12,7 +12,6 @@
 - [Plugin PSP](#plugin-psp)
 - [App, giochi e memoria](#app-giochi-e-memoria)
 - [Config e avvio](#config-e-avvio)
-- [RtLiveArea](#rtlivearea)
 - [SettingsDeploy](#settingsdeploy)
 - [Esplora Risorse](#esplora-risorse)
 - [Tai Zeppelin](#tai-zeppelin)
@@ -93,7 +92,7 @@ Scegli un plugin e premi X. Se è per un solo gioco, l'app chiede quale. `config
 
 **Luci.** Verde: installato. Giallo: installato ma spento (la sua riga in config.txt ha un #). Arancione: manca qualcosa, reinstallalo. Solo un anello: non installato.
 
-**Vista della lista.** Premi Start nella lista. Ce ne sono quattro: categorie con cartelle, schede, elenco e dettagli, per stato. Lo stesso menu le ordina come nel catalogo, dalla A alla Z o per autore.
+**Opzioni del catalogo.** Premi Start nella lista. In una sola finestra, con sinistra e destra: *Vista catalogo* (categorie con cartelle, schede, elenco e dettagli, per stato), *Ordina per* (catalogo, nome, autore, data), *Mostra* (tutti, accesi, spenti, incompleti, non installati), il riquadro degli essenziali, i plugin in prova, quelli vecchi e il filtro della console. L'ultima voce rimette tutto come all'inizio.
 
 **Dettagli (Triangolo).** Una finestra con nome, versione, autore, descrizione, README e il codice QR della pagina del progetto. Le caselle sono le parti del plugin e la sua app: sinistra e destra per scegliere, X per spuntare, Quadrato per installare o applicare.
 
@@ -144,31 +143,11 @@ Tutto in **Plugin > File di configurazione e recupero**.
 - **Ripristina il config.txt precedente**: torna al file prima dell'ultima modifica.
 - **boot_config.txt**: plugin caricati prima, con Ensō. Le righe di sistema sono bloccate. Un errore qui non si salta tenendo premuto L: aggiungi un plugin alla volta.
 
-## RtLiveArea
-
-Un plugin che cambia la schermata principale (solo firmware 3.65). *Stile LiveArea* sceglie tra *Android*, *VitaFlix*, *PSVBBN*, *OSDPS2* e *Custom LiveArea*, una tua app che si apre al posto della schermata principale. Ha le opzioni solo la pagina dello stile in uso. È tutto nelle Impostazioni della Vita, *Tema e sfondo > Schermata principale*. I primi quattro hanno animazione e suono d'avvio. **La 1.2 funziona su una console vera; quello che è venuto dopo ha superato solo le prove su PC.**
-
-| Tasti | Cosa fanno |
-| --- | --- |
-| SELECT + sinistra / destra | Cambia stile |
-| SELECT + giù, o un dito dall'alto | Pannello rapido |
-| In un gioco: tieni PS, poi SELECT | Pannello rapido sopra il gioco |
-| SELECT + su | Vita Discover, le notizie |
-| L, tenuto tornando indietro | Con *Custom LiveArea*: la schermata principale della Vita |
-
-Le fonti delle notizie sono in *Schermata principale > Vita Discover*: 14 pronte, e sei posti per le tue, da scrivere con la tastiera della Vita.
-
-Notizie e descrizioni dei giochi: *Schermata principale > Scaricamenti*, sempre nelle Impostazioni. In automatico le prende AutoPlugin Rt in sottofondo mentre è aperto; *Scarica ora* apre AutoPlugin Rt, che le scarica subito.
-
-![Stili](images/styles.png)
-
-![Android](images/launcher.png)
-
 ## SettingsDeploy
 
-**SettingsDeploy**: il menu di VitaDeploy come ultima voce delle Impostazioni della Vita. Altro firmware, Scarica app e memory card interna richiedono l'app VitaDeploy, che è tra le app; il resto funziona senza. Quelle con ! possono cancellare una memoria o cambiare firmware, e chiedono prima di accendere un interruttore.
+**SettingsDeploy** 2.0 beta, col bollino DEV: una pagina nelle Impostazioni della Vita, subito sotto quelle di HENkaku. App e plugin consigliati li spunti lì e li installa AutoPlugin; ci sono anche SD2Vita, batteria, limite del volume e formattazione, che cancella davvero. Le pagine dei firmware non installano ancora.
 
-Testato e funzionante su PS Vita 1000 (OLED), 3.65 Ensō. Se la voce non compare, controlla le sue due righe in `config.txt` (`*NPXS10015`, `*NPXS10016`) e riavvia la Vita. È fatto per i firmware 3.60 e 3.65.
+È ancora in prova. È fatto per i firmware 3.60 e 3.65; se la voce non compare, controlla le sue due righe in `config.txt` (`*NPXS10015`, `*NPXS10016`) e riavvia la Vita.
 
 ## Esplora Risorse
 

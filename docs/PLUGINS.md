@@ -45,7 +45,7 @@ every firmware or model: the app checks the known limits and conflicts before it
 | [Repatch by dots-tb](https://github.com/dots-tb/rePatch-reDux0) | Antecedent version of rePATCH which solves some problems with version 3.0 | `repatch_4.skprx` |
 | [Repatch reLoaded by SonicMastr](https://github.com/SonicMastr/rePatch-reLoaded) | Modification of rePatch that adds Homebrew app0: and ux0:/data migration to other partitions, allowing you to play games with data on different storage. | `repatch_ex.skprx` |
 | [restorepsmdev by Li](https://silica.codes/Li/restorepsmdev) | Modifications to the PSM Developer applications (restorepsmdev by Li) | `restorepsmdev.suprx` |
-| [SettingsDeploy by sirpips [SPDW Factory Lab]](https://github.com/SilverCrow2323/AutoPlugin-Rt3) | VitaDeploy's menu inside the Vita's Settings: firmware, app downloads, SD2Vita, formatting, battery, and Install HENkaku. Most entries need the VitaDeploy app. | `settingsdeploy.suprx` |
+| [SettingsDeploy by sirpips [SPDW Factory Lab]](https://github.com/SilverCrow2323/AutoPlugin-Rt3) | A menu in the Vita's Settings to prepare the console: recommended apps and plugins, SD2Vita, battery, volume limit, formatting (it erases for real). | `settingsdeploy.suprx` |
 | [Tai Zeppelin by sirpips [SPDW Factory Lab]](https://github.com/SilverCrow2323/AutoPlugin-Rt3) | A recovery menu at boot (hold Square) and a log of every plugin that loads. It finds the one that stops the Vita. | `taizeppelin.skprx` |
 | [Vitacheat by FinalCheat](https://github.com/r0ah/vitacheat) | Use Cheats On PSVita Games only for 3.65/3.68 (L + RIGHT) | `vitacheat.skprx` |
 | [Vitacheat by FinalCheat](https://github.com/r0ah/vitacheat) | Use Cheats On PSVita Games only for 3.60 (L + RIGHT) | `vitacheat360.skprx` |
@@ -88,7 +88,7 @@ every firmware or model: the app checks the known limits and conflicts before it
 | [Reboot Menu by greencalxtal](https://github.com/greencalxtal/reboot-vita-plugin) | Adds Restart to the power menu. 3.65 only | `reboot_menu.suprx` |
 | [reScreeny by dots_tb](https://github.com/dots-tb/reScreeny) | Vita screenshots will be saved into a folder named after the game. | `reScreeny.suprx` |
 | [Return to Launcher by jimbob4000](https://github.com/jimbob4000/Vita-Return-to-Launcher) | Reopens your launcher when a game started from it closes. Choose it in ux0:data/ReturnToLauncher/config.txt. | `return-to-launcher.suprx`, `return-to-launcher-hide-livearea.skprx` |
-| [RtLiveArea by sirpips [SPDW Factory Lab]](https://github.com/SilverCrow2323/AutoPlugin-Rt3) | Another home screen: Android, VitaFlix, PSVBBN, OSDPS2, or an app of yours in its place. Each style has its own start animation and sound. | `rtlivearea.suprx` |
+| RtLiveArea by sirpips [SPDW Factory Lab] | Withdrawn: it did not work well on the console. | `rtlivearea.suprx` |
 | [Screenshot NoShard by devnoname120](https://github.com/devnoname120/screenshot-noshard) | Saves screenshots directly in ux0:picture/SCREENSHOT/ without random subfolders and skips registering them in the Photos database. Uses the NPXS10036 section. | `screenshot_noshard.suprx` |
 | [Shellbat by nowrep](https://github.com/nowrep/vita-shellbat) | Battery percent in statusbar | `shellbat.suprx` |
 | [Shellbat Mod by devnoname120](https://github.com/nowrep/vita-shellbat) | Battery percent and IP address in statusbar | `shellbat_mod.suprx` |

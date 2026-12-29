@@ -85,7 +85,8 @@ function preview_read(a)
 			if not best and n:match("%.vpk$") and not n:find("debug",1,true) then best = { tag = list[i].tag, file = list[i].files[k] } end
 		end
 	end
-	return best
+	-- none out yet: the build that is being tried
+	return best or a.try and { tag = a.try.tag, file = { name = a.try.url:match("([^/]+)$"), url = a.try.url, size = a.try.size } } or nil
 end
 
 -- The VPK of a release: the name asked for, or the one that is the same but for the version, or the only one
