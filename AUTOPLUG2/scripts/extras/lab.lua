@@ -163,9 +163,14 @@ local function sing() -- also when the sounds are off
 	end)
 end
 -- From the home page, once a frame. True when this frame's button was the last of the row
+-- A button that stays down is announced again and again by the engine: it counts once, however long it is held
+local was, idle = {}, 1000
 function lab_keys()
+	local held, done = buttons.held or {}, false
+	idle += 1
 	for name, n in pairs(STEPS) do
-		if buttons[name] then
+		if buttons[name] and not was[name] then
+			idle = 0
 			last[#last+1] = n
 			if #last > 9 then table.remove(last,1) end
 			if #last == 9 and sum() == LAB_SUM then
@@ -174,13 +179,15 @@ function lab_keys()
 				since = 0
 				list, fresh = nil, nil
 				sing()
-				return true
+				done = true
 			end
-			return false
 		end
+		was[name] = held[name] and true or false
 	end
-	return false
+	return done
 end
+-- Somebody is pressing: what would stop the page for a moment, or open another one, waits
+function lab_typing() return idle < 90 end
 LAB_SUM = 441649
 
 -- The panel at the top right: in from the side, a while there, out again

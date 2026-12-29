@@ -685,6 +685,11 @@ class Look(Base):
         rows=lambda:v.lua.eval('(function() local r={} lab_rows(r) return r end)()'); r=[dict(x.items()) for x in rows().values()]; self.assertEqual(len(r),5); r[1]['funct'](); self.assertFalse(v.g.lab_open()); self.assertEqual(len(rows()),0)
         w=self.app(); w.lua.execute('INI["WARNING/hide"]="1"'); w.answer=0; w.lua.execute('exit_bye_bye=function() LEFT=true end'); w.play('dofile("menu.lua")',['']*4+['right','','left','','down','','up','','right','','left','','down','','down','','start','','']); self.assertFalse(w.g.lab_open()); self.assertIsNone(w.g.LEFT)
         self.serve(v,{}); v.http.clear(); v.play('dofile("menu.lua")',['']*3+['r']+['']*5); self.assertFalse([u for u in v.http if 'spdw' in u],'closed: nobody asks')
+    def test_way_in_slow_hand(self):
+        """Each button held for longer than the engine waits before it repeats it, and news that arrive in between"""
+        v=self.app(); v.lua.execute('''INI["WARNING/hide"]="1" __UPDATE=1 POPPED=0 psvita_plugins_online=function() POPPED=POPPED+1 end
+          local raw,last,n=buttons.read,"",0 buttons.read=function(...) local r=raw(...) for _,b in ipairs{"up","down","left","right","start"} do buttons.held[b]=buttons[b] if buttons[b] then n=last==b and n+1 or 0 last=b buttons[b]=n==0 or n>9 and n%6==0 end end if not (buttons.held.up or buttons.held.down or buttons.held.left or buttons.held.right or buttons.held.start) then last="" end return r end'''); v.answer=0
+        k=[x for c in self.CODE for x in [c]*25+['']*2]; v.lua.execute('cont_global:set(0)'); v.play('dofile("menu.lua")',['']*4+k+['']*5); self.assertTrue(v.g.lab_open())
     def test_lab(self):
         v=self.app(); f=self.lab(); self.serve(v,f); v.lua.execute('INI["LAB/open"]="1" BYE=0 exit_bye_bye=function() BYE=BYE+1 end'); v.play('lab_page()',['','accept','','accept','','cancel','','cancel']); self.assertEqual(v.g.lab_has(v.g.lab_list()[1]),2,v.msgs); self.assertEqual(v.g.BYE,1)
         self.assertEqual(v.read('ur0:tai/settingsdeploy.suprx'),'SCE\0test two'); self.assertTrue(os.path.exists(v.path('ur0:data/settingsdeploy/engine.self'))); self.assertIn('ur0:tai/settingsdeploy.suprx',self.cfg(v)); self.assertFalse(v.g.plugin_stale(self.rec(v,'SETTINGSDEPLOY')))

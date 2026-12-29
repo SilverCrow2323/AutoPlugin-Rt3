@@ -88,7 +88,7 @@ function menu_gral()
 		screen.flip()
 
 		ticks = (ticks + 1) % 30
-		if ticks == 0 then
+		if ticks == 0 and not lab_typing() then
 			if update_works then update_works() end
 			update_poll()
 			if not refreshed then refreshed = true plugins_refresh() end
@@ -97,7 +97,7 @@ function menu_gral()
 		end
 
 		lab_keys()
-		if news > 0 and not asked and __UPDATE == 1 then
+		if news > 0 and not asked and __UPDATE == 1 and not lab_typing() then
 			asked = true
 			psvita_plugins_online()
 			calm = 45
