@@ -9,6 +9,12 @@ Made and tested on a PS Vita 1000 (OLED), firmware 3.65 Ensō, with SD2Vita. **S
 
 Same app, same Title ID `RTAP00001`: one replaces the other. [User guide](https://github.com/SilverCrow2323/AutoPlugin-Rt3/blob/master/docs/GUIDE.md) · [Guida in italiano](https://github.com/SilverCrow2323/AutoPlugin-Rt3/blob/master/docs/GUIDA.it.md)
 
+## New in 3.1.7
+
+- New plugin, still to be tried on a console: Esplora Risorse (File Explorer). It is the last entry of the Vita's Settings: open, copy, move, rename and delete files, new folder, details, texts. Its name is in the language of the console.
+- Sony's partitions can only be read, the folders the console needs cannot be deleted, and nothing is written over. There is no bin: keep a copy of what matters.
+- Only for firmware 3.60 and 3.65.
+
 ## New in 3.1.6
 
 - In the apps, X now opens a window: screenshots, version, date and size, what it does and what it fights with, and the buttons to open, install and uninstall it. L and R change the picture, Square shows it on the whole screen.
