@@ -115,8 +115,6 @@ ART = {
     "zeppelin": [("M150 74L190 40V136L150 102Z", MAGENTA, None, 0), ("M10 88C10 54 58 40 92 40C130 40 160 66 172 88C160 110 130 136 92 136C58 136 10 122 10 88Z", MINT, None, 0),
                  ("M46 47C32 72 32 104 46 129M92 40C76 70 76 106 92 136M136 52C122 76 122 100 136 124", None, "#07806a", 6),
                  ("M74 136V148M112 136V148", None, WHITE, 6), (box(58, 148, 70, 26, 8), WHITE, None, 0), (box(68, 156, 12, 10, 2) + box(87, 156, 12, 10, 2) + box(106, 156, 12, 10, 2), INK, None, 0)],
-    "rtlivearea": [(box(12, 34, 176, 132, 22), "#221c4d", VIOLET, 11), (box(36, 56, 82, 40, 9), WHITE, None, 0), (circle(148, 76, 17), MINT, None, 0),
-                   (circle(54, 126, 17), VIOLET, None, 0), (circle(100, 126, 17), MAGENTA, None, 0), (circle(146, 126, 17), WHITE, None, 0)],
     "kodi": [(box(14, 28, 172, 118, 20), "#0c3a42", TEAL, 11), ("M84 62V112L128 87Z", WHITE, WHITE, 8), ("M100 150V172M64 174H136", None, TEAL, 11)],
     "settingsdeploy": [(gear(100, 100, 70, 92, 8), "#4a2f08", AMBER, 11), (circle(100, 100, 45), INK, None, 0), ("M100 128V80M78 98L100 74L122 98", None, WHITE, 14)],
     "rtexplorer": [("M12 52C12 42 18 36 28 36H74L94 58H172C182 58 188 64 188 74V148C188 158 182 164 172 164H28C18 164 12 158 12 148Z", "#0c2f55", BLUE, 11),
@@ -215,10 +213,9 @@ def main():
     save("autoplugin-rt", W, H, draw(corners(30, 30, W - 30, H - 30, 66, 11), 8) + glitch(draw(a, 10), W, H, [(142, 149, 13), (200, 206, -14)])
          + art("autoplugin", 84, 48, 244, 10) + draw(r, 9) + draw(shift(t, -9, 0, MAGENTA) + shift(t, 9, 0, MINT) + t, 9), W * 2)
     title("tai-zeppelin", "zeppelin", [("TAI", WHITE, 54), ("ZEPPELIN", MINT, 0)], size=250)
-    title("rtlivearea", "rtlivearea", [("Rt", VIOLET, 38), ("LIVEAREA", WHITE, 0)])
     title("settingsdeploy", "settingsdeploy", [("SETTINGS", WHITE, 46), ("DEPLOY", AMBER, 0)])
     title("rtexplorer", "rtexplorer", [("ESPLORA", WHITE, 46), ("RISORSE", BLUE, 0)])
-    for name, color in (("zeppelin", MINT), ("rtlivearea", VIOLET), ("settingsdeploy", AMBER), ("rtexplorer", BLUE)):
+    for name, color in (("zeppelin", MINT), ("settingsdeploy", AMBER), ("rtexplorer", BLUE)):
         icon(name, color)
         labels(name, color)
         im = Image.open(OUT / f"icon-{name}.png").convert("RGBA").resize((160, 160), Image.LANCZOS)

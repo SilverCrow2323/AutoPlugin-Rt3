@@ -179,9 +179,9 @@ dofile("scripts/extras/newsletter.lua")
 dofile("scripts/extras/vpn.lua")
 dofile("scripts/extras/lab.lua")
 dofile("scripts/extras/quick.lua")
+dofile("scripts/extras/restart.lua")
 dofile("scripts/homes.lua")
 
-pcall(livearea_job)
 
 -- Shown after the logo until the user asks not to see it again
 if ini.read(__PATH_INI,"WARNING","hide","0") != "1" then
@@ -194,7 +194,6 @@ care_start()
 check_start()
 conflicts_start()
 zeppelin_start()
-livearea_start()
 deploy_start()
 pcall(livearea_pictures)
 update_welcome()

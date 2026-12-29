@@ -1,5 +1,14 @@
 # Changelog
 
+## 3.4.0
+
+- Pages open from the point you chose and close on it. The home page comes in piece by piece. Settings can turn it all off.
+- START in the plugin catalogue: view, order, what to show, trials, older ones, all in one window.
+- Before the restart: what to hold if the Vita does not start, with the buttons drawn. L, Tai Zeppelin with your own keys, Sony's recovery menu.
+- Restart: the app now stays still until the console restarts. On some it only turned off.
+- RtLiveArea has been withdrawn: icons and quick panel did not work well. The app offers to take it off.
+- With the DEV mark: SettingsDeploy 2.0 beta and the test build of Codi on Vita, not confirmed on a console yet. If you have the finished SettingsDeploy, you are asked first.
+
 ## 3.3.0
 
 - SELECT opens the quick panel from any page: the six places, VitaShell, PKGj and the apps you add, the console and what you changed in this session.

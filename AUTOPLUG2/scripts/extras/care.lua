@@ -125,8 +125,6 @@ CARE_GUARDS = {
 	{ name = "VitaShade", path = "ur0:data/VitaShade.pending", say = "RT_CARE_G_SHADE" },
 	{ name = "PSP2XMB", path = "ux0:data/psp2xmb.boot", say = "RT_CARE_G_OFF" },
 	{ name = "PSP2XMB, Wave", path = "ux0:data/psp2xmb/wave.try", say = "RT_CARE_G_OFF" },
-	{ name = "RtLiveArea", path = "ur0:data/rtlivearea/disabled", say = "RT_CARE_G_OFF" },
-	{ name = "RtLiveArea, Vita Discover", path = "ur0:data/rtlivearea/trying-news", say = "RT_CARE_G_OFF" },
 }
 function care_guards()
 	local out = {}

@@ -201,8 +201,8 @@ class Screens(Base):
         for th in ('rt','classic'):
             v=self.app(); v.lua.execute(f'INI["LOOK/theme"]="{th}" INI["WARNING/hide"]="1" INI["TAI/auto"]="0" INI["CHECK/seen"]="x"'); v.answer=0; self.assertEqual(v.start(['','cancel','accept','down','down','cancel']+['right' if th=='rt' else 'down','accept','cancel']*5),'open'); self.assertEqual(v.keys,[])
     def test_change_the_view(self):
-        v=self.app(); v.play('autoplugin()',['start','down','down','accept','','cancel']); self.assertEqual(v.g['__VIEW'],2); self.assertEqual(v.g.INI['VIEW/kind'],'2')
-        v.play('autoplugin()',['start']+['down']*6+['accept','','cancel']); self.assertEqual((v.g['__VIEW'],v.g['__ORDER'],v.g.INI['VIEW/order']),(2,2,'2'))
+        v=self.app(); v.play('autoplugin()',['start','','down','right','','cancel','','cancel']); self.assertEqual(v.g['__VIEW'],2); self.assertEqual(v.g.INI['VIEW/kind'],'2')
+        v.play('autoplugin()',['start','','down','down','right','','cancel','','cancel']); self.assertEqual((v.g['__VIEW'],v.g['__ORDER'],v.g.INI['VIEW/order']),(2,2,'2'))
     def test_every_view_has_every_plugin_once(self):
         # choices of beta 9 and of beta 10
         for key,old,new,order in [('plugins',o,n,1) for o,n in (('1',3),('2',1),('3',1),('4',1))]+[('list',str(i+1),n,o) for i,(n,o) in enumerate(((3,1),(1,1),(1,1),(2,1),(3,1),(4,1),(3,2),(3,3)))]:
@@ -257,11 +257,11 @@ class Screens(Base):
         v.play('menu_settings()',['down']*12+['cancel']); [v.play(m,['down']*14+['up']*16+['cancel']) for m in ('plugins_menu()','apps_menu()','screen_menu()','startup_menu()','quickmenu_editor()','bootanim_menu()','zeppelin_menu()')]; self.assertEqual(self.cfg(v).rstrip(),BASE.rstrip())
     def test_install_with_buttons(self):
         v=self.app(); v.lua.execute('__VIEW=3'); v.g.OSK='VitaBilinear'
-        v.play('autoplugin()',['start','accept','accept','down','accept','cancel','cancel'])
+        v.play('autoplugin()',['start','','accept','accept','down','accept','cancel','cancel'])
         self.assertIn('*PCSA00011\nur0:tai/VitaBilinear.suprx',self.cfg(v))
         v.play('autoplugin()',['r','accept','down','down','down','accept','cancel']); self.assertEqual(self.cfg(v).rstrip(),BASE.rstrip())
     def test_batch(self):
-        v=self.app(); v.lua.execute('__VIEW=3'); v.play('autoplugin()',['r','r','square','square','start','accept','','accept','cancel']); self.assertTrue(v.msgs[-1].endswith(': 2'),v.msgs); self.assertNotEqual(self.cfg(v),BASE)
+        v=self.app(); v.lua.execute('__VIEW=3'); v.play('autoplugin()',['r','r','square','square','start','','accept','','accept','cancel']); self.assertTrue(v.msgs[-1].endswith(': 2'),v.msgs); self.assertNotEqual(self.cfg(v),BASE)
     def test_manager_toggle_and_remove(self):
         v=self.app(files=['ur0:tai/mine.skprx']); v.play('pluginsmanager()',['accept','down','accept','cancel']); c=self.cfg(v)
         self.assertIn('#ur0:tai/mine.skprx\nur0:tai/off.skprx\n',c)
@@ -450,6 +450,30 @@ class Folders(Base):
         left=G(g,w,'SHELLSECBAT',True); self.assertEqual(list(w),['SHELLSECBAT']); self.assertEqual(len(left),1); self.assertIn('LastSeconds',left[1])
         G(g,w,'SHELLBATM',True); G(g,w,'LASTSECONDS',True); self.assertTrue(v.g.group_apply(g,w),v.msgs); self.assertEqual(len(v.g.config_conflicts()),0)
 class New(Base):
+    def test_options_of_the_catalogue(self):
+        v=self.app(files=['ur0:tai/DMR.skprx']); self.add(v,'DMR'); v.lua.execute('local n=newScroll newScroll=function(t,l) LAST=t return n(t,l) end'); go=lambda k:(v.play('autoplugin()',['','start','']+k+['','cancel','','','cancel']),[r for r in v.g.LAST.values() if not r.head])[1]
+        a=go([]); self.assertEqual(len(go(['down']*3+['right'])),1); self.assertEqual(go([])[0].isgroup,True)  # only the active ones: the folder of DMR
+        self.assertGreater(len(go(['up','accept'])),20); self.assertEqual((v.g['__VIEW'],v.g['__ORDER'],v.g.essentials_on()),(1,1,True))
+        go(['down']*4+['left']); self.assertFalse(v.g.essentials_on()); self.assertEqual(len([r for r in v.g.LAST.values() if r.head and r.box]),0)
+    def test_pages_open_and_close_from_their_row(self):
+        v=self.app(); v.lua.execute('Z={} local z=ui.zoom ui.zoom=function(f,t,c,...) Z[#Z+1]=(c and "-" or "+")..t return z(f,t,c,...) end'); v.play('plugins_menu()',['','accept','','','cancel','','','cancel']); z=list(v.g.Z.values()); self.assertEqual(len(z),2,z); self.assertEqual(z[0][1:],z[1][1:]); self.assertEqual((z[0][0],z[1][0]),('+','-'))
+        v.lua.execute('Z={} ui.anim=false'); v.play('plugins_menu()',['','accept','','cancel','','cancel']); v.play('menu_settings()',['','cancel'])
+    def test_before_the_restart(self):
+        v=self.app(); self.assertEqual([list(w['keys'].values()) for w in v.g.restart_ways().values()],[['l'],[],['r+ps+power']])
+        v.lua.execute('tai.put("KERNEL","ur0:tai/taizeppelin.skprx")'); v.write('ur0:tai/zeppelin/settings.txt','graphic=triangle\ntext=off\n'); self.assertEqual(list(v.g.restart_ways()[2]['keys'].values()),['triangle'])
+        v.play('R=restart_page()',['','','accept','']); self.assertTrue(v.g.R); v.play('R=restart_page()',['','','cancel','']); self.assertFalse(v.g.R); v.g.device_set('PlayStation TV')
+        v.lua.execute('change=true')
+        with self.assertRaises(Exception) as e: v.play('exit_bye_bye()',['']*3+['accept']+['']*9)
+        self.assertIn('RESTART',str(e.exception))
+        v.lua.execute('change=true')
+        with self.assertRaises(Exception) as e: v.play('exit_bye_bye()',['']*3+['cancel']+['']*9)
+        self.assertIn('EXIT',str(e.exception))
+    def test_withdrawn_plugin_leaves(self):
+        for a in (1,0):
+            v=self.app(BASE+'*main\nur0:tai/rtlivearea.suprx\n',files=['ur0:tai/rtlivearea.suprx']); v.answer=a; v.g.plugins_refresh(); self.assertEqual('rtlivearea' in self.cfg(v),a==0); self.assertEqual(sum('RtLiveArea' in str(m) for m in v.msgs),1); self.assertFalse([p for p in v.g.hub_plugins().values() if 'RtLiveArea' in p.name])
+    def test_a_finished_plugin_does_not_become_a_trial_by_itself(self):
+        for a in (0,1):
+            v=self.app(); self.add(v,'SETTINGSDEPLOY'); v.write('ur0:tai/settingsdeploy.suprx','SCEold'); v.lua.execute('INI["PLUGV/INSTALLP_DESC_SETTINGSDEPLOY"]="0002"'); v.answer=a; v.msgs.clear(); v.g.plugins_refresh(); self.assertTrue(any('DEV' in str(m) for m in v.msgs)); self.assertEqual(v.read('ur0:tai/settingsdeploy.suprx')!='SCEold',a==1)
     def test_buttons_change_place_and_never_go(self):
         v=self.app(); I=v.g.input
         every=[a for f in I.families.values() for a in f.values()]; usual=sorted(I.button(x) for x in every); self.assertEqual(len(set(usual)),8)
@@ -535,24 +559,6 @@ class Look(Base):
         v=self.app(BASE.replace('*KERNEL\n','*KERNEL\nur0:tai/pitstop.skprx\n'),files=['ur0:tai/pitstop.skprx']); v.lua.execute('zeppelin_start()'); c=self.cfg(v); self.assertNotIn('pitstop',c); self.assertIn('*KERNEL\nur0:tai/taizeppelin.skprx',c)
     def test_zeppelin_goes_first(self):
         v=self.app(BASE,files=['ur0:tai/mine.skprx']); self.assertTrue(self.add(v,'ZEPPELIN')); self.assertIn('*KERNEL\nur0:tai/taizeppelin.skprx\nur0:tai/mine',self.cfg(v)); self.assertEqual(v.read('ur0:tai/zeppelin/lang.txt'),'it')
-    def test_livearea(self):
-        F='ur0:data/rtlivearea/config.txt'; v=self.app(BASE,files=['ur0:tai/mine.skprx']); v.g['__VERSION']='3.65'; self.assertTrue(self.add(v,'RTLIVEAREA')); c=self.cfg(v); self.assertEqual(c.count('ur0:tai/henkaku.suprx\nur0:tai/rtlivearea.suprx'),3)
-        # the same sources as the plugin
-        src=open(ROOT+'/rtlivearea/src/news.c',encoding='utf-8').read(); self.assertEqual([x for p in re.findall(r'\{"([^"]+)", "(https://[^"]+)"\}',src) for x in p],list(v.g.LIVEAREA_FEEDS.values()))
-    def test_livearea_options_are_only_in_settings(self):
-        v=self.app(BASE); g=v.g; F='ur0:data/rtlivearea/'
-        for x in ('livearea_menu','livearea_set','xmb_there','LIVEAREA_STYLES'): self.assertIsNone(g[x],x)
-        v.play('startup_menu()',['down']*4+['accept','cancel']); self.assertEqual(v.lua.eval('files.exists("%sconfig.txt")'%F),False)
-        rows=set(re.findall(r'\{"(auto_\w+|get_\w+)"',open(ROOT+'/rtlivearea/src/text.c',encoding='utf-8').read())); self.assertEqual(rows,{'auto_news','auto_info','get_news','get_info'}); self.assertNotIn('XMB_ROWS',open(ROOT+'/rtlivearea/src/text.c',encoding='utf-8').read())
-    def test_livearea_downloads_by_itself(self):
-        F='ur0:data/rtlivearea/'; J='ux0:data/AUTOPLUGRT/livearea.txt'; v=self.app(BASE); g=v.g; v.write(J,'news\n'); g.livearea_job(); there=lambda p:v.lua.eval('files.exists("%s")'%p); self.assertFalse(there(J))  # not installed: nothing
-        v=self.app(BASE+'ur0:tai/rtlivearea.suprx\n',files=['ur0:tai/rtlivearea.suprx']); g=v.g; there=lambda p:v.lua.eval('files.exists("%s")'%p); g.livearea_job(); job=v.read(J); games=[i for i,n in GAMES if re.match('PCS[A-Z][0-9]{5}$',i)]; self.assertTrue(job.startswith('news\n')); self.assertEqual(re.findall('PCS\\w+',job),games); self.assertTrue(games)
-        v.write(F+'config.txt','auto_news=0\nauto_info=0\n'); g.livearea_job(); self.assertFalse(there(J)); v.write(F+'config.txt','auto_info=0\n'); g.livearea_job(); self.assertEqual(v.read(J),'news\n')
-        # the thread: no words on the screen, once in six hours, and the home screen is told
-        v.write(F+'config.txt',''); g.livearea_job(); v.answers={u:b'<rss><item><title>x</title></item></rss>'*9 for u in list(g.LIVEAREA_FEEDS.values())[1::2]}; v.lua.execute('ui_=ui ui=nil lang_=__LANG __LANG=nil'); g.livearea_auto(); v.lua.execute('ui=ui_ __LANG=lang_')
-        self.assertTrue(there(F+'feeds/new')); self.assertTrue(there(F+'feeds/ANSA.xml')); self.assertFalse(there(J)); self.assertTrue(there(F+'when_info')); n=len(v.http); g.livearea_job(); g.livearea_auto(); self.assertEqual(len(v.http),n); self.assertEqual(v.msgs,[])
-    def test_livearea_downloads_when_asked(self):
-        F='ur0:data/rtlivearea/'; v=self.app(BASE); g=v.g; g.livearea_start(); self.assertEqual(v.msgs,[]); v.write(F+'want_news',''); v.write(F+'want_info',''); g.livearea_start(); self.assertEqual(len(v.msgs),2); self.assertFalse(v.lua.eval('files.exists("%swant_news")'%F)); g.livearea_start(); self.assertEqual(len(v.msgs),2)
     def test_settings_deploy_asks(self):
         W='ur0:data/settingsdeploy/want.txt'; v=self.app(BASE); g=v.g; g.deploy_start(); self.assertEqual(v.msgs,[]); there=lambda:v.lua.eval('files.exists("%s")'%W)
         src=open(ROOT+'/settingsdeploy/src/page.c',encoding='utf-8').read() if 'WANT_PATH' in open(ROOT+'/settingsdeploy/src/page.c',encoding='utf-8').read() else ''  # 2.0 is not on this branch yet
@@ -573,14 +579,6 @@ class Look(Base):
         v=self.app(BASE); v.g['__VERSION']='3.65'; self.assertTrue(self.add(v,'RTEXPLORER')); c=self.cfg(v); self.assertEqual(c.count('rtexplorer'),1); self.assertRegex(c,r'\*NPXS10015\n(ur0:.*\n)*ur0:tai/rtexplorer.suprx')
     def test_settingsdeploy(self):
         v=self.app(BASE); v.g['__VERSION']='3.65'; self.assertTrue(self.add(v,'SETTINGSDEPLOY')); c=self.cfg(v); self.assertEqual(c.count('ur0:tai/settingsdeploy.suprx'),2); self.assertRegex(c,r'\*NPXS10015\n(ur0:.*\n)*ur0:tai/settingsdeploy.suprx')
-    def test_livearea_downloads(self):
-        v=self.app(BASE); F='ur0:data/rtlivearea/'; feed=b'<rss><item><title>x</title></item></rss>'*9; v.answers={u:feed for u in list(v.g.LIVEAREA_FEEDS.values())[1::2]}; r=v.g.livearea_news(); self.assertEqual(r,(4,4)); self.assertTrue(v.read(F+'feeds/PSX_Place.xml')); self.assertTrue(v.read(F+'feeds/ANSA.xml'))
-        wiki='{"batchcomplete":true,"query":{"pages":[{"pageid":1,"ns":0,"title":"Persona 4","index":1,"extract":"Persona 4 \\u00e8 un \\"gioco\\"\\ndi ruolo del 2008, ambientato a Inaba, che continua per molte righe."}]}}'
-        self.assertEqual(v.g.wiki_read(wiki,'Persona 4 Golden'),('Persona 4','Persona 4 è un "gioco" di ruolo del 2008, ambientato a Inaba, che continua per molte righe.'.encode().decode('latin-1'))); self.assertIsNone(v.g.wiki_read(wiki,'Uncharted: Golden Abyss')); self.assertIsNone(v.g.wiki_read('<html>','Persona'))
-    def test_livearea_takes_the_place_of_vitashade_and_stays_with_engram(self):
-        old=BASE.replace('*KERNEL\n','*KERNEL\nur0:tai/VitaShade.skprx\n').replace('ur0:tai/henkaku.suprx\n','ur0:tai/henkaku.suprx\nur0:tai/VitaShadeAudio.suprx\nur0:tai/engram.suprx\n',1); self.assertIn('engram',old)
-        v=self.app(old,files=['ur0:tai/mine.skprx','ur0:tai/engram.suprx','ur0:tai/VitaShade.skprx']); v.g['__VERSION']='3.65'; self.assertTrue(self.add(v,'RTLIVEAREA')); c=self.cfg(v)
-        self.assertNotIn('VitaShade',c); self.assertIn('ur0:tai/engram.suprx\nur0:tai/rtlivearea.suprx',c)
     def test_profiles(self):
         v=self.app(BASE,files=['ur0:tai/mine.skprx']); g=v.g; one=self.cfg(v); P='ur0:data/AUTOPLUGRT/profiles/'
         for a,b in (('Giochi PSP','Giochi PSP'),('  a//b..\\c  ','abc'),('../../x','x'),('',None),('***',None),('x'*40,'x'*24)): self.assertEqual(g.profile_name(a),b,a)
@@ -592,8 +590,6 @@ class Look(Base):
         g.OSK='Mio'; v.play('profiles_menu()',['down','accept','down','down','down','accept','cancel']); self.assertEqual(sorted(g.profiles_list().values()),['Con nuovo','Mio','Rotto'])
         v.play('profiles_menu()',['down','down','accept']+['down']*4+['accept','cancel']); self.assertEqual(sorted(g.profiles_list().values()),['Con nuovo','Rotto'])
         v.play('config_menu()',['down']*2+['accept','down','square','cancel']); self.assertEqual(self.cfg(v).rstrip(),two.rstrip())  # the last saved, seen and put back
-    def test_feeds(self):
-        F='ur0:data/rtlivearea/feeds.txt'; v=self.app(); v.write(F,'Uno|https://a.it/f\r\nDue|http://b.it/g\n#x|https://c.it\nsenza\n'); self.assertEqual([(f.name,f.url) for f in v.g.feeds_read().values()],[('Uno','https://a.it/f'),('Due','http://b.it/g')])
     def test_pbp_for_adrenaline(self):
         P='ux0:app/PSPEMUCFW/661.PBP'; v=self.app(); self.assertFalse(v.g.download_pbp()); self.assertEqual(v.http,[])
         v.write('ux0:app/PSPEMUCFW/eboot.bin','x'); get=v.get if hasattr(v,'get') else None
@@ -656,7 +652,7 @@ class Look(Base):
         by={a.id:a for a in v.g.apps.values()}; self.assertEqual(by['FILEMGR01'].cat,'TOOL'); self.assertTrue(by['FILEMGR01'].url.endswith('.vpk'))
     def test_previews(self):
         api='https://api.github.com/repos/SilverCrow2323/kodi-vita/releases?per_page=10'
-        v=self.app(); T=[]; v.lua.execute('SEEN={} local p=screen.print screen.print=function(x,y,t,...) SEEN[tostring(t)]=true return p(x,y,t,...) end'); v.answers[api]=b'[]'
+        v=self.app(); T=[]; v.lua.execute('SEEN={} local p=screen.print screen.print=function(x,y,t,...) SEEN[tostring(t)]=true return p(x,y,t,...) end'); v.answers[api]=b'[]'; p=next(a for a in v.g.apps.values() if a.cat=='PREVIEW'); self.assertEqual(v.g.preview_read(p).tag,'build 17'); p['try']=None
         v.play('downloads(6)',['','','accept','','accept','','cancel','','cancel']); self.assertTrue(v.g.SEEN['COMING SOON']); self.assertIn('Codi on Vita',str(v.msgs[-1])); self.assertEqual(len(v.g.INSTALLED),0)
         v.answers[api]=b'[{"tag_name":"v0.10-pre","prerelease":true,"assets":[{"size":5,"browser_download_url":"https://github.com/SilverCrow2323/kodi-vita/releases/download/v0.10-pre/kodi.txt"},{"size":9,"browser_download_url":"https://github.com/SilverCrow2323/kodi-vita/releases/download/v0.10-pre/KodiVita.vpk"}]},{"tag_name":"v0.9","prerelease":true,"assets":[{"size":9,"browser_download_url":"https://github.com/SilverCrow2323/kodi-vita/releases/download/v0.9/KodiVita.vpk"}]}]'
         a=next(a for a in v.g.apps.values() if a.cat=='PREVIEW'); self.assertTrue(v.g.preview_ask(a)); self.assertEqual(v.g.preview_read(a).tag,'v0.10-pre')
@@ -670,9 +666,9 @@ class Look(Base):
         v.g.plugin_switch(r); self.assertTrue(v.g.plugin_erase(r)); self.assertNotIn('vitacompanion',self.cfg(v)); self.assertEqual(v.g.plugin_look(r),'off'); self.assertFalse(v.g.plugin_switch(r))
     def test_switch_shared_helper_and_clash(self):
         v=self.app(); self.assertTrue(self.add(v,'REPATCH')if any(r.KEY=='INSTALLP_DESC_REPATCH' for r in v.g.plugins.values()) else True)
-        v.g['__VERSION']='3.65'; self.add(v,'PSP2XMB'); x=self.rec(v,'PSP2XMB'); x.clash=v.lua.table_from(['rtlivearea.suprx']); v.g.plugin_switch(x); self.add(v,'RTLIVEAREA'); a=self.rec(v,'RTLIVEAREA'); v.answer=0; self.assertFalse(v.g.plugin_switch(x)); self.assertEqual(v.g.plugin_look(a),'on')
+        v.g['__VERSION']='3.65'; self.add(v,'PSP2XMB'); x=self.rec(v,'PSP2XMB'); x.clash=v.lua.table_from(['notrophymsg.suprx']); v.g.plugin_switch(x); self.add(v,'NOTROPHYMSG'); a=self.rec(v,'NOTROPHYMSG'); v.answer=0; self.assertFalse(v.g.plugin_switch(x)); self.assertEqual(v.g.plugin_look(a),'on')
         v.answer=1; self.assertTrue(v.g.plugin_switch(x)); self.assertEqual((v.g.plugin_look(x),v.g.plugin_look(a)),('on','idle')); self.assertFalse(v.g.plugin_switch(a,True))
-        os.remove(v.path('ur0:tai/rtlivearea.suprx')); self.assertTrue(v.g.plugin_switch(a)); self.assertEqual((v.g.plugin_look(x),v.g.plugin_look(a)),('off','on'))
+        os.remove(v.path('ur0:tai/notrophymsg.suprx')); self.assertTrue(v.g.plugin_switch(a)); self.assertEqual((v.g.plugin_look(x),v.g.plugin_look(a)),('off','on'))
     def test_every_plugin_switches_and_comes_back(self):
         v=self.app(); bad=[]
         for r in list(v.g.plugins.values()):
@@ -750,7 +746,7 @@ class Look(Base):
         self.assertEqual(v.read('ur0:tai/settingsdeploy.suprx'),'SCE\0test two'); self.assertTrue(os.path.exists(v.path('ur0:data/settingsdeploy/engine.self'))); self.assertIn('ur0:tai/settingsdeploy.suprx',self.cfg(v)); self.assertFalse(v.g.plugin_stale(self.rec(v,'SETTINGSDEPLOY')))
         f['list.txt']=f['list.txt'].replace(b'@t|2|2.0 test 2',b'@t|3|2.0 test 3'); self.serve(v,f); self.assertTrue(v.g.lab_fetch()); self.assertFalse(v.g.lab_fetch()); v.write('ux0:data/AUTOPLUGRT/updates/lab.txt','1'); n=len(v.http); v.g.lab_poll(); self.assertEqual(v.g.lab_has(v.g.lab_list()[1]),2); self.assertEqual(len(v.http),n); self.assertEqual(v.g.lab_fresh(),1)  # only a number: nothing by itself
         c=v.g.ui.cyan; v.play('lab_page()',['','accept','','accept','','cancel','','cancel']); self.assertEqual(v.g.lab_has(v.g.lab_list()[1]),3); self.assertEqual(v.g.ui.cyan,c); self.assertEqual(v.lua.eval('select(2,lab_parts(lab_list()[1]))'),3)
-        self.assertTrue(v.g.lab_remove(v.g.lab_list()[1])); self.assertEqual(v.g.lab_has(v.g.lab_list()[1]),0); self.assertFalse(os.path.exists(v.path('ur0:data/settingsdeploy/engine.self'))); self.assertNotEqual(v.read('ur0:tai/settingsdeploy.suprx'),'SCE\0test two')
+        self.assertTrue(v.g.lab_remove(v.g.lab_list()[1])); self.assertEqual(v.g.lab_has(v.g.lab_list()[1]),0); self.assertNotEqual(v.read('ur0:data/settingsdeploy/engine.self'),'SCE\0engine'); self.assertNotEqual(v.read('ur0:tai/settingsdeploy.suprx'),'SCE\0test two')
         # one bad file: the console is not touched
         w=self.app(); f=self.lab(); f['t/engine.self']=b'SCE\0enginX'; f['t/engine.self']+=b'!'; self.serve(w,f); w.g.lab_fetch(); c=self.cfg(w); self.assertFalse(w.g.lab_install(w.g.lab_list()[1])); self.assertEqual(self.cfg(w),c); self.assertFalse(os.path.exists(w.path('ur0:tai/settingsdeploy.suprx')))
         for bad in('+a|1|0|vs0:app/','+../a|1|0|ur0:tai/','+a|1|0|ur0:tai/../','#KERNEL|ux0:x.skprx'): self.assertTrue(v.g.lab_read('@t|1|1|2026-01-01|||T\n'+bad)[1].bad,bad)
@@ -860,11 +856,11 @@ class Look(Base):
             v.answer=0; v.g.zeppelin_start(); self.assertEqual(any('rtlivearea' in str(m) for m in v.msgs),halt); n=len(v.msgs); v.g.zeppelin_start(); self.assertEqual(len(v.msgs),n)
             v.lua.execute('ui.menu=function(t,f) ITEMS=f() end zeppelin_report()'); red=[x.say for x in v.g.ITEMS.values() if x.say]; self.assertEqual(len(red),2 if halt else 0,red); self.assertFalse([x for x in v.g.ITEMS.values() if x.funct])
     def test_plugins_follow_the_app(self):
-        own=lambda v:(v.read('ur0:tai/rtlivearea.suprx') or '')[:3]
-        v=self.app(BASE+'*main\nur0:tai/rtlivearea.suprx\n*KERNEL\n#ur0:tai/taizeppelin.skprx\n',lang='ITALIAN'); v.write('ur0:tai/rtlivearea.suprx','SCEold'); v.write('ur0:tai/taizeppelin.skprx','SCEold'); before=v.read('ur0:tai/config.txt').count('rtlivearea')
+        own=lambda v:(v.read('ur0:tai/rtexplorer.suprx') or '')[:3]
+        v=self.app(BASE+'*NPXS10015\nur0:tai/rtexplorer.suprx\n*KERNEL\n#ur0:tai/taizeppelin.skprx\n',lang='ITALIAN'); v.write('ur0:tai/rtexplorer.suprx','SCEold'); v.write('ur0:tai/taizeppelin.skprx','SCEold'); before=v.read('ur0:tai/config.txt').count('rtexplorer')
         v.g.plugins_refresh(); size=v.g.asset_size
-        for f in ('rtlivearea.suprx','taizeppelin.skprx'): self.assertEqual(v.g.file_size('ur0:tai/'+f),size('plugins/'+f),f)
-        self.assertTrue(any('Plugin aggiornati' in str(m) for m in v.msgs),v.msgs); self.assertTrue(v.g.change); self.assertIn('#ur0:tai/taizeppelin.skprx',v.read('ur0:tai/config.txt')); self.assertIsNotNone(v.g.tai.find('main','rtlivearea.suprx'))
+        for f in ('rtexplorer.suprx','taizeppelin.skprx'): self.assertEqual(v.g.file_size('ur0:tai/'+f),size('plugins/'+f),f)
+        self.assertTrue(any('Plugin aggiornati' in str(m) for m in v.msgs),v.msgs); self.assertTrue(v.g.change); self.assertIn('#ur0:tai/taizeppelin.skprx',v.read('ur0:tai/config.txt')); self.assertIsNotNone(v.g.tai.find('NPXS10015','rtexplorer.suprx'))
         v.msgs.clear(); v.g.plugins_refresh(); self.assertEqual(v.msgs,[])
         v=self.app(BASE,lang='ITALIAN'); v.g.plugins_refresh(); self.assertEqual(v.msgs,[]); self.assertEqual(v.lua.eval('INI["UPDATE/plugins"]'),v.g.APP_RELEASE)
     def test_new_parts_take_the_place_of_the_old_ones(self):
@@ -916,8 +912,8 @@ class Look(Base):
         v=self.app(); v.answers[base+'index.txt']=b'../../x|2027-01-02|1|a|APP\nlost|2027-01-02|1|a|APP\n'; v.g.news_fetch(); self.assertNotIn('lost',[n.id for n in v.g.news_list().values()])  # a text that cannot be had: the list stays as it was
     def test_first_start(self):
         v=self.app(); APP=v.g.APP_RELEASE; v.first=True; self.assertEqual(v.start(['','accept','','cancel']+['']*20+['cancel']+['']*12+['']),'open'); self.assertEqual(v.lua.eval('INI["LOOK/lab"]'),'0'); self.assertEqual(v.lua.eval('INI["NEWS/'+APP+'"]'),'1')
-        v=self.app(BASE+'ur0:tai/rtlivearea.suprx\n',files=['ur0:tai/rtlivearea.suprx']); n=v.g.hub_count(); v.g.lab_set(False); self.assertLess(v.g.hub_count(),n); names=[p.path for p in v.g.hub_plugins().values() if not p.isgroup]+[m.obj.path for g in v.g.GROUPS.values() for m in g.members.values()]
-        self.assertIn('rtlivearea.suprx',names); self.assertNotIn('vitc.skprx',names); v.g.lab_set(True); self.assertEqual(v.g.hub_count(),n)
+        v=self.app(BASE+'*NPXS10015\nur0:tai/rtexplorer.suprx\n',files=['ur0:tai/rtexplorer.suprx']); n=v.g.hub_count(); v.g.lab_set(False); self.assertLess(v.g.hub_count(),n); names=[p.path for p in v.g.hub_plugins().values() if not p.isgroup]+[m.obj.path for g in v.g.GROUPS.values() for m in g.members.values()]
+        self.assertIn('rtexplorer.suprx',names); self.assertNotIn('vitc.skprx',names); v.g.lab_set(True); self.assertEqual(v.g.hub_count(),n)
     def test_percentage(self):
         v=self.app(); v.lua.execute('P={} local p=screen.print screen.print=function(x,y,t,...) if tostring(t):find(" %%$") then P[#P+1]=t end return p(x,y,t,...) end onNetGetFile(200,50,1) onNetGetFile(0,50,1) onNetGetFile(nil,nil,nil) ui.step(1,4,"a") onNetGetFile(100,50,1) onExtractFiles(10,5,"f",100,100) ui.step() onExtractFiles(0,0,"f",0,0) onAppInstall(3,1,1,"f",10,9)')
         self.assertEqual(list(v.g.P.values()),['25 %','25 %','38 %','50 %','90 %'])
@@ -1132,7 +1128,7 @@ class Storage(Base):
         self.assertNotIn('<h1',t); self.assertNotIn('shields',t); self.assertNotIn('https://q',t); self.assertIn('Uno & **due**',t); self.assertIn('<keep> &amp;',t); self.assertIn('fine',t); self.assertNotIn('\xf0',t)
         self.assertIsNone(f('\n<!DOCTYPE html>\n<html lang="en">'))
         for p in v.g.plugins.values():
-            if p.path in ('taizeppelin.skprx','rtlivearea.suprx'): self.assertIsNone(p.link); self.assertGreaterEqual(len(list(p.shots.values())),2); [self.assertTrue(os.path.exists(os.path.join(os.path.dirname(__file__),'../screenshots',n))) for n in p.shots.values()]
+            if p.path == 'taizeppelin.skprx': self.assertIsNone(p.link); self.assertGreaterEqual(len(list(p.shots.values())),2); [self.assertTrue(os.path.exists(os.path.join(os.path.dirname(__file__),'../screenshots',n))) for n in p.shots.values()]
     def test_ps_button(self):
         """It waits only while config.txt differs from the one found at the start"""
         v=self.app(); v.lua.execute('CONFIG_START=table.concat(tai.raw,"\\n") change=true ReloadConfig=false'); self.assertFalse(v.g.config_touched()); v.lua.execute('tai.put("main","ur0:tai/x.suprx")'); self.assertTrue(v.g.config_touched()); v.lua.execute('change=false'); self.assertFalse(v.g.config_touched())

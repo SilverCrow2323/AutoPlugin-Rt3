@@ -67,9 +67,8 @@ GROUPS = {
 	{ key = "FRUITPEEL", sec = "RT_GS_LOCKLOOK" }, { key = "STARTSCREENMUSIC", sec = "RT_GS_LOCKLOOK" },
 } },
 { id = "LIVEAREA", name = "RT_GN_LIVEAREA", cat = "HOME", topic = true, items = {
-	{ key = "RTLIVEAREA", x = "a", sec = "RT_GS_OTHERHOME" }, { key = "PSP2XMB", x = "a", sec = "RT_GS_OTHERHOME" }, { key = "LIVEAREANOCONFIRMATION", sec = "RT_GS_LAMORE" },
-	{ key = "LIVEAREANOLIMITS", sec = "RT_GS_LAMORE" }, { key = "LIVEAREASEARCH", sec = "RT_GS_LAMORE" }, { key = "RETURNTOLAUNCHER", sec = "RT_GS_LAMORE" },
-	{ key = "HOMEBREWUPDATE", sec = "RT_GS_LAMORE" },
+	{ key = "PSP2XMB", sec = "RT_GS_OTHERHOME" }, { key = "LIVEAREANOCONFIRMATION", sec = "RT_GS_LAMORE" }, { key = "LIVEAREANOLIMITS", sec = "RT_GS_LAMORE" },
+	{ key = "LIVEAREASEARCH", sec = "RT_GS_LAMORE" }, { key = "RETURNTOLAUNCHER", sec = "RT_GS_LAMORE" }, { key = "HOMEBREWUPDATE", sec = "RT_GS_LAMORE" },
 } },
 { id = "LOOKS", name = "RT_GN_LOOKS", cat = "HOME", topic = true, items = {
 	{ key = "ENGRAM" }, { key = "VTATHEME" }, { key = "WAVE" },

@@ -9,6 +9,15 @@ Made and tested on a PS Vita 1000 (OLED), firmware 3.65 Ensō, with SD2Vita. **S
 
 Same app, same Title ID `RTAP00001`: one replaces the other. [User guide](https://github.com/SilverCrow2323/AutoPlugin-Rt3/blob/master/docs/GUIDE.md) · [Guida in italiano](https://github.com/SilverCrow2323/AutoPlugin-Rt3/blob/master/docs/GUIDA.it.md)
 
+## New in 3.4.0
+
+- Pages open from the point you chose and close on it. The home page comes in piece by piece. Settings can turn it all off.
+- START in the plugin catalogue: view, order, what to show, trials, older ones, all in one window.
+- Before the restart: what to hold if the Vita does not start, with the buttons drawn. L, Tai Zeppelin with your own keys, Sony's recovery menu.
+- Restart: the app now stays still until the console restarts. On some it only turned off.
+- RtLiveArea has been withdrawn: icons and quick panel did not work well. The app offers to take it off.
+- With the DEV mark: SettingsDeploy 2.0 beta and the test build of Codi on Vita, not confirmed on a console yet. If you have the finished SettingsDeploy, you are asked first.
+
 ## New in 3.3.0
 
 - SELECT opens the quick panel from any page: the six places, VitaShell, PKGj and the apps you add, the console and what you changed in this session.
@@ -91,7 +100,6 @@ Same app, same Title ID `RTAP00001`: one replaces the other. [User guide](https:
 - The report of the last start is only for reading. Plugins are turned on and off in the plugin manager.
 - When the app updates itself, the installed plugins follow by themselves. Those turned off stay off.
 - The report of the last start says when the Vita stopped after the last plugin, and which ones to look at.
-- **RtLiveArea 2.2.1**. The pictures are given to the console in the only way it accepts on 3.65: no more white squares, and widgets and Quick Panel, which use the same pictures, should no longer stop it. The icons in the Vita's Settings are smaller files, made like Sony's.
 - **Tai Zeppelin 2.0.1**. It looks at the screen after the last plugin has loaded: if the picture never changes, the log says that the start stopped there.
 
 ## New in 3.1
@@ -103,12 +111,10 @@ Same app, same Title ID `RTAP00001`: one replaces the other. [User guide](https:
 - VPN: without a profile, a QR code opens the guide to make one for free.
 - **Tai Zeppelin 2.0**. Hold Square for the graphic menu or R + Square for the text one while the Vita starts. In Options, or in AutoPlugin, choose other buttons or turn one of the two off. File manager before the plugins load: copy, move, rename, delete, new folder, read a text. Left and right skip a page in every list. Memory and SD does what EmergencyMount did: the memories as a USB drive on the PC. It also checks an SD card that the Vita wants to format, and can keep it as ux0: at every start. The report of every start, TAI ZEPPELIN FRONTBERICHT, has day and hour, a number, the hour to the second and the path of each plugin, and the reason under those that failed. It looks for plugins that should not be together. henkaku can no longer be turned off by mistake.
 - **SettingsDeploy 1.1**. The entries said that VitaDeploy was missing even when it was installed: Settings is not allowed to look into the folder of an app. Now the kernel looks. The kernel parts of VitaDeploy, by SKGleba, come with the plugin: SD2Vita on grw0:, battery, volume limit and formatting work without the app. Another firmware, App Downloader and internal memory card still open it. File Manager opens VitaShell. When something does not work the message has the number that the console gave.
-- **RtLiveArea 2.2.0** (beta). The pictures of the applications are drawn in another way, the one that the other home plugins use, and Preferences says how many are ready. In the Vita's Settings the options are in sections, each with its icon: Change Layout, LiveArea Widgets, Quick Panel, System Applications, Vita Discover, Preferences. In Preferences each part turns on and off. Widgets on the Vita's own home screen: clock, day, battery or free space, one for each corner. The Quick Panel follows the finger: drag it down from the top edge, back up to close it. While you hold PS there are also three switches: layouts, widgets, hidden applications. Hidden applications leave no hole: the other bubbles of the page move up. No folder is needed.
 - Downloads of the app and those behind it no longer run together, and closing waits for them: a freeze could come from there. If the app stands still, the diary says in which page at the next start.
 - **Kodi for Vita** has a wide box at the top of the apps. Before it installs, a notice says that its many files can take a while.
 - **VitaTuner Installer** is among the apps: the author has taken the files of the plugin off GitHub, so the plugin's own entry now offers his installer. **FileManager** 1.04 test installs directly, from Brewology.
 - **EmergencyMount** is under Memory: Tai Zeppelin does its work.
-- **RtLiveArea 2.1.1** (beta): **news sources of your own** are added in the Vita's Settings, *Home Screen > Vita Discover*, with the system's keyboard, six at most. The 14 that were there stay. A new source is downloaded the next time this app is open.
 - **Rt:Newsletter** opens from the main page with Triangle, and from *Settings & About*, the new name of *Settings*.
 - **Config & boot** is now part of *Vita plugins*, in sections. L and R jump from one to the next.
 - **A new start**: the LiveArea and the first picture show the original AutoPlugin screen; then its word stays exactly where it is and the new screen opens around it, with the SPDW symbol and the SPDW Factory mark.
@@ -118,9 +124,7 @@ Same app, same Title ID `RTAP00001`: one replaces the other. [User guide](https:
 - **Fonts**: every line is written in the font it is about, with a sample.
 - This app, the plugins and the applications are updated by hand one at a time.
 - *Vita plugins* and *Rt:Vita Toolset* in a clearer order.
-- **RtLiveArea 2.1.0** (beta) is set only from the Vita's own Settings. Its page in this app, which could stop the app, is gone.
 - *Home Screen > Downloads*, in Settings: the **news and the descriptions of the games** download by themselves in the background while this app is open, or at once when asked there.
-- **PSP2XMB** is no longer a style of RtLiveArea. It stays in the plugin list, on its own. Who used it as a style goes back to the Vita's own home screen.
 - **VitaTuner** 0.46.2, with all its 24 files: clocks that follow the game, frame rate and graphs. Tried on a PS Vita 1000 (OLED), 3.65 Ensō.
 - **Guides & know-how** in *Settings & About*: where to begin, config.txt, the memories, a Vita that does not start, plugins that do not get along, files. In English and Italian for now.
 - **Automatic repairs** of the config files now say what was wrong, line by line. The whole list stays in `ux0:data/AUTOPLUGRT/repairs.txt`.
@@ -137,7 +141,6 @@ Same app, same Title ID `RTAP00001`: one replaces the other. [User guide](https:
 - **Rt:Vita Toolset** is the new name of *Vita tools*.
 - **What is experimental**: at the first start the app asks whether to show it. It can be changed in *Settings*. What is installed always shows.
 - **Windows**: messages and questions have windows of our own, where long texts get smaller or scroll. The engine's let them out.
-- **RtLiveArea 2.0.1** (beta): the styles are drawn on a page of their own, as psp2xmb by originalflava does, and the Vita's bubbles are only put away while it is there. More room for icons. The new page has only passed the tests on a PC and on an emulated CPU. If it cannot be opened, the way of 1.4 comes back by itself. For folders, and to move or delete apps, choose *Original*.
 - **The App Workshop** is the new name of *Apps & installers*, in *Rt:Vita Toolset*.
 - **PSVita Alive Store** by VegettoSan among the apps.
 - **SettingsDeploy** and **Tai Zeppelin** work on a PS Vita 1000 (OLED), 3.65 Ensō. The guide says what to check when SettingsDeploy's entry is not there.
@@ -148,27 +151,20 @@ Same app, same Title ID `RTAP00001`: one replaces the other. [User guide](https:
 - **Updates**: when one cannot be put in place, the package stays in `ux0:data/`, ready to install with VitaShell.
 - **VPN for the whole Vita**: *Vita Turbo VPN* by juanjsebgarcia (experimental) among the plugins, with its switch in *Settings > Network*. *Vita tools > VPN* chooses the `.conf` profile and says what is wrong in it, so the plugin's own app is not needed.
 - New among the apps: Adrenaline Bubble Manager, VITAident, and the two that this app comes from: AutoPlugin II 2.20 and the first AutoPlugin 4.21.
-- **RtLiveArea 1.4**, simpler: one list, *LiveArea Style*, with Android, VitaFlix, PSVBBN, **OSDPS2** (after the PS2's menu: Browser, memory cards, disks), **PSP2XMB** and **Custom LiveArea**, an app of yours in place of the home screen. Only the page of the style in use has its options. The Custom style of 1.3 is gone.
-- Each style of RtLiveArea has a **start animation and sound**. Cut texts, shifted pictures in the panel and bubbles that could not be selected are fixed.
 - **SettingsDeploy**, a new plugin: the menu of VitaDeploy inside the Vita's Settings, with Install HENkaku.
 - New among the apps: VitaDeploy, Emu4Vita++.
 - **Details of a plugin**: the *Guide* button is gone, there and in the menu of the plugin. The guide was already on that page.
 - *Vita Discover*: fourteen sources, Italian ones too, each on or off in *Theme & Background > Home Screen*. AutoPlugin can download news and descriptions when the Vita cannot.
 - **Care of the console** (*Vita tools*): battery and memories; useless files (crashes, logs, empty folders, archives that are there twice); start blocks, the files left by a start that went wrong. `VitaShade.pending`, which stops the Vita at the logo, is taken away by itself when AutoPlugin opens.
 - **Information of a plugin**: a coloured sheet with state, version, sections, firmware and restart, and of the author's page only how to use it.
-- Tai Zeppelin and RtLiveArea also have releases of their own.
 - **PS button**: it works again. It waits only while config.txt is really different from the one found at the start.
 - **PSP2XMB** is installed whole: `psp2xmb.rco`, the file with its pages, was missing. Who already has it: open it and choose *Install again*.
-- **Information of a plugin**: pages written for the web are cleaned of HTML, badges and signs the font does not have. RtLiveArea and Tai Zeppelin show their guide, in the language of the app, with preview pictures.
 - **Snow and backgrounds.** The snow draws 30 small pictures instead of 100 circles, so it weighs much less. Six animated backgrounds (specks of light, stars, puzzle pieces, scanner, wave, none), now behind every page and in every look: *Settings > Animated background*.
 - **Windows**: they open from the row they belong to, with the title going to its place, and close the same way. Menus unroll over the page instead of hiding it. The time is fixed, also when the page behind is heavy.
 - **Text stays inside**: every text knows the window it is in and gets smaller, then shorter, before it can go out of it.
 - **Sounds** for the buttons, short and soft, off until you turn them on: *Settings > Sounds*.
 - **Official Apps Revived**: a group of its own in the plugins for games, with YTRevive (YouTube), LiveSky (LiveTweet) and reSkype. The app is found by its name in every region.
 - **Updates**: when one fails the message says why. Beta 10 cannot update by itself to 3.x: install this version once by hand.
-- **RtLiveArea**, a new plugin (experimental, firmware 3.65). It changes the home screen from the Vita's own Settings, *Theme & Background > Home Screen*.
-- *With Engram*: the two go together. RtLiveArea decides where the icons are, Engram moves them; RtLiveArea's own animations are gone.
-- *Quick panel* from the top of the home screen, and over the quick menu in games: brightness, volume, music, stay awake, torch, six apps, standby, restart. It takes the place of **VitaShade**, which is no longer in the list: installing RtLiveArea takes its lines out of config.txt.
 - *Vita Discover*: a page of news from RSS and Atom sources, the ready ones or your own.
 - *Theme & Background > Official Applications*: Sony's apps with their icons, to open or to hide from the home screen.
 - **Adrenaline**: both the last official one (7, TheFloW) and isage's 8, with Epinephrine or ARK; **FasterARK** to put ARK in it. *Vita tools > 661.PBP for Adrenaline* downloads the PSP firmware when Adrenaline's own download fails.
@@ -190,7 +186,6 @@ Same app, same Title ID `RTAP00001`: one replaces the other. [User guide](https:
 - Everything you have to wait for has the same box, with a percentage when it can be known and a moving light when it cannot.
 - Boxes and menus take the size of their text, in every language and text size, and long menus scroll.
 
-RtLiveArea 1.0 has run on a real Vita, what is new since then hasn't yet: keep a copy of `config.txt` on a PC, and hold L at start if something goes wrong.
 
 ## From beta 9
 

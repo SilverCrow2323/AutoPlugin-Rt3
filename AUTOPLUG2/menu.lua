@@ -40,10 +40,11 @@ function menu_gral()
 			if not ok then
 				if err != JUMP then error(err,0) end
 				ui.still, ui.main, ui.unsaved, __file = nil, false, nil, ""
+				ui.open_forget()
 				ui.step()
 				buttons.interval(10,6)
 				sel = JUMP.go
-				page = function () PLACES[sel].funct() end
+				page = function () ui.open({ x = 330, y = 230, w = 300, h = 60, paint = ui.back },PLACES[sel].funct) end
 			end
 		end
 		if not quiet then look() end
@@ -54,26 +55,21 @@ function menu_gral()
 	-- The back button asks to close only on a home that has been there for a while: whoever presses it more than
 	-- once to leave a page has not asked to leave the app
 	local calm, refreshed = 45, false
-	while true do
-		power.tick(0)
-		-- the quick panel answers here too, and here it has nothing to leave
-		local before = sel
-		run(ui.read,true)
-		if sel != before then look() calm = 45 end
-		if calm > 0 then calm -= 1 end
-
+	-- Everything of the page but its buttons: also what is behind a page that opens or closes
+	local nw = 300
+	home_enter()
+	local function scene()
 		ui.home_header()
 
 		local news = tonumber(cont_global:get())
 		state.news = news
-		local home = home_now()
-		home.paint(sel, state, function (i, x, y, w, h)
+		home_now().paint(sel, state, function (i, x, y, w, h)
 			input.spot(x,y,w,h,function () if i == sel then input.press("accept") else sel = i end end)
 		end)
 
 		-- the news, on triangle
 		local unread = news_unread()
-		local nw = screen.textwidth("Rt:Newsletter",ui.fit(0.9))+54+(unread > 0 and 34 or 0)
+		nw = screen.textwidth("Rt:Newsletter",ui.fit(0.9))+54+(unread > 0 and 34 or 0)
 		draw.fillrect(940-nw,466,nw,34,ui.panel)
 		draw.rect(940-nw,466,nw,34,unread > 0 and ui.magenta or ui.line)
 		if buttonskey then buttonskey:blitsprite(952-nw,473,__TRIANGLE) end
@@ -96,6 +92,18 @@ function menu_gral()
 		-- the tiles say what they hold: here only what needs a look
 		if fights > 0 then screen.print(24,474,T("RT_CK_FOUND",fights),ui.fit(0.9),ui.red,0x0,__ALEFT,rest)
 		elseif news > 0 then screen.print(24,474,T("MENU_PSVITA_CHECK_ONLINE_PLUGINS").."  +"..news,ui.fit(0.9),ui.magenta,0x0,__ALEFT,rest) end
+	end
+	while true do
+		power.tick(0)
+		-- the quick panel answers here too, and here it has nothing to leave
+		local before = sel
+		run(ui.read,true)
+		if sel != before then look() calm = 45 end
+		if calm > 0 then calm -= 1 end
+
+		local home, news = home_now(), tonumber(cont_global:get())
+		home_tick()
+		scene()
 		ui.footer({ {saccept,T("RT_OPEN")}, {scancel,T("STRING_CLOSE")} })
 		lab_paint()
 		screen.flip()
@@ -119,18 +127,18 @@ function menu_gral()
 		sel = home.move(sel)
 		if buttons.accept then
 			local x, y, w, h = home.rect(sel)
-			run(function () PLACES[sel].funct({ x = x, y = y, w = w, h = h, paint = ui.back }) end)
+			run(function () ui.open({ x = x, y = y, w = w, h = h, paint = scene },PLACES[sel].funct) end)
 			calm = 45
 		end
 		if buttons.released.triangle then
-			run(function () news_page({ x = 940-nw, y = 466, w = nw, h = 34, paint = ui.back }) end)
+			run(function () news_page({ x = 940-nw, y = 466, w = nw, h = 34, paint = scene }) end)
 			calm = 45
 		elseif ui.cancel() and calm == 0 then
 			if os.message(T("STRING_CLOSE").."?",1) == 1 then exit_bye_bye() end
 			calm = 45
 		end
 		if buttons.released.r and lab_open() then
-			run(function () lab_page({ x = 640, y = 466, w = 300, h = 34, paint = ui.back }) end)
+			run(function () lab_page({ x = 640, y = 466, w = 300, h = 34, paint = scene }) end)
 			calm = 45
 		end
 		vol_mp3()

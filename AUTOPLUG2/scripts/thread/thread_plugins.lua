@@ -86,6 +86,4 @@ if wlan.isconnected() then pcall(function ()
 	dofile("scripts/extras/lab.lua")
 	if lab_fetch() then said("lab.txt") end
 end) end
--- news and descriptions for RtLiveArea, as its page in the Vita's Settings says
-if wlan.isconnected() then pcall(function () dofile("scripts/psvita/livearea.lua") livearea_auto() end) end
 step("end")

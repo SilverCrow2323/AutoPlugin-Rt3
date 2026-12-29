@@ -99,7 +99,7 @@ function report_text()
 		fights = "errors "..tostring(c.errors)..", conflicts "..tostring(c.conflicts)
 	end)
 	out = out..section("CHECK",fights)
-	local paths = { tai.path or "ur0:tai/config.txt", "ur0:tai/boot_config.txt", "ur0:tai/storage_config.txt", "ur0:data/rtlivearea/config.txt", "ur0:data/rtlivearea/log.txt", "ur0:data/settingsdeploy/log.txt", "ur0:data/rtexplorer/log.txt", LOG }
+	local paths = { tai.path or "ur0:tai/config.txt", "ur0:tai/boot_config.txt", "ur0:tai/storage_config.txt", "ur0:data/settingsdeploy/log.txt", "ur0:data/rtexplorer/log.txt", LOG }
 	for i=1, #paths do
 		local text = files.exists(paths[i]) and read_all(paths[i])
 		if text then out = out..section(paths[i],text:gsub("\r",""):sub(-24576)) end

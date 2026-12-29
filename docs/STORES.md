@@ -20,9 +20,9 @@ Installs, updates and repairs the plugins of your PS Vita from one app, with a c
 - Backup and profiles of config.txt, and an undo for updates
 - SD2Vita, screen and speed, boot animations and sounds, Quick Menu
 - Apps, saves and useless files, in 11 languages
-- Tai Zeppelin, RtLiveArea, SettingsDeploy and Esplora Risorse are in the plugin list
+- Tai Zeppelin, SettingsDeploy and Esplora Risorse are in the plugin list
 
-Based on AutoPlugin II by theheroGAC and ONElua (CC BY-SA 4.0). Used on a PS Vita 1000 (OLED) with firmware 3.65 Ensō. Still in development: what is new in 3.3.0 has only passed tests on a PC. Written with the help of AI.
+Based on AutoPlugin II by theheroGAC and ONElua (CC BY-SA 4.0). Used on a PS Vita 1000 (OLED) with firmware 3.65 Ensō. Still in development: what is new in 3.4.0 has only passed tests on a PC. Written with the help of AI.
 
 ## Tai Zeppelin
 
@@ -42,24 +42,6 @@ A recovery menu that opens before the other plugins, so the Vita can start even 
 
 Used on a PS Vita 1000 (OLED) with firmware 3.65 Ensō. Still in development: what is new in 2.0.1 has only passed tests on a PC. Written with the help of AI.
 
-## RtLiveArea
-
-Another home screen for the PS Vita, in the style of Android, VitaFlix, PSVBBN or OSDPS2, with widgets and a quick panel. Beta.
-
-# How to use it
-- Open the Vita's Settings > Theme & Background > Home Screen and choose a style: no restart needed
-- On the home screen, SELECT + right or left goes to the next or previous style
-- SELECT + down, or a finger down from the top edge, opens the quick panel. In a game hold PS, then press SELECT
-- SELECT + up opens the news
-- To go back to Sony's home screen, choose Original
-
-# What it does
-- Widgets on Sony's own home screen too: clock, day, battery or free space
-- Custom LiveArea: an app of yours in place of the home screen. Hold L on the way back for Sony's
-- Hidden applications that leave no hole
-
-Used on a PS Vita 1000 (OLED) with firmware 3.65 Ensō. Still in development: what is new in 2.2.1 has only passed tests on a PC. Written with the help of AI.
-
 ## SettingsDeploy
 
 The menu of VitaDeploy, by SKGleba, inside the Vita's own Settings. Experimental.
@@ -74,4 +56,4 @@ The menu of VitaDeploy, by SKGleba, inside the Vita's own Settings. Experimental
 - Another firmware, App Downloader and internal memory card open VitaDeploy, which has to be installed
 - File Manager opens VitaShell, and Install HENkaku opens the browser at jailbreak.psp2.dev
 
-Used on a PS Vita 1000 (OLED) with firmware 3.65 Ensō. Still in development: what is new in 1.1 has only passed tests on a PC. Written with the help of AI.
+Used on a PS Vita 1000 (OLED) with firmware 3.65 Ensō. Still in development: what is new in 2.0 beta has only passed tests on a PC. Written with the help of AI.

@@ -26,12 +26,7 @@ CREDITS = {
 	{ name = "teakhanirons", role = "EmergencyMount", link = "https://github.com/teakhanirons" },
 	{ name = "Electry", role = "VitaGrafix", link = "https://github.com/Electry" },
 	{ name = "Rinnegatamante", role = "VitaDB", link = "https://github.com/Rinnegatamante" },
-} },
-{ head = "RtLiveArea", people = {
 	{ name = "badmanwazzy37", role = "Engram, Tweaks Reborn", link = "https://github.com/chazzarchibald-ops/engram-vita" },
-	{ name = "mattkje", role = "mkd-ps5shell", link = "https://github.com/mattkje/mkd-ps5shell" },
-	{ name = "devnoname120", role = "LiveArea Search", link = "https://github.com/devnoname120" },
-	{ name = "ToastedFrog2", role = "VitaShade", link = "https://github.com/ToastedFrog2" },
 } },
 { head = "RT_CR_WORDS", people = {
 	{ name = "HAM, NanospeedGamer, gvaldebenit", role = "Español", link = "https://github.com/ONElua/AutoPlugin2" },

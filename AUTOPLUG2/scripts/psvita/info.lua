@@ -428,6 +428,85 @@ local function update_document_scroll(scroll_y, max_scroll)
     return scroll_y
 end
 
+-- The options of a page, over it: what each one is set to is on its right and left and right change it.
+-- rows(): { text, desc, value, step(way) } or { text, desc, on, funct } or { text, desc, value, funct, leave = true }, that closes it
+function options_window(title, rows, behind)
+	local list, sel = rows(), 1
+	local W, STEP, HEAD = 760, 42, 50
+	local before = ui.still
+	local x, w = 480-W/2, W
+	local function size() STEP = math.min(42,math.floor(400/#list)) local h = HEAD+#list*STEP+70 return math.max(6,272-h/2), h end
+	local y, h = size()
+	ui.still = true
+	local function under()
+		behind()
+		draw.fillrect(0,0,960,544,color.new(0,0,0,130))
+	end
+	ui.unroll(x,y,w,h,under)
+	buttons.interval(10,6)
+	local light = nil
+	while true do
+		ui.press()
+		under()
+		input.cover()
+		y, h = size()
+		ui.window(x,y,w,h)
+		draw.fillrect(x,y,w,38,ui.sel)
+		draw.fillrect(x,y,5,38,ui.magenta)
+		if ui.small then ui.small:blitsprite(x+14,y+5,ICON.options) end
+		screen.print(x+52,y+10,title,1.0,ui.cyan,0x0,__ALEFT,w-70)
+		-- the light runs to the chosen row
+		local to = y+HEAD+(sel-1)*STEP
+		light = ui.anim and light and light+(to-light)*0.4 or to
+		if math.abs(to-light) < 1 then light = to end
+		draw.fillrect(x+10,math.floor(light),w-20,STEP-4,ui.sel)
+		draw.fillrect(x+10,math.floor(light),3,STEP-4,ui.cyan)
+		for i=1, #list do
+			local it, ry, on = list[i], y+HEAD+(i-1)*STEP, i == sel
+			input.row(x+10,ry,w-20,STEP-4,on)
+			if ui.small and it.icon then ui.small:blitsprite(x+20,ry+math.floor((STEP-32)/2),it.icon,on and 255 or 180) end
+			local room = it.on != nil and 80 or it.step and 330 or it.value and 260 or 0
+			local name = it.text..(it.step and ":" or "")
+			screen.print(x+58,ry+math.floor((STEP-4)/2)-8,name,ui.fit_width(name,ui.fit(1.0),w-90-room),on and ui.text or ui.dim,0x0,__ALEFT,w-90-room)
+			if it.on != nil then ui.switch(x+w-24,ry+math.floor((STEP-4)/2),it.on)
+			elseif it.step then
+				if on then
+					screen.print(x+w-330,ry+math.floor((STEP-4)/2)-8,"<",0.95,ui.magenta,0x0,__ALEFT)
+					screen.print(x+w-24,ry+math.floor((STEP-4)/2)-8,">",0.95,ui.magenta,0x0,__ARIGHT)
+				end
+				screen.print(x+w-177,ry+math.floor((STEP-4)/2)-8,it.value,ui.fit_width(it.value,0.95,270),ui.cyan,0x0,__ACENTER,276)
+			elseif it.value then screen.print(x+w-24,ry+math.floor((STEP-4)/2)-8,it.value,0.9,ui.cyan,0x0,__ARIGHT,240) end
+		end
+		local now = list[sel]
+		draw.fillrect(x+16,y+h-62,w-32,1,ui.line)
+		if now.desc then
+			local line = tostring(now.desc)
+			screen.print(480,y+h-56,line,ui.fit_width(line,0.75,w-40),ui.dim,0x0,__ACENTER,w-36)
+		end
+		ui.buttons(y+h-36,30,{ {saccept,T((now.step or now.on != nil) and "RT_CHANGE" or "RT_OPEN")}, {scancel,"OK"} })
+		screen.flip()
+		if ui.up() then sel = (sel-2) % #list + 1 end
+		if ui.down() then sel = sel % #list + 1 end
+		local way = buttons.released.left and -1 or buttons.released.right and 1 or 0
+		now = list[sel]
+		local gone = false
+		if way != 0 and now.step then now.step(way) list = rows()
+		elseif way != 0 and now.on != nil and now.on != (way == 1) then now.funct() list = rows()
+		elseif buttons.accept then
+			if now.step then now.step(1) elseif now.leave then gone = true else now.funct() end
+			list = rows()
+		end
+		if ui.cancel() or gone then
+			ui.unroll(x,y,w,h,under,true)
+			ui.still = before
+			buttons.interval(10,6)
+			if gone then now.funct() end
+			return
+		end
+		vol_mp3()
+	end
+end
+
 -- Small list over the current screen. behind: draws what is under it. Returns the index chosen, or nil.
 function popup_menu(title, items, behind)
 	-- as wide as the longest text needs, and a list that scrolls when it is taller than the screen

@@ -198,6 +198,7 @@ function ui.load()
 	motion.set(ini.read(__PATH_INI,"LOOK","motion",ini.read(__PATH_INI,"LOOK","wave","1") == "1" and "dots" or "off"))
 	sfx.set(tonumber(ini.read(__PATH_INI,"LOOK","sfx","0")) or 0)
 	ui.apply(ini.read(__PATH_INI,"LOOK","theme","rt"))
+	ui.anim = ini.read(__PATH_INI,"LOOK","anim","1") == "1"
 end
 
 function ui.back()
@@ -238,6 +239,7 @@ end
 
 function ui.header(title, right)
 	if rt_trail then rt_trail(title) end
+	ui.opened(title)
 	ui.back()
 	ui.bar(44)
 	local rw = right and math.min(screen.textwidth(right,0.85),420) or 0
@@ -613,7 +615,9 @@ end
 
 -- Runs f(t) with t from 0 to 1, fast at first and then slower. The time counts, not the frames: a heavy page
 -- behind makes fewer steps, not a longer wait
+ui.anim = ini.read(__PATH_INI,"LOOK","anim","1") == "1"
 local function glide(ms, f)
+	if not ui.anim then return end
 	local start, most = os.clock(), math.ceil(ms/16)
 	for i=1, most do
 		local t = math.min(1,math.max(i/most,(os.clock()-start)*1000/ms))
@@ -626,7 +630,31 @@ end
 
 -- A page that opens from the row it was chosen on, and closes on it. from: { x, y, w, h, paint = what is behind }
 -- to: where the window ends up, the whole screen when it is not said; tx, ty, ts: where its title is and how large
+-- Every page chosen from another one opens from there, also those that know nothing about it: ui.open keeps where, and
+-- the first header the page draws starts the movement. A page with a window of its own (ui.zoom) does it by itself
+local opening, muted = nil, false
+function ui.open(from, page)
+	local before, paint = opening, from.paint
+	local mine = { from = { x = from.x, y = from.y, w = from.w, h = from.h, paint = function ()
+		local was = muted
+		muted = true
+		paint()
+		muted = was
+	end } }
+	opening = mine
+	page(mine.from)
+	opening = before
+	if mine.title then ui.zoom(mine.from,mine.title,true) end
+end
+function ui.opened(title)
+	if not opening or opening.done or muted then return end
+	opening.done, opening.title = true, title
+	ui.zoom(opening.from,title)
+end
+function ui.open_forget() opening, muted = nil, false end	-- a page left by the quick panel does not come back to who opened it
+
 function ui.zoom(from, title, closing, to)
+	if opening and not closing then opening.done = true end
 	to = to or { x = 0, y = 0, w = 960, h = 544, tx = 22, ty = 13 }
 	local tx, ty, ts = to.tx or to.x+20, to.ty or to.y+14, to.ts or 1.0
 	glide(closing and 130 or 190, function (t)
@@ -906,7 +934,8 @@ function ui.menu(title, items, opts)
 			list[scroll.sel].step(1)
 			list = build()
 		elseif buttons.accept and list[scroll.sel] and list[scroll.sel].funct then
-			list[scroll.sel].funct(list[scroll.sel], { x = 20, y = 58+(scroll.sel-scroll.ini)*ROW, w = 920, h = ROW-4, paint = paint })
+			local it = list[scroll.sel]
+			ui.open({ x = 20, y = 58+(scroll.sel-scroll.ini)*ROW, w = 920, h = ROW-4, paint = paint },function (from) it.funct(it,from) end)
 			local sel, ini, lim = scroll.sel, scroll.ini, scroll.lim
 			list = build()
 			scroll = newScroll(list,limit)

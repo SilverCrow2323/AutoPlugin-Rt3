@@ -6,7 +6,7 @@ Uno per compito: la causa più comune dei blocchi.
 | Velocità e fps | VitaTuner, PSVshellPlus, PSVshell, LOLIcon |
 | Colori dello schermo | Vitabright, VitaFlux, VitaWarm, VitaDisplayCalibration |
 | microSD | YAMT, StorageMgr |
-| Aspetto della home | RtLiveArea, vtatheme, psp2xmb |
+| Aspetto della home | vtatheme, psp2xmb |
 | File via Wi-Fi | ftpeverywhere, vitacompanion |
 
 Quando ne installi uno, l'app ti dice quali altri sostituirebbe. Quelli già nei tuoi file sono in *Plugin > Errori e conflitti*.

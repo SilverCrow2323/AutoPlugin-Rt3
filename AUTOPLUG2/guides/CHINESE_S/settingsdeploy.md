@@ -1,26 +1,23 @@
-# SettingsDeploy 1.1
+# SettingsDeploy 2.0 beta
 
 ## 用途
 
-把 VitaDeploy（SKGleba 制作）的菜单放进 Vita 设置的最后一项：**VitaDeploy**。
+位于 Vita 设置中 HENkaku 设置正下方的主机准备页面，基于 SKGleba 的 VitaDeploy。
 
 ## 用法
 
-- **Install HENkaku** 用浏览器打开 jailbreak.psp2.dev
-- **File Manager**、**Install a Different OS**、**App Downloader**：由 VitaDeploy 打开并完成
-- **Miscellaneous**：把 SD2Vita 挂到 grw0:、格式化、内置记忆卡、电池、音量限制、演示模式
+- 打开 *我知道自己在做什么*：在此之前工具为灰色
+- **应用**和**推荐插件**：勾选后由 AutoPlugin 下载、检查并安装
+- **工具**：grw0: 上的 SD2Vita、电池、音量限制、演示模式、格式化
 
-## 1.1
+## 2.0 beta
 
-- 以前即使已安装也提示缺少 VitaDeploy：设置无法查看应用文件夹。现在由内核查看。
-- 插件自带 SKGleba 的 VitaDeploy 内核部分：grw0: 上的 SD2Vita、电池、音量限制和格式化无需应用。其他固件、App Downloader 和内置存储卡仍会打开应用。
-- File Manager 打开 VitaShell。出错时消息中会带有主机给出的编号。
-
-在 PS Vita 1000（OLED）3.65 Ensō 上开发并测试。仍在开发中：本版新内容尚未在主机上验证。若 Vita 无法启动，请按住 L 开机。
+- 自带引擎：使用工具不再需要 VitaDeploy 应用
+- 固件页面可以打开，但尚不能安装
 
 ## 注意
 
-插件自带 SKGleba 的 VitaDeploy 内核部分：grw0: 上的 SD2Vita、电池、音量限制和格式化无需应用。其他固件、App Downloader 和内置存储卡仍会打开应用。带 **!** 的选项可能清除存储或更换固件，只有打开 *I Know What I Am Doing* 后才有效。已在 PS Vita 1000 (OLED), 3.65 Ensō 上测试，运行正常。没有出现该选项时：检查 config.txt 中的两行，然后重启 Vita。
+仍在测试中：仅供愿意协助测试的人使用。格式化会真正清除，电池选项也会真正生效：切勿用于需要的存储。若无法启动，请按住 L 开机。
 
 ## 文件
 

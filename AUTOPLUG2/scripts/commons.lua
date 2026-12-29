@@ -81,9 +81,24 @@ function exit_bye_bye()
 
 	if change then
 		os.delay(250)
-		os.dialog(T("RT_WARN_3"), LANGUAGE["STRING_PSVITA_RESTART"])
+		-- how to get out of a start that does not end, said while it can still be read
+		local ok, now = true, true
+		if restart_page then ok, now = pcall(restart_page) end
+		if not restart_page or not ok then
+			rt_log("ERROR restart_page "..tostring(now))
+			os.dialog(T("RT_WARN_3"), LANGUAGE["STRING_PSVITA_RESTART"])
+			now = true
+		end
 		buttons.homepopup(1)
-		power.restart()
+		if now then
+			-- the console closes the apps by itself while it goes down: one that leaves in the middle of it may be why
+			-- some only turned off. So this one asks and then stays here, doing nothing
+			if ui and ui.wait then for i=1, 2 do ui.back() ui.wait(T("RT_RS_GOING"),T("RT_RS_GOING_D")) screen.flip() end end
+			os.delay(400)
+			power.restart()
+			os.delay(15000)
+			os.message(T("RT_RS_HAND"))
+		end
 	end
 
 	os.delay(250)

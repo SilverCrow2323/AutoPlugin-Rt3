@@ -144,19 +144,18 @@ end
 function quickmenu_editor()
 	ui.menu(T("RT_QUICKMENU"), function ()
 		local items = {}
-		local kinds = { "INSTALLP_DESC_QUICKMENU", "INSTALLP_DESC_QUICKMENUREBORN", "INSTALLP_DESC_QUICKMENUMINUS", "INSTALLP_DESC_RTLIVEAREA" }
+		local kinds = { "INSTALLP_DESC_QUICKMENU", "INSTALLP_DESC_QUICKMENUREBORN", "INSTALLP_DESC_QUICKMENUMINUS" }
 		for i=1, #kinds do
 			local p = by_key(kinds[i])
 			if p then
 				local on = plugin_state(p) != "off"
-				items[#items+1] = { head = i == 2 and "QuickMenuReborn" or i == 4 and T("RT_LA_PANEL") or plugin_title(p), icon = i == 4 and ICON.options or ICON.quickmenu }
+				items[#items+1] = { head = i == 2 and "QuickMenuReborn" or plugin_title(p), icon = ICON.quickmenu }
 				items[#items+1] = { text = T("HUB_STATE"), desc = p.desc, value = on and T("HUB_STATE_ON_SHORT") or T("HUB_LINE_OFF"), funct = function () plugin_action(p) end }
 				if on and i == 1 then items[#items+1] = { text = T("RT_QM_OPTIONS"), desc = T("MENU_EXTRAS_QUICKMENU_PLUS"), funct = config_quickmenu } end
 				if i == 2 then
 					items[#items+1] = { text = T("RT_QM_BUTTONS"), desc = T("RT_QM_BUTTONS_DESC"), funct = qmr_menu }
 					items[#items+1] = { text = "QuickLauncher", desc = T("RT_QL_DESC").."\n"..QUICKLAUNCHER, value = quicklauncher_value(), funct = quicklauncher_menu }
 				end
-				if on and i == 4 then items[#items+1] = { text = T("RT_QM_OPTIONS"), desc = T("RT_LA_PANEL_DESC"), funct = livearea_where } end
 			end
 		end
 		return items
