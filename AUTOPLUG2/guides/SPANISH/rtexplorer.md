@@ -1,34 +1,19 @@
-# Esplora Risorse (Explorador de archivos) 1.0 beta
+# Esplora Risorse (Explorador de archivos) 1.1 beta
 
 ## Para qué sirve
 
-Abre las carpetas de la Vita desde los Ajustes, con páginas al estilo de Sony. Es la última entrada de los Ajustes, **Explorador de archivos**.
+Una entrada en los Ajustes de la Vita que abre la app File Manager de WolffsRoom, o VitaShell. Si File Manager no está, lo descarga esta app. Beta.
 
 ## Cómo se usa
 
-Elige *Todas las memorias*, o ve directo a `ux0:data` o `ur0:tai`. *Mostrar las particiones del sistema* añade las de Sony, solo para leer.
+Es la última entrada de los Ajustes. *Abrir File Manager* inicia la app; si no está instalada, se abre AutoPlugin Rt:3 y pregunta si descargarla. *Abrir VitaShell* inicia VitaShell.
 
-| Botón | Qué hace |
-| --- | --- |
-| X | Abrir |
-| □ | Seleccionar: después, tocar también selecciona |
-| △ | Menú: copiar, cortar, pegar, eliminar, renombrar, detalles, nueva carpeta, ordenar |
-| O | Atrás; con algo seleccionado, quita la selección |
-| L / R | Primero y último |
+## Atención
 
-## Lo que no hace
-
-Abre carpetas y textos. Para imágenes, música, vídeos, comprimidos y VPK usa la app File Manager o VitaShell. No hay FTP. Los archivos de los juegos siguen cifrados.
-
-## Cuidado
-
-No hay papelera. `ur0:tai`, `ux0:app` y las demás carpetas que la consola necesita no se pueden eliminar, mover ni renombrar; lo que hay dentro sí, tras una pregunta. Nada se sobrescribe: una segunda copia pasa a ser *nombre (2)*. **Beta: solo ha pasado pruebas en PC, nunca en una consola. Guarda copia de lo importante.** Si algo falla, el informe está en `ur0:data/rtexplorer/log.txt`.
+File Manager es una versión de prueba de su autor: guarda una copia de lo importante antes de mover o eliminar archivos.
 
 ## Archivos
 
-| Archivo | Dónde |
+| Archivos | Dónde |
 | --- | --- |
 | rtexplorer.suprx | ur0:tai/, *NPXS10015 |
-| rtexplorer_k.skprx | ur0:data/rtexplorer/ |
-| rtexplorer_ui.suprx | ur0:data/rtexplorer/ |
-| rtexplorer.rco | ur0:data/rtexplorer/ |

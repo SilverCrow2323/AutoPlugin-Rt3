@@ -5,16 +5,15 @@
 
 ui = {}
 
--- state: names and descriptions take the colour of the state of the plugin
--- layout "list": one centred column as in the first AutoPlugins; "tiles": icons
+-- Colours and background. The pages are the same in all of them
 ui.themes = {
-	{ id = "rt", name = "AutoPlugin Rt", layout = "tiles", row = "bar",
+	{ id = "rt", name = "AutoPlugin Rt", 
 	  cyan = {0,255,204}, magenta = {255,60,200}, text = {230,240,255}, dim = {140,155,185}, panel = {8,14,30,170} },
-	{ id = "classic", name = "AutoPlugin Classic", layout = "list", row = "shade", centre = true, state = true,
+	{ id = "classic", name = "AutoPlugin Classic", 
 	  cyan = {120,200,255}, magenta = {255,200,60}, text = {255,255,255}, dim = {160,170,180}, panel = {0,0,0,110} },
-	{ id = "ap2", name = "AutoPlugin 2", layout = "list", row = "shade", centre = true, state = true,
+	{ id = "ap2", name = "AutoPlugin 2", 
 	  cyan = {255,230,90}, magenta = {120,255,120}, text = {255,255,255}, dim = {175,205,230}, panel = {0,20,50,110} },
-	{ id = "mega", name = "Megastructure", layout = "tiles", row = "bar", ink = true,
+	{ id = "mega", name = "Megastructure", ink = true,
 	  cyan = {240,186,96}, magenta = {244,110,68}, text = {244,236,218}, dim = {176,164,142}, panel = {12,13,15,205} },
 }
 
@@ -22,8 +21,7 @@ function ui.apply(id)
 	local t = ui.themes[1]
 	for i=1, #ui.themes do if ui.themes[i].id == id then t = ui.themes[i] end end
 	local function tint(c, a) return color.new(c[1],c[2],c[3],a or c[4] or 255) end
-	ui.theme, ui.name, ui.layout, ui.style, ui.centre, ui.ink = t.id, t.name, t.layout, t.row, t.centre, t.ink
-	ui.by_state = t.state
+	ui.theme, ui.name, ui.ink = t.id, t.name, t.ink
 	ui.cyan, ui.magenta, ui.text, ui.dim, ui.panel = tint(t.cyan), tint(t.magenta), tint(t.text), tint(t.dim), tint(t.panel)
 	ui.line, ui.sel = tint(t.cyan,70), tint(t.cyan,45)
 	ui.amber, ui.red, ui.green = color.new(255,190,60), color.new(255,90,90), color.new(70,230,110)
@@ -239,11 +237,8 @@ function ui.header(title, right)
 	ui.back()
 	ui.bar(44)
 	local rw = right and math.min(screen.textwidth(right,0.85),420) or 0
-	if ui.centre then screen.print((LOGO_X-rw)/2,13,title,1.0,ui.text,0x0,__ACENTER,LOGO_X-rw-60)
-	else
-		draw.fillrect(0,0,6,44,ui.cyan)
-		screen.print(22,13,title,1.0,ui.text,0x0,__ALEFT,LOGO_X-rw-60)
-	end
+	draw.fillrect(0,0,6,44,ui.cyan)
+	screen.print(22,13,title,1.0,ui.text,0x0,__ALEFT,LOGO_X-rw-60)
 	if right then screen.print(LOGO_X-16,14,right,0.85,ui.cyan,0x0,__ARIGHT,420) end
 end
 
@@ -337,11 +332,8 @@ end
 
 function ui.row(x, y, w, h, selected)
 	if not selected then return end
-	if ui.style == "shade" then draw.offsetgradrect(x,y,w,h,color.shine:a(75),color.shine:a(135),0x0,0x0,h/2)
-	else
-		draw.fillrect(x,y,w,h,ui.sel)
-		draw.fillrect(x,y,4,h,ui.cyan)
-	end
+	draw.fillrect(x,y,w,h,ui.sel)
+	draw.fillrect(x,y,4,h,ui.cyan)
 end
 
 function ui.scrollbar(y, h, scroll, limit)
@@ -718,15 +710,15 @@ function ui.titled(x, y, text, size, tint, width, lab)
 end
 
 -- Generic menu. items: a table or a function that builds it, each { text, desc, value, funct } or { head, icon } for the title of a section
--- Every entry has a line of its own description under the name; the whole of it is in the panel at the bottom
-local ROW = 54
+-- The names, and in the panel at the bottom what the chosen one does. Only what is wrong is said on the row itself
+local ROW = 47
 -- opts: right (what the header says at its right), sel (the row to start from)
 -- of a row: square = { word, funct } the square button, say = what is wrong with it, in red in the place of desc
 function ui.menu(title, items, opts)
 	opts = opts or {}
 	local build = type(items) == "function" and items or function () return items end
 	local list = build()
-	local limit = 7
+	local limit = 8
 	local scroll = newScroll(list,limit)
 	for _=2, opts.sel or 1 do scroll:down() end
 	buttons.interval(10,6)
@@ -754,11 +746,12 @@ function ui.menu(title, items, opts)
 	end
 	local function paint()
 		ui.header(title, type(opts.right) == "function" and opts.right() or opts.right or #list > limit*2 and "L / R" or nil)
-		local y = 62
+		draw.fillrect(20,56,920,limit*ROW+4,ui.panel)	-- the background does not cross the words
+		local y = 58
 		local x = list[1] and list[1].head and 66 or 40
 		for i=scroll.ini, scroll.lim do
 			local it = list[i]
-			if it and it.head then ui.section(20,y+8,920,ROW-12,it)
+			if it and it.head then ui.section(20,y+6,920,ROW-10,it)
 			elseif it then
 				ui.row(20,y,920,ROW-4,i == scroll.sel)
 				local vw = it.on != nil and 58 or it.value and math.min(screen.textwidth(tostring(it.value),0.9),360) or 0
@@ -766,31 +759,33 @@ function ui.menu(title, items, opts)
 				if it.bar then vw = 330 end
 				local room = vw > 0 and 890-vw-x or 850
 				local name = it.text or ""
-				local under = it.say or it.desc
-				screen.print(x,y+(under and 5 or 15),name,ui.fit(1.0),it.tint or ui.text,0x0,__ALEFT,room)
+				local under = it.say
+				screen.print(x,y+(under and 2 or 12),name,ui.fit(1.0),it.tint or ui.text,0x0,__ALEFT,room)
 				if it.tag then -- a small label after the name
 					local tx = x+screen.textwidth(name,ui.fit(1.0))+14
 					local w = screen.textwidth(it.tag,ui.fit(0.6))+14
 					if tx+w < 890-vw then
-						draw.rect(tx,y+6,w,18,ui.cyan)
-						screen.print(tx+7,y+9,it.tag,ui.fit(0.6),ui.cyan)
+						draw.rect(tx,y+13,w,18,ui.cyan)
+						screen.print(tx+7,y+16,it.tag,ui.fit(0.6),ui.cyan)
 					end
 				end
-				if it.dev then ui.dev(x+screen.textwidth(name,ui.fit(1.0))+10,y+15) end
-				if under then screen.print(x+(it.say and 8 or 0),y+29,(tostring(under):gsub("%s*\n%s*"," ")),ui.fit(0.75),it.say and ui.red or ui.dim,0x0,__ALEFT,room) end
-				if it.say then draw.fillrect(x,y+30,3,14,ui.red) end
+				if it.dev then ui.dev(x+screen.textwidth(name,ui.fit(1.0))+10,y+21) end
+				if under then
+					screen.print(x+8,y+25,(tostring(under):gsub("%s*\n%s*"," ")),ui.fit(0.72),ui.red,0x0,__ALEFT,room)
+					draw.fillrect(x,y+26,3,14,ui.red)
+				end
 				if it.on != nil then ui.switch(925,y+math.floor((ROW-4)/2),it.on)
 				elseif it.bar then ui.slider(925,y+math.floor((ROW-4)/2),it.bar,it.tint or ui.cyan,i == scroll.sel)
 				elseif it.step and i == scroll.sel then
-					screen.print(925,y+15,">",0.9,ui.magenta,0x0,__ARIGHT)
-					screen.print(905,y+15,tostring(it.value),0.9,ui.cyan,0x0,__ARIGHT,340)
-					screen.print(905-vw+20,y+15,"<",0.9,ui.magenta,0x0,__ARIGHT)
-				elseif it.value and (it.chip or ui.state_of(it.value)) then ui.chip(925,y+15,it.value,0.85,it.chip or ui.state_of(it.value),360)
-				elseif it.value then screen.print(925,y+15,tostring(it.value),0.9,ui.cyan,0x0,__ARIGHT,360) end
+					screen.print(925,y+12,">",0.9,ui.magenta,0x0,__ARIGHT)
+					screen.print(905,y+12,tostring(it.value),0.9,ui.cyan,0x0,__ARIGHT,340)
+					screen.print(905-vw+20,y+12,"<",0.9,ui.magenta,0x0,__ARIGHT)
+				elseif it.value and (it.chip or ui.state_of(it.value)) then ui.chip(925,y+12,it.value,0.85,it.chip or ui.state_of(it.value),360)
+				elseif it.value then screen.print(925,y+12,tostring(it.value),0.9,ui.cyan,0x0,__ARIGHT,360) end
 			end
 			y += ROW
 		end
-		ui.scrollbar(62,limit*ROW,scroll,limit)
+		ui.scrollbar(58,limit*ROW,scroll,limit)
 		panel()
 		local it = list[scroll.sel]
 		local keys = { {scancel,T("STRING_BACK")} }
@@ -833,7 +828,7 @@ function ui.menu(title, items, opts)
 			list[scroll.sel].step(1)
 			list = build()
 		elseif buttons.accept and list[scroll.sel] and list[scroll.sel].funct then
-			list[scroll.sel].funct(list[scroll.sel], { x = 20, y = 62+(scroll.sel-scroll.ini)*ROW, w = 920, h = ROW-4, paint = paint })
+			list[scroll.sel].funct(list[scroll.sel], { x = 20, y = 58+(scroll.sel-scroll.ini)*ROW, w = 920, h = ROW-4, paint = paint })
 			local sel, ini, lim = scroll.sel, scroll.ini, scroll.lim
 			list = build()
 			scroll = newScroll(list,limit)

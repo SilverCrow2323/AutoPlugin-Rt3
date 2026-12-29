@@ -240,7 +240,7 @@ function warning_page()
 end
 
 -- Asked once: also what is still being tried?
--- The first time: the few choices that change what is seen, all in one window. The same ones are in Settings & About
+-- The first time: the few choices that change what is seen, all in one window. The same ones are in Settings
 function first_page()
 	if ini.read(__PATH_INI,"LOOK","first","") != "" then return end
 	ini.write(__PATH_INI,"LOOK","first","1")

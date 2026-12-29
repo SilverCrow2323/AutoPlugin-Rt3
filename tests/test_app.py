@@ -354,8 +354,8 @@ class Catalogue(Base):
             self.assertEqual(sorted(need-set(have)),[],l)
     def test_settings_options(self):
         v=self.app(); size=v.g.ui.size; theme=v.g.ui.theme
-        v.play('menu_settings()',['down']*3+['right','left','left','r','right','right','left','cancel']); self.assertNotEqual(v.g.ui.size,size); self.assertNotEqual(v.g.ui.theme,theme)
-        v=self.app(); v.g['__AUTO']=1; v.play('menu_settings()',['r','r','left','left','r','r','right','accept','cancel']); self.assertEqual((v.g['__SELF'],v.g['__AUTO']),(False,0))  # a switch goes where it is pushed
+        v.play('menu_settings()',['down']+['right','left','left','r','right','right','left','cancel']); self.assertNotEqual(v.g.ui.size,size); self.assertNotEqual(v.g.ui.theme,theme)
+        v=self.app(); v.g['__AUTO']=1; v.play('menu_settings()',['r','r','accept','','r','left','left','cancel','','down','accept','','r','right','accept','cancel','','cancel']); self.assertEqual((v.g['__SELF'],v.g['__AUTO']),(False,0))  # a switch goes where it is pushed
         v=self.app(); v.g['__FONT']=''; v.lua.execute('type_fnt=__FONT_TYPE_PGF LOADED={} local l=font.load font.load=function(p) LOADED[#LOADED+1]=p return l(p) end write_config=function() end'); v.play('change_font()',['','down','down','accept','','cancel']); self.assertTrue(v.g['__FONT'].endswith('.ttf')); self.assertEqual(len(v.g.LOADED),len(set(v.g.LOADED.values()))); self.assertEqual(v.g.font_name()+'.ttf',v.g['__FONT'])
     def test_livearea_pictures(self):
         v=self.app(); M='ur0:appmeta/'+v.lua.eval('os.titleid()')+'/'; L=M+'livearea/contents/'
@@ -441,7 +441,7 @@ class Look(Base):
     def test_themes_sizes_and_warning(self):
         for th in ('rt','classic','ap2','mega'):
             v=self.app(); v.lua.execute(f'INI["LOOK/theme"]="{th}" INI["LOOK/size"]="120"'); self.assertEqual(v.start(['','accept','down','up','right','left']),'open'); self.assertEqual(v.g.ui.theme,th)
-        v=self.app(); v.play('menu_settings()',['down']*5+['down','down','down','accept']*4+['cancel']); self.assertTrue(any(k.startswith('LOOK') for k in v.g.INI))
+        v=self.app(); v.play('menu_settings()',['r','down','down','accept','down','accept','cancel']); self.assertTrue(any(k.startswith('LOOK') for k in v.g.INI))
     def test_intro(self):
         v=self.app(); v.lua.execute('INI["LOOK/intro"]="1" pc=pcall pcall=function(...) local r={pc(...)} if not r[1] and not tostring(r[2]):find("End") then BAD=tostring(r[2]) end return unpack(r) end')
         v.play('dofile("scripts/intro.lua")',['']*400); self.assertEqual(len(v.keys),400-341); v.play('dofile("scripts/intro.lua")',['','','accept','x','x']); self.assertEqual(v.keys,['x','x'])
@@ -477,12 +477,24 @@ class Look(Base):
         self.assertTrue(there(F+'feeds/new')); self.assertTrue(there(F+'feeds/ANSA.xml')); self.assertFalse(there(J)); self.assertTrue(there(F+'when_info')); n=len(v.http); g.livearea_job(); g.livearea_auto(); self.assertEqual(len(v.http),n); self.assertEqual(v.msgs,[])
     def test_livearea_downloads_when_asked(self):
         F='ur0:data/rtlivearea/'; v=self.app(BASE); g=v.g; g.livearea_start(); self.assertEqual(v.msgs,[]); v.write(F+'want_news',''); v.write(F+'want_info',''); g.livearea_start(); self.assertEqual(len(v.msgs),2); self.assertFalse(v.lua.eval('files.exists("%swant_news")'%F)); g.livearea_start(); self.assertEqual(len(v.msgs),2)
+    def test_settings_deploy_asks(self):
+        W='ur0:data/settingsdeploy/want.txt'; v=self.app(BASE); g=v.g; g.deploy_start(); self.assertEqual(v.msgs,[]); there=lambda:v.lua.eval('files.exists("%s")'%W)
+        src=open(ROOT+'/settingsdeploy/src/page.c',encoding='utf-8').read() if 'WANT_PATH' in open(ROOT+'/settingsdeploy/src/page.c',encoding='utf-8').read() else ''  # 2.0 is not on this branch yet
+        for kind,i in re.findall(r'"(app|plugin) (\w+)"',src): self.assertTrue(any((a.id if kind=='app' else a.KEY)==i for a in (g.apps if kind=='app' else g.plugins).values()),i)
+        v.write(W,'plugin INSTALLP_DESC_KUBRIDGE\nplugin INSTALLP_DESC_FDFIX\napp NEOVITADB\nplugin NOTHING\n'); v.answer=0; g.deploy_start(); self.assertFalse(there()); self.assertNotIn('kubridge',self.cfg(v)); self.assertEqual(len(v.msgs),1)  # no: nothing
+        v.answer=1; v.msgs.clear(); v.write(W,'plugin INSTALLP_DESC_KUBRIDGE\nplugin INSTALLP_DESC_FDFIX\napp NEOVITADB\n'); g.deploy_start(); self.assertIn('kubridge.skprx',self.cfg(v)); self.assertIn('fd_fix.skprx',self.cfg(v)); self.assertEqual(len(v.g.INSTALLED),1); self.assertIn('/NeoVitaDB.vpk',' '.join(v.http)); self.assertIn('Settings Deploy',str(v.msgs[-1]))
+        v.msgs.clear(); v.write(W,'plugin INSTALLP_DESC_KUBRIDGE\n'); g.deploy_start(); self.assertEqual(len(v.msgs),1); v.msgs.clear(); v.lua.execute('wlan.isconnected=function() return false end'); n=len(v.http); v.write(W,'app VITASHELL\n'); v.lua.execute('local e=game.exists game.exists=function(i) return i~="VITASHELL" and e(i) end'); g.deploy_start(); self.assertEqual(len(v.msgs),1); self.assertEqual(len(v.http),n)
+    def test_toolkit(self):
+        S='ux0:user/00/savedata/PCSB00245/'; v=self.app(BASE); g=v.g; v.write(S+'data.bin','x'*300); v.write('ux0:data/AUTOPLUGRT/saves/PCSE09999/20260101-101010/PCSE09999/a.bin','y')
+        v.play('saves_menu()',['','accept','cancel','cancel']); d=v.path('ux0:data/AUTOPLUGRT/saves/PCSB00245'); self.assertTrue(os.path.isdir(d)); k=os.listdir(d); self.assertEqual(len(k),1); self.assertTrue(os.path.exists(f'{d}/{k[0]}/PCSB00245/data.bin'))
+        v.write('ur0:data/rtlivearea/log.txt','one\ntwo\n'); v.play('logs_menu()',['','accept','cancel','cancel'])
+        r=v.lua.eval('memory_test("ux0:",function() end)'); self.assertEqual(r.bad,0); self.assertGreater(r.write,0); self.assertFalse(v.lua.eval('files.exists("ux0:data/AUTOPLUGRT/speed.tmp")'))
+        for f in ('console_menu()','speed_menu()','apps_menu()','psp_home()','config_menu()'): v.play(f,['','down','down','cancel'])
     def test_build_boot_goes_away(self):
         v=self.app(BASE.replace('*KERNEL\n','*KERNEL\nur0:tai/buildboot.skprx\n',1) if '*KERNEL\n' in BASE else '*KERNEL\nur0:tai/buildboot.skprx\n'+BASE); v.write('ur0:tai/buildboot.skprx','x'); v.g.zeppelin_start(); self.assertNotIn('buildboot',self.cfg(v)); self.assertTrue(v.lua.eval('files.exists("ur0:tai/buildboot.skprx")')); v.g.zeppelin_start(); self.assertFalse(v.lua.eval('files.exists("ur0:tai/buildboot.skprx")'))
         v=self.app(BASE); self.assertEqual(v.g.driver_position(),1); self.add(v,'ZEPPELIN'); self.assertEqual(v.g.driver_position(),2)
     def test_rtexplorer(self):
         v=self.app(BASE); v.g['__VERSION']='3.65'; self.assertTrue(self.add(v,'RTEXPLORER')); c=self.cfg(v); self.assertEqual(c.count('rtexplorer'),1); self.assertRegex(c,r'\*NPXS10015\n(ur0:.*\n)*ur0:tai/rtexplorer.suprx')
-        for f in ('rtexplorer_k.skprx','rtexplorer_ui.suprx','rtexplorer.rco'): self.assertTrue(os.path.exists(v.path('ur0:data/rtexplorer/'+f)),f)
     def test_settingsdeploy(self):
         v=self.app(BASE); v.g['__VERSION']='3.65'; self.assertTrue(self.add(v,'SETTINGSDEPLOY')); c=self.cfg(v); self.assertEqual(c.count('ur0:tai/settingsdeploy.suprx'),2); self.assertRegex(c,r'\*NPXS10015\n(ur0:.*\n)*ur0:tai/settingsdeploy.suprx')
     def test_livearea_downloads(self):
@@ -496,14 +508,14 @@ class Look(Base):
     def test_profiles(self):
         v=self.app(BASE,files=['ur0:tai/mine.skprx']); g=v.g; one=self.cfg(v); P='ur0:data/AUTOPLUGRT/profiles/'
         for a,b in (('Giochi PSP','Giochi PSP'),('  a//b..\\c  ','abc'),('../../x','x'),('',None),('***',None),('x'*40,'x'*24)): self.assertEqual(g.profile_name(a),b,a)
-        g.OSK='Base'; v.play('plugins_menu()',['down']*4+['accept','accept','cancel','cancel']); self.assertEqual(v.read(P+'Base.txt').rstrip(),one.rstrip()); self.assertEqual(list(g.profiles_list().values()),['Base'])
+        g.OSK='Base'; v.play('plugins_menu()',['down']*5+['accept','accept','cancel','cancel']); self.assertEqual(v.read(P+'Base.txt').rstrip(),one.rstrip()); self.assertEqual(list(g.profiles_list().values()),['Base'])
         v.lua.execute('tai.put("KERNEL","ur0:tai/new.skprx") tai.sync()'); two=self.cfg(v); self.assertNotEqual(one,two); g.OSK='Con nuovo'; v.play('profiles_menu()',['accept','cancel'])
         v.answer=0; self.assertFalse(g.profile_restore('Base')); self.assertEqual(self.cfg(v),two); v.answer=1
         self.assertTrue(g.profile_restore('Base')); self.assertEqual(self.cfg(v).rstrip(),one.rstrip()); self.assertEqual(v.read('ur0:tai/config.txt.bak').rstrip(),two.rstrip())
         self.assertIn('new.skprx',list(g.profile_missing(two).values())); v.write(P+'Rotto.txt','niente'); self.assertFalse(g.profile_restore('Rotto')); self.assertEqual(self.cfg(v).rstrip(),one.rstrip())
         g.OSK='Mio'; v.play('profiles_menu()',['down','accept','down','down','down','accept','cancel']); self.assertEqual(sorted(g.profiles_list().values()),['Con nuovo','Mio','Rotto'])
         v.play('profiles_menu()',['down','down','accept']+['down']*4+['accept','cancel']); self.assertEqual(sorted(g.profiles_list().values()),['Con nuovo','Rotto'])
-        v.play('plugins_menu()',['down']*13+['accept','down','triangle','cancel']); self.assertEqual(self.cfg(v).rstrip(),two.rstrip())  # the last saved, seen and put back
+        v.play('config_menu()',['down']*2+['accept','down','triangle','cancel']); self.assertEqual(self.cfg(v).rstrip(),two.rstrip())  # the last saved, seen and put back
     def test_feeds(self):
         F='ur0:data/rtlivearea/feeds.txt'; v=self.app(); v.write(F,'Uno|https://a.it/f\r\nDue|http://b.it/g\n#x|https://c.it\nsenza\n'); self.assertEqual([(f.name,f.url) for f in v.g.feeds_read().values()],[('Uno','https://a.it/f'),('Due','http://b.it/g')])
     def test_pbp_for_adrenaline(self):
@@ -558,7 +570,7 @@ class Look(Base):
         lines,failed=c.report(R,ask); self.assertEqual((len(lines),failed),(1,1)); self.assertIn('Not installed by us: x_ui.suprx',lines[0]); self.assertGreater(len(c.records()),280)
     def test_plugin_menu_sections(self):
         v=self.app(); v.lua.execute('WENT={} for _,n in ipairs{"autoplugin","pluginsmanager","quickmenu_editor","sd2vita","zeppelin_menu","profiles_menu"} do _G[n]=function() WENT[#WENT+1]=n end end')
-        v.play('plugins_menu()',['accept','r','accept','r','accept','r','accept','l','accept','cancel']); W=list(v.g.WENT.values()); self.assertEqual(W,['autoplugin','pluginsmanager','quickmenu_editor','zeppelin_menu','quickmenu_editor'])
+        v.play('plugins_menu()',['accept','r','accept','r','accept','r','accept','l','accept','cancel']); W=list(v.g.WENT.values()); self.assertEqual(W,['autoplugin','pluginsmanager','autoplugin','pluginsmanager','autoplugin'])
     def test_kodi_is_on_top(self):
         v=self.app(); v.lua.execute('SEEN={} local p=screen.print screen.print=function(x,y,t,...) SEEN[#SEEN+1]=tostring(t) return p(x,y,t,...) end'); v.play('downloads()',['','down','down','up','up','','cancel']); t=list(v.g.SEEN.values()); self.assertIn(v.g.T('RT_TOP'),t); self.assertEqual([x for x in t if ' / ' in x][-1].split(' / ')[0],'1')
         self.assertEqual(len({x for x in t if x=='Kodi for Vita'}),1); v.answer=0; v.write('ux0:data/AUTOPLUGRT/updates/x','1'); v.lua.execute('preview_read=function() return {tag="v1",file={url="u",name="a.vpk"}} end'); v.play('downloads()',['','accept','','accept','','cancel','','cancel']); self.assertIn('\n\n',v.msgs[-1]); self.assertEqual(len(v.g.INSTALLED),0)

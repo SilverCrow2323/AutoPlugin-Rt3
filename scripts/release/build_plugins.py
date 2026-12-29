@@ -10,7 +10,7 @@ PLUGINS={
     'taizeppelin':dict(name='Tai Zeppelin',guide='taizeppelin.md',readme='zeppelin/README.md',licence='zeppelin/LICENSE',tried='Made and tested on a PS Vita 1000 (OLED), firmware 3.65 Ensō. **Still in development: what is new in 2.0 and 2.0.1 has yet to be tried on the console.**'),
     'rtlivearea':dict(name='RtLiveArea',guide='rtlivearea.md',readme='rtlivearea/README.md',licence='rtlivearea/LICENSE',tried='Made and tested on a PS Vita 1000 (OLED), firmware 3.65 Ensō. **2.2.1 is a beta, still in development: what is new has only passed the tests on a PC and on an emulated ARM CPU.**'),
     'settingsdeploy':dict(name='SettingsDeploy',guide='settingsdeploy.md',readme='settingsdeploy/README.md',licence='settingsdeploy/LICENSE',tried='Made and tested on a PS Vita 1000 (OLED), firmware 3.65 Ensō. **Still in development: what is new in 1.1 has yet to be tried on the console.**'),
-    'rtexplorer':dict(name='Esplora Risorse',guide='rtexplorer.md',readme='explorer/README.md',licence='explorer/LICENSE',tried='**1.0 is a beta that has never been on a console**: it has only passed tests on a PC and on an emulated ARM CPU.'),
+    'rtexplorer':dict(name='Esplora Risorse',guide='rtexplorer.md',readme='explorer/README.md',licence='explorer/LICENSE',tried='**1.1 is a beta that has not been tried on a console yet**: it has only passed tests on a PC and on an emulated ARM CPU.'),
 }
 def record(key):
     for r in re.split(r'\n(?=\{ name = )',(APP/'plugins/plugins.lua').read_text(encoding='utf-8')):

@@ -46,12 +46,13 @@ It always asks about missing files, unusual section names, a plugin loaded by bo
 
 | Entry | What is inside |
 | --- | --- |
-| **Vita plugins** | List, plugin installers, updates; plugins manager, profiles, check, conflicts; options of the Quick Menu, start and LiveArea, screen and speed, SD2Vita; config.txt editors, Tai Zeppelin and backups, boot_config.txt. L and R jump between the sections |
-| **Plugins by game** | Your games with their plugins, and all the plugins made for a game |
-| **PSP plugins** | Plugins for Adrenaline |
+| **Plugins** | Catalogue, installers, updates; installed plugins, errors and conflicts, profiles; config files and recovery (editors, backups, Tai Zeppelin, boot_config.txt) |
+| **Apps** | App catalogue, PKGj; games and app manager |
+| **Games** | Your games with their plugins, and all the plugins made for a game |
+| **PSP** | Plugins for Adrenaline, 661.PBP |
+| **Console** | SD2Vita, StorageMgr, YAMT, saves, care of the console; screen and speed, start and LiveArea, Quick Menu, VPN; speed of the memories, report of the last start, plugin logs, guides |
+| **Settings** | Language and text, style, sounds; updates; advanced; guides, news, error report, credits |
 | **Rt:Newsletter** | What is new in the app and its plugins. Triangle on the main page |
-| **Rt:Vita Toolset** | Apps and installers, 661.PBP for Adrenaline, PKGj; games and app manager, cleaning |
-| **Settings & About** | Language and text, style and graphics, automatic updates, plugin list, preferences, manual updates, news, guides, reports and credits |
 
 ## Buttons
 
@@ -74,7 +75,7 @@ Choose a plugin and press Cross. If it is for one game, the app asks which. `con
 
 **Plugins manager.** Every line of `config.txt`, on or off, also of plugins the app does not know.
 
-**Conflicts.** If two plugins should not be on together, you are told before the install. Those already in your files are in *Vita plugins > Conflicts*.
+**Conflicts.** If two plugins should not be on together, you are told before the install. Those already in your files are in *Plugins > Errors and conflicts*.
 
 **Lights.** Green: installed. Yellow: installed but turned off (its line in config.txt has a #). Orange: something is missing, reinstall it. Only a ring: not installed.
 
@@ -84,19 +85,19 @@ Choose a plugin and press Cross. If it is for one game, the app asks which. `con
 
 **BootMenu.** It starts Linux, and alone it does nothing. AutoPlugin takes the missing files from the LinuxOnVita app: `payload.bin` goes in `ux0:linux/`, `zImage` and the device tree in `linux/` on Sony's memory card, because the loader reads them only from there. At every start it counts to five and then starts Linux: press a button to stop it, or hold Triangle after the PS logo to skip the menu. The authors of LinuxOnVita report boot loops with StorageMgr and YAMT when coming back from Linux: keep a copy of the microSD, and hold L at start to get out.
 
-**Back to the version before.** In *Settings & About*, after an update of AutoPlugin. It also happens by itself when a new version does not reach its home page twice.
+**Back to the version before.** In *Settings*, after an update of AutoPlugin. It also happens by itself when a new version does not reach its home page twice.
 
-**Error report.** In *Settings & About*. It writes `ux0:data/AUTOPLUGRT/report.txt` with versions, plugins, config files and the last errors. Read it before you send it: it has the list of your plugins and the IDs of your games.
+**Error report.** In *Settings*. It writes `ux0:data/AUTOPLUGRT/report.txt` with versions, plugins, config files and the last errors. Read it before you send it: it has the list of your plugins and the IDs of your games.
 
-**SD2Vita.** In *Vita plugins*: the memories of the console, the driver that is on and the ones to choose from. Square opens StorageMgr's file. Before you make the microSD `ux0:`, copy the whole `ux0:` of the memory card on it.
+**SD2Vita.** In *Console*: the memories of the console, the driver that is on and the ones to choose from. Square opens StorageMgr's file. Before you make the microSD `ux0:`, copy the whole `ux0:` of the memory card on it.
 
 **Plugins for single games** are not in this list. They are in *Plugins by game*: all together in the tab *Catalogue*, or by title.
 
-**Updates.** *Vita plugins > Check for plugin updates* reads the list of this repository and updates only what you have installed.
+**Updates.** *Plugins > Check for plugin updates* reads the list of this repository and updates only what you have installed.
 
 **AutoPlugin updates itself.** At start it looks for a newer version on GitHub. If there is one it downloads it, checks every file, installs it and restarts. The back button during the download puts it off to the next day. If the console goes off half way, it goes on from there the next time you open it.
 
-**The apps too.** Once a day the apps installed from *Rt:Vita Toolset* are brought to their latest version. About the ones you already had, the app asks once. Adrenaline (its folder holds the PSP firmware) and the apps that ask before installing are left to you. *Settings > Updates* turns all this off, and has *Update everything now*.
+**The apps too.** Once a day the apps installed from *Apps* are brought to their latest version. About the ones you already had, the app asks once. Adrenaline (its folder holds the PSP firmware) and the apps that ask before installing are left to you. *Settings > Updates* turns all this off, and has *Update everything now*.
 
 ## PSP plugins
 
@@ -112,7 +113,7 @@ Saves are copied to `ux0:data/AUTOPLUGRT/saves` and work on the same Vita.
 
 ## Config and boot
 
-All of it is in **Vita plugins**.
+All of it is in **Plugins > Config files and recovery**.
 
 - **Turn lines on and off**: every plugin of config.txt with its switch.
 - **Profiles**: whole copies of config.txt with a name, up to 20, in `ur0:data/AUTOPLUGRT/profiles`. Restoring one keeps the present file as the last saved, and says which plugins are no longer on the Vita.
@@ -153,7 +154,7 @@ Tested and working on a PS Vita 1000 (OLED), 3.65 Ensō. If the entry is not the
 
 ## Tai Zeppelin
 
-A plugin made for this app. It works on a PS Vita 1000, 3.65 Ensō. Keep a copy of `config.txt` on a PC before you install it. It is in *Vita plugins > Tai Zeppelin*.
+A plugin made for this app. It works on a PS Vita 1000, 3.65 Ensō. Keep a copy of `config.txt` on a PC before you install it. It is in *Plugins > Config files and recovery > Tai Zeppelin*.
 
 - Hold Square for the graphic menu or R + Square for the text one while the Vita starts. In Options, or in AutoPlugin, choose other buttons or turn one of the two off.
 - File manager before the plugins load: copy, move, rename, delete, new folder, read a text. Left and right skip a page in every list.
@@ -180,7 +181,7 @@ It sees only the plugins of `config.txt` that come after it, not those of `boot_
 
 ## Options of the plugins
 
-They are in *Vita plugins*. Boot animation and sound, Quick Menu and QuickLauncher, the quick panel, Sharpscale, VitaBrightEX, CPU Tweaks and the LiveArea wave. Your own boot animations go in `ux0:data/vbam/anims` (`.rcf`) and sounds in `ux0:data/vbam/sounds` (`.wav`, up to 1 MB).
+They are in *Console*. Boot animation and sound, Quick Menu and QuickLauncher, the quick panel, Sharpscale, VitaBrightEX, CPU Tweaks and the LiveArea wave. Your own boot animations go in `ux0:data/vbam/anims` (`.rcf`) and sounds in `ux0:data/vbam/sounds` (`.wav`, up to 1 MB).
 
 ## Settings
 
@@ -190,8 +191,8 @@ Language, font, text size, look, animated wave, start animation, list view, auto
 
 | Problem | What to do |
 | --- | --- |
-| The Vita stops or restarts while starting | Turn it on holding **L**, open the app, *Vita plugins > Restore the previous config.txt* |
-| You do not know which plugin it is | With Tai Zeppelin installed, look at *Vita plugins > Tai Zeppelin* |
+| The Vita stops or restarts while starting | Turn it on holding **L**, open the app, *Plugins > Config files and recovery > Restore the previous config.txt* |
+| You do not know which plugin it is | With Tai Zeppelin installed, look at *Plugins > Config files and recovery > Tai Zeppelin* |
 | L does not help | The cause may be in `boot_config.txt`. Open Tai Zeppelin and use *Files* or *Memory and SD* > USB, or Safe Mode |
 | Safe Mode | Console off, then hold **R + PS + power** for 5 seconds. Do not format the memory card unless you have a copy |
 | Install stops at 99% with `0x80870005` | Fixed in 3.0.0-beta.3. Use the latest VPK |

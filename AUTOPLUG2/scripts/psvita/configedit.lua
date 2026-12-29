@@ -383,7 +383,7 @@ function profiles_menu()
 	end)
 end
 
-local function lines_on()
+function lines_on()
 	local on, all, list = 0, 0, config_sections()
 	for i=1, #list do
 		for j=1, #list[i].items do
@@ -395,17 +395,8 @@ local function lines_on()
 end
 
 -- The part of the plugin menu about the config files: "manage" is what one uses often, "files" the rest
-function config_items(items, part)
+function config_items(items)
 	local function add(it) items[#items+1] = it end
-	if part == "manage" then
-		local bad, fights = #config_check(), #config_conflicts()
-		add{ head = T("RT_S_MANAGE"), icon = ICON.vita }
-		add{ text = T("UNINSTALLP_TITLE"), desc = T("HUB_MANAGER_DESC"), value = lines_on(), funct = pluginsmanager }
-		add{ text = T("RT_PF"), desc = T("RT_PF_DESC"), value = tostring(#profiles_list()), funct = profiles_menu }
-		add{ text = T("RT_CK"), desc = T("RT_CK_DESC"), value = tostring(bad), tint = bad > 0 and ui.red or nil, funct = check_menu }
-		add{ text = T("RT_CF"), desc = T("RT_CF_DESC"), value = tostring(fights), tint = fights > 0 and ui.red or nil, funct = conflicts_menu }
-		return items
-	end
 	add{ head = T("RT_S_RECOVERY"), icon = ICON.recovery }
 	add{ text = T("RT_PS"), desc = T("RT_PS_DESC"), value = T(zeppelin_on() and "HUB_STATE_ON" or "HUB_STATE_OFF"), funct = zeppelin_menu }
 	add{ text = T("RT_ZK_REPORT"), desc = T("RT_ZK_REPORT_D"), funct = zeppelin_report }

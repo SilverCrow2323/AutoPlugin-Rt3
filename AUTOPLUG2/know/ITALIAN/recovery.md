@@ -5,8 +5,8 @@ Cosa provare, dal più leggero all'ultimo.
 
 Accendila tenendo premuto **L** fino alla home. I plugin di config.txt vengono saltati. Poi apri quest'app:
 
-- *Plugin Vita > Ripristina il config.txt precedente*, oppure
-- *Plugin Vita > Plugins Manager*, e spegni l'ultimo che hai aggiunto.
+- *Plugin > File di configurazione e recupero > Ripristina il config.txt precedente*, oppure
+- *Plugin > Plugin installati*, e spegni l'ultimo che hai aggiunto.
 
 L non salta i plugin di `boot_config.txt`.
 
@@ -20,7 +20,7 @@ A Vita spenta, tieni premuti **R + PS + accensione** per cinque secondi.
 
 ## 3. Scopri quale plugin è stato
 
-Con **Tai Zeppelin** installato, *Plugin Vita > Tai Zeppelin* mostra cosa si stava caricando quando l'avvio si è fermato.
+Con **Tai Zeppelin** installato, *Plugin > File di configurazione e recupero > Tai Zeppelin* mostra cosa si stava caricando quando l'avvio si è fermato.
 
 :::box warn Prima dei guai
 Installa EmergencyMount: tenendo Triangolo all'avvio, la memoria si vede dal PC via USB.

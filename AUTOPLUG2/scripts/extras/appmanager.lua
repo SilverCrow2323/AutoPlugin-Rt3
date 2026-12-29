@@ -628,6 +628,74 @@ function app_manager()
 	end
 end
 
+------------------------------------------------------------------ the saves of every game, on one page
+local function day_of(name) return (name:gsub("^(%d%d%d%d)(%d%d)(%d%d)%-(%d%d)(%d%d)(%d%d)$","%1-%2-%3  %4:%5")) end
+local function save_page(a)
+	ui.menu(a.title, function ()
+		local save, kept, out = save_of(a), save_backups(a), {}
+		if files.exists(save) then
+			out[1] = { text = T("RT_AM_SAVE_BACKUP"), desc = T("RT_AM_SAVE_DESC"), value = am_text(am_size(save)), funct = function ()
+				local ok, dir = am_backup_save(a)
+				os.message(ok and T("RT_AM_SAVED_IN",dir) or T("RT_AM_FAILED"))
+			end }
+		end
+		if #kept > 0 and not a.gone then out[#out+1] = { text = T("RT_AM_SAVE_RESTORE"), desc = T("RT_AM_SAVE_DESC"), value = tostring(#kept), funct = function () restore_save(a) end } end
+		if #kept > 0 then out[#out+1] = { head = T("RT_TK_COPIES"), icon = ICON.files } end
+		for i=1, #kept do
+			local k = kept[i]
+			out[#out+1] = { text = day_of(k.name), value = am_text(am_size(k.path)), key = T("RT_DELETE"), desc = k.path, funct = function ()
+				if os.message(T("RT_AM_DELETE_ASK",k.path,am_text(am_size(k.path))),1) == 1 and not remove_path(k.path) then os.message(T("RT_AM_FAILED")) end
+			end }
+		end
+		return out
+	end)
+end
+
+function saves_menu()
+	ui.back()
+	message_wait()
+	local all, list, have = am_list(), {}, {}
+	for i=1, #all do
+		local a = all[i]
+		have[a.id] = true
+		if a.kind == "game" and (files.exists(save_of(a)) or #save_backups(a) > 0) then list[#list+1] = a end
+	end
+	table.sort(list, function (a,b) return a.title:lower()..a.id < b.title:lower()..b.id end)
+	-- copies of games that are not here any more
+	local old, gone = files.exists(DATA.."saves/") and files.listdirs(DATA.."saves/") or {}, {}
+	for i=1, #old do if not have[old[i].name] then gone[#gone+1] = { id = old[i].name, title = old[i].name, gone = true, path = "", kind = "game" } end end
+	local function row(a)
+		local kept = save_backups(a)
+		return { text = a.title, value = #kept > 0 and day_of(kept[1].name):sub(1,10) or T("RT_TK_NEVER"), tint = #kept == 0 and ui.amber or nil, desc = T("RT_TK_SAVES_ROW",#kept), funct = function () save_page(a) end }
+	end
+	ui.menu(T("RT_TK_SAVES"), function ()
+		local out = {}
+		if #list > 0 then
+			out[1] = { head = T("RT_S_HERE"), icon = ICON.controls }
+			out[2] = { text = T("RT_TK_ALL"), desc = T("RT_TK_ALL_D"), value = tostring(#list), tint = ui.cyan, funct = function ()
+				local need = 0
+				for i=1, #list do need += am_size(save_of(list[i])) end
+				if (free_space("ux0:") or 0) < need+16*1024*1024 then os.message(T("RT_AM_NO_SPACE","ux0:")) return end
+				if os.message(T("RT_TK_ALL_ASK",#list,am_text(need)),1) != 1 then return end
+				local done, bad = 0, ""
+				for i=1, #list do
+					if files.exists(save_of(list[i])) then
+						if am_backup_save(list[i]) then done += 1 else bad = bad.."\n"..list[i].title end
+					end
+				end
+				os.message(T("RT_SD_DONE",done,#list)..(bad != "" and "\n\n"..T("RT_AM_FAILED")..bad or ""))
+			end }
+			for i=1, #list do out[#out+1] = row(list[i]) end
+		end
+		if #gone > 0 then
+			out[#out+1] = { head = T("RT_TK_GONE"), icon = ICON.recovery }
+			for i=1, #gone do if files.exists(DATA.."saves/"..gone[i].id) then out[#out+1] = row(gone[i]) end end
+		end
+		if #out == 0 then out[1] = { text = T("RT_AM_NOTHING"), tint = ui.dim } end
+		return out
+	end)
+end
+
 ------------------------------------------------------------------ cleaning
 function cleaner()
 	ui.back()

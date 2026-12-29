@@ -236,7 +236,7 @@ function autoplugin()
 				if i == scroll.sel then ui.row(5,y-7,938,36,true) end
 				if marked[obj.KEY] then draw.fillrect(5,y-7,5,36,ui.cyan) end
 				if obj.isgroup then ui.folder(14,y+2,states[obj.KEY] != "off") else ui.led(25,y+10,states[obj.KEY]) end
-				ui.titled(46,y,plugin_title(obj),1.0,ui.by_state and states[obj.KEY] != "off" and tint or ui.text,obj.isgroup and 530 or 430,obj.lab)
+				ui.titled(46,y,plugin_title(obj),1.0,ui.text,obj.isgroup and 530 or 430,obj.lab)
 				if not obj.isgroup then screen.print(580,y+3,plugin_day(obj),0.75,ui.dim,0x0,__ARIGHT) end
 				screen.print(735,y+2,obj.isgroup and T("RT_N_PLUGINS",#obj.group.members) or obj.old and (T("RT_OLD").."  "..(obj.v or "")) or obj.v or "",0.85,ui.dim,0x0,__ARIGHT,150)
 				if states[obj.KEY] != "off" then
@@ -268,7 +268,7 @@ function autoplugin()
 			ui.frame(x,y,304,81,on and ui.cyan or ui.line)
 			if marked[obj.KEY] then draw.fillrect(x,y,5,81,ui.cyan) end
 			ui.led(x+22,y+22,states[obj.KEY])
-			screen.print(x+40,y+12,plugin_title(obj),0.95,ui.by_state and states[obj.KEY] != "off" and tint or ui.text,0x0,__ALEFT,254)
+			screen.print(x+40,y+12,plugin_title(obj),0.95,ui.text,0x0,__ALEFT,254)
 			if obj.lab then ui.dev(x+244,y+42) end
 			screen.print(x+40,y+36,plugin_author(obj),0.75,ui.dim,0x0,__ALEFT,obj.lab and 198 or 254)
 			if ui.small then ui.small:blitsprite(x+8,y+46,ICON[CAT_ICON[obj.cat]] or 0) end
@@ -293,7 +293,7 @@ function autoplugin()
 				if i == scroll.sel then ui.row(5,y-7,404,42,true) end
 				if marked[obj.KEY] then draw.fillrect(5,y-7,5,42,ui.cyan) end
 				ui.led(25,y+13,states[obj.KEY])
-				ui.titled(44,y+4,plugin_title(obj),1.0,ui.by_state and states[obj.KEY] != "off" and tint or ui.text,356,obj.lab)
+				ui.titled(44,y+4,plugin_title(obj),1.0,ui.text,356,obj.lab)
 			end
 			y += 45
 		end
@@ -362,7 +362,6 @@ function autoplugin()
 		if obj and not split then
 			local desc = obj.desc or ""
 			local tint = ui.cyan
-			if ui.by_state and states[obj.KEY] != "off" then local _, c = state_text(states[obj.KEY]) tint = c end
 			if screen.textwidth(desc) > 925 then
 				xdesc = screen.print(xdesc,440,desc,1.0,tint,0x0,__SLEFT,930)
 			else

@@ -48,12 +48,13 @@ Chiede sempre prima per i file mancanti, i nomi di sezione insoliti, un plugin c
 
 | Voce | Cosa contiene |
 | --- | --- |
-| **Plugin Vita** | Lista, installer di plugin, aggiornamenti; Plugins Manager, profili, controllo, conflitti; opzioni di Quick Menu, avvio e LiveArea, schermo e velocità, SD2Vita; editor di config.txt, Tai Zeppelin e backup, boot_config.txt. L e R saltano da una sezione all'altra |
-| **Plugin per i giochi** | I tuoi giochi con i loro plugin, e tutti i plugin fatti per un gioco |
-| **Plugin PSP** | Plugin per Adrenaline |
+| **Plugin** | Catalogo, installer, aggiornamenti; plugin installati, errori e conflitti, profili; file di configurazione e recupero (editor, copie, Tai Zeppelin, boot_config.txt) |
+| **App** | Catalogo app, PKGj; gestore di giochi e app |
+| **Giochi** | I tuoi giochi con i loro plugin, e tutti i plugin fatti per un gioco |
+| **PSP** | Plugin per Adrenaline, 661.PBP |
+| **Console** | SD2Vita, StorageMgr, YAMT, salvataggi, cura della console; schermo e velocità, avvio e LiveArea, Quick Menu, VPN; velocità delle memorie, rapporto dell'ultimo avvio, log dei plugin, guide |
+| **Impostazioni** | Lingua e testo, stile, suoni; aggiornamenti; avanzate; guide, novità, rapporto errori, crediti |
 | **Rt:Newsletter** | Le novità dell'app e dei suoi plugin. Triangolo nella pagina principale |
-| **Rt:Vita Toolset** | La bottega delle app (app, installer e store), 661.PBP per Adrenaline, PKGj; gestore di giochi e app, pulizia |
-| **Settings & About** | Lingua e testo, stile e grafica, aggiornamenti automatici, elenco plugin, preferenze, aggiornamenti manuali, novità, guide, resoconti e crediti |
 
 ## Tasti
 
@@ -74,9 +75,9 @@ Scegli un plugin e premi X. Se è per un solo gioco, l'app chiede quale. `config
 
 **Cartelle.** Nella vista *Categorie + cartelle* i plugin sullo stesso argomento stanno in una pagina sola: i Quick Menu con i loro add-on, Bluetooth Turbo con i codec, le versioni di rePatch e altri. La versione consigliata è già selezionata e sotto è spiegata la differenza.
 
-**Plugins Manager.** Ogni riga di `config.txt`, accesa o spenta, anche dei plugin che l'app non conosce.
+**Plugin installati.** Ogni riga di `config.txt`, accesa o spenta, anche dei plugin che l'app non conosce.
 
-**Conflitti.** Se due plugin non devono stare accesi insieme, lo sai prima di installare. Quelli già presenti nei tuoi file sono in *Plugin Vita > Conflitti*.
+**Conflitti.** Se due plugin non devono stare accesi insieme, lo sai prima di installare. Quelli già presenti nei tuoi file sono in *Plugin > Errori e conflitti*.
 
 **Luci.** Verde: installato. Giallo: installato ma spento (la sua riga in config.txt ha un #). Arancione: manca qualcosa, reinstallalo. Solo un anello: non installato.
 
@@ -86,19 +87,19 @@ Scegli un plugin e premi X. Se è per un solo gioco, l'app chiede quale. `config
 
 **BootMenu.** Avvia Linux, e da solo non fa nulla. AutoPlugin prende i file che mancano dall'app LinuxOnVita: `payload.bin` va in `ux0:linux/`, `zImage` e device tree in `linux/` sulla memory card Sony, perché il loader li legge solo da lì. A ogni avvio conta fino a cinque e poi fa partire Linux: premi un tasto per fermarlo, o tieni Triangolo dopo il logo PS per saltare il menu. Gli autori di LinuxOnVita segnalano blocchi in avvio con StorageMgr e YAMT al ritorno da Linux: tieni una copia della microSD, e L premuto all'accensione per uscirne.
 
-**Tornare alla versione precedente.** In *Settings & About*, dopo un aggiornamento di AutoPlugin. Succede anche da solo se una versione nuova non arriva alla pagina iniziale per due volte.
+**Tornare alla versione precedente.** In *Impostazioni*, dopo un aggiornamento di AutoPlugin. Succede anche da solo se una versione nuova non arriva alla pagina iniziale per due volte.
 
-**Rapporto errori.** In *Settings & About*. Scrive `ux0:data/AUTOPLUGRT/report.txt` con versioni, plugin, file di configurazione e ultimi errori. Leggilo prima di mandarlo: contiene l'elenco dei tuoi plugin e gli ID dei tuoi giochi.
+**Rapporto errori.** In *Impostazioni*. Scrive `ux0:data/AUTOPLUGRT/report.txt` con versioni, plugin, file di configurazione e ultimi errori. Leggilo prima di mandarlo: contiene l'elenco dei tuoi plugin e gli ID dei tuoi giochi.
 
-**SD2Vita.** In *Plugin Vita*: le memorie della console, il driver acceso e quelli tra cui scegliere. Quadrato apre il file di StorageMgr. Prima di mettere la microSD come `ux0:` copiaci tutto `ux0:` della memory card.
+**SD2Vita.** In *Console*: le memorie della console, il driver acceso e quelli tra cui scegliere. Quadrato apre il file di StorageMgr. Prima di mettere la microSD come `ux0:` copiaci tutto `ux0:` della memory card.
 
 **I plugin per un solo gioco** non sono in questa lista. Stanno in *Plugin per i giochi*: tutti insieme nella scheda *Catalogo*, oppure per titolo.
 
-**Aggiornamenti.** Da *Plugin Vita* l'app legge la lista di questo repository e aggiorna solo i plugin che hai installato.
+**Aggiornamenti.** Da *Plugin* l'app legge la lista di questo repository e aggiorna solo i plugin che hai installato.
 
 **AutoPlugin si aggiorna da sola.** All'avvio cerca su GitHub una versione più nuova. Se c'è la scarica, controlla ogni file, la installa e si riavvia. Il tasto indietro durante il download rimanda al giorno dopo. Se la console si spegne a metà, alla riapertura riprende da dove era.
 
-**Anche le app.** Una volta al giorno le app installate da *Rt:Vita Toolset* vengono portate all'ultima versione. Per quelle che avevi già, l'app chiede una volta sola. Restano a mano Adrenaline (nella sua cartella c'è il firmware PSP) e le app che chiedono conferma prima di installarsi. Tutto si spegne in *Impostazioni > Aggiornamenti*, dove c'è anche *Aggiorna tutto adesso*.
+**Anche le app.** Una volta al giorno le app installate da *App* vengono portate all'ultima versione. Per quelle che avevi già, l'app chiede una volta sola. Restano a mano Adrenaline (nella sua cartella c'è il firmware PSP) e le app che chiedono conferma prima di installarsi. Tutto si spegne in *Impostazioni > Aggiornamenti*, dove c'è anche *Aggiorna tutto adesso*.
 
 ## Plugin PSP
 
@@ -114,7 +115,7 @@ La **pulizia della memoria** mostra le cartelle di titoli non installati. Guarda
 
 ## Config e avvio
 
-Tutto in **Plugin Vita**.
+Tutto in **Plugin > File di configurazione e recupero**.
 
 - **Accendi e spegni le righe**: ogni plugin di config.txt con il suo interruttore.
 - **Profili**: copie intere di config.txt con un nome, fino a 20, in `ur0:data/AUTOPLUGRT/profiles`. Ripristinandone uno il file di adesso resta come ultimo salvato, e ti dice quali plugin non sono più sulla Vita.
@@ -155,7 +156,7 @@ Testato e funzionante su PS Vita 1000 (OLED), 3.65 Ensō. Se la voce non compare
 
 ## Tai Zeppelin
 
-Un plugin fatto per quest'app. Funziona su PS Vita 1000, 3.65 Ensō. Tieni una copia di `config.txt` sul PC prima di installarlo. È in *Plugin Vita > Tai Zeppelin*.
+Un plugin fatto per quest'app. Funziona su PS Vita 1000, 3.65 Ensō. Tieni una copia di `config.txt` sul PC prima di installarlo. È in *Plugin > File di configurazione e recupero > Tai Zeppelin*.
 
 - All'avvio della Vita tieni premuto Quadrato per il menu grafico o R + Quadrato per quello testuale. In Opzioni, o in AutoPlugin, scegli altri tasti o spegni uno dei due.
 - File manager prima che partano i plugin: copia, sposta, rinomina, cancella, nuova cartella, leggi un testo. Sinistra e destra saltano una pagina in ogni elenco.
@@ -182,7 +183,7 @@ Vede solo i plugin di `config.txt` che vengono dopo di lui, non quelli di `boot_
 
 ## Opzioni dei plugin
 
-Sono in *Plugin Vita*. Animazione e suono di avvio, Quick Menu e QuickLauncher, pannello rapido, Sharpscale, VitaBrightEX, CPU Tweaks e onda della LiveArea. Le tue animazioni vanno in `ux0:data/vbam/anims` (`.rcf`), i suoni in `ux0:data/vbam/sounds` (`.wav`, fino a 1 MB).
+Sono in *Console*. Animazione e suono di avvio, Quick Menu e QuickLauncher, pannello rapido, Sharpscale, VitaBrightEX, CPU Tweaks e onda della LiveArea. Le tue animazioni vanno in `ux0:data/vbam/anims` (`.rcf`), i suoni in `ux0:data/vbam/sounds` (`.wav`, fino a 1 MB).
 
 ## Impostazioni
 
@@ -192,8 +193,8 @@ Lingua, font, dimensione del testo, stile, onda animata, animazione iniziale, vi
 
 | Problema | Cosa fare |
 | --- | --- |
-| La Vita si blocca o si riavvia all'accensione | Accendila tenendo premuto **L**, apri l'app e ripristina il `config.txt` precedente da *Plugin Vita* |
-| Non sai quale plugin è | Con Tai Zeppelin installato, guarda *Plugin Vita > Tai Zeppelin* |
+| La Vita si blocca o si riavvia all'accensione | Accendila tenendo premuto **L**, apri l'app e ripristina il `config.txt` precedente da *Plugin > File di configurazione e recupero* |
+| Non sai quale plugin è | Con Tai Zeppelin installato, guarda *Plugin > File di configurazione e recupero > Tai Zeppelin* |
 | L non basta | La causa può essere in `boot_config.txt`. Apri Tai Zeppelin e usa *File* o *Memoria e SD* > USB, oppure la Safe Mode |
 | Safe Mode | A console spenta tieni premuti **R + PS + accensione** per 5 secondi. Non formattare la memoria se non ne hai una copia |
 | L'installazione si ferma al 99% con `0x80870005` | Corretto nella 3.0.0-beta.3. Usa l'ultimo VPK |

@@ -34,7 +34,7 @@ You need a console with HENkaku or Ensō, and *Enable Unsafe Homebrew* turned on
 - <img src="docs/logo/icon-zeppelin.png" alt="" width="28" align="top"> **[Tai Zeppelin](zeppelin/README.md)**. Hold Square (graphics) or R + Square (text) at start, or the buttons you choose, for a recovery menu: file manager, check of an SD card that the Vita wants to format, memories as a USB drive on the PC, start without plugins, leave out or turn off those with problems, choose what goes on `ux0:`. It logs every plugin that loads and finds the one that stops the Vita.
 - <img src="docs/logo/icon-rtlivearea.png" alt="" width="28" align="top"> **[RtLiveArea](rtlivearea/README.md)** (new, experimental). Another home screen: Android, VitaFlix, PSVBBN, OSDPS2, or an app of yours in its place. A start animation and sound for each style, a quick panel from the top, also in games, and a page of news. Set in the Vita's own Settings.
 - <img src="docs/logo/icon-settingsdeploy.png" alt="" width="28" align="top"> **[SettingsDeploy](settingsdeploy/README.md)**. The menu of VitaDeploy inside the Vita's Settings, with its kernel parts, and Install HENkaku.
-- <img src="docs/logo/icon-rtexplorer.png" alt="" width="28" align="top"> **[Esplora Risorse](explorer/README.md)** (new, beta, not yet tried on a console). A file manager inside the Vita's Settings, in Sony's style.
+- <img src="docs/logo/icon-rtexplorer.png" alt="" width="28" align="top"> **[Esplora Risorse](explorer/README.md)** (new, beta). An entry in the Vita's Settings that opens the File Manager app, or VitaShell.
 - **Rt:Newsletter.** What is new in the app and its plugins, in eleven languages.
 - **Options of the plugins.** Boot animation and sound, Quick Menu, QuickLauncher, Sharpscale, LiveArea wave.
 - **Clean the memory.** Folders left behind by titles that are not installed any more.
@@ -44,8 +44,8 @@ Menus and guides are in 11 languages. Some plugin descriptions are only in Engli
 | | |
 | --- | --- |
 | ![Home](docs/images/home-rt.png) | ![Plugin list](docs/images/plugins.png) |
-| ![Vita plugins menu](docs/images/menu.png) | ![Quick Menu group](docs/images/group.png) |
-| ![Settings](docs/images/settings.png) | ![The App Workshop](docs/images/apps.png) |
+| ![Plugins menu](docs/images/menu.png) | ![Quick Menu group](docs/images/group.png) |
+| ![Settings](docs/images/settings.png) | ![App catalogue](docs/images/apps.png) |
 | ![Previews](docs/images/previews.png) | ![Fonts](docs/images/fonts.png) |
 | ![Rt:Newsletter](docs/images/news.png) | ![Guides](docs/images/guides.png) |
 | ![Tai Zeppelin](docs/images/zeppelin.png) | ![Tai Zeppelin, text version](docs/images/zeppelin-text.png) |
@@ -58,7 +58,7 @@ There are four looks: Rt, Megastructure, AutoPlugin 2 and Classic.
 
 ## If the Vita does not start
 
-1. Turn it on **holding L**: the plugins in `config.txt` are skipped. Then open the app and use *Vita plugins > Restore the previous config.txt*.
+1. Turn it on **holding L**: the plugins in `config.txt` are skipped. Then open the app and use *Plugins > Config files and recovery > Restore the previous config.txt*.
 2. If Tai Zeppelin was installed, the menu opens by itself after a start stopped by a plugin, or with **Square**.
 3. In the same menu, *Memory and SD* opens the memories on a PC over USB, and *Files* is a file manager.
 4. Safe Mode: with the console off, hold **R + PS + power** for 5 seconds.

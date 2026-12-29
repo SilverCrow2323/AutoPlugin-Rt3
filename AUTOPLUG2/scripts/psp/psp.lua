@@ -230,7 +230,7 @@ function psp_menu()
 					local state = states[p.KEY]
 					ui.led(33,y+18,state)
 					local text, tint = state_text(state)
-					screen.print(50,y+9,plugin_title(p),1.0,ui.by_state and state != "off" and tint or ui.text,0x0,__ALEFT,600)
+					screen.print(50,y+9,plugin_title(p),1.0,ui.text,0x0,__ALEFT,600)
 					if state != "off" then ui.chip(932,y+10,text,0.75,tint,180) else screen.print(925,y+10,(p.v or "").."  "..plugin_day(p),0.8,ui.dim,0x0,__ARIGHT) end
 				end
 			end

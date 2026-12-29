@@ -27,7 +27,7 @@ every firmware or model: the app checks the known limits and conflicts before it
 | [Adrenaline by TheOfficialFloW (Fix double touch)](https://github.com/TheOfficialFloW/Adrenaline) | Allows you to run adrenaline with a single touch. Note: Adrenaline´s latest version must be installed | `adrenaline_kernel.skprx` |
 | [CapUnlocker by GrapheneCt](https://github.com/GrapheneCt/CapUnlocker) | Unlocks some non-game capabilities for PS Vita homebrew apps. | `CapUnlocker.skprx` |
 | [Download Enabler by TheOfficialFloW (VitaTweaks)](https://github.com/TheOfficialFloW/VitaTweaks) | Download files through your browser | `download_enabler.suprx` |
-| [Esplora Risorse (File Explorer) by sirpips [SPDW Factory Lab]](https://github.com/SilverCrow2323/AutoPlugin-Rt3) | A file manager inside the Vita's Settings, in Sony's own style: open, copy, move, rename, delete, new folder, details, texts. Nothing is loaded until it is opened. | `rtexplorer.suprx` |
+| [Esplora Risorse (File Explorer) by sirpips [SPDW Factory Lab]](https://github.com/SilverCrow2323/AutoPlugin-Rt3) | An entry in the Vita's Settings that opens the File Manager app by WolffsRoom, or VitaShell. If File Manager is not there, this app downloads it. Beta. | `rtexplorer.suprx` |
 | [FdFix by TheOfficialFloW](https://github.com/TheOfficialFloW/FdFix) | This plugin fixes an issue in PS Vita homebrews where file descriptors are invalidated after suspend and resume. | `fd_fix.skprx` |
 | [FreePSM by Li](https://silica.codes/Li/freepsm) | Enables Debug PSM InAppPurchases in retail PSM Runtime | `FreePSM.suprx` |
 | [Kubridge by TheOfficialFloW/bythos14](https://github.com/bythos14/kubridge) | Kernel-user bridge module for PS Vita (Needed for ported MaxPayne game) | `kubridge.skprx` |
@@ -439,7 +439,7 @@ Downloaded from their authors when you choose them.
 | [VBackup](https://github.com/GrapheneCt/VBackup) | GrapheneCt | Backs up apps, games and saves |
 | [Vita Auto Launcher](https://github.com/Fanatiikon/vita-auto-launcher) | Fanatiikon | Starts an app of your choice at boot and when a game closes |
 | [Vita Storage Health](https://github.com/Holoflix/VitaStorageHealth) | Holoflix | Checks and measures the memory card |
-| [Vita Turbo VPN](https://github.com/juanjsebgarcia/vita-turbo-vpn) | juanjsebgarcia | The app of Vita Turbo VPN. Not needed: the profile can also be chosen in Rt:Vita Toolset > VPN |
+| [Vita Turbo VPN](https://github.com/juanjsebgarcia/vita-turbo-vpn) | juanjsebgarcia | The app of Vita Turbo VPN. Not needed: the profile can also be chosen in Console > VPN |
 | [vita-bootanim](https://github.com/SKGleba/VitaTools) | SKGleba | Original boot animation installer. You can also use Customize. |
 | [VitaBootDiag](https://github.com/disp06/ps-rescue-app) | disp06 | Looks for the reason of a bad start: config, plugins, Ensō |
 | [VitaBright LUT Editor](https://github.com/devnoname120/vitabright-lut-editor) | devnoname120 | Edits the brightness table of VitaBright |

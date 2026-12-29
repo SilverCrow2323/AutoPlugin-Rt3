@@ -9,11 +9,14 @@ Made and tested on a PS Vita 1000 (OLED), firmware 3.65 Ensō, with SD2Vita. **S
 
 Same app, same Title ID `RTAP00001`: one replaces the other. [User guide](https://github.com/SilverCrow2323/AutoPlugin-Rt3/blob/master/docs/GUIDE.md) · [Guida in italiano](https://github.com/SilverCrow2323/AutoPlugin-Rt3/blob/master/docs/GUIDA.it.md)
 
-## New in 3.1.7
+## New in 3.2.0
 
-- New plugin, still to be tried on a console: Esplora Risorse (File Explorer). It is the last entry of the Vita's Settings: open, copy, move, rename and delete files, new folder, details, texts. Its name is in the language of the console.
-- Sony's partitions can only be read, the folders the console needs cannot be deleted, and nothing is written over. There is no bin: keep a copy of what matters.
-- Only for firmware 3.60 and 3.65.
+- Six places on the home page: Plugins, Apps, Games, PSP, Console, Settings. What serves now and then is one step further in.
+- Console is now a workshop: saves of all your games in one place, speed and soundness of the memories, plugin logs, StorageMgr and YAMT at hand. New guide: Getting the most out of it.
+- Every theme has the same pages: only colours and background change.
+- Lists show the names; what the chosen entry does is written at the bottom.
+- The author's page of an app is now a QR code for your phone: the old page could stop the app.
+- New plugin, beta: Esplora Risorse (File Explorer). An entry in the Vita's Settings that opens the File Manager app by WolffsRoom, or VitaShell. If File Manager is not there, this app downloads it. Beta. Only for firmware 3.60 and 3.65.
 
 ## New in 3.1.6
 

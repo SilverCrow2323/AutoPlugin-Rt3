@@ -9,7 +9,7 @@ Uno per compito: la causa più comune dei blocchi.
 | Aspetto della home | RtLiveArea, vtatheme, psp2xmb |
 | File via Wi-Fi | ftpeverywhere, vitacompanion |
 
-Quando ne installi uno, l'app ti dice quali altri sostituirebbe. Quelli già nei tuoi file sono in *Plugin Vita > Conflitti*.
+Quando ne installi uno, l'app ti dice quali altri sostituirebbe. Quelli già nei tuoi file sono in *Plugin > Errori e conflitti*.
 
 ## Quick Menu
 

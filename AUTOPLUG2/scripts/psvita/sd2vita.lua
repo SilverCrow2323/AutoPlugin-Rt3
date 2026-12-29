@@ -32,7 +32,7 @@ local function yamt_write(y)
 end
 
 -- "on", "idle" (there but turned off) or "off"
-local function yamt_state()
+function yamt_state()
 	if not files.exists(YAMT) then return "off" end
 	local boot = files.read(BOOT_CONFIG) or ""
 	for line in (boot.."\n"):gmatch("(.-)\r?\n") do
@@ -238,7 +238,7 @@ function yamt_turn(on)
 	return boot_set(YAMT, on)
 end
 
-local function yamt_editor()
+function yamt_editor()
 	local y = yamt_read()
 	if not y then os.message(T("RT_SD_YAMT_FULL")) return end
 	local names = { [0] = T("RT_SD_AS_BORN"), T("SD2VITA_GCD_FRIENDLY"), T("SD2VITA_MCD_FRIENDLY"), T("SD2VITA_INT_FRIENDLY") }

@@ -506,6 +506,16 @@ local function page(it)
 				if lab_remove(it) then restart(it,L("Fatto.","Done.")) else said(it,L("Non riuscito.","It did not work.")) end
 			end }
 		end
+		-- what the plugin has written: the end of it on the screen, for a photo
+		for i=1, #it.files do
+			local log = "ur0:data/"..(bare(it.files[i].name):match("^([^/]+)%.s[uk]prx$") or "?").."/log.txt"
+			local text = files.exists(log) and whole(log)
+			if text then rows[#rows+1] = { text = L("Resoconto","Report"), icon = ICON.log, value = bare(log), desc = L("Le ultime righe che ha scritto: basta una foto dello schermo","The last lines it wrote: a photo of the screen is enough"), funct = function ()
+				local last = {}
+				for l in text:gsub("\r",""):gmatch("[^\n]+") do last[#last+1] = l end
+				view_text(it.title.."  "..it.v,table.concat(last,"\n",math.max(1,#last-12)))
+			end } end
+		end
 		local look = looks(it)
 		if #look > 0 then rows[#rows+1] = { head = L("Novità da verificare","New here, to be looked at"), icon = ICON.log } end
 		for i=1, #look do
@@ -594,7 +604,7 @@ function lab_poll()
 	list, fresh = nil, nil
 end
 
--- The rows for Settings & About, none while it is closed
+-- The rows for Settings, none while it is closed
 function lab_rows(rows)
 	if not lab_open() then return end
 	rows[#rows+1] = { head = L("Pieno potenziale","Full Potential"), icon = ICON.options }

@@ -9,7 +9,7 @@ One per job: the usual reason of freezes.
 | Look of the home | RtLiveArea, vtatheme, psp2xmb |
 | Files over Wi-Fi | ftpeverywhere, vitacompanion |
 
-When you install one of them, this app tells you which others it would replace. The ones already in your files are in *Vita plugins > Conflicts*.
+When you install one of them, this app tells you which others it would replace. The ones already in your files are in *Plugins > Errors and conflicts*.
 
 ## Quick Menu
 

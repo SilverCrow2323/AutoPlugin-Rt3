@@ -235,7 +235,7 @@ local function markdown_rows(markdown, base_dir)
             local alt, source = line:match("!%[(.-)%]%((.-)%)")
             if source then
                 local image_path = source
-                if not source:match("^https?://") then
+                if base_dir != "" and not source:match("^https?://") then
                     local screenshot_name = source:match("^%.%./screenshots/(.+)$")
                     if screenshot_name then
                         image_path = screenshots..screenshot_name

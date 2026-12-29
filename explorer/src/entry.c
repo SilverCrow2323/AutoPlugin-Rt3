@@ -1,5 +1,7 @@
 // Explorer: the entry in Settings. Hooks on imports of the Settings app, as HENkaku, VitaDeploy (SKGleba) and
-// SettingsDeploy do. Whatever isn't ours goes straight through. The rest is loaded only when a button is pressed.
+// SettingsDeploy do. Whatever isn't ours goes straight through. A button opens an app: 1.0 had pages of its own inside
+// Settings, and they stopped it on the first console that tried them (the source is in the branch esplora-risorse).
+#include <psp2/appmgr.h>
 #include <psp2/io/fcntl.h>
 #include <psp2/io/stat.h>
 #include <psp2/kernel/clib.h>
@@ -7,22 +9,19 @@
 #include <psp2/kernel/sysmem.h>
 #include <psp2/registrymgr.h>
 #include <taihen.h>
-#include "rx.h"
 #include "page.h"
-#include "words.h"
+#define DIR "ur0:data/rtexplorer"
+#define WANT_DIR "ur0:data/settingsdeploy" // where AutoPlugin Rt:3 looks for what to install
 
 #define XML_MAX (128 * 1024)
 void *memset(void *d, int v, size_t n) { return sceClibMemset(d, v, n); }
 void *memcpy(void *d, const void *s, size_t n) { return sceClibMemcpy(d, s, n); }
 
-enum { LOAD, XML, GET, SET, INFO, TEXT, INIT, HOOKS };
-static SceUID hooks[HOOKS] = {-1, -1, -1, -1, -1, -1, -1};
+enum { LOAD, XML, TEXT, INIT, HOOKS };
+static SceUID hooks[HOOKS] = {-1, -1, -1, -1};
 static tai_hook_ref_t refs[HOOKS];
 static char *memory;
 static bool ready;
-static int system_too;                                           // the switch: until Settings is closed
-static int (*open_pages)(const char *folder, int language, int system);
-
 static bool same(const char *a, const char *b) { return a && !sceClibStrcmp(a, b); }
 static void log_line(const char *what, int code) {
 	char s[128];
@@ -32,29 +31,23 @@ static void log_line(const char *what, int code) {
 	sceIoClose(f);
 }
 
+static int open_app(const char *uri) {
+	int r = sceAppMgrLaunchAppByUri(0xFFFFF, uri);
+	log_line(uri, r);
+	return r;
+}
 static int press(int what) {
-	static const char *const FOLDER[] = {"", "ux0:data", "ur0:tai"};
-	int r;
-	page_error = W_E_FILES;
-	if (!open_pages) {
-		tai_module_args_t k;
-		sceClibMemset(&k, 0, sizeof k);
-		k.size = sizeof k;
-		k.pid = KERNEL_PID;
-		r = taiLoadStartKernelModuleForUser(DIR "/rtexplorer_k.skprx", &k);
-		log_line("kernel part", r);
-		if (r < 0 && r != (int)0x8002D013) { page_code = (unsigned)r; return -1; } // that one: it is there since before
-		Start s = {START_MAGIC, &open_pages};
-		int status = 0;
-		r = sceKernelLoadStartModule(DIR "/rtexplorer_ui.suprx", sizeof s, &s, 0, NULL, &status);
-		log_line("pages", r < 0 ? r : status);
-		if (r < 0 || !open_pages) { page_code = (unsigned)(r < 0 ? r : status); return -1; }
-	}
-	page_error = W_E_LOAD;
-	r = open_pages(FOLDER[what], page_console, system_too);
-	log_line("open", r);
-	page_code = r < 0 ? (unsigned)r : 0;
-	return r < 0 ? -1 : 0;
+	if (what == PRESS_SHELL) { page_error = E_NO_SHELL; return open_app("psgm:play?titleid=VITASHELL") < 0 ? -1 : 0; }
+	if (open_app("psgm:play?titleid=FILEMGR01") >= 0) return 0;
+	page_error = E_NO_APP;
+	sceIoMkdir(WANT_DIR, 0777);
+	SceUID f = sceIoOpen(WANT_DIR "/want.txt", SCE_O_WRONLY | SCE_O_CREAT | SCE_O_TRUNC, 0666);
+	if (f < 0) return -1;
+	sceIoWrite(f, "app FILEMGR01\n", 14);
+	sceIoClose(f);
+	if (open_app("psgm:play?titleid=RTAP00001") >= 0) return 0;
+	sceIoRemove(WANT_DIR "/want.txt");
+	return -1;
 }
 
 // ---- the page
@@ -76,21 +69,6 @@ static int load_xml(void *o, const char *xml, int size, void *more) {
 		}
 	}
 	return TAI_CONTINUE(int, refs[XML], o, xml, size, more);
-}
-static int get_int(const char *category, const char *name, int *value) {
-	if (!same(category, CATEGORY)) return TAI_CONTINUE(int, refs[GET], category, name, value);
-	if (value) *value = system_too;
-	return 0;
-}
-static int set_int(const char *category, const char *name, int value) {
-	if (!same(category, CATEGORY)) return TAI_CONTINUE(int, refs[SET], category, name, value);
-	system_too = value != 0;
-	return 0;
-}
-static int get_info(const char *category, void *info, int more) {
-	if (!same(category, CATEGORY)) return TAI_CONTINUE(int, refs[INFO], category, info, more);
-	if (info) ((int *)info)[2] = 0x00040000; // a number
-	return 0;
 }
 static const uint16_t *get_text(void *arg, const char **id) {
 	const char *s = id && *id ? page_text(*id) : 0;
@@ -130,9 +108,6 @@ static SceUID load_module(const char *path, SceSize args, void *argp, int flags,
 	if (ready || id < 0 || !path || !sceClibStrstr(path, "system_settings_core")) return id;
 	ready = true;
 	hooks[XML] = taiHookFunctionImport(&refs[XML], "SceSettings", 0x3D643CE8, 0x19FE55A8, load_xml);           // ScePafMisc
-	hooks[GET] = taiHookFunctionImport(&refs[GET], "SceSystemSettingsCore", 0xC436F916, 0x16DDF3DC, get_int); // SceRegMgr
-	hooks[SET] = taiHookFunctionImport(&refs[SET], "SceSystemSettingsCore", 0xC436F916, 0xD72EA399, set_int);
-	hooks[INFO] = taiHookFunctionImport(&refs[INFO], "SceSystemSettingsCore", 0xC436F916, 0x58421DD1, get_info);
 	hooks[TEXT] = taiHookFunctionImport(&refs[TEXT], "SceSystemSettingsCore", 0x4D9A9DD0, 0x19CEFDA7, get_text); // ScePafToplevel
 	hooks[INIT] = taiHookFunctionImport(&refs[INIT], "SceSettings", 0x4D9A9DD0, 0xF5354FEF, init_plugin);
 	return id;

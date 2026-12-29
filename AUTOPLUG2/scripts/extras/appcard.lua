@@ -34,37 +34,10 @@ local function shot_get(a, n)
 	return quiet(function () return http_file(url,KEPT..shot_file(a,n)) end)
 end
 
--- What its author wrote, on the whole screen
+-- The page of its author, for a phone. Up to 3.1.6 its README was downloaded and laid out here: on the console it could
+-- stop the app, and a page made for a browser is read better in one
 local function author_page(a)
-	ui.back()
-	ui.wait(T("STRING_PLEASE_WAIT"),a.name,0)
-	local tmp = "ux0:data/AUTOPLUGRT/tmp.txt"
-	local ok = wlan.isconnected() and quiet(function () return http_file("https://raw.githubusercontent.com/"..a.repo.."/HEAD/README.md",tmp) end)
-	local text = ok and readme_useful(markdown_plain(files.read(tmp) or "")) or ""
-	files.delete(tmp)
-	if not text or text == "" then os.message(T("HUB_DOWNLOAD_FAILED",a.name,"README.md")) return end
-	local rows, scroll, most = doc_page.rows(text,""), 0, 0
-	local x, y, w, h = 14, 54, 932, 446
-	buttons.interval(10,6)
-	while true do
-		ui.press()
-		ui.back()
-		draw.fillrect(x,y,w,h,color.new(6,10,20,225))
-		ui.box(x,y,w,h)
-		doc_page.paint(rows,scroll,x+12,y+4,w-24,h-8)
-		most = doc_page.bar(rows,scroll,x,w,y,h)
-		draw.fillrect(0,0,960,y,color.new(4,8,16))	-- lines half way out go past the window too
-		draw.fillrect(0,y+h,960,544-y-h,color.new(4,8,16))
-		screen.print(22,16,a.name.."   "..a.author,ui.fit_width(a.name.."   "..a.author,1.05,900),ui.cyan,0x0,__ALEFT,900)
-		ui.frame(x,y,w,h,ui.cyan)
-		ui.footer({ {scancel,T("STRING_BACK")} })
-		screen.flip()
-		scroll = doc_page.scroll(scroll,most)
-		if ui.cancel() then break end
-		vol_mp3()
-	end
-	buttons.read()
-	buttons.interval(10,6)
+	credits_card({ name = a.name, role = a.author, text = T("RT_H_PAGE_T"), link = "https://github.com/"..a.repo }, { x = RX, y = 446, w = RW, h = 37, paint = ui.back })
 end
 
 -- An app away. What a plugin installer has put in has its own questions, in installers.lua

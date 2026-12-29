@@ -5,8 +5,8 @@ What to try, from the lightest to the last.
 
 Turn it on holding **L** until the home screen. The plugins of config.txt are skipped. Then open this app:
 
-- *Vita plugins > Restore the previous config.txt*, or
-- *Vita plugins > Plugins Manager*, and turn off the last one you added.
+- *Plugins > Config files and recovery > Restore the previous config.txt*, or
+- *Plugins > Installed plugins*, and turn off the last one you added.
 
 L does not skip the plugins of `boot_config.txt`.
 
@@ -20,7 +20,7 @@ With the Vita off, hold **R + PS + Power** for five seconds.
 
 ## 3. Find out which plugin it was
 
-With **Tai Zeppelin** installed, *Vita plugins > Tai Zeppelin* shows what was loading when the start stopped.
+With **Tai Zeppelin** installed, *Plugins > Config files and recovery > Tai Zeppelin* shows what was loading when the start stopped.
 
 :::box warn Before trouble
 Install EmergencyMount: holding Triangle at start, the memory shows on a PC through USB.
