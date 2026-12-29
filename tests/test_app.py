@@ -594,7 +594,7 @@ class Look(Base):
         v.play('plugins_menu()',['accept','r','accept','r','accept','r','accept','l','accept','cancel']); W=list(v.g.WENT.values()); self.assertEqual(W,['autoplugin','pluginsmanager','autoplugin','pluginsmanager','autoplugin'])
     def test_kodi_is_on_top(self):
         v=self.app(); v.lua.execute('SEEN={} local p=screen.print screen.print=function(x,y,t,...) SEEN[#SEEN+1]=tostring(t) return p(x,y,t,...) end'); v.play('downloads()',['','down','down','up','up','','cancel']); t=list(v.g.SEEN.values()); self.assertIn(v.g.T('RT_TOP'),t); self.assertEqual([x for x in t if ' / ' in x][-1].split(' / ')[0],'1')
-        self.assertEqual(len({x for x in t if x=='Kodi for Vita'}),1); v.answer=0; v.write('ux0:data/AUTOPLUGRT/updates/x','1'); v.lua.execute('preview_read=function() return {tag="v1",file={url="u",name="a.vpk"}} end'); v.play('downloads()',['','accept','','accept','','cancel','','cancel']); self.assertIn('\n\n',v.msgs[-1]); self.assertEqual(len(v.g.INSTALLED),0)
+        self.assertEqual(len({x for x in t if x=='Codi on Vita'}),1); v.answer=0; v.write('ux0:data/AUTOPLUGRT/updates/x','1'); v.lua.execute('preview_read=function() return {tag="v1",file={url="u",name="a.vpk"}} end'); v.play('downloads()',['','accept','','accept','','cancel','','cancel']); self.assertIn('\n\n',v.msgs[-1]); self.assertEqual(len(v.g.INSTALLED),0)
     def test_installer_when_the_files_are_gone(self):
         v=self.app(); v.lua.execute('__VERSION="3.65" GOT={} http_file=function(u,d) GOT[#GOT+1]=u return false end LAUNCHED=nil game.launch=function(i) LAUNCHED=i end app_get=function(a) GOT[#GOT+1]=a.url INSTALLED[a.id]=true end'); r=self.rec(v,'VITATUNER'); ex=v.lua.eval('function(o) return plugins_installation(o) end')
         v.lua.execute('local e=game.exists game.exists=function(i) return INSTALLED[i]==true or e(i) end'); self.assertFalse(ex(r)); self.assertEqual(v.g.LAUNCHED,'VTIN00001'); self.assertIn('archive.org',list(v.g.GOT.values())[-1]); self.assertNotIn('vitatuner',self.cfg(v).lower())
@@ -602,7 +602,7 @@ class Look(Base):
     def test_previews(self):
         api='https://api.github.com/repos/SilverCrow2323/kodi-vita/releases?per_page=10'
         v=self.app(); T=[]; v.lua.execute('SEEN={} local p=screen.print screen.print=function(x,y,t,...) SEEN[tostring(t)]=true return p(x,y,t,...) end'); v.answers[api]=b'[]'
-        v.play('downloads(6)',['','','accept','','accept','','cancel','','cancel']); self.assertTrue(v.g.SEEN['COMING SOON']); self.assertIn('Kodi for Vita',str(v.msgs[-1])); self.assertEqual(len(v.g.INSTALLED),0)
+        v.play('downloads(6)',['','','accept','','accept','','cancel','','cancel']); self.assertTrue(v.g.SEEN['COMING SOON']); self.assertIn('Codi on Vita',str(v.msgs[-1])); self.assertEqual(len(v.g.INSTALLED),0)
         v.answers[api]=b'[{"tag_name":"v0.10-pre","prerelease":true,"assets":[{"size":5,"browser_download_url":"https://github.com/SilverCrow2323/kodi-vita/releases/download/v0.10-pre/kodi.txt"},{"size":9,"browser_download_url":"https://github.com/SilverCrow2323/kodi-vita/releases/download/v0.10-pre/KodiVita.vpk"}]},{"tag_name":"v0.9","prerelease":true,"assets":[{"size":9,"browser_download_url":"https://github.com/SilverCrow2323/kodi-vita/releases/download/v0.9/KodiVita.vpk"}]}]'
         a=next(a for a in v.g.apps.values() if a.cat=='PREVIEW'); self.assertTrue(v.g.preview_ask(a)); self.assertEqual(v.g.preview_read(a).tag,'v0.10-pre')
         v.play('downloads(6)',['','','accept','','accept','','cancel','','cancel']); self.assertTrue(v.g.SEEN['v0.10-pre']); self.assertIn('https://github.com/SilverCrow2323/kodi-vita/releases/download/v0.10-pre/KodiVita.vpk',v.http); self.assertEqual(len(v.g.INSTALLED),1)
@@ -728,6 +728,17 @@ class Look(Base):
         v=self.app(); a=next(x for x in v.g.apps.values() if x.id=='NESTF0001'); v.write('ur0:tai/livearea_nolimits.suprx','SCE\0'); v.lua.execute('plugin_put_line("main","ur0:tai/livearea_nolimits.suprx") tai.sync()'); v.answer=0; v.net=True; v.g.app_get(a); self.assertTrue(any('livearea_nolimits' in str(m) for m in v.msgs),v.msgs); self.assertIn('livearea_nolimits',self.cfg(v))
         v.answer=1; v.g.app_get(a); self.assertNotIn('ur0:tai/livearea_nolimits.suprx\n',re.sub(r'(?m)^#.*\n','',self.cfg(v)))
         r=next(x for x in v.g.plugins.values() if x.path=='livearea_nolimits.suprx'); v.write('ur0:tai/nestfolder.suprx','SCE\0'); v.lua.execute('plugin_put_line("main","ur0:tai/nestfolder.suprx") tai.sync()'); self.assertEqual(list(v.g.plugin_clashes(r).values()),['nestfolder.suprx'])
+    def test_lab_app(self):
+        """An app in the Lab: installed from its VPK, which is not kept, and no restart"""
+        import zlib
+        b=b'PK\3\4 an app'; l='@codi|17|build 17|2026-12-28|||Codi on Vita\n=Text\n+codi/Codi.vpk|%d|%08X|ux0:data/codi/\n!SPDWKODI1|Codi.vpk\n'%(len(b),zlib.crc32(b)); f={'codi/Codi.vpk':b,'list.txt':l.encode()}
+        v=self.app(); self.serve(v,f); v.write('ux0:data/codi/Codi.vpk','PK old'); v.lua.execute('INI["LAB/open"]="1" BYE=0 HERE={SPDWKODI1=true} exit_bye_bye=function() BYE=BYE+1 end game.exists=function(i) return HERE[i]==true end game.delete=function(i) HERE[i]=nil end GOT={} OK=1 game.install=function(p) GOT[#GOT+1]=p if OK==1 then HERE.SPDWKODI1=true end return OK end change=false')
+        it=lambda:v.g.lab_list()[1]
+        v.g.lab_fetch(); self.assertEqual(v.g.lab_has(it()),0,'one from elsewhere is not this one')
+        v.lua.execute('OK=-1'); self.assertFalse(v.g.lab_install(it())); self.assertEqual(v.g.lab_has(it()),0)
+        v.lua.execute('OK=1'); v.play('lab_page()',['','accept','','accept','','cancel','','cancel']); self.assertEqual(v.g.lab_has(it()),17,v.msgs); self.assertEqual(v.g.BYE,0); self.assertFalse(v.g.change); self.assertTrue(v.g.GOT[2].endswith('tmp/Codi.vpk')); self.assertFalse(os.path.exists(v.path('ux0:data/codi/Codi.vpk')))
+        self.assertTrue(v.g.lab_remove(it())); self.assertEqual(v.g.lab_has(it()),0); self.assertIsNone(v.g.HERE['SPDWKODI1'])
+        for bad in('!SPDW|a.vpk','!SPDWKODI1|../a.vpk','!SPDWKODI1|a.zip'): self.assertTrue(v.g.lab_read('@t|1|1|2026-01-01|||T\n'+bad)[1].bad,bad)
     def test_lab_apps_and_archives(self):
         import zlib
         v=self.app(); f={'t/data.zip':b'PK\x03\x04data','t/big.skprx':b'SCE\0big'}; vpk=b'PK\x03\x04app'; R='https://github.com/SilverCrow2323/spdw-lab/releases/download/big-1/Big.vpk'

@@ -326,7 +326,11 @@ function lab_install(it)
 			__file = it.title
 			local res = game.install(tmp..name,false)
 			-- the old one stays when it fails, so being there is not enough
-			if not game.exists(f.id) or res == false or (type(res) == "number" and res < 0) then bad = name else put(key_of(it,f),f.crc) end
+			if not game.exists(f.id) or res == false or (type(res) == "number" and res < 0) then bad = name
+			else
+				put(key_of(it,f),f.crc)
+				if f.to then files.delete(f.to..name) end	-- left by a version that could only download it
+			end
 		elseif f.zip then
 			files.mkdir(f.to)
 			local res = files.extract(tmp..name,f.to)
