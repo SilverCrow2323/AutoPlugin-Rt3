@@ -14,6 +14,7 @@
 - [Config e avvio](#config-e-avvio)
 - [RtLiveArea](#rtlivearea)
 - [SettingsDeploy](#settingsdeploy)
+- [Esplora Risorse](#esplora-risorse)
 - [Tai Zeppelin](#tai-zeppelin)
 - [Opzioni dei plugin](#opzioni-dei-plugin)
 - [Impostazioni](#impostazioni)
@@ -147,6 +148,10 @@ Notizie e descrizioni dei giochi: *Schermata principale > Scaricamenti*, sempre 
 **SettingsDeploy**: il menu di VitaDeploy come ultima voce delle Impostazioni della Vita. Altro firmware, Scarica app e memory card interna richiedono l'app VitaDeploy, che è tra le app; il resto funziona senza. Quelle con ! possono cancellare una memoria o cambiare firmware, e chiedono prima di accendere un interruttore.
 
 Testato e funzionante su PS Vita 1000 (OLED), 3.65 Ensō. Se la voce non compare, controlla le sue due righe in `config.txt` (`*NPXS10015`, `*NPXS10016`) e riavvia la Vita. È fatto per i firmware 3.60 e 3.65.
+
+## Esplora Risorse
+
+**Esplora Risorse**, beta: un gestore di file come ultima voce delle Impostazioni della Vita. Apri, copia, sposta, rinomina, elimina, nuova cartella, dettagli, testi. Le partizioni di sistema si possono solo leggere, e le cartelle che servono alla console non si eliminano. Non c'è un cestino. Non è mai stato provato su una console: tieni una copia di quello che conta.
 
 ## Tai Zeppelin
 

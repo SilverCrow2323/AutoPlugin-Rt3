@@ -18,6 +18,7 @@ The app is written in Lua and runs on [ONElua](https://github.com/ONElua) (`eboo
 | `scripts/release/` | Build, checks, daily sync |
 | [`zeppelin/`](../zeppelin/README.md) | Source of Tai Zeppelin, in C. The built file is in `AUTOPLUG2/resources/plugins` |
 | [`settingsdeploy/`](../settingsdeploy/README.md) | Source of SettingsDeploy, in C |
+| [`explorer/`](../explorer/README.md) | Source of Esplora Risorse, in C and C++ (GPL-3.0) |
 | [`rtlivearea/`](../rtlivearea/README.md) | Source of RtLiveArea, in C and C++ |
 | `tests/` | The app on a simulated Vita |
 
@@ -63,6 +64,7 @@ cd tests && python3 -m unittest test_tai test_app test_upstream
 python3 ../zeppelin/tests/test_zeppelin.py
 python3 ../rtlivearea/tests/test_rtlivearea.py
 python3 ../settingsdeploy/tests/test_settingsdeploy.py
+python3 ../explorer/tests/test_explorer.py
 ```
 
 Every plugin of the list is installed and removed on a simulated console. What it writes in `config.txt` is read back by the real taiHEN parser (`tests/taihen-parser`, MIT, by Davee). This does not replace a test on a real console.

@@ -14,6 +14,7 @@
 - [Config and boot](#config-and-boot)
 - [RtLiveArea](#rtlivearea)
 - [SettingsDeploy](#settingsdeploy)
+- [Esplora Risorse](#esplora-risorse)
 - [Tai Zeppelin](#tai-zeppelin)
 - [Options of the plugins](#options-of-the-plugins)
 - [Settings](#settings)
@@ -145,6 +146,10 @@ News and descriptions of the games: *Home Screen > Downloads*, in Settings too. 
 **SettingsDeploy**: the menu of VitaDeploy as the last entry of the Vita's Settings. Another firmware, App Downloader and internal memory card need the VitaDeploy app, which is among the apps; the rest works without it. Those marked with ! can erase a memory or change the firmware, and ask for a switch first.
 
 Tested and working on a PS Vita 1000 (OLED), 3.65 Ensō. If the entry is not there, check its two lines in `config.txt` (`*NPXS10015`, `*NPXS10016`) and restart the Vita. It is made for firmware 3.60 and 3.65.
+
+## Esplora Risorse
+
+**Esplora Risorse** (File Explorer), beta: a file manager as the last entry of the Vita's Settings. Open, copy, move, rename, delete, new folder, details, texts. System partitions can only be read, and the folders the console needs cannot be deleted. There is no bin. It has never been tried on a console: keep a copy of what matters.
 
 ## Tai Zeppelin
 

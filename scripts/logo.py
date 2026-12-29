@@ -9,7 +9,7 @@ from PIL import Image
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 OUT = ROOT / "docs/logo"
 WHITE, BLACK, INK = "#ffffff", "#000000", "#0a0f1c"
-MINT, MAGENTA, VIOLET, AMBER, TEAL = "#12e0b4", "#ff35c8", "#8c7bff", "#ffab2e", "#1aa8ae"
+MINT, MAGENTA, VIOLET, AMBER, TEAL, BLUE = "#12e0b4", "#ff35c8", "#8c7bff", "#ffab2e", "#1aa8ae", "#3da9ff"
 
 # ---- letters: centre lines on a height of 100, width and path
 G = {
@@ -119,6 +119,8 @@ ART = {
                    (circle(54, 126, 17), VIOLET, None, 0), (circle(100, 126, 17), MAGENTA, None, 0), (circle(146, 126, 17), WHITE, None, 0)],
     "kodi": [(box(14, 28, 172, 118, 20), "#0c3a42", TEAL, 11), ("M84 62V112L128 87Z", WHITE, WHITE, 8), ("M100 150V172M64 174H136", None, TEAL, 11)],
     "settingsdeploy": [(gear(100, 100, 70, 92, 8), "#4a2f08", AMBER, 11), (circle(100, 100, 45), INK, None, 0), ("M100 128V80M78 98L100 74L122 98", None, WHITE, 14)],
+    "rtexplorer": [("M12 52C12 42 18 36 28 36H74L94 58H172C182 58 188 64 188 74V148C188 158 182 164 172 164H28C18 164 12 158 12 148Z", "#0c2f55", BLUE, 11),
+                   (circle(94, 106, 26), INK, WHITE, 12), ("M114 126L138 148", None, WHITE, 14)],
 }
 
 
@@ -215,7 +217,8 @@ def main():
     title("tai-zeppelin", "zeppelin", [("TAI", WHITE, 54), ("ZEPPELIN", MINT, 0)], size=250)
     title("rtlivearea", "rtlivearea", [("Rt", VIOLET, 38), ("LIVEAREA", WHITE, 0)])
     title("settingsdeploy", "settingsdeploy", [("SETTINGS", WHITE, 46), ("DEPLOY", AMBER, 0)])
-    for name, color in (("zeppelin", MINT), ("rtlivearea", VIOLET), ("settingsdeploy", AMBER)):
+    title("rtexplorer", "rtexplorer", [("ESPLORA", WHITE, 46), ("RISORSE", BLUE, 0)])
+    for name, color in (("zeppelin", MINT), ("rtlivearea", VIOLET), ("settingsdeploy", AMBER), ("rtexplorer", BLUE)):
         icon(name, color)
         labels(name, color)
         im = Image.open(OUT / f"icon-{name}.png").convert("RGBA").resize((160, 160), Image.LANCZOS)

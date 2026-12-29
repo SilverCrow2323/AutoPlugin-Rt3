@@ -36,6 +36,8 @@ Tai Zeppelin follows EmergencyMount by teakhanirons (MIT) for its menu at boot; 
 
 SettingsDeploy has the entries of VitaDeploy by SKGleba (MIT) and reaches it the same way; the page is added as Tweaks Reborn by badmanwazzy37 (MIT) does.
 
+Esplora Risorse (GPL-3.0) takes the layout of its rows, menu and keyboard page, and the way they are used, from [File Manager](https://github.com/WolffsRoom/FileManager) by WolffsRoom (GPL-3.0), which follows NetStream by GrapheneCt and BetterHomebrewBrowser by Ibrahim778. Paf headers from ScePaf-RE by GrapheneCt. Its icons are drawn here.
+
 The moment to open an app at start, and how to see which one is in front, were learnt from Return to Launcher by jimbob4000 (MIT) and LiveArea Search by devnoname120.
 
 RtLiveArea follows Engram by badmanwazzy37 (MIT) for the way it finds and moves the bubbles; Paf headers from ScePaf-RE by GrapheneCt; the entry in Theme & Background follows vita-bootanim by SKGleba; text styles and the database's columns as documented by mattkje (mkd-ps5shell). The buttons' handler and opening an app follow LiveArea Search by devnoname120; the icons in Settings follow Tweaks Reborn by badmanwazzy37 (MIT). The quick menu's page and the music service: Engram, and libShellAudio by GrapheneCt. The panel takes its idea from VitaShade by ToastedFrog2, without its code.

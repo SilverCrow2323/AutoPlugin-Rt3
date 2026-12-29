@@ -4,12 +4,12 @@
 
 > Written by `scripts/release/make_docs.py`: do not edit it by hand.
 
-**270** PS Vita plugins, **36** PSP plugins for Adrenaline and **87** apps and installers. A plugin in this list may not suit
+**271** PS Vita plugins, **36** PSP plugins for Adrenaline and **87** apps and installers. A plugin in this list may not suit
 every firmware or model: the app checks the known limits and conflicts before it installs anything. *Older* means that a better version is in the list too.
 
 ## PS Vita
 
-- [Essentials](#essentials) (25)
+- [Essentials](#essentials) (26)
 - [Home screen](#home-screen) (46)
 - [Display](#display) (23)
 - [Performance](#performance) (24)
@@ -27,6 +27,7 @@ every firmware or model: the app checks the known limits and conflicts before it
 | [Adrenaline by TheOfficialFloW (Fix double touch)](https://github.com/TheOfficialFloW/Adrenaline) | Allows you to run adrenaline with a single touch. Note: Adrenaline´s latest version must be installed | `adrenaline_kernel.skprx` |
 | [CapUnlocker by GrapheneCt](https://github.com/GrapheneCt/CapUnlocker) | Unlocks some non-game capabilities for PS Vita homebrew apps. | `CapUnlocker.skprx` |
 | [Download Enabler by TheOfficialFloW (VitaTweaks)](https://github.com/TheOfficialFloW/VitaTweaks) | Download files through your browser | `download_enabler.suprx` |
+| [Esplora Risorse (File Explorer) by sirpips [SPDW Factory Lab]](https://github.com/SilverCrow2323/AutoPlugin-Rt3) | A file manager inside the Vita's Settings, in Sony's own style: open, copy, move, rename, delete, new folder, details, texts. Nothing is loaded until it is opened. | `rtexplorer.suprx` |
 | [FdFix by TheOfficialFloW](https://github.com/TheOfficialFloW/FdFix) | This plugin fixes an issue in PS Vita homebrews where file descriptors are invalidated after suspend and resume. | `fd_fix.skprx` |
 | [FreePSM by Li](https://silica.codes/Li/freepsm) | Enables Debug PSM InAppPurchases in retail PSM Runtime | `FreePSM.suprx` |
 | [Kubridge by TheOfficialFloW/bythos14](https://github.com/bythos14/kubridge) | Kernel-user bridge module for PS Vita (Needed for ported MaxPayne game) | `kubridge.skprx` |
