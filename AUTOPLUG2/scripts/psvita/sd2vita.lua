@@ -258,8 +258,8 @@ function yamt_editor()
 				y = yamt_read() or y
 			end },
 			one("ux0"), one("uma0"),
-			{ text = T("RT_YM_SWAP"), desc = T("RT_SD_YAMT_DESC"), funct = function () y.ux0, y.uma0 = y.uma0, y.ux0 yamt_write(y) end },
-			{ text = T("RT_YM_BORN"), desc = T("RT_YM_BORN_D"), funct = function () y.ux0, y.uma0 = 1, 2 yamt_write(y) end },
+			{ text = T("RT_YM_SWAP"), desc = T("RT_SD_YAMT_DESC"), funct = function () if ui.sure(T("RT_YM_SWAP")) then y.ux0, y.uma0 = y.uma0, y.ux0 yamt_write(y) end end },
+			{ text = T("RT_YM_BORN"), desc = T("RT_YM_BORN_D"), funct = function () if ui.sure(T("RT_YM_BORN"),T("RT_YM_BORN_D")) then y.ux0, y.uma0 = 1, 2 yamt_write(y) end end },
 		}
 	end)
 end
@@ -402,7 +402,7 @@ function sd2vita()
 		-- this console
 		draw.fillrect(20,56,440,440,ui.panel)
 		ui.frame(20,56,440,440,ui.line)
-		screen.print(34,66,s.model.."   "..s.fw.."   "..(s.enso and "Ensō" or T("RT_SD_NO_ENSO")),0.9,ui.cyan,0x0,__ALEFT,412)
+		screen.print(34,66,s.model.."   "..s.fw.."   "..(s.enso and "Enso" or T("RT_SD_NO_ENSO")),0.9,ui.cyan,0x0,__ALEFT,412)
 		screen.print(34,92,T("RT_SD_SLOT")..": "..(s.card and T("RT_SD_SLOT_GAME") or T("RT_SD_SLOT_FREE")),0.8,s.card and ui.amber or ui.dim,0x0,__ALEFT,412)
 		local y = 122
 		for i=1, math.min(#s.mem,5) do

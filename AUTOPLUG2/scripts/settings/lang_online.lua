@@ -124,7 +124,7 @@ function lang_online()
 
 		ui.bar(55)
 		--draw.offsetgradrect(0,0,960,55,color.black:a(85),color.black:a(135),0x0,0x0,20)
-        screen.print(480,20,LANGUAGE["MENU_TITLE_LANG_ONLINE"],1.0,ui.text,0x0,__ACENTER)
+        ui.heading(LANGUAGE["MENU_TITLE_LANG_ONLINE"],55,740)
 
 		if scroll.maxim > 0 then
 

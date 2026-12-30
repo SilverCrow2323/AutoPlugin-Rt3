@@ -21,7 +21,7 @@ function search_gameid(allow_all, title, descript)
 
 		ui.bar(55)
 		--draw.offsetgradrect(0,0,960,55,color.black:a(85),color.black:a(135),0x0,0x0,20)
-		screen.print(480,20,title.." - "..T("HUB_PICK_TITLE"),1.0,ui.text,0x0,__ACENTER)
+		ui.heading(title.." - "..T("HUB_PICK_TITLE"),55,740)
 
 		local y = 65
 		for i=scroll.ini, scroll.lim do

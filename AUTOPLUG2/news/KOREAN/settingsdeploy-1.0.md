@@ -11,7 +11,7 @@ Vita 설정 안에 들어간 VitaDeploy 메뉴.
 | Miscellaneous | SD2Vita, 포맷, 배터리, 음량 제한 |
 
 :::box ok
-PS Vita 1000 (OLED), 3.65 Ensō에서 시험 완료.
+PS Vita 1000 (OLED), 3.65 Enso에서 시험 완료.
 :::
 
 :::box warn

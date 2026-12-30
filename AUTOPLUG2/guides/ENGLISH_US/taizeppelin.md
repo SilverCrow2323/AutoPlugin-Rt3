@@ -18,11 +18,11 @@ If a plugin stops the start, the next time the menu opens by itself and after 20
 - The report of every start, TAI ZEPPELIN FRONTBERICHT, has day and hour, a number, the hour to the second and the path of each plugin, and the reason under those that failed.
 - It looks for plugins that should not be together. henkaku can no longer be turned off by mistake.
 
-Made and tested on a PS Vita 1000 (OLED), 3.65 Ensō. Still in development: what is new here has yet to be tried on the console. If the Vita does not start, hold L while turning it on.
+Made and tested on a PS Vita 1000 (OLED), 3.65 Enso. Still in development: what is new here has yet to be tried on the console. If the Vita does not start, hold L while turning it on.
 
 ## Watch out
 
-Tried on a PS Vita 1000, 3.65 Ensō. It sees only the plugins of config.txt that come after it, not those of boot_config.txt. L skips it too. On PlayStation TV there is no menu: it only leaves out the plugin that stopped the last start.
+Tried on a PS Vita 1000, 3.65 Enso. It sees only the plugins of config.txt that come after it, not those of boot_config.txt. L skips it too. On PlayStation TV there is no menu: it only leaves out the plugin that stopped the last start.
 
 If the Vita does not start, turn it on holding L: the plugins in config.txt are skipped.
 

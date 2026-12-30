@@ -7,5 +7,5 @@
 - Szuka wtyczek, które nie powinny działać razem. henkaku nie da się już wyłączyć przez pomyłkę.
 
 :::box warn Wciąż w rozwoju
-Zrobione i przetestowane na PS Vita 1000 (OLED), 3.65 Ensō. Wciąż w rozwoju: nowości trzeba jeszcze wypróbować na konsoli. Jeśli Vita się nie uruchamia, włącz ją trzymając L.
+Zrobione i przetestowane na PS Vita 1000 (OLED), 3.65 Enso. Wciąż w rozwoju: nowości trzeba jeszcze wypróbować na konsoli. Jeśli Vita się nie uruchamia, włącz ją trzymając L.
 :::

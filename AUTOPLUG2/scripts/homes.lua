@@ -27,6 +27,15 @@ function home_step(way)
 	home_enter()
 end
 
+-- L on the home page: the next way of showing it, each once whichever theme it is
+function home_next()
+	local at = 1
+	for i=1, #HOMES do if HOMES[i] == home_now() then at = i end end
+	home_set(HOMES[at % #HOMES + 1].id)
+	home_enter()
+	sfx.play("page")
+end
+
 ------------------------------------------------------------------ what moves
 -- The parts come in from the sides, one after the other; then the light goes from a place to the next, and the picture of
 -- the chosen one breathes. All of it stops with the switch of the animations
@@ -129,43 +138,45 @@ HOMES[2] = { id = "classic",
 	end,
 }
 
--- The list on the left, a card on the right
+-- The list on the left, each with what it holds; a narrow card on the right
 HOMES[3] = { id = "card",
-	rect = function (i) return 20, 82+(i-1)*62, 330, 56 end,
+	rect = function (i) return 20, 82+(i-1)*62, 548, 56 end,
 	move = up_down,
 	paint = function (sel, state, choose)
 		for i=1, 6 do
 			local x, y, w, h = HOMES[3].rect(i)
-			box(x-far(i,380),y,w,h)
+			box(x-far(i,600),y,w,h)
 		end
 		local lx, ly, _, lh = HOMES[3].rect(sel)
-		lx, ly, _, lh = lit(lx-far(sel,380),ly,330,lh)
+		lx, ly, _, lh = lit(lx-far(sel,600),ly,548,lh)
 		draw.fillrect(lx,ly,5,lh,ui.cyan)
 		for i=1, 6 do
 			local x, y, w, h = HOMES[3].rect(i)
-			x -= far(i,380)
+			x -= far(i,600)
 			local on = i == sel
-			if ui.small then ui.small:blitsprite(x+16,y+14,ICON[PLACES[i].small]) end
-			screen.print(x+58,y+18,name(i),ui.fit_width(name(i),1.0,w-110),on and ui.cyan or ui.text,0x0,__ALEFT,w-70)
+			draw.fillrect(x+12,y+7,42,42,ui.sel)
+			draw.rect(x+12,y+7,42,42,on and ui.cyan or ui.line)
+			if ui.small then ui.small:blitsprite(x+19,y+14,ICON[PLACES[i].small]) end
+			screen.print(x+68,y+6,name(i),ui.fit_width(name(i),ui.fit(1.15),w-130),on and ui.cyan or ui.text,0x0,__ALEFT,w-130)
+			screen.print(x+68,y+33,desc(i),ui.fit_width(desc(i),ui.fit(0.75),w-84),on and ui.text or ui.dim,0x0,__ALEFT,w-84)
 			badges(i,x+w-8,y+16,state)
 			choose(i,x,y,w,h)
 		end
-		local x, y, w, h = 366+far(4,620), 82, 574, 366
+		local x, y, w, h = 580+far(4,400), 82, 360, 366
 		draw.fillrect(x,y,w,h,ui.panel)
 		ui.frame(x,y,w,h,ui.line)
 		draw.fillrect(x,y,w,88,ui.sel)
 		if ui.icons then ui.icons:blitsprite(x+16,y+12+breath(),PLACES[sel].icon) end
-		screen.print(x+98,y+30,name(sel),1.4,ui.cyan,0x0,__ALEFT,w-120)
-		local ty = y+104 + ui.wrap(x+20,y+104,desc(sel),0.95,ui.text,__ALEFT,w-40,3) + 10
-		draw.fillrect(x+20,ty,w-40,1,ui.line)
+		screen.print(x+92,y+30,name(sel),ui.fit_width(name(sel),ui.fit(1.3),w-104),ui.cyan,0x0,__ALEFT,w-104)
+		local ty = y+92
 		local s = state.stats
 		local rows = sel == 1 and { { "RT_ST_ACTIVE", s.active, ui.green }, { "RT_ST_OFF", s.off }, { "RT_ST_ERRORS", s.errors, s.errors > 0 and ui.red }, { "RT_CF", s.conflicts, s.conflicts > 0 and ui.amber } }
 			or sel == 2 and { { "RT_APPS", #apps } } or sel == 6 and { { "RT_NOTES", #notes_list() }, { "RT_KNOW", #know_list() } } or {}
 		for i=1, math.min(#s.free,6-#rows) do rows[#rows+1] = { "RT_AM_FREE", s.free[i], nil, true } end
 		for i=1, #rows do
 			local r = rows[i]
-			local ry = ty+12+(i-1)*32
-			screen.print(x+20,ry,r[4] and T(r[1],r[2]) or T(r[1]),0.9,ui.dim,0x0,__ALEFT,w-160)
+			local ry = ty+14+(i-1)*38
+			screen.print(x+20,ry,r[4] and T(r[1],r[2]) or T(r[1]),0.9,ui.dim,0x0,__ALEFT,r[4] and w-40 or w-110)
 			if not r[4] then screen.print(x+w-20,ry,tostring(r[2]),1.0,r[3] or ui.text,0x0,__ARIGHT) end
 		end
 	end,

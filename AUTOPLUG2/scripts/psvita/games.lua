@@ -113,7 +113,7 @@ local function game_page(g)
 		if ui.cancel() then return end
 		if r and buttons.accept then
 			if r.all then plugin_action(r.obj)
-			elseif r.state == "on" then plugin_remove_from(r.obj, g.id)
+			elseif r.state == "on" then if ui.sure(T("HUB_UNINSTALL"),plugin_title(r.obj).."\n"..g.title) then plugin_remove_from(r.obj, g.id) end
 			elseif r.state == "all" then os.message(T("RT_ACTIVE_EVERYWHERE", plugin_title(r.obj)))
 			else plugins_installation(r.obj, { section = g.id }) end
 			build()

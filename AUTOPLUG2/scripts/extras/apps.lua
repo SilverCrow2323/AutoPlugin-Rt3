@@ -115,7 +115,7 @@ function app_get(a)
 		if game.exists(a.id) then
 			-- from now on it is kept up to date
 			if tag then app_follow(a, tag) end
-			-- a file of its own for each firmware, that goes in its folder and never in config.txt
+			-- a file of its own for each firmware, that goes in its folder
 			if a.part then
 				local tmp = "ux0:data/AUTOPLUGRT/"..a.part.name
 				local from = a.part.url:gsub("%%f",__VERSION)
@@ -125,7 +125,13 @@ function app_get(a)
 					files.move(tmp,a.part.to)
 				end
 				files.delete(tmp)
-				if not files.exists(a.part.to..a.part.name) then os.message(T("HUB_DOWNLOAD_FAILED",a.name,a.part.name)) end
+				if not files.exists(a.part.to..a.part.name) then os.message(T("HUB_DOWNLOAD_FAILED",a.name,a.part.name))
+				-- the plugin that the app commands, when its author does not put it in
+				elseif a.part.section and not plugin_file_active(a.part.name) then
+					tai.put(a.part.section,a.part.to..a.part.name)
+					tai.sync()
+					change = true
+				end
 			end
 			ui.say(a.name.."\n\n"..T("STRING_INSTALLED"))
 			if a.id == "PSPEMUCFW" and not pbp_there() and os.message(T("RT_PBP_ASK"),1) == 1 then download_pbp() end

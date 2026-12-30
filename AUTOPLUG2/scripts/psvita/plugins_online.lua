@@ -155,12 +155,14 @@ function plugin_stale(obj)
 	end
 	return false
 end
+-- Withdrawn, but the one on the console is the new one that is being tried: gone is the last version that is no good
+local function came_back(p) return (tonumber(ini.read(__PATH_INI,"LAB","has_"..p.path:match("^[^%.]+"),"0")) or 0) > p.gone end
 -- Once for each version of the app, from the home page. No question: they were chosen already, and config.txt keeps its choices
 function plugins_refresh()
 	if ini.read(__PATH_INI,"UPDATE","plugins","") == APP_RELEASE then return end
 	for i=1, #plugins do
 		local p = plugins[i]
-		if p.gone and plugin_look(p) != "off" and os.message(T("RT_PU_GONE",plugin_title(p)),1) == 1 then
+		if p.gone and not came_back(p) and plugin_look(p) != "off" and os.message(T("RT_PU_GONE",plugin_title(p)),1) == 1 then
 			plugin_erase(p)
 			if #tai.findALL(p.path) == 0 then files.delete(path_tai..p.path) end
 			change = true

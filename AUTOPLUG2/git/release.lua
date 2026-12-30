@@ -71,8 +71,9 @@ end
 
 -- Apps of plugins/apps.lua ------------------------------------------------------------------
 -- Not by themselves: the ones that ask something before (warn), and Adrenaline, whose folder holds the PSP firmware
-function app_can_follow(a) return not a.warn and a.id != "PSPEMUCFW" and a.repo != nil and a.url:find("/releases/",1,true) != nil end
-function app_key(a) return (a.repo:gsub("[^%w]","_")) end
+-- fixed: an old version that is kept on purpose. The newest release of its repository is another app
+function app_can_follow(a) return not a.fixed and not a.warn and a.id != "PSPEMUCFW" and a.repo != nil and a.url:find("/releases/",1,true) != nil end
+function app_key(a) return (a.repo:gsub("[^%w]","_"))..(a.fixed and "_"..a.id or "") end
 
 -- What is only a preview: the newest release or prerelease that has a VPK -> { tag, file }, or nil
 function preview_name(a) return "preview_"..app_key(a)..".json" end

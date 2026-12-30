@@ -5,5 +5,5 @@
 - File Manager ouvre VitaShell. Si quelque chose échoue, le message donne le numéro de la console.
 
 :::box warn Encore en développement
-Fait et testé sur PS Vita 1000 (OLED), 3.65 Ensō. Encore en développement : les nouveautés doivent encore être essayées sur la console. Si la Vita ne démarre pas, allume-la en maintenant L.
+Fait et testé sur PS Vita 1000 (OLED), 3.65 Enso. Encore en développement : les nouveautés doivent encore être essayées sur la console. Si la Vita ne démarre pas, allume-la en maintenant L.
 :::

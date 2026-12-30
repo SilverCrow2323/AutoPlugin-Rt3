@@ -7,5 +7,5 @@
 - Procura plugins que não deveriam ficar juntos. O henkaku não pode mais ser desligado por engano.
 
 :::box warn Ainda em desenvolvimento
-Feito e testado num PS Vita 1000 (OLED), 3.65 Ensō. Ainda em desenvolvimento: as novidades ainda precisam ser testadas no console. Se o Vita não ligar, segure L ao ligar.
+Feito e testado num PS Vita 1000 (OLED), 3.65 Enso. Ainda em desenvolvimento: as novidades ainda precisam ser testadas no console. Se o Vita não ligar, segure L ao ligar.
 :::

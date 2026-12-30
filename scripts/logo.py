@@ -21,7 +21,7 @@ G = {
     "R": (64, "M0 100V0H42Q64 0 64 22V32Q64 54 42 54H0M34 54L64 100"),
     "S": (64, "M64 18Q64 0 46 0H18Q0 0 0 18V31Q0 49 18 49H46Q64 49 64 67V82Q64 100 46 100H18Q0 100 0 82"),
     "T": (72, "M0 0H72M36 0V100"), "U": (68, "M0 0V78Q0 100 22 100H46Q68 100 68 78V0"), "V": (84, "M0 0L42 100L84 0"),
-    "Y": (76, "M0 0L38 52L76 0M38 52V100"), "Z": (66, "M0 0H66L0 100H66"), "F": (56, "M56 0H0V100M0 50H46"),
+    "Y": (76, "M0 0L38 52L76 0M38 52V100"), "Z": (66, "M0 0H66L0 100H66"), "F": (56, "M56 0H0V100M0 50H46"), "H": (68, "M0 0V100M68 0V100M0 50H68"),
     "C": (64, "M64 20Q64 0 44 0H20Q0 0 0 20V80Q0 100 20 100H44Q64 100 64 80"), "W": (112, "M0 0L27 100L56 18L85 100L112 0"),
     "t": (38, "M12 10V82Q12 100 30 100H38M0 36H36"), "r": (36, "M0 36V100M0 62Q4 36 36 36"),
     "d": (52, "M52 0V100M52 54Q52 36 34 36H18Q0 36 0 54V82Q0 100 18 100H34Q52 100 52 82"),
@@ -116,6 +116,8 @@ ART = {
                  ("M46 47C32 72 32 104 46 129M92 40C76 70 76 106 92 136M136 52C122 76 122 100 136 124", None, "#07806a", 6),
                  ("M74 136V148M112 136V148", None, WHITE, 6), (box(58, 148, 70, 26, 8), WHITE, None, 0), (box(68, 156, 12, 10, 2) + box(87, 156, 12, 10, 2) + box(106, 156, 12, 10, 2), INK, None, 0)],
     "kodi": [(box(14, 28, 172, 118, 20), "#0c3a42", TEAL, 11), ("M84 62V112L128 87Z", WHITE, WHITE, 8), ("M100 150V172M64 174H136", None, TEAL, 11)],
+    "rtlivearea": [(box(12, 34, 176, 132, 22), "#221c4d", VIOLET, 11), (box(36, 56, 82, 40, 9), WHITE, None, 0), (circle(148, 76, 17), MINT, None, 0),
+                   (circle(54, 126, 17), VIOLET, None, 0), (circle(100, 126, 17), MAGENTA, None, 0), (circle(146, 126, 17), WHITE, None, 0)],
     "settingsdeploy": [(gear(100, 100, 70, 92, 8), "#4a2f08", AMBER, 11), (circle(100, 100, 45), INK, None, 0), ("M100 128V80M78 98L100 74L122 98", None, WHITE, 14)],
     "rtexplorer": [("M12 52C12 42 18 36 28 36H74L94 58H172C182 58 188 64 188 74V148C188 158 182 164 172 164H28C18 164 12 158 12 148Z", "#0c2f55", BLUE, 11),
                    (circle(94, 106, 26), INK, WHITE, 12), ("M114 126L138 148", None, WHITE, 14)],
@@ -192,6 +194,11 @@ def app():
     inner = logo[logo.index(">") + 1:logo.rindex("</svg>")]
     indexed(head.format(840, 500) + NIGHT + f'<rect width="840" height="500" fill="url(#p)"/><path d="{grid}" stroke="{MINT}" stroke-opacity=".07" fill="none"/>'
             f'<g transform="translate(50 34) scale({k:.4f})">{inner}</g></svg>', 840, 500, "livearea/contents/bg0.png")
+    # the gate: the picture one touches to start it
+    k = 252 / float(box_[0])
+    indexed(head.format(280, 158) + NIGHT + '<rect width="280" height="158" fill="url(#p)"/>' + f'<path d="{grid}" stroke="{MINT}" stroke-opacity=".07" fill="none"/>'
+            + art("autoplugin", 58, 14, 88, 0) + three(116, 42, 60, 13, 3)
+            + f'<g transform="translate(14 {146 - float(box_[1]) * k:.1f}) scale({k:.4f})">{inner}</g></svg>', 280, 158, "livearea/contents/startup.png")
 
 
 def labels(name, color):
@@ -214,8 +221,9 @@ def main():
          + art("autoplugin", 84, 48, 244, 10) + draw(r, 9) + draw(shift(t, -9, 0, MAGENTA) + shift(t, 9, 0, MINT) + t, 9), W * 2)
     title("tai-zeppelin", "zeppelin", [("TAI", WHITE, 54), ("ZEPPELIN", MINT, 0)], size=250)
     title("settingsdeploy", "settingsdeploy", [("SETTINGS", WHITE, 46), ("DEPLOY", AMBER, 0)])
+    title("rtlivearea", "rtlivearea", [("Rt", VIOLET, 38), ("LIVEAREA", WHITE, 46), ("SHIN", VIOLET, 0)])
     title("rtexplorer", "rtexplorer", [("ESPLORA", WHITE, 46), ("RISORSE", BLUE, 0)])
-    for name, color in (("zeppelin", MINT), ("settingsdeploy", AMBER), ("rtexplorer", BLUE)):
+    for name, color in (("zeppelin", MINT), ("rtlivearea", VIOLET), ("settingsdeploy", AMBER), ("rtexplorer", BLUE)):
         icon(name, color)
         labels(name, color)
         im = Image.open(OUT / f"icon-{name}.png").convert("RGBA").resize((160, 160), Image.LANCZOS)

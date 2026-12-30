@@ -14,5 +14,5 @@ Vita가 시작될 때, 플러그인보다 먼저 여는 복구 메뉴.
 ![](screenshots/TAIZEPPELIN.png)
 
 :::box ok
-PS Vita 1000 (OLED), 3.65 Ensō에서 시험 완료.
+PS Vita 1000 (OLED), 3.65 Enso에서 시험 완료.
 :::

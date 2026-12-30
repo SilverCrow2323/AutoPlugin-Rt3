@@ -14,5 +14,5 @@
 ![](screenshots/TAIZEPPELIN.png)
 
 :::box ok
-PS Vita 1000(OLED)、3.65 Ensōで動作確認済み。
+PS Vita 1000(OLED)、3.65 Ensoで動作確認済み。
 :::

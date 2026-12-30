@@ -11,7 +11,7 @@ VitaDeployのメニューをVitaの設定の中に。
 | Miscellaneous | SD2Vita、フォーマット、バッテリー、音量制限 |
 
 :::box ok
-PS Vita 1000(OLED)、3.65 Ensōで動作確認済み。
+PS Vita 1000(OLED)、3.65 Ensoで動作確認済み。
 :::
 
 :::box warn

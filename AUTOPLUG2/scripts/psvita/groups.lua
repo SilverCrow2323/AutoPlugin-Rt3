@@ -155,6 +155,12 @@ function group_apply(group, want)
 		if want[m.key] and state != "on" then add[#add+1] = m elseif not want[m.key] and state != "off" then drop[#drop+1] = m end
 	end
 	if #add == 0 and #drop == 0 then return true end
+	-- when something comes in, what leaves its place has already been said
+	if #add == 0 then
+		local names = {}
+		for i=1, #drop do names[i] = plugin_title(drop[i].obj) end
+		if not ui.sure(T("HUB_UNINSTALL"),table.concat(names,"\n")) then return false end
+	end
 	for i=1, #add do
 		local reason = plugin_blocked(add[i].obj)
 		if reason and not add[i].needs and not add[i].obj.requires then os.message(plugin_title(add[i].obj).."\n\n"..reason) return false end
@@ -209,7 +215,9 @@ function group_page(group, from)
 	page(group, from)
 	ui.unsaved = nil
 end
+local PICTURE = { ESSENTIAL = "essential", HOME = "home", SCREEN = "screen", PERF = "speed", CONTROLS = "controls", NETWORK = "network", STORAGE = "memory", GAMES = "games", SYSTEM = "system" }
 page = function (group, from)
+	local icon = ICON[group.id == "QUICKMENU" and "quickmenu" or PICTURE[group.cat] or "options"]
 	local before = ui.still
 	ui.still = true
 	from = from or { x = 20, y = 253, w = 920, h = 38, paint = ui.back }
@@ -229,15 +237,10 @@ page = function (group, from)
 			local rival = false
 			for j=1, #group.members do if m.x and j != i and group.members[j].x == m.x then rival = true end end
 			local name = m.sec and (m.sec:sub(1,3) == "RT_" and T(m.sec) or m.sec) or nil
-			local how = T(rival and "RT_GS_ONE" or "RT_GS_MANY")
-			local nx = group.members[i+1]
-			-- not said twice in one frame, nor of a plugin that is by itself
-			if name and ((rival and told[m.x]) or (not rival and not (nx and nx.sec == m.sec and nx.x == m.x))) then how = nil end
-			if rival then told[m.x] = true end
-			for j=i, #group.members do if group.members[j].sec == m.sec and group.members[j].alone then how = nil end end
-			if #group.members > 1 then
-				rows[#rows+1] = { head = not how and name or name and name..":  "..how or how:sub(1,1):upper()..how:sub(2), icon = rival and ICON.lock or ICON.options, box = rival and m.x or nil }
-			end
+			-- the title once in one frame. How many can be chosen is told by the marks: round, one only; square, any
+			if rival and told[m.x] == (name or "") then name = nil end
+			if rival then told[m.x] = m.sec and name or told[m.x] or "" end
+			if name then rows[#rows+1] = { head = name, icon = rival and ICON.lock or ICON.options, box = rival and m.x or nil } end
 			rows.now = rival and m.x or nil
 		end
 		rows[#rows+1] = { m = m, at = i, box = rows.now }
@@ -252,7 +255,7 @@ page = function (group, from)
 	buttons.interval(10,6)
 	while true do
 		ui.read()
-		ui.header(group_name(group), T("RT_G_TITLE"))
+		ui.header(group_name(group), nil, icon, T("RT_G_TITLE"))
 		local pending = false
 		for i=1, #group.members do if (want[group.members[i].key] == true) != (seen[i].state == "on") then pending = true end end
 		local y = 58
@@ -261,8 +264,7 @@ page = function (group, from)
 			local b, n = rows[i] and rows[i].box, 1
 			while b and i+n <= scroll.lim and rows[i+n] and rows[i+n].box == b do n += 1 end
 			if b then
-				draw.fillrect(14,58+(i-scroll.ini)*40-1,930,n*40,color.new(255,176,32,16))
-				draw.rect(14,58+(i-scroll.ini)*40-1,930,n*40,ui.amber)
+				ui.choice(14,58+(i-scroll.ini)*40-1,930,n*40)
 			end
 			i += n
 		end
@@ -273,7 +275,7 @@ page = function (group, from)
 				local indent = m.needs and 26 or 0
 				local on = want[m.key] == true
 				ui.row(20,y,920,38,i == scroll.sel)
-				if m.x then
+				if rows[i].box then
 					ui.radio(48+indent,y+19,on)
 				else ui.check(48+indent,y+19,on) end
 				ui.titled(72+indent,y+10,seen[n].title,1.0,on and ui.text or ui.dim,430,m.obj.lab)

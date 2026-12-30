@@ -14,5 +14,5 @@ Ein Plugin stoppt den Start -> Tai Zeppelin findet es -> Ausschalten und weiter
 ![](screenshots/TAIZEPPELIN.png)
 
 :::box ok
-Getestet und funktioniert auf PS Vita 1000 (OLED), 3.65 Ensō.
+Getestet und funktioniert auf PS Vita 1000 (OLED), 3.65 Enso.
 :::

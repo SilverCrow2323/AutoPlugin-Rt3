@@ -118,7 +118,7 @@ function downloadtsv_callback()
 
 		ui.bar(55)
 		--draw.offsetgradrect(0,0,960,55,color.black:a(85),color.black:a(135),0x0,0x0,20)
-		screen.print(480,20,LANGUAGE["MENU_EXTRAS_DOWNLOAD_TSV"],1.0,ui.text,0x0,__ACENTER)
+		ui.heading(LANGUAGE["MENU_EXTRAS_DOWNLOAD_TSV"],55,740)
 
 		draw.fillrect(0,64,960,322,color.shine:a(25))
 
@@ -236,7 +236,7 @@ function config_pkgj()
 
 		ui.bar(55)
 		--draw.offsetgradrect(0,0,960,55,color.black:a(85),color.black:a(135),0x0,0x0,20)
-		screen.print(480,20,LANGUAGE["MENU_EXTRAS_PKGJ_TITLE"],1.0,ui.text,0x0,__ACENTER)
+		ui.heading(LANGUAGE["MENU_EXTRAS_PKGJ_TITLE"],55,740)
 
 		draw.fillrect(0,64,960,322,color.shine:a(25))
 

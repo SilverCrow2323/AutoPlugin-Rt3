@@ -113,7 +113,9 @@ function quicklauncher_menu()
 				local n = popup_menu(names[list[i]] or list[i], { T("RT_LINE_UP"), T("RT_LINE_DOWN"), T("RT_LINE_DELETE"), T("RT_QL_TOP") })
 				if n == 1 and i > 1 then list[i], list[i-1] = list[i-1], list[i]
 				elseif n == 2 and i < #list then list[i], list[i+1] = list[i+1], list[i]
-				elseif n == 3 then table.remove(list,i)
+				elseif n == 3 then
+					if not ui.sure(T("RT_LINE_DELETE"),names[list[i]] or list[i]) then return end
+					table.remove(list,i)
 				elseif n == 4 then table.insert(list,1,table.remove(list,i)) else return end
 				quicklauncher_write(list)
 			end }
@@ -122,21 +124,44 @@ function quicklauncher_menu()
 	end)
 end
 
+-- What each button does, for who does not know the plugin by its name
+local BUTTONS = { QUICKLAUNCHER = "LAUNCH", DOLCEWIFI = "WIFI", VITAQMBLUETOOTH = "BT", VITAFLUX = "NIGHT", CAFFEINE = "AWAKE", FTPFORVITA = "FTP", VITACONNECT = "USB" }
+local PICTURES = { LAUNCH = "rocket", WIFI = "network", BT = "bluetooth", NIGHT = "sun", AWAKE = "eye", FTP = "cloud", USB = "usb" }
 local function qmr_menu()
-	ui.menu("QuickMenuReborn", function ()
-		local items = {}
+	-- those that leave the place to one another, as in the folder of the catalogue
+	local letter, many = {}, {}
+	for g=1, #GROUPS do
+		if GROUPS[g].id == "QUICKMENU" then
+			for i=1, #GROUPS[g].members do
+				local m = GROUPS[g].members[i]
+				if m.x then letter[m.obj.KEY] = m.x many[m.x] = (many[m.x] or 0)+1 end
+			end
+		end
+	end
+	ui.menu(T("RT_QM_BUTTONS"), function ()
+		local one, any = {}, {}
 		for i=1, #plugins do
 			local p = plugins[i]
-			if p.path == "QuickMenuReborn.suprx" and p.config or p.qm_required then
-				local on = plugin_state(p) != "off"
-				items[#items+1] = { text = plugin_title(p), desc = p.desc, value = on and T("HUB_STATE_ON_SHORT") or T("HUB_LINE_OFF"),
-					funct = function ()
+			if (p.path == "QuickMenuReborn.suprx" and p.config or p.qm_required) and not p.REMOVE and not lab_hides(p) then
+				local on, x = plugin_state(p) != "off", letter[p.KEY]
+				if x and many[x] < 2 then x = nil end
+				local what = BUTTONS[p.KEY:gsub("^INSTALLP_DESC_","")]
+				local name = plugin_title(p):gsub("^%(QuickMenuReborn%)%s*","")
+				local out = x and one or any
+				out[#out+1] = { text = what and T("RT_QB_"..what) or name, sub = what and name or nil, icon = ICON[PICTURES[what] or "tiles"], desc = p.desc, box = x, mark = x and "radio" or "check", picked = on,
+					key = T(on and "HUB_UNINSTALL" or "HUB_INSTALL"), funct = function ()
 						if not on then plugins_installation(p) return end
+						if not ui.sure(T("HUB_UNINSTALL"),name) then return end
 						local ok, why = plugin_uninstall_record(p)
 						if why then os.message(why) end
 					end }
 			end
 		end
+		local items = {}
+		if #one > 0 then items[1] = { head = T("RT_GS_QM_FTP"), icon = ICON.lock, box = one[1].box } end
+		for i=1, #one do items[#items+1] = one[i] end
+		if #any > 0 then items[#items+1] = { head = T("RT_GS_QM_ADD"), icon = ICON.options } end
+		for i=1, #any do items[#items+1] = any[i] end
 		return items
 	end)
 end

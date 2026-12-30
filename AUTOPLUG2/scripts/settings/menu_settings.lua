@@ -85,6 +85,7 @@ local function more_menu()
 				here, total = assets_count()
 			end },
 			{ text = T("RT_SET_CACHE"), desc = T("RT_SET_CACHE_DESC"), value = am_text(tonumber((files.size(VPKS))) or 0), funct = function ()
+				if not ui.sure(T("RT_SET_CACHE"),T("RT_SET_CACHE_DESC")) then return end
 				files.delete(VPKS.."/")
 				files.mkdir(VPKS.."/")
 			end },
@@ -104,7 +105,7 @@ function keys_menu()
 			out[#out+1] = { text = T(a[2]), desc = T("RT_KEYS_SWAP"), icon = ICON[a[3]], value = input.names[input.button(a[1])], step = function (way) input.step(a[1],way) end }
 		end
 		out[#out+1] = { head = T("HUB_RESTORE"), icon = ICON.refresh }
-		out[#out+1] = { text = T("RT_KEYS_RESET"), desc = T("RT_KEYS_RESET_DESC"), icon = ICON.refresh, funct = input.usual }
+		out[#out+1] = { text = T("RT_KEYS_RESET"), desc = T("RT_KEYS_RESET_DESC"), icon = ICON.refresh, funct = function () if ui.sure(T("RT_KEYS_RESET"),T("RT_KEYS_RESET_DESC")) then input.usual() end end }
 		return out
 	end)
 end

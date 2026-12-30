@@ -170,7 +170,7 @@ edit_page = function (mode)
 					if k == "edit" then lines[n] = text else table.insert(lines,n+1,text) end
 					dirty = true
 				end
-			elseif k == "delete" then table.remove(lines,n) if #lines == 0 then lines[1] = "" end dirty = true
+			elseif k == "delete" and ui.sure(T("RT_LINE_DELETE"),lines[n]) then table.remove(lines,n) if #lines == 0 then lines[1] = "" end dirty = true
 			elseif k == "up" and n > 1 and not locked(n-1) then lines[n], lines[n-1] = lines[n-1], lines[n] scroll:up() dirty = true
 			elseif k == "down" and n < #lines and not locked(n+1) then lines[n], lines[n+1] = lines[n+1], lines[n] scroll:down() dirty = true end
 			rescroll()

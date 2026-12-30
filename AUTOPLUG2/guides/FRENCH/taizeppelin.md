@@ -18,11 +18,11 @@ Si un plugin bloque le démarrage, le menu s'ouvre seul la fois suivante et cont
 - Le rapport de chaque démarrage, TAI ZEPPELIN FRONTBERICHT, donne date et heure, un numéro, l'heure à la seconde et le chemin de chaque plugin, et la raison sous ceux qui ont échoué.
 - Il cherche les plugins qui ne devraient pas aller ensemble. henkaku ne peut plus être coupé par erreur.
 
-Fait et testé sur PS Vita 1000 (OLED), 3.65 Ensō. Encore en développement : les nouveautés doivent encore être essayées sur la console. Si la Vita ne démarre pas, allume-la en maintenant L.
+Fait et testé sur PS Vita 1000 (OLED), 3.65 Enso. Encore en développement : les nouveautés doivent encore être essayées sur la console. Si la Vita ne démarre pas, allume-la en maintenant L.
 
 ## Attention
 
-Essayé sur une PS Vita 1000, 3.65 Ensō. Il ne voit que les plugins de config.txt placés après lui, pas ceux de boot_config.txt. L l'ignore aussi. Sur PlayStation TV il n'y a pas de menu : il ignore seulement le plugin qui a arrêté le dernier démarrage.
+Essayé sur une PS Vita 1000, 3.65 Enso. Il ne voit que les plugins de config.txt placés après lui, pas ceux de boot_config.txt. L l'ignore aussi. Sur PlayStation TV il n'y a pas de menu : il ignore seulement le plugin qui a arrêté le dernier démarrage.
 
 Si la Vita ne démarre pas, allume-la en maintenant L : les plugins de config.txt sont ignorés.
 

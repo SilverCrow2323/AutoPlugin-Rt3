@@ -18,11 +18,11 @@ Si un plugin detiene el inicio, la próxima vez el menú se abre solo y a los 20
 - El informe de cada inicio, TAI ZEPPELIN FRONTBERICHT, lleva fecha y hora, número, hora al segundo y ruta de cada plugin, y el motivo debajo de los que fallaron.
 - Busca plugins que no deberían ir juntos. henkaku ya no se puede apagar por error.
 
-Hecho y probado en una PS Vita 1000 (OLED), 3.65 Ensō. Sigue en desarrollo: las novedades aún deben probarse en la consola. Si la Vita no arranca, enciéndela manteniendo L.
+Hecho y probado en una PS Vita 1000 (OLED), 3.65 Enso. Sigue en desarrollo: las novedades aún deben probarse en la consola. Si la Vita no arranca, enciéndela manteniendo L.
 
 ## Atención
 
-Probado en una PS Vita 1000, 3.65 Ensō. Solo ve los plugins de config.txt que van después de él, no los de boot_config.txt. L también lo omite. En PlayStation TV no hay menú: solo omite el plugin que detuvo el último inicio.
+Probado en una PS Vita 1000, 3.65 Enso. Solo ve los plugins de config.txt que van después de él, no los de boot_config.txt. L también lo omite. En PlayStation TV no hay menú: solo omite el plugin que detuvo el último inicio.
 
 Si la Vita no arranca, enciéndela manteniendo L: se saltan los plugins de config.txt.
 

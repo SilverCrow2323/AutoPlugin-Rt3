@@ -32,7 +32,7 @@ function note_edit(obj)
 	local old = note_of(obj)
 	if old then
 		local n = popup_menu(T("RT_NOTE").."  -  "..plugin_title(obj), { T("RT_NOTE_EDIT"), T("RT_NOTE_DELETE") })
-		if n == 2 then return note_set(obj,"") end
+		if n == 2 then return ui.sure(T("RT_NOTE_DELETE"),old) and note_set(obj,"") or false end
 		if n != 1 then return false end
 	end
 	local text = osk.init(plugin_title(obj),old or "",500)

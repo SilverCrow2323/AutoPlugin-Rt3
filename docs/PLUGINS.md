@@ -4,7 +4,7 @@
 
 > Written by `scripts/release/make_docs.py`: do not edit it by hand.
 
-**272** PS Vita plugins, **36** PSP plugins for Adrenaline and **89** apps and installers. A plugin in this list may not suit
+**272** PS Vita plugins, **36** PSP plugins for Adrenaline and **90** apps and installers. A plugin in this list may not suit
 every firmware or model: the app checks the known limits and conflicts before it installs anything. *Older* means that a better version is in the list too.
 
 ## PS Vita
@@ -412,7 +412,8 @@ Downloaded from their authors when you choose them.
 | [iTLS-Enso](https://github.com/SKGleba/iTLS-Enso) | SKGleba | Adds TLS v1.2 to Enso enabled devices |
 | [LinuxOnVita](https://github.com/devwithzachary/LinuxOnVita) | devwithzachary | Linux 6.12 with Alpine, started from an app. Beta |
 | [LiveArea Designer](https://github.com/robin994/LiveAreaDesigner) | robin994 | Draws the LiveArea of your app and shows how it looks |
-| [LumiVita](https://github.com/Shimakaze909/lumivita) | Shimakaze909 | Controls the LEDs of the Vita, also to the rhythm of the sound |
+| [LumiVita](https://github.com/Shimakaze909/lumivita) | Shimakaze909 | The first version: presets, rhythm of the sound and equalizer |
+| [LumiVita UI](https://github.com/Shimakaze909/lumivita) | Shimakaze909 | LEDs of the Vita with a touch interface: presets, rhythm of the sound, themes |
 | [Moonlight](https://github.com/xyzz/vita-moonlight) | xyzz | PC games in streaming, from Sunshine |
 | [Moonlight Tailscale](https://github.com/polarco/moonlight-tailscale-vita) | polarco | PC games from anywhere, through your private tunnel |
 | [NeoVitaDB Downloader](https://github.com/robin994/NeoVitaDB-Downloader) | robin994 | The VitaDB catalogue, kept alive by the community |
@@ -443,7 +444,7 @@ Downloaded from their authors when you choose them.
 | [Vita Storage Health](https://github.com/Holoflix/VitaStorageHealth) | Holoflix | Checks and measures the memory card |
 | [Vita Turbo VPN](https://github.com/juanjsebgarcia/vita-turbo-vpn) | juanjsebgarcia | The app of Vita Turbo VPN. Not needed: the profile can also be chosen in Console > VPN |
 | [vita-bootanim](https://github.com/SKGleba/VitaTools) | SKGleba | Original boot animation installer. You can also use Customize. |
-| [VitaBootDiag](https://github.com/disp06/ps-rescue-app) | disp06 | Looks for the reason of a bad start: config, plugins, Ensō |
+| [VitaBootDiag](https://github.com/disp06/ps-rescue-app) | disp06 | Looks for the reason of a bad start: config, plugins, Enso |
 | [VitaBright LUT Editor](https://github.com/devnoname120/vitabright-lut-editor) | devnoname120 | Edits the brightness table of VitaBright |
 | [VitaCell](https://github.com/shadowmedicis/VitaCell) | shadowmedicis | Battery health, its history and a real duration test |
 | [VitaCockpit](https://github.com/ghostmeson/vitacockpit) | ghostmeson | System dashboard and config.txt viewer |

@@ -92,7 +92,9 @@ local function wave_menu()
 				wave_save(wave_tint(files.read("resources/waves/base.txt"),tint.r,tint.g,tint.b))
 			end } }
 		for i=1, #WAVES do
-			items[#items+1] = { text = WAVES[i], desc = T("RT_WAVE_PRESET"), funct = function () wave_save(files.read("resources/waves/"..WAVES[i]:gsub(" ","_"):lower()..".txt")) end }
+			items[#items+1] = { text = WAVES[i], desc = T("RT_WAVE_PRESET"), funct = function ()
+				if ui.sure(WAVES[i],T("RT_WAVE_PRESET")) then wave_save(files.read("resources/waves/"..WAVES[i]:gsub(" ","_"):lower()..".txt")) end
+			end }
 		end
 		return items
 	end)

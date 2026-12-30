@@ -636,6 +636,7 @@ function plugin_action(obj, behind)
 		local idle = plugin_idle_lines(obj)
 		return plugins_installation(obj, { section = games[1] or (idle[1] and plugin_pick(obj) and idle[1].section) or nil })
 	end
+	if not ui.sure(T("HUB_UNINSTALL"),plugin_title(obj)) then return false end
 	local removed, reason = plugin_erase(obj)
 	if reason then os.message(reason)
 	elseif removed then
@@ -745,7 +746,7 @@ local function apply_boxes(obj, boxes)
 	local done = false
 	if main and not main.want then
 		-- without its main file there is no plugin
-		if main.on or plugin_look(obj) != "off" then done = plugin_erase(obj) end
+		if (main.on or plugin_look(obj) != "off") and ui.sure(T("HUB_UNINSTALL"),plugin_title(obj)) then done = plugin_erase(obj) end
 	elseif add then
 		done = plugins_installation(obj, { section = plugin_games(obj)[1], app = app != nil and app.want and not app.on, skip = skip })
 		if not done then return false end

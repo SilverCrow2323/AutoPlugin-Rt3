@@ -18,11 +18,11 @@ Stoppt ein Plugin den Start, öffnet sich das Menü beim nächsten Mal von selbs
 - Der Bericht jedes Starts, TAI ZEPPELIN FRONTBERICHT, nennt Tag und Uhrzeit, Nummer, sekundengenaue Zeit und Pfad jedes Plugins, und den Grund unter den gescheiterten.
 - Es sucht Plugins, die sich nicht vertragen. henkaku lässt sich nicht mehr versehentlich abschalten.
 
-Entwickelt und getestet auf einer PS Vita 1000 (OLED), 3.65 Ensō. Noch in Entwicklung: Die Neuheiten müssen noch auf der Konsole erprobt werden. Startet die Vita nicht, beim Einschalten L halten.
+Entwickelt und getestet auf einer PS Vita 1000 (OLED), 3.65 Enso. Noch in Entwicklung: Die Neuheiten müssen noch auf der Konsole erprobt werden. Startet die Vita nicht, beim Einschalten L halten.
 
 ## Achtung
 
-Auf einer PS Vita 1000 mit 3.65 Ensō getestet. Es sieht nur Plugins aus config.txt, die nach ihm kommen, nicht die aus boot_config.txt. Auch L überspringt es. Auf PlayStation TV gibt es kein Menü: es lässt nur das Plugin aus, das den letzten Start gestoppt hat.
+Auf einer PS Vita 1000 mit 3.65 Enso getestet. Es sieht nur Plugins aus config.txt, die nach ihm kommen, nicht die aus boot_config.txt. Auch L überspringt es. Auf PlayStation TV gibt es kein Menü: es lässt nur das Plugin aus, das den letzten Start gestoppt hat.
 
 Wenn die Vita nicht startet, schalte sie mit gedrücktem L ein: Die Plugins der config.txt werden übersprungen.
 

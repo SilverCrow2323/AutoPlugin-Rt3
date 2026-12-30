@@ -265,6 +265,7 @@ end
 
 -- The newest file of an app: { tag, file }, from what the thread left or asking now
 function app_newest(a, ask)
+	if a.fixed then return nil end
 	local name = app_key(a)..".json"
 	if ask and not release_ask(a.repo,"releases/latest",name) then return nil end
 	local rel = release_read(UPDATES..name)[1]
@@ -379,11 +380,16 @@ end
 -- here changes only ours: the pictures that differ go there too. Nothing is added, and the layout is left alone
 function livearea_pictures()
 	local meta = "ur0:appmeta/"..os.titleid().."/"
-	local names, done = { "pic0.png", "livearea/contents/bg0.png", "livearea/contents/startup.png" }, 0
+	local names, done = { "icon0.png", "pic0.png", "livearea/contents/bg0.png", "livearea/contents/startup.png" }, 0
 	for i=1, #names do
 		local ours, theirs = "sce_sys/"..names[i], meta..names[i]
 		if files.exists(ours) and files.exists(theirs) and files.read(ours) != files.read(theirs) then
 			files.copy(ours, (theirs:match("^(.*/)")))
+			-- a copy that does not take the place of the one there: written over it
+			if files.read(ours) != files.read(theirs) then
+				local fp = io.open(theirs,"wb")
+				if fp then fp:write(files.read(ours)) fp:close() end
+			end
 			done += 1
 		end
 	end

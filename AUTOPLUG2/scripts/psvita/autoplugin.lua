@@ -221,6 +221,11 @@ function autoplugin(ask)
 		local n = popup_menu(T("HUB_MARKED", nmarked), { T("HUB_INSTALL"), T("HUB_UNINSTALL"), T("HUB_TURN_ON"), T("HUB_TURN_OFF"), T("HUB_UNMARK") })
 		if not n then return end
 		if n == 5 then clear_marks() return end
+		if n == 2 then
+			local names = {}
+			for i=1, #all do if marked[all[i].KEY] and #names < 8 then names[#names+1] = #names == 7 and nmarked > 8 and "..." or plugin_title(all[i]) end end
+			if not ui.sure(T("HUB_UNINSTALL"),table.concat(names,"\n")) then return end
+		end
 		local done, failed, at = 0, {}, 0
 		for i=1, #all do
 			local obj = all[i]
@@ -371,11 +376,11 @@ function autoplugin(ask)
 
 		-- Title
 		ui.bar(44)
-		screen.print(400,13,LANGUAGE["MENU_PSVITA_INSTALL_PLUGINS"],1.0,ui.text,0x0,__ACENTER)
+		ui.heading(LANGUAGE["MENU_PSVITA_INSTALL_PLUGINS"],44,(query != "" or SHOW > 1 or nmarked > 0) and 390 or 620)
 		screen.print(742,13,count > 0 and ((place[scroll.sel] or 1).." / "..(box and scroll.sel > box[1] and scroll.sel <= box[2] and box[2]-box[1] or count)) or "0",0.9,ui.cyan,0x0,__ARIGHT)
-		if query != "" then screen.print(15,13,"\""..query.."\"",0.9,ui.cyan,0x0,__ALEFT,280)
-		elseif SHOW > 1 then screen.print(15,13,T("RT_OP_S_"..SHOW),0.9,ui.amber,0x0,__ALEFT,280)
-		elseif nmarked > 0 then screen.print(15,13,T("HUB_MARKED", nmarked),0.9,ui.cyan,0x0,__ALEFT) end
+		if query != "" then screen.print(640,13,"\""..query.."\"",0.9,ui.cyan,0x0,__ARIGHT,240)
+		elseif SHOW > 1 then screen.print(640,13,T("RT_OP_S_"..SHOW),0.9,ui.amber,0x0,__ARIGHT,240)
+		elseif nmarked > 0 then screen.print(640,13,T("HUB_MARKED", nmarked),0.9,ui.cyan,0x0,__ARIGHT,240) end
 
 		-- One row of categories, the current one always in the middle
 		screen.print(480,55,T("HUB_CAT_"..TABS[tab]),1.0,ui.cyan,0x0,__ACENTER)
@@ -501,6 +506,7 @@ function autoplugin(ask)
 				switch("RT_OP_LAB",ICON.flask,"RT_SET_LAB_DESC",lab_on(),function () lab_set(not lab_on()) end)
 				switch("RT_OP_OLD",ICON.box,"RT_SET_OLD_DESC",old_on(),function () old_set(not old_on()) end)
 				add({ text = T("RT_OP_RESET"), icon = ICON.refresh, leave = true, funct = function ()
+					if not ui.sure(T("RT_OP_RESET")) then return end
 					view_set(1) order_set(1)
 					SHOW, query = 1, ""
 					ini.write(__PATH_INI,"VIEW","ess","1")

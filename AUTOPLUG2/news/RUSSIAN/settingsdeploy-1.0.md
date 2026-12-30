@@ -11,7 +11,7 @@
 | Miscellaneous | SD2Vita, форматирование, батарея, предел громкости |
 
 :::box ok
-Проверено и работает на PS Vita 1000 (OLED), 3.65 Ensō.
+Проверено и работает на PS Vita 1000 (OLED), 3.65 Enso.
 :::
 
 :::box warn

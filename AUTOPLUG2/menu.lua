@@ -56,7 +56,7 @@ function menu_gral()
 	-- once to leave a page has not asked to leave the app
 	local calm, refreshed = 45, false
 	-- Everything of the page but its buttons: also what is behind a page that opens or closes
-	local nw = 300
+	local nw, styled = 300, 0
 	home_enter()
 	local function scene()
 		ui.home_header()
@@ -105,6 +105,13 @@ function menu_gral()
 		home_tick()
 		scene()
 		ui.footer({ {saccept,T("RT_OPEN")}, {scancel,T("STRING_CLOSE")} })
+		-- L: how the page looks. For a moment after a change, the name of the new one
+		if styled > 0 then styled -= 1 end
+		local style = styled > 0 and home_name(home_now().id) or T("RT_HOME_STYLE")
+		local at, tw = 480, screen.textwidth(style,ui.fit(0.9))
+		input.pad(math.floor(at-tw/2)-34,516,"l")
+		screen.print(math.floor(at-tw/2),518,style,ui.fit(0.9),styled > 0 and ui.cyan or ui.text,0x0,__ALEFT)
+		input.spot(math.floor(at-tw/2)-40,506,math.floor(tw)+50,38,"l")
 		lab_paint()
 		screen.flip()
 
@@ -136,6 +143,10 @@ function menu_gral()
 		elseif ui.cancel() and calm == 0 then
 			if os.message(T("STRING_CLOSE").."?",1) == 1 then exit_bye_bye() end
 			calm = 45
+		end
+		if buttons.released.l then
+			home_next()
+			styled, calm = 90, 45
 		end
 		if buttons.released.r and lab_open() then
 			run(function () lab_page({ x = 640, y = 466, w = 300, h = 34, paint = scene }) end)

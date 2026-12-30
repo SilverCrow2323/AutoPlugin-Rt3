@@ -4,31 +4,37 @@ TOP='<?xml version="1.0"?>\n<system_settings version="1.0" plugin="system_settin
 class Page(unittest.TestCase):
     @classmethod
     def setUpClass(k):
-        subprocess.run(['cc','-std=gnu17','-Wall','-Wextra','-Werror','-Wno-missing-field-initializers','-fPIC','-shared','-g','-o',S,H+'/../src/page.c'],check=True); k.l=C.CDLL(S); k.l.page_text.restype=C.c_char_p; k.l.page_place.restype=C.c_void_p; k.l.value_of.restype=C.POINTER(C.c_int); k.l.needs_arming.restype=C.c_bool
+        subprocess.run(['cc','-std=gnu17','-Wall','-Wextra','-Werror','-Wno-missing-field-initializers','-fPIC','-shared','-g','-o',S,H+'/../src/page.c'],check=True); k.l=C.CDLL(S); k.l.page_text.restype=C.c_char_p; k.l.page_place.restype=C.c_void_p; k.l.value_of.restype=C.POINTER(C.c_int); k.l.allowed.restype=C.c_bool
     def rows(s): b=C.create_string_buffer(65536); n=s.l.page_rows(b,65536); s.assertGreater(n,3000); return b.value.decode()
-    def text(s,i,it): C.c_int.in_dll(s.l,'page_language').value=it; t=s.l.page_text(i.encode()); return t and t.decode()
+    def text(s,i,it): C.c_int.in_dll(s.l,'page_language').value=5 if it else 1; t=s.l.page_text(i.encode()); return t and t.decode()
     def test_rows(s):
         r=X.fromstring(s.rows()); ids=[e.get('id') for e in r.iter()]; s.assertEqual(len(ids),len(set(ids)),'two ids alike crash Settings')
         for e in r.iter():
             for a in ('title','hint'):
                 for it in (0,1):
-                    if e.get(a): t=s.text(e.get(a),it); s.assertTrue(t,e.get(a)); s.assertLess(len(t.encode()),300); s.assertLess(len(t),62 if a=='title' and e.tag!='label' else 320)
+                    if e.get(a): t=s.text(e.get(a),it); s.assertTrue(t,e.get(a)); s.assertLess(len(t.encode()),640); s.assertLess(len(t),62 if a=='title' and e.tag!='label' else 320)
             if e.get('key'): s.assertTrue(e.get('key').startswith('/CONFIG/SDPL/')); s.assertTrue(s.l.value_of(e.get('key').split('/')[-1].encode()))
-        s.assertEqual(r[0].tag,'button'); s.assertEqual(r[0].get('id'),'sdpl_b_henkaku')
-    def test_every_entry_of_vitadeploy(s):
-        r=X.fromstring(s.rows()); b=[e for e in r.iter('button')]; what=[s.l.press_of(e.get('id').encode()) for e in b]; s.assertEqual(sorted(what),list(range(16)))
-        t={s.text(e.get('title'),0) for e in r.iter()}
-        for w in ('VitaShell','VitaDB Downloader','iTLS-Enso','Enso Installer','YAMT','Adrenaline','PKGj','vita-savemgr','Custom Themes Manager','batteryFixer','Registry Editor','PSVident','Use the Backup Server','Restart'): s.assertIn(w,t)
-        s.assertEqual([e.get('value') for e in r.iter('list_item')],list('0123'+'01234'+'01234'+'765')); s.assertEqual(len(list(r.iter('toggle_switch'))),3+1+1+12)
-        marked={s.l.press_of(e.get('id').encode()) for e in b if s.text(e.get('title'),1)[0]=='!'}; s.assertEqual(marked,{k for k in range(16) if s.l.needs_arming(k)}); s.assertEqual(marked,{1,2,3,5,7,8,9,11,12})
-        for l in r.iter('setting_list'): # who has a dangerous entry has the switch for it at hand
-            if any(e.tag=='button' and s.text(e.get('title'),0)[0]=='!' for e in l): s.assertTrue(any((e.get('key') or '').endswith('/armed') for e in l),l.get('id'))
+    def test_entries(s):
+        r=X.fromstring(s.rows()); s.assertEqual(sorted(s.l.press_of(e.get('id').encode()) for e in r.iter('button')),list(range(17))); s.assertEqual([e.tag for e in r][:3],['label','label','label']); s.assertIn('SKGleba',s.text(r[1].get('title'),0)); s.assertTrue(r[3].get('key').endswith('/armed')); s.assertEqual([e.get('value') for e in r.iter('list_item')],list('0123'+'01234'+'765'))
+        s.assertNotIn('VitaDeploy app',s.rows())
+    def test_wanted(s):
+        out=C.create_string_buffer(400); v=C.c_int*17; a=v.in_dll(s.l,'values'); lines=lambda k:(lambda n:out.raw[:n].decode().splitlines())(s.l.page_wanted(k,out,400))
+        s.assertEqual([len(lines(k)) for k in (7,12)],[5,5]); s.assertEqual(lines(7)[0],'app VITASHELL'); a[7]=0; a[12]=0; s.assertEqual([len(lines(k)) for k in (7,12)],[4,4]); a[7]=a[12]=1; s.assertEqual(s.l.page_wanted(7,out,20),0)
+    def test_grey(s):
+        on=lambda n,v: s.l.value_of(n.encode()).__setitem__(0,v); ok=lambda i:s.l.allowed(i.encode()); rows=[e.get('id') for e in X.fromstring(s.rows()).iter('button')]
+        for n in('armed','accept','accept2'): on(n,0)
+        s.assertEqual([i for i in rows if ok(i)],['sdpl_b_why','sdpl_b_credits','sdpl_b_files','sdpl_b_reboot']); s.assertFalse(ok('sdpl_l_fw')); s.assertFalse(ok('sdpl_l_tools')); s.assertTrue(ok('sdpl_l_main'))
+        on('accept',1); s.assertFalse(ok('sdpl_b_quick'),'the second switch alone is not enough'); on('armed',1); s.assertTrue(ok('sdpl_b_quick')); s.assertFalse(ok('sdpl_b_install')); on('accept',0); s.assertFalse(ok('sdpl_b_quick')); s.assertEqual([i for i in rows if not ok(i)],['sdpl_b_quick','sdpl_b_install']); on('armed',0); s.assertTrue(ok('their_button'))
     def test_place(s):
         x=TOP.encode(); p=C.create_string_buffer(x); a=s.l.page_place(p,len(x))-C.addressof(p); X.fromstring(x[:a]+s.rows().encode()+x[a:]); s.assertTrue(x[a:].startswith(b'</setting_list>\n</system')); y=x[:a]+s.rows().encode()+x[a:]
         r=X.fromstring(y)[0]; s.assertEqual(r[-1].get('id'),'sdpl_l_main')
+        h=x.replace(b'<link id="network',b'<link id="henkaku_settings"\n title="m"/><link id="network'); p=C.create_string_buffer(h); a=s.l.page_place(p,len(h))-C.addressof(p); r=X.fromstring(h[:a]+s.rows().encode()+h[a:])[0]; i=[e.get('id') for e in r]; s.assertEqual(i[i.index('henkaku_settings')+1],'sdpl_l_main')
+        n=set()
+        for l in range(20): C.c_int.in_dll(s.l,'page_language').value=l; n.add(s.l.page_text(b'sdpl_t_000').decode())
+        s.assertEqual(len(n),19); s.assertIn('Prepara la console',n)
         for z in (y,x.replace(b'system_settings_plugin',b'theme_settings_plugin'),x[:200],b''): s.assertIsNone(s.l.page_place(C.create_string_buffer(z),len(z)))
     def test_error_has_its_number(s):
-        C.c_int.in_dll(s.l,'page_error').value=4; C.c_int.in_dll(s.l,'page_code').value=-2147418110; s.assertTrue(s.text('sdpl_error',1).endswith('(80010002)')); C.c_int.in_dll(s.l,'page_code').value=0; s.assertTrue(s.text('sdpl_error',0).endswith('.')); C.c_int.in_dll(s.l,'page_error').value=0
+        C.c_int.in_dll(s.l,'page_error').value=2; C.c_int.in_dll(s.l,'page_code').value=-2147418110; s.assertTrue(s.text('sdpl_error',1).endswith('(80010002)')); C.c_int.in_dll(s.l,'page_code').value=0; s.assertTrue(s.text('sdpl_error',0).endswith('.')); C.c_int.in_dll(s.l,'page_error').value=0
     def test_not_ours(s):
         for i in ('msg_x','sdpl_t_999','sdpl_t_00','sdpl_t_0011','sdpl_','sdpl_h_','rla_t_style',''): s.assertIsNone(s.text(i,0),i)
         s.assertEqual(s.l.press_of(b'id_ms'),-1); s.assertEqual(s.l.press_of(None),-1); s.assertFalse(s.l.value_of(b'zzz')); s.assertEqual(s.l.page_rows(C.create_string_buffer(100),100),0)

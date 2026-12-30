@@ -1,11 +1,11 @@
 """The built plugin on an emulated ARM: run_arm.py settingsdeploy.suprx vd.suprx. Needs unicorn."""
 import re,struct,sys,zlib
 from unicorn import *; from unicorn.arm_const import *
-N={0x3c634f:'uri',0x34efd876:'write',0xc70b8886:'close',0x14e9dbd7:'cpy',0x2dcc4afa:'load',0x632980d7:'set',0x6c60ac61:'open',0x8cba03d5:'fmt',0x9670d39f:'mkdir',0xa2fb4d9d:'cmp',0xbca5b623:'stat',0xe20ed0f3:'remove',0xe265498b:'str',0x36585daf:'info',0x442d852:'reset',0x16ddf3dc:'reg',0x41fe8a37:'product',0xb8ef5818:'base',0xb9d5ebde:'alloc',0x3c8be31f:'idu',0xddfc4eee:'dolce',0x1c30e799:'unhook',0x535225a:'hookat',0x53636e5d:'hook',0xa5899384:'module',0x9890a8d3:'kernel',0x5e70b914:'vdk'}
+N={0x3c634f:'uri',0x34efd876:'write',0xc70b8886:'close',0x14e9dbd7:'cpy',0x2dcc4afa:'load',0x632980d7:'set',0x6c60ac61:'open',0x8cba03d5:'fmt',0x9670d39f:'mkdir',0xa2fb4d9d:'cmp',0xbca5b623:'stat',0xe20ed0f3:'remove',0xe265498b:'str',0x36585daf:'info',0x442d852:'reset',0x16ddf3dc:'reg',0x41fe8a37:'product',0xb8ef5818:'base',0xb9d5ebde:'alloc',0x3c8be31f:'idu',0xddfc4eee:'dolce',0x1c30e799:'unhook',0x535225a:'hookat',0x53636e5d:'hook',0xa5899384:'module',0x9890a8d3:'kernel',0x5e70b914:'vdk',0x8f1a3a59:'enable',0xa1173889:'disable'}
 R=(UC_ARM_REG_R0,UC_ARM_REG_R1,UC_ARM_REG_R2,UC_ARM_REG_R3)
 class Vita:
-    def __init__(s,main,helper,there=True,minfw=0,near=False,loader=0):
-        s.files={'ur0:x':b''}; s.there=there; s.minfw=minfw; s.near=near; s.loader=loader; s.log=[]; s.hooks={}; s.at=0x60000000; s.u=Uc(UC_ARCH_ARM,UC_MODE_THUMB); s.names={}; s.fds={}
+    def __init__(s,main,helper,loader=0):
+        s.files={'ur0:x':b''}; s.loader=loader; s.log=[]; s.hooks={}; s.at=0x60000000; s.u=Uc(UC_ARCH_ARM,UC_MODE_THUMB); s.names={}; s.fds={}
         for a,n in((0x60000000,0x400000),(0x70000000,0x100000),(0xF0000000,0x10000)): s.u.mem_map(a,n)
         s.u.mem_write(0xF0000000,struct.pack('<2I',0xE12FFF1E,0xE12FFF1E)); s.main=s.load(main,0x81000000); s.helper=s.load(helper,0x82000000); s.u.hook_add(UC_HOOK_CODE,s.code)
         s.u.reg_write(UC_ARM_REG_C1_C0_2,s.u.reg_read(UC_ARM_REG_C1_C0_2)|0xF<<20); s.u.reg_write(UC_ARM_REG_FPEXC,0x40000000); s.depth=0
@@ -48,9 +48,10 @@ class Vita:
             lib,fn,ours=struct.unpack('<4I',bytes(u.mem_read(r[1],16)))[1:] if 0 else struct.unpack('<5I',bytes(u.mem_read(r[1],20)))[2:5]; s.hooks[fn]=ours; ref=s.new(struct.pack('<5I',0,0,0xF0000000,0,0)); u.mem_write(r[0],struct.pack('<I',ref)); v=len(s.hooks)
         elif k in('reset','idu','product'): s.log.append(k)
         elif k=='kernel': # Settings cannot see into ux0:app, the kernel can
-            p=s.text(r[0]); s.log.append(('kernel',p)); v=s.loader or (0 if p.startswith('ur0:data/settingsdeploy/') or (s.there and p.startswith('ux0:app/SKGD3PL0Y')) or (s.near and p.startswith('vs0:app/NPXS10000')) else 0x80010002)
+            p=s.text(r[0]); s.log.append(('kernel',p.split('/')[-1])); assert p.startswith('ur0:data/settingsdeploy/'); v=s.loader
+        elif k in('enable','disable'): s.log.append((k,r[0]))
         elif k=='vdk':
-            c=r[0]; s.log.append(('vdk',c,r[1] if c!=8 else list(u.mem_read(r[1],12)))); v=int(s.minfw>r[1]) if c==3 else 0
+            c=r[0]; s.log.append(('vdk',c,r[1]))
         elif k=='load':
             if s.text(r[0]).endswith('vd.suprx'): u.reg_write(UC_ARM_REG_R0,r[1]); u.reg_write(UC_ARM_REG_R1,r[2]); u.reg_write(UC_ARM_REG_PC,s.helper); return # straight on: it returns to whom asked
             v=77
@@ -60,21 +61,25 @@ class Vita:
     def z(s,t): return s.new(t.encode()+b'\0')
 def ready(**k):
     v=Vita(sys.argv[1],sys.argv[2],**k); assert v.call(v.main,0,0)==0 and len(v.hooks)==1; v.call(v.hooks[0x2DCC4AFA],v.z('vs0:app/NPXS10015/system_settings_core.suprx'),0,0,0,0,0); assert len(v.hooks)==7,v.hooks
-    f=v.new(bytes(44)); v.call(v.hooks[0xF5354FEF],v.new(struct.pack('<2I',0,v.z('system_settings_plugin'))),0,f); v.button=struct.unpack('<I',v.u.mem_read(f+24,4))[0]; assert v.button
+    f=v.new(bytes(44));  v.call(v.hooks[0xF5354FEF],v.new(struct.pack('<2I',0,v.z('system_settings_plugin'))),0,f); v.button=struct.unpack('<I',v.u.mem_read(f+24,4))[0]; assert v.button; v.made=struct.unpack('<I',v.u.mem_read(f+20,4))[0]; assert v.made
     v.press=lambda i:(v.log.clear(),v.call(v.button,v.z('sdpl_b_'+i),0,0))[1]; v.put=lambda n,x:v.call(v.hooks[0xD72EA399],v.z('/CONFIG/SDPL'),v.z(n),x); return v
 if __name__=='__main__':
     v=ready(); x=b'<system_settings plugin="system_settings_plugin"><setting_list id="s"><link id="a"/></setting_list></system_settings>'; assert v.call(v.hooks[0x19FE55A8],0,v.new(x),len(x),0) is not None; page=bytes(v.u.mem_read(v.block,20000)); assert page.startswith(x[:60]) and b'sdpl_l_main' in page
-    assert v.press('henkaku')==0 and v.log==[('uri','http://jailbreak.psp2.dev/')]; assert v.press('reboot')==0 and v.log==['reset']
-    assert v.press('files')==0 and v.log==[('uri','psgm:play?titleid=VITASHELL'),('kernel','ux0:app/SKGD3PL0Y/plugins/cfgk_v05.skprx'),('vdk',0,1),('vdk',4,0xFFFFFFFF),('uri','psgm:play?titleid=SKGD3PL0Y')],v.log
-    v.put('vshl',1); v.put('vidr',1); assert v.press('apps')==0; assert ('vdk',8,[1]+[0]*10+[1]) in v.log and ('vdk',5,4) in v.log,v.log
-    assert v.press('quick')<0 and not v.log; v.put('armed',1); assert v.press('quick')==0; assert [c for c in v.log if c[0]=='vdk'][-7:]==[('vdk',0,1),('vdk',4,0),('vdk',5,2),('vdk',10,0),('vdk',6,2),('vdk',7,4),('vdk',11,1)],v.log; assert v.press('quick')<0 and not v.log
-    v.put('target',1); v.put('taicfg',2); v.put('enso',0); v.put('backup',1); v.put('armed',1); assert v.press('install')==0; assert all(c in v.log for c in (('vdk',3,0x03600011),('vdk',5,2),('vdk',10,1),('vdk',6,1),('vdk',7,2),('vdk',11,0))),v.log
-    w=ready(minfw=0x03650000); w.put('target',1); w.put('armed',1); assert w.press('install')<0 and not any(c[0]=='uri' for c in w.log)
-    # without the app: what the app does says so, the rest works with our copy
-    w=ready(there=False); assert w.press('apps')<0 and not any(c==('uri','psgm:play?titleid=SKGD3PL0Y') for c in w.log); assert [c[1].split('/')[0] for c in w.log if c[0]=='kernel']==['ux0:app','vs0:app','ur0:data'],w.log
-    w.put('armed',1); assert w.press('battery')==0 and ('vdk',12,0) in w.log; assert w.press('grw0')==0 and w.press('avls')==0 and w.log[-1]==('kernel','ur0:data/settingsdeploy/naavls.skprx'),w.log
-    w=ready(there=False,near=True); assert w.press('apps')==0 and w.log[-1]==('uri','near:'),w.log
-    w=ready(loader=0x8002D013); assert w.press('apps')==0,w.log  # already there
-    w=ready(loader=0x90010007); assert w.press('apps')<0 and len(w.log)==1,w.log
-    v.put('armed',1); assert v.press('battery')==0 and ('vdk',12,0) in v.log; assert v.press('grw0')==0 and ('vdk',1,0) in v.log; v.put('armed',1); assert v.press('idu')==0 and v.log==['idu']
+    # a button of Paf, as far as we look at it: a table of its functions, two of which say what it is
+    yes=v.new(struct.pack('<2I',0xE3A00001,0xE12FFF1E)); no=v.new(struct.pack('<2I',0xE3A00000,0xE12FFF1E))
+    def widget(kind): t=v.new(bytes(0x64)+struct.pack('<2I',kind,no)); return v.new(struct.pack('<I',t))
+    w={i:widget(yes) for i in('sdpl_b_files','sdpl_b_henkaku','sdpl_l_fw','sdpl_b_why','sdpl_b_quick','theirs')}; v.log.clear()
+    for i,o in w.items(): v.call(v.made,v.z(i),o)
+    assert v.log==[('disable',w['sdpl_b_henkaku']),('disable',w['sdpl_l_fw']),('disable',w['sdpl_b_quick'])],v.log
+    v.log.clear(); v.call(v.made,v.z('sdpl_b_reboot'),widget(no)); assert not v.log # not a button: left alone
+    assert v.press('files')<0 and v.log==[('uri','psgm:play?titleid=VITASHELL')]; assert v.press('reboot')==0 and v.log==['reset'],'always'
+    v.log.clear(); assert v.press('henkaku')<0 and not v.log and v.press('why')<0 and v.press('credits')<0 and not v.log
+    v.put('armed',1); assert v.log==[('enable',w['sdpl_b_henkaku']),('enable',w['sdpl_l_fw'])],v.log
+    v.log.clear(); v.put('accept',1); assert v.log==[('enable',w['sdpl_b_quick'])],v.log
+    assert v.press('quick')<0 and not v.log and v.press('install')<0 and not v.log # nothing is installed by this version
+    assert v.press('henkaku')==0 and v.log==[('uri','http://jailbreak.psp2.dev/')]; assert v.press('reboot')==0 and v.log==['reset']; assert v.press('files')<0 and v.log==[('uri','psgm:play?titleid=VITASHELL')]
+    assert v.press('battery')==0 and v.log==[('kernel','cfgk_v05.skprx'),('vdk',0,1),('vdk',12,0)],v.log; assert v.press('grw0')==0 and ('vdk',1,0) in v.log; assert v.press('avls')==0 and v.log==[('kernel','naavls.skprx')]; assert v.press('engine')==0 and v.log==[('kernel','engine.skprx')]; assert v.press('idu')==0 and v.log==['idu']
+    v.log.clear(); v.put('armed',0); assert [c[0] for c in v.log]==['disable']*2; assert v.press('battery')<0 and not v.log
+    v.put('armed',1); assert v.press('apps')==0 and v.log==[('uri','psgm:play?titleid=RTAP00001')] and v.files['ur0:data/settingsdeploy/want.txt'].startswith(b'app VITASHELL\napp NEOVITADB\n'); v.put('p_fdfix',0); assert v.press('plugs')==0 and v.files['ur0:data/settingsdeploy/want.txt'].count(b'plugin ')==4
+    b=ready(loader=0x8002D013); b.put('armed',1); assert b.press('engine')==0; b=ready(loader=0x90010007); b.put('armed',1); assert b.press('battery')<0 and len(b.log)==1
     assert v.press('zzz')==0 and not v.log; print('all right')

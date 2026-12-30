@@ -18,11 +18,11 @@ Se um plugin parar a inicialização, na próxima vez o menu abre sozinho e depo
 - O relatório de cada inicialização, TAI ZEPPELIN FRONTBERICHT, tem data e hora, número, horário com segundos e caminho de cada plugin, e o motivo sob os que falharam.
 - Procura plugins que não deveriam ficar juntos. O henkaku não pode mais ser desligado por engano.
 
-Feito e testado num PS Vita 1000 (OLED), 3.65 Ensō. Ainda em desenvolvimento: as novidades ainda precisam ser testadas no console. Se o Vita não ligar, segure L ao ligar.
+Feito e testado num PS Vita 1000 (OLED), 3.65 Enso. Ainda em desenvolvimento: as novidades ainda precisam ser testadas no console. Se o Vita não ligar, segure L ao ligar.
 
 ## Atenção
 
-Testado em um PS Vita 1000, 3.65 Ensō. Vê só os plugins do config.txt que vêm depois dele, não os do boot_config.txt. L também o ignora. No PlayStation TV não há menu: ele só ignora o plugin que parou a última inicialização.
+Testado em um PS Vita 1000, 3.65 Enso. Vê só os plugins do config.txt que vêm depois dele, não os do boot_config.txt. L também o ignora. No PlayStation TV não há menu: ele só ignora o plugin que parou a última inicialização.
 
 Se o Vita não iniciar, ligue segurando L: os plugins do config.txt são ignorados.
 

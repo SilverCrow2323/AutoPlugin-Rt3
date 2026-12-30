@@ -64,19 +64,20 @@ local function before(by)
 	end
 end
 -- Lines of the page: { head = letters of a panel } or { d = one of them, one = its panel, last = true }
+-- First the panels, where one is chosen among some; below them all the others
 local function lines_of(list, by)
 	table.sort(list,before(by))
 	local out, done = {}, {}
 	for i=1, #list do
 		local one = list[i].a.one
-		if not one then out[#out+1] = { d = list[i] }
-		elseif not done[one] then
+		if one and not done[one] then
 			done[one] = true
 			out[#out+1] = { head = one }
 			for j=i, #list do if list[j].a.one == one then out[#out+1] = { d = list[j], one = one } end end
 			out[#out].last = true
 		end
 	end
+	for i=1, #list do if not list[i].a.one then out[#out+1] = { d = list[i] } end end
 	return out
 end
 

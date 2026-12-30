@@ -14,5 +14,5 @@ Um plugin trava o início -> Tai Zeppelin descobre qual -> Desligue e continue
 ![](screenshots/TAIZEPPELIN.png)
 
 :::box ok
-Testado e funcionando no PS Vita 1000 (OLED), 3.65 Ensō.
+Testado e funcionando no PS Vita 1000 (OLED), 3.65 Enso.
 :::

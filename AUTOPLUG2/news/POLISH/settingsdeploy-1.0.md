@@ -11,7 +11,7 @@ Menu VitaDeploy w Ustawieniach Vity.
 | Miscellaneous | SD2Vita, formatowanie, bateria, limit głośności |
 
 :::box ok
-Sprawdzone i działa na PS Vita 1000 (OLED), 3.65 Ensō.
+Sprawdzone i działa na PS Vita 1000 (OLED), 3.65 Enso.
 :::
 
 :::box warn

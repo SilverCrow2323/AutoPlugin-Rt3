@@ -5,5 +5,5 @@
 - File Manager 打开 VitaShell。出错时消息中会带有主机给出的编号。
 
 :::box warn 仍在开发中
-在 PS Vita 1000（OLED）3.65 Ensō 上开发并测试。仍在开发中：本版新内容尚未在主机上验证。若 Vita 无法启动，请按住 L 开机。
+在 PS Vita 1000（OLED）3.65 Enso 上开发并测试。仍在开发中：本版新内容尚未在主机上验证。若 Vita 无法启动，请按住 L 开机。
 :::

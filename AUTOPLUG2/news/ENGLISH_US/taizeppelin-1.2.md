@@ -14,5 +14,5 @@ A plugin stops the start -> Tai Zeppelin finds which one -> Turn it off and go o
 ![](screenshots/TAIZEPPELIN.png)
 
 :::box ok
-Tested and working on a PS Vita 1000 (OLED), 3.65 Ensō.
+Tested and working on a PS Vita 1000 (OLED), 3.65 Enso.
 :::

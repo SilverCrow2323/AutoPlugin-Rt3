@@ -98,7 +98,7 @@ function config_quickmenu()
 
 		ui.bar(55)
 		--draw.offsetgradrect(0,0,960,55,color.black:a(85),color.black:a(135),0x0,0x0,20)
-		screen.print(480,20,LANGUAGE["MENU_EXTRAS_QUICKMENU_PLUS"],1.0,ui.text,0x0,__ACENTER)
+		ui.heading(LANGUAGE["MENU_EXTRAS_QUICKMENU_PLUS"],55,740)
 
 		draw.fillrect(0,64,960,322,color.shine:a(25))
 

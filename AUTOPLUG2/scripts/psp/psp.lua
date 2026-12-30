@@ -284,7 +284,7 @@ function psp_menu()
 				if what == 1 then
 					if psp_install(PMounts[mount],p) then ui.say(plugin_title(p).."\n\n"..T("STRING_INSTALLED")) end
 				elseif what == 3 then note_edit(p)
-				elseif what == 2 then
+				elseif what == 2 and ui.sure(T("HUB_UNINSTALL"),plugin_title(p)) then
 					psp_remove(PMounts[mount],p)
 					ui.say(plugin_title(p).."\n\n"..T("STRING_UNINSTALLED"))
 				end

@@ -14,5 +14,5 @@ Un plugin bloque le démarrage -> Tai Zeppelin trouve lequel -> Vous le coupez e
 ![](screenshots/TAIZEPPELIN.png)
 
 :::box ok
-Testé et fonctionnel sur PS Vita 1000 (OLED), 3.65 Ensō.
+Testé et fonctionnel sur PS Vita 1000 (OLED), 3.65 Enso.
 :::

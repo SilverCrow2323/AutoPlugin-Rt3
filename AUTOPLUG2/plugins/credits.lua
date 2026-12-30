@@ -17,7 +17,7 @@ CREDITS = {
 } },
 { head = "RT_CR_BASE", people = {
 	{ name = "yifanlu", role = "taiHEN", link = "https://github.com/yifanlu/taiHEN" },
-	{ name = "Team Molecule", role = "HENkaku, Ensō", link = "https://github.com/henkaku/henkaku" },
+	{ name = "Team Molecule", role = "HENkaku, Enso", link = "https://github.com/henkaku/henkaku" },
 	{ name = "TheFloW", role = "VitaShell, h-encore, Adrenaline", link = "https://github.com/TheOfficialFloW" },
 	{ name = "SKGleba", role = "YAMT, vita-bootanim, VitaTools", link = "https://github.com/SKGleba" },
 	{ name = "CelesteBlue", role = "StorageMgr", link = "https://github.com/TeamFAPS/PSVita-StorageMgr" },

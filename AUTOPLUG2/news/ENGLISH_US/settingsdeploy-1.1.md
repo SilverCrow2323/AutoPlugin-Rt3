@@ -5,5 +5,5 @@
 - File Manager opens VitaShell. When something does not work the message has the number that the console gave.
 
 :::box warn Still in development
-Made and tested on a PS Vita 1000 (OLED), 3.65 Ensō. Still in development: what is new here has yet to be tried on the console. If the Vita does not start, hold L while turning it on.
+Made and tested on a PS Vita 1000 (OLED), 3.65 Enso. Still in development: what is new here has yet to be tried on the console. If the Vita does not start, hold L while turning it on.
 :::

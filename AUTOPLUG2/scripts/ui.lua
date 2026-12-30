@@ -237,14 +237,75 @@ function ui.bar(h)
 	ui.logo(LOGO_X,math.floor((h-42)/2))
 end
 
-function ui.header(title, right)
+-- The name of the page at the top left, with its picture. room: how far to the right it can go
+ui.HEAD = 1.3
+local seen_icon = {}
+local function head_icon(title, icon)
+	icon = icon or ui.icon_of(title) or seen_icon[title]
+	if not icon then
+		-- a page without a picture of its own takes the one of the row that opened it
+		icon = ui.from_icon or tostring(title):find("%.%a%a%a$") and ICON.file or ICON.options
+		seen_icon[title] = icon
+	end
+	return icon
+end
+-- What the page is for, in a few words: said beside its name, in italics
+local seen_note = {}
+local function head_note(title, note)
+	note = note or ui.note_of(title) or seen_note[title]
+	if note == nil then
+		note = ui.from_note or false
+		seen_note[title] = note
+	end
+	return note and tostring(note):match("^[^\n]+")
+end
+local italic, ready = nil, {}
+local EAST = { JAPANESE = true, KOREAN = true, CHINESE_S = true, CHINESE_T = true }	-- their letters are not in it
+local function slant(on)
+	if EAST[__LANG] then return end
+	if italic == nil then
+		local ok, f = pcall(font.load,"resources/italic.ttf")
+		italic = ok and f or false
+	end
+	if not italic then return end
+	-- the real one: the measures of the other texts are kept
+	if on then real_font(italic) else real_font(fnt or type_fnt or __FONT_TYPE_PGF) end
+end
+-- As much of it as there is room for: whole, its first sentence, up to a comma, or cut
+local function shorten(text, size, width)
+	local key = __LANG..ui.size..width..text
+	if ready[key] == nil then
+		local best, whole = nil, text:gsub("%.$","")
+		local tries = { whole, whole:match("^(.-)[%.:;] ") or whole, whole:match("^(.*), ") }
+		for i=1, 3 do if not best and tries[i] and #tries[i] > 3 and screen.textwidth(tries[i],size) <= width then best = tries[i] end end
+		ready[key] = best or width > 160 and cut(whole,size,width) or false
+	end
+	return ready[key]
+end
+function ui.heading(title, h, room, icon, note)
+	local top, high = math.floor((h-34)/2), 34
+	local size = ui.fit_width(title,ui.fit(ui.HEAD),room-66)
+	local wide = math.min(math.ceil(screen.textwidth(title,size)),room-66)+58
+	draw.fillrect(8,top,wide,high,ui.sel)
+	draw.rect(8,top,wide,high,ui.line)
+	draw.fillrect(8,top,4,high,ui.cyan)
+	if ui.small then ui.small:blitsprite(18,math.floor((h-28)/2),head_icon(title,icon)) end
+	screen.print(54,math.floor((h-18*size*ui.size/100)/2),title,size,ui.text,0x0,__ALEFT,room-54)
+	note = head_note(title,note)
+	local x, small = 8+wide+14, ui.fit(0.78)
+	if not note or note == title or room-x < 60 then return end
+	slant(true)
+	note = shorten(note,small,room-x)
+	if note then screen.print(x,math.floor((h-18*small*ui.size/100)/2)+2,note,small,ui.dim,0x0,__ALEFT) end
+	slant(false)
+end
+function ui.header(title, right, icon, note)
 	if rt_trail then rt_trail(title) end
 	ui.opened(title)
 	ui.back()
 	ui.bar(44)
 	local rw = right and math.min(screen.textwidth(right,0.85),420) or 0
-	draw.fillrect(0,0,6,44,ui.cyan)
-	screen.print(22,13,title,1.0,ui.text,0x0,__ALEFT,LOGO_X-rw-60)
+	ui.heading(title,44,LOGO_X-rw-(rw > 0 and 32 or 12),icon,note)
 	if right then screen.print(LOGO_X-16,14,right,0.85,ui.cyan,0x0,__ARIGHT,420) end
 end
 
@@ -260,7 +321,7 @@ local function device_of()
 		name = image.load(dir..(tv and "name_tv.png" or "name_vita.png")), wide = tv and 133 or 96,
 		shape = image.load(dir..(tv and "tv.png" or slim and "vita2000.png" or "vita1000.png")),
 		model = tv and "VTE-1000" or slim and "2000  LCD" or "1000  OLED",
-		fw = tostring(__VERSION), cfw = files.exists("ur0:tai/boot_config.txt") and "Ensō" or "HENkaku",
+		fw = tostring(__VERSION), cfw = files.exists("ur0:tai/boot_config.txt") and "Enso" or "HENkaku",
 	}
 	return device
 end
@@ -592,6 +653,9 @@ function ui.message(text, mode, title)
 end
 function ui.dialog(text, title, mode) return ui.message(text, mode != nil and 1 or nil, title) == 1 end
 
+-- Before anything that puts back, empties, deletes or takes away. what: the row that was chosen, more: what it is about
+function ui.sure(what, more) return os.message(what.."?"..(more and more != "" and "\n\n"..more or ""),1) == 1 end
+
 function ui.say(text, ms)
 	sfx.play("done")
 	ui.back()
@@ -634,7 +698,8 @@ end
 -- the first header the page draws starts the movement. A page with a window of its own (ui.zoom) does it by itself
 local opening, muted = nil, false
 function ui.open(from, page)
-	local before, paint = opening, from.paint
+	local before, paint, icon, note = opening, from.paint, ui.from_icon, ui.from_note
+	ui.from_icon, ui.from_note = from.icon or icon, from.note
 	local mine = { from = { x = from.x, y = from.y, w = from.w, h = from.h, paint = function ()
 		local was = muted
 		muted = true
@@ -643,7 +708,7 @@ function ui.open(from, page)
 	end } }
 	opening = mine
 	page(mine.from)
-	opening = before
+	opening, ui.from_icon, ui.from_note = before, icon, note
 	if mine.title then ui.zoom(mine.from,mine.title,true) end
 end
 function ui.opened(title)
@@ -651,11 +716,11 @@ function ui.opened(title)
 	opening.done, opening.title = true, title
 	ui.zoom(opening.from,title)
 end
-function ui.open_forget() opening, muted = nil, false end	-- a page left by the quick panel does not come back to who opened it
+function ui.open_forget() opening, muted, ui.from_icon, ui.from_note = nil, false, nil, nil end	-- a page left by the quick panel does not come back to who opened it
 
 function ui.zoom(from, title, closing, to)
 	if opening and not closing then opening.done = true end
-	to = to or { x = 0, y = 0, w = 960, h = 544, tx = 22, ty = 13 }
+	to = to or { x = 0, y = 0, w = 960, h = 544, tx = 54, ty = 10, ts = ui.fit(ui.HEAD) }
 	local tx, ty, ts = to.tx or to.x+20, to.ty or to.y+14, to.ts or 1.0
 	glide(closing and 130 or 190, function (t)
 		if closing then t = 1-t end
@@ -711,6 +776,8 @@ end
 
 -- The icon of each entry of the menus, by the name of its text; the others say theirs, or have the one of their section
 local ROW_ICON = {
+	RT_H_PLUGINS = "vita", RT_H_APPS = "tiles", RT_H_CONSOLE = "system", RT_H_SETTINGS = "options", RT_GAMES = "games", RT_PSP_TITLE = "psp", RT_CK = "warning", RT_CF = "fight", RT_KEYS = "controls", RT_WAVE = "wave", MENU_PSVITA_INSTALL_PLUGINS = "store",
+	MENU_TITLE_LANGUAGE = "language", MENU_TITLE_LANG_ONLINE = "language", MENU_TITLE_PLUGINS_ONLINE = "refresh", RT_QP_CHANGES = "log", RT_NEWS_LOG = "news", RT_NEWS_CAT = "news", MENU_EXTRAS_QUICKMENU_PLUS = "options",
 	RT_VIEW = "store", RT_APPS_PLUGINS = "box", MENU_PSVITA_CHECK_ONLINE_PLUGINS = "refresh", UNINSTALLP_TITLE = "list", RT_H_CHECK = "warning", RT_PF = "stack", RT_H_CONFIG = "file",
 	RT_APPS = "tiles", RT_AM = "games", RT_AM_NOTHING = "eye", RT_PSP = "psp", RT_PBP = "install", RT_ADR = "disc",
 	RT_TK_SAVES = "trophy", RT_CARE = "wrench", RT_S_SCREEN = "sun", RT_S_START = "start", RT_QUICKMENU = "quickmenu", RT_TF = "note", RT_TK_SPEED = "speed", RT_ZK_REPORT = "recovery", RT_TK_LOGS = "log", RT_KNOW = "guide",
@@ -726,14 +793,29 @@ local ROW_ICON = {
 	RT_CPU_N_ENABLE = "start", RT_CPU_N_CPU = "cpu", RT_CPU_N_CACHE = "memory", RT_CPU_N_LOG = "log", RT_CPU_OFFSET = "options", RT_CPU_BENCH = "speed", RT_CPU_CLOCKS = "log", RT_CPU_PROBE = "search",
 	RT_VB_N_NIGHT = "eye", RT_VB_N_LEVEL = "sun", RT_VB_N_RED = "look", RT_VB_N_GREEN = "look", RT_VB_N_BLUE = "look", RT_VB_N_DIM = "battery", RT_NEWS_LOG = "log", RT_NEWS_LAST = "news", RT_NEWS_OLD = "box",
 }
-local PLAIN_ICON = { PKGj = "store", SD2Vita = "memory", StorageMgr = "options", YAMT = "move", VPN = "shield", QuickLauncher = "rocket", ["AutoPlugin Rt:3"] = "vita", ["config.txt"] = "file", ["boot_config.txt"] = "cpu", ["Vita Turbo VPN"] = "shield", LinuxOnVita = "system" }
-local by_text, by_lang = {}, nil
-function ui.icon_of(text)
-	if by_lang != __LANG then
-		by_text, by_lang = {}, __LANG
-		for key, name in pairs(ROW_ICON) do by_text[T(key)] = ICON[name] end
+local PLAIN_ICON = { PSP = "psp", Sharpscale = "screen", AnalogsEnhancer = "controls", QuickMenuReborn = "quickmenu", ["TAI ZEPPELIN FRONTBERICHT"] = "recovery", ["Custom Warning"] = "warning", PKGj = "store", SD2Vita = "memory", StorageMgr = "options", YAMT = "move", VPN = "shield", QuickLauncher = "rocket", ["AutoPlugin Rt:3"] = "vita", ["config.txt"] = "file", ["boot_config.txt"] = "cpu", ["Vita Turbo VPN"] = "shield", LinuxOnVita = "system" }
+local by_text, by_lang, notes = {}, nil, {}
+-- Pages whose words are not under their own name with _D or _DESC
+local NOTES = { MENU_PSVITA_INSTALL_PLUGINS = "HUB_MENU_DESC", UNINSTALLP_TITLE = "HUB_MANAGER_DESC", RT_APPS_PLUGINS = "RT_IN_DESC", RT_CK = "RT_H_CHECK_D", MENU_TITLE_LANGUAGE = "MENU_SETTINGS_CHANGE_LANGUAGE_DESC", RT_PSP_TITLE = "RT_PSP_DESC" }
+local function read_names()
+	if by_lang == __LANG then return end
+	by_text, by_lang, notes = {}, __LANG, {}
+	for key, name in pairs(ROW_ICON) do
+		by_text[T(key)] = ICON[name]
+		-- two names can be the same word: the one that has a note keeps it
+		notes[T(key)] = rawget(LANGUAGE,NOTES[key] or "") or rawget(LANGUAGE,key.."_D") or rawget(LANGUAGE,key.."_DESC") or notes[T(key)]
 	end
+	for name, key in pairs({ PSP = "RT_H_PSP_D", SD2Vita = "RT_SD_MENU_DESC", StorageMgr = "RT_TK_MGR_D", YAMT = "RT_TK_YAMT_D", QuickLauncher = "RT_QL_DESC", VPN = "RT_VPN_DESC", PKGj = "MENU_EXTRAS_INSTALL_DESC_DOWNLOAD_TSV" }) do
+		notes[name] = rawget(LANGUAGE,key)
+	end
+end
+function ui.icon_of(text)
+	read_names()
 	return by_text[text] or PLAIN_ICON[text] and ICON[PLAIN_ICON[text]]
+end
+function ui.note_of(text)
+	read_names()
+	return notes[text]
 end
 
 -- ON or OFF, the same everywhere. x: its right side, y: its middle
@@ -783,14 +865,21 @@ end
 
 -- One of several: a ring, full for the one that is chosen. x, y: its middle
 function ui.radio(x, y, on)
-	draw.circle(x,y,8,on and ui.green or ui.dim,24)
-	draw.circle(x,y,6,color.new(8,14,30),24)
-	if on then draw.circle(x,y,4,ui.green,24) end
+	draw.circle(x,y,10,on and ui.green or ui.dim,28)
+	draw.circle(x,y,8,color.new(8,14,30),28)
+	if on then draw.circle(x,y,5,ui.green,24) end
+end
+-- Around the ones of which only one can be chosen
+function ui.choice(x, y, w, h)
+	draw.fillrect(x,y,w,h,color.new(255,176,32,16))
+	draw.rect(x,y,w,h,ui.amber)
 end
 -- Any of several: a box with a mark
 function ui.check(x, y, on)
-	draw.rect(x-8,y-8,16,16,on and ui.green or ui.dim)
-	if on then draw.fillrect(x-5,y-5,10,10,ui.green) end
+	local tint = on and ui.green or ui.dim
+	draw.fillrect(x-9,y-9,18,18,tint)
+	draw.fillrect(x-7,y-7,14,14,color.new(8,14,30))
+	if on then draw.fillrect(x-4,y-4,8,8,tint) end
 end
 
 -- The stamp on what is still being tried, a little crooked. y: the middle of the line
@@ -854,6 +943,15 @@ function ui.menu(title, items, opts)
 		draw.fillrect(20,56,920,limit*ROW+4,ui.panel)	-- the background does not cross the words
 		local y = 58
 		local x = names_at()
+		-- the rows with the same letter in box are in one frame: only one of them can be chosen
+		for i=scroll.ini, scroll.lim do
+			local b = list[i] and list[i].box
+			if b and (i == scroll.ini or list[i-1].box != b) then
+				local n = 1
+				while i+n <= scroll.lim and list[i+n] and list[i+n].box == b do n += 1 end
+				ui.choice(14,58+(i-scroll.ini)*ROW-1,930,n*ROW-1)
+			end
+		end
 		for i=scroll.ini, scroll.lim do
 			local it = list[i]
 			if it and it.head then ui.section(20,y+6,920,ROW-10,it)
@@ -866,7 +964,8 @@ function ui.menu(title, items, opts)
 				if it.bar then vw = 330 end
 				local room = vw > 0 and 890-vw-x or 850
 				local name = it.text or ""
-				local under = it.say
+				if it.mark then vw = 40 room = 850-x end
+				local under = it.say or it.sub
 				screen.print(x,y+(under and 2 or 12),name,ui.fit(1.0),it.tint or ui.text,0x0,__ALEFT,room)
 				if it.tag then -- a small label after the name
 					local tx = x+screen.textwidth(name,ui.fit(1.0))+14
@@ -877,11 +976,13 @@ function ui.menu(title, items, opts)
 					end
 				end
 				if it.dev then ui.dev(x+screen.textwidth(name,ui.fit(1.0))+10,y+21) end
-				if under then
+				if it.sub then screen.print(x,y+25,it.sub,ui.fit(0.72),ui.dim,0x0,__ALEFT,room)
+				elseif under then
 					screen.print(x+8,y+25,(tostring(under):gsub("%s*\n%s*"," ")),ui.fit(0.72),ui.red,0x0,__ALEFT,room)
 					draw.fillrect(x,y+26,3,14,ui.red)
 				end
-				if it.on != nil then ui.switch(925,y+math.floor((ROW-4)/2),it.on)
+				if it.mark then ui[it.mark](915,y+math.floor((ROW-4)/2),it.picked)
+				elseif it.on != nil then ui.switch(925,y+math.floor((ROW-4)/2),it.on)
 				elseif it.bar then ui.slider(925,y+math.floor((ROW-4)/2),it.bar,it.tint or ui.cyan,i == scroll.sel)
 				elseif it.step and i == scroll.sel then
 					screen.print(925,y+12,">",0.9,ui.magenta,0x0,__ARIGHT)
@@ -935,7 +1036,7 @@ function ui.menu(title, items, opts)
 			list = build()
 		elseif buttons.accept and list[scroll.sel] and list[scroll.sel].funct then
 			local it = list[scroll.sel]
-			ui.open({ x = 20, y = 58+(scroll.sel-scroll.ini)*ROW, w = 920, h = ROW-4, paint = paint },function (from) it.funct(it,from) end)
+			ui.open({ x = 20, y = 58+(scroll.sel-scroll.ini)*ROW, w = 920, h = ROW-4, icon = icon_of(scroll.sel), note = it.desc, paint = paint },function (from) it.funct(it,from) end)
 			local sel, ini, lim = scroll.sel, scroll.ini, scroll.lim
 			list = build()
 			scroll = newScroll(list,limit)

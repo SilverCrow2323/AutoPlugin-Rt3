@@ -64,7 +64,7 @@ local function lines_page(path)
 					if n == 1 then lines[i] = clean(typed)..cr else table.insert(lines,i+1,clean(typed)..cr) end
 				elseif n == 3 and i > 1 then lines[i], lines[i-1] = lines[i-1], lines[i]
 				elseif n == 4 and i < #lines then lines[i], lines[i+1] = lines[i+1], lines[i]
-				elseif n == 5 then table.remove(lines,i) else return end
+				elseif n == 5 and ui.sure(T("RT_LINE_DELETE"),line) then table.remove(lines,i) else return end
 				write_lines(path,lines,closed)
 			end }
 		end

@@ -1,4 +1,4 @@
-// SettingsDeploy: hooks on imports of the Settings app, as HENkaku, VitaDeploy (SKGleba) and Tweaks Reborn
+// Settings Deploy: hooks on imports of the Settings app, as HENkaku, VitaDeploy (SKGleba) and Tweaks Reborn
 // (chazzarchibald-ops) do. Whatever isn't ours goes straight through.
 #include <psp2/appmgr.h>
 #include <psp2/io/fcntl.h>
@@ -14,15 +14,10 @@
 #include "helper.h" // helper/vd.c, built: HELPER_FILE[]
 
 #define XML_MAX (128 * 1024)
-#define VD_UX0 "ux0:app/SKGD3PL0Y"
-#define VD_VS0 "vs0:app/NPXS10000"
 void *memset(void *d, int v, size_t n) { return sceClibMemset(d, v, n); }
 void *memcpy(void *d, const void *s, size_t n) { return sceClibMemcpy(d, s, n); }
 int vshSysconIduModeClear(void);
 int sceSblPmMgrSetProductModeOffForUser(void);
-int vshSblAimgrIsGenuineDolce(void);
-extern int page_error, page_code;
-enum { E_FAILED, E_ARM, E_MISSING, E_OLDER, E_KERNEL };
 
 static SceUID hooks[7] = {-1, -1, -1, -1, -1, -1, -1};
 static tai_hook_ref_t refs[7];
@@ -40,123 +35,65 @@ static void log_line(const char *what, int a, int b) {
 	sceIoClose(f);
 }
 
-// ---- VitaDeploy
-enum { PATCHED, EXT2GRW, GET_LOC, MINFW, LAUNCHARG, SUBMAIN, FW_LINK, TAI_LINK, SET_APPS, GET_APPS, REMOTE, ENSO, ABBY }; // cfgk/cfgk.h
-enum { MAIN_CARD = 1, MAIN_MODORU, MAIN_APPS = 4, MAIN_NEAR }; // main/main.h
+// ---- what the entries do
+enum { PATCHED, EXT2GRW, ABBY = 12 }; // cfgk/cfgk.h of VitaDeploy (SKGleba, MIT)
 static int out[9];
-static Ask ask;
-static void add(int command, uint32_t arg) { ask.c[ask.count].command = command; ask.c[ask.count++].arg = arg; }
-// Settings may not look into ux0:app: a file there always seems to be missing (1.0 said that VitaDeploy was not installed).
-// Only the loader of kernel modules, which works for the kernel, can say if it is there. The last place is ours
-enum { IN_UX0, IN_NEAR, IN_OURS, NOWHERE };
-static const char *const PLACE[3] = {VD_UX0 "/plugins/", VD_VS0 "/plugins/", DIR "/"};
 static bool there_already(int r) { return r == (int)0x8002D013 || r == (int)0x800D2000; }
-static int load_kernel(const char *file, int *result) {
-	int r = 0;
-	for (int i = IN_UX0; i < NOWHERE; i++) {
-		char path[96];
-		tai_module_args_t k;
-		sceClibMemset(&k, 0, sizeof k);
-		k.size = sizeof k;
-		k.pid = KERNEL_PID;
-		sceClibSnprintf(path, sizeof path, "%s%s", PLACE[i], file);
-		r = taiLoadStartKernelModuleForUser(path, &k);
-		log_line(path, i, r);
-		*result = r;
-		if (r >= 0 || there_already(r)) return i;
-		if (r != (int)0x80010002 && r != (int)0x80010013) break;  // it is there, and does not want to: the same would happen with another copy
-	}
+static int load_kernel(const char *file) { // a kernel module of ours, 0 for all right
+	tai_module_args_t k;
+	sceClibMemset(&k, 0, sizeof k);
+	k.size = sizeof k;
+	k.pid = KERNEL_PID;
+	int r = taiLoadStartKernelModuleForUser(file, &k);
+	log_line(file, 0, r);
+	if (r >= 0 || there_already(r)) return 0;
+	page_error = E_KERNEL;
 	page_code = r;
-	return NOWHERE;
+	return -1;
 }
-static int where = NOWHERE;
-// Loads VitaDeploy's kernel module, as its launcher does, then has the helper pass it what is in `ask`
-static bool send(void) {
-	int r;
-	where = load_kernel("cfgk_v05.skprx", &r);
-	if (where == NOWHERE) { page_error = E_KERNEL; return false; }
+static int one(int command) { // 0 for all right
+	Ask ask = {HELPER_MAGIC, 2, {{PATCHED, 1}, {command, 0}}, out}; // PATCHED: it leaves the next app alone
+	if (load_kernel(DIR "/cfgk_v05.skprx") < 0) return -1;
 	SceIoStat s;
 	if (sceIoGetstat(HELPER_PATH, &s) < 0 || s.st_size != sizeof HELPER_FILE) {
 		SceUID f = sceIoOpen(HELPER_PATH, SCE_O_WRONLY | SCE_O_CREAT | SCE_O_TRUNC, 0666);
 		if (f >= 0) { sceIoWrite(f, HELPER_FILE, sizeof HELPER_FILE); sceIoClose(f); }
 	}
-	ask.magic = HELPER_MAGIC;
-	ask.out = out;
 	sceClibMemset(out, 0, sizeof out);
-	r = sceKernelLoadStartModule(HELPER_PATH, sizeof ask, &ask, 0, NULL, NULL);
+	int r = sceKernelLoadStartModule(HELPER_PATH, sizeof ask, &ask, 0, NULL, NULL);
 	log_line("helper", out[8], r);
-	if (!out[8]) { page_error = E_KERNEL; page_code = r; }
-	return out[8];
-}
-static int open_deploy(void) {
-	int r = sceAppMgrLaunchAppByUri(0xFFFFF, where == IN_NEAR ? "near:" : "psgm:play?titleid=SKGD3PL0Y");
-	log_line("open", where, r);
-	if (r < 0) page_code = r;
-	return r;
-}
-// The kernel module would put VitaDeploy's own Settings page into the next app that starts: not here (PATCHED)
-static int run(int part) {
-	ask.count = 0;
-	add(PATCHED, 1);
-	add(LAUNCHARG, part ? 0 : (uint32_t)-1);
-	if (part) add(SUBMAIN, part);
-	if (part) add(REMOTE, values[V_BACKUP]);
-	if (part == MAIN_MODORU) { add(FW_LINK, values[V_TARGET]); add(TAI_LINK, values[V_TAICFG]); add(ENSO, values[V_ENSO] && (values[V_TARGET] == 1 || values[V_TARGET] == 2)); }
-	static char apps[16];
-	if (part == MAIN_APPS) { for (int i = 0; i < 12; i++) apps[i] = (char)values[V_APPS + i]; add(SET_APPS, (uint32_t)(uintptr_t)apps); }
-	if (!send()) return -1;
-	if (where == IN_OURS) { page_error = E_MISSING; return -1; }  // the kernel part is ours, but this one is done by the app
-	return open_deploy();
-}
-static bool too_old(int firmware) {
-	static const uint32_t FW[4] = {0x03740011, 0x03600011, 0x03650011, 0x03680011};
-	ask.count = 0;
-	add(PATCHED, 1);
-	add(MINFW, FW[firmware & 3]);
-	if (!send()) return true;
-	if (out[1]) page_error = E_OLDER;
+	if (!out[8]) { page_error = E_KERNEL; page_code = r; return -1; }
 	return out[1];
 }
-static int one(int command) { // 0 for all right
-	ask.count = 0;
-	add(PATCHED, 1);
-	add(command, 0);
-	return send() ? out[1] : -1;
-}
-
 static int press(int what) {
 	static const char *const DEV[5] = {"sdstor0:ext-lp-ign-entire", "sdstor0:uma-pp-act-a", "sdstor0:uma-lp-act-entire", "sdstor0:int-lp-ign-userext", "sdstor0:xmc-lp-ign-userext"};
 	int r;
-	page_error = E_FAILED;
-	page_code = 0;
-	if (needs_arming(what)) {
-		if (!values[V_ARMED]) { page_error = E_ARM; return -1; }
-		values[V_ARMED] = 0;
-	}
 	log_line("button", what, 0);
 	switch (what) {
+	case DO_WHY: page_error = E_WHY; return -1;
+	case DO_CREDITS: page_error = E_CREDITS; return -1;
 	case DO_HENKAKU: return sceAppMgrLaunchAppByUri(0x20000, "http://jailbreak.psp2.dev/");
-	case DO_GET: return sceAppMgrLaunchAppByUri(0xFFFFF, "psgm:play?titleid=RTAP00001");
 	case DO_REBOOT: return scePowerRequestColdReset();
-	case DO_FILES: // VitaShell; without it the copy that VitaDeploy has inside
+	case DO_FILES:
 		r = sceAppMgrLaunchAppByUri(0xFFFFF, "psgm:play?titleid=VITASHELL");
-		log_line("vitashell", 0, r);
-		return r >= 0 ? r : run(0);
-	case DO_APPS: return run(MAIN_APPS);
-	case DO_CARD: return run(MAIN_CARD);
-	case DO_NEAR: return run(MAIN_NEAR);
-	case DO_QUICK: {
-		int was[3] = {values[V_TARGET], values[V_TAICFG], values[V_ENSO]};
-		if (too_old(2)) return -1;
-		values[V_TARGET] = 2; values[V_ENSO] = 1;
-		values[V_TAICFG] = vshSblAimgrIsGenuineDolce() ? 3 : 4;
-		r = run(MAIN_MODORU);
-		values[V_TARGET] = was[0]; values[V_TAICFG] = was[1]; values[V_ENSO] = was[2];
+		if (r < 0) page_error = E_NO_SHELL;
+		return r;
+	case DO_QUICK: case DO_INSTALL: page_error = E_TEST; return -1;
+	case DO_ENGINE:
+		if (load_kernel(DIR "/engine.skprx") < 0) return -1;
+		return 0;
+	case DO_APPS: case DO_PLUGINS: {
+		char wanted[320];
+		int n = page_wanted(what == DO_APPS ? V_APPS : V_PLUGINS, wanted, sizeof wanted);
+		if (!n) { page_error = E_NOTHING; return -1; }
+		SceUID f = sceIoOpen(WANT_PATH, SCE_O_WRONLY | SCE_O_CREAT | SCE_O_TRUNC, 0666);
+		if (f < 0) { page_code = f; return -1; }
+		sceIoWrite(f, wanted, n);
+		sceIoClose(f);
+		r = sceAppMgrLaunchAppByUri(0xFFFFF, "psgm:play?titleid=RTAP00001");
+		if (r < 0) { page_error = E_NO_APP; sceIoRemove(WANT_PATH); }
 		return r;
 	}
-	case DO_INSTALL:
-		if (too_old(values[V_TARGET])) return -1;
-		return run(MAIN_MODORU);
 	case DO_CLEAN:
 		if (format_device("sdstor0:int-lp-ign-updater", 6, false) < 0) return -1;
 		return scePowerRequestColdReset();
@@ -165,13 +102,42 @@ static int press(int what) {
 	case DO_BATTERY: return one(ABBY);
 	case DO_IDU: return vshSysconIduModeClear();
 	case DO_PRODUCT: return sceSblPmMgrSetProductModeOffForUser();
-	case DO_AVLS: {
-		if (load_kernel("naavls.skprx", &r) != NOWHERE) return 0;
-		page_error = E_KERNEL;
-		return -1;
-	}
+	case DO_AVLS: return load_kernel(DIR "/naavls.skprx");
 	}
 	return -1;
+}
+
+// ---- grey rows. Settings calls the sixth of a plugin's functions with each row that it has made
+void _ZN3paf2ui10ButtonBase6EnableEb(void *button, bool quick);
+void _ZN3paf2ui10ButtonBase7DisableEb(void *button, bool quick);
+#define VIRTUAL(o, at) (*(uint32_t *)(uintptr_t)(*(uint32_t *)(o) + (at)))
+static struct { char id[24]; void *button; } seen[32];
+static int seen_count;
+static void paint(int i, bool quick) {
+	if (allowed(seen[i].id)) _ZN3paf2ui10ButtonBase6EnableEb(seen[i].button, quick);
+	else _ZN3paf2ui10ButtonBase7DisableEb(seen[i].button, quick);
+}
+static void made(const char *id, void *o) {
+	if (!o || row_switch(id) < 0) return;
+	const char *type = ((const char *(*)(void *))(uintptr_t)VIRTUAL(o, 0x68))(o); // Widget::GetTypeName
+	bool button = ((bool (*)(void *, const char *))(uintptr_t)VIRTUAL(o, 0x64))(o, "button_base"); // Widget::IsInherit
+	log_line(id, button, 0);
+	log_line(type ? type : "no type", 0, 0);
+	if (!button) return;
+	int i = 0;
+	while (i < seen_count && !same(seen[i].id, id)) i++;
+	if (i == 32) return;
+	if (i == seen_count) { seen_count++; sceClibSnprintf(seen[i].id, sizeof seen[i].id, "%s", id); }
+	seen[i].button = o;
+	paint(i, true);
+}
+// Only the rows of the page where the switch is: the others may be gone, and are painted when their page is made
+static void repaint(int value) {
+	for (int i = 0; i < seen_count; i++) {
+		const char *id = seen[i].id;
+		bool first = same(id, "sdpl_b_henkaku") || same(id, "sdpl_l_fw") || same(id, "sdpl_l_apps") || same(id, "sdpl_l_plugs") || same(id, "sdpl_l_tools");
+		if (value == V_ARMED ? first : row_switch(id) == value) paint(i, false);
+	}
 }
 
 // ---- the page
@@ -185,7 +151,7 @@ static int load_xml(void *o, const char *xml, int size, void *more) {
 	if (at && memory && size < XML_MAX) {
 		int head = (int)(at - xml), rows = page_rows(memory + head, XML_MAX - size), v = 1;
 		if (rows) {
-			if (sceRegMgrGetKeyInt("/CONFIG/SYSTEM", "language", &v) >= 0) page_language = v == 5; // Italian
+			if (sceRegMgrGetKeyInt("/CONFIG/SYSTEM", "language", &v) >= 0) page_language = v;
 			sceClibMemcpy(memory, xml, head);
 			sceClibMemcpy(memory + head + rows, at, size - head);
 			xml = memory;
@@ -204,6 +170,7 @@ static int set_int(const char *category, const char *name, int value) {
 	if (!same(category, CATEGORY)) return TAI_CONTINUE(int, refs[SET], category, name, value);
 	int *v = value_of(name);
 	if (v && value >= 0 && value < 8) *v = value;
+	if (v && v - values >= V_ARMED) repaint((int)(v - values));
 	return 0;
 }
 static int get_info(const char *category, void *info, int more) {
@@ -214,11 +181,11 @@ static int get_info(const char *category, void *info, int more) {
 static const uint16_t *get_text(void *arg, const char **id) {
 	const char *s = id && *id ? page_text(*id) : 0;
 	if (!s) return TAI_CONTINUE(const uint16_t *, refs[TEXT], arg, id);
-	static uint16_t ring[8][320];
+	static uint16_t ring[8][640];
 	static int next;
 	uint16_t *o = ring[next++ % 8];
 	int n = 0;
-	for (const uint8_t *p = (const uint8_t *)s; *p && n < 319;) { // ours: at most three bytes a letter
+	for (const uint8_t *p = (const uint8_t *)s; *p && n < 639;) { // ours: at most three bytes a letter
 		if (*p < 0x80) o[n++] = *p++;
 		else if (*p < 0xE0) { o[n++] = (uint16_t)((p[0] & 31) << 6 | (p[1] & 63)); p += 2; }
 		else { o[n++] = (uint16_t)((p[0] & 15) << 12 | (p[1] & 63) << 6 | (p[2] & 63)); p += 3; }
@@ -229,14 +196,30 @@ static const uint16_t *get_text(void *arg, const char **id) {
 static int (*their_button)(const char *id, int a, void *b);
 static int on_button(const char *id, int a, void *b) {
 	int what = press_of(id);
-	return what != DO_NOTHING ? press(what) : their_button ? their_button(id, a, b) : 0;
+	if (what == DO_NOTHING) return their_button ? their_button(id, a, b) : 0;
+	page_error = E_FAILED;
+	page_code = 0;
+	if (!allowed(id)) { page_error = E_ARM; return -1; } // also when it could not be painted grey
+	return press(what);
+}
+static int (*their_made)(const char *id, void *widget);
+static int on_made(const char *id, void *widget) {
+	int r = their_made ? their_made(id, widget) : 0;
+	made(id, widget);
+	return r;
 }
 static int init_plugin(void *a, int b, uint32_t *calls) { // the seventh is for buttons (VitaDeploy)
 	int r = TAI_CONTINUE(int, refs[INIT], a, b, calls);
 	const char *plugin = a ? (const char *)(uintptr_t)((uint32_t *)a)[1] : 0;
-	if (same(plugin, "system_settings_plugin") && calls && calls[6] != (uint32_t)(uintptr_t)on_button) {
+	static uint32_t *table, first;
+	if (same(plugin, "system_settings_plugin") && calls && calls[6] != (uint32_t)(uintptr_t)on_button && (calls != table || calls[6] == first)) {
+		// The same table a second time, with another plugin's function in it, already leads to ours: it would go round for ever
+		table = calls;
+		first = calls[6];
 		their_button = (int (*)(const char *, int, void *))(uintptr_t)calls[6];
 		calls[6] = (uint32_t)(uintptr_t)on_button;
+		their_made = (int (*)(const char *, void *))(uintptr_t)calls[5];
+		calls[5] = (uint32_t)(uintptr_t)on_made;
 	}
 	return r;
 }

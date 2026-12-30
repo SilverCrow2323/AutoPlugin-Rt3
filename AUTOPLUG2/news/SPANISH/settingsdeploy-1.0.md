@@ -11,7 +11,7 @@ El menú de VitaDeploy dentro de los Ajustes de la Vita.
 | Miscellaneous | SD2Vita, formateo, batería, límite de volumen |
 
 :::box ok
-Probado y funcionando en PS Vita 1000 (OLED), 3.65 Ensō.
+Probado y funcionando en PS Vita 1000 (OLED), 3.65 Enso.
 :::
 
 :::box warn

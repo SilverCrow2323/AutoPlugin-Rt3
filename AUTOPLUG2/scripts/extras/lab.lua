@@ -18,7 +18,7 @@ local PLACES = { "ur0:tai/", "ur0:data/", "ux0:data/" }
 local LISTS = { "list.txt", "found.txt" }
 -- In the lists of the app since then, with the DEV mark: here only what is newer than this.
 -- RtLiveArea has been withdrawn, until there is one that works
-local MOVED = { rtexplorer = 2, ["settings-deploy"] = 4, rtlivearea = 2, ["codi-on-vita"] = 17,
+local MOVED = { rtexplorer = 2, ["settings-deploy"] = 5, rtlivearea = 2, ["codi-on-vita"] = 17,
 	["found-emheal-vitacompanion-nosleep-off"] = 1, ["found-nas-t-vitadbg"] = 1, ["found-nexarea-official-areaplay"] = 1 }
 local function url_of(name)
 	if name:sub(1,8) == "https://" then return name end
@@ -365,7 +365,7 @@ function lab_install(it)
 	return true
 end
 local function usual(it)
-	for i=1, #plugins do if it.key != "" and plugins[i].KEY == it.key then return plugins[i] end end
+	for i=1, #plugins do if it.key != "" and plugins[i].KEY == it.key and not plugins[i].gone then return plugins[i] end end
 end
 function lab_remove(it)
 	local obj, keep = usual(it), {}

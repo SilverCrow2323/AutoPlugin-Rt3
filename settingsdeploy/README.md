@@ -1,32 +1,33 @@
-<h1 align="center"><img src="../docs/logo/settingsdeploy.png" alt="SettingsDeploy" width="640"></h1>
+<p align="center"><img src="../docs/logo/settingsdeploy.png" alt="Settings Deploy" width="640"></p>
 
-The menu of [VitaDeploy](https://github.com/SKGleba/VitaDeploy) by SKGleba as the last entry of the PS Vita's Settings, with **Install HENkaku**, which opens the browser at jailbreak.psp2.dev. English and Italian. **Version 1.1** is the source kept here; the catalogue has 2.0 beta, still being tried, whose source will follow. Made and tested on a PS Vita 1000 (OLED), 3.65 Ensō. Still in development: what is new here has yet to be tried on the console. If the Vita does not start, hold L while turning it on.
+<p align="center"><b>Built on <a href="https://github.com/SKGleba/VitaDeploy">VitaDeploy</a>, the groundbreaking work of SKGleba. Without it, none of this would be possible.</b></p>
 
-## How it works
+The tools to set up a PS Vita, as the last entry of its own Settings. English and Italian. **Version 2.0, a beta: it does not install firmware yet.** What is new in test 5 has not been tried on a console.
 
-`src/main.c` hooks imports of the Settings app: the page is added to the first one as its XML is loaded, `/CONFIG/SDPL` is answered in place of the registry, and buttons with our ids are ours.
+What can change the console stays grey until *I know what I'm doing* is on. The file manager and the restart always work. If Settings can't grey a row, the button refuses all the same.
 
-VitaDeploy's app gets its orders through a kernel module, `vdkernel`. When an entry is pressed we load it as its launcher does: from the app's folder on `ux0:`, from `vs0:`, or the copy that comes with this plugin in `ur0:data/settingsdeploy/` (`cfgk_v05.skprx` and `naavls.skprx`, from VitaDeploy 1.2.3 by SKGleba, MIT, unchanged). Only the kernel's loader can say if a file is there: Settings may not look into `ux0:app`. A small module of ours (`helper/vd.c`, kept inside the plugin and written to `ur0:data/settingsdeploy/vd.suprx`) passes the orders and goes away: it is separate because its import is resolved only once `vdkernel` is there. Then VitaDeploy opens. Without the app those entries only say that it is missing.
+## What comes from whom
 
-Formatting uses the function inside Sony's Settings, found where VitaDeploy finds it and only if it is there (3.60 and 3.65).
+| Part | Author |
+| --- | --- |
+| The idea, the steps of a firmware installation, `cfgk_v05.skprx`, `naavls.skprx`, formatting | SKGleba, VitaDeploy (MIT) |
+| The server the firmwares come from | SKGleba. The files are Sony's originals, in two parts, checked after the download |
+| modoru, which lets Sony's updater go back to an older firmware | TheFloW (MIT) |
+| HENkaku, taiHEN, Enso | Team molecule |
+| The page, the engine, the checks | sirpips, SPDW Factory (MIT) |
 
-Entries with **!** can cost data or the console. They work only after *I Know What I Am Doing* has been turned on, and it goes off after each one. A firmware older than the console's first one is refused.
+## How a firmware is installed
 
-Log: `ur0:data/settingsdeploy/log.txt`.
+The firmware is not changed. Sony's updater installs Sony's file; modoru changes a few answers in memory, so that the updater accepts an older version. At the end Enso is written to the boot area, and HENkaku and the plugins are put in `ur0:tai`. A firmware older than the one the console was made with is refused.
 
-## Build
+## Build and tests
+
+`src/` is the page, `engine/` a program started from its file with no bubble (`engine/src/launch.c`), `helper/` passes orders to the kernel module.
 
 ```sh
-export VITASDK=/path/to/vitasdk
-cmake -S . -B build && cmake --build build
 python3 tests/test_settingsdeploy.py
 python3 tests/run_arm.py settingsdeploy.suprx vd.suprx
+python3 tests/run_engine.py engine.self picture.png
 ```
 
-The file in this repository was linked with GNU Arm GCC 13 and vita-elf-create, not with this CMake file.
-
-MIT licence, with VitaDeploy's own (MIT) for what comes from it.
-
----
-
-<p align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="../docs/logo/spdw-factory-settingsdeploy-dark.png"><img src="../docs/logo/spdw-factory-settingsdeploy-light.png" alt="SPDW Factory" width="220"></picture></p>
+Logs: `ur0:data/settingsdeploy/log.txt` and `engine.txt`.

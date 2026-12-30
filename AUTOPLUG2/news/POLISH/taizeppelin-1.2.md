@@ -14,5 +14,5 @@ Wtyczka blokuje start -> Tai Zeppelin znajduje którą -> Wyłącz i idź dalej
 ![](screenshots/TAIZEPPELIN.png)
 
 :::box ok
-Sprawdzone i działa na PS Vita 1000 (OLED), 3.65 Ensō.
+Sprawdzone i działa na PS Vita 1000 (OLED), 3.65 Enso.
 :::

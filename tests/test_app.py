@@ -426,10 +426,19 @@ class Groups(Base):
         v=self.app(); v.play('autoplugin()',['down']*4+['cancel']); v.play('group_page(GROUPS[2])',['down','accept','triangle','cancel','square','cancel']); self.assertIn('repatch.skprx',self.cfg(v))
         for n in range(1,5): v.lua.execute(f'__VIEW={n}'); v.play('autoplugin()',['r','r','down','l','cancel'])
 class Folders(Base):
+    def test_frames_first_round_and_square(self):
+        v=self.app(lang='ITALIAN')
+        for g in v.g.GROUPS.values():
+            ms=[m for m in g['items'].values() if not m.needs]; n=lambda m:m.x and sum(o.x==m.x for o in g['items'].values())>1
+            # the first part of Quick Menu is what the frame below it is an add-on of
+            self.assertEqual([bool(n(m)) for m in ms],sorted([bool(n(m)) for m in ms],reverse=True),g.id)
+        v.lua.execute('R,C=0,0 local r,c=ui.radio,ui.check ui.radio=function(...) R=R+1 return r(...) end ui.check=function(...) C=C+1 return c(...) end')
+        for g,r,c in(('REPATCH',True,False),('CPUMEM',False,True),('COLORS',True,True)):
+            v.lua.execute('R,C=0,0 SEEN={}'); v.lua.execute('for i=1,#GROUPS do if GROUPS[i].id=="%s" then G_=GROUPS[i] end end'%g); v.play('group_page(G_)',['']*3+['cancel']); self.assertEqual((v.g.R>0,v.g.C>0),(r,c),g)
     def test_one_folder_each_and_names_everywhere(self):
         v=self.app(); keys=[i.key for g in v.g.GROUPS.values() for i in g['items'].values()]; self.assertEqual(len(keys),len(set(keys)))
         have={r.KEY.replace('INSTALLP_DESC_','') for r in v.g.plugins.values()}|{r.KEY for r in v.g.plugins.values()}; self.assertEqual([k for k in keys if k not in have],[])
-        need={x for g in v.g.GROUPS.values() for x in [g.name]+[i.sec for i in g['items'].values()] if x and x.startswith('RT_')}|{'RT_GS_ONE','RT_GS_MANY','RT_GS_SWAP','RT_PU_ASK'}
+        need={x for g in v.g.GROUPS.values() for x in [g.name]+[i.sec for i in g['items'].values()] if x and x.startswith('RT_')}|{'RT_GS_SWAP','RT_IN_ONE_NOTE','RT_PU_ASK'}
         for l in ('ENGLISH_US','ITALIAN','FRENCH','GERMAN','SPANISH','PORTUGUESE_BR','POLISH','RUSSIAN','JAPANESE','KOREAN','CHINESE_S'):
             t=open(f'{ROOT}/AUTOPLUG2/lang/{l}.lua',encoding='utf-8').read(); self.assertEqual([k for k in need if f'["{k}"]' not in t],[],l)
     def test_known_fights_are_never_both_chosen(self):
@@ -449,6 +458,53 @@ class Folders(Base):
         v=self.app(lang='ITALIAN'); g=next(g for g in v.g.GROUPS.values() if g.id=='STATUSBAR'); w=v.lua.table(); G=v.g.group_choose; G(g,w,'SHELLBAT',True); G(g,w,'LASTSECONDS',True); self.assertEqual(sorted(w),['LASTSECONDS','SHELLBAT'])
         left=G(g,w,'SHELLSECBAT',True); self.assertEqual(list(w),['SHELLSECBAT']); self.assertEqual(len(left),1); self.assertIn('LastSeconds',left[1])
         G(g,w,'SHELLBATM',True); G(g,w,'LASTSECONDS',True); self.assertTrue(v.g.group_apply(g,w),v.msgs); self.assertEqual(len(v.g.config_conflicts()),0)
+class Sure(Base):
+    """Whatever puts back, empties, deletes or takes away asks first"""
+    def test_no_means_no(self):
+        v=self.app(lang='ENGLISH_US'); self.add(v,'VITABRIGHT'); was=self.cfg(v); self.assertIn('vitabright',was); v.answer=0
+        v.lua.execute('local real=popup_menu popup_menu=function(t,items) for i=1,#items do if items[i]==T("HUB_UNINSTALL") then return i end end end')
+        r=self.rec(v,'VITABRIGHT'); self.assertFalse(v.g.plugin_action(r)); self.assertEqual(self.cfg(v),was); self.assertTrue(any('Uninstall?' in str(m) for m in v.msgs)); g=next(g for g in v.g.GROUPS.values() if g.id=='COLORS')
+        self.assertFalse(v.g.group_apply(g,v.lua.table())); self.assertEqual(self.cfg(v),was)
+        v.answer=1; self.assertTrue(v.g.group_apply(g,v.lua.table())); self.assertNotIn('vitabright',self.cfg(v))
+    def test_nothing_goes_without_asking(self):
+        import re
+        for f,what in(('psvita/quickedit.lua','table.remove(list,i)'),('psvita/configedit.lua','k == "delete"'),('psvita/textconfig.lua','n == 5 '),('psvita/sd2vita.lua','RT_YM_SWAP'),('psvita/sd2vita.lua','RT_YM_BORN'),('settings/menu_settings.lua','RT_KEYS_RESET'),('settings/menu_settings.lua','RT_SET_CACHE'),('psvita/autoplugin.lua','RT_OP_RESET'),('extras/notes.lua','note_set(obj,"")'),('psp/psp.lua','what == 2'),('psvita/games.lua','plugin_remove_from'),('psvita/tweaks.lua','resources/waves/')):
+            t=open(f'{ROOT}/AUTOPLUG2/scripts/{f}',encoding='utf-8').read(); at=[m.start() for m in re.finditer(re.escape(what),t)]; self.assertTrue(any('ui.sure' in t[max(0,a-220):a+260] for a in at),(f,what))
+class Back(Base):
+    def test_the_new_one_is_not_taken_off(self):
+        cfg=BASE+'*main\nur0:tai/rtlivearea.suprx\n'
+        for has,stays in(('0',False),('2',False),('3',True)):
+            v=self.app(cfg,files=['ur0:tai/rtlivearea.suprx']); v.lua.execute(f'INI["LAB/has_rtlivearea"]="{has}"'); v.g.plugins_refresh(); self.assertEqual('rtlivearea' in self.cfg(v),stays,has)
+class QuickButtons(Base):
+    def test_names_frame_and_console(self):
+        for model,wifi in(('Vita Fat',False),('PlayStation TV',True)):
+            v=self.app(lang='ITALIAN'); self.add(v,'QUICKMENUREBORN'); v.lua.execute('hw.model=function() return "%s" end'%model)
+            v.lua.execute('ALL={} local n=newScroll newScroll=function(t,l) ALL[#ALL+1]=t return n(t,l) end'); i=2
+            v.play('quickmenu_editor()',['']+['down']*i+['accept','','','cancel','','cancel'])
+            pages=[[r for r in t.values()] for t in v.g.ALL.values()]; page=next(p for p in pages if any(r.mark for r in p)); rows=[r for r in page if r.mark]
+            self.assertEqual([r.mark for r in rows],sorted([r.mark for r in rows],reverse=True)); self.assertTrue(page[0].box); self.assertEqual([r.sub for r in rows if r.box],['FTP for Vita','VitaConnectEverywhere'])
+            self.assertFalse(any('QuickMenuReborn)' in str(r.text)+str(r.sub) for r in rows)); self.assertTrue(all(r.sub and r.sub!=r.text for r in rows)); self.assertEqual(any(r.sub=='DolceWiFi' for r in rows),wifi,model)
+class Heads(Base):
+    def test_no_letter_that_the_font_lacks(self):
+        bad=[]
+        for d,_,fs in os.walk(f'{ROOT}/AUTOPLUG2'):
+            for f in fs:
+                if f.endswith(('.lua','.md','.txt')) and '\u014d' in open(f'{d}/{f}',encoding='utf-8',errors='replace').read(): bad.append(f)
+        self.assertEqual(bad,[])
+    def test_l_on_the_home_page(self):
+        v=self.app(lang='ITALIAN'); v.lua.execute('exit_bye_bye=function() end INI["LOOK/home"]="theme"'); was=v.g.home_now().id; seen=[]
+        for _ in range(5): v.g.home_next(); seen.append(v.g.home_now().id)
+        self.assertEqual(len(set(seen)),5); self.assertEqual(seen[-1],was)
+        v.play('dofile("menu.lua")',['','','l','','']); self.assertEqual(v.g.home_now().id,seen[0])
+    def test_names_and_notes(self):
+        for l in('ITALIAN','JAPANESE','GERMAN'):
+            v=self.app(lang=l)
+            for k in('RT_H_PLUGINS','RT_H_CONSOLE','RT_H_SETTINGS','RT_QM_BUTTONS'): self.assertTrue(v.g.ui.note_of(v.g.T(k)),(l,k)); self.assertIsNotNone(v.g.ui.icon_of(v.g.T(k)),(l,k))
+class Lumi(Base):
+    def test_both_versions(self):
+        v=self.app(); by={a.id:a for a in v.g.apps.values()}; ui,old=by['LUMIVITA2'],by['LUMIVITA1']
+        self.assertTrue(v.g.app_can_follow(ui)); self.assertFalse(v.g.app_can_follow(old)); self.assertNotEqual(v.g.app_key(ui),v.g.app_key(old)); self.assertIsNone(v.g.app_newest(old,True))
+        v.lua.execute('HERE={} game.exists=function(i) return HERE[i]==true end game.install=function(p) HERE[p:match("([%w]+)%.vpk$")]=true return 1 end change=false'); v.net=True; v.g.app_get(old); v.g.app_get(ui); self.assertTrue(v.g.game.exists('LUMIVITA1') and v.g.game.exists('LUMIVITA2'),v.msgs); c=self.cfg(v); self.assertEqual(c.lower().count('lumivita.skprx'),1); self.assertIn('ux0:tai/lumivita.skprx',c.split('*KERNEL')[1].split('*')[0]); self.assertTrue(v.g.change)
 class New(Base):
     def test_options_of_the_catalogue(self):
         v=self.app(files=['ur0:tai/DMR.skprx']); self.add(v,'DMR'); v.lua.execute('local n=newScroll newScroll=function(t,l) LAST=t return n(t,l) end'); go=lambda k:(v.play('autoplugin()',['','start','']+k+['','cancel','','','cancel']),[r for r in v.g.LAST.values() if not r.head])[1]

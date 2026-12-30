@@ -18,11 +18,11 @@ Se un plugin blocca l'avvio, la volta dopo il menu si apre da solo e dopo 20 sec
 - Il rapporto di ogni avvio, TAI ZEPPELIN FRONTBERICHT, ha data e ora, elenco numerato, orario al secondo e percorso di ogni plugin, e il motivo sotto quelli che non sono andati.
 - Cerca i plugin che non dovrebbero stare insieme. henkaku non si può più spegnere per sbaglio.
 
-Fatto e testato su PS Vita 1000 (OLED), 3.65 Ensō. È ancora in fase di sviluppo: le novità di questa versione vanno ancora provate sulla console. Se la Vita non parte, accendila tenendo premuto L.
+Fatto e testato su PS Vita 1000 (OLED), 3.65 Enso. È ancora in fase di sviluppo: le novità di questa versione vanno ancora provate sulla console. Se la Vita non parte, accendila tenendo premuto L.
 
 ## Attenzione
 
-Provato su PS Vita 1000, 3.65 Ensō. Vede solo i plugin di config.txt che vengono dopo di lui, non quelli di boot_config.txt. Anche L lo salta. Su PlayStation TV non c'è il menu: salta soltanto il plugin che ha fermato l'ultimo avvio.
+Provato su PS Vita 1000, 3.65 Enso. Vede solo i plugin di config.txt che vengono dopo di lui, non quelli di boot_config.txt. Anche L lo salta. Su PlayStation TV non c'è il menu: salta soltanto il plugin che ha fermato l'ultimo avvio.
 
 Se la Vita non si avvia, accendila tenendo premuto L: i plugin di config.txt vengono saltati.
 

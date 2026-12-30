@@ -18,11 +18,11 @@ Vita 启动时按住 □（图形版）或 R + □（文本版） 打开。菜�
 - 每次启动的报告 TAI ZEPPELIN FRONTBERICHT 含日期时间、编号、精确到秒的时间和每个插件的路径，失败的下方写明原因。
 - 会查找不应同时使用的插件。henkaku 不会再被误关。
 
-在 PS Vita 1000（OLED）3.65 Ensō 上开发并测试。仍在开发中：本版新内容尚未在主机上验证。若 Vita 无法启动，请按住 L 开机。
+在 PS Vita 1000（OLED）3.65 Enso 上开发并测试。仍在开发中：本版新内容尚未在主机上验证。若 Vita 无法启动，请按住 L 开机。
 
 ## 注意
 
-已在 PS Vita 1000（3.65 Ensō）上测试。它只能看到 config.txt 中排在它后面的插件，看不到 boot_config.txt 中的插件。按住 L 也会跳过它。PlayStation TV 上没有菜单，只会跳过让上次启动停住的插件。
+已在 PS Vita 1000（3.65 Enso）上测试。它只能看到 config.txt 中排在它后面的插件，看不到 boot_config.txt 中的插件。按住 L 也会跳过它。PlayStation TV 上没有菜单，只会跳过让上次启动停住的插件。
 
 如果 Vita 无法启动，请按住 L 开机：会跳过 config.txt 中的插件。
 

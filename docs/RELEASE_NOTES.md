@@ -9,6 +9,18 @@ Made and tested on a PS Vita 1000 (OLED), firmware 3.65 Ensō, with SD2Vita. **S
 
 Same app, same Title ID `RTAP00001`: one replaces the other. [User guide](https://github.com/SilverCrow2323/AutoPlugin-Rt3/blob/master/docs/GUIDE.md) · [Guida in italiano](https://github.com/SilverCrow2323/AutoPlugin-Rt3/blob/master/docs/GUIDA.it.md)
 
+## New in 3.4.1
+
+- Restoring, resetting, deleting and uninstalling: a window always asks first, in every menu.
+- Folders of the catalogue: round marks where only one can be chosen, square marks where you can take several.
+- Plugin installers: first the frames where you choose one, below them all the others.
+- LumiVita UI and LumiVita are now two entries: you can install both. With the first one its kernel plugin is put in place too.
+- Quick Menu, Extra buttons: each one has a name that says what it does, with the plugin below. The FTP ones are in a frame. DolceWiFi shows only on PlayStation TV.
+- The name of each page is larger, in a plate with its picture, and beside it what the page is for.
+- Home page: L changes how it looks. List and card: larger entries, each with what it holds, and a narrower card.
+- The LiveArea still had the picture with the old name: fixed. If it stays, restart the Vita.
+- SettingsDeploy, with the DEV mark: the file manager and the restart work without turning the switch on.
+
 ## New in 3.4.0
 
 - Pages open from the point you chose and close on it. The home page comes in piece by piece. Settings can turn it all off.
