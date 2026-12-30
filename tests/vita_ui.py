@@ -100,7 +100,7 @@ class App(Vita):
         INSTALLED={} game.install=function(p) INSTALLED[#INSTALLED+1]=p end
         html={parsefile=function() end}; devices=setmetatable({},{__index=function() return function() end end})
         os.access=function() return 1 end os.titleid=function() return 'RTAP00001' end popup_menu=popup_menu
-        os.devinfo=function(p) return PY.exists(p) and {free=FREE or 5000000000,max=9000000000,used=4000000000} or nil end; math.randomseed=function() end
+        os.restart=function() error("RESTART",0) end; os.devinfo=function(p) return PY.exists(p) and {free=FREE or 5000000000,max=9000000000,used=4000000000} or nil end; math.randomseed=function() end
         ''')
         g['CONVERT']=lambda p: __import__('onelua_dialect').convert(open(s.path(p),encoding='latin-1').read())
         s.lua.execute('loadfile=function(p) return loadstring(CONVERT(p),"@"..p) end')
