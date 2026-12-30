@@ -7,6 +7,7 @@
 	!file.vpk|bytes|crc32|TITLEID		*file.zip|bytes|crc32|folder it is opened in
 	!TITLEID|file.vpk, one of the files above that is an app: versions before 3.1.3 only download it
 	?text		?it text, what to look at in this version		%card.md		%it card.md, its whole page
+	The folder ur0:QuickMenuReborn/ stands for the one that QuickMenuReborn really uses on this console
 	A file is in the repository, or tag:file for one of its releases (the only way over 100 MB)
 	What the daily search finds of others is not in here: it goes into the lists of the app, with the DEV mark
 	~text		~it text, a thing whose way of installing is still to be agreed: it is shown and nothing can be put in
@@ -14,7 +15,8 @@
 LAB_REPO = "SilverCrow2323/spdw-lab"
 local DIR = "ux0:data/AUTOPLUGRT/lab/"
 local INI = "ux0:data/AUTOPLUGRT/config.ini"
-local PLACES = { "ur0:tai/", "ur0:data/", "ux0:data/" }
+local QUICK = "ur0:QuickMenuReborn/"
+local PLACES = { "ur0:tai/", "ur0:data/", "ux0:data/", QUICK }
 local LISTS = { "list.txt" }
 -- In the lists of the app since then, with the DEV mark: here only what is newer than this.
 -- RtLiveArea has been withdrawn, until there is one that works
@@ -70,7 +72,7 @@ function lab_read(text)
 			local name, size, crc, to = rest:match("^([%w%-_%./:]+)|(%d+)|(%x+)|(.+)$")
 			local good = false
 			for i=1, #PLACES do if to and to:sub(1,#PLACES[i]) == PLACES[i] then good = true end end
-			if good and good_url(name) and not rest:find("..",1,true) and to:sub(-1) == "/" then it.files[#it.files+1] = { name = name, size = tonumber(size), crc = crc:upper(), to = to, zip = sign == "*" or nil }
+			if good and good_url(name) and not rest:find("..",1,true) and to:sub(-1) == "/" then it.files[#it.files+1] = { name = name, size = tonumber(size), crc = crc:upper(), to = to, quick = to == QUICK or nil, zip = sign == "*" or nil }
 			else it.bad = true end
 		elseif it and sign == "!" then
 			local name, size, crc, id = rest:match("^([%w%-_%./:]+%.vpk)|(%d+)|(%x+)|(%u%u%u%u%w%w%w%w%w)$")
@@ -112,6 +114,12 @@ dofile("addons/powerfx.lua")
 
 local function L(it, en) return __LANG == "ITALIAN" and it or en end
 local GOLD, FIRE = color.new(255,214,64), color.new(255,120,16)
+-- What QuickMenuReborn loads by itself has no line in config.txt: it only has to be in the folder it reads
+local function quick_place(it)
+	local some = false
+	for i=1, #it.files do if it.files[i].quick then it.files[i].to = quickmenu_reborn_data_path() some = true end end
+	return some
+end
 local list = nil
 function lab_list()
 	if not list then
@@ -120,6 +128,7 @@ function lab_list()
 			local more = lab_read(whole(DIR..LISTS[n]))
 			for i=1, #more do
 				more[i].found = n == 2
+				quick_place(more[i])
 				if more[i].code > (MOVED[more[i].id] or 0) then list[#list+1] = more[i] end
 			end
 		end
@@ -299,6 +308,10 @@ function lab_install(it)
 			if not right then said(it,T("HUB_ONLY_FW",table.concat(p.fw," / "),__VERSION)) return false end
 		end
 	end
+	if quick_place(it) and not tai.find("main","ur0:tai/QuickMenuReborn.suprx") then
+		said(it,L("Prima installa QuickMenuReborn, dal catalogo dei plugin.","First install QuickMenuReborn, from the list of plugins."))
+		return false
+	end
 	if not wlan.isconnected() then os.message(T("UPDATE_WIFI_IS_ON")) return false end
 	-- only what is missing: a big app that has not changed is not downloaded again
 	local todo, bytes, bad, plug = {}, 20*1024*1024, nil, #it.lines > 0
@@ -346,7 +359,7 @@ function lab_install(it)
 			local res = files.extract(tmp..name,f.to)
 			if res == false or (type(res) == "number" and res < 0) then bad = name else put(key_of(it,f),f.crc) end
 		elseif not put_file(tmp..name,f.to) then bad = name end
-		if f.to == "ur0:tai/" then plug = true end
+		if f.to == "ur0:tai/" or f.quick then plug = true end
 		files.delete(tmp..name)
 	end
 	__file = ""
@@ -386,8 +399,8 @@ function lab_remove(it)
 			put(key_of(it,f),"")
 		elseif f.zip then put(key_of(it,f),"")	-- what was in it may hold the user's own by now: it stays
 		elseif not keep[name:lower()] then
-			if f.to == "ur0:tai/" then plug = true end
-			remove_line(name)
+			if f.to == "ur0:tai/" or f.quick then plug = true end
+			if not f.quick then remove_line(name) end
 			files.delete(f.to..name)
 		end
 	end
