@@ -50,7 +50,6 @@ end
 ---------------------------------------------------------------- LiveArea wave (psp2wpp): ux0:data/waveparam.txt
 
 local WAVE = "ux0:data/waveparam.txt"
-local tint = { r = 0, g = 255, b = 204 }
 
 -- Every colour keeps its brightness and takes the hue that was chosen
 function wave_tint(text, r, g, b)
@@ -81,21 +80,33 @@ local function wave_save(text)
 	return true
 end
 
-local function wave_menu()
+-- The one in use has the mark; the colour of each is beside its name, and its code below
+function wave_menu()
+	local function own(hex)
+		local r, g, b = hex:match("(%x%x)(%x%x)(%x%x)")
+		return wave_tint(files.read("resources/waves/base.txt"),tonumber(r,16),tonumber(g,16),tonumber(b,16))
+	end
+	local function file_of(name) return files.read("resources/waves/"..name:gsub(" ","_"):lower()..".txt") end
 	ui.menu(T("RT_WAVE"), function ()
-		local items = { { text = T("RT_WAVE_CUSTOM"), value = string.format("#%02X%02X%02X",tint.r,tint.g,tint.b), desc = T("RT_WAVE_CUSTOM_DESC"), tint = color.new(tint.r,tint.g,tint.b),
-			funct = function ()
-				local text = osk.init(T("RT_WAVE_CUSTOM"),string.format("%02X%02X%02X",tint.r,tint.g,tint.b),6)
-				local r, g, b = (text or ""):match("^#?(%x%x)(%x%x)(%x%x)$")
-				if not r then return end
-				tint = { r = tonumber(r,16), g = tonumber(g,16), b = tonumber(b,16) }
-				wave_save(wave_tint(files.read("resources/waves/base.txt"),tint.r,tint.g,tint.b))
-			end } }
+		local hex = ini.read(__PATH_INI,"LOOK","wavehex","00FFCC")
+		if not hex:match("^%x%x%x%x%x%x$") then hex = "00FFCC" end
+		local now, taken = files.exists(WAVE) and files.read(WAVE) or "", false
+		local items = {}
 		for i=1, #WAVES do
-			items[#items+1] = { text = WAVES[i], desc = T("RT_WAVE_PRESET"), funct = function ()
-				if ui.sure(WAVES[i],T("RT_WAVE_PRESET")) then wave_save(files.read("resources/waves/"..WAVES[i]:gsub(" ","_"):lower()..".txt")) end
+			local name = WAVES[i][1]
+			local mine = not taken and now == file_of(name)
+			taken = taken or mine
+			items[#items+1] = { text = name, hex = WAVES[i][2], mark = "radio", picked = mine, desc = T("RT_WAVE_PRESET"), key = T("RT_CHOOSE"), funct = function ()
+				if ui.sure(name,T("RT_WAVE_PRESET")) then wave_save(file_of(name)) end
 			end }
 		end
+		table.insert(items,1,{ text = T("RT_WAVE_CUSTOM"), hex = hex, plate = true, mark = "radio", picked = not taken and now == own(hex), desc = T("RT_WAVE_CUSTOM_DESC"), key = T("RT_CHOOSE"), funct = function ()
+			local text = (osk.init(T("RT_WAVE_CUSTOM"),hex,7) or ""):match("^%s*#?(%x%x%x%x%x%x)%s*$")
+			if not text then return end
+			text = text:upper()
+			ini.write(__PATH_INI,"LOOK","wavehex",text)
+			wave_save(own(text))
+		end })
 		return items
 	end)
 end

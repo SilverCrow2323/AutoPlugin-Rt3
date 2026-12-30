@@ -468,7 +468,7 @@ class Sure(Base):
         v.answer=1; self.assertTrue(v.g.group_apply(g,v.lua.table())); self.assertNotIn('vitabright',self.cfg(v))
     def test_nothing_goes_without_asking(self):
         import re
-        for f,what in(('psvita/quickedit.lua','table.remove(list,i)'),('psvita/configedit.lua','k == "delete"'),('psvita/textconfig.lua','n == 5 '),('psvita/sd2vita.lua','RT_YM_SWAP'),('psvita/sd2vita.lua','RT_YM_BORN'),('settings/menu_settings.lua','RT_KEYS_RESET'),('settings/menu_settings.lua','RT_SET_CACHE'),('psvita/autoplugin.lua','RT_OP_RESET'),('extras/notes.lua','note_set(obj,"")'),('psp/psp.lua','what == 2'),('psvita/games.lua','plugin_remove_from'),('psvita/tweaks.lua','resources/waves/')):
+        for f,what in(('psvita/quickedit.lua','table.remove(list,i)'),('psvita/configedit.lua','k == "delete"'),('psvita/textconfig.lua','n == 5 '),('psvita/sd2vita.lua','RT_YM_SWAP'),('psvita/sd2vita.lua','RT_YM_BORN'),('settings/menu_settings.lua','RT_KEYS_RESET'),('settings/menu_settings.lua','RT_SET_CACHE'),('psvita/autoplugin.lua','RT_OP_RESET'),('extras/notes.lua','note_set(obj,"")'),('psp/psp.lua','what == 2'),('psvita/games.lua','plugin_remove_from'),('psvita/tweaks.lua','wave_save(file_of(name))')):
             t=open(f'{ROOT}/AUTOPLUG2/scripts/{f}',encoding='utf-8').read(); at=[m.start() for m in re.finditer(re.escape(what),t)]; self.assertTrue(any('ui.sure' in t[max(0,a-220):a+260] for a in at),(f,what))
 class Back(Base):
     def test_the_new_one_is_not_taken_off(self):
@@ -628,6 +628,20 @@ class Look(Base):
             v.play(one,['']*400); self.assertTrue(40<=len(v.keys)<=230,(n,len(v.keys))); self.assertIsNone(v.g.INTRO_ONLY)
             for at in (3,60,150): v.play(one,['']*at+['accept','x','x']); self.assertEqual(v.keys,['x','x'],(n,at))
             v.lua.execute(f'INI["LOOK/intros"]="{n}"'); self.assertEqual(v.start(['']*360),'open'); self.assertIsNone(v.g.BAD); self.assertEqual(v.lua.eval('INI["LOOK/introlast"]'),n)
+    def test_waves_colour(self):
+        W='ux0:data/waveparam.txt'; v=self.app(); d=ROOT+'/AUTOPLUG2/resources/waves/'; got=[]
+        for w in v.g.WAVES.values():
+            t=open(d+w[1].replace(' ','_').lower()+'.txt').read(); c={}
+            for n,x in re.findall(r'(\S*color)\.[rgb] ([\d.]+)',t): c.setdefault(n,[]).append(min(255,round(float(x)*255)))
+            here={tuple(x[i:i+3]) for x in c.values() for i in range(0,len(x),3)}; want=tuple(bytes.fromhex(w[2]))
+            if w[1] in('Orange','Yellow'): self.assertTrue(any(max(x) and all(abs(a/max(x)-b/255)<.03 for a,b in zip(x,want)) for x in here),w[1])
+            else: self.assertIn(want,here,w[1])
+        v.lua.execute('local m=ui.menu ui.menu=function(t,b,...) LIST=b return m(t,b,...) end osk.init=function() return "#ff00a0" end change=false')
+        on=lambda:[x.text for x in v.g.LIST().values() if x.picked]
+        self.assertIsNotNone(v.g.wave_menu); v.answer=1
+        v.play('wave_menu()',['','accept','cancel']); self.assertEqual(v.lua.eval('INI["LOOK/wavehex"]'),'FF00A0'); self.assertEqual(len(on()),1); self.assertTrue(v.g.LIST()[1].picked); self.assertIn('set_value',v.read(W))
+        v.play('wave_menu()',['','down','down','down','accept','cancel']); self.assertEqual(on(),['Dalia']); self.assertEqual(v.read(W),open(d+'dalia.txt').read())
+        self.assertEqual(v.g.LIST()[1].hex,'FF00A0')
     def test_intro_changes(self):
         v=self.app(); last=lambda:v.lua.eval('INI["LOOK/introlast"]'); go=lambda:(v.play('local t=os.time os.time=function() N=(N or 7)*31%99991 return N end dofile("scripts/intro.lua") os.time=t',['','accept','']),last())[1]
         seen=[go() for _ in range(60)]; self.assertEqual(set(seen),set(self.INTROS)); self.assertTrue(all(a!=b for a,b in zip(seen,seen[1:])))

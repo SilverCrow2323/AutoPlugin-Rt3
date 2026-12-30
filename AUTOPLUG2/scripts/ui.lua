@@ -912,6 +912,26 @@ local ROW = 47
 -- opts: right (what the header says at its right), sel (the row to start from)
 -- of a row: square = { word, funct } the square button, say = what is wrong with it, in red in the place of desc
 -- An option with several choices: left and right take the next one, X opens a window with all of them (ui.pick)
+-- A colour shown as it is: a plate of it, and its code written with it (on a light plate when it is too dark to be read).
+-- hex: "00FFCC"
+function ui.hex(hex)
+	local r, g, b = hex:match("^(%x%x)(%x%x)(%x%x)$")
+	r, g, b = tonumber(r,16), tonumber(g,16), tonumber(b,16)
+	return color.new(r,g,b), r*0.3+g*0.59+b*0.11 < 75
+end
+function ui.swatch(x, y, w, h, hex)
+	draw.fillrect(x,y,w,h,ui.hex(hex))
+	draw.rect(x-1,y-1,w+2,h+2,color.new(255,255,255,150))
+end
+-- right: where it ends. Gives back where it starts
+function ui.hexcode(right, y, hex, size)
+	local tint, dark = ui.hex(hex)
+	local w = math.floor(screen.textwidth("#"..hex,size))
+	if dark then draw.fillrect(right-w-14,y-2,w+14,math.floor(24*size)+4,color.new(225,232,240)) right -= 7 end
+	screen.print(right-w,y,"#"..hex,size,tint)
+	return right-w-(dark and 7 or 0)
+end
+
 -- names: what each is called, at: the one in use, pick(i): takes one, tints: a colour or two beside each
 function ui.several(it, names, at, pick, tints)
 	it.names, it.at, it.pick, it.tints = names, at, pick, tints
@@ -941,7 +961,7 @@ function ui.menu(title, items, opts)
 	end
 	-- one with an icon: all the names start at the same place
 	local function names_at()
-		for i=1, #list do if not list[i].head and icon_of(i) then return 80 end end
+		for i=1, #list do if not list[i].head and (list[i].hex or icon_of(i)) then return 80 end end
 		return list[1] and list[1].head and 66 or 40
 	end
 	local function panel()
@@ -952,14 +972,16 @@ function ui.menu(title, items, opts)
 		draw.fillrect(20,448,3,54,ui.cyan)
 		local icon = icon_of(scroll.sel)
 		local x = 36
-		if ui.small and icon then ui.small:blitsprite(34,461,icon) x = 76 end
+		if it.hex then ui.swatch(35,460,30,30,it.hex) x = 80
+		elseif ui.small and icon then ui.small:blitsprite(34,461,icon) x = 76 end
 		local text = it.desc and tostring(it.desc) or it.text or ""
 		local size = ui.fit(0.85)
-		while size > 0.6 and #ui.lines(text,size,924-x) > 2 do size -= 0.05 end
+		while size > 0.6 and #ui.lines(text,size,924-x) > (it.hex and 1 or 2) do size -= 0.05 end
 		local lines = math.min(#ui.lines(text,size,924-x),2)
 		if lines < 2 and it.desc then
 			screen.print(x,454,it.text or "",ui.fit(0.8),ui.cyan,0x0,__ALEFT,700)
-			if it.value then screen.print(925,454,tostring(it.value),ui.fit(0.8),ui.dim,0x0,__ARIGHT,200) end
+			if it.hex then ui.hexcode(925,454,it.hex,ui.fit(0.85))
+			elseif it.value then screen.print(925,454,tostring(it.value),ui.fit(0.8),ui.dim,0x0,__ARIGHT,200) end
 			screen.print(x,477,text,size,ui.text,0x0,__ALEFT,924-x)
 		else ui.wrap(x,475-lines*math.floor(21*size*ui.size/100+0.5)/2,text,size,ui.text,__ALEFT,924-x,2) end
 	end
@@ -983,13 +1005,18 @@ function ui.menu(title, items, opts)
 			elseif it then
 				ui.row(20,y,920,ROW-4,i == scroll.sel)
 				local pic = icon_of(i)
-				if ui.small and pic then ui.small:blitsprite(38,y+8,pic,i == scroll.sel and 255 or 190) end
+				if it.hex then ui.swatch(41,y+10,24,24,it.hex)
+				elseif ui.small and pic then ui.small:blitsprite(38,y+8,pic,i == scroll.sel and 255 or 190) end
 				local vw = it.on != nil and 58 or it.value and math.min(screen.textwidth(tostring(it.value),0.9),360) or 0
 				if it.step and i == scroll.sel then vw += 40 end
 				if it.bar then vw = 330 end
 				local room = vw > 0 and 890-vw-x or 850
 				local name = it.text or ""
-				if it.mark then vw = 40 room = 850-x end
+				if it.mark then vw = 40 room = (it.plate and 600 or 850)-x end
+				if it.plate then -- its colour, large, with the code
+					ui.swatch(785,y+9,100,26,it.hex)
+					ui.hexcode(770,y+12,it.hex,0.9)
+				end
 				local under = it.say or it.sub
 				screen.print(x,y+(under and 2 or 12),name,ui.fit(1.0),it.tint or ui.text,0x0,__ALEFT,room)
 				if it.tag then -- a small label after the name
