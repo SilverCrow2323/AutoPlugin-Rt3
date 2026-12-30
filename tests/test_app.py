@@ -1,5 +1,5 @@
 """Whole app on a fake Vita: every plugin of the catalogue is installed and removed."""
-import os,re,subprocess,sys,unittest
+import os,re,subprocess,sys,unittest,zipfile
 from vita_ui import App,SRC
 import taihen_real as real
 ROOT=os.path.join(os.path.dirname(os.path.abspath(__file__)),'..')
@@ -476,7 +476,7 @@ class Sure(Base):
 class Back(Base):
     def test_the_new_one_is_not_taken_off(self):
         cfg=BASE+'*main\nur0:tai/rtlivearea.suprx\n'
-        for has,stays in(('0',False),('2',False),('3',True)):
+        for has,stays in(('0',False),('7',False),('8',True)):
             v=self.app(cfg,files=['ur0:tai/rtlivearea.suprx']); v.lua.execute(f'INI["LAB/has_rtlivearea"]="{has}"'); v.g.plugins_refresh(); self.assertEqual('rtlivearea' in self.cfg(v),stays,has)
 class QuickButtons(Base):
     def test_names_frame_and_console(self):
@@ -597,6 +597,23 @@ class Manager(Base):
         v=self.vita(); inst=v.g.am_list(); self.assertEqual({a.id:a.kind for a in inst.values()},{'PCSB00245':'game','VITASHELL':'app','PSPEMUCFW':'app','RTAP00001':'app'})
         d={x.name:x.owner for x in v.g.am_datafolders(inst).values()}; self.assertEqual(d['VitaShell'].app.id,'VITASHELL'); self.assertIsNone(d['OldGame']); self.assertEqual((d['VitaGrafix'].plugin,d['VitaGrafix'].active),('VitaGrafix.suprx',False)); self.assertNotIn('AUTOPLUGRT',d)
         self.assertEqual({(x.name,bool(x.save)) for x in v.g.am_leftovers(inst).values()},{('PCSE99999',False),('PCSE88888',True)})
+    def test_what_has_no_bubble(self):
+        v=self.vita(); v.write('uma0:app/PCSE00120/eboot.bin','x'*70); v.write('uma0:app/PCSE00120/sce_sys/param.sfo','sfo'); v.write('uma0:patch/PCSE00120/a','1'); v.write('uma0:app/ABCD00001/eboot.bin','x'); v.write('uma0:app/ABCD00001/sce_sys/param.sfo','sfo'); v.write('uma0:app/junk/a','1')
+        v.write('uma0:pspemu/ISO/Game One.cso','z'*50); v.write('uma0:pspemu/ISO/notes.txt','z'); v.write('uma0:pspemu/PSP/GAME/SLES00001/EBOOT.PBP','p'); inst=v.g.am_list()
+        v.lua.execute('game.info=function(p) if p:find("PCSE00120") then return {TITLE="Uncharted",APP_VER="01.00"} end end'); L={x.title:x for x in v.g.am_loose(inst).values()}
+        self.assertEqual({k:(x.kind,x.mem) for k,x in L.items()},{'Uncharted':('game','uma0:'),'ABCD00001':('app','uma0:'),'Game One':('psp','uma0:'),'SLES00001':('psp','uma0:')})
+        self.assertNotIn('PCSE00120',{x.name for x in v.g.am_leftovers(inst).values()}) # its update is not something left behind
+        v.lua.execute('SEEN={} local p=screen.print screen.print=function(x,y,t,...) SEEN[tostring(t)]=true return p(x,y,t,...) end'); v.play('app_manager()',['']*3+['r']+['']*3+['r','','accept','','','cancel','','cancel']); self.assertTrue({'Uncharted','Game One'}<=set(v.g.SEEN.keys()))
+    def test_vpk_with_data(self):
+        v=self.vita(); a=self.item(v,'VITASHELL'); ok,p=v.g.am_make_vpk(a,'uma0:',v.lua.table_from(['ux0:data/VitaShell'])); self.assertTrue(ok,p); z=zipfile.ZipFile(v.path(p)); self.assertEqual(set(z.namelist()),{'eboot.bin','sce_sys/param.sfo','VitaShell/x','autoplugin_data.txt'}); self.assertEqual(z.read('autoplugin_data.txt'),b'VitaShell=ux0:data/\n')
+        # another console: installed, and its data go back. Those that are there already stay
+        w=self.vita(); z.extractall(w.path('ux0:app/VITASHELL')); w.write('ux0:data/VitaShell/x','mine'); b=self.item(w,'VITASHELL'); done,stay=w.g.vpk_data_put(b); self.assertEqual((done,len(stay)),(0,1)); self.assertEqual(w.read('ux0:data/VitaShell/x'),'mine')
+        os.remove(w.path('ux0:data/VitaShell/x')); os.rmdir(w.path('ux0:data/VitaShell')); done,stay=w.g.vpk_data_put(b); self.assertEqual((done,len(stay)),(1,0)); self.assertEqual(w.read('ux0:data/VitaShell/x'),'1'); self.assertFalse(os.path.exists(w.path('ux0:app/VITASHELL/autoplugin_data.txt'))); self.assertEqual(len(w.g.vpk_data(b)),0)
+        w.write('ux0:app/VITASHELL/autoplugin_data.txt','../x=ux0:data/\n..=ux0:data/\nq=vs0:app/\n'); self.assertEqual(len(w.g.vpk_data(b)),0)
+    def test_vpk_of_a_game(self):
+        v=self.vita(); g=self.item(v,'PCSB00245'); v.write('ux0:app/PCSB00245/sce_sys/package/head.bin','h'); self.assertTrue(v.g.am_can_vpk_game(g)); self.assertFalse(v.g.am_can_vpk_game(self.item(v,'VITASHELL'))); self.assertFalse(v.g.am_can_vpk_game(self.item(v,'RTAP00001')))
+        ok,p=v.g.am_make_vpk(g,'uma0:'); self.assertTrue(ok,p); self.assertEqual(set(zipfile.ZipFile(v.path(p)).namelist()),{'eboot.bin','sce_sys/param.sfo','sce_sys/package/head.bin','sce_pfs/files.db'}); self.assertTrue(os.path.exists(v.path('ux0:app/PCSB00245/eboot.bin')))
+        n=self.vita(); n.lua.execute('files.size=function(p) return 5000000000 end FREE=90000000000'); w=n.g.am_make_vpk(self.item(n,'PCSB00245'),'uma0:'); self.assertFalse(w[0]); self.assertIn('4 GB',w[1])
     def test_patch_on_and_off(self):
         v=self.vita(); on=[x for x in v.g.am_addons('PCSB00245').values()]; self.assertEqual({(x.kind.dir,x.active) for x in on},{('patch',True),('rePatch',True)})
         x=next(x for x in on if x.kind.dir=='rePatch'); self.assertTrue(v.g.am_toggle(x)); self.assertFalse(os.path.exists(v.path('ux0:rePatch/PCSB00245')))
@@ -876,7 +893,7 @@ class Look(Base):
     def test_lab_candidates(self):
         import zlib
         v=self.app(); f=self.lab(); d=b'SCE\0zz'; U='https://github.com/a/zz/releases/download/v1.0/zz.suprx'; M='https://raw.githubusercontent.com/a/zz/v1.0/README.md'
-        f['found.txt']=('@found-zz|1|v1.0|2027-01-01|||ZZ\n=Text\n+%s|%d|%08X|ur0:tai/\n#main|ur0:tai/zz.suprx\n%%%s\n@found-yy|1|v2|2027-01-01|||YY\n=Text\n~More than one part\n~it Ha piu parti\n'%(U,len(d),zlib.crc32(d),M)).encode()
+        f['list.txt']=f['list.txt'].rstrip()+b'\n'+('@found-zz|1|v1.0|2027-01-01|||ZZ\n=Text\n+%s|%d|%08X|ur0:tai/\n#main|ur0:tai/zz.suprx\n%%%s\n@found-yy|1|v2|2027-01-01|||YY\n=Text\n~More than one part\n~it Ha piu parti\n'%(U,len(d),zlib.crc32(d),M)).encode()
         self.serve(v,f); v.answers[U]=d; v.answers[M]=b'# ZZ\n\nHello'; v.lua.execute('INI["LAB/open"]="1"'); self.assertTrue(v.g.lab_fetch()); self.assertFalse(v.g.lab_fetch()); l=v.g.lab_list(); self.assertEqual(len(l),3); a,b=l[2],l[3]
         self.assertFalse(a.bad); self.assertTrue(v.g.lab_install(a),v.msgs); self.assertEqual(v.read('ur0:tai/zz.suprx'),'SCE\0zz'); self.assertFalse(v.g.lab_install(b)); self.assertEqual(b.waits,'More than one part')
         v.play('lab_page()',['','down','','down','','accept','','accept','','cancel','','cancel','','cancel']); self.assertTrue(v.g.lab_remove(a)); self.assertNotIn('zz.suprx',self.cfg(v))
@@ -1271,4 +1288,85 @@ class Storage(Base):
         self.assertTrue(self.add(v,'VPNTURBO')); c=self.cfg(v); [self.assertIn(x,c) for x in ('ur0:tai/vpnturbo_kernel.skprx','ur0:tai/vpnturbo.suprx','ur0:tai/vpnturbo_settings.suprx')]
     def test_yamt_needs_its_firmware(self):
         v=self.app(fw='3.73'); v.play('sd2vita()',['down','accept','','cancel']); self.assertEqual(len(list(v.g.INSTALLED.values())),0); self.assertIn('3.60 / 3.65',v.msgs[-1])
+SUM='SCE\0SUM '
+class Adrenaline(Base):
+    M='ux0:app/PSPEMUCFW/sce_module/'
+    F=('adrenaline_kernel.skprx','adrenaline_user.suprx','adrenaline_vsh.suprx')
+    PLAIN={'v7':('20F7C5CD','5487A9C3','FA85CD74'),'8.1.0':('A075DC96','440F05DF','0C0F9DD8')}
+    ABM={'v7':('21BD6D72','2C6FB429','485293A1','039095FD','D072FE17'),'8.1.0':('E4ED80A9','594F61C5','00E238AB','0FB44ED7','508A48EA')}
+    N=(*F,'adrbubblebooter.suprx','bootconv.suprx')
+    def adr(self,kind,cfg=BASE):
+        # a file whose text is its sum: what counts here is who goes where
+        v=self.app(cfg); v.lua.execute('local real=files.crc32 files.crc32=function(p) local f=io.open(p,"rb") local t=f and f:read("*a") or "" if f then f:close() end local h=t:sub(1,4)=="SCE\\0" and t:match("SUM (%x+)") return h and tonumber(h,16) or real(p) end')
+        if not kind: return v
+        for f,c in zip(self.F,self.PLAIN[kind]): v.write(self.M+f,SUM+c)
+        old=v.fetch
+        def fetch(u,d):
+            name=u.split('/')[-1]
+            if 'sce_module_abm_'+kind+'/' in u: v.http.append(u); v.write(d,SUM+self.ABM[kind][self.N.index(name)]); return True
+            if 'restore_adrenaline_'+kind+'/' in u: v.http.append(u); v.write(d,SUM+self.PLAIN[kind][self.N.index(name)]); return True
+            return old(u,d)
+        v.fetch=fetch; return v
+    def look(self,v): k,s=v.g.booter_look() if v.g.booter_look() else (None,None); return (k.id if k else None),s
+    def test_booter_goes_in_and_out(self):
+        for kind in self.PLAIN:
+            v=self.adr(kind); self.assertEqual(self.look(v),(kind,'off')); self.assertEqual(v.g.booter_put(),True)
+            self.assertEqual(self.look(v),(kind,'on')); self.assertEqual([v.read(self.M+n) for n in self.N],[SUM+c for c in self.ABM[kind]])
+            self.assertTrue(v.g.booter_take()[0]); self.assertEqual(self.look(v),(kind,'off')); self.assertFalse(os.path.exists(v.path(self.M+'bootconv.suprx')))
+    def test_booter_leaves_what_it_does_not_know(self):
+        v=self.adr('v7'); v.write(self.M+self.F[1],SUM+'440F05DF'); n=len(v.http); self.assertEqual(v.g.booter_put()[1],'kind'); self.assertEqual(len(v.http),n)
+        # a file that comes down wrong: nothing changes. One that cannot be written: those of before come back
+        v=self.adr('v7'); ok=v.fetch; v.fetch=lambda u,d: (v.write(d,SUM+'1'),True)[1] if 'bootconv' in u else ok(u,d)
+        self.assertEqual(v.g.booter_put()[1],'net'); self.assertEqual([v.read(self.M+n) for n in self.F],[SUM+c for c in self.PLAIN['v7']])
+        v=self.adr('v7'); v.lua.execute('local c=files.copy files.copy=function(a,b) if a:find("new/adrenaline_vsh",1,true) then return false end return c(a,b) end')
+        self.assertEqual(v.g.booter_put()[1],'write'); self.assertEqual(self.look(v),('v7','off'))
+    def test_line_of_another_adrenaline(self):
+        v=self.adr('v7',BASE.replace('ur0:tai/mine.skprx','ur0:tai/adrenaline_kernel.skprx\nur0:tai/mine.skprx')); self.assertEqual(tuple(v.g.adr_line()),(False,True))
+        s=[x for x in v.g.setup_steps(v.g.SETUPS[1]).values() if x.id=='LINE'][0]; self.assertFalse(s.done); s.run(); self.assertEqual(tuple(v.g.adr_line()),(True,False)); self.assertNotIn('ur0:tai/adrenaline_kernel',self.cfg(v)); self.assertIn('ur0:tai/mine.skprx',self.cfg(v))
+    def ark(self):
+        import io,zipfile
+        b=io.BytesIO(); z=zipfile.ZipFile(b,'w'); z.writestr('eboot.bin','x'); [z.writestr('save/ARK_01234/'+n,b'a'*s) for n,s in (('FLASH0.ARK',150000),('ARK4.BIN',9),('IDSREG.PRX',9),('XBOOT.PRX',9),('PARAM.SFO',9))]; z.close(); return b.getvalue()
+    def test_ark_and_its_setting(self):
+        v=self.adr('8.1.0'); u='https://github.com/PSP-Arkfive/FasterARK/releases/download/latest/FasterARK_psvita.vpk'; v.answers[u]=self.ark(); A='ux0:pspemu/PSP/SAVEDATA/ARK_01234/'; v.write(A+'FLASH0.ARK','mine'); P='ux0:data/PSPEMUCFW/adrenaline.bin'
+        self.assertEqual(v.g.ark_put(),True); self.assertEqual(os.path.getsize(v.path(A+'FLASH0.ARK')),150000); self.assertEqual(v.read('ux0:data/AUTOPLUGRT/ark_before/FLASH0.ARK'),'mine')
+        self.assertIsNone(v.g.ark_chosen()); self.assertFalse(v.g.ark_choose(True))
+        good=bytes([0x43,0x39,0x48,0x31,0x0B,0x86,0x51,0x84])+bytes(range(24))+bytes([0,7,8,9])
+        for data,does in ((good,True),(good+b'x',False),(b'z'+good[1:],False)):
+            open((os.makedirs(os.path.dirname(v.path(P)),exist_ok=True),v.path(P))[1],'wb').write(data); self.assertEqual(v.g.ark_choose(True),does); now=open(v.path(P),'rb').read()
+            self.assertEqual(now,data[:32]+b'\x01'+data[33:] if does else data)
+    def test_setups_say_what_is_there(self):
+        v=self.adr(None)
+        for s in v.g.SETUPS.values(): self.assertFalse(any(x.done for x in v.g.setup_steps(s).values() if x.id not in ('PBP','DRM','LINE'))); v.play('setup_page(SETUPS[%d])'%(1+['V7','V8','ARK'].index(s.id)),['cancel'])
+        v=self.adr('8.1.0'); st={x.id:x.done for x in v.g.setup_steps(v.g.SETUPS[2]).values()}; self.assertTrue(st['APP']); self.assertFalse(st['BOOT']); st={x.id:x.done for x in v.g.setup_steps(v.g.SETUPS[1]).values()}; self.assertFalse(st['APP'])
+class Signs(Base):
+    def test_every_pair_has_its_text(self):
+        v=self.app(); seen=set()
+        for c in v.g.CONFLICTS.values():
+            self.assertFalse(v.g.T(c[3]).startswith('RT_'),c[3]); self.assertTrue(c[4] or not c[5],c[1])
+            for b in c[2].values(): k=tuple(sorted((c[1].lower(),b.lower()))); self.assertNotIn(k,seen); seen.add(k)
+        self.assertGreater(len(seen),40)
+    def two(self,a,b): return self.app(BASE.replace('ur0:tai/mine.skprx',f'ur0:tai/{a}\nur0:tai/{b}'))
+    def test_sure_ones_count_as_conflicts(self):
+        v=self.two('dsmotion.skprx','reVita.skprx'); self.assertEqual(len(v.g.config_conflicts()),1); s=v.g.conflict_signs(); self.assertEqual((s['dsmotion.skprx'],s['revita.skprx']),(1,1))
+        self.assertIn('dsmotion.skprx',list(v.g.plugin_clashes(self.rec(v,'REVITA')).values())); self.assertTrue(any('DSMotion' in x for x in v.g.plugin_fights(self.rec(v,'REVITA')).values()))
+        # what mounts the cards or changes the system is only said
+        v=self.two('tls_fixer.skprx','itls.skprx'); c=v.read('ur0:tai/config.txt'); v.play('conflicts_start()',['accept']*3); v.play('conflicts_exit()',['accept']*3); self.assertEqual(v.read('ur0:tai/config.txt'),c)
+    def test_possible_ones(self):
+        v=self.two('sharpscale.skprx','PSVshell.skprx'); self.assertEqual((len(v.g.config_conflicts()),len(v.g.config_maybe())),(0,1)); self.assertEqual(v.g.conflict_signs()['sharpscale.skprx'],2)
+        v.play('conflicts_start()',[]); v.play('conflicts_exit()',[])
+        v.play('conflicts_menu()',['accept','down','down','accept','','cancel']); self.assertEqual(len(v.g.config_maybe()),0); self.assertEqual(len(v.g.config_maybe(True)),1); self.assertIn('PSVshell',self.cfg(v))
+        v=self.two('sharpscale.skprx','PSVshell.skprx'); v.play('conflicts_menu()',['accept','accept','','cancel']); self.assertNotIn('sharpscale',self.cfg(v)); self.assertIn('PSVshell',self.cfg(v))
+        # asked about before it goes in
+        v=self.app(BASE.replace('ur0:tai/mine.skprx','ur0:tai/PSVshell.skprx')); v.answer=0; self.assertFalse(v.g.plugins_installation(self.rec(v,'SHARPSCALE'))); self.assertNotIn('sharpscale',self.cfg(v))
+    def test_what_each_line_is_for(self):
+        v=self.app(); say=lambda p: v.g.plugin_about(p)
+        for p in ('ur0:tai/vitassh_boot.suprx','ur0:tai/henkaku.suprx','ux0:app/TVIT00013/tailnet_shell.suprx','ux0:app/DRMW00001/dwboot.suprx','ur0:tai/reVita.skprx'): t=say(p); self.assertNotEqual(t,v.g.T('RT_PD_NONE'),p); self.assertNotIn('RT_',t)
+        self.assertEqual(say('ur0:tai/nobody.suprx'),v.g.T('RT_PD_NONE')); self.assertIn('ABCD12345',say('ux0:app/ABCD12345/x.suprx'))
+class OneLook(Base):
+    def test_one_look_for_all(self):
+        v=self.app(); v.play('updates_page()',['cancel']); self.assertTrue(any('api.github.com' in u for u in v.http)); self.assertTrue(any(u.endswith('plugins.lua') for u in v.http)); v.net=False; v.play('updates_page()',['','cancel'])
+        v=self.app(); self.assertTrue(self.add(v,'DSMOTION')); r=self.rec(v,'DSMOTION'); r.version='9999'; f=v.g.updates_look(); self.assertIn(r.KEY,[x.KEY for x in f.mine.values()])
+        v.lua.execute('home_ready=true'); v.play('quick_panel()',['down','down','right','right','accept','','cancel','cancel'])
+
+
 if __name__=='__main__': unittest.main()

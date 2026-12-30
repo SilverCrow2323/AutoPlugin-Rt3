@@ -127,7 +127,8 @@ function quick_panel()
 		rows[2][#rows[2]+1] = { add = true }
 		rows[3] = {
 			{ text = "RT_QP_CHANGES", icon = "list", funct = session_menu },
-			{ text = "RT_H_CHECK", icon = "warning", funct = function () if #config_check() > 0 then check_menu() elseif #config_conflicts() > 0 then conflicts_menu() else ui.say(T("RT_CK_OK")) end end },
+			{ text = "RT_H_CHECK", icon = "warning", funct = function () if #config_check() > 0 then check_menu() elseif #config_conflicts() + #config_maybe() > 0 then conflicts_menu() else ui.say(T("RT_CK_OK")) end end },
+			{ text = "RT_H_UPDATES", icon = "refresh", funct = updates_page },
 			{ text = "RT_NOTES", icon = "note", funct = notes_menu },
 			{ text = "RT_NEWS", icon = "news", funct = function () news_page() end },
 			{ text = "STRING_CLOSE", icon = "exit", leave = true },
@@ -176,7 +177,7 @@ function quick_panel()
 			end
 		end
 		-- what can be done from here
-		w = math.floor((W-32-4*8)/5)
+		w = math.floor((W-32-(#rows[3]-1)*8)/#rows[3])
 		for i=1, #rows[3] do
 			local it, x = rows[3][i], X+16+(i-1)*(w+8)
 			local on = cell(3,i,x,Y+268,w,44)

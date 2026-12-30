@@ -76,6 +76,16 @@ function installer_fights(a)
 	return names
 end
 
+function installer_maybes(a)
+	local out, seen, own = {}, {}, { "app:"..a.id }
+	for i=1, #(a.plugs or {}) do own[#own+1] = a.plugs[i] end
+	for i=1, #own do
+		local more = plugin_maybes(own[i])
+		for j=1, #more do if not seen[more[j]] then seen[more[j]] = true out[#out+1] = more[j] end end
+	end
+	return out
+end
+
 -- The installer does not know what is already there: ask before two plugins fight
 local function app_clash(a)
 	local names, lines, adds = installer_clashes(a)

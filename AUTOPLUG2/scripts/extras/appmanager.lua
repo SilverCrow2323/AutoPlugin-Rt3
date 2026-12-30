@@ -139,6 +139,46 @@ function am_list()
 	return out
 end
 
+-- What is on the memories without a bubble: the home screen knows only the titles of the one mounted as ux0, while on uma0
+-- and on the others there may be whole games. loose = true; file = it is one file (ISO, CSO) and not a folder
+local function info_of(path)
+	local ok, t = pcall(game.info,path)
+	return ok and type(t) == "table" and t or {}
+end
+function am_loose(installed)
+	local out, have = {}, {}
+	for i=1, #installed do have[installed[i].path:lower():gsub("/+$","")] = true end
+	for m=1, #MEMORIES do
+		local mem = MEMORIES[m]
+		local dirs = files.exists(mem.."app") and files.listdirs(mem.."app") or {}
+		for i=1, #dirs do
+			local id, path = dirs[i].name:upper(), mem.."app/"..dirs[i].name
+			if id:match("^%u%u%u%u%w%w%w%w%w$") and id:sub(1,4) != "NPXS" and not have[path:lower()] and files.exists(path.."/sce_sys/param.sfo") then
+				local sfo = info_of(path.."/sce_sys/param.sfo")
+				out[#out+1] = { id = id, title = tostring(sfo.TITLE or id):gsub("[\r\n]+"," "), version = sfo.APP_VER or sfo.VERSION, kind = is_game(id) and "game" or "app",
+					path = path, mem = mem, loose = true, self = id == os.titleid(), icon = path.."/sce_sys/icon0.png" }
+			end
+		end
+		local isos = files.exists(mem.."pspemu/ISO") and files.listfiles(mem.."pspemu/ISO") or {}
+		for i=1, #isos do
+			local name = isos[i].name
+			local ext = name:lower():match("%.(%w+)$")
+			if ext == "iso" or ext == "cso" or ext == "zso" or ext == "jso" or ext == "dax" then
+				out[#out+1] = { id = ext:upper(), title = name:sub(1,-#ext-2), kind = "psp", path = mem.."pspemu/ISO/"..name, mem = mem, loose = true, file = true }
+			end
+		end
+		local ebs = files.exists(mem.."pspemu/PSP/GAME") and files.listdirs(mem.."pspemu/PSP/GAME") or {}
+		for i=1, #ebs do
+			local path = mem.."pspemu/PSP/GAME/"..ebs[i].name
+			if not have[path:lower()] and files.exists(path.."/EBOOT.PBP") then
+				out[#out+1] = { id = ebs[i].name, title = tostring(info_of(path.."/EBOOT.PBP").TITLE or ebs[i].name):gsub("[\r\n]+"," "), kind = "psp", path = path, mem = mem, loose = true }
+			end
+		end
+	end
+	return out
+end
+local function cover_of(a, size) return a.icon and ui.picture(a.icon,size,size) or game_cover(a.id,size) end
+
 local function save_of(a)
 	local sfo = a.kind == "game" and game.info and game.info(a.path.."/sce_sys/param.sfo")
 	return SAVES..((sfo and sfo.INSTALL_DIR_SAVEDATA) or a.id)
@@ -238,6 +278,12 @@ function am_leftovers(installed)
 		have[installed[i].id:upper()] = true
 		if installed[i].kind == "game" then have[files.nopath(save_of(installed[i])):upper()] = true end
 	end
+	-- a game of another memory needs its update and its saves too
+	local loose = am_loose(installed)
+	for i=1, #loose do
+		have[loose[i].id:upper()] = true
+		if loose[i].kind == "game" then have[files.nopath(save_of(loose[i])):upper()] = true end
+	end
 	local function look(base, text, save)
 		local dirs = files.exists(base) and files.listdirs(base) or {}
 		for i=1, #dirs do
@@ -307,11 +353,27 @@ local function restore_save(a)
 end
 
 function am_can_vpk(a) return a.kind == "app" and not a.self and not files.exists(a.path.."/sce_pfs") and files.exists(a.path.."/eboot.bin") end
+-- A whole game: its folder as it is, still locked as it came. The licence is not put in: it stays on this console
+function am_can_vpk_game(a) return a.kind != "psp" and not a.self and not am_can_vpk(a) and files.exists(a.path.."/eboot.bin") and files.exists(a.path.."/sce_sys/param.sfo") end
 
-function am_make_vpk(a, mem)
+-- Data folders inside a VPK: they come out in the folder of the app, with a list of where they go. See vpk_data
+local LIST = "autoplugin_data.txt"
+local FOUR = 4*1024*1024*1024-1	-- a zip does not hold more
+-- data: folders to put in too, by their paths
+function am_make_vpk(a, mem, data)
+	local whole = am_can_vpk_game(a)
+	data = data or {}
 	local dir = mem.."data/AUTOPLUGRT/vpk/"
 	local name = a.id.."_"..tostring(a.version or "1.00"):gsub("[^%w%.]","")
-	local need = am_size(a.path)
+	local need, where = am_size(a.path), ""
+	for i=1, #data do
+		local n = files.nopath(data[i])
+		if files.exists(a.path.."/"..n) then return false, T("RT_AM_BOTH",n) end
+		need += am_size(data[i])
+		where = where..n.."="..data[i]:sub(1,-#n-1).."\n"
+	end
+	if #data > 0 then name = name.."_data" end
+	if need > FOUR then return false, T("RT_AM_VPK_4GB",am_text(need)) end
 	if (free_space(mem) or 0) < need + 16*1024*1024 then return false, T("RT_AM_NO_SPACE",mem) end
 	files.mkdir(mem.."data/") files.mkdir(mem.."data/AUTOPLUGRT/") files.mkdir(dir)
 	local zip, vpk = dir..name..".zip", dir..name..".vpk"
@@ -322,13 +384,20 @@ function am_make_vpk(a, mem)
 		local stage = DATA.."vpk_tmp/"
 		files.delete(stage)
 		files.mkdir(stage)
-		files.copy(a.path.."/sce_sys", stage)
-		files.delete(stage.."sce_sys/package")
-		if not files.exists(stage.."sce_sys/param.sfo") then files.delete(stage) return false end
-		for i=1, #list do
-			if list[i].name:lower() != "sce_sys" then parts[#parts+1] = list[i].path or (a.path.."/"..list[i].name) end
+		if not whole then
+			files.copy(a.path.."/sce_sys", stage)
+			files.delete(stage.."sce_sys/package")
+			if not files.exists(stage.."sce_sys/param.sfo") then files.delete(stage) return false end
 		end
-		parts[#parts+1] = stage.."sce_sys"
+		for i=1, #list do
+			if whole or list[i].name:lower() != "sce_sys" then parts[#parts+1] = list[i].path or (a.path.."/"..list[i].name) end
+		end
+		if not whole then parts[#parts+1] = stage.."sce_sys" end
+		if #data > 0 then
+			for i=1, #data do parts[#parts+1] = data[i] end
+			files.write(stage..LIST,where)
+			parts[#parts+1] = stage..LIST
+		end
 		files.makezip(zip, parts)
 		files.delete(stage)
 		-- a VPK is good only with these two files in the right place
@@ -336,7 +405,7 @@ function am_make_vpk(a, mem)
 		for i=1, #inside do
 			local n = tostring(inside[i].name):lower()
 			if n == "eboot.bin" then eboot = true elseif n == "sce_sys/param.sfo" then sfo = true
-			elseif n:find("sce_sys/package/",1,true) then files.delete(zip) return false end
+			elseif not whole and n:find("sce_sys/package/",1,true) then files.delete(zip) return false end
 		end
 		if not (eboot and sfo) then files.delete(zip) return false end
 		files.rename(zip, name..".vpk")
@@ -345,14 +414,47 @@ function am_make_vpk(a, mem)
 	return ok, ok and vpk or T("RT_AM_FAILED")
 end
 
-local function pick_memory(a, title, but)
+-- An app installed from such a VPK: its folders go where they were. One that is there already is never touched
+function vpk_data(a)
+	local out = {}
+	for n, to in (files.exists(a.path.."/"..LIST) and files.read(a.path.."/"..LIST) or ""):gmatch("([^\r\n=]+)=(%w+:data/)") do
+		if not n:find("/",1,true) and n != ".." and files.exists(a.path.."/"..n) then out[#out+1] = { from = a.path.."/"..n, to = files.exists(to:match("^%w+:")) and to or "ux0:data/", name = n } end
+	end
+	return out
+end
+function vpk_data_put(a)
+	local list, done, stay = vpk_data(a), 0, {}
+	busy(T("RT_AM_DATA_PUT"), function ()
+		for i=1, #list do
+			local x = list[i]
+			if files.exists(x.to..x.name) then stay[#stay+1] = x.to..x.name
+			else
+				local size = am_size(x.from)
+				files.mkdir(x.to)
+				files.move(x.from,x.to)
+				if not files.exists(x.to..x.name) then files.copy(x.from,x.to) end	-- another memory
+				am_forget(x.to..x.name)
+				if am_size(x.to..x.name) == size then
+					done += 1
+					files.delete(x.from)
+				else stay[#stay+1] = x.to..x.name end
+				am_forget(x.from)
+			end
+		end
+	end)
+	if #stay == 0 then files.delete(a.path.."/"..LIST) end
+	am_forget(a.path)
+	return done, stay
+end
+
+local function pick_memory(a, title, but, more)
 	local options, list = {}, am_memories(true)
 	for i=1, #list do
 		if list[i].name != but then options[#options+1] = { text = list[i].name, value = T("RT_AM_FREE",am_text(list[i].free)), mem = list[i].name, free = list[i].free } end
 	end
 	if #options == 0 then os.message(T("RT_AM_ONE_MEMORY")) return nil end
 	local pick = ui.choose(title, options)
-	if pick and pick.free < am_size(a.path) + 16*1024*1024 then os.message(T("RT_AM_NO_SPACE",pick.mem)) return nil end
+	if pick and pick.free < am_size(a.path) + (more or 0) + 16*1024*1024 then os.message(T("RT_AM_NO_SPACE",pick.mem)) return nil end
 	return pick and pick.mem
 end
 
@@ -380,7 +482,7 @@ function am_move_many(list, to)
 	for i=1, #list do
 		local a = list[i]
 		if a.mem != to then
-			if a.self or a.kind == "psp" or plugin_inside(a) or move_const(a.mem,to) == nil then stay[#stay+1] = a.title
+			if a.self or a.loose or a.kind == "psp" or plugin_inside(a) or move_const(a.mem,to) == nil then stay[#stay+1] = a.title
 			else go[#go+1] = a need += am_size(a.path) end
 		end
 	end
@@ -439,10 +541,11 @@ local function title_page(a, installed)
 		if gone then return {} end
 		local list = {}
 		local function add(text, desc, value, funct, tint) list[#list+1] = { text = text, desc = desc, value = value, funct = funct, tint = tint } end
-		if not a.self then add(T("RT_OPEN"), nil, nil, function () am_open(a) end) end
+		if a.loose then add(T(a.kind == "psp" and "RT_AM_IN_ADR" or "RT_AM_LOOSE"), T(a.kind == "psp" and "RT_AM_LOOSE_PSP" or "RT_AM_LOOSE_D",a.mem), nil, function () os.message(T(a.kind == "psp" and "RT_AM_LOOSE_PSP" or "RT_AM_LOOSE_D",a.mem)) end, ui.amber)
+		elseif not a.self then add(T("RT_OPEN"), nil, nil, function () am_open(a) end) end
 		if a.kind == "game" then add(T("RT_AM_PLUGINS"), T("RT_GAMES_DESC"), T("RT_N_ACTIVE",game_active(a.id)), function () game_page_of(a) end) end
 		-- updates, DLC, mods
-		local mods = am_addons(a.id)
+		local mods = a.kind != "psp" and am_addons(a.id) or {}
 		for i=1, #mods do
 			local x = mods[i]
 			add(T(x.kind.text).."  ("..x.mem..")", T(x.active and "RT_AM_TURN_OFF_DESC" or "RT_AM_TURN_ON_DESC"),
@@ -455,8 +558,8 @@ local function title_page(a, installed)
 			end, x.active and ui.cyan or ui.dim)
 		end
 		-- save
-		local save = save_of(a)
-		if files.exists(save) then
+		local save = a.loose and a.kind == "psp" and "" or save_of(a)
+		if save != "" and files.exists(save) then
 			add(T("RT_AM_SAVE_BACKUP"), T("RT_AM_SAVE_DESC"), am_text(am_size(save)), function ()
 				local ok, dir = am_backup_save(a)
 				os.message(ok and T("RT_AM_SAVED_IN",dir) or T("RT_AM_FAILED"))
@@ -464,7 +567,7 @@ local function title_page(a, installed)
 		end
 		local kept = save_backups(a)
 		if #kept > 0 then add(T("RT_AM_SAVE_RESTORE"), T("RT_AM_SAVE_DESC"), tostring(#kept), function () restore_save(a) end) end
-		if files.exists(save) then
+		if save != "" and files.exists(save) then
 			add(T("RT_AM_SAVE_DELETE"), save, nil, function ()
 				if os.message(T("RT_AM_DELETE_ASK",save,am_text(am_size(save))),1) == 1 and not remove_path(save) then os.message(T("RT_AM_FAILED")) end
 			end, ui.amber)
@@ -479,12 +582,41 @@ local function title_page(a, installed)
 				end)
 			end
 		end
+		local own = {}
+		for i=1, #data do if data[i].owner and data[i].owner.app and data[i].owner.app.id == a.id then own[#own+1] = data[i].path end end
+		-- a big one takes long: said before, with its weight
+		local function vpk(folders)
+			local more = 0
+			for i=1, #(folders or {}) do more += am_size(folders[i]) end
+			local mem = pick_memory(a, T("RT_AM_VPK"), nil, more)
+			if not mem then return end
+			local total = am_size(a.path)+more
+			if (total > 300*1024*1024 or am_can_vpk_game(a)) and not ui.sure(T("RT_AM_VPK").."  "..am_text(total),T("RT_AM_VPK_LONG",am_text(total))..(am_can_vpk_game(a) and "\n\n"..T("RT_AM_VPK_GAME_NOTE") or "")) then return end
+			local ok, text = am_make_vpk(a, mem, folders)
+			os.message(ok and T("RT_AM_SAVED_IN",text)..(folders and "\n\n"..T("RT_AM_VPK_AFTER") or "") or text)
+		end
 		if am_can_vpk(a) then
-			add(T("RT_AM_VPK"), T("RT_AM_VPK_DESC"), nil, function ()
-				local mem = pick_memory(a, T("RT_AM_VPK"))
+			add(T("RT_AM_VPK"), T("RT_AM_VPK_DESC"), nil, function () vpk() end)
+			if #own > 0 then add(T("RT_AM_VPK_DATA"), table.concat(own,"  "), nil, function () vpk(own) end) end
+		elseif am_can_vpk_game(a) then add(T("RT_AM_VPK_GAME"), T("RT_AM_VPK_GAME_D"), nil, function () vpk() end) end
+		if #vpk_data(a) > 0 then
+			add(T("RT_AM_DATA_PUT"), T("RT_AM_DATA_PUT_D"), nil, function ()
+				local _, stay = vpk_data_put(a)
+				os.message(#stay == 0 and T("RT_AM_DONE") or T("RT_AM_BOTH",table.concat(stay,"\n")))
+			end, ui.cyan)
+		end
+		if a.loose and a.kind == "psp" then
+			add(T("RT_AM_COPY"), T("RT_AM_COPY_PSP"), nil, function ()
+				local mem = pick_memory(a, T("RT_AM_COPY"), a.mem)
 				if not mem then return end
-				local ok, text = am_make_vpk(a, mem)
-				os.message(ok and T("RT_AM_SAVED_IN",text) or text)
+				local dir = mem..a.path:sub(#a.mem+1,-#files.nopath(a.path)-1)
+				if files.exists(dir..files.nopath(a.path)) then os.message(T("RT_AM_BOTH",dir..files.nopath(a.path))) return end
+				local ok = busy(T("RT_AM_COPY"), function ()
+					local at = mem
+					for part in dir:sub(#mem+1):gmatch("[^/]+") do at = at..part.."/" files.mkdir(at) end
+					return copy_checked(a.path, dir)
+				end)
+				os.message(ok and T("RT_AM_SAVED_IN",dir) or T("RT_AM_FAILED"))
 			end)
 		end
 		if not a.self and a.kind != "psp" then
@@ -496,13 +628,20 @@ local function title_page(a, installed)
 				local ok = busy(T("RT_AM_COPY"), function () return copy_checked(a.path, mem.."app/") end)
 				os.message(ok and T("RT_AM_SAVED_IN",target) or T("RT_AM_FAILED"))
 			end)
-			add(T("RT_AM_MOVE"), T("RT_AM_MOVE_DESC"), a.mem, function ()
+			if not a.loose then add(T("RT_AM_MOVE"), T("RT_AM_MOVE_DESC"), a.mem, function ()
 				if plugin_inside(a) then os.message(T("RT_AM_PLUGIN_STAYS",a.title)) return end
 				local mem = pick_memory(a, T("RT_AM_MOVE"), a.mem)
 				if mem and os.message(T("RT_AM_MOVE_ASK",a.title,mem),1) == 1 and am_move(a, mem) then os.message(T("RT_AM_DONE")) end
-			end)
+			end) end
 		end
-		if not a.self then add(T("HUB_UNINSTALL"), T("RT_AM_UNINSTALL_DESC"), nil, function () gone = am_uninstall(a, installed) end, ui.red) end
+		if a.loose and not a.self then
+			add(T("RT_DELETE"), a.path, nil, function ()
+				if os.message(T("RT_AM_DELETE_ASK",a.path,am_text(am_size(a.path))),1) == 1 then
+					gone = remove_path(a.path)
+					if not gone then os.message(T("RT_AM_FAILED")) end
+				end
+			end, ui.red)
+		elseif not a.self then add(T("HUB_UNINSTALL"), T("RT_AM_UNINSTALL_DESC"), nil, function () gone = am_uninstall(a, installed) end, ui.red) end
 		return list
 	end
 
@@ -513,7 +652,7 @@ local function title_page(a, installed)
 		ui.read()
 		ui.header(a.title, a.id)
 		draw.fillrect(20,60,920,104,ui.panel)
-		local cover = game_cover(a.id,88)
+		local cover = cover_of(a,88)
 		if cover then cover:blit(28,68) end
 		screen.print(136,72,a.title,1.1,ui.text,0x0,__ALEFT,780)
 		screen.print(136,102,a.id.."   v"..tostring(a.version or "?"),0.9,ui.dim,0x0,__ALEFT)
@@ -564,6 +703,8 @@ function app_manager()
 	local function total(a) return am_size(a.path) + (a.data and am_size(a.data) or 0) end
 	local function load()
 		all = am_list()
+		local loose = am_loose(all)
+		for i=1, #loose do all[#all+1] = loose[i] end
 		data = am_datafolders(all)
 		for i=1, #data do
 			local owner = data[i].owner and data[i].owner.app
@@ -657,10 +798,10 @@ function app_manager()
 				draw.fillrect(20,y,920,60,ui.panel)
 				ui.row(20,y,920,60,i == scroll.sel)
 				if marked[a.path] then draw.fillrect(20,y,8,60,ui.magenta) end
-				local cover = game_cover(a.id,52)
+				local cover = cover_of(a,52)
 				if cover then cover:blit(36,y+4) end
 				screen.print(100,y+9,a.title,1.0,ui.text,0x0,__ALEFT,560)
-				screen.print(100,y+34,a.id.."   v"..tostring(a.version or "?"),0.8,ui.dim,0x0,__ALEFT,400)
+				screen.print(100,y+34,a.id..(a.version and "   v"..tostring(a.version) or "")..(a.loose and a.kind != "psp" and "   "..T("RT_AM_LOOSE") or ""),0.8,a.loose and a.kind != "psp" and ui.amber or ui.dim,0x0,__ALEFT,500)
 				ui.chip(740,y+18,a.mem,0.75,a.mem == "ux0:" and ui.cyan or ui.magenta,90)
 				-- sizes are measured one at a time while no button is pressed
 				local known = sizes[a.path] != nil and (not a.data or sizes[a.data] != nil)

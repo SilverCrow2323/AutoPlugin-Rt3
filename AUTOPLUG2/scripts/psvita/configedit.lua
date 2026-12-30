@@ -141,7 +141,11 @@ edit_page = function (mode)
 			y += 33
 		end
 		ui.scrollbar(56,limit*33,scroll,limit)
-		screen.print(480,488,locked(scroll.sel) and T("RT_BOOT_LOCKED") or T("RT_EDIT_HINT"),0.8,ui.dim,0x0,__ACENTER)
+		-- a line with a plugin says what the plugin is for
+		local path = lines[scroll.sel] and lines[scroll.sel]:match("(%S+%.[sS][kKuU][pP][rR][xX])%s*$")
+		if path and lines[scroll.sel]:match("^%s*#+") then path = path:gsub("^#+","") end
+		if path and not boot then screen.print(20,488,plugin_about(path),0.8,ui.cyan,0x0,__ALEFT,920)
+		else screen.print(480,488,locked(scroll.sel) and T("RT_BOOT_LOCKED") or T("RT_EDIT_HINT"),0.8,ui.dim,0x0,__ACENTER) end
 		local keys = { {scancel,T("STRING_BACK")} }
 		if not locked(scroll.sel) then keys[2] = {saccept,"# "..T("HUB_TURN_ON").." / "..T("HUB_TURN_OFF")} end
 		keys[#keys+1] = {__SQUARE,T("RT_SAVE")}

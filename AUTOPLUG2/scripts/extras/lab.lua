@@ -8,17 +8,17 @@
 	!TITLEID|file.vpk, one of the files above that is an app: versions before 3.1.3 only download it
 	?text		?it text, what to look at in this version		%card.md		%it card.md, its whole page
 	A file is in the repository, or tag:file for one of its releases (the only way over 100 MB)
-	found.txt, same records: things of others found by the daily search, their files at their authors' on GitHub.
+	What the daily search finds of others is not in here: it goes into the lists of the app, with the DEV mark
 	~text		~it text, a thing whose way of installing is still to be agreed: it is shown and nothing can be put in
 ]]
 LAB_REPO = "SilverCrow2323/spdw-lab"
 local DIR = "ux0:data/AUTOPLUGRT/lab/"
 local INI = "ux0:data/AUTOPLUGRT/config.ini"
 local PLACES = { "ur0:tai/", "ur0:data/", "ux0:data/" }
-local LISTS = { "list.txt", "found.txt" }
+local LISTS = { "list.txt" }
 -- In the lists of the app since then, with the DEV mark: here only what is newer than this.
 -- RtLiveArea has been withdrawn, until there is one that works
-local MOVED = { rtexplorer = 4, ["settings-deploy"] = 7, rtlivearea = 2, ["codi-on-vita"] = 17,
+local MOVED = { rtexplorer = 4, ["settings-deploy"] = 7, rtlivearea = 7, ["codi-on-vita"] = 17,
 	["found-emheal-vitacompanion-nosleep-off"] = 1, ["found-nas-t-vitadbg"] = 1, ["found-nexarea-official-areaplay"] = 1 }
 local function url_of(name)
 	if name:sub(1,8) == "https://" then return name end

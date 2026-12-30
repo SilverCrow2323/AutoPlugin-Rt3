@@ -97,6 +97,19 @@ def main():
     for page, name in KNOW.items():
         svg(name, *LOOKS["rt"], 96, True).save(APP / "imgs/know" / (page + ".png"), optimize=True)
 
+    signs()
+
+
+def signs():
+    """imgs/signs.png: conflict and possible conflict, drawn like road signs. 22 x 22 each, the same in every look"""
+    stop = '<circle cx="11" cy="11" r="10" fill="#fff"/><circle cx="11" cy="11" r="9" fill="#d8202a"/><rect x="4.6" y="8.9" width="12.8" height="4.2" rx=".6" fill="#fff"/>'
+    maybe = ('<path d="M11 2.2L20.4 19.2H1.6Z" fill="#ffc81e" stroke="#ffc81e" stroke-width="2.6" stroke-linejoin="round"/>'
+             '<path d="M11 3.6L18.9 18.2H3.1Z" fill="none" stroke="#181000" stroke-width="1.3" stroke-linejoin="round"/>'
+             '<path d="M9.8 8H12.2L11.7 13.3H10.3Z" fill="#181000"/><circle cx="11" cy="15.6" r="1.25" fill="#181000"/>')
+    svg = f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 44 22" width="44" height="22">{stop}<g transform="translate(22 0)">{maybe}</g></svg>'
+    big = Image.open(io.BytesIO(cairosvg.svg2png(svg.encode(), output_width=176, output_height=88))).convert("RGBA")
+    big.resize((44, 22), Image.LANCZOS).save(APP / "imgs/signs.png")
+
 
 if __name__ == "__main__":
     main()

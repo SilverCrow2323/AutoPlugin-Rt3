@@ -77,6 +77,29 @@ function plugin_name_of(path)
 	local known = catalogue_name(files.nopath(path):lower())
 	return known and plugin_title(known) or files.nopath(path), known
 end
+-- What other apps put in config.txt by themselves, and what every console has
+local OTHERS = { ["henkaku.suprx"] = "RT_PD_HENKAKU", ["taihen.skprx"] = "RT_PD_TAIHEN", ["vitassh_boot.suprx"] = "RT_PD_SSH_BOOT", ["vitassh.suprx"] = "RT_PD_SSH", ["vitassh_khelper.skprx"] = "RT_PD_SSH_K",
+	["vitassh_ctl.suprx"] = "RT_PD_SSH_CTL", ["umabridge.skprx"] = "RT_PD_UMAO", ["tailnet_shell.suprx"] = "RT_PD_TAILNET", ["tailnet_capture.skprx"] = "RT_PD_TAILNET", ["vixen-helper.skprx"] = "RT_APP_X_VIXENHELPER",
+	["vitausbstream.skprx"] = "RT_APP_USBSTREAM", ["homebrewupdate.suprx"] = "RT_APP_X_VITATWEAKBOX", ["homebrewpatch.suprx"] = "RT_APP_X_VITATWEAKBOX", ["rtlivearea.suprx"] = "RT_PD_RTLA" }
+-- The words of the catalogue without its marks, on one line
+function plugin_brief(text)
+	text = tostring(text or ""):gsub("[\r\n]+"," "):gsub("%s+"," "):gsub("^%s+",""):gsub("%s+$","")
+	return text != "" and text or nil
+end
+-- What a line of config.txt is for: from the catalogue, from the app that put it there, or from the folder it is in
+function plugin_about(path, known)
+	local file = files.nopath(path):lower()
+	known = known or catalogue_name(file)
+	if OTHERS[file] then return T(OTHERS[file]) end
+	if known and plugin_brief(known.desc) then return plugin_brief(known.desc) end
+	for i=1, #apps do
+		local own = apps[i].plugs or {}
+		for j=1, #own do if own[j]:lower() == file then return apps[i].name..": "..plugin_brief(T(apps[i].desc)) end end
+	end
+	local id = path:match("[Aa][Pp][Pp]/(%u%u%u%u%w%w%w%w%w)/")
+	if id then return T("RT_PD_APP",game_title_of(id) or id) end
+	return T("RT_PD_NONE")
+end
 -- The title of a game or an app, read once
 local titles = nil
 function game_title_of(id)
@@ -99,13 +122,14 @@ end
 function pluginsmanager()
 	if #config_sections() == 0 then os.message(LANGUAGE["UNINSTALLP_NO_PLUGINS"]) return end
 	ui.menu(LANGUAGE["UNINSTALLP_TITLE"], function ()
-		local items, sections = {}, config_sections()
+		local items, sections, signs = {}, config_sections(), conflict_signs()
 		for i=1, #sections do
 			local id = sections[i].id
 			items[#items+1] = { head = section_name(id), icon = ICON.file }
 			for j=1, #sections[i].items do
 				local item = sections[i].items[j]
-				items[#items+1] = { text = plugin_name_of(item.path), desc = item.path, on = item.on, tint = not item.on and ui.dim or nil,
+				local about = plugin_about(item.path,item.known)
+				items[#items+1] = { text = plugin_name_of(item.path), sub = about, sign = item.on != false and signs[files.nopath(item.path):lower()] or nil, desc = about.."\n"..item.path, on = item.on, tint = not item.on and ui.dim or nil,
 					say = item.on and not item.exists and LANGUAGE["MISSING_PLUGIN"].."  -  "..item.path or nil,
 					funct = function ()
 						-- without henkaku no homebrew and no plugin settings: it stays

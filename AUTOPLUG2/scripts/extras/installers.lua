@@ -86,8 +86,7 @@ local CX, CW = 632, 316
 local function tall(l) return l.head and 28 or l.last and 94 or 88 end
 
 local function red_dot(x, y)
-	draw.circle(x,y,9,ui.red:a(70),24)
-	draw.circle(x,y,6,ui.red,24)
+	ui.sign(x-11,y-11,1)
 end
 
 local function paint_row(l, y, on, focus)

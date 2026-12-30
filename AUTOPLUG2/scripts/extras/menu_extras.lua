@@ -28,7 +28,7 @@ end
 
 -- What is wrong in the config files, whichever of the two kinds it is
 local function check_all()
-	if #config_check() > 0 then check_menu() elseif #config_conflicts() > 0 then conflicts_menu() else ui.say(T("RT_CK_OK")) end
+	if #config_check() > 0 then check_menu() elseif #config_conflicts() + #config_maybe() > 0 then conflicts_menu() else ui.say(T("RT_CK_OK")) end
 end
 function config_menu() ui.menu(T("RT_H_CONFIG"), function () return config_items({}) end) end
 
@@ -68,8 +68,14 @@ end
 
 function psp_home()
 	ui.menu("PSP", function ()
+		local kind, state = booter_look()
 		return {
+			{ head = T("RT_SU"), icon = ICON.rocket },
+			{ text = T("RT_SU_V7"), desc = T("RT_SU_V7_D"), icon = ICON.disc, funct = function () setup_page(SETUPS[1]) end },
+			{ text = T("RT_SU_V8"), desc = T("RT_SU_V8_D"), icon = ICON.disc, funct = function () setup_page(SETUPS[2]) end },
+			{ text = T("RT_SU_ARK"), desc = T("RT_SU_ARK_D"), icon = ICON.disc, funct = function () setup_page(SETUPS[3]) end },
 			{ head = "Adrenaline", icon = ICON.disc },
+			{ text = "AdrBubbleBooter", desc = T("RT_BB_D"), icon = ICON.psp, value = T(state == "on" and "HUB_STATE_ON" or "HUB_STATE_OFF"), funct = booter_page },
 			{ text = T("RT_ADR"), desc = T("RT_ADR_DESC"), value = adrenaline_here(), funct = adrenaline_page },
 			{ text = T("RT_PSP"), desc = T("RT_PSP_DESC"), funct = psp_menu },
 			{ text = T("RT_PBP"), desc = T("RT_PBP_DESC"), value = T(pbp_there() and "HUB_STATE_ON" or "HUB_STATE_OFF"), funct = download_pbp },

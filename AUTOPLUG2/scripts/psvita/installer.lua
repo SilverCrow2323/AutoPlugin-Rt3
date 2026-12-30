@@ -415,6 +415,8 @@ function plugin_fights(obj)
 	local names, seen = {}, { [plugin_title(obj)] = true }
 	local function add(name) if not seen[name] then seen[name] = true names[#names+1] = name end end
 	for i=1, #(obj.clash or {}) do add(plugin_of(obj.clash[i])) end
+	local known = file_conflicts(obj.path)
+	for i=1, #known do if known[i].sure then add(known[i].name) end end
 	for i=1, #(obj.replaces or {}) do if record_of(obj.replaces[i]) then add(plugin_of(obj.replaces[i])) end end
 	local own = is_addon(obj) and {} or tai_files(obj)
 	for i=1, #plugins do
@@ -465,6 +467,14 @@ function plugin_clashes(obj)
 		if plugin_file_active(file) and not has(found, file) then found[#found+1] = file end
 	end
 	for i=1, #(obj.clash or {}) do add(obj.clash[i]) end
+	for i=1, #CONFLICTS do
+		local c = CONFLICTS[i]
+		if c[5] and not c[6] then
+			for j=1, #c[2] do
+				if c[1]:lower() == obj.path:lower() then add(c[2][j]) elseif c[2][j]:lower() == obj.path:lower() then add(c[1]) end
+			end
+		end
+	end
 	local own = tai_files(obj)
 	for i=1, #own do own[i] = own[i]:lower() end
 	for i=1, #plugins do
@@ -714,6 +724,11 @@ function plugins_installation(obj, opts)
 		-- storage drivers: removing the active one could hide the memory card
 		if obj.hard then os.message(T("HUB_CLASH_HARD", title, names)); return false end
 		if os.message(T("HUB_CLASH", title, names), 1) != 1 then return false end
+	end
+
+	if not opts.update and not opts.quiet then
+		local soft, why = plugin_maybes(obj.path,true)
+		if #soft > 0 and os.message(T("RT_CM_ASK",title,table.concat(soft,", ")).."\n\n"..T(why),1) != 1 then return false end
 	end
 
 	local pick, target = plugin_pick(obj), opts.section

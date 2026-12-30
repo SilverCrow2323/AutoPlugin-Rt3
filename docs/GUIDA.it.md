@@ -61,7 +61,7 @@ Chiede sempre prima per i file mancanti, i nomi di sezione insoliti, un plugin c
 | --- | --- |
 | X / O | Apre o conferma / torna indietro (invertiti dove li inverte la console) |
 | Triangolo | Apre la scheda: dettagli, conflitti, note |
-| Quadrato | La seconda azione della riga: segna, applica, salva. È scritta in basso |
+| Quadrato | La seconda azione della riga: segna, applica, salva. È scritta in basso. Nella home: cerca tutti gli aggiornamenti |
 | L / R | Cambia scheda |
 | Start | Le opzioni della pagina: cerca, ordina, vista, memoria |
 | Select | Il pannello rapido, da ogni pagina |
@@ -84,7 +84,7 @@ Scegli un plugin e premi X. Se è per un solo gioco, l'app chiede quale. `config
 
 **Plugin installati.** Ogni riga di `config.txt`, accesa o spenta, anche dei plugin che l'app non conosce.
 
-**Conflitti.** Ogni scheda dice con quali plugin non va d'accordo. Se ne attivi uno che litiga con un altro già acceso, l'app ti avvisa prima. Quelli già presenti nei tuoi file sono in *Plugin > Errori e conflitti*.
+**Conflitti.** Ogni scheda dice con quali plugin non va d'accordo. Se ne attivi uno che litiga con un altro già acceso, l'app ti avvisa prima. Quelli già presenti nei tuoi file sono in *Plugin > Errori e conflitti*. Il cartello rosso è un conflitto; il triangolo giallo è un conflitto possibile, segnalato da qualcuno o mai provato, con il motivo: puoi dire che sulla tua console funzionano. L'elenco completo è in [Conflitti](CONFLICTS.md).
 
 **Note.** Nella scheda di un plugin, Triangolo scrive una nota. Sono tutte in *Impostazioni > Le mie note* e restano in `ux0:data/AUTOPLUGRT/notes`: il rapporto errori non le contiene.
 
@@ -120,11 +120,13 @@ Vanno in `pspemu/seplugins` per Adrenaline. L'app modifica singole righe di `vsh
 
 Adrenaline 8 legge i plugin da `plugins.txt`: per quelli aggiunti da qui usa *Recovery Menu > Advanced > Import classic plugins*.
 
+**Pronta in un colpo solo.** In cima a *PSP*: Adrenaline standard, Adrenaline 8, oppure Adrenaline 8 con ARK-5. Spunti quello che vuoi e viene installato un passo dopo l'altro: l'app, il firmware 6.61, la riga in config.txt, NoPspEmuDrm, AdrBubbleBooter e, per ARK-5, i suoi file. *AdrBubbleBooter* da solo si mette e si toglie più sotto; tornano i file originali.
+
 **Le tre Adrenaline.** In *PSP*: Adrenaline 8, Adrenaline 7 e AdrenalineRA a confronto, ciascuna con il suo installer. Ne può stare una sola alla volta.
 
 ## App, giochi e memoria
 
-Il **gestore di giochi e app** elenca giochi, app e titoli PSP/PSM con il loro peso. Per ognuno puoi salvare o ripristinare i salvataggi, spegnere un aggiornamento o una mod senza cancellarli, copiarlo o spostarlo su un'altra memoria e disinstallarlo. Degli homebrew puoi anche creare il VPK.
+Il **gestore di giochi e app** elenca giochi, app e titoli PSP/PSM con il loro peso. Per ognuno puoi salvare o ripristinare i salvataggi, spegnere un aggiornamento o una mod senza cancellarli, copiarlo o spostarlo su un'altra memoria e disinstallarlo. Compare anche quello che sta su uma0 o su un'altra memoria senza bolla, giochi PSP compresi. Degli homebrew puoi creare il VPK, anche con la loro cartella dati: dopo averlo installato, apri qui la sua pagina e AutoPlugin rimette i dati al loro posto. Puoi impacchettare anche un gioco intero, come copia per questa console: licenza, aggiornamenti e DLC non sono dentro, e oltre i 4 GB non ci sta.
 
 Sinistra e destra passano da tutte le memorie a una sola, per esempio da `ux0:` a `uma0:`. Quadrato segna più titoli; Start li sposta tutti insieme, dopo aver controllato lo spazio.
 

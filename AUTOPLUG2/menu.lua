@@ -104,7 +104,7 @@ function menu_gral()
 		local home, news = home_now(), tonumber(cont_global:get())
 		home_tick()
 		scene()
-		ui.footer({ {saccept,T("RT_OPEN")}, {scancel,T("STRING_CLOSE")} })
+		ui.footer({ {saccept,T("RT_OPEN")}, {scancel,T("STRING_CLOSE")}, {__SQUARE,T("RT_H_UPDATES")} })
 		-- L: how the page looks. For a moment after a change, the name of the new one
 		if styled > 0 then styled -= 1 end
 		local style = styled > 0 and home_name(home_now().id) or T("RT_HOME_STYLE")
@@ -142,6 +142,10 @@ function menu_gral()
 			calm = 45
 		elseif ui.cancel() and calm == 0 then
 			if os.message(T("STRING_CLOSE").."?",1) == 1 then exit_bye_bye() end
+			calm = 45
+		end
+		if buttons.released.square and not lab_typing() then
+			run(updates_page)
 			calm = 45
 		end
 		if buttons.released.l then

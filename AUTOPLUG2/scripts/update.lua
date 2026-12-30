@@ -293,7 +293,7 @@ local function app_update(a, new)
 end
 
 -- list: { { app, new } }. Says at the end what has been done
-local function apps_update(list)
+function apps_update(list)
 	local done, failed = {}, {}
 	for i=1, #list do
 		local ok, why = app_update(list[i].app, list[i].new)

@@ -9,6 +9,20 @@ Made and tested on a PS Vita 1000 (OLED), firmware 3.65 Ensō, with SD2Vita. **S
 
 Same app, same Title ID `RTAP00001`: one replaces the other. [User guide](https://github.com/SilverCrow2323/AutoPlugin-Rt3/blob/master/docs/GUIDE.md) · [Guida in italiano](https://github.com/SilverCrow2323/AutoPlugin-Rt3/blob/master/docs/GUIDA.it.md)
 
+## New in 3.4.4
+
+- New in the catalogue, bl2perf, Games: makes Borderlands 2 run faster, for the US version PCSE00383 with update 1.09. It needs VitaGrafix and overclock.
+- New in the catalogue, Vita Frame Gen, Performance: adds frames between the real ones, set from the Quick Menu. It needs QuickMenuReborn.
+- New in the catalogue, Dreamware, Apps: your PS5 on the Vita with Remote Play. It can take the place of the LiveArea at the start: read its notice.
+- New in the catalogue, AdrBubbleBooter, PSP section: PSP and PS1 bubbles that open the game directly, with the right files for Adrenaline 7, 8.0.2 and 8.1.0.
+- Square on the home page, or the quick panel: looks for updates of AutoPlugin, plugins and apps, all together.
+- PSP section: standard Adrenaline, Adrenaline 8, or Adrenaline 8 with ARK-5. It installs what is missing, one step after the other, and you choose which.
+- Installed plugins: under each one, what it is for. Also those put there by other apps, such as ssh-vita.
+- Conflicts: a red sign when two plugins do not go together, a yellow triangle when they may give trouble, with the reason. New search among what authors and users write.
+- Games & app manager: also what is on uma0 and has no bubble, PSP games too. It can pack a whole game, or an app with its data, in one VPK.
+- VitaDeploy can be downloaded again.
+- RtLiveArea is set aside: the project kept running aground, with incomplete results that did not satisfy us. It will be taken up again when it is ready for a test release. If it is installed, AutoPlugin offers to remove it.
+
 ## New in 3.4.3
 
 - Plugins with an app of their own: the app comes straight from GitHub, and a file that is not whole is not installed. AutoPlugin could close there.

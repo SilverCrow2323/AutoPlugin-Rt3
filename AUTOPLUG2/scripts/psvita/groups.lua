@@ -4,6 +4,7 @@
 ]]
 
 dofile("plugins/groups.lua")
+dofile("plugins/conflicts.lua")
 
 local function find(key)
 	for i=1, #plugins do
@@ -204,7 +205,7 @@ local function look_inside(group)
 			if not inside then out[#out+1] = fights[j] end
 		end
 		seen[i] = { state = plugin_state(obj), look = plugin_look(obj), title = (plugin_title(obj):gsub("^%(QuickMenuReborn%)%s*(.+)$","%1"):gsub("^%((.+)%)$","%1")),
-			fights = #out > 0 and T("HUB_NOT_WITH")..": "..table.concat(out,", ") or nil }
+			fights = #out > 0 and T("HUB_NOT_WITH")..": "..table.concat(out,", ") or nil, maybe = (function () local m = plugin_maybes(obj.path,true) return #m > 0 and T("RT_CM")..": "..table.concat(m,", ") or nil end)() }
 	end
 	return seen
 end
@@ -298,7 +299,11 @@ page = function (group, from)
 			local ty = 354
 			if note != "" then ty += ui.wrap(34,ty,note,0.95,ui.cyan,__ALEFT,890,2) + 6 end
 			ui.wrap(34,ty,m.obj.desc or "",0.85,ui.text,__ALEFT,890,note != "" and 3 or 5)
-			if seen[rows[scroll.sel].at].fights then screen.print(34,474,seen[rows[scroll.sel].at].fights,0.85,ui.red,0x0,__ALEFT,890) end
+			local s = seen[rows[scroll.sel].at]
+			if s.fights or s.maybe then
+				ui.sign(34,472,s.fights and 1 or 2)
+				screen.print(62,474,s.fights or s.maybe,0.85,s.fights and ui.red or ui.amber,0x0,__ALEFT,862)
+			end
 		end
 		ui.footer({ {scancel,T("STRING_BACK")}, {saccept,T("RT_G_SELECT")}, {__TRIANGLE,T("HUB_DETAILS")}, {__SQUARE,T("RT_G_APPLY")} })
 		screen.flip()
@@ -333,6 +338,68 @@ page = function (group, from)
 end
 
 ------------------------------------------------------------------ conflicts
+-- One side of CONFLICTS: a file of config.txt, or an app
+local function side_on(x)
+	local id = x:match("^app:(.+)$")
+	if id then return game.exists(id) end
+	return plugin_file_active(x)
+end
+function side_name(x)
+	local id = x:match("^app:(.+)$")
+	if not id then return plugin_of(x) end
+	for i=1, #apps do if apps[i].id == id then return apps[i].name end end
+	return id
+end
+local function pair_key(a, b)
+	a, b = a:lower(), b:lower()
+	return a < b and a.."|"..b or b.."|"..a
+end
+local function each_pair(sure, funct)
+	for i=1, #CONFLICTS do
+		local c = CONFLICTS[i]
+		if (c[5] == true) == sure then for j=1, #c[2] do funct(c[1], c[2][j], c) end end
+	end
+end
+-- Pairs that may give trouble: { a, b, why, hand }. all: also those of which it was said that they are fine
+function config_maybe(all)
+	local out = {}
+	each_pair(false, function (a, b, c)
+		if side_on(a) and side_on(b) and (all or ini.read(__PATH_INI,"MAYBE",pair_key(a, b),"") != "ok") then out[#out+1] = { a = a, b = b, why = c[3], hand = c[6] } end
+	end)
+	return out
+end
+-- Everything a file is known to go badly with: { { name, why, sure, on } }
+function file_conflicts(file)
+	local out = {}
+	file = file:lower()
+	for k=1, 2 do
+		each_pair(k == 1, function (a, b, c)
+			local o = a:lower() == file and b or b:lower() == file and a or nil
+			if o then out[#out+1] = { name = side_name(o), why = c[3], sure = k == 1, on = side_on(o) } end
+		end)
+	end
+	return out
+end
+-- Names of the possible ones, for a card; only: just those that are there now
+function plugin_maybes(file, only)
+	local out, seen, why, list = {}, {}, nil, file_conflicts(file)
+	for i=1, #list do
+		local c = list[i]
+		if not c.sure and (c.on or not only) and not seen[c.name] then seen[c.name] = true out[#out+1] = c.name why = why or c.why end
+	end
+	return out, why
+end
+-- { file or KEY = 1 (conflict) or 2 (possible) } of what is active: the road signs of the lists
+function conflict_signs()
+	local out, list, soft = {}, config_conflicts(), config_maybe()
+	for i=1, #soft do out[soft[i].a:lower()] = 2 out[soft[i].b:lower()] = 2 end
+	for i=1, #list do
+		local c = list[i]
+		out[c.oa and c.oa.KEY or c.a:lower()] = 1
+		out[c.ob and c.ob.KEY or c.b:lower()] = 1
+	end
+	return out
+end
 -- Pairs of active plugins that should not be together: { a = file, b = file }
 function config_conflicts()
 	local out, seen = {}, {}
@@ -363,6 +430,9 @@ function config_conflicts()
 			end
 		end
 	end
+	each_pair(true, function (a, b, c)
+		if side_on(a) and side_on(b) then add(a, b) if out[#out] and pair_key(out[#out].a,out[#out].b) == pair_key(a, b) then out[#out].why, out[#out].hand = c[3], c[6] end end
+	end)
 	for g=1, #GROUPS do
 		local ms = GROUPS[g].members or {}
 		for i=1, #ms do
@@ -383,6 +453,7 @@ end
 
 -- Asks which of the two stays
 local function settle(c)
+	if c.hand then os.message(T(c.why).."\n\n"..T("RT_CM_HAND")) return false end
 	local n = popup_menu(T("RT_CF_KEEP"), { c.a, c.b })
 	if not n then return false end
 	drop_one(c, n)
@@ -398,7 +469,7 @@ function conflicts_start()
 	if mark == ini.read(__PATH_INI,"CHECK","conflicts","") then return end
 	ini.write(__PATH_INI,"CHECK","conflicts",mark)
 	local done = false
-	for i=1, #list do if settle(list[i]) then done = true end end
+	for i=1, #list do if not list[i].hand and settle(list[i]) then done = true end end
 	if done then tai.sync() end
 end
 
@@ -411,7 +482,7 @@ function conflicts_exit()
 	local seen = {}
 	for _=1, 12 do
 		local list, c = config_conflicts(), nil
-		for i=1, #list do if not c and not seen[list[i].a.."+"..list[i].b] then c = list[i] end end
+		for i=1, #list do if not c and not list[i].hand and not seen[list[i].a.."+"..list[i].b] then c = list[i] end end
 		if not c then break end
 		seen[c.a.."+"..c.b] = true
 		local n = popup_menu(T("RT_CK_EXIT_PAIR"), { T("RT_CF_KEEP").."  "..c.a, T("RT_CF_KEEP").."  "..c.b, T("RT_CF_BOTH") })
@@ -424,7 +495,7 @@ function conflicts_new(before)
 	for i=1, #before do old[before[i].a.."+"..before[i].b] = true end
 	for i=1, #list do
 		local c = list[i]
-		if not old[c.a.."+"..c.b] then
+		if not old[c.a.."+"..c.b] and not c.hand then
 			local n = popup_menu(T("RT_CK_EXIT_PAIR"), { T("RT_CF_KEEP").."  "..plugin_of(c.a), T("RT_CF_KEEP").."  "..plugin_of(c.b), T("RT_CF_BOTH") })
 			if n == 1 or n == 2 then drop_one(c, n) tai.sync() end
 		end
@@ -432,11 +503,29 @@ function conflicts_new(before)
 end
 function conflicts_menu()
 	ui.menu(T("RT_CF"), function ()
-		local items, list = {}, config_conflicts()
+		local items, list, soft = {}, config_conflicts(), config_maybe()
+		if #list > 0 then items[1] = { head = T("RT_CF"), icon = ICON.fight } end
 		for i=1, #list do
 			local c = list[i]
-			items[i] = { text = c.a.."   x   "..c.b, desc = T("RT_CF_PAIR"), tint = ui.amber, funct = function () settle(c) end }
+			items[#items+1] = { text = (c.oa and c.a or side_name(c.a)).."   x   "..(c.ob and c.b or side_name(c.b)), sub = c.why and T(c.why), desc = T(c.hand and "RT_CM_HAND" or "RT_CF_PAIR"), sign = 1, tint = ui.red, funct = function () if settle(c) then tai.sync() change = true end end }
 		end
+		if #soft > 0 then items[#items+1] = { head = T("RT_CM"), icon = ICON.warning } end
+		for i=1, #soft do
+			local c = soft[i]
+			items[#items+1] = { text = side_name(c.a).."   +   "..side_name(c.b), sub = T(c.why), desc = T(c.why), sign = 2, tint = ui.amber, funct = function ()
+				local names, drop = {}, {}
+				for k=1, 2 do
+					local x = k == 1 and c.a or c.b
+					if not c.hand and not x:find("^app:") then names[#names+1] = T("RT_CM_DROP",side_name(x)) drop[#drop+1] = x end
+				end
+				names[#names+1] = T("RT_CM_FINE")
+				local n = popup_menu(T("RT_CM").."\n"..T(c.why), names)
+				if not n then return end
+				if drop[n] then plugin_drop(drop[n]) tai.sync() change = true else ini.write(__PATH_INI,"MAYBE",pair_key(c.a, c.b),"ok") end
+			end }
+		end
+		local main = config_stats().main
+		if #items > 0 and main > 0 then items[#items+1] = { text = T("RT_CM_MAIN",main), sub = T("RT_CM_MAIN_D"), desc = T("RT_CM_MAIN_D"), icon = ICON.memory } end
 		if #items == 0 then items[1] = { text = T("RT_CF_NONE"), desc = T("RT_CF_DESC"), tint = ui.cyan } end
 		return items
 	end)

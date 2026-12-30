@@ -618,7 +618,9 @@ local function make_plugin_rows(obj, screenshot)
 	if obj.needs then pair(T("HUB_NEEDS"), table.concat(obj.needs, ", "), ui.amber) end
 	-- always there: that none is known is worth reading too
 	local fights = plugin_fights(obj)
-	pair(T("HUB_NOT_WITH"), #fights > 0 and table.concat(fights, ", ") or T("RT_CF_UNKNOWN"), #fights > 0 and ui.amber or nil)
+	pair(T("HUB_NOT_WITH"), #fights > 0 and table.concat(fights, ", ") or T("RT_CF_UNKNOWN"), #fights > 0 and ui.red or nil)
+	local soft, why = plugin_maybes(obj.path)
+	if #soft > 0 then pair(T("RT_CM"), table.concat(soft, ", ")..". "..T(why), ui.amber) end
 	local mine = note_of(obj)
 	if mine then pair(T("RT_NOTE"), mine, ui.green) end
 	add_wrapped(rows, "", "text")

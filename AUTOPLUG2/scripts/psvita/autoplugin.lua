@@ -169,9 +169,21 @@ function autoplugin(ask)
 	local place, count = {}, 0	-- number of each row without the titles
 	local limit, xdesc = 9, 15
 
+	local signs = {}
+	-- 1 conflict, 2 possible, nil: of the plugin, or the worst of its folder
+	local function sign_of(obj)
+		if not obj.isgroup then return signs[obj.KEY] or signs[(obj.path or ""):lower()] end
+		local worst
+		for i=1, #obj.group.members do
+			local s = signs[obj.group.members[i].key] or signs[obj.group.members[i].obj.path:lower()]
+			if s and (not worst or s < worst) then worst = s end
+		end
+		return worst
+	end
 	local function refresh_states()
 		card = nil
 		for i=1, #all do states[all[i].KEY] = all[i].isgroup and group_state(all[i].group) or plugin_look(all[i]) end
+		signs = conflict_signs()
 	end
 
 	local function rebuild(keep)
@@ -280,6 +292,8 @@ function autoplugin(ask)
 				if marked[obj.KEY] then draw.fillrect(5,y-7,5,36,ui.cyan) end
 				if obj.isgroup then ui.folder(14,y+2,states[obj.KEY] != "off") else ui.led(25,y+10,states[obj.KEY]) end
 				ui.titled(46,y,plugin_title(obj),1.0,ui.text,obj.isgroup and 530 or 430,obj.lab)
+				local sign = sign_of(obj)
+				if sign then ui.sign(obj.isgroup and 584 or 504,y,sign) end
 				if not obj.isgroup and note_of(obj) and ui.small then ui.small:blitsprite(476,y-3,ICON.note) end
 				if not obj.isgroup then screen.print(580,y+3,plugin_day(obj),0.75,ui.dim,0x0,__ARIGHT) end
 				screen.print(735,y+2,obj.isgroup and T("RT_N_PLUGINS",#obj.group.members) or obj.old and (T("RT_OLD").."  "..(obj.v or "")) or obj.v or "",0.85,ui.dim,0x0,__ARIGHT,150)
@@ -313,7 +327,9 @@ function autoplugin(ask)
 			input.spot(x,y,304,81,function () if i == scroll.sel then input.press("accept") else scroll.sel = i end end)
 			if marked[obj.KEY] then draw.fillrect(x,y,5,81,ui.cyan) end
 			ui.led(x+22,y+22,states[obj.KEY])
-			screen.print(x+40,y+12,plugin_title(obj),0.95,ui.text,0x0,__ALEFT,254)
+			local sign = sign_of(obj)
+			screen.print(x+40,y+12,plugin_title(obj),0.95,ui.text,0x0,__ALEFT,sign and 226 or 254)
+			if sign then ui.sign(x+276,y+9,sign) end
 			if obj.lab then ui.dev(x+244,y+42) end
 			screen.print(x+40,y+36,plugin_author(obj),0.75,ui.dim,0x0,__ALEFT,obj.lab and 198 or 254)
 			if ui.small then ui.small:blitsprite(x+8,y+46,ICON[CAT_ICON[obj.cat]] or 0) end
@@ -338,7 +354,9 @@ function autoplugin(ask)
 				ui.row(5,y-7,404,42,i == scroll.sel)
 				if marked[obj.KEY] then draw.fillrect(5,y-7,5,42,ui.cyan) end
 				ui.led(25,y+13,states[obj.KEY])
-				ui.titled(44,y+4,plugin_title(obj),1.0,ui.text,356,obj.lab)
+				local sign = sign_of(obj)
+				ui.titled(44,y+4,plugin_title(obj),1.0,ui.text,sign and 326 or 356,obj.lab)
+				if sign then ui.sign(382,y+3,sign) end
 			end
 			y += 45
 		end
@@ -352,6 +370,8 @@ function autoplugin(ask)
 		if not card or card.obj != obj then
 			local clash = plugin_fights(obj)
 			card = { obj = obj, about = about(obj), needs = obj.needs and T("HUB_NEEDS")..": "..table.concat(obj.needs,", "), clash = #clash > 0 and T("HUB_NOT_WITH")..": "..table.concat(clash,", ") }
+			local soft = plugin_maybes(obj.path)
+			card.soft = #soft > 0 and T("RT_CM")..": "..table.concat(soft,", ")
 		end
 		local state, tint = state_text(states[obj.KEY])
 		draw.fillrect(428,81,518,405,ui.panel)
@@ -365,7 +385,14 @@ function autoplugin(ask)
 		ty += ui.wrap(442,ty,obj.desc or "",0.9,ui.text,__ALEFT,490,7) + 12
 		if card.about != "" then ty += ui.wrap(442,ty,card.about,0.8,ui.dim,__ALEFT,490,3) + 8 end
 		if card.needs and ty < 440 then ty += ui.wrap(442,ty,card.needs,0.8,ui.amber,__ALEFT,490,2) + 8 end
-		if card.clash and ty < 440 then ui.wrap(442,ty,card.clash,0.8,ui.red,__ALEFT,490,2) end
+		if card.clash and ty < 440 then
+			ui.sign(442,ty-2,1)
+			ty += ui.wrap(470,ty,card.clash,0.8,ui.red,__ALEFT,462,2) + 8
+		end
+		if card.soft and ty < 456 then
+			ui.sign(442,ty-2,2)
+			ui.wrap(470,ty,card.soft,0.8,ui.amber,__ALEFT,462,ty < 440 and 2 or 1)
+		end
 	end
 
 

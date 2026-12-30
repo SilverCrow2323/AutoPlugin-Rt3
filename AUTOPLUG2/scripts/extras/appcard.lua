@@ -104,7 +104,7 @@ function app_card(a, from, list, at)
 		local tag = new and new.tag or a.v or a.url and a.url:match("/releases/download/([^/]+)/") or a.out or ""
 		if tag == "latest" or tag == "mirror" then tag = "" end
 		d = { there = there, v = tag, day = plugin_day({ date = new and new.date or a.date }), size = new and new.file and new.file.size,
-			fights = a.cat == "PLUGIN" and installer_clashes(a) or {}, known = a.cat != "PREVIEW" and table.concat(installer_fights(a),", ") or "" }
+			fights = a.cat == "PLUGIN" and installer_clashes(a) or {}, known = a.cat != "PREVIEW" and table.concat(installer_fights(a),", ") or "", soft = table.concat(installer_maybes(a),", ") }
 		local mine = a.repo and app_followed(a)
 		d.due = there and mine and tag != "" and mine != tag
 		d.cmd = {
@@ -137,7 +137,8 @@ function app_card(a, from, list, at)
 		end
 		lines(T(a.desc),ui.text)
 		if #d.fights > 0 then lines(T("RT_IN_FIGHTS",table.concat(d.fights,", ")),ui.red) end
-		lines(T("HUB_NOT_WITH")..": "..(d.known != "" and d.known or T("RT_CF_UNKNOWN")),d.known != "" and ui.amber or ui.dim)
+		lines(T("HUB_NOT_WITH")..": "..(d.known != "" and d.known or T("RT_CF_UNKNOWN")),d.known != "" and ui.red or ui.dim)
+		if d.soft != "" then lines(T("RT_CM")..": "..d.soft,ui.amber) end
 		if a.warn then lines(T(a.warn):gsub("\n+"," "),ui.amber) end
 		if about_of(a) then lines(about_of(a),ui.dim) end
 		tall = ty+scroll-TY

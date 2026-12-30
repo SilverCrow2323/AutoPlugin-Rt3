@@ -4,7 +4,7 @@
 
 > Written by `scripts/release/make_docs.py`: do not edit it by hand.
 
-**272** PS Vita plugins, **36** PSP plugins for Adrenaline and **90** apps and installers. A plugin in this list may not suit
+**274** PS Vita plugins, **36** PSP plugins for Adrenaline and **91** apps and installers. A plugin in this list may not suit
 every firmware or model: the app checks the known limits and conflicts before it installs anything. *Older* means that a better version is in the list too.
 
 ## PS Vita
@@ -12,11 +12,11 @@ every firmware or model: the app checks the known limits and conflicts before it
 - [Essentials](#essentials) (26)
 - [Home screen](#home-screen) (46)
 - [Display](#display) (21)
-- [Performance](#performance) (24)
+- [Performance](#performance) (25)
 - [Controls](#controls) (44)
 - [Network and USB](#network-and-usb) (36)
 - [Storage](#storage) (8)
-- [Games](#games) (44)
+- [Games](#games) (45)
 - [System](#system) (23)
 
 ### Essentials
@@ -153,6 +153,7 @@ every firmware or model: the app checks the known limits and conflicts before it
 | [PSVshellPlus by GrapheneCt](https://github.com/GrapheneCt/PSVshellPlus) | Advanced Overclock&Info plugin for PS Vita. Provides fully GPU accelerated HUD, accurate memory and FPS tracking with full Quick Menu integration. | `PSVshellPlus_Kernel.skprx`, `PSVshellPlus_Shell.suprx` |
 | Uclockvita by Rinnegatamante | Underclocks CPU/GPU/BUS to reduce battery drain. Do not combine with CPU Tweaks, DynClockVita, PSV VSH Menu or PSVshell clock control. | `uclockvita.suprx` |
 | UnityTweaks by Rinnegatamante | Performance and memory-usage patches for the Unity game runner. | `UnityTweaks.suprx` |
+| [Vita Frame Gen by Sinitustempo](https://github.com/Sinitustempo/Vitaframegen-) | Frame generation for games: adds frames between the real ones. It is set from the Quick Menu, with QuickMenuReborn. | `framegen.suprx` |
 | Vita-FPS by Princess of Sleeping | Simple FPS counter overlay for games and applications. | `fps.suprx` |
 | [VitaTuner by WolffsRoom](https://github.com/WolffsRoom/VitaTuner) | Clocks that follow the game, frame rate and graphs on screen, profiles and tests, from the Quick Menu and Settings | `VitaTuner_Kernel.skprx`, `VitaTuner_Shell.suprx`, `VitaTuner_Settings.suprx` |
 
@@ -269,6 +270,7 @@ every firmware or model: the app checks the known limits and conflicts before it
 | [ARK-4's ef2uma plugin](https://github.com/PSP-Archive/ARK-4) | Enabling PSP Go's ef0 (Internal Memory) and redirecting it to PS Vita's uma0:pspemu/, while leaving the original mapping of ms0 to ux0:pspemu/ intact, allowing both... | `ef2uma.suprx` |
 | [ARK-4's ef2xmc plugin](https://github.com/PSP-Archive/ARK-4) | Enabling PSP Go's ef0 (Internal Memory) and redirecting it to PS Vita's xmc0:pspemu/, while leaving the original mapping of ms0 to ux0:pspemu/ intact, allowing both... | `ef2xmc.suprx` |
 | [BetterTrackPlug by fmudanyali](https://github.com/fmudanyali/BetterTrackPlug) | Playtime tracker plugin for PSVITA. | `BetterTrackPlug.skprx` |
+| [bl2perf by marksmytime](https://github.com/marksmytime/bl2perf) | Borderlands 2 runs faster: in its author's tests from 20 to over 33 FPS on average, together with VitaGrafix at 720x408 and overclock. | `bl2perf.suprx` |
 | [Catherine Full Body HD 1280x720](https://github.com/psv-plugins-archive/catherinefbhd) | This patch changes the 3D render and framebuffer resolutions of Catherine Full Body on the Vita and PSTV to 1280x720. | `catherinefbhd.suprx` |
 | [ColorfulDebug by Avellea](https://github.com/Avellea/ColorfulDebug) | Opens the debug menu left inside IA/VT Colorful. | `ColorfulDebug.suprx` |
 | [divasplit by xpuska513](https://github.com/xpuska513/divasplit) | Steadier 60 fps in Project DIVA X, f and f 2nd, to use with their VitaGrafix patches. EU and US 1.00. Its switches are in the Quick Menu if you have QuickMenuReborn. | `divasplit.suprx` |
@@ -399,6 +401,7 @@ Downloaded from their authors when you choose them.
 | [Codi on Vita](https://github.com/SilverCrow2323/kodi-vita) | SilverCrow2323 [SPDW Factory Lab] | Media center based on Kodi, with skins and Python add-ons. Unofficial port, still being developed |
 | [Content Manager Pro](https://github.com/shoui520/vita-content-manager-pro) | shoui520 | Music, videos and photos between PC and Vita |
 | [Crystal PSM](https://github.com/EliCrystal2001/CrystalPSM) | EliCrystal2001 | Installs the PSM Runtime, needed by PlayStation Mobile games |
+| [Dreamware](https://github.com/dreamware-app/dreamware) | dreamware-app | Your PS5 on the Vita with Remote Play, at home and away |
 | [Emu4Vita++](https://github.com/noword/Emu4VitaPlus) | noword | Emulators in one app: consoles, handhelds, computers and arcade, from libretro |
 | [Engram](https://github.com/chazzarchibald-ops/engram-vita) | chazzarchibald-ops | Fonts, themes and effects for the LiveArea |
 | [EQVita](https://github.com/shev0k/EQVita) | shev0k | Equalizer for the whole system, with its plugin and an app |

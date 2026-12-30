@@ -44,6 +44,7 @@ function ui.apply(id)
 	back2 = image.load(files.exists(dir.."back2.png") and dir.."back2.png" or "imgs/back2.png")
 	motion.reset()
 	ui.small = image.load(dir.."icons.png",28,28)
+	ui.signs = ui.signs or image.load("imgs/signs.png",22,22)
 	ui.puzzle = image.load(files.exists(dir.."puzzle.png") and dir.."puzzle.png" or "imgs/themes/rt/puzzle.png")
 	ui.icons = image.load(files.exists(dir.."tiles.png") and dir.."tiles.png" or "imgs/tiles.png",64,64)
 	ui.art = { frame = image.load("imgs/frame.png"), holo = image.load(dir.."holo.png",34,34), word = image.load(dir.."word.png"), off = 4, side = 42, high = 24 }
@@ -900,6 +901,8 @@ function ui.dev(x, y)
 	if ui.stamp then ui.stamp:blit(math.floor(x),math.floor(y)-16) end
 end
 -- A name, and the stamp after it
+-- Road signs: 1 conflict (no entry), 2 possible conflict (yellow triangle)
+function ui.sign(x, y, kind) if ui.signs then ui.signs:blitsprite(x,y,kind-1) end end
 function ui.titled(x, y, text, size, tint, width, lab)
 	if lab then width -= ui.DEV+10 end
 	screen.print(x,y,text,size,tint,0x0,__ALEFT,width)
@@ -1006,6 +1009,7 @@ function ui.menu(title, items, opts)
 				ui.row(20,y,920,ROW-4,i == scroll.sel)
 				local pic = icon_of(i)
 				if it.hex then ui.swatch(41,y+10,24,24,it.hex)
+				elseif it.sign then ui.sign(41,y+11,it.sign)
 				elseif ui.small and pic then ui.small:blitsprite(38,y+8,pic,i == scroll.sel and 255 or 190) end
 				local vw = it.on != nil and 58 or it.value and math.min(screen.textwidth(tostring(it.value),0.9),360) or 0
 				if it.step and i == scroll.sel then vw += 40 end

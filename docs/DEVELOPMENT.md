@@ -70,8 +70,8 @@ Every plugin of the list is installed and removed on a simulated console. What i
 ## Build
 
 ```sh
-python3 scripts/release/build_vpk.py --version 3.4.3 --edition standard --output dist
-python3 scripts/release/build_vpk.py --version 3.4.3 --edition full --output dist
+python3 scripts/release/build_vpk.py --version 3.4.4 --edition standard --output dist
+python3 scripts/release/build_vpk.py --version 3.4.4 --edition full --output dist
 ```
 
 The Standard edition leaves out the plugin files listed in `AUTOPLUG2/plugins/files.lua` and downloads them from the `master` branch: publish the sources before a Standard VPK. `sce_sys/package` must not exist, because a `head.bin` with another Title ID stops the install at 99%.
@@ -93,7 +93,7 @@ It commits only when the tests pass. `scripts/release/upstream.json` remembers w
 
 ## News
 
-`AUTOPLUG2/news/index.txt` has one line for each, the newest first: `id|date|revision|icon|kind` (`APP`, `PLUGIN` or `LAB`). The texts are `AUTOPLUG2/news/<LANGUAGE>/<id>.md`: a title, a line that sums it up, the rest. Besides Markdown there are `:::box info|ok|warn|stop Title`, `:::flow` with `A -> B -> C`, `:::icons` with `picture|name` and `:::bar-chart`, each closed by `:::`. Pictures go in `screenshots/`. A push to `master` is enough: the app downloads what it does not have. Raise the revision to show one again.
+`AUTOPLUG2/news/index.txt` has one line for each, the newest first: `id|date|revision|icon|kind` (`APP`, `PLUGIN` or `LAB`). The texts are `AUTOPLUG2/news/<LANGUAGE>/<id>.md`: a title, a line that sums it up, the rest. Besides Markdown there are `:::box info|ok|warn|stop Title`, `:::flow` with `A -> B -> C`, `:::icons` with `picture|name` and `:::bar-chart`, each closed by `:::`. Pictures go in `screenshots/`. What is new in the catalogue is always listed, each with what it does. A push to `master` is enough: the app downloads what it does not have. Raise the revision to show one again.
 
 ## Guides and screenshots
 
