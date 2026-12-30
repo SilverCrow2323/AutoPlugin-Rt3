@@ -10,7 +10,7 @@ The red sign is a **conflict**: the author of one of the two says so, or both do
 somebody reported it, or its author has not tried them together. It may well work on your console, and the app lets you say so.
 Plugins of which only one can be chosen in a folder of the app are not repeated here.
 
-## Conflicts written by their authors
+## Conflicts, written by their authors or seen on a console
 
 | Plugin | Not with | Why | From |
 | --- | --- | --- | --- |
@@ -19,6 +19,7 @@ Plugins of which only one can be chosen in a folder of the app are not repeated 
 | vita-ns-controller | 8BitVita, MiniVitaTV | Both take charge of Bluetooth or USB controllers | [source](https://github.com/kyokuheishin/vita-ns-controller) |
 | `VitaUSBStream.skprx` | udcd_uvc, udcd_uvc OLED, udcd_uvc LCD | Both use the USB port as a device, one at a time | [source](https://github.com/BMK-Studio/VitaUSBStream) |
 | VitaCam | `VitaUSBStream.skprx` | Both use the USB port as a device, one at a time | [source](https://github.com/Divi-0/VitaCam) |
+| Start Screen Plus | Fruitpeel | Both change the picture behind the peel of the lock screen. Start Screen Plus has its own option for it: Peel Background | seen on our console |
 | `tls_fixer.skprx` | `itls.skprx`, `vitals.skprx` | Both replace the certificates and the TLS of the system | [source](https://github.com/devnoname120/vita_tls_fixer) |
 
 ## Possible conflicts

@@ -100,7 +100,7 @@ def conflicts(lua, g, fix):
     sure, maybe = [], []
     for c in lua.globals().CONFLICTS.values():
         why = english[c[3]].replace('\\"', '"').replace("|", "\\|")
-        row = f'| {name(c[1])} | {", ".join(name(x) for x in c[2].values())} | {why} | {f"[source]({c[4]})" if c[4] else "our guess"} |'
+        row = f'| {name(c[1])} | {", ".join(name(x) for x in c[2].values())} | {why} | {(f"[source]({c[4]})" if c[4].startswith("http") else "seen on our console") if c[4] else "our guess"} |'
         (sure if c[5] else maybe).append(row)
     listed = []
     for r in sorted(g.plugins.values(), key=lambda r: r["name"].lower()):
@@ -119,7 +119,7 @@ The red sign is a **conflict**: the author of one of the two says so, or both do
 somebody reported it, or its author has not tried them together. It may well work on your console, and the app lets you say so.
 Plugins of which only one can be chosen in a folder of the app are not repeated here.
 
-## Conflicts written by their authors
+## Conflicts, written by their authors or seen on a console
 
 {head}{chr(10).join(sure)}
 

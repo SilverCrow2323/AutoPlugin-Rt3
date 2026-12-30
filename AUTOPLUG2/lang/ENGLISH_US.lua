@@ -1961,3 +1961,4 @@ ENGLISH_US["RT_AM_VPK_AFTER"] = "After installing it, open it once from here, in
 ENGLISH_US["RT_AM_DATA_PUT"] = "Put its data in place"
 ENGLISH_US["RT_AM_DATA_PUT_D"] = "They came inside its VPK. What is already on the memory is not touched"
 ENGLISH_US["RT_AM_IN_ADR"] = "It opens from Adrenaline"
+ENGLISH_US["RT_CM_PEEL"] = "Both change the picture behind the peel of the lock screen. Start Screen Plus has its own option for it: Peel Background"

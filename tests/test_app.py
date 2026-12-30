@@ -1349,6 +1349,7 @@ class Signs(Base):
     def test_sure_ones_count_as_conflicts(self):
         v=self.two('dsmotion.skprx','reVita.skprx'); self.assertEqual(len(v.g.config_conflicts()),1); s=v.g.conflict_signs(); self.assertEqual((s['dsmotion.skprx'],s['revita.skprx']),(1,1))
         self.assertIn('dsmotion.skprx',list(v.g.plugin_clashes(self.rec(v,'REVITA')).values())); self.assertTrue(any('DSMotion' in x for x in v.g.plugin_fights(self.rec(v,'REVITA')).values()))
+        v=self.app(BASE.replace('ur0:tai/henkaku.suprx\n\n*NPXS10015','ur0:tai/henkaku.suprx\nur0:tai/fruitpeel.suprx\nur0:tai/StartScreenPlus.suprx\n\n*NPXS10015',1)); self.assertEqual(len(v.g.config_conflicts()),1); self.assertIn('fruitpeel.suprx',list(v.g.plugin_clashes(self.rec(v,'STARTSCREENMUSIC')).values()))
         # what mounts the cards or changes the system is only said
         v=self.two('tls_fixer.skprx','itls.skprx'); c=v.read('ur0:tai/config.txt'); v.play('conflicts_start()',['accept']*3); v.play('conflicts_exit()',['accept']*3); self.assertEqual(v.read('ur0:tai/config.txt'),c)
     def test_possible_ones(self):

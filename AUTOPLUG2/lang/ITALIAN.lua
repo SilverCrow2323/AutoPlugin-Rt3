@@ -1960,3 +1960,4 @@ ITALIAN["RT_AM_VPK_AFTER"] = "Dopo averlo installato, aprilo una volta da qui, i
 ITALIAN["RT_AM_DATA_PUT"] = "Metti i dati al loro posto"
 ITALIAN["RT_AM_DATA_PUT_D"] = "Sono arrivati dentro il suo VPK. Quello che c'è già sulla memoria non viene toccato"
 ITALIAN["RT_AM_IN_ADR"] = "Si apre da Adrenaline"
+ITALIAN["RT_CM_PEEL"] = "Tutti e due cambiano l'immagine dietro la schermata di blocco quando la sfogli. Start Screen Plus ha già la sua opzione: Peel Background"
