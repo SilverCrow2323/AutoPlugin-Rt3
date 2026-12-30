@@ -930,6 +930,16 @@ class Look(Base):
         v.lua.execute('OK=1'); v.play('lab_page()',['','accept','','accept','','cancel','','cancel']); self.assertEqual(v.g.lab_has(it()),17,v.msgs); self.assertEqual(v.g.BYE,0); self.assertFalse(v.g.change); self.assertTrue(v.g.GOT[2].endswith('tmp/Codi.vpk')); self.assertFalse(os.path.exists(v.path('ux0:data/codi/Codi.vpk')))
         self.assertTrue(v.g.lab_remove(it())); self.assertEqual(v.g.lab_has(it()),0); self.assertIsNone(v.g.HERE['SPDWKODI1'])
         for bad in('!SPDW|a.vpk','!SPDWKODI1|../a.vpk','!SPDWKODI1|a.zip'): self.assertTrue(v.g.lab_read('@t|1|1|2026-01-01|||T\n'+bad)[1].bad,bad)
+    def test_lab_quick_menu(self):
+        """What QuickMenuReborn loads goes into the folder that it reads, without a line of its own"""
+        import zlib
+        b=b'SCE\0row'; f={'q/row.suprx':b,'list.txt':b'@row|1|1.0|2026-12-30|||Row\n=Text\n+q/row.suprx|%d|%08X|ur0:QuickMenuReborn/\n'%(len(b),zlib.crc32(b))}
+        for place in('ur0:','ux0:'):
+            v=self.app(); self.serve(v,f); v.lua.execute('INI["LAB/open"]="1" change=false'); v.g.lab_fetch(); it=v.g.lab_list()[1]; self.assertFalse(it.bad); before=self.cfg(v)
+            self.assertFalse(v.g.lab_install(it)); self.assertIn('QuickMenuReborn',str(v.msgs[-1])); self.assertFalse(os.path.exists(v.path(place+'QuickMenuReborn/row.suprx')))
+            v=self.app(before+'\n*main\nur0:tai/QuickMenuReborn.suprx\n',files=['ur0:tai/QuickMenuReborn.suprx']); self.serve(v,f); v.write(place+'QuickMenuReborn/qmr_plugin.rco','rco'); v.lua.execute('INI["LAB/open"]="1" change=false'); v.g.lab_fetch(); it=v.g.lab_list()[1]
+            self.assertTrue(v.g.lab_install(it),v.msgs); self.assertEqual(v.read(place+'QuickMenuReborn/row.suprx'),'SCE\0row'); self.assertNotIn('row.suprx',self.cfg(v)); self.assertTrue(v.g.change); self.assertEqual(v.g.lab_has(it),1)
+            v.g.change=False; self.assertTrue(v.g.lab_remove(it)); self.assertFalse(os.path.exists(v.path(place+'QuickMenuReborn/row.suprx'))); self.assertTrue(os.path.exists(v.path(place+'QuickMenuReborn/qmr_plugin.rco'))); self.assertIn('QuickMenuReborn.suprx',self.cfg(v)); self.assertTrue(v.g.change); self.assertEqual(v.g.lab_has(it),0)
     def test_lab_apps_and_archives(self):
         import zlib
         v=self.app(); f={'t/data.zip':b'PK\x03\x04data','t/big.skprx':b'SCE\0big'}; vpk=b'PK\x03\x04app'; R='https://github.com/SilverCrow2323/spdw-lab/releases/download/big-1/Big.vpk'
