@@ -273,51 +273,163 @@ local function left_right(sel)
 	return sel
 end
 
--- The six places go round the name of the one in front
+-- The six places are knots of a net, each of its own colour, on an orbit round the name of the one in front. Threads keep
+-- them together; a spark leaves the one that was chosen, goes along the orbit and lights the new one
+local RGB = { {0,255,214}, {255,64,190}, {255,214,64}, {96,255,120}, {255,138,64}, {150,130,255} }
+local KNOT = {}
+for i=1, 6 do KNOT[i] = color.new(RGB[i][1],RGB[i][2],RGB[i][3]) end
+local MIDX, MIDY, RX, RY = 480, 204, 350, 92
+local threads, spark, heat = nil, nil, 1
+-- Their pictures turn on themselves, as the one of the logo does: strips of 24, in two sizes
+local spun = {}
+local function spin(i, cx, cy, big)
+	local key, side = i..(big and "" or "s"), big and 96 or 64
+	if spun[key] == nil then spun[key] = files.exists("imgs/spin/"..key..".png") and image.load("imgs/spin/"..key..".png",side,side) or false end
+	local x, y = math.floor(cx-side/2), math.floor(cy-side/2)
+	if spun[key] then spun[key]:blitsprite(x,y,ui.anim and math.floor(ticks*0.22+i*4) % 24 or 2)
+	elseif ui.icons then ui.icons:blitsprite(math.floor(cx-32),math.floor(cy-32),PLACES[i].icon) end
+end
+local function mix(a, b, t, alpha)
+	local function one(k) return math.floor(a[k]+(b[k]-a[k])*t) end
+	return color.new(one(1),one(2),one(3),alpha)
+end
+-- The corners of a frame, as an instrument marks what it looks at
+local function corners(x, y, w, h, tint, long)
+	for k=0, 3 do
+		local right, low = k % 2 == 1, k > 1
+		draw.fillrect(right and x+w-long or x,low and y+h-2 or y,long,2,tint)
+		draw.fillrect(right and x+w-2 or x,low and y+h-long or y,2,long,tint)
+	end
+end
+-- The point at the distance d along the edge of a rectangle
+local function edge(x, y, w, h, d)
+	d = d % (2*(w+h))
+	if d < w then return x+d, y elseif d < w+h then return x+w, y+d-w elseif d < 2*w+h then return x+w-(d-w-h), y+h end
+	return x, y+h-(d-2*w-h)
+end
+-- What both the homes with knots do: another one has been chosen, the threads, the spark. at(n) says where the knot n is,
+-- also between two of them; off pushes the point out of the orbit
+local function turn_to(sel, alive)
+	if last and last != sel then
+		local d = (sel-last+3) % 6 - 3
+		turned += d
+		if alive then spark, heat = { from = last, d = d, t = 0 }, 0 end
+	end
+	if not last then spark, heat = nil, 1 end
+	last = sel
+	turned = ui.anim and math.abs(turned) > 0.02 and turned*0.78 or 0
+end
+local function draw_threads(at, alive, low)
+	local PARTS = homefx.level == 3 and 14 or 9
+	if not threads or threads.parts != PARTS then
+		threads = { parts = PARTS }
+		for i=1, 6 do
+			threads[i] = {}
+			for k=1, PARTS do threads[i][k] = { mix(RGB[i],RGB[i % 6 + 1],k/PARTS,150), mix(RGB[i],RGB[i % 6 + 1],k/PARTS,70) } end
+		end
+	end
+	for i=1, 6 do
+		for n=1, alive and math.min(homefx.level+1,3) or 1 do
+			local ox, oy = at(i)
+			for k=1, PARTS do
+				local t = k/PARTS
+				local off = alive and math.sin(ticks/(17+n*6)+k*0.9+i*2+n*2.1)*math.sin(t*math.pi)*(3+n*4) or 0
+				local x, y = at(i+t,off)
+				if (x > -4 or ox > -4) and (not low or y < low and oy < low) then draw.line(ox,oy,x,y,threads[i][k][n == 1 and 1 or 2]) end
+				ox, oy = x, y
+			end
+		end
+	end
+end
+local function draw_spark(at, sel, alive)
+	-- it waits until the orbit has nearly stopped, or it would seem to stay in the same place
+	if spark and math.abs(turned) < 0.4 then
+		spark.t += 1/16
+		if spark.t >= 1 then spark, heat = nil, 1.6 end
+	end
+	if spark then
+		for k=0, 9 do
+			local t = spark.t-k*0.035
+			if t > 0 then
+				local x, y = at(spark.from+spark.d*t*t*(3-2*t))
+				local r = k == 0 and 6 or math.max(2,5-math.floor(k/2))
+				draw.fillrect(x-r/2,y-r/2,r,r,k == 0 and color.new(255,255,255,255) or KNOT[sel]:a(230-k*22))
+			end
+		end
+	elseif heat > 1 then heat = math.max(1,heat-0.04) elseif not alive then heat = 1 end
+end
+local function halo(x, y, w, h, tint) if heat > 0 then for k=1, 6 do draw.fillrect(x-k*4,y-k*4,w+k*8,h+k*8,tint:a(math.floor(13*heat))) end end end
+-- what runs along the edge of the chosen one
+local function runner(x, y, w, h, tint)
+	for run=1, homefx.level == 3 and 2 or 1 do
+		for k=0, 13 do
+			local px, py = edge(x,y,w,h,ticks*4+(run-1)*(w+h)-k*4)
+			local r = k == 0 and 5 or k < 5 and 4 or 2
+			draw.fillrect(px-r/2,py-r/2,r,r,k == 0 and color.new(255,255,255,255) or tint:a(240-k*17))
+		end
+	end
+end
+local function lively() return ui.anim and not ui.still and homefx.level > 0 end
+
 HOMES[6] = { id = "orbit",
-	rect = function () return 424, 290, 112, 112 end,
+	rect = function () return 430, 246, 100, 100 end,
 	move = left_right,
 	paint = function (sel, state, choose)
-		if last and last != sel then turned += (sel-last+3) % 6 - 3 end
-		last = sel
-		turned = ui.anim and math.abs(turned) > 0.02 and turned*0.78 or 0
+		local alive = lively()
+		turn_to(sel,alive)
 		local open = 1-away(4)	-- they come out of the middle
-		local rx, ry = 340*open, 108*open
-		for k=0, 71 do
-			local a = k*math.pi/36
-			draw.fillrect(480+math.floor(math.sin(a)*rx),238+math.floor(math.cos(a)*ry),2,2,ui.line)
+		local rx, ry = RX*open, RY*open
+		local function at(n, off)
+			local a = (n-sel+turned)*math.pi/3
+			return MIDX+math.sin(a)*(rx+(off or 0)), MIDY+math.cos(a)*(ry+(off or 0)*0.7), math.cos(a)
 		end
+
+		-- each thread goes from the colour of a knot to that of the next, and never stays still
+		draw_threads(at,alive)
+		draw_spark(at,sel,alive)
+
 		-- the ones behind first
 		local order = {}
 		for i=1, 6 do
-			local a = (i-sel+turned)*math.pi/3
-			order[i] = { i = i, x = 480+math.sin(a)*rx, y = 238+math.cos(a)*ry, near = math.cos(a) }
+			local x, y, near = at(i)
+			order[i] = { i = i, x = x, y = y, near = near }
 		end
 		table.sort(order,function (a, b) if a.near != b.near then return a.near < b.near end return a.i < b.i end)
 		for n=1, 6 do
 			local o = order[n]
 			local on, big = o.i == sel, o.near > -0.2
-			local side = on and 112 or big and 88 or 48
+			local side, tint = on and 100 or big and 72 or 48, KNOT[o.i]
 			local x, y = math.floor(o.x-side/2), math.floor(o.y-side/2)
-			draw.fillrect(x,y,side,side,color.new(6,10,20,200))
-			box(x,y,side,side,on)
-			if big then
-				if ui.icons then ui.icons:blitsprite(x+math.floor(side/2)-32,y+math.floor(side/2)-32+(on and breath() or 0),PLACES[o.i].icon) end
+			-- no frame: a plate of its colour, and the light behind it
+			if on then halo(x,y,side,side,tint) end
+			draw.fillrect(x,y,side,side,color.new(6,10,20,235))
+			draw.fillrect(x,y,side,side,tint:a(on and 52 or 30))
+			if big then spin(o.i,o.x,o.y+(on and breath() or 0),on)
 			elseif ui.small then ui.small:blitsprite(x+10,y+10,ICON[PLACES[o.i].small]) end
-			if on then draw.fillrect(x,y+side-4,side,4,ui.cyan)
-			else screen.print(o.x,y+side+4,name(o.i),ui.fit(0.72),ui.dim,0x0,__ACENTER,150) end
+			if not on then screen.print(o.x,y+side+3,name(o.i),ui.fit_width(name(o.i),ui.fit(0.72),146),tint,0x0,__ACENTER,150) end
+			if on and alive then runner(x,y,side,side,tint) end
 			badges(o.i,x+side+18,y-6,state)
 			choose(o.i,x,y,side,side)
 		end
-		screen.print(480,196,name(sel),ui.fit(1.6),ui.cyan,0x0,__ACENTER,400)
-		ui.wrap(480,234,desc(sel),ui.fit(0.8),ui.text,__ACENTER,380,2)
-		-- the numbers of the config files, in one line
-		local s = state.stats
-		local parts = { { "RT_ST_ACTIVE", s.active, ui.green }, { "RT_ST_OFF", s.off, ui.text }, { "RT_ST_ERRORS", s.errors, s.errors > 0 and ui.red or ui.text }, { "RT_CF", s.conflicts, s.conflicts > 0 and ui.amber or ui.text } }
-		for i=1, 4 do
-			local cx = 480+(i-2.5)*170
-			screen.print(cx,416,T(parts[i][1]).."  "..parts[i][2],ui.fit(0.8),parts[i][3],0x0,__ACENTER,160)
-		end
+
+		-- the middle: its picture in a small frame, the rest is for its name
+		local x, y, w, h, tint = 258, 160, 444, 84, KNOT[sel]
+		draw.fillrect(x,y,w,h,color.new(4,8,18,225))
+		draw.rect(x,y,w,h,tint:a(90))
+		corners(x,y,w,h,tint,14)
+		draw.fillrect(x+10,y+10,64,64,tint:a(26))
+		draw.rect(x+10,y+10,64,64,tint)
+		spin(sel,x+42,y+42)
+		local tx, tw = x+88, w-100
+		screen.print(tx,y+8,name(sel),ui.fit_width(name(sel),ui.fit(1.45),tw-50),tint,0x0,__ALEFT,tw-50)
+		screen.print(x+w-12,y+10,"0"..sel.."/06",ui.fit(0.65),tint:a(170),0x0,__ARIGHT)
+		ui.wrap(tx,y+42,desc(sel),ui.fit(0.75),ui.text,__ALEFT,tw,2)
+
+		-- the numbers of the config files, on a plate that the net does not shine through
+		local low = 350+far(6,200)
+		draw.fillrect(20,low,920,110,color.new(4,8,18,225))
+		status_panel(state.stats,20,low,920,110)
+		corners(20,low,920,110,ui.cyan,14)
 	end,
 }
 
@@ -388,6 +500,155 @@ HOMES[8] = { id = "slats",
 			x += w+8
 		end
 		status_panel(state.stats,20,350+far(6,200),920,110)
+	end,
+}
+
+-- What there is to know of a place: { name, value, colour }. Looked for when it is the chosen one, and kept until a page
+-- has been opened, that may have changed it
+local function facts(i, state)
+	state.facts = state.facts or {}
+	if state.facts[i] then return state.facts[i] end
+	local s, out = state.stats, {}
+	local function add(key, value, tint) if value != nil and value != "" then out[#out+1] = { T(key), tostring(value), tint } end end
+	local function bubbles(kind)
+		if not state.kinds then
+			state.kinds = { game = 0, app = 0, psp = 0 }
+			local list = am_list()
+			for k=1, #list do state.kinds[list[k].kind] = (state.kinds[list[k].kind] or 0)+1 end
+		end
+		return state.kinds[kind]
+	end
+	if i == 1 then
+		add("RT_ST_ACTIVE",s.active.." / "..s.total,ui.green)
+		add("RT_ST_ERRORS",s.errors,s.errors > 0 and ui.red)
+		add("RT_CF",s.conflicts,s.conflicts > 0 and ui.amber)
+		add("RT_H_UPDATES",state.news or 0,(state.news or 0) > 0 and ui.magenta)
+	elseif i == 2 then
+		add("RT_AM_APPS",bubbles("app"))
+		add("RT_APPS",#apps)
+	elseif i == 3 then
+		add("RT_AM_GAMES",bubbles("game"))
+		local n = 0
+		for k=1, #plugins do if game_only(plugins[k]) then n += 1 end end
+		add("RT_GAMES",n)
+	elseif i == 4 then
+		out[1] = { "Adrenaline", adrenaline_here() }
+		out[2] = { "PSP / PS1", tostring(bubbles("psp")) }
+		add("RT_PSP",#psp_catalog)
+	elseif i == 5 then
+		local b = state.battery
+		add("RT_VERSION",tostring(__VERSION))
+		add("RT_CARE_CHARGE",b.percent and b.percent.." %"..(b.charging and " +" or ""),b.percent and b.percent <= 15 and ui.red or ui.green)
+		add("RT_CARE_TEMP",b.temp and string.format("%.1f C",b.temp),b.temp and b.temp >= 45 and ui.red)
+	else
+		add("RT_VERSION",APP_RELEASE)
+		add("RT_S_LANGUAGE",T("RT_LN_"..__LANG))
+		add("RT_HOMEFX",T("RT_HOMEFX_"..homefx.level))
+	end
+	state.facts[i] = out
+	return out
+end
+
+-- A great orbit that lies on its side, mostly out of the screen on the left. The chosen place comes along it and stops in
+-- its dock: its picture in the frame, what there is to know of it on the right. Below, what the console has to say
+local DOCK = { x = 262, y = 82, w = 678, h = 196, cx = 358, cy = 180, side = 152 }
+local LEAN = 0.70	-- how much it leans
+local LONG, SHORT = 420, 132
+HOMES[9] = { id = "nexus",
+	rect = function () return DOCK.x, DOCK.y, DOCK.w, DOCK.h end,
+	move = left_right,
+	paint = function (sel, state, choose)
+		local alive = lively()
+		turn_to(sel,alive)
+		local open = 1-away(3)
+		local ux, uy = math.cos(LEAN), -math.sin(LEAN)
+		local ox, oy = DOCK.cx-LONG*ux, DOCK.cy-LONG*uy
+		local function at(n, off)
+			local a = (n-sel+turned)*math.pi/3
+			local l, s = math.cos(a)*(LONG*open+(off or 0)), math.sin(a)*(SHORT*open+(off or 0))
+			return ox+l*ux-s*uy, oy+l*uy+s*ux, math.cos(a)
+		end
+		local d, tint = DOCK, KNOT[sel]
+		-- the dock
+		halo(d.x,d.y,d.w,d.h,tint)
+		draw.fillrect(d.x,d.y,d.w,d.h,color.new(4,8,18,232))
+		draw.fillrect(d.x,d.y,d.w,d.h,tint:a(16))
+		draw_threads(at,alive,462)
+		local fx, fy = d.cx-d.side/2, d.cy-d.side/2
+		draw.fillrect(fx,fy,d.side,d.side,color.new(2,5,12,235))
+		draw.rect(fx,fy,d.side,d.side,tint:a(150))
+		corners(fx-3,fy-3,d.side+6,d.side+6,tint,22)
+		if alive then -- a line that reads what is in the frame
+			local y = fy+4+(ticks*1.5) % (d.side-10)
+			draw.fillrect(fx+2,y,d.side-4,2,tint:a(80))
+			draw.fillrect(fx+2,y-10,d.side-4,10,tint:a(16))
+		end
+		-- the places on the orbit, the nearest last
+		local order = {}
+		for i=1, 6 do
+			local x, y, near = at(i)
+			order[i] = { i = i, x = x, y = y, near = near }
+		end
+		table.sort(order,function (a, b) if a.near != b.near then return a.near < b.near end return a.i < b.i end)
+		for n=1, 6 do
+			local o = order[n]
+			local on, big = o.i == sel, o.near > 0.85
+			local side = big and 118 or 74
+			if o.x > -60 and o.y < 450 then
+				local x, y, c = math.floor(o.x-side/2), math.floor(o.y-side/2), KNOT[o.i]
+				draw.fillrect(x,y,side,side,color.new(6,10,20,225))
+				draw.fillrect(x,y,side,side,c:a(on and 50 or 30))
+				spin(o.i,o.x,o.y,big)
+				if not on then
+					screen.print(math.max(o.x,64),y+side+3,name(o.i),ui.fit_width(name(o.i),ui.fit(0.72),120),c,0x0,__ACENTER,124)
+					badges(o.i,x+side+18,y-6,state)
+					choose(o.i,x,y,side,side)
+				elseif alive and math.abs(turned) < 0.4 then runner(x,y,side,side,c) end
+			end
+		end
+		draw_spark(at,sel,alive)
+		choose(sel,d.x,d.y,d.w,d.h)
+
+		-- its name and what there is to know of it: they come in when the knot has arrived
+		local tx, tw = fx+d.side+22, d.x+d.w-(fx+d.side+22)-16
+		local slide = math.floor(math.min(1,math.abs(turned))*60)
+		local shown = math.floor(255*(1-math.min(1,math.abs(turned))))
+		screen.print(tx+slide,d.y+10,name(sel),ui.fit_width(name(sel),ui.fit(1.6),tw-70),tint:a(shown),0x0,__ALEFT,tw-60)
+		screen.print(d.x+d.w-14,d.y+12,"NODE 0"..sel.."/06",ui.fit(0.62),tint:a(170),0x0,__ARIGHT)
+		ui.wrap(tx,d.y+46,desc(sel),ui.fit(0.78),ui.text:a(shown),__ALEFT,tw,2)
+		draw.fillrect(tx,d.y+90,math.floor(tw*(shown/255)),1,tint:a(120))
+		local list = facts(sel,state)
+		local col = math.floor((tw-10)/2)
+		for k=1, #list do
+			local cx, cy = tx+((k-1) % 2)*(col+10), d.y+98+math.floor((k-1)/2)*46
+			draw.fillrect(cx,cy,col,42,tint:a(18))
+			draw.fillrect(cx,cy,3,42,tint)
+			screen.print(cx+12,cy+3,list[k][1],ui.fit_width(list[k][1],ui.fit(0.66),col-20),ui.dim,0x0,__ALEFT,col-18)
+			screen.print(cx+12,cy+19,list[k][2],ui.fit_width(list[k][2],ui.fit(0.95),col-20),list[k][3] or ui.text,0x0,__ALEFT,col-18)
+		end
+
+		-- the memories, the battery and what this session has done
+		local px, pw, low = 330, 610, far(5,260)
+		local cells = {}
+		for i=1, math.min(#state.disks,3) do cells[i] = { t = state.disks[i].name, v = state.disks[i].free, part = state.disks[i].part, bad = state.disks[i].part > 0.95 } end
+		local b = state.battery
+		if b.percent then cells[#cells+1] = { t = T("RT_CARE_BATTERY"), v = b.percent.." %"..(b.charging and " +" or ""), part = b.percent/100, bad = b.percent <= 15 } end
+		if #cells < 4 then cells[#cells+1] = { t = T("RT_QP_CHANGES"), v = tostring(state.changes) } end
+		local cw = math.floor((pw-(#cells-1)*8)/math.max(1,#cells))
+		for i=1, #cells do
+			local c, x, y = cells[i], px+(i-1)*(cw+8), 286+low
+			draw.fillrect(x,y,cw,54,color.new(4,8,18,225))
+			draw.fillrect(x,y,cw,2,c.bad and ui.red or ui.cyan:a(150))
+			screen.print(x+10,y+6,c.t,ui.fit_width(c.t,ui.fit(0.68),cw-16),ui.dim,0x0,__ALEFT,cw-14)
+			screen.print(x+10,y+22,c.v,ui.fit_width(c.v,ui.fit(0.85),cw-16),c.bad and ui.red or ui.text,0x0,__ALEFT,cw-14)
+			if c.part then
+				draw.fillrect(x+10,y+45,cw-20,4,ui.line)
+				draw.fillrect(x+10,y+45,math.floor((cw-20)*math.min(1,c.part)),4,c.bad and ui.red or ui.cyan)
+			end
+		end
+		draw.fillrect(px,348+low,pw,110,color.new(4,8,18,225))
+		status_panel(state.stats,px,348+low,pw,110)
+		corners(px,348+low,pw,110,ui.cyan,14)
 	end,
 }
 

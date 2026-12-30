@@ -95,22 +95,93 @@ function kinds.dash()
 	draw.fillrect(at,76,2,388,ui.cyan:a(90))
 	if homefx.level > 1 then for k=1, 6 do draw.fillrect(at-k*6,76,6,388,ui.cyan:a(26-k*4)) end end
 end
--- dust that goes round, and rings that leave the middle
+-- a net without an end: its rings come out of the dark and pass by, and data runs along the threads
+local net = nil
+local TOP, LOW = 74, 504	-- not under the header nor on the keys
+local function thread_line(x1, y1, x2, y2, tint)
+	if y1 > y2 then x1, y1, x2, y2 = x2, y2, x1, y1 end
+	if y2 < TOP or y1 > LOW then return end
+	local k = (x2-x1)/math.max(0.001,y2-y1)
+	if y1 < TOP then x1, y1 = x1+(TOP-y1)*k, TOP end
+	if y2 > LOW then x2, y2 = x2-(y2-LOW)*k, LOW end
+	draw.line(x1,y1,x2,y2,tint)
+end
+local function knot(x, y, s, tint) if y > TOP and y < LOW-s then draw.fillrect(x,y,s,s,tint) end end
 function kinds.orbit()
+	local rings, spokes = 4+homefx.level*2, 8+homefx.level*2
+	if not net or net.rings != rings then
+		net = { rings = rings }
+		for r=1, rings do net[r] = { z = r/rings } end
+	end
+	for r=1, rings do
+		local ring = net[r]
+		if not ring.r then
+			ring.r = {}
+			for i=1, spokes do ring.r[i] = 0.88+rnd(0,24)/100 end
+		end
+		ring.z = ring.z-0.0035
+		if ring.z <= 0.06 then ring.z, ring.r = ring.z+1, nil end
+	end
+	table.sort(net,function (a, b) return a.z > b.z end)
+	-- the way ahead bends a little
+	local bx, by = sin(step/170)*110, cos(step/130)*50
+	local turn = step/900
+	local before = nil
+	for r=1, rings do
+		local ring, now = net[r], {}
+		if ring.r then
+			local size = 62/ring.z
+			local light = floor(math.min(1,(1-ring.z)*2.2)*math.min(1,(ring.z-0.04)*9)*120)
+			local thread, cross = ui.cyan:a(light), ui.magenta:a(floor(light*0.55))
+			for i=1, spokes do
+				local a = turn+i*6.2832/spokes
+				now[i] = { 480+bx*ring.z+cos(a)*size*ring.r[i]*1.7, 250+by*ring.z+sin(a)*size*ring.r[i] }
+			end
+			for i=1, spokes do
+				local p, q = now[i], now[i % spokes+1]
+				thread_line(p[1],p[2],q[1],q[2],thread)
+				knot(p[1]-1,p[2]-1,3,ui.cyan:a(math.min(255,light*2)))
+				if before then
+					local o = before[i]
+					thread_line(o[1],o[2],p[1],p[2],cross)
+					-- a packet on one thread out of three
+					if (i+r) % 3 == 0 then
+						local t = (step*0.02+i*0.37) % 1
+						knot(o[1]+(p[1]-o[1])*t-1,o[2]+(p[2]-o[2])*t-1,4,ui.text:a(math.min(255,light*2)))
+					end
+				end
+			end
+			before = now
+		end
+	end
+	-- far lights that do not move with it
 	for i=1, #bits do
 		local b = bits[i]
-		b.p = b.p+0.006*b.v
-		local r = 0.55+(i % 9)*0.075
-		local a = cos(b.p)
-		draw.fillrect(480+sin(b.p)*400*r,238+a*160*r,b.s,b.s,tint(b,90+70*a))
+		draw.fillrect(b.x,b.y,2,2,tint(b,70+60*sin(step/18+b.p)))
 	end
-	for k=1, homefx.level do
-		local t = 0.45+(step+k*80) % 240/240*0.55
-		local n = high() and 60 or 36
-		for i=1, n do
-			local a = i*6.2832/n
-			draw.fillrect(480+sin(a)*440*t,238+cos(a)*180*t,2,2,ui.cyan:a(270*(1-t)))
+end
+-- streams of data along the lean of the great orbit, near ones fast and far ones slow, and signs that change in the dark
+local COS, SIN = cos(0.70), -sin(0.70)
+local HEX = "0123456789ABCDEF"
+function kinds.nexus()
+	for i=1, #bits do
+		local b = bits[i]
+		if not b.lane then b.lane, b.at, b.len = rnd(-300,760), rnd(0,1500), rnd(20,90) end
+		b.at = (b.at+b.v*(b.s > 3 and 7 or 3)) % 1500
+		local x, y = -200+b.at*COS-b.lane*SIN*0.9, 700+b.at*SIN+b.lane*COS*0.9-300
+		local x2, y2 = x-b.len*COS, y-b.len*SIN
+		thread_line(x2,y2,x,y,tint(b,b.s > 3 and 110 or 55))
+		knot(x-1,y-1,b.s > 3 and 4 or 3,b.hot and ui.magenta or ui.text:a(190))
+		if homefx.level > 1 and i % 3 == 0 then
+			local gx, gy = 20+(i*97) % 920, 84+(i*61) % 370
+			local n = (floor(step/(9+i % 5))+i*5) % 16+1
+			screen.print(gx,gy,HEX:sub(n,n)..HEX:sub(17-n,17-n),0.6,ui.cyan:a(floor(46+34*sin(step/30+i))),0x0,__ALEFT)
 		end
+	end
+	-- the grid far behind: a few long lines that lean with it, and move slowly across
+	for k=0, 2+homefx.level*3 do
+		local at = (k*140+step*0.35) % 1540-300
+		thread_line(at,LOW,at+430/math.tan(0.70),TOP,ui.cyan:a(20))
 	end
 end
 -- letters that fall, as on the old screens

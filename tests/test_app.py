@@ -518,8 +518,8 @@ class Heads(Base):
         self.assertEqual(bad,[])
     def test_l_on_the_home_page(self):
         v=self.app(lang='ITALIAN'); v.lua.execute('exit_bye_bye=function() end INI["LOOK/home"]="theme"'); was=v.g.home_now().id; seen=[]
-        for _ in range(8): v.g.home_next(); seen.append(v.g.home_now().id)
-        self.assertEqual(len(set(seen)),8); self.assertEqual(seen[-1],was)
+        for _ in range(9): v.g.home_next(); seen.append(v.g.home_now().id)
+        self.assertEqual(len(set(seen)),9); self.assertEqual(seen[-1],was)
         v.play('dofile("menu.lua")',['','','l','','']); self.assertEqual(v.g.home_now().id,seen[0])
     def test_names_and_notes(self):
         for l in('ITALIAN','JAPANESE','GERMAN'):
@@ -576,7 +576,7 @@ class New(Base):
         self.assertNotIn('INSTALLP_DESC_DOLCEPOLCE',names()); v.g.device_set('PlayStation TV'); self.assertIn('INSTALLP_DESC_DOLCEPOLCE',names()); self.assertEqual(v.g.hw.model(),'PlayStation TV'); v.g.device_set(''); self.assertEqual(v.g.hw.model(),'Vita Fat')
         v.g.device_filter_set(False); self.assertIn('INSTALLP_DESC_DOLCEPOLCE',names())
     def test_homes_open_every_place(self):
-        for h in ('tiles','classic','card','strip','dash','orbit','term','slats'):
+        for h in ('tiles','classic','card','strip','dash','orbit','term','slats','nexus'):
             v=self.app(); v.g.home_set(h); v.lua.execute('INI["WARNING/hide"]="1" WENT={} for i=1,6 do PLACES[i].funct=function() WENT[#WENT+1]=i end end'); keys=['']
             for k in ('right','right','right','right','right','right','down','down','down','down','down','left','up'): keys+=[k,'','accept','']
             v.play('dofile("menu.lua")',keys); self.assertEqual(len(set(v.g.WENT.values())),6,h)
@@ -871,9 +871,9 @@ class Look(Base):
         f['list.txt']=l.encode(); return f
     def serve(s,v,f): v.net=True; v.answers={'https://raw.githubusercontent.com/SilverCrow2323/spdw-lab/main/'+k:b for k,b in f.items()}
     def test_way_in(self):
-        v=self.app(); v.lua.execute('INI["WARNING/hide"]="1" SUNG=0 local l=sound.load sound.load=function(p,...) if p:find("up.wav") then SUNG=SUNG+1 end return l(p,...) end'); v.answer=0; k=[x for c in self.CODE for x in(c,'')]
+        v=self.app(); v.g.sfx.set(2); v.lua.execute('INI["WARNING/hide"]="1" SUNG=0 local l=sound.load sound.load=function(p,...) if p:find("up.wav") then SUNG=SUNG+1 end return l(p,...) end'); v.answer=0; k=[x for c in self.CODE for x in(c,'')]
         v.play('dofile("menu.lua")',['']*4+k+['']*30); self.assertTrue(v.g.lab_open()); self.assertEqual(v.g.SUNG,1); self.assertFalse(any('?' in str(m) for m in v.msgs),v.msgs)
-        rows=lambda:v.lua.eval('(function() local r={} lab_rows(r) return r end)()'); r=[dict(x.items()) for x in rows().values()]; self.assertEqual(len(r),5); r[1]['funct'](); self.assertFalse(v.g.lab_open()); self.assertEqual(len(rows()),0)
+        rows=lambda:v.lua.eval('(function() local r={} lab_rows(r) return r end)()'); r=[dict(x.items()) for x in rows().values()]; self.assertEqual(len(r),4); r[1]['funct'](); self.assertFalse(v.g.lab_open()); self.assertEqual(len(rows()),0)
         w=self.app(); w.lua.execute('INI["WARNING/hide"]="1"'); w.answer=0; w.lua.execute('exit_bye_bye=function() LEFT=true end'); w.play('dofile("menu.lua")',['']*4+['right','','left','','down','','up','','right','','left','','down','','down','','start','','']); self.assertFalse(w.g.lab_open()); self.assertIsNone(w.g.LEFT)
         self.serve(v,{}); v.http.clear(); v.play('dofile("menu.lua")',['']*3+['r']+['']*5); self.assertFalse([u for u in v.http if 'spdw' in u],'closed: nobody asks')
     def test_way_in_slow_hand(self):
@@ -1073,6 +1073,18 @@ class Look(Base):
                 v.g.homefx.set(q); v.g.N=0; [v.g.homefx.draw(h.id,1+k%6,20,330) for k in range(40)]; n.append(v.g.N)
             self.assertEqual(n[0],0,h.id); self.assertTrue(0<n[1]<n[2]<n[3],(h.id,n)); self.assertLess(n[3]/40,620,h.id)
         v.g.ui.anim=False; v.g.N=0; v.g.homefx.draw('tiles',1); self.assertEqual(v.g.N,0)
+    def test_knots_and_their_facts(self):
+        for lang in ('ITALIAN','RUSSIAN','JAPANESE'):
+            for h in ('orbit','nexus'):
+                for q in (0,3):
+                    v=self.app(BASE,lang=lang); v.g.home_set(h); v.g.homefx.set(q); v.lua.execute('INI["WARNING/hide"]="1"'); v.play('dofile("menu.lua")',(['right']+['']*20)*6+['left','left','']+['']*20)
+        self.assertEqual(sorted(os.listdir(ROOT+'/AUTOPLUG2/imgs/spin')),sorted(f'{i}{b}.png' for i in range(1,7) for b in ('','s')))
+        v=self.app(BASE); v.lua.execute('N=0 local f=draw.line draw.line=function(...) N=N+1 return f(...) end local g=draw.gradrect draw.gradrect=function(...) N=N+1 return g(...) end ui.anim=true'); n=[]
+        for q in range(4): v.g.homefx.set(q); v.g.N=0; [v.g.powerfx.draw() for _ in range(300)]; n.append(v.g.N)
+        self.assertEqual(n[0],0); self.assertTrue(0<n[1]<n[2]<n[3],n); self.assertLess(n[3]/300,520)
+    def test_one_switch_for_all_the_sounds(self):
+        v=self.app(BASE); v.lua.execute('OUT={} local s=function(n) return {vol=function(_,x) OUT[n.."v"]=x end,stop=function() end,play=function() OUT[n]=(OUT[n] or 0)+1 end} end PAGE={ok=s("page")}')
+        v.g.sfx.set(0); v.lua.execute('sfx.wear(PAGE) sfx.play("ok")'); self.assertIsNone(v.g.OUT['page']); v.g.sfx.set(2); v.lua.execute('sfx.play("ok")'); self.assertEqual((v.g.OUT['page'],v.g.OUT['pagev']),(1,50))
     def test_every_text_exists(self):
         import glob
         root=os.path.join(os.path.dirname(__file__),'../AUTOPLUG2'); en=set(re.findall(r'^ENGLISH_US\["([^"]+)"\]',open(root+'/lang/ENGLISH_US.lua',encoding='utf-8').read(),re.M)); used=set()

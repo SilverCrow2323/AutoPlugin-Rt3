@@ -108,6 +108,7 @@ function lab_fetch()
 	return new
 end
 if not ui then return end	-- the thread needs no more than this
+dofile("addons/powerfx.lua")
 
 local function L(it, en) return __LANG == "ITALIAN" and it or en end
 local GOLD, FIRE = color.new(255,214,64), color.new(255,120,16)
@@ -159,7 +160,8 @@ end
 local STEPS = { right = 1, left = 2, down = 3, up = 4, start = 5 }
 local last, since, voice = {}, nil, nil
 local function sum() local n = 7 for i=1, #last do n = (n*31+last[i]) % 1000003 end return n end
-local function sing() -- also when the sounds are off
+local function sing()
+	if sfx.level == 0 then return end
 	pcall(function ()
 		voice = voice or sound.load("resources/sfx/up.wav")
 		voice:vol(85)
@@ -242,17 +244,21 @@ local function wear()
 	local new = {
 		cyan = GOLD, magenta = FIRE, panel = color.new(10,10,40,225), line = color.new(96,100,220,150), sel = color.new(150,52,20,170),
 		dim = color.new(176,178,220), text = color.new(255,250,240),
-		back = function () local img = ui.picture(ART.."back.png",960,544) if img then img:blit(0,0) end end,
+		back = function ()
+			local img = ui.picture(ART.."back.png",960,544)
+			if img then img:blit(0,0) end
+			powerfx.draw()
+		end,
 		header = function (title, right) ui.back() bar(title,right) end,
 	}
 	for k, v in pairs(new) do worn[k] = ui[k] ui[k] = v end
-	if get("sounds","1") != "1" then return end
+	if sfx.level == 0 then return end
 	if not voices then
 		voices = {}
 		for k, name in pairs(SOUNDS) do -- one's own, when there are
 			local mine = DIR.."sfx/"..name..".wav"
 			local able, s = pcall(sound.load,files.exists(mine) and mine or "resources/sfx/lab_"..name..".wav")
-			if able and s then pcall(s.vol,s,80) voices[k] = s end
+			if able and s then voices[k] = s end
 		end
 	end
 	sfx.wear(voices)
@@ -442,16 +448,23 @@ local function verdict(n)
 end
 
 -- The whole card: its page in the repository, what to look at and what it is made of
+local read_again = {}
 local function card_text(it)
 	local name = __LANG == "ITALIAN" and it.card_own or it.card
 	local text = ""
 	if name then
 		local path = DIR..it.code.."_"..it.id..(name == it.card_own and "_it" or "")..".md"
-		if not files.exists(path) and wlan.isconnected() then
+		-- Once each time the app is open: a card can change while the version stays
+		if not read_again[path] and wlan.isconnected() then
 			local before = onNetGetFile
 			onNetGetFile = nil
-			http_file(url_of(name),path)
+			http_file(url_of(name),path..".new")
 			onNetGetFile = before
+			if #whole(path..".new") > 0 then
+				files.delete(path)
+				files.rename(path..".new",files.nopath(path))
+				read_again[path] = true
+			else files.delete(path..".new") end
 		end
 		text = markdown_plain(whole(path)) or ""
 	end
@@ -624,6 +637,5 @@ function lab_rows(rows)
 	rows[#rows+1] = { head = L("Pieno potenziale","Full Potential"), icon = ICON.options }
 	rows[#rows+1] = { text = L("Potenziale sbloccato","Potential unleashed"), desc = L("Spento, questa sezione sparisce.","Off, this section goes away."), on = true, funct = function () put("open","0") end }
 	rows[#rows+1] = { text = L("Cerca le prove all'avvio","Look for tests at start"), desc = L("Mostra un numero accanto a R. Scaricare e installare resta a mano.","Shows a number beside R. Downloading and installing stay by hand."), on = get("look","1") == "1", funct = function () put("look",get("look","1") == "1" and "0" or "1") end }
-	rows[#rows+1] = { text = L("Suoni della schermata","Sounds of the page"), desc = L("Anche se quelli dell'app sono spenti.","Also when those of the app are off."), on = get("sounds","1") == "1", funct = function () put("sounds",get("sounds","1") == "1" and "0" or "1") end }
 	rows[#rows+1] = { text = L("Laboratorio","The Lab"), desc = L("Anteprime e materiale extra. Anche con R nella pagina principale.","Previews and extra material. Also with R on the home page."), value = tostring(#lab_list()), funct = function (_, from) lab_page(from) end }
 end

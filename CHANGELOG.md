@@ -1,5 +1,12 @@
 # Changelog
 
+## 3.4.6
+
+- Nexus: a new style of the home page. The places come along a great orbit, and the chosen one stops in its frame with its numbers beside it. Memories, battery and plugins are below. L changes the style.
+- Orbit: made again. Each place has its colour, moving threads keep them together, and a spark goes along the orbit to the one you choose. Behind them, a web without an end.
+- Pictures of the places that turn on themselves, in both.
+- The first update that downloads only the files that changed, if you have 3.4.5.
+
 ## 3.4.5
 
 - Updates of AutoPlugin: from this version on, only what changed is downloaded, checked file by file. If something is missing, the whole package is used as before. Who comes from an older version takes the whole package once more.
