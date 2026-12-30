@@ -10,7 +10,7 @@ permissions:
   contents: write
 
 env:
-  VERSION: 3.4.4
+  VERSION: 3.4.5
 
 concurrency:
   group: vita-vpk-release
@@ -45,6 +45,11 @@ jobs:
           python3 scripts/release/build_vpk.py --version "$VERSION" --edition standard --output dist
           python3 scripts/release/build_vpk.py --version "$VERSION" --edition full --output dist
 
+      - name: Build the package with only what changed
+        run: python3 scripts/release/build_update.py --version "$VERSION" --output dist
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
       - name: Publish GitHub release
         uses: softprops/action-gh-release@v2
         with:
@@ -53,9 +58,7 @@ jobs:
           target_commitish: ${{ github.sha }}
           body_path: docs/RELEASE_NOTES.md
           files: |
-            dist/*.vpk
-            dist/*.vpk.sha256
-            dist/*.vpk.files.txt
+            dist/*
           fail_on_unmatched_files: true
           prerelease: ${{ contains(env.VERSION, '-') }}
           make_latest: ${{ !contains(env.VERSION, '-') }}

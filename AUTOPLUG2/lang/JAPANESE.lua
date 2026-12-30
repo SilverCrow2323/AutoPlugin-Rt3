@@ -1503,3 +1503,4 @@ JAPANESE["RT_AM_VPK_AFTER"] = "インストール後、ここの「ゲームと�
 JAPANESE["RT_AM_DATA_PUT"] = "データを元の場所に戻す"
 JAPANESE["RT_AM_DATA_PUT_D"] = "VPK に入っていたデータです。メモリに既にあるものには触れません"
 JAPANESE["RT_AM_IN_ADR"] = "Adrenaline から開きます"
+JAPANESE["RT_UP_SMALL"] = "変更分のみ：%d / %d ファイル"

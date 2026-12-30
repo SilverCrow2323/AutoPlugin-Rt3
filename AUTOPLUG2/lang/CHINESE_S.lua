@@ -1503,3 +1503,4 @@ CHINESE_S["RT_AM_VPK_AFTER"] = "安装后，请在这里的游戏和应用管理
 CHINESE_S["RT_AM_DATA_PUT"] = "把数据放回原处"
 CHINESE_S["RT_AM_DATA_PUT_D"] = "它们随 VPK 一起来。存储上已有的内容不会被改动"
 CHINESE_S["RT_AM_IN_ADR"] = "从 Adrenaline 打开"
+CHINESE_S["RT_UP_SMALL"] = "仅更改的部分：%d / %d 个文件"

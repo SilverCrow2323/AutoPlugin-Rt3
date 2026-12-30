@@ -1503,3 +1503,4 @@ PORTUGUESE_BR["RT_AM_VPK_AFTER"] = "Depois de instalar, abra-o uma vez daqui, no
 PORTUGUESE_BR["RT_AM_DATA_PUT"] = "Colocar os dados no lugar"
 PORTUGUESE_BR["RT_AM_DATA_PUT_D"] = "Vieram dentro do VPK. O que já está na memória não é tocado"
 PORTUGUESE_BR["RT_AM_IN_ADR"] = "Abre pelo Adrenaline"
+PORTUGUESE_BR["RT_UP_SMALL"] = "Só o que mudou: %d arquivos de %d"

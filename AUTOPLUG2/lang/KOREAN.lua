@@ -1503,3 +1503,4 @@ KOREAN["RT_AM_VPK_AFTER"] = "설치한 뒤 여기 게임 및 앱 관리자에서
 KOREAN["RT_AM_DATA_PUT"] = "데이터를 제자리에 놓기"
 KOREAN["RT_AM_DATA_PUT_D"] = "VPK 안에 들어 있던 데이터입니다. 메모리에 이미 있는 것은 건드리지 않습니다"
 KOREAN["RT_AM_IN_ADR"] = "Adrenaline에서 열립니다"
+KOREAN["RT_UP_SMALL"] = "바뀐 것만: %d / %d 파일"

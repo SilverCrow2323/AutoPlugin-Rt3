@@ -68,6 +68,21 @@ end
 local function folder(name) return name:match("^(.*/)") or "" end
 local function last_ones(name) return name == "script.lua" or name == "eboot.bin" or name == "git/files.txt" end
 
+-- What has to change for the app to be as in the list: { { name, size, crc, here } }, here = -1 when it is not there.
+-- also: how many files the list has. nothing is written
+function update_need(text)
+	local app = app_folder()
+	if not app then return nil end
+	local all, need = listing(text), {}
+	local _, had = listing(read_all(app.."git/files.txt"))
+	for i=1, #all do
+		local f, was = all[i], had[all[i].name]
+		local here = size_of(app..f.name)
+		if not (was and was.size == f.size and was.crc == f.crc and here == f.size) then need[#need+1] = { name = f.name, size = f.size, crc = f.crc, here = here } end
+	end
+	return need, #all, app
+end
+
 -- nil when there is nothing to do, true when all is in place, false when something could not be written
 function update_apply()
 	if not files.exists(DATA.."ready.txt") then return nil end
@@ -78,16 +93,9 @@ function update_apply()
 
 	-- what changes, written down before touching anything. After a stop the list is already there
 	if not files.exists(DATA.."undo.txt") then
-		local _, had = listing(read_all(app.."git/files.txt"))
+		local need, plan = update_need(text), ""
 		files.delete(OLD)
-		local plan = ""
-		for i=1, #all do
-			local f, was = all[i], had[all[i].name]
-			local here = size_of(app..f.name)
-			if not (was and was.size == f.size and was.crc == f.crc and here == f.size) then
-				plan = plan..(here >= 0 and "M " or "N ")..f.name.."\n"
-			end
-		end
+		for i=1, #need do plan = plan..(need[i].here >= 0 and "M " or "N ")..need[i].name.."\n" end
 		plan = plan..(files.exists(app.."git/files.txt") and "M" or "N").." git/files.txt\n"
 		if not write_all(DATA.."undo.tmp",plan) or read_all(DATA.."undo.tmp") != plan then buttons.homepopup(1) return false end
 		files.rename(DATA.."undo.tmp","undo.txt")

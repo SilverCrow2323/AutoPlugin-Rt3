@@ -1,5 +1,10 @@
 # Changelog
 
+## 3.4.5
+
+- Updates of AutoPlugin: from this version on, only what changed is downloaded, checked file by file. If something is missing, the whole package is used as before. Who comes from an older version takes the whole package once more.
+- Conflicts: Fruitpeel and Start Screen Plus do not go together, both change the picture behind the peel of the lock screen.
+
 ## 3.4.4
 
 - New in the catalogue, bl2perf, Games: makes Borderlands 2 run faster, for the US version PCSE00383 with update 1.09. It needs VitaGrafix and overclock.

@@ -9,6 +9,11 @@ Made and tested on a PS Vita 1000 (OLED), firmware 3.65 Ensō, with SD2Vita. **S
 
 Same app, same Title ID `RTAP00001`: one replaces the other. [User guide](https://github.com/SilverCrow2323/AutoPlugin-Rt3/blob/master/docs/GUIDE.md) · [Guida in italiano](https://github.com/SilverCrow2323/AutoPlugin-Rt3/blob/master/docs/GUIDA.it.md)
 
+## New in 3.4.5
+
+- Updates of AutoPlugin: from this version on, only what changed is downloaded, checked file by file. If something is missing, the whole package is used as before. Who comes from an older version takes the whole package once more.
+- Conflicts: Fruitpeel and Start Screen Plus do not go together, both change the picture behind the peel of the lock screen.
+
 ## New in 3.4.4
 
 - New in the catalogue, bl2perf, Games: makes Borderlands 2 run faster, for the US version PCSE00383 with update 1.09. It needs VitaGrafix and overclock.

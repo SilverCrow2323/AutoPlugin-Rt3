@@ -1493,3 +1493,4 @@ SPANISH["RT_AM_VPK_AFTER"] = "Después de instalarlo, ábrelo una vez desde aqu�
 SPANISH["RT_AM_DATA_PUT"] = "Poner los datos en su sitio"
 SPANISH["RT_AM_DATA_PUT_D"] = "Llegaron dentro de su VPK. Lo que ya está en la memoria no se toca"
 SPANISH["RT_AM_IN_ADR"] = "Se abre desde Adrenaline"
+SPANISH["RT_UP_SMALL"] = "Solo lo que ha cambiado: %d archivos de %d"

@@ -1503,3 +1503,4 @@ FRENCH["RT_AM_VPK_AFTER"] = "Après l'installation, ouvrez-le une fois d'ici, da
 FRENCH["RT_AM_DATA_PUT"] = "Remettre les données à leur place"
 FRENCH["RT_AM_DATA_PUT_D"] = "Elles sont venues dans son VPK. Ce qui est déjà sur la mémoire n'est pas touché"
 FRENCH["RT_AM_IN_ADR"] = "S'ouvre depuis Adrenaline"
+FRENCH["RT_UP_SMALL"] = "Seulement ce qui a changé : %d fichiers sur %d"

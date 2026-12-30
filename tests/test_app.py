@@ -1110,6 +1110,46 @@ class Updates(Base):
     def test_a_bad_package_changes_nothing(self):
         for k in (dict(spoil='menu.lua'),dict(ver='3.0.1'),dict(sha='a'*64)):
             v=self.ready(**k); self.go(v,'update_self_now()'); self.assertEqual((v.g.RESTART,v.read('ux0:app/RTAP00001/script.lua')),(0,'old')); self.assertFalse(os.path.exists(v.path('ux0:data/AUTOPLUGRT/updates/ready.txt')))
+    def small(self,leave=(),spoil=None,extra=(),many=0,gone=None,sha=None):
+        # the version that is here, whole; the new one, where three files are not the same; a package with only those
+        import hashlib,io,zipfile,zlib
+        v=self.app(); v.run('scripts/update.lua'); app='ux0:app/RTAP00001/'; row=lambda d: ''.join(f'{len(b)} {zlib.crc32(b):08x} {n}\n' for n,b in d.items()).encode()
+        old={n:open(f'{ROOT}/AUTOPLUG2/{n}','rb').read() for n in ('script.lua','eboot.bin','menu.lua','git/apply.lua','git/shared.lua','git/release.lua','git/sha256.lua','plugins/files.lua')}; old.update({f'imgs/{i} a.png':b'pic%d'%i for i in range(60)})
+        new=dict(old); new['git/shared.lua']=re.sub(rb'APP_RELEASE = "[^"]+"',b'APP_RELEASE = "9.0.2"',old['git/shared.lua']); new['menu.lua']=old['menu.lua']+b'-- new'; new['new/thing.lua']=b'x=1'
+        for i in range(many): new[f'imgs/{i} a.png']=b'other%d'%i
+        for n,b in old.items(): v.write(app+n,''); open(v.path(app+n),'wb').write(b)
+        open(v.path(app+'git/files.txt'),'wb').write(row(old)); [v.write(app+n,'changed here') for n in extra]
+        if gone: os.remove(v.path(app+gone))
+        b=io.BytesIO(); z=zipfile.ZipFile(b,'w'); [z.writestr(n,d if n!=spoil else b'~'+d[1:]) for n,d in new.items() if old.get(n)!=d and n not in leave]; z.close(); b=b.getvalue()
+        full=self.package(v); fl=self.list; self.list=row(new); n='AutoPluginRt3-v9.0.2-full.vpk'; u='https://github.com/x/releases/download/v9.0.2/'; R='https://raw.githubusercontent.com/SilverCrow2323/AutoPlugin-Rt3/v9.0.2/AUTOPLUG2/'
+        digest=hashlib.sha256(self.list).hexdigest(); v.answers={self.API:self.releases(('v9.0.2',[(n,len(full),u+n),(n+'.files.txt',len(self.list),u+n+'.files.txt',sha or digest),('AutoPluginRt3-v9.0.2-update.zip',len(b),u+'AutoPluginRt3-v9.0.2-update.zip')])),u+n:full,u+n+'.files.txt':self.list,u+'AutoPluginRt3-v9.0.2-update.zip':b}
+        for k,d in new.items(): v.answers[R+k.replace(' ','%20')]=d
+        old_fetch=v.fetch; v.fetch=lambda q,d: (v.http.append(q),False)[1] if q.startswith(R) and q not in v.answers else old_fetch(q,d)
+        v.lua.execute('RESTART=0 LOG="" rt_log=function(t) LOG=LOG..t.."\\n" end os.restart=function() RESTART=RESTART+1 error("RESTART",0) end'); v.new,v.old=new,old; return v
+    def all_new(self,v): return [n for n,b in v.new.items() if open(v.path('ux0:app/RTAP00001/'+n),'rb').read()!=b]
+    def test_only_what_changed(self):
+        v=self.small(); self.go(v,'update_self_now()'); self.assertEqual(v.g.RESTART,1,(v.msgs,v.g.LOG)); self.assertFalse([u for u in v.http if u.endswith('.vpk') or 'raw.' in u]); self.assertEqual(self.all_new(v),[]); self.assertEqual(v.read('ux0:app/RTAP00001/git/files.txt').encode(),self.list)
+        self.assertEqual(sorted(x[2:] for x in v.read('ux0:data/AUTOPLUGRT/updates/undo.txt').split('\n') if x),['git/files.txt','git/shared.lua','menu.lua','new/thing.lua']); self.assertFalse(os.path.exists(v.path('ux0:data/AUTOPLUGRT/updates/new.zip')))
+        # and the way back
+        self.go(v,'self_go_back()'); self.assertEqual([n for n,b in v.old.items() if open(v.path('ux0:app/RTAP00001/'+n),'rb').read()!=b],[]); self.assertFalse(os.path.exists(v.path('ux0:app/RTAP00001/new/thing.lua')))
+    def test_what_is_not_in_the_small_one(self):
+        # a file changed or lost on this console, one missing from the package, one spoiled in it: taken alone
+        for k,n in ((dict(extra=['imgs/3 a.png']),1),(dict(gone='imgs/4 a.png'),1),(dict(leave=['menu.lua','new/thing.lua']),2),(dict(spoil='menu.lua'),1)):
+            v=self.small(**k); self.go(v,'update_self_now()'); self.assertEqual(v.g.RESTART,1,(k,v.msgs,v.g.LOG)); self.assertEqual(self.all_new(v),[]); self.assertEqual(sum('raw.' in u and '/v9.0.2/' in u for u in v.http),n,k); self.assertFalse([u for u in v.http if u.endswith('.vpk')])
+    def test_the_whole_one_when_the_small_one_will_not_do(self):
+        # too much is missing; the list is another one
+        many=[f'imgs/{i} a.png' for i in range(50)]; v=self.small(many=50,leave=many); v.g.self_small; self.assertFalse(v.lua.eval('self_small(self_newest((function() release_ask(APP_REPO.."/"..APP_PROJECT,"releases?per_page=8","self.json") return release_read(UPDATES.."self.json") end)()))')); self.assertIn('not in the small one',v.g.LOG); self.assertFalse(os.path.exists(v.path('ux0:data/AUTOPLUGRT/updates/ready.txt')))
+        v=self.small(sha='a'*64); self.go(v,'update_self_now()'); self.assertTrue([u for u in v.http if u.endswith('.vpk')]); self.assertEqual(v.g.RESTART,0); self.assertEqual(open(v.path('ux0:app/RTAP00001/menu.lua'),'rb').read(),v.old['menu.lua'])
+        # the network goes away half way: the whole one is tried, and nothing has changed
+        v=self.small(leave=['menu.lua']); v.answers={k:d for k,d in v.answers.items() if not k.endswith('/menu.lua') and not k.endswith('.vpk')}; f=v.fetch; v.fetch=lambda q,d: False if q.endswith('.vpk') else f(q,d); self.go(v,'update_self_now()'); self.assertEqual(v.g.RESTART,0); self.assertEqual(open(v.path('ux0:app/RTAP00001/git/shared.lua'),'rb').read(),v.old['git/shared.lua'])
+    def test_small_goes_on_after_a_stop(self):
+        v=self.small(); v.lua.execute('local m,n=files.move,0 files.move=function(a,b) n=n+1 if n==3 then files.move=m error("OFF",0) end return m(a,b) end'); self.go(v,'update_self_now()'); self.assertEqual(v.g.RESTART,0)
+        v.lua.execute('ui=nil screen.print=function() end dofile("ux0:data/AUTOPLUGRT/updates/apply.lua") OK=update_resume()'); self.assertTrue(v.g.OK); self.assertEqual(self.all_new(v),[])
+    def test_package_of_what_changed(self):
+        import json,sys as S,zlib; S.path.insert(0,ROOT+'/scripts/release'); import build_update as B
+        web={'a':b'1 0000000a x y.png\n','b':b'2 0000000b x y.png\n'}; rel=lambda t,u: dict(tag_name=t,assets=[dict(name=f'AutoPluginRt3-{t}-standard.vpk.files.txt',browser_download_url=u)])
+        get=lambda u: json.dumps([rel('v3.4.4','z'),rel('v3.4.5','a'),rel('v3.5.0-beta.1','z'),rel('v3.10.0','b'),rel('v3.11.0','z'),rel('rtexplorer-v1','z')]).encode() if 'api.' in u else web[u]
+        self.assertEqual(B.older('3.11.0',get),[{'x y.png':(2,'0000000b')},{'x y.png':(1,'0000000a')}]); self.assertEqual(B.older('3.4.5',get),[])
     def test_too_many_open_files(self):
         v=self.ready(); v.lua.execute('REAL=io.open io.open=function(p,m) if p=="git/shared.lua" then return nil,"File descriptor value too large" end return REAL(p,m) end'); self.go(v,'update_self_now()'); self.assertEqual(v.g.RESTART,0); self.assertIn(v.g.T('RT_FD_FULL'),' '.join(map(str,v.msgs))); self.assertFalse(any('.vpk' in u for u in v.http))
         v=self.ready(spoil='menu.lua'); self.go(v,'update_self_now()'); self.assertTrue(os.path.exists(v.path('ux0:data/AutoPluginRt3-v9.0.2.vpk'))); self.assertIn('VitaShell',str(v.msgs[-1]))

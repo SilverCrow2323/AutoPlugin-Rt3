@@ -1503,3 +1503,4 @@ POLISH["RT_AM_VPK_AFTER"] = "Po instalacji otwórz ją raz stąd, w menedżerze 
 POLISH["RT_AM_DATA_PUT"] = "Odłóż dane na miejsce"
 POLISH["RT_AM_DATA_PUT_D"] = "Przyszły w jej VPK. To, co już jest w pamięci, zostaje nietknięte"
 POLISH["RT_AM_IN_ADR"] = "Otwiera się z Adrenaline"
+POLISH["RT_UP_SMALL"] = "Tylko to, co się zmieniło: %d z %d plików"

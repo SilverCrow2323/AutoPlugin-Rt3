@@ -1503,3 +1503,4 @@ RUSSIAN["RT_AM_VPK_AFTER"] = "После установки откройте е�
 RUSSIAN["RT_AM_DATA_PUT"] = "Вернуть данные на место"
 RUSSIAN["RT_AM_DATA_PUT_D"] = "Они пришли внутри VPK. То, что уже есть в памяти, не затрагивается"
 RUSSIAN["RT_AM_IN_ADR"] = "Открывается из Adrenaline"
+RUSSIAN["RT_UP_SMALL"] = "Только изменённое: %d файлов из %d"

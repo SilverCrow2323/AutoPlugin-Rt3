@@ -47,7 +47,8 @@ function self_files(rel, kind)
 		local f = rel.files[i]
 		if f.name:sub(-#name) == name then out.file = f
 		-- the list of what is inside: its SHA-256 comes from GitHub, not from the package
-		elseif f.name:sub(-#name-10) == name..".files.txt" then out.sha = f.sha end
+		elseif f.name:sub(-#name-10) == name..".files.txt" then out.sha, out.list = f.sha, f
+		elseif f.name:sub(-11) == "-update.zip" then out.small = f end
 	end
 	return out.file and out or nil
 end
@@ -84,6 +85,7 @@ function self_prepare(vpk, new)
 		fp:close()
 	end
 	if not new.sha or sha256(list) != new.sha then return false, "sha256" end
+	if file_size(dir.."eboot.bin") == 0 or file_size(dir.."script.lua") == 0 then return false, "eboot.bin" end
 	local rows, crc = {}, crc_works()
 	for size, sum, name in list:gmatch("(%d+) (%x+) ([^\r\n]+)") do rows[#rows+1] = { size = tonumber(size), sum = sum, name = name } end
 	for i=1, #rows do
@@ -91,10 +93,16 @@ function self_prepare(vpk, new)
 		local r = rows[i]
 		if file_size(dir..r.name) != r.size or (crc and r.size > 0 and crc_of(dir..r.name) != r.sum) then return false, r.name end
 	end
+	return self_ready(new, list, #rows)
+end
+
+-- What is in updates/new is good: from here on it can be put in place, also after a stop
+function self_ready(new, list, count)
+	local dir = UPDATES.."new/"
 	-- a release with the wrong number inside would be installed again at every start
 	local shared = files.read(dir.."git/shared.lua") or ""
 	local inside = shared:match('APP_RELEASE = "([^"]+)"')
-	if #rows < 20 or not inside or new.any and "v"..inside != new.tag or not new.any and not release_newer(inside, APP_RELEASE) or file_size(dir.."eboot.bin") == 0 or file_size(dir.."script.lua") == 0 then return false, "git/shared.lua" end
+	if count < 20 or not inside or new.any and "v"..inside != new.tag or not new.any and not release_newer(inside, APP_RELEASE) then return false, "git/shared.lua" end
 	files.delete(UPDATES.."apply.lua")
 	files.delete(UPDATES.."files.txt")
 	files.copy(dir.."git/apply.lua", UPDATES)
@@ -107,6 +115,58 @@ function self_prepare(vpk, new)
 	files.write(UPDATES.."tag.txt", new.tag)
 	files.write(UPDATES.."ready.txt", new.tag)
 	return files.exists(UPDATES.."ready.txt")
+end
+
+-- Only the files that are not the same: the list of the release first, then the small package, and one by one what is not
+-- in it. true when it is all here and good; "later" when it was put off; false: the whole VPK does it
+local RAW, ONE_BY_ONE = "https://raw.githubusercontent.com/"..APP_REPO.."/"..APP_PROJECT.."/", 40
+function self_small(new)
+	if not new.small or not new.list or not new.sha or not files.exists("git/apply.lua") or not crc_works() then return false end
+	local dir, text = UPDATES.."new/", T("RT_UP_GET",new.tag)
+	files.delete(UPDATES.."ready.txt")
+	files.delete(dir)
+	files.mkdir(dir.."git/")
+	local function no(why)
+		files.delete(dir)
+		files.delete(UPDATES.."new.zip")
+		if why != "later" then rt_log("update "..new.tag..": the whole VPK, because "..why) end
+		return why == "later" and "later" or false
+	end
+	local ok, why = fetch(new.list.url, dir.."git/files.txt", text, new.list.size)
+	if not ok then return no(why) end
+	local fp = io.open(dir.."git/files.txt","rb")
+	local list = fp and fp:read("*a") or ""
+	if fp then fp:close() end
+	if sha256(list) != new.sha then return no("the list is not the one of the release") end
+	ui.back()
+	ui.wait(T("RT_UP_CHECK",new.tag))
+	dofile("git/apply.lua")
+	local need, count = update_need(list)
+	if not need or #need == 0 then return no("nothing to compare") end
+	ok, why = fetch(new.small.url, UPDATES.."new.zip", text.."\n"..T("RT_UP_SMALL",#need,count), new.small.size)
+	if not ok then return no(why) end
+	files.extract(UPDATES.."new.zip",dir)
+	files.delete(UPDATES.."new.zip")
+	local function good(f) return file_size(dir..f.name) == f.size and files.exists(dir..f.name) and (f.size == 0 or crc_of(dir..f.name) == f.crc) end
+	local miss = {}
+	for i=1, #need do
+		if i % 20 == 1 then ui.back() ui.wait(T("RT_UP_CHECK",new.tag),nil,i/#need) end
+		if not good(need[i]) then miss[#miss+1] = need[i] end
+	end
+	if #miss > ONE_BY_ONE then return no(#miss.." files are not in the small one") end
+	for i=1, #miss do
+		local f = miss[i]
+		files.delete(dir..f.name)
+		files.mkdir(dir..(f.name:match("^(.*/)") or ""))
+		ok, why = fetch(RAW..new.tag.."/AUTOPLUG2/"..f.name:gsub("[^%w%-%._/]",function (c) return string.format("%%%02X",c:byte()) end), dir..f.name, text.."\n"..i.." / "..#miss, f.size)
+		if not ok or not good(f) then return no(why == "later" and not ok and why or f.name) end
+	end
+	-- the one that puts it in place comes from the new version, or is the same
+	if not files.exists(dir.."git/apply.lua") then files.copy("git/apply.lua",dir.."git/") end
+	ok, why = self_ready(new, list, count)
+	if not ok then return no(tostring(why)) end
+	rt_log("update "..new.tag..": "..#need.." files of "..count)
+	return true
 end
 
 function self_restart()
@@ -164,25 +224,32 @@ function self_update(new)
 		return false
 	end
 	ini.write(__PATH_INI,"UPDATE","tried",new.tag.." "..today())
-	local free = os.devinfo("ux0:")
-	if free and tonumber(free.free) and tonumber(free.free) < new.file.size*5 then os.message(T("RT_AM_NO_SPACE","ux0:")) return false end
-	local vpk = UPDATES.."new.vpk"
 	files.mkdir(UPDATES)
-	local ok, why = fetch(new.file.url, vpk, T("RT_UP_GET",new.tag), new.file.size)
-	if not ok then
-		if why != "later" then
-			ini.write(__PATH_INI,"UPDATE","tried","")	-- the network, not the version: again at the next start
-			os.message(T("RT_UP_FAILED",new.tag))
-		end
-		return false
-	end
 	buttons.homepopup(0)
-	ok, why = self_prepare(vpk, new)
+	local small = self_small(new)
 	buttons.homepopup(1)
-	if not ok then
-		files.delete(UPDATES.."new/")
-		not_done(new, vpk, why, why != "sha256")
-		return false
+	if small == "later" then return false end
+	local free = os.devinfo("ux0:")
+	if not small and free and tonumber(free.free) and tonumber(free.free) < new.file.size*5 then os.message(T("RT_AM_NO_SPACE","ux0:")) return false end
+	local vpk = UPDATES.."new.vpk"
+	local ok, why = small
+	if not small then
+		ok, why = fetch(new.file.url, vpk, T("RT_UP_GET",new.tag), new.file.size)
+		if not ok then
+			if why != "later" then
+				ini.write(__PATH_INI,"UPDATE","tried","")	-- the network, not the version: again at the next start
+				os.message(T("RT_UP_FAILED",new.tag))
+			end
+			return false
+		end
+		buttons.homepopup(0)
+		ok, why = self_prepare(vpk, new)
+		buttons.homepopup(1)
+		if not ok then
+			files.delete(UPDATES.."new/")
+			not_done(new, vpk, why, why != "sha256")
+			return false
+		end
 	end
 	-- what was changed in config.txt is written before leaving
 	if change or ReloadConfig then tai.sync() end

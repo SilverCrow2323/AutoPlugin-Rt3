@@ -1503,3 +1503,4 @@ GERMAN["RT_AM_VPK_AFTER"] = "Öffne es nach der Installation einmal von hier, in
 GERMAN["RT_AM_DATA_PUT"] = "Daten an ihren Platz legen"
 GERMAN["RT_AM_DATA_PUT_D"] = "Sie kamen in seinem VPK. Was schon auf dem Speicher ist, bleibt unberührt"
 GERMAN["RT_AM_IN_ADR"] = "Öffnet sich aus Adrenaline"
+GERMAN["RT_UP_SMALL"] = "Nur was sich geändert hat: %d von %d Dateien"
