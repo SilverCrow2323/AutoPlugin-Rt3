@@ -22,7 +22,7 @@ Installs, updates and repairs the plugins of your PS Vita from one app, with a c
 - Apps, saves and useless files, in 11 languages
 - Tai Zeppelin, SettingsDeploy and Esplora Risorse are in the plugin list
 
-Based on AutoPlugin II by theheroGAC and ONElua (CC BY-SA 4.0). Used on a PS Vita 1000 (OLED) with firmware 3.65 Ensō. Still in development: what is new in 3.4.1 has only passed tests on a PC. Written with the help of AI.
+Based on AutoPlugin II by theheroGAC and ONElua (CC BY-SA 4.0). Used on a PS Vita 1000 (OLED) with firmware 3.65 Ensō. Still in development: what is new in 3.4.2 has only passed tests on a PC. Written with the help of AI.
 
 ## Tai Zeppelin
 
@@ -47,7 +47,7 @@ Used on a PS Vita 1000 (OLED) with firmware 3.65 Ensō. Still in development: wh
 The menu of VitaDeploy, by SKGleba, inside the Vita's own Settings. Experimental.
 
 # How to use it
-- Open the Vita's Settings and go to the last entry, VitaDeploy
+- Open the Vita's Settings: the VitaDeploy entry is right below the HENkaku one
 - Choose File Manager, Install a Different OS, App Downloader or Miscellaneous
 - Entries marked with ! can erase memories or change the firmware: they work only after you turn on I Know What I Am Doing, which goes off after each one
 

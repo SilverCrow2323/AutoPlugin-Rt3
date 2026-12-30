@@ -3,7 +3,7 @@
 #define CATEGORY "/CONFIG/RTLA"
 int page_language, page_error, page_code;
 Config page_config;
-static int app_count;
+int app_count;
 static char ids[APPS_MAX][ID_SIZE], names[APPS_MAX][64];
 
 static int len(const char *s) { int n = 0; while (s[n]) n++; return n; }
@@ -83,6 +83,30 @@ static const struct { const char *id, *what[2]; } WHAT[] = {
 };
 
 // ---- the rows. Ids: rtla_<kind>_<what>; each is there once, two alike crash Settings
+// Settings' own pictures, those of the entries of its first page: they are there for sure, ours would not be
+static const char *app_icon(const char *id) {
+	static const char *const ICON[][2] = {
+		{"NPXS10000", "tex_location_information_service"},
+		{"NPXS10001", "tex_sound_display"},
+		{"NPXS10002", "tex_psn"},
+		{"NPXS10003", "tex_network"},
+		{"NPXS10004", "tex_themes"},
+		{"NPXS10006", "tex_accessibility"},
+		{"NPXS10007", "tex_language"},
+		{"NPXS10008", "tex_psn"},
+		{"NPXS10009", "tex_sound_display"},
+		{"NPXS10010", "tex_sound_display"},
+		{"NPXS10012", "tex_accessories"},
+		{"NPXS10013", "tex_accessories"},
+		{"NPXS10014", "tex_notification"},
+		{"NPXS10026", "tex_format"},
+		{"NPXS10072", "tex_notification"},
+		{"NPXS10091", "tex_time_date"},
+		{"NPXS10094", "tex_security"},
+	};
+	for (unsigned i = 0; i < sizeof ICON / sizeof *ICON; i++) if (eq(id, ICON[i][0])) return ICON[i][1];
+	return "tex_system";
+}
 static void row(Out *o, const char *tag, const char *id, const char *title, const char *hint, const char *key, const char *end) {
 	put(o, tag); put(o, " id=\"rtla_"); put(o, id); put(o, "\" title=\"rtla_"); put(o, title); put(o, "\"");
 	if (hint) { put(o, " hint=\"rtla_"); put(o, hint); put(o, "\""); }
@@ -104,10 +128,11 @@ int page_rows(char *out, int size) {
 	row(&o, "<label", "x_3", app_count ? "t_apps" : "t_none", 0, 0, "/>");
 	for (int i = 0; i < app_count; i++) {
 		char a[24], b[24], k[24];
-		row(&o, "<setting_list", join(a, "l_", ids[i]), join(b, "a_", ids[i]), 0, 0, " icon=\"tex_system\">");
-		row(&o, "<label", join(a, "n_", ids[i]), join(b, "a_", ids[i]), 0, 0, "/>");
+		row(&o, "<setting_list", join(a, "l_", ids[i]), join(b, "a_", ids[i]), 0, 0, " icon=\"");
+		put(&o, app_icon(ids[i])); put(&o, "\">");
 		row(&o, "<label", join(a, "d_", ids[i]), join(b, "d_", ids[i]), 0, 0, "/>");
-		row(&o, "<button", join(a, "o_", ids[i]), "t_open", 0, 0, " icon=\"tex_system\" error_dialog_message=\"rtla_error\"/>");
+		row(&o, "<button", join(a, "o_", ids[i]), "t_open", 0, 0, " icon=\"");
+		put(&o, app_icon(ids[i])); put(&o, "\" error_dialog_message=\"rtla_error\"/>");
 		row(&o, "<toggle_switch", join(a, "s_", ids[i]), "t_hide", "h_hide", join(k, "hide", ids[i]), " icon=\"tex_spanner\"/>");
 		put(&o, "</setting_list>");
 	}
@@ -122,7 +147,7 @@ static const char *const TITLE[20] = {"システムアプリ", "System Applicati
 static const struct { const char *id, *text[2]; } WORDS[] = {
 	{"t_about1", {"RtLiveArea hides Sony's apps that you don't use.", "RtLiveArea nasconde le app Sony che non usi."}},
 	{"t_about2", {"Nothing is uninstalled: from here they always open.", "Non disinstalla nulla: da qui si aprono sempre."}},
-	{"t_on", {"Rt:LiveArea active", "Rt:LiveArea attivo"}},
+	{"t_on", {"Hide the Selected Applications", "Nascondi applicazioni selezionate"}},
 	{"h_on", {"Off: all of them come back. The choices are kept.", "Spento: tornano tutte. Le scelte restano."}},
 	{"t_mode", {"Mode", "Modalità"}},
 	{"h_mode", {"What happens to the space they leave.", "Cosa succede allo spazio che lasciano."}},
@@ -142,7 +167,7 @@ const char *page_text(const char *id) {
 		{"It did not work. Nothing was changed.", "Non ha funzionato. Non è cambiato nulla."},
 		{"The part in the home screen does not answer. Restart the Vita and try again. Nothing was changed.", "La parte nella schermata principale non risponde. Riavvia la Vita e riprova. Non è cambiato nulla."},
 		{"The home screen is saving something. Try again in a minute. Nothing was changed.", "La schermata principale sta salvando qualcosa. Riprova tra un minuto. Non è cambiato nulla."},
-		{"Sony's database module did not start. Nothing was changed.", "Il modulo database di Sony non è partito. Non è cambiato nulla."},
+		{"The database part did not start: ur0:data/rtlivearea/order.suprx. Install the plugin again. Nothing was changed.", "La parte del database non è partita: ur0:data/rtlivearea/order.suprx. Reinstalla il plugin. Non è cambiato nulla."},
 		{"The check on the new order failed, so it is not used. Nothing was changed. Send ur0:data/rtlivearea/log.txt", "Il controllo sul nuovo ordine non è riuscito, quindi non viene usato. Non è cambiato nulla. Manda ur0:data/rtlivearea/log.txt"},
 		{"The home screen is already like this: there is nothing to apply.", "La schermata principale è già così: non c'è niente da applicare."},
 		{"There is no room in ur0:, or it can't be written. Nothing was changed.", "In ur0: non c'è spazio, o non si può scrivere. Non è cambiato nulla."},
@@ -192,9 +217,26 @@ static const char *seek(const char *s, const char *end, const char *what) {
 	for (; s + n <= end; s++) { int i = 0; while (i < n && s[i] == what[i]) i++; if (i == n) return s; }
 	return 0;
 }
+static const char *after_list(const char *p, const char *end) { // p is where a list opens: where it has closed
+	for (int depth = 0;;) {
+		const char *open = seek(p, end, "<setting_list"), *close = seek(p, end, "</setting_list>");
+		if (!close) return 0;
+		if (open && open < close) {
+			const char *tag = seek(open, end, ">");
+			if (tag && tag[-1] != '/') depth++;
+			p = open + 13;
+		} else {
+			if (--depth <= 0) return close + 15;
+			p = close + 15;
+		}
+	}
+}
 const char *page_place(const char *xml, int size) { // in the first page of Settings, below HENkaku's own; without it, last
 	const char *end = xml + size, *p = seek(xml, end, "<setting_list"), *head = seek(xml, end, "plugin=\"system_settings_plugin\"");
 	if (!p || !head || head > p || seek(xml, end, "rtla_l_main")) return 0;
+	// HENkaku's settings, Settings Deploy, then this one: whichever plugin comes first
+	const char *deploy = seek(p, end, "<setting_list id=\"sdpl_l_main\"");
+	if (deploy) return after_list(deploy, end);
 	const char *henkaku = seek(p, end, "<link id=\"henkaku_settings\""), *over = henkaku ? seek(henkaku, end, "/>") : 0;
 	if (over) return over + 2;
 	for (int depth = 0;;) {

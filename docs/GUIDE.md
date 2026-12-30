@@ -184,7 +184,7 @@ They are in *Console*. Boot animation and sound, Quick Menu and QuickLauncher, t
 
 ## Settings
 
-Language, font, text size, look, animated wave, start animation, list view, automatic repair, update check, warning at start, *Download all the files* and *Clear downloads*.
+Language, font, text size, look, animated wave, start animation (six, one at random at each start among those you choose), list view, automatic repair, update check, warning at start, *Download all the files* and *Clear downloads*.
 
 ## If something goes wrong
 

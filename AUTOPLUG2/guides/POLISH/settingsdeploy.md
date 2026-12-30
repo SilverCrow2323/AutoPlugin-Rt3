@@ -9,6 +9,7 @@ Strona w Ustawieniach Vity do przygotowania konsoli, tuż pod ustawieniami HENka
 - Włącz *Wiem, co robię*: do tego czasu narzędzia są szare
 - **Aplikacje** i **polecane wtyczki**: zaznacz je, AutoPlugin pobierze, sprawdzi i zainstaluje
 - **Narzędzia**: SD2Vita na grw0:, bateria, limit głośności, tryb demo, formatowanie
+- **Zakończ sesję**, ostatnia pozycja Ustawień: uśpienie, ponowne uruchomienie, wyłączenie, wygaszenie ekranu, zamknięcie otwartych aplikacji
 
 ## 2.0 beta
 

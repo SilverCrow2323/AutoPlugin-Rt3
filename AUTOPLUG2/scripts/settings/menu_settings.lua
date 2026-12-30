@@ -25,10 +25,15 @@ function restore_config()
 	end
 end
 
--- One step along a list of choices, both ways
-local function other(list, is, way)
-	for i=1, #list do if is(list[i]) then return list[(i-1+way) % #list + 1] end end
-	return list[1]
+-- A row with a choice among a list: say(one) is its name, take(one) puts it in use
+local function choice(row, list, now, say, take, tint)
+	local names, at, tints = {}, 1, tint and {} or nil
+	for i=1, #list do
+		names[i] = say(list[i])
+		if list[i] == now then at = i end
+		if tint then tints[i] = tint(list[i]) end
+	end
+	return ui.several(row,names,at,function (i) take(list[i]) end,tints)
 end
 local function look(key, default) return ini.read(__PATH_INI,"LOOK",key,default) end
 local function keep(key, value) ini.write(__PATH_INI,"LOOK",key,tostring(value)) end
@@ -102,10 +107,47 @@ function keys_menu()
 		for i=1, #ACTIONS do
 			local a = ACTIONS[i]
 			if i == 5 then out[#out+1] = { head = T("RT_KEYS_OTHER"), icon = ICON.controls } end
-			out[#out+1] = { text = T(a[2]), desc = T("RT_KEYS_SWAP"), icon = ICON[a[3]], value = input.names[input.button(a[1])], step = function (way) input.step(a[1],way) end }
+			out[#out+1] = choice({ text = T(a[2]), desc = T("RT_KEYS_SWAP"), icon = ICON[a[3]] },input.choices(a[1]),input.button(a[1]),function (b) return input.names[b] end,function (b) input.give(a[1],b) end)
 		end
 		out[#out+1] = { head = T("HUB_RESTORE"), icon = ICON.refresh }
 		out[#out+1] = { text = T("RT_KEYS_RESET"), desc = T("RT_KEYS_RESET_DESC"), icon = ICON.refresh, funct = function () if ui.sure(T("RT_KEYS_RESET"),T("RT_KEYS_RESET_DESC")) then input.usual() end end }
+		return out
+	end)
+end
+
+-- The animations of the start: at each one a different one among those chosen here. scripts/intro.lua has the same names
+local INTROS = { "rips", "burst", "term", "puzzle", "tube", "warp" }
+local INTRO_ICON = { rips = "sun", burst = "wave", term = "log", puzzle = "tiles", tube = "screen", warp = "rocket" }
+local function intros_on()
+	local said, out = ","..look("intros",table.concat(INTROS,","))..",", {}
+	for i=1, #INTROS do if said:find(","..INTROS[i]..",",1,true) then out[#out+1] = INTROS[i] end end
+	return #out > 0 and out or INTROS
+end
+local function intro_show(id)
+	INTRO_ONLY = id
+	pcall(dofile,"scripts/intro.lua")
+	INTRO_ONLY = nil
+	os.delay(500)
+	collectgarbage("collect")
+	input.clear()
+end
+local function intros_menu()
+	ui.menu(T("RT_SET_INTRO"), function ()
+		local on, chosen, many = look("intro","1") == "1", {}, intros_on()
+		for i=1, #many do chosen[many[i]] = true end
+		local out = { { text = T("RT_SET_INTRO"), desc = T("RT_IA_DESC"), icon = ICON.start, on = on, funct = function () keep("intro",on and "0" or "1") end },
+			{ head = T("RT_IA_WHICH"), icon = ICON.image } }
+		for i=1, #INTROS do
+			local id = INTROS[i]
+			out[#out+1] = { text = T("RT_IA_"..id:upper()), desc = T("RT_IA_"..id:upper().."_D"), icon = ICON[INTRO_ICON[id]], mark = "check", picked = chosen[id] == true, tint = not on and ui.dim or nil, key = T("RT_CHOOSE"),
+				square = { T("RT_PLAY"), function () intro_show(id) end }, funct = function ()
+					if chosen[id] and #many == 1 then ui.say(T("RT_IA_ONE")) return end
+					chosen[id] = not chosen[id]
+					local list = {}
+					for k=1, #INTROS do if chosen[INTROS[k]] then list[#list+1] = INTROS[k] end end
+					keep("intros",table.concat(list,","))
+				end }
+		end
 		return out
 	end)
 end
@@ -114,33 +156,39 @@ end
 function menu_settings()
 	ui.menu(T("RT_H_SETTINGS"), function ()
 		local intro = look("intro","1") == "1"
+		local homes, models, theme, real = { "theme" }, { "" }, nil, DEVICE_NAMES[device_real()] or tostring(device_real())
+		for i=1, #HOMES do homes[i+1] = HOMES[i].id end
+		for i=1, #DEVICES do models[i+1] = DEVICES[i] end
+		for i=1, #ui.themes do if ui.themes[i].id == ui.theme then theme = ui.themes[i] end end
 		local out = {
 			{ head = T("RT_S_LANGUAGE"), icon = ICON.language },
 			{ text = T("MENU_SETTINGS_CHANGE_LANGUAGE"), desc = T("MENU_SETTINGS_CHANGE_LANGUAGE_DESC"), value = __LANG, funct = change_lang },
-			{ text = T("RT_SET_SIZE"), desc = T("RT_SET_SIZE_DESC"), value = ui.size.." %", step = function (way)
-				ui.size = other(ui.sizes, function (n) return n == ui.size end, way)
-				keep("size",ui.size)
-			end },
+			choice({ text = T("RT_SET_SIZE"), desc = T("RT_SET_SIZE_DESC") },ui.sizes,ui.size,function (n) return n.." %" end,function (n)
+				ui.size = n
+				keep("size",n)
+			end),
 			{ text = T("MENU_SETTINGS_CHANGE_FONT"), desc = T("MENU_SETTINGS_CHANGE_FONT_DESC"), value = font_name(), funct = change_font },
 
 			{ head = T("RT_S_STYLE"), icon = ICON.look },
-			{ text = T("RT_SET_THEME"), desc = T("RT_SET_THEME_DESC"), value = ui.name, step = function (way)
-				local t = other(ui.themes, function (t) return t.id == ui.theme end, way)
+			choice({ text = T("RT_SET_THEME"), desc = T("RT_SET_THEME_DESC") },ui.themes,theme,function (t) return t.name end,function (t)
 				keep("theme",t.id)
 				ui.apply(t.id)
-			end },
-			{ text = T("RT_SET_HOME"), desc = T("RT_SET_HOME_DESC"), value = home_name(home_choice()), step = home_step },
-			{ text = T("RT_SET_WAVE"), desc = T("RT_MOTION_DESC"), value = T("RT_MOTION_"..motion.kind:upper()), step = function (way)
-				motion.set(other(motion.kinds, function (k) return k == motion.kind end, way))
-				keep("motion",motion.kind)
-			end },
+			end,function (t) return { color.new(t.cyan[1],t.cyan[2],t.cyan[3]), color.new(t.magenta[1],t.magenta[2],t.magenta[3]) } end),
+			choice({ text = T("RT_SET_HOME"), desc = T("RT_SET_HOME_DESC") },homes,home_choice(),home_name,function (id)
+				home_set(id)
+				home_enter()
+			end),
+			choice({ text = T("RT_SET_WAVE"), desc = T("RT_MOTION_DESC") },motion.kinds,motion.kind,function (k) return T("RT_MOTION_"..k:upper()) end,function (k)
+				motion.set(k)
+				keep("motion",k)
+			end),
 			switch(T("RT_SFX"),T("RT_SFX_DESC"),sfx.level > 0,function ()
 				sfx.set(sfx.level > 0 and 0 or 2)
 				keep("sfx",sfx.level)
 				sfx.play("ok")
 			end),
 			{ text = T("RT_SET_ANIM"), desc = T("RT_SET_ANIM_DESC"), icon = ICON.move, on = ui.anim, funct = function () ui.anim = not ui.anim keep("anim",ui.anim and "1" or "0") end },
-			switch(T("RT_SET_INTRO"),T("RT_SET_INTRO_DESC"),intro,function () keep("intro",intro and "0" or "1") end),
+			{ text = T("RT_SET_INTRO"), desc = T("RT_IA_DESC"), value = intro and T("RT_IA_COUNT",#intros_on()) or T("HUB_LINE_OFF"), funct = intros_menu },
 
 			{ head = T("RT_S_CONTROLS"), icon = ICON.controls },
 			{ text = T("RT_KEYS"), desc = T("RT_KEYS_DESC"), icon = ICON.controls, value = T(input.changed() and "RT_KEYS_MINE" or "RT_KEYS_USUAL"), funct = keys_menu },
@@ -150,11 +198,7 @@ function menu_settings()
 
 			{ head = T("RT_DV"), icon = ICON.vita },
 			{ text = T("RT_DV_FILTER"), desc = T("RT_DV_FILTER_DESC"), value = nil, on = device_filtered(), tag = device_filtered() and T("RT_DV_HIDDEN",device_hidden()) or nil, funct = function () device_filter_set(not device_filtered()) end },
-			{ text = T("RT_DV_MODEL"), desc = T("RT_DV_MODEL_DESC",DEVICE_NAMES[device_real()] or tostring(device_real()),__VERSION), value = device_choice() == "" and T("RT_DV_AUTO",DEVICE_NAMES[device_real()] or tostring(device_real())) or DEVICE_NAMES[device_choice()], step = function (way)
-				local list = { "" }
-				for i=1, #DEVICES do list[i+1] = DEVICES[i] end
-				device_set(other(list, function (m) return m == device_choice() end, way))
-			end },
+			choice({ text = T("RT_DV_MODEL"), desc = T("RT_DV_MODEL_DESC",real,__VERSION) },models,device_choice(),function (m) return m == "" and T("RT_DV_AUTO",real) or DEVICE_NAMES[m] end,device_set),
 
 			{ head = "AutoPlugin Rt:3", icon = ICON.system },
 			{ text = T("RT_NOTES"), desc = T("RT_NOTES_DESC"), value = tostring(#notes_list()), funct = notes_menu },

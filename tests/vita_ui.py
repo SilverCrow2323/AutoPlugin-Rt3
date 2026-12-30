@@ -52,7 +52,7 @@ class App(Vita):
         def flip():
             if s.want: s.shots[s.want]=s.img.copy(); s.want=None
         def shot(k): s.want=k
-        g['UI']=s.lua.table_from(dict(key=nextkey,flip=flip,text=s.text,rect=s.rect,grad=s.grad,width=s.width,setfont=s.setfont,real=s.path,circ=s.circ,part=s.part,load=s.load,blit=s.blit,answer=lambda: s.answer,shot=shot))
+        g['UI']=s.lua.table_from(dict(key=nextkey,flip=flip,text=s.text,rect=s.rect,grad=s.grad,width=s.width,setfont=s.setfont,real=s.path,circ=s.circ,line=s.line,part=s.part,load=s.load,blit=s.blit,answer=lambda: s.answer,shot=shot))
         g['MODEL_'],g['FW_'],g['LANG_']=model,fw,lang
         g['GAMES_']=s.lua.table_from([s.lua.table_from(dict(id=i,title=t)) for i,t in games])
         s.lua.execute(r'''
@@ -74,7 +74,7 @@ class App(Vita):
         screen={print=function(x,y,t,sz,c,s,al,w) if type(sz)~="number" then sz=1 end UI.text(x,y,tostring(t),sz,c or color.white,al or 0,w or 0) return x end,
           textwidth=function(t,sz) return UI.width(tostring(t),sz or 1) end,flip=function() UI.flip() end,clear=function() end,buffertoimage=function() end}
         draw={fillrect=function(x,y,w,h,c) UI.rect(x,y,w,h,c,true) end,rect=function(x,y,w,h,c) UI.rect(x,y,w,h,c,false) end,
-          gradrect=function(x,y,w,h,a,b,c,d) UI.grad(x,y,w,h,a or 0,b or 0,c or 0,d or 0) end,circle=function(x,y,r,c) UI.circ(x,y,r,c) end,line=function() end}
+          gradrect=function(x,y,w,h,a,b,c,d) UI.grad(x,y,w,h,a or 0,b or 0,c or 0,d or 0) end,circle=function(x,y,r,c) UI.circ(x,y,r,c) end,line=function(x,y,a,b,c) UI.line(x,y,a,b,c) end}
         local IM={__index={blit=function(s,x,y,sx,sy,w,h,a) if sy then UI.part(s.p,x,y,sx,sy,w,h,a or 255) else UI.blit(s.p,x,y,-1,s.w,s.h,sx or 255) end end,blitsprite=function(s,x,y,n) UI.blit(s.p,x,y,n,s.w,s.h) end,
           resize=function(s,w,h) s.w,s.h=w,h end,flipv=function() end,setfilter=function() end,center=function() end}}
         image={load=function(p,w,h) if PY.exists(p) then return setmetatable({p=p,w=w,h=h},IM) end end}
@@ -164,6 +164,8 @@ class App(Vita):
         if s.draw and s.want and w>0 and h>0: s.lay(0,lambda d:d.rectangle((x,y,x+w-1,y+h-1),fill=s.rgba(c) if fill else None,outline=None if fill else s.rgba(c)))
     def circ(s,x,y,r,c):
         if s.draw and s.want: s.lay(0,lambda d:d.ellipse((x-r,y-r,x+r,y+r),fill=s.rgba(c)))
+    def line(s,x,y,a,b,c):
+        if s.draw and s.want: s.lay(0,lambda d:d.line((x,y,a,b),fill=s.rgba(c)))
     def grad(s,x,y,w,h,a,b,c,e):
         if not(s.draw and s.want): return
         p,q=s.rgba(a),s.rgba(c)

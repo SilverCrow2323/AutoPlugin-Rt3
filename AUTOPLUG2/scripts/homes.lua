@@ -18,15 +18,7 @@ function home_now()
 	for i=1, #HOMES do if HOMES[i].id == id then return HOMES[i] end end
 	return HOMES[1]
 end
-function home_name(id) return id == "theme" and T("RT_HOME_THEME",T("RT_HOME_"..home_now().id:upper())) or T("RT_HOME_"..id:upper()) end
-function home_step(way)
-	local list, at = { "theme" }, 1
-	for i=1, #HOMES do list[i+1] = HOMES[i].id end
-	for i=1, #list do if list[i] == home_choice() then at = i end end
-	home_set(list[(at-1+way) % #list + 1])
-	home_enter()
-end
-
+function home_name(id) return id == "theme" and T("RT_HOME_THEME",T("RT_HOME_"..(HOME_OF[ui.theme] or "tiles"):upper())) or T("RT_HOME_"..id:upper()) end
 -- L on the home page: the next way of showing it, each once whichever theme it is
 function home_next()
 	local at = 1

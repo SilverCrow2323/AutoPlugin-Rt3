@@ -59,6 +59,8 @@ static const char *seek(const char *s, const char *end, const char *what) {
 const char *page_place(const char *xml, int size) { // as SettingsDeploy finds it
 	const char *end = xml + size, *p = seek(xml, end, "<setting_list"), *head = seek(xml, end, "plugin=\"system_settings_plugin\"");
 	if (!p || !head || head > p || seek(xml, end, "rtxp_list")) return 0;
+	const char *power = seek(p, end, "<setting_list id=\"sdpl_l_power\"");
+	if (power) return power; // Settings Deploy's "End session" stays the last one
 	for (int depth = 0;;) {
 		const char *open = seek(p, end, "<setting_list"), *close = seek(p, end, "</setting_list>");
 		if (!close) return 0;

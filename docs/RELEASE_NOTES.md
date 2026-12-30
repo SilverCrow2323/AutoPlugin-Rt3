@@ -9,6 +9,14 @@ Made and tested on a PS Vita 1000 (OLED), firmware 3.65 Ensō, with SD2Vita. **S
 
 Same app, same Title ID `RTAP00001`: one replaces the other. [User guide](https://github.com/SilverCrow2323/AutoPlugin-Rt3/blob/master/docs/GUIDE.md) · [Guida in italiano](https://github.com/SilverCrow2323/AutoPlugin-Rt3/blob/master/docs/GUIDA.it.md)
 
+## New in 3.4.2
+
+- Settings, catalogue options, Tai Zeppelin and plugin options: X opens a window with every choice, the one in use marked. Left and right still take the next one.
+- Start animation: there are now six, one at random at each start. Settings, Start animation: which ones to use, with a preview.
+- Themes show their two colours in the list.
+- SettingsDeploy and Esplora Risorse, with the DEV mark: they take far less memory inside Settings. With more plugins of this kind on, a page could be missing.
+- SettingsDeploy: End Session, the last entry of Settings. Standby, restart, turn off, screen off, close the open applications.
+
 ## New in 3.4.1
 
 - Restoring, resetting, deleting and uninstalling: a window always asks first, in every menu.

@@ -4,7 +4,8 @@ import ctypes as C, os, shutil, subprocess, sys, tempfile, unittest, time, threa
 import test_rtlivearea as T
 HERE, TMP = T.HERE, T.TMP; SO = TMP + '/whole.so'
 if __name__ == '__main__' or not os.path.exists(SO):
-    subprocess.run(['gcc', '-std=gnu17', '-g', '-w', '-shared', '-fPIC', '-I' + HERE + '/pc', '-I' + HERE + '/../src', HERE + '/pc/pc.c', *(HERE + f'/../src/{f}.c' for f in ('order', 'apps', 'page', 'main', 'sql')), '-Wl,-z,muldefs', '-Wl,-Bsymbolic', '-lsqlite3', '-o', SO], check=True)
+    subprocess.run(['gcc', '-std=gnu17', '-g', '-w', '-fPIC', '-c', '-Dmodule_start=order_start', '-Dmodule_stop=order_stop', '-I' + HERE + '/pc', '-I' + HERE + '/../src', HERE + '/../src/order_main.c', '-o', TMP + '/order_main.o'], check=True)
+    subprocess.run(['gcc', '-std=gnu17', '-g', '-w', '-shared', '-fPIC', '-I' + HERE + '/pc', '-I' + HERE + '/../src', HERE + '/pc/pc.c', TMP + '/order_main.o', *(HERE + f'/../src/{f}.c' for f in ('order', 'apps', 'page', 'main', 'sql')), '-Wl,-z,muldefs', '-Wl,-Bsymbolic', '-lsqlite3', '-o', SO], check=True)
 D = 'ur0/data/rtlivearea/'; DB = 'ur0/shell/db/app.db'
 class Vita:
     def __init__(s, db): s.root = tempfile.mkdtemp(dir=TMP); os.makedirs(s.root + '/ur0/shell/db'); os.makedirs(s.root + '/ur0/data'); shutil.copy(db, s.root + '/' + DB)
@@ -51,6 +52,11 @@ class Whole(unittest.TestCase):
         os.rename(v.root + '/' + DB, v.root + '/' + DB + '.old'); os.remove(v.root + '/' + DB + '-journal'); v.boot(); s.assertTrue(v.db()[0])
     def test_no_answer(s):
         v = s.vita(); v.boot(); s.assertIn('non risponde', v.settings('put("hideNPXS10000",1); print(press("rtla_b_apply"))', shell=False)); s.assertFalse(v.has('ask') or v.has('go'))
+    def test_without_its_file(s): # order.suprx is missing: said, and nothing is touched
+        v = s.vita(); first = v.db(); v.boot(); os.environ['NO_ORDER'] = '1'
+        try: s.assertIn('order.suprx', v.settings('put("hideNPXS10000",1); print(press("rtla_b_apply"))'))
+        finally: del os.environ['NO_ORDER']
+        s.assertFalse(v.has('go') or v.has('new.db')); v.boot(); s.assertEqual(v.db(), first)
     def test_the_old_version(s):
         v = s.vita(); os.makedirs(v.root + '/' + D); [open(v.root + '/' + D + f, 'w').write('x') for f in ('config.txt', 'disabled', 'page.rco')]; v.boot(); s.assertFalse(v.has('config.txt') or v.has('disabled') or v.has('page.rco'))
 if __name__ == '__main__': unittest.main()

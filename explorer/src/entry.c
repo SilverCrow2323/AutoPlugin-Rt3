@@ -13,7 +13,6 @@
 #define DIR "ur0:data/rtexplorer"
 #define WANT_DIR "ur0:data/settingsdeploy" // where AutoPlugin Rt:3 looks for what to install
 
-#define XML_MAX (128 * 1024)
 void *memset(void *d, int v, size_t n) { return sceClibMemset(d, v, n); }
 void *memcpy(void *d, const void *s, size_t n) { return sceClibMemcpy(d, s, n); }
 
@@ -21,6 +20,8 @@ enum { LOAD, XML, TEXT, INIT, HOOKS };
 static SceUID hooks[HOOKS] = {-1, -1, -1, -1};
 static tai_hook_ref_t refs[HOOKS];
 static char *memory;
+static SceUID block = -1;
+static int block_size;
 static bool ready;
 static bool same(const char *a, const char *b) { return a && !sceClibStrcmp(a, b); }
 static void log_line(const char *what, int code) {
@@ -51,17 +52,27 @@ static int press(int what) {
 }
 
 // ---- the page
+// Room for the page and our rows, and no more: Settings has little memory, and other plugins that add a page to it
+// take theirs from the same. 128 KB each were too many when two or three of them were on
+static bool take(int want) {
+	want = (want + 0xFFF) & ~0xFFF;
+	if (memory && block_size >= want) return true;
+	if (block >= 0) sceKernelFreeMemBlock(block);
+	void *base = 0;
+	memory = 0;
+	block = sceKernelAllocMemBlock("rtexplorer_xml", SCE_KERNEL_MEMBLOCK_TYPE_USER_RW, want, NULL);
+	if (block >= 0 && sceKernelGetMemBlockBase(block, &base) >= 0) { memory = base; block_size = want; }
+	else log_line("no memory for the page", block);
+	return memory != 0;
+}
 static int load_xml(void *o, const char *xml, int size, void *more) {
 	const char *at = xml && size > 0 ? page_place(xml, size) : 0;
-	if (at && !memory) {
-		void *base = 0;
-		SceUID id = sceKernelAllocMemBlock("rtexplorer_xml", SCE_KERNEL_MEMBLOCK_TYPE_USER_RW, XML_MAX, NULL);
-		if (id >= 0 && sceKernelGetMemBlockBase(id, &base) >= 0) memory = base;
-	}
-	if (at && memory && size < XML_MAX) {
-		int head = (int)(at - xml), rows = page_rows(memory + head, XML_MAX - size), v = 1;
+	if (at) {
+		int v = 1;
+		if (sceRegMgrGetKeyInt("/CONFIG/SYSTEM", "language", &v) >= 0) page_console = v;
+		int head = (int)(at - xml), room = 4 * 1024, rows = take(size + room) ? page_rows(memory + head, room) : 0;
+		log_line("page", rows);
 		if (rows) {
-			if (sceRegMgrGetKeyInt("/CONFIG/SYSTEM", "language", &v) >= 0) page_console = v;
 			sceClibMemcpy(memory, xml, head);
 			sceClibMemcpy(memory + head + rows, at, size - head);
 			xml = memory;

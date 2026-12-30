@@ -14,70 +14,13 @@
 #include <psp2/registrymgr.h>
 #include <stdarg.h>
 #include <taihen.h>
-#include "rla.h"
-#include "sql.h"
+#include "files.h"
+#include "order.h"
 
 #ifdef __vita__
 void *memset(void *d, int v, size_t n) { return sceClibMemset(d, v, n); }
 void *memcpy(void *d, const void *s, size_t n) { return sceClibMemcpy(d, s, n); }
 #endif
-
-static void log_line(const char *fmt, ...) {
-	char line[200];
-	va_list a;
-	va_start(a, fmt);
-	int n = sceClibVsnprintf(line, sizeof line, fmt, a);
-	va_end(a);
-	SceUID f = sceIoOpen(LOG_PATH, SCE_O_WRONLY | SCE_O_CREAT | SCE_O_APPEND, 0666);
-	if (f < 0) return;
-	sceIoWrite(f, line, n < (int)sizeof line ? n : (int)sizeof line - 1);
-	sceIoClose(f);
-}
-static bool exists(const char *path) { SceIoStat s; return sceIoGetstat(path, &s) >= 0; }
-static int read_file(const char *path, void *out, int size) {
-	SceUID f = sceIoOpen(path, SCE_O_RDONLY, 0);
-	if (f < 0) return -1;
-	int n = sceIoRead(f, out, size);
-	sceIoClose(f);
-	return n;
-}
-static bool write_file(const char *path, const void *from, int size) {
-	SceUID f = sceIoOpen(path, SCE_O_WRONLY | SCE_O_CREAT | SCE_O_TRUNC, 0666);
-	if (f < 0) return false;
-	bool ok = sceIoWrite(f, from, size) == size && sceIoSyncByFd(f, 0) >= 0;
-	return sceIoClose(f) >= 0 && ok;
-}
-static uint32_t crc(uint32_t c, const uint8_t *p, int n) {
-	c = ~c;
-	while (n--) { c ^= *p++; for (int k = 0; k < 8; k++) c = c >> 1 ^ (0xEDB88320u & -(c & 1)); }
-	return ~c;
-}
-typedef struct { uint32_t size, crc; } Sum;
-static uint8_t buffer[32 * 1024];
-static bool sum_of(const char *path, Sum *s) {
-	*s = (Sum){0, 0};
-	SceUID f = sceIoOpen(path, SCE_O_RDONLY, 0);
-	if (f < 0) return false;
-	int n;
-	while ((n = sceIoRead(f, buffer, sizeof buffer)) > 0) { s->crc = crc(s->crc, buffer, n); s->size += n; }
-	sceIoClose(f);
-	return n == 0 && s->size >= 4096;
-}
-static bool same_sum(const Sum *a, const Sum *b) { return a->size == b->size && a->crc == b->crc; }
-static bool copy(const char *from, const char *to, Sum *s) { // and reads it again
-	SceUID i = sceIoOpen(from, SCE_O_RDONLY, 0), o = i < 0 ? -1 : sceIoOpen(to, SCE_O_WRONLY | SCE_O_CREAT | SCE_O_TRUNC, 0666);
-	int n = -1;
-	*s = (Sum){0, 0};
-	if (o >= 0) while ((n = sceIoRead(i, buffer, sizeof buffer)) > 0) {
-		if (sceIoWrite(o, buffer, n) != n) { n = -1; break; }
-		s->crc = crc(s->crc, buffer, n);
-		s->size += n;
-	}
-	if (i >= 0) sceIoClose(i);
-	if (o >= 0) { if (sceIoSyncByFd(o, 0) < 0) n = -1; if (sceIoClose(o) < 0) n = -1; }
-	Sum back;
-	return n == 0 && s->size >= 4096 && sum_of(to, &back) && same_sum(s, &back);
-}
 
 // ---- in the home screen's process, before the home screen itself
 static bool put_in(const char *from, const Sum *want) { // in Sony's place; the old one goes only when the new one is beside it, whole
@@ -129,7 +72,18 @@ static void list_apps(void) {
 	if (n <= 0) return; // the home screen may be writing it: again later
 	if (read_file(APPS_PATH, was, sizeof was) != n || sceClibMemcmp(was, text, n)) { write_file(APPS_PATH, text, n); log_line("the list of Sony's apps, %d bytes\n", n); }
 }
-static void copy_for_settings(void) { // only one that nobody was writing meanwhile
+static void run_order(void) { // order.suprx: SQLite is in there, and only while it is needed
+	Answer a = {E_SQL, 0};
+	Order o = {.config = &page_config, .answer = &a};
+	SceKernelFreeMemorySizeInfo m = {sizeof m, 0, 0, 0};
+	int status = 0;
+	sceKernelGetFreeMemorySize(&m);
+	int r = sceKernelLoadStartModule(ORDER_PATH, sizeof o, &o, 0, NULL, &status);
+	log_line("order.suprx: %08X, %d KB were free\n", (unsigned)r, m.size_user / 1024);
+	page_error = a.error;
+	page_code = a.error == E_SQL && !a.code ? r : a.code;
+}
+static void answer_settings(void) { // only one that nobody was writing meanwhile
 	bool ok = false;
 	for (int i = 0; i < 5 && !ok; i++) {
 		SceIoStat a, b;
@@ -138,8 +92,18 @@ static void copy_for_settings(void) { // only one that nobody was writing meanwh
 		ok = !exists(APPDB "-journal") && sceIoGetstat(APPDB, &a) >= 0 && copy(APPDB, WORK_PATH, &s) && !exists(APPDB "-journal") && sceIoGetstat(APPDB, &b) >= 0
 			&& a.st_size == b.st_size && !sceClibMemcmp(&a.st_mtime, &b.st_mtime, sizeof a.st_mtime);
 	}
-	write_file(COPIED_PATH, ok ? "1" : "0", 1);
-	log_line("a copy for Settings: %d\n", ok);
+	log_line("a copy: %d\n", ok);
+	page_error = E_COPY;
+	page_code = 0;
+	if (ok) {
+		static char text[APPS_MAX * 16 + 32];
+		int n = read_file(CONFIG_PATH, text, sizeof text);
+		config_parse(&page_config, text, n > 0 ? n : 0);
+		run_order();
+	}
+	Answer a = {page_error, page_code};
+	log_line("answer: %d %08X\n", a.error, (unsigned)a.code);
+	write_file(COPIED_PATH, &a, sizeof a);
 }
 static void open_app(const char *id) {
 	char uri[48];
@@ -157,7 +121,7 @@ static int worker(SceSize n, void *arg) {
 	for (int tick = 0; running; tick++) {
 		sceKernelDelayThread(100 * 1000);
 		if (tick < 100) continue; // the start is the home screen's
-		if (exists(ASK_PATH)) { sceIoRemove(ASK_PATH); copy_for_settings(); }
+		if (exists(ASK_PATH)) { sceIoRemove(ASK_PATH); answer_settings(); }
 		char id[ID_SIZE] = "";
 		if (read_file(OPEN_PATH, id, ID_SIZE - 1) == ID_SIZE - 1) { sceIoRemove(OPEN_PATH); open_app(id); }
 		if (tick == 300 && exists(TRIAL_PATH)) { sceIoRemove(TRIAL_PATH); log_line("it started well\n"); }
@@ -185,71 +149,60 @@ static void shell_start(void) {
 }
 
 // ---- in Settings
-#define XML_MAX (160 * 1024)
 static SceUID hooks[7] = {-1, -1, -1, -1, -1, -1, -1};
 static tai_hook_ref_t refs[7];
 enum { LOAD, XML, GET, SET, INFO, TEXT, INIT };
 static char *memory;
+static SceUID block = -1;
+static int block_size;
 static bool same(const char *a, const char *b) { return a && !sceClibStrcmp(a, b); }
 
-static int order_thread(SceSize n, void *arg) { // SQLite wants more stack than Settings gives
-	(void)n; (void)arg;
-	void *base = 0;
-	SceUID block = sceKernelAllocMemBlock("rtlivearea_order", SCE_KERNEL_MEMBLOCK_TYPE_USER_RW, ORDER_MEMORY + 64 * 1024, NULL);
-	if (block < 0 || sceKernelGetMemBlockBase(block, &base) < 0) { page_error = E_FAILED; page_code = block; return sceKernelExitThread(0); }
-	Places *was = (Places *)((char *)base + ORDER_MEMORY), *now = was + 1;
-	_Static_assert(sizeof(Places) * 2 <= 64 * 1024, "more memory");
-	Report r = {0};
-	sqlite3 *db = 0;
-	Sum s;
-	page_error = E_SQL;
-	if ((page_code = sql_ready())) return sceKernelExitThread(0);
-	if ((page_code = sql_open(WORK_PATH, &db))) { if (db) sqlite3_close(db); return sceKernelExitThread(0); }
-	if (read_file(PLACES_PATH, was, sizeof *was) < 8 || was->magic != PLACES_MAGIC || was->count > PLACES_MAX) was->count = 0;
-	bool ok = order_apply(db, &page_config, was, now, &r, base);
-	int closed = sqlite3_close(db);
-	log_line("order: %s, hidden %d, back %d, moved %d, no room for %d, changed %d\n", ok ? "ready" : r.why, r.hidden, r.back, r.moved, r.left, r.changed);
-	page_error = !ok || closed ? E_ORDER : !r.changed ? E_NOTHING : E_WRITE;
-	if (!ok || closed || !r.changed) return sceKernelExitThread(0);
-	sceIoRemove(NEW_PATH);
-	if (sceIoRename(WORK_PATH, NEW_PATH) >= 0 && sum_of(NEW_PATH, &s) && write_file(NEW_PLACES, now, 8 + (int)(now->count * sizeof(Place))) && write_file(GO_PATH, &s, sizeof s)) page_error = -1;
-	return sceKernelExitThread(0);
-}
 static int apply(void) {
-	char ok = 0;
+	Answer a;
+	bool heard = false;
 	page_error = E_NO_SHELL;
 	page_code = 0;
 	sceIoRemove(COPIED_PATH);
 	sceIoRemove(GO_PATH);
 	if (!write_file(ASK_PATH, "", 0)) { page_error = E_WRITE; return -1; }
-	for (int i = 0; i < 100 && read_file(COPIED_PATH, &ok, 1) != 1; i++) sceKernelDelayThread(100 * 1000);
+	for (int i = 0; i < 300 && !(heard = read_file(COPIED_PATH, &a, sizeof a) == sizeof a); i++) sceKernelDelayThread(100 * 1000);
 	sceIoRemove(ASK_PATH);
 	sceIoRemove(COPIED_PATH);
-	if (!ok) return -1;
-	if (ok != '1') { page_error = E_COPY; return -1; }
-	SceUID t = sceKernelCreateThread("rtlivearea_order", order_thread, 0x10000100, 0x40000, 0, 0, NULL);
-	if (t < 0 || sceKernelStartThread(t, 0, NULL) < 0) { page_error = E_FAILED; page_code = t; return -1; }
-	sceKernelWaitThreadEnd(t, NULL, NULL);
-	sceKernelDeleteThread(t);
+	if (!heard) return -1;
+	page_error = a.error;
+	page_code = a.code;
+	if (page_error == E_SQL || page_error == E_FAILED) run_order(); // not there: here, if there is room
 	sceIoRemove(WORK_PATH);
 	if (page_error >= 0) { sceIoRemove(GO_PATH); return -1; }
-	return scePowerRequestColdReset();
+	int r = scePowerRequestColdReset();
+	log_line("restart: %08X\n", (unsigned)r);
+	return 0;
+}
+// Room for the page and our rows, and no more: Settings has little memory, and other plugins that add a page to it
+// take theirs from the same. 128 KB each were too many when two or three of them were on
+static bool take(int want) {
+	want = (want + 0xFFF) & ~0xFFF;
+	if (memory && block_size >= want) return true;
+	if (block >= 0) sceKernelFreeMemBlock(block);
+	void *base = 0;
+	memory = 0;
+	block = sceKernelAllocMemBlock("rtlivearea", SCE_KERNEL_MEMBLOCK_TYPE_USER_RW, want, NULL);
+	if (block >= 0 && sceKernelGetMemBlockBase(block, &base) >= 0) { memory = base; block_size = want; }
+	else log_line("no memory for the page: %d %08X\n", want, (unsigned)block);
+	return memory != 0;
 }
 static int load_xml(void *o, const char *xml, int size, void *more) {
 	const char *at = xml && size > 0 ? page_place(xml, size) : 0;
-	if (at && !memory) {
-		void *base = 0;
-		SceUID id = sceKernelAllocMemBlock("rtlivearea", SCE_KERNEL_MEMBLOCK_TYPE_USER_RW, XML_MAX, NULL);
-		if (id >= 0 && sceKernelGetMemBlockBase(id, &base) >= 0) memory = base;
-	}
-	if (at && memory && size < XML_MAX) {
+	if (at) {
 		static char text[APPS_MAX * 72];
-		int n = read_file(APPS_PATH, text, sizeof text), v = 1;
+		int n = read_file(APPS_PATH, text, sizeof text);
 		page_apps(text, n > 0 ? n : 0);
 		n = read_file(CONFIG_PATH, text, sizeof text);
 		config_parse(&page_config, text, n > 0 ? n : 0);
+		int v = 1;
 		if (sceRegMgrGetKeyInt("/CONFIG/SYSTEM", "language", &v) >= 0) page_language = v;
-		int head = (int)(at - xml), rows = page_rows(memory + head, XML_MAX - size);
+		int head = (int)(at - xml), room = 4 * 1024 + app_count * 512, rows = take(size + room) ? page_rows(memory + head, room) : 0;
+		log_line("page: %d %08X\n", size, (unsigned)rows);
 		if (rows) {
 			sceClibMemcpy(memory, xml, head);
 			sceClibMemcpy(memory + head + rows, at, size - head);

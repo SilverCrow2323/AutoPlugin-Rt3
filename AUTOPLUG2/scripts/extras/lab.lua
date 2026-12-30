@@ -18,7 +18,7 @@ local PLACES = { "ur0:tai/", "ur0:data/", "ux0:data/" }
 local LISTS = { "list.txt", "found.txt" }
 -- In the lists of the app since then, with the DEV mark: here only what is newer than this.
 -- RtLiveArea has been withdrawn, until there is one that works
-local MOVED = { rtexplorer = 2, ["settings-deploy"] = 5, rtlivearea = 2, ["codi-on-vita"] = 17,
+local MOVED = { rtexplorer = 4, ["settings-deploy"] = 7, rtlivearea = 2, ["codi-on-vita"] = 17,
 	["found-emheal-vitacompanion-nosleep-off"] = 1, ["found-nas-t-vitadbg"] = 1, ["found-nexarea-official-areaplay"] = 1 }
 local function url_of(name)
 	if name:sub(1,8) == "https://" then return name end

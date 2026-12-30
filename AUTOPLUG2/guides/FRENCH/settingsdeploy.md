@@ -9,6 +9,7 @@ Une page dans les Paramètres de la Vita pour préparer la console, juste sous c
 - Active *Je sais ce que je fais* : avant, les outils sont gris
 - **Applications** et **plugins conseillés** : coche-les, AutoPlugin les télécharge, les vérifie et les installe
 - **Outils** : SD2Vita sur grw0:, batterie, limite de volume, mode démo, formatage
+- **Terminer la session**, la dernière entrée des Paramètres : veille, redémarrer, éteindre, éteindre l'écran, fermer les applications ouvertes
 
 ## 2.0 beta
 

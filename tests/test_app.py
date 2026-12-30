@@ -496,6 +496,16 @@ class Themes(Base):
         for l in ('ITALIAN','KOREAN'):
             v=self.app(lang=l)
             for h in homes: self.assertNotIn('RT_HOME',v.g.home_name(h))
+class Choices(Base):
+    def test_x_opens_them_all_and_sides_step(self):
+        v=self.app(lang='ITALIAN'); v.lua.execute('POP={} local p=popup_menu popup_menu=function(t,i,b,o) POP[#POP+1]={t=t,n=#i,at=o and o.at} return p(t,i,b,o) end')
+        size=v.g.ui.size; v.play('menu_settings()',['','down','','accept','','','down','','accept','','','cancel','cancel']); self.assertEqual(len(v.g.POP),1); self.assertEqual(v.g.POP[1].n,5); self.assertNotEqual(v.g.ui.size,size)
+        now=v.g.ui.size; v.play('menu_settings()',['','down','','accept','','','down','','cancel','','','cancel','cancel']); self.assertEqual(v.g.ui.size,now); v.play('menu_settings()',['','down','','right','','cancel']); self.assertNotEqual(v.g.ui.size,now); self.assertEqual(len(v.g.POP),2)
+        v.play('menu_settings()',['','down','','down','','down','','accept','']+['down','']*4+['accept','','','cancel']); self.assertEqual(v.g.ui.theme,'neon'); self.assertEqual(v.g.POP[3].n,9)
+    def test_buttons_keep_an_exchange(self):
+        v=self.app()
+        for a in ('accept','cancel','triangle','square'):
+            for b in list(v.g.input.choices(a).values()): v.g.input.give(a,b); self.assertEqual(v.g.input.button(a),b); self.assertEqual(len({v.g.input.button(x) for x in ('accept','cancel','triangle','square')}),4)
 class Heads(Base):
     def test_no_letter_that_the_font_lacks(self):
         bad=[]
@@ -610,10 +620,19 @@ class Look(Base):
         for th in ('rt','classic','ap2','mega','neon','phosphor','wires','wave','sakura'):
             v=self.app(); v.lua.execute(f'INI["LOOK/theme"]="{th}" INI["LOOK/size"]="120"'); self.assertEqual(v.start(['','accept','down','up','right','left']),'open'); self.assertEqual(v.g.ui.theme,th)
         v=self.app(); v.play('menu_settings()',['r','down','down','accept','down','accept','cancel']); self.assertTrue(any(k.startswith('LOOK') for k in v.g.INI))
+    INTROS='rips','burst','term','puzzle','tube','warp'
     def test_intro(self):
-        v=self.app(); v.lua.execute('INI["LOOK/intro"]="1" pc=pcall pcall=function(...) local r={pc(...)} if not r[1] and not tostring(r[2]):find("End") then BAD=tostring(r[2]) end return unpack(r) end')
-        v.play('dofile("scripts/intro.lua")',['']*400); self.assertEqual(len(v.keys),400-341); v.play('dofile("scripts/intro.lua")',['','','accept','x','x']); self.assertEqual(v.keys,['x','x'])
-        self.assertEqual(v.start(['']*360),'open'); self.assertIsNone(v.g.BAD)
+        catch='INI["LOOK/intro"]="1" pc=pcall pcall=function(...) local r={pc(...)} if not r[1] and not tostring(r[2]):find("End") then BAD=tostring(r[2]) end return unpack(r) end'
+        for n in self.INTROS:
+            v=self.app(); v.lua.execute(catch); one=f'INTRO_ONLY="{n}" dofile("scripts/intro.lua")'
+            v.play(one,['']*400); self.assertTrue(40<=len(v.keys)<=230,(n,len(v.keys))); self.assertIsNone(v.g.INTRO_ONLY)
+            for at in (3,60,150): v.play(one,['']*at+['accept','x','x']); self.assertEqual(v.keys,['x','x'],(n,at))
+            v.lua.execute(f'INI["LOOK/intros"]="{n}"'); self.assertEqual(v.start(['']*360),'open'); self.assertIsNone(v.g.BAD); self.assertEqual(v.lua.eval('INI["LOOK/introlast"]'),n)
+    def test_intro_changes(self):
+        v=self.app(); last=lambda:v.lua.eval('INI["LOOK/introlast"]'); go=lambda:(v.play('local t=os.time os.time=function() N=(N or 7)*31%99991 return N end dofile("scripts/intro.lua") os.time=t',['','accept','']),last())[1]
+        seen=[go() for _ in range(60)]; self.assertEqual(set(seen),set(self.INTROS)); self.assertTrue(all(a!=b for a,b in zip(seen,seen[1:])))
+        v.lua.execute('INI["LOOK/intros"]="term,tube"'); self.assertEqual({go() for _ in range(12)},{'term','tube'})
+        v.lua.execute('INI["LOOK/intros"]="gone"'); self.assertIn(go(),self.INTROS)
     def test_zeppelin(self):
         v=self.app('*KERNEL\nur0:tai/taizeppelin.skprx\nur0:tai/mine.skprx\n\n*main\nur0:tai/henkaku.suprx\n\n*NPXS10015\nur0:tai/henkaku.suprx\n\n*NPXS10016\nur0:tai/henkaku.suprx\n')
         v.write('ur0:tai/zeppelin/boot.txt','ZEPPELIN 1\n> 1 K ur0:tai/a.skprx\n= 1 40010A01 00000000\n> 2 K ur0:tai/b.skprx\n= 2 80010002 00000000\n- 0 U ur0:tai/c.suprx\n'); v.write('ur0:tai/zeppelin/boot.1.txt','ZEPPELIN 1\n> 1 K ur0:tai/mine.skprx\n')

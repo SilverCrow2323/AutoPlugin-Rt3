@@ -1,17 +1,13 @@
-// Sony's SQLite, in the Settings app: its own way to the files only reads, so there is one here that writes too, as in
-// PS Vita Recovery Menu (MIT). It is for our copy alone: nobody else has it open, and a copy can be thrown away.
+// SQLite for order.suprx: its way to the files, and its memory. The file is a copy that nobody else has open.
 #include <psp2/io/fcntl.h>
 #include <psp2/io/stat.h>
 #include <psp2/kernel/clib.h>
 #include <psp2/kernel/processmgr.h>
 #include <psp2/kernel/sysmem.h>
 #include <psp2/kernel/threadmgr.h>
-#include <psp2/sqlite.h>
-#include <psp2/sysmodule.h>
 #include "rla.h"
 #include "sql.h"
 #define WAY "rtla"
-#define HEAP (2 * 1024 * 1024)
 
 typedef struct { sqlite3_file base; SceUID fd; } File;
 static SceUID fd_of(sqlite3_file *f) { return ((File *)f)->fd; }
@@ -63,37 +59,33 @@ static int v_sleep(sqlite3_vfs *v, int us) { (void)v; sceKernelDelayThread(us); 
 static int v_time(sqlite3_vfs *v, double *out) { (void)v; *out = 2461000.5; return SQLITE_OK; } // not used for anything
 static int v_error(sqlite3_vfs *v, int n, char *out) { (void)v; if (n > 0) out[0] = 0; return 0; }
 
-static SceClibMspace heap;
-static void *take(int n) { return sceClibMspaceMalloc(heap, n); }
-static void *again(void *p, int n) { return sceClibMspaceRealloc(heap, p, n); }
-static void give(void *p) { sceClibMspaceFree(heap, p); }
-
+static SceUID heap = -1;
+static sqlite3_vfs way = {.iVersion = 1, .szOsFile = sizeof(File), .mxPathname = 256, .zName = WAY, .xOpen = v_open, .xDelete = v_delete, .xAccess = v_access, .xFullPathname = v_path,
+	.xRandomness = v_random, .xSleep = v_sleep, .xCurrentTime = v_time, .xGetLastError = v_error};
+#ifdef __vita__
+int sqlite3_os_init(void) { return sqlite3_vfs_register(&way, 1); } // built for no system: this way is the only one, and it is wanted while SQLite starts
+int sqlite3_os_end(void) { return SQLITE_OK; }
+#endif
 int sql_ready(void) {
-	static bool ready;
-	if (ready) return 0;
-	if (!heap) {
-		void *base = 0;
-		SceUID id = sceKernelAllocMemBlock("rtlivearea_sql", SCE_KERNEL_MEMBLOCK_TYPE_USER_RW, HEAP, NULL);
-		if (id < 0) return id;
-		sceKernelGetMemBlockBase(id, &base);
-		heap = sceClibMspaceCreate(base, HEAP);
-		if (!heap) return -1;
-	}
-	if (sceSysmoduleIsLoaded(SCE_SYSMODULE_SQLITE) != 0) {
-		int r = sceSysmoduleLoadModule(SCE_SYSMODULE_SQLITE);
-		if (r < 0) return r;
-	}
-	static SceSqliteMallocMethods memory = {take, again, give};
-	sceSqliteConfigMallocMethods(&memory); // before anything else. When Settings has done it already, its own memory is as good
-	static sqlite3_vfs way = {.iVersion = 1, .szOsFile = sizeof(File), .mxPathname = 256, .zName = WAY, .xOpen = v_open, .xDelete = v_delete, .xAccess = v_access, .xFullPathname = v_path,
-		.xRandomness = v_random, .xSleep = v_sleep, .xCurrentTime = v_time, .xGetLastError = v_error};
-	int r = sqlite3_vfs_register(&way, 0);
-	if (r) return r;
-	ready = true;
-	return 0;
+	void *base = 0;
+	int size = 1536 * 1024;
+	for (; size >= 512 * 1024; size -= 256 * 1024) if ((heap = sceKernelAllocMemBlock("rtlivearea_sql", SCE_KERNEL_MEMBLOCK_TYPE_USER_RW, size, NULL)) >= 0) break;
+	if (heap < 0) return heap;
+	int r = sceKernelGetMemBlockBase(heap, &base);
+	if (r < 0) return r;
+#ifdef __vita__
+	if ((r = sqlite3_config(SQLITE_CONFIG_HEAP, base, size, 64))) return r;
+#endif
+	if ((r = sqlite3_initialize())) return r;
+	return sqlite3_vfs_find(WAY) ? 0 : sqlite3_vfs_register(&way, 1);
+}
+void sql_end(void) {
+	sqlite3_shutdown();
+	if (heap >= 0) sceKernelFreeMemBlock(heap);
+	heap = -1;
 }
 int sql_open(const char *path, sqlite3 **db) {
 	int r = sqlite3_open_v2(path, db, SQLITE_OPEN_READWRITE, WAY);
-	if (r == SQLITE_OK) r = sqlite3_exec(*db, "PRAGMA journal_mode=MEMORY; PRAGMA temp_store=MEMORY;", 0, 0, 0);
+	if (r == SQLITE_OK) r = sqlite3_exec(*db, "PRAGMA journal_mode=MEMORY; PRAGMA temp_store=MEMORY; PRAGMA cache_size=64;", 0, 0, 0);
 	return r;
 }

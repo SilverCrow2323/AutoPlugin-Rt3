@@ -792,7 +792,7 @@ local ROW_ICON = {
 	RT_VIEW = "store", RT_APPS_PLUGINS = "box", MENU_PSVITA_CHECK_ONLINE_PLUGINS = "refresh", UNINSTALLP_TITLE = "list", RT_H_CHECK = "warning", RT_PF = "stack", RT_H_CONFIG = "file",
 	RT_APPS = "tiles", RT_AM = "games", RT_AM_NOTHING = "eye", RT_PSP = "psp", RT_PBP = "install", RT_ADR = "disc",
 	RT_TK_SAVES = "trophy", RT_CARE = "wrench", RT_S_SCREEN = "sun", RT_S_START = "start", RT_QUICKMENU = "quickmenu", RT_TF = "note", RT_TK_SPEED = "speed", RT_ZK_REPORT = "recovery", RT_TK_LOGS = "log", RT_KNOW = "guide",
-	MENU_SETTINGS_CHANGE_LANGUAGE = "language", RT_SET_SIZE = "size", MENU_SETTINGS_CHANGE_FONT = "font", RT_SET_THEME = "look", RT_SET_HOME = "home", RT_SET_WAVE = "wave", RT_SFX = "sound", RT_SET_INTRO = "eye",
+	MENU_SETTINGS_CHANGE_LANGUAGE = "language", RT_SET_SIZE = "size", MENU_SETTINGS_CHANGE_FONT = "font", RT_SET_THEME = "look", RT_SET_HOME = "home", RT_SET_WAVE = "wave", RT_SFX = "sound", RT_SET_INTRO = "start",
 	RT_H_UPDATES = "refresh", RT_H_MORE = "options", RT_NEWS = "news", RT_RP = "bug", RT_CR = "people", RT_NOTES = "note", RT_DV = "vita", RT_DV_FILTER = "sort", RT_DV_MODEL = "psp", RT_QP = "rocket",
 	RT_W_PLUGINS = "vita", RT_W_APPS = "tiles", RT_UP_CHANGE = "news", RT_SET_LAB = "flask", RT_SET_OLD = "log", RT_SET_FIX = "wrench", RT_SET_WARNING = "warning", MENU_SETTINGS_LANG_ONLINE = "language", RT_ALL = "install", RT_SET_CACHE = "trash",
 	RT_CARE_STATE = "battery", RT_CARE_JUNK = "trash", RT_CLEAN = "broom", RT_CARE_GUARDS = "shield", RT_CARE_ALL = "check", RT_CARE_G_WHAT = "guide", RT_CARE_G_NONE = "check", RT_CF_NONE = "check", RT_CK_OK = "check", RT_CK_LAUNCHER = "home",
@@ -911,6 +911,20 @@ end
 local ROW = 47
 -- opts: right (what the header says at its right), sel (the row to start from)
 -- of a row: square = { word, funct } the square button, say = what is wrong with it, in red in the place of desc
+-- An option with several choices: left and right take the next one, X opens a window with all of them (ui.pick)
+-- names: what each is called, at: the one in use, pick(i): takes one, tints: a colour or two beside each
+function ui.several(it, names, at, pick, tints)
+	it.names, it.at, it.pick, it.tints = names, at, pick, tints
+	it.value = it.value or names[at]
+	it.step = function (way) pick((at-1+way) % #names + 1) end
+	return it
+end
+function ui.pick(it, behind)
+	if not it.names then it.step(1) return end
+	local n = popup_menu(it.text,it.names,behind,{ at = it.at, tints = it.tints })
+	if n and n != it.at then it.pick(n) end
+end
+
 function ui.menu(title, items, opts)
 	opts = opts or {}
 	local build = type(items) == "function" and items or function () return items end
@@ -1008,7 +1022,7 @@ function ui.menu(title, items, opts)
 		panel()
 		local it = list[scroll.sel]
 		local keys = { {scancel,T("STRING_BACK")} }
-		if it and (it.funct or it.step) then keys[2] = {saccept,it.key or (it.step or it.on != nil) and T("RT_CHANGE") or T("RT_OPEN")} end
+		if it and (it.funct or it.step) then keys[2] = {saccept,it.key or it.names and T("RT_CHOOSE") or (it.step or it.on != nil) and T("RT_CHANGE") or T("RT_OPEN")} end
 		if it and it.square then keys[#keys+1] = {__SQUARE,it.square[1]} end
 		if opts.triangle then keys[#keys+1] = {__TRIANGLE,opts.triangle[1]} end	-- for the whole page
 		ui.footer(keys,opts.start != nil)
@@ -1043,7 +1057,7 @@ function ui.menu(title, items, opts)
 		end
 		if ui.cancel() then return end
 		if buttons.accept and list[scroll.sel] and list[scroll.sel].step then
-			list[scroll.sel].step(1)
+			ui.pick(list[scroll.sel],paint)
 			list = build()
 		elseif buttons.accept and list[scroll.sel] and list[scroll.sel].funct then
 			local it = list[scroll.sel]

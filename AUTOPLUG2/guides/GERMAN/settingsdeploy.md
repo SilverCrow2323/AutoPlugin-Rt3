@@ -9,6 +9,7 @@ Eine Seite in den Einstellungen der Vita zum Vorbereiten der Konsole, direkt unt
 - *Ich weiß, was ich tue* einschalten: Vorher sind die Werkzeuge grau
 - **Apps** und **empfohlene Plugins**: ankreuzen, AutoPlugin lädt, prüft und installiert sie
 - **Werkzeuge**: SD2Vita auf grw0:, Akku, Lautstärkelimit, Demo-Modus, Formatieren
+- **Sitzung beenden**, der letzte Eintrag der Einstellungen: Standby, Neustart, Ausschalten, Bildschirm aus, offene Anwendungen schließen
 
 ## 2.0 beta
 

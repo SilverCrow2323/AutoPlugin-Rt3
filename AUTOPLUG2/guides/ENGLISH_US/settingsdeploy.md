@@ -9,6 +9,7 @@ A page in the Vita's Settings to prepare the console, right below HENkaku's sett
 - Turn on *I know what I'm doing*: until then the tools are grey
 - **Applications** and **Recommended Plugins**: tick them, AutoPlugin downloads, checks and installs them
 - **Tools**: SD2Vita on grw0:, battery, volume limit, demo mode, formatting
+- **End Session**, the last entry of Settings: standby, restart, turn off, screen off, close the open applications
 
 ## 2.0 beta
 

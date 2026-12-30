@@ -1,7 +1,7 @@
 """The built plugin on an emulated ARM: run_arm.py settingsdeploy.suprx vd.suprx. Needs unicorn."""
 import re,struct,sys,zlib
 from unicorn import *; from unicorn.arm_const import *
-N={0x3c634f:'uri',0x34efd876:'write',0xc70b8886:'close',0x14e9dbd7:'cpy',0x2dcc4afa:'load',0x632980d7:'set',0x6c60ac61:'open',0x8cba03d5:'fmt',0x9670d39f:'mkdir',0xa2fb4d9d:'cmp',0xbca5b623:'stat',0xe20ed0f3:'remove',0xe265498b:'str',0x36585daf:'info',0x442d852:'reset',0x16ddf3dc:'reg',0x41fe8a37:'product',0xb8ef5818:'base',0xb9d5ebde:'alloc',0x3c8be31f:'idu',0xddfc4eee:'dolce',0x1c30e799:'unhook',0x535225a:'hookat',0x53636e5d:'hook',0xa5899384:'module',0x9890a8d3:'kernel',0x5e70b914:'vdk',0x8f1a3a59:'enable',0xa1173889:'disable'}
+N={0x3c634f:'uri',0x2b7c7cf4:'off',0xac32c9cc:'suspend',0x160eb506:'screen',0x3ef143bf:'closeapps',0xa91e15ee:'close',0x34efd876:'write',0xc70b8886:'close',0x14e9dbd7:'cpy',0x2dcc4afa:'load',0x632980d7:'set',0x6c60ac61:'open',0x8cba03d5:'fmt',0x9670d39f:'mkdir',0xa2fb4d9d:'cmp',0xbca5b623:'stat',0xe20ed0f3:'remove',0xe265498b:'str',0x36585daf:'info',0x442d852:'reset',0x16ddf3dc:'reg',0x41fe8a37:'product',0xb8ef5818:'base',0xb9d5ebde:'alloc',0x3c8be31f:'idu',0xddfc4eee:'dolce',0x1c30e799:'unhook',0x535225a:'hookat',0x53636e5d:'hook',0xa5899384:'module',0x9890a8d3:'kernel',0x5e70b914:'vdk',0x8f1a3a59:'enable',0xa1173889:'disable'}
 R=(UC_ARM_REG_R0,UC_ARM_REG_R1,UC_ARM_REG_R2,UC_ARM_REG_R3)
 class Vita:
     def __init__(s,main,helper,loader=0):
@@ -46,7 +46,7 @@ class Vita:
         elif k=='base': u.mem_write(r[1],struct.pack('<I',s.block))
         elif k=='hook': # (ref, args): module, library, function, ours
             lib,fn,ours=struct.unpack('<4I',bytes(u.mem_read(r[1],16)))[1:] if 0 else struct.unpack('<5I',bytes(u.mem_read(r[1],20)))[2:5]; s.hooks[fn]=ours; ref=s.new(struct.pack('<5I',0,0,0xF0000000,0,0)); u.mem_write(r[0],struct.pack('<I',ref)); v=len(s.hooks)
-        elif k in('reset','idu','product'): s.log.append(k)
+        elif k in('reset','idu','product','off','suspend','screen','closeapps'): s.log.append(k)
         elif k=='kernel': # Settings cannot see into ux0:app, the kernel can
             p=s.text(r[0]); s.log.append(('kernel',p.split('/')[-1])); assert p.startswith('ur0:data/settingsdeploy/'); v=s.loader
         elif k in('enable','disable'): s.log.append((k,r[0]))
@@ -64,7 +64,7 @@ def ready(**k):
     f=v.new(bytes(44));  v.call(v.hooks[0xF5354FEF],v.new(struct.pack('<2I',0,v.z('system_settings_plugin'))),0,f); v.button=struct.unpack('<I',v.u.mem_read(f+24,4))[0]; assert v.button; v.made=struct.unpack('<I',v.u.mem_read(f+20,4))[0]; assert v.made
     v.press=lambda i:(v.log.clear(),v.call(v.button,v.z('sdpl_b_'+i),0,0))[1]; v.put=lambda n,x:v.call(v.hooks[0xD72EA399],v.z('/CONFIG/SDPL'),v.z(n),x); return v
 if __name__=='__main__':
-    v=ready(); x=b'<system_settings plugin="system_settings_plugin"><setting_list id="s"><link id="a"/></setting_list></system_settings>'; assert v.call(v.hooks[0x19FE55A8],0,v.new(x),len(x),0) is not None; page=bytes(v.u.mem_read(v.block,20000)); assert page.startswith(x[:60]) and b'sdpl_l_main' in page
+    v=ready(); x=b'<system_settings plugin="system_settings_plugin"><setting_list id="s"><link id="a"/></setting_list></system_settings>'; assert v.call(v.hooks[0x19FE55A8],0,v.new(x),len(x),0) is not None; page=bytes(v.u.mem_read(v.block,20000)); assert page.startswith(x[:60]) and b'sdpl_l_main' in page; import xml.etree.ElementTree as X; end=page.index(b'</system_settings>')+18; assert [e.get('id') for e in X.fromstring(page[:end])[0]]==['a','sdpl_l_main','sdpl_l_power']
     # a button of Paf, as far as we look at it: a table of its functions, two of which say what it is
     yes=v.new(struct.pack('<2I',0xE3A00001,0xE12FFF1E)); no=v.new(struct.pack('<2I',0xE3A00000,0xE12FFF1E))
     def widget(kind): t=v.new(bytes(0x64)+struct.pack('<2I',kind,no)); return v.new(struct.pack('<I',t))
@@ -82,4 +82,5 @@ if __name__=='__main__':
     v.log.clear(); v.put('armed',0); assert [c[0] for c in v.log]==['disable']*2; assert v.press('battery')<0 and not v.log
     v.put('armed',1); assert v.press('apps')==0 and v.log==[('uri','psgm:play?titleid=RTAP00001')] and v.files['ur0:data/settingsdeploy/want.txt'].startswith(b'app VITASHELL\napp NEOVITADB\n'); v.put('p_fdfix',0); assert v.press('plugs')==0 and v.files['ur0:data/settingsdeploy/want.txt'].count(b'plugin ')==4
     b=ready(loader=0x8002D013); b.put('armed',1); assert b.press('engine')==0; b=ready(loader=0x90010007); b.put('armed',1); assert b.press('battery')<0 and len(b.log)==1
+    for i,k in(('off','off'),('suspend','suspend'),('screen','screen'),('close','closeapps')): assert v.press(i)==0 and v.log==[k],(i,v.log)
     assert v.press('zzz')==0 and not v.log; print('all right')

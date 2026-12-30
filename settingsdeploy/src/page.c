@@ -77,8 +77,16 @@ static const Row ROWS[] = {
 	{BUTTON, "product", {"Turn Manufacturing Mode Off", "Disattiva la modalità produzione"}, {"For consoles left in it by a repair. Restart afterwards.", "Per console rimaste così dopo una riparazione. Poi riavvia."}, DO_PRODUCT},
 	{BUTTON, "engine", {"Test: start our engine", "Prova: avvia il nostro motore"}, {"Changes nothing. A dark screen with some lines, Circle closes it. Once for each start.", "Non modifica nulla. Uno schermo scuro con alcune righe, Cerchio chiude. Una volta per accensione."}, DO_ENGINE},
 	{END, 0, NONE, NONE, 0},
-	{BUTTON, "reboot", {"Restart the Console", "Riavvia il dispositivo"}, NONE, DO_REBOOT},
 	{LABEL, "about", SAME("Settings Deploy " VERSION " - SPDW Factory"), NONE, 0},
+	{END, 0, NONE, NONE, 0},
+	// the second page, the last entry of Settings
+	{LIST, "power", {"End Session", "Termina sessione"}, NONE, 0},
+	{LABEL, "w0", {"Save your game first: what is open is closed.", "Prima salva la partita: ciò che è aperto si chiude."}, NONE, 0},
+	{BUTTON, "suspend", {"Standby", "Standby"}, {"The console sleeps, and what is open stays there.", "La console dorme, e ciò che è aperto resta lì."}, DO_SUSPEND},
+	{BUTTON, "reboot", {"Restart", "Riavvia"}, {"Plugins are loaded again.", "I plugin vengono caricati di nuovo."}, DO_REBOOT},
+	{BUTTON, "off", {"Turn Off", "Spegni"}, {"Really off, not in standby.", "Spenta davvero, non in standby."}, DO_OFF},
+	{BUTTON, "screen", {"Turn Off the Screen Only", "Spegni solo lo schermo"}, {"Music and downloads go on. A button turns it on again.", "Musica e download continuano. Un tasto lo riaccende."}, DO_SCREEN},
+	{BUTTON, "close", {"Close the Open Applications", "Chiudi le applicazioni aperte"}, {"Games and apps, without asking. What is not saved is lost.", "Giochi e app, senza chiedere. Quello che non è salvato si perde."}, DO_CLOSE},
 	{END, 0, NONE, NONE, 0},
 };
 #define ROW_COUNT ((int)(sizeof ROWS / sizeof *ROWS))
@@ -86,6 +94,7 @@ static const Row ROWS[] = {
 static int len(const char *s) { int n = 0; while (s[n]) n++; return n; }
 static const char *after(const char *s, const char *start) { while (*start) if (*s++ != *start++) return 0; return s; }
 static bool eq(const char *a, const char *b) { a = after(a, b); return a && !*a; }
+static int second(void) { int i = 0; while (i < ROW_COUNT && !(ROWS[i].kind == LIST && eq(ROWS[i].id, "power"))) i++; return i; } // where the second page starts
 
 int *value_of(const char *name) {
 	for (int i = 0; name && i < V_COUNT; i++) if (eq(name, KEYS[i])) return &values[i];
@@ -99,7 +108,7 @@ int press_of(const char *id) {
 // What a row waits for: the switch at the top for those that can change the console, one more for the two that install a firmware
 int row_switch(const char *id) {
 	const char *b = id ? after(id, "sdpl_b_") : 0, *l = id ? after(id, "sdpl_l_") : 0;
-	if (b && (eq(b, "why") || eq(b, "credits") || eq(b, "files") || eq(b, "reboot") || // these change nothing
+	if (b && (eq(b, "why") || eq(b, "credits") || eq(b, "files") || press_of(id) >= DO_SUSPEND || // these change nothing
 		 press_of(id) == DO_NOTHING)) return -1;
 	if (b) return eq(b, "quick") ? V_ACCEPT : eq(b, "install") ? V_ACCEPT2 : V_ARMED;
 	return l && (eq(l, "fw") || eq(l, "apps") || eq(l, "plugs") || eq(l, "tools")) ? V_ARMED : -1;
@@ -128,10 +137,10 @@ static void put_row(Out *o, int i, const char *what) {
 	char n[4] = {(char)('0' + i / 100), (char)('0' + i / 10 % 10), (char)('0' + i % 10), 0};
 	put(o, what); put(o, n);
 }
-int page_rows(char *out, int size) {
+static int rows(char *out, int size, int from, int to) {
 	Out o = {out, 0, size, false};
 	int open[8], depth = 0;
-	for (int i = 0; i < ROW_COUNT; i++) {
+	for (int i = from; i < to; i++) {
 		const Row *r = &ROWS[i];
 		static const char *const TAG[] = {"<setting_list id=\"sdpl_l_", "", "<button id=\"sdpl_b_", "<label id=\"sdpl_x_", "<list id=\"", "<list_item id=\"", "<toggle_switch id=\""};
 		if (r->kind == END) { depth--; put(&o, open[depth] == LIST ? "</setting_list>" : "</list>"); continue; }
@@ -139,7 +148,7 @@ int page_rows(char *out, int size) {
 		if (r->kind <= LABEL) put(&o, r->id); else put_row(&o, i, "sdpl_r_");
 		put(&o, "\" title=\""); put_row(&o, i, "sdpl_t_"); put(&o, "\"");
 		if (r->kind == ITEM) { char v[2] = {(char)('0' + r->value), 0}; put(&o, " value=\""); put(&o, v); put(&o, "\"/>"); continue; }
-		if (r->kind != LABEL) put(&o, r->kind == BUTTON ? " icon=\"tex_format\"" : r->kind == SWITCH ? " icon=\"tex_system\"" : " icon=\"tex_spanner\"");
+		if (r->kind != LABEL) put(&o, r->kind == LIST && i == second() ? " icon=\"tex_power_save\"" : r->kind == BUTTON ? i > second() ? " icon=\"tex_power_save\"" : " icon=\"tex_format\"" : r->kind == SWITCH ? " icon=\"tex_system\"" : " icon=\"tex_spanner\"");
 		if (r->hint[0]) { put(&o, " hint=\""); put_row(&o, i, "sdpl_h_"); put(&o, "\""); }
 		if (r->kind == CHOICE || r->kind == SWITCH) { put(&o, " key=\"" CATEGORY "/"); put(&o, r->id); put(&o, "\""); }
 		if (r->kind == BUTTON) {
@@ -150,11 +159,14 @@ int page_rows(char *out, int size) {
 	}
 	return o.full || depth ? 0 : o.n;
 }
+int page_rows(char *out, int size) { return rows(out, size, 0, second()); }
+int page_power(char *out, int size) { return rows(out, size, second(), ROW_COUNT); }
 
 // The name of the page in the languages of the Vita, by Sony's numbers
 static const char *const NAME[20] = {"本体セットアップ", "Settings Deploy", "Préparer la console", "Preparar la consola", "Konsole einrichten", "Prepara la console", "Console instellen",
 	"Preparar a consola", "Подготовка консоли", "본체 설정 도구", "主機部署", "主机部署", "Konsolin käyttöönotto", "Förbered konsolen", "Klargør konsollen", "Klargjør konsollen", "Przygotuj konsolę",
 	"Preparar o console", "Settings Deploy", "Konsolu hazırla"};
+static const char *const POWER[20] = {"セッションを終了", "End Session", "Terminer la session", "Terminar sesión", "Sitzung beenden", "Termina sessione", "Sessie beëindigen", "Terminar sessão", "Завершить сеанс", "세션 종료", "結束工作階段", "结束会话", "Lopeta istunto", "Avsluta sessionen", "Afslut session", "Avslutt økten", "Zakończ sesję", "Encerrar sessão", "End Session", "Oturumu kapat"};
 int page_error, page_code; // why the last button did nothing, and the number the console gave
 const char *page_text(const char *id) {
 	static const char *const ERRORS[][2] = {
@@ -189,6 +201,7 @@ const char *page_text(const char *id) {
 	int n = 0;
 	for (int k = 2; k < 5; k++) { if (id[k] < '0' || id[k] > '9') return 0; n = n * 10 + id[k] - '0'; }
 	if (id[5] || n >= ROW_COUNT || ROWS[n].kind == END) return 0;
+	if (id[0] == 't' && n == second()) return POWER[page_language >= 0 && page_language < 20 ? page_language : 1];
 	return id[0] == 't' ? ROWS[n].title[l] : ROWS[n].hint[l];
 }
 
@@ -201,11 +214,7 @@ static const char *seek(const char *s, const char *end, const char *what) {
 	}
 	return 0;
 }
-const char *page_place(const char *xml, int size) {
-	const char *end = xml + size, *p = seek(xml, end, "<setting_list"), *head = seek(xml, end, "plugin=\"system_settings_plugin\"");
-	if (!p || !head || head > p || seek(xml, end, "sdpl_l_main")) return 0;
-	const char *henkaku = seek(p, end, "<link id=\"henkaku_settings\""), *over = henkaku ? seek(henkaku, end, "/>") : 0;
-	if (over) return over + 2; // right below HENkaku's own settings. Without them, last
+static const char *last(const char *p, const char *end) { // where the first page of Settings closes
 	for (int depth = 0;;) {
 		const char *open = seek(p, end, "<setting_list"), *close = seek(p, end, "</setting_list>");
 		if (!close) return 0;
@@ -218,4 +227,16 @@ const char *page_place(const char *xml, int size) {
 			p = close + 15;
 		}
 	}
+}
+const char *page_place(const char *xml, int size) {
+	const char *end = xml + size, *p = seek(xml, end, "<setting_list"), *head = seek(xml, end, "plugin=\"system_settings_plugin\"");
+	if (!p || !head || head > p || seek(xml, end, "sdpl_l_main")) return 0;
+	const char *henkaku = seek(p, end, "<link id=\"henkaku_settings\""), *over = henkaku ? seek(henkaku, end, "/>") : 0;
+	if (over) return over + 2; // right below HENkaku's own settings. Without them, last
+	const char *apps = seek(p, end, "<setting_list id=\"rtla_l_main\"");
+	return apps ? apps : last(p, end); // and always above RtLiveArea's page
+}
+const char *page_power_place(const char *xml, int size) {
+	const char *end = xml + size, *p = seek(xml, end, "<setting_list");
+	return p && !seek(xml, end, "sdpl_l_power") ? last(p, end) : 0;
 }

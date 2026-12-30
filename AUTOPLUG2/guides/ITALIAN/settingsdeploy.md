@@ -9,6 +9,7 @@ Una pagina nelle Impostazioni della Vita per preparare la console, subito sotto 
 - Accendi *So cosa sto facendo*: fino ad allora gli strumenti sono grigi
 - **Applicazioni** e **Plugin consigliati**: spuntali, AutoPlugin li scarica, li controlla e li installa
 - **Strumenti**: SD2Vita su grw0:, batteria, limite del volume, modalità demo, formattazione
+- **Termina sessione**, l'ultima voce delle Impostazioni: standby, riavvia, spegni, spegni lo schermo, chiudi le applicazioni aperte
 
 ## 2.0 beta
 

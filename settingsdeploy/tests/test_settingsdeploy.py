@@ -15,15 +15,22 @@ class Page(unittest.TestCase):
                     if e.get(a): t=s.text(e.get(a),it); s.assertTrue(t,e.get(a)); s.assertLess(len(t.encode()),640); s.assertLess(len(t),62 if a=='title' and e.tag!='label' else 320)
             if e.get('key'): s.assertTrue(e.get('key').startswith('/CONFIG/SDPL/')); s.assertTrue(s.l.value_of(e.get('key').split('/')[-1].encode()))
     def test_entries(s):
-        r=X.fromstring(s.rows()); s.assertEqual(sorted(s.l.press_of(e.get('id').encode()) for e in r.iter('button')),list(range(17))); s.assertEqual([e.tag for e in r][:3],['label','label','label']); s.assertIn('SKGleba',s.text(r[1].get('title'),0)); s.assertTrue(r[3].get('key').endswith('/armed')); s.assertEqual([e.get('value') for e in r.iter('list_item')],list('0123'+'01234'+'765'))
+        r=X.fromstring(s.rows()); s.assertEqual(sorted(s.l.press_of(e.get('id').encode()) for e in r.iter('button')),list(range(16))); s.assertEqual([e.tag for e in r][:3],['label','label','label']); s.assertIn('SKGleba',s.text(r[1].get('title'),0)); s.assertTrue(r[3].get('key').endswith('/armed')); s.assertEqual([e.get('value') for e in r.iter('list_item')],list('0123'+'01234'+'765'))
         s.assertNotIn('VitaDeploy app',s.rows())
+    def test_power(s):
+        b=C.create_string_buffer(3072); n=s.l.page_power(b,3072); s.assertGreater(n,0); r=X.fromstring(b.raw[:n]); s.assertEqual([e.get('id') for e in r.iter('button')],['sdpl_b_suspend','sdpl_b_reboot','sdpl_b_off','sdpl_b_screen','sdpl_b_close'])
+        for e in r.iter():
+            for a in ('title','hint'):
+                for it in (0,1):
+                    if e.get(a): s.assertTrue(s.text(e.get(a),it),e.get(a))
+        s.assertEqual(sorted(s.l.press_of(e.get('id').encode()) for e in r.iter('button')),list(range(16,21))); s.assertTrue(all(s.l.allowed(e.get('id').encode()) for e in r.iter('button'))); s.assertEqual(s.text(r.get('title'),1),'Termina sessione'); s.assertNotIn('sdpl_b_reboot',s.rows())
     def test_wanted(s):
         out=C.create_string_buffer(400); v=C.c_int*17; a=v.in_dll(s.l,'values'); lines=lambda k:(lambda n:out.raw[:n].decode().splitlines())(s.l.page_wanted(k,out,400))
         s.assertEqual([len(lines(k)) for k in (7,12)],[5,5]); s.assertEqual(lines(7)[0],'app VITASHELL'); a[7]=0; a[12]=0; s.assertEqual([len(lines(k)) for k in (7,12)],[4,4]); a[7]=a[12]=1; s.assertEqual(s.l.page_wanted(7,out,20),0)
     def test_grey(s):
         on=lambda n,v: s.l.value_of(n.encode()).__setitem__(0,v); ok=lambda i:s.l.allowed(i.encode()); rows=[e.get('id') for e in X.fromstring(s.rows()).iter('button')]
         for n in('armed','accept','accept2'): on(n,0)
-        s.assertEqual([i for i in rows if ok(i)],['sdpl_b_why','sdpl_b_credits','sdpl_b_files','sdpl_b_reboot']); s.assertFalse(ok('sdpl_l_fw')); s.assertFalse(ok('sdpl_l_tools')); s.assertTrue(ok('sdpl_l_main'))
+        s.assertEqual([i for i in rows if ok(i)],['sdpl_b_why','sdpl_b_credits','sdpl_b_files']); s.assertFalse(ok('sdpl_l_fw')); s.assertFalse(ok('sdpl_l_tools')); s.assertTrue(ok('sdpl_l_main'))
         on('accept',1); s.assertFalse(ok('sdpl_b_quick'),'the second switch alone is not enough'); on('armed',1); s.assertTrue(ok('sdpl_b_quick')); s.assertFalse(ok('sdpl_b_install')); on('accept',0); s.assertFalse(ok('sdpl_b_quick')); s.assertEqual([i for i in rows if not ok(i)],['sdpl_b_quick','sdpl_b_install']); on('armed',0); s.assertTrue(ok('their_button'))
     def test_place(s):
         x=TOP.encode(); p=C.create_string_buffer(x); a=s.l.page_place(p,len(x))-C.addressof(p); X.fromstring(x[:a]+s.rows().encode()+x[a:]); s.assertTrue(x[a:].startswith(b'</setting_list>\n</system')); y=x[:a]+s.rows().encode()+x[a:]

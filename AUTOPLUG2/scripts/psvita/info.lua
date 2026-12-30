@@ -445,8 +445,7 @@ function options_window(title, rows, behind)
 	ui.unroll(x,y,w,h,under)
 	buttons.interval(10,6)
 	local light = nil
-	while true do
-		ui.press()
+	local function paint()
 		under()
 		input.cover()
 		y, h = size()
@@ -483,7 +482,11 @@ function options_window(title, rows, behind)
 			local line = tostring(now.desc)
 			screen.print(480,y+h-56,line,ui.fit_width(line,0.75,w-40),ui.dim,0x0,__ACENTER,w-36)
 		end
-		ui.buttons(y+h-36,30,{ {saccept,T((now.step or now.on != nil) and "RT_CHANGE" or "RT_OPEN")}, {scancel,"OK"} })
+		ui.buttons(y+h-36,30,{ {saccept,T(now.names and "RT_CHOOSE" or (now.step or now.on != nil) and "RT_CHANGE" or "RT_OPEN")}, {scancel,"OK"} })
+	end
+	while true do
+		ui.press()
+		paint()
 		screen.flip()
 		if ui.up() then sel = (sel-2) % #list + 1 end
 		if ui.down() then sel = sel % #list + 1 end
@@ -493,7 +496,7 @@ function options_window(title, rows, behind)
 		if way != 0 and now.step then now.step(way) list = rows()
 		elseif way != 0 and now.on != nil and now.on != (way == 1) then now.funct() list = rows()
 		elseif buttons.accept then
-			if now.step then now.step(1) elseif now.leave then gone = true else now.funct() end
+			if now.step then ui.pick(now,paint) elseif now.leave then gone = true else now.funct() end
 			list = rows()
 		end
 		if ui.cancel() or gone then
@@ -508,18 +511,22 @@ function options_window(title, rows, behind)
 end
 
 -- Small list over the current screen. behind: draws what is under it. Returns the index chosen, or nil.
-function popup_menu(title, items, behind)
+-- opts: at = the one in use, which has a mark and is chosen from the start; tints = { colour, colour } for each
+function popup_menu(title, items, behind, opts)
+	opts = opts or {}
+	local mark = (opts.at or opts.tints) and 44 or 0
 	-- as wide as the longest text needs, and a list that scrolls when it is taller than the screen
 	local most = math.min(#items,9)
 	local w = math.max(420, screen.textwidth(title,1.0)+60)
-	for i=1, #items do w = math.max(w, screen.textwidth(items[i],1.0)+80) end
+	for i=1, #items do w = math.max(w, screen.textwidth(items[i],1.0)+80+mark*2) end
 	w = math.min(w,900)
 	local heads = ui.lines(title,1.0,w-40)
 	local step = math.floor(21*ui.size/100+0.5)
 	local top = 20 + math.min(#heads,3)*step + 12
 	local h = top + most*40 + 14
 	local x, y = 480-w/2, 272-h/2
-	local sel, first = 1, 1
+	local sel, first = opts.at or 1, 1
+	local light = nil
 	local before = ui.still
 	local function under()
 		if not behind then ui.back() return end
@@ -545,9 +552,21 @@ function popup_menu(title, items, behind)
 		for i=first, first+most-1 do
 			local ry = y + top + (i-first)*40
 			input.row(x+8, ry, w-16, 38, i == sel)
-			if i == sel then draw.fillrect(x+8, ry, w-(#items > most and 24 or 16), 36, color.shine:a(90)) end
-			local size = ui.fit_width(items[i],1.0,w-60)
-			screen.print(480, ry+18-math.floor(step*size/2), items[i], size, ui.text, 0x0, __ACENTER, w-60)
+			if i == sel then
+				-- the light runs to the chosen row
+				light = ui.anim and light and light+(ry-light)*0.4 or ry
+				if math.abs(ry-light) < 1 then light = ry end
+				draw.fillrect(x+8, math.floor(light), w-(#items > most and 24 or 16), 36, ui.sel)
+				draw.fillrect(x+8, math.floor(light), 3, 36, ui.cyan)
+			end
+			if opts.at then ui.radio(x+32,ry+18,i == opts.at) end
+			local two = opts.tints and opts.tints[i]
+			if two then
+				draw.fillrect(x+w-54,ry+9,16,18,two[1])
+				draw.fillrect(x+w-38,ry+9,16,18,two[2])
+			end
+			local size = ui.fit_width(items[i],1.0,w-60-mark*2)
+			screen.print(480, ry+18-math.floor(step*size/2), items[i], size, i == opts.at and ui.cyan or ui.text, 0x0, __ACENTER, w-60-mark*2)
 		end
 		if #items > most then
 			local bar = most*40

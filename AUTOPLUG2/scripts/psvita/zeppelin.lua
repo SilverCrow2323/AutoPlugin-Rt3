@@ -182,14 +182,17 @@ local function settings_write(o)
 end
 local function key_name(k) return k == "off" and T("RT_ZK_OFF") or (k:gsub("^%l",string.upper):gsub("%+(%l)",function (c) return " + "..c:upper() end)) end
 local function key_row(o, which, other, name)
-	return { text = T(name), desc = T("RT_ZK_DESC"), value = key_name(o[which]), step = function (way)
-		local list, at = {}, 1
-		for i=1, #KEYS do if KEYS[i] != o[other] then list[#list+1] = KEYS[i] end end
-		if o[other] != "off" then list[#list+1] = "off" end
-		for i=1, #list do if list[i] == o[which] then at = i end end
-		o[which] = list[(at-1+way) % #list + 1]
+	local list, names, at = {}, {}, 1
+	for i=1, #KEYS do if KEYS[i] != o[other] then list[#list+1] = KEYS[i] end end
+	if o[other] != "off" then list[#list+1] = "off" end
+	for i=1, #list do
+		names[i] = key_name(list[i])
+		if list[i] == o[which] then at = i end
+	end
+	return ui.several({ text = T(name), desc = T("RT_ZK_DESC") },names,at,function (i)
+		o[which] = list[i]
 		settings_write(o)
-	end }
+	end)
 end
 
 local function record()

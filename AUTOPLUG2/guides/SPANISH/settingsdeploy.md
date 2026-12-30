@@ -9,6 +9,7 @@ Una página en los Ajustes de la Vita para preparar la consola, justo bajo los d
 - Activa *Sé lo que hago*: hasta entonces las herramientas están en gris
 - **Aplicaciones** y **plugins recomendados**: márcalos, AutoPlugin los descarga, comprueba e instala
 - **Herramientas**: SD2Vita en grw0:, batería, límite de volumen, modo demo, formateo
+- **Terminar sesión**, la última entrada de Ajustes: reposo, reiniciar, apagar, apagar la pantalla, cerrar las aplicaciones abiertas
 
 ## 2.0 beta
 

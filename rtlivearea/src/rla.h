@@ -4,7 +4,7 @@
 #pragma once
 #include <stdint.h>
 #include <stdbool.h>
-#define VERSION "3.0 test 1"
+#define VERSION "3.0 test 4"
 #define NAME "RtLiveArea Shin " VERSION
 #define DIR "ur0:data/rtlivearea"
 #define CONFIG_PATH DIR "/apps.cfg"
@@ -14,8 +14,8 @@
 #define APPDB "ur0:shell/db/app.db"
 // Settings asks, the part in the home screen's process does: only that one surely reaches the database
 #define ASK_PATH DIR "/ask"           // a copy, please
-#define WORK_PATH DIR "/work.db"      // here it is
-#define COPIED_PATH DIR "/copied"     // '1' it went well, '0' it did not
+#define WORK_PATH DIR "/work.db"      // the copy that is changed
+#define COPIED_PATH DIR "/copied"     // how it went: the error, -1 for none, and its number
 #define NEW_PATH DIR "/new.db"        // checked, to be put in at the next start
 #define NEW_PLACES DIR "/places.new"
 #define GO_PATH DIR "/go"             // size and crc of new.db
@@ -58,6 +58,7 @@ extern Config page_config;
 extern int page_error, page_code;
 enum { E_FAILED, E_NO_SHELL, E_COPY, E_SQL, E_ORDER, E_NOTHING, E_WRITE, E_COUNT };
 void page_apps(const char *t, int size);
+extern int app_count;
 int page_rows(char *out, int size);
 const char *page_place(const char *xml, int size);
 const char *page_text(const char *id);

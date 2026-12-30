@@ -9,6 +9,7 @@ Uma página nas Configurações do Vita para preparar o console, logo abaixo das
 - Ligue *Sei o que estou fazendo*: até lá as ferramentas ficam cinza
 - **Aplicativos** e **plugins recomendados**: marque-os, o AutoPlugin baixa, confere e instala
 - **Ferramentas**: SD2Vita em grw0:, bateria, limite de volume, modo demo, formatação
+- **Encerrar sessão**, a última entrada das Configurações: suspender, reiniciar, desligar, apagar a tela, fechar os aplicativos abertos
 
 ## 2.0 beta
 

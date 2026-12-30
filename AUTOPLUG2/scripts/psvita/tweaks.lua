@@ -146,8 +146,9 @@ local function values_menu(title, path, fields)
 				else
 					local at = 1
 					for k=1, #f.list, 2 do if f.list[k] == now then at = k end end
-					it.value = T(f.list[at+1])
-					it.step = function (way) put(f.key, f.list[(at-1+way*2) % #f.list + 1]) end
+					local names = {}
+					for k=2, #f.list, 2 do names[#names+1] = T(f.list[k]) end
+					ui.several(it,names,(at+1)/2,function (k) put(f.key,f.list[k*2-1]) end)
 				end
 				items[i] = it
 			end

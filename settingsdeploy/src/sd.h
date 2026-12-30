@@ -2,7 +2,7 @@
 #pragma once
 #include <stdint.h>
 #include <stdbool.h>
-#define VERSION "2.0 test 5"
+#define VERSION "2.0 test 7"
 #define CATEGORY "/CONFIG/SDPL"
 #define DIR "ur0:data/settingsdeploy"
 #define HELPER_PATH DIR "/vd.suprx"
@@ -15,9 +15,12 @@ extern int page_language;                    // Sony's number: 1 English, 5 Ital
 int *value_of(const char *name);
 const char *page_text(const char *id);       // the words for our ids, NULL if it isn't ours
 int page_rows(char *out, int size);          // the page's XML, 0 if it doesn't fit
+int page_power(char *out, int size);         // the second page: standby, restart, off
+const char *page_power_place(const char *xml, int size); // the last entry of Settings
 const char *page_place(const char *xml, int size); // where it goes: in the first page of Settings, below HENkaku's
 
-enum { DO_NOTHING = -1, DO_WHY, DO_CREDITS, DO_FILES, DO_HENKAKU, DO_QUICK, DO_INSTALL, DO_CLEAN, DO_GRW0, DO_FORMAT, DO_BATTERY, DO_AVLS, DO_IDU, DO_PRODUCT, DO_ENGINE, DO_APPS, DO_PLUGINS, DO_REBOOT, DO_COUNT };
+enum { DO_NOTHING = -1, DO_WHY, DO_CREDITS, DO_FILES, DO_HENKAKU, DO_QUICK, DO_INSTALL, DO_CLEAN, DO_GRW0, DO_FORMAT, DO_BATTERY, DO_AVLS, DO_IDU, DO_PRODUCT, DO_ENGINE, DO_APPS, DO_PLUGINS,
+	DO_SUSPEND, DO_REBOOT, DO_OFF, DO_SCREEN, DO_CLOSE, DO_COUNT };
 #define WANT_PATH DIR "/want.txt"
 int page_wanted(int first, char *out, int size); // what is chosen from V_APPS or V_PLUGINS on, as AutoPlugin Rt:3 reads it
 int press_of(const char *id);                // which of these, DO_NOTHING if it isn't ours

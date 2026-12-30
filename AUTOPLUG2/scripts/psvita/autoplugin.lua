@@ -63,13 +63,13 @@ function view_set(n)
 	__VIEW = n
 	ini.write(__PATH_INI,"VIEW","kind",tostring(n))
 end
-function view_step(way) view_set((__VIEW-1+way) % VIEWS + 1) end
+
 function order_name() return T("RT_ORDER_"..__ORDER) end
 function order_set(n)
 	__ORDER = n
 	ini.write(__PATH_INI,"VIEW","order",tostring(n))
 end
-function order_step(way) order_set((__ORDER-1+way) % ORDERS + 1) end
+
 
 local function math_max_text(a, b) return a > b and a or b end
 -- The list in the order chosen. Whoever has no author goes last
@@ -498,9 +498,10 @@ function autoplugin(ask)
 					if text != nil then query = text end
 				end })
 				if query != "" then add({ text = T("RT_OP_CLEAR"), icon = ICON.search, leave = true, funct = function () query = "" end }) end
-				add({ text = T("RT_OP_VIEW"), icon = ICON.look, desc = T("RT_VIEW_DESC"), value = T("RT_VIEW_"..__VIEW), step = view_step })
-				add({ text = T("RT_OP_ORDER"), icon = ICON.sort, desc = T("RT_ORDER_DESC"), value = T("RT_OP_O_"..__ORDER), step = order_step })
-				add({ text = T("RT_OP_SHOW"), icon = ICON.eye, value = T("RT_OP_S_"..SHOW), step = function (way) SHOW = (SHOW-1+way) % #STATE + 1 end })
+				local function named(key, n) local out = {} for i=1, n do out[i] = T(key..i) end return out end
+				add(ui.several({ text = T("RT_OP_VIEW"), icon = ICON.look, desc = T("RT_VIEW_DESC") },named("RT_VIEW_",VIEWS),__VIEW,view_set))
+				add(ui.several({ text = T("RT_OP_ORDER"), icon = ICON.sort, desc = T("RT_ORDER_DESC") },named("RT_OP_O_",ORDERS),__ORDER,order_set))
+				add(ui.several({ text = T("RT_OP_SHOW"), icon = ICON.eye },named("RT_OP_S_",#STATE),SHOW,function (n) SHOW = n end))
 				if __VIEW == 1 then switch("RT_OP_ESS",ICON.essential,nil,essentials_on(),function () ini.write(__PATH_INI,"VIEW","ess",essentials_on() and "0" or "1") end) end
 				switch("RT_DV_FILTER",ICON.vita,"RT_DV_FILTER_DESC",device_filtered(),function () device_filter_set(not device_filtered()) end)
 				switch("RT_OP_LAB",ICON.flask,"RT_SET_LAB_DESC",lab_on(),function () lab_set(not lab_on()) end)

@@ -2,9 +2,11 @@
 
 <p align="center"><b>Built on <a href="https://github.com/SKGleba/VitaDeploy">VitaDeploy</a>, the groundbreaking work of SKGleba. Without it, none of this would be possible.</b></p>
 
-The tools to set up a PS Vita, as the last entry of its own Settings. English and Italian. **Version 2.0, a beta: it does not install firmware yet.** What is new in test 5 has not been tried on a console.
+The tools to set up a PS Vita, in its own Settings, right below the HENkaku entry. English and Italian. **Version 2.0, a beta: it does not install firmware yet.** It also adds *End Session* as the last entry of Settings: standby, restart, turn off, screen off, close the open applications. What is new in test 7 has not been tried on a console.
 
-What can change the console stays grey until *I know what I'm doing* is on. The file manager and the restart always work. If Settings can't grey a row, the button refuses all the same.
+What can change the console stays grey until *I know what I'm doing* is on. The file manager always works. If Settings can't grey a row, the button refuses all the same.
+
+The page takes only the memory it needs (about 10 KB more than Sony's own page): three plugins with 128 KB each were too many for Settings.
 
 ## What comes from whom
 

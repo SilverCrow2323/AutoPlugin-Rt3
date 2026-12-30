@@ -46,6 +46,24 @@ function input.load()
 end
 function input.button(action) return map[action] end
 -- One step along the buttons of its family; the function that had it takes the one that is left free
+-- The buttons a function can have, and giving it one: the function that had it takes the one that is left
+function input.choices(action)
+	for f=1, #input.families do
+		local family, out, mine = input.families[f], {}, false
+		for i=1, #family do
+			mine = mine or family[i] == action
+			out[i] = usual[family[i]]
+		end
+		if mine then return out end
+	end
+	return { map[action] }
+end
+function input.give(action, button)
+	for _=1, 8 do
+		if map[action] == button then return end
+		input.step(action,1)
+	end
+end
 function input.step(action, way)
 	for f=1, #input.families do
 		local family, mine = input.families[f], false

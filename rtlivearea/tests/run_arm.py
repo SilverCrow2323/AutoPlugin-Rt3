@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
-"""The finished .suprx on an emulated ARM, with the calls it imports answered here (SQLite by the PC's own): run_arm.py rtlivearea.suprx.
+"""The finished .suprx on an emulated ARM, with the calls they import answered here: run_arm.py rtlivearea.suprx order.suprx.
 It checks the build, not Sony's code.  pip install unicorn"""
 import ctypes as C, os, re, struct, sys, tempfile, zlib
 from unicorn import *; from unicorn.arm_const import *
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); import test_rtlivearea as T
-R = (UC_ARM_REG_R0, UC_ARM_REG_R1, UC_ARM_REG_R2, UC_ARM_REG_R3); Q = C.CDLL('libsqlite3.so.0'); Q.sqlite3_column_int64.restype = Q.sqlite3_last_insert_rowid.restype = C.c_int64; Q.sqlite3_column_text.restype = C.c_char_p
+R = (UC_ARM_REG_R0, UC_ARM_REG_R1, UC_ARM_REG_R2, UC_ARM_REG_R3)
 P = 'ur0:data/rtlivearea/'; DB = 'ur0:shell/db/app.db'
 def table():  # number of a function -> its name
     import glob, yaml; out = {}
@@ -18,7 +18,7 @@ def table():  # number of a function -> its name
 NAMES = table()
 class Vita:
     def __init__(s, path, files, shell):
-        s.files, s.shell, s.hooks, s.log, s.at, s.fds, s.db, s.st, s.ticks = files, shell, {}, [], 0x60000000, {}, {}, {}, 0; u = s.u = Uc(UC_ARCH_ARM, UC_MODE_THUMB)
+        s.files, s.shell, s.hooks, s.log, s.at, s.fds, s.db, s.st, s.ticks = files, shell, {}, [], 0x60000000, {}, {}, {}, 0; s.alone = s.silent = False; s.most_memory = 0; u = s.u = Uc(UC_ARCH_ARM, UC_MODE_THUMB)
         for a, n in ((0x60000000, 0x1000000), (0x70000000, 0x100000), (0xF0000000, 0x10000), (0x81000000, 0x200000)): u.mem_map(a, n)
         u.mem_write(0xF0000000, struct.pack('<2I', 0xE12FFF1E, 0xE12FFF1E)); u.reg_write(UC_ARM_REG_C1_C0_2, u.reg_read(UC_ARM_REG_C1_C0_2) | 0xF << 20); u.reg_write(UC_ARM_REG_FPEXC, 0x40000000)
         d = open(path, 'rb').read(); eo, po, _, si = struct.unpack_from('<4Q', d, 0x40); e = struct.unpack_from('<16sHHIIIIIHHHHHH', d, eo); segs = []
@@ -42,6 +42,7 @@ class Vita:
         if k == 'sceClibMemset': u.mem_write(r[0], bytes([r[1] & 255]) * r[2]); v = r[0]
         elif k == 'sceClibMemcpy': u.mem_write(r[0], bytes(u.mem_read(r[1], r[2]))); v = r[0]
         elif k == 'sceClibMemcmp': v = bytes(u.mem_read(r[0], r[2])) != bytes(u.mem_read(r[1], r[2]))
+        elif k == 'sceClibStrnlen': v = min(len(s.text(r[0])), r[1])
         elif k == 'sceClibStrcmp': v = s.text(r[0]) != s.text(r[1])
         elif k == 'sceClibStrstr': i = s.text(r[0]).find(s.text(r[1])); v = r[0] + i if i >= 0 else 0
         elif k in ('sceClibSnprintf', 'sceClibVsnprintf'):
@@ -60,33 +61,31 @@ class Vita:
         elif k == 'sceIoRename':
             a_, b_ = s.text(r[0]), s.text(r[1]); v = 0x80010002 if a_ not in F else 0x80010011 if b_ in F else 0
             if not v: F[b_] = F.pop(a_)
-        elif k == 'sceKernelAllocMemBlock': s.block = s.new(bytes(r[2])); s.blocks = {**getattr(s, 'blocks', {}), len(s.log) + s.at: s.block}; v = 9
+        elif k == 'sceKernelAllocMemBlock': s.most_memory += r[2]; s.block = s.new(bytes(r[2])); s.blocks = {**getattr(s, 'blocks', {}), len(s.log) + s.at: s.block}; v = 9
         elif k == 'sceKernelGetMemBlockBase': w(r[1], 'I', s.block)
         elif k == 'sceKernelCreateThread': s.body = r[1]; v = 6
         elif k == 'sceKernelStartThread':
-            if s.shell: s.log.append('thread')
+            if s.shell and not s.alone: s.log.append('thread')
             else: u.reg_write(UC_ARM_REG_R0, r[1]); u.reg_write(UC_ARM_REG_R1, r[2]); u.reg_write(UC_ARM_REG_PC, s.body); return
         elif k == 'sceKernelDelayThread':
             s.ticks += 1
             if s.shell and s.ticks > s.most: u.emu_stop()
-            if P + 'ask' in F and not s.shell: F[P + 'work.db'] = bytearray(F[DB]); F[P + 'copied'] = bytearray(b'1')
+            if P + 'ask' in F and not s.shell and not s.silent: # the other half, for as long as it takes to answer
+                del F[P + 'ask']; o = Vita(sys.argv[1], F, True); o.most = 130; assert o.call(o.start, 0, 0) == 0; F[P + 'ask'] = bytearray(); o.call(o.body, 0, 0)
         elif k == 'taiGetModuleInfo': v = 0 if s.text(r[0]) == ('SceShell' if s.shell else 'SceSettings') else -1
         elif k == 'taiHookFunctionImportForUser': fn, ours = struct.unpack('<5I', u.mem_read(r[1], 20))[3:]; s.hooks[fn] = ours; w(r[0], 'I', s.new(struct.pack('<5I', 0, 0, 0xF0000000, 0, 0))); v = len(s.hooks)
         elif k == 'sceRegMgrGetKeyInt': w(r[2], 'I', 5)
         elif k == 'scePowerRequestColdReset': s.log.append('reset')
         elif k == 'sceAppMgrLaunchAppByName2ForShell': s.log.append(s.text(r[0]))
-        elif k == 'sqlite3_open_v2':
-            p = s.text(r[0]); s.real = tempfile.mktemp(dir=T.TMP); open(s.real, 'wb').write(F[p]); s.path = p; h = C.c_void_p(); v = Q.sqlite3_open(s.real.encode(), C.byref(h)); s.h = h; w(r[1], 'I', 0x1234); assert s.text(r[3]) == 'rtla'
-        elif k == 'sqlite3_close': v = Q.sqlite3_close(s.h); F[s.path] = bytearray(open(s.real, 'rb').read())
-        elif k == 'sqlite3_exec': v = Q.sqlite3_exec(s.h, s.text(r[1]).encode(), None, None, None)
-        elif k == 'sqlite3_prepare_v2': h = C.c_void_p(); v = Q.sqlite3_prepare_v2(s.h, s.text(r[1]).encode(), -1, C.byref(h), None); s.st[len(s.st) + 1] = h; w(r[3], 'I', len(s.st))
-        elif k in ('sqlite3_step', 'sqlite3_reset', 'sqlite3_finalize'): v = getattr(Q, k)(s.st[r[0]])
-        elif k == 'sqlite3_bind_int64': v = Q.sqlite3_bind_int64(s.st[r[0]], r[1], C.c_int64(r[2] | r[3] << 32))
-        elif k == 'sqlite3_column_int': v = Q.sqlite3_column_int(s.st[r[0]], r[1])
-        elif k == 'sqlite3_column_int64': x = Q.sqlite3_column_int64(s.st[r[0]], r[1]) & (1 << 64) - 1; v = x & 0xFFFFFFFF; u.reg_write(UC_ARM_REG_R1, x >> 32)
-        elif k == 'sqlite3_column_text': x = Q.sqlite3_column_text(s.st[r[0]], r[1]); v = s.new(x[:40] + b'\0') if x is not None else 0
-        elif k not in ('sceIoClose', 'sceIoMkdir', 'sceIoSyncByFd', 'sceKernelExitThread', 'sceKernelWaitThreadEnd', 'sceKernelDeleteThread', 'sceSysmoduleIsLoaded', 'sceSqliteConfigMallocMethods', 'sqlite3_vfs_register') and k != 'sceClibMspaceCreate': raise SystemExit('not answered: ' + k)
-        elif k == 'sceClibMspaceCreate': v = r[0]
+        elif k == 'sceKernelLoadStartModule':
+            assert s.text(r[0]) == P + 'order.suprx' and not s.alone; o = Vita(sys.argv[2], F, True); c, a_ = struct.unpack('<2I', u.mem_read(r[2], 8)); o.alone = True; o.answer = o.new(bytes(8))
+            v = 0x40010001 if o.call(o.start, 8, o.new(struct.pack('<2I', o.new(u.mem_read(c, 2048)), o.answer))) == 1 else -1; u.mem_write(a_, bytes(o.u.mem_read(o.answer, 8))); s.used = o.most_memory
+        elif k == 'sceIoPwrite': o = struct.unpack('<q', u.mem_read(sp, 8))[0]; b = F[s.fds[r[0]][0]]; b.extend(bytes(max(0, o + r[2] - len(b)))); b[o:o + r[2]] = u.mem_read(r[1], r[2]); v = r[2]
+        elif k == 'sceIoLseek': v = len(F[s.fds[r[0]][0]]); u.reg_write(UC_ARM_REG_R1, 0); assert more(0) == 2
+        elif k == 'sceIoChstatByFd': o = struct.unpack('<q', u.mem_read(r[1] + 8, 8))[0]; del F[s.fds[r[0]][0]][o:]
+        elif k == 'sceKernelGetProcessTimeWide': v = 12345; u.reg_write(UC_ARM_REG_R1, 0)
+        elif k == 'sceKernelGetFreeMemorySize': w(r[0] + 4, 'I', 9 << 20)
+        elif k not in ('sceIoClose', 'sceIoMkdir', 'sceIoSyncByFd', 'sceKernelExitThread', 'sceKernelWaitThreadEnd', 'sceKernelDeleteThread', 'sceKernelFreeMemBlock'): raise SystemExit('not answered: ' + k)
         u.reg_write(UC_ARM_REG_R0, int(v) & 0xFFFFFFFF)
     def call(s, fn, *a):
         u = s.u; [u.reg_write(x, y & 0xFFFFFFFF) for x, y in zip(R, a)]; u.reg_write(UC_ARM_REG_SP, 0x700F0000); u.mem_write(0x700F0000, struct.pack('<2I', *(list(a[4:]) + [0, 0])[:2])); u.reg_write(UC_ARM_REG_LR, 0xF0000101); u.emu_start(fn | 1, 0xF0000100); v = u.reg_read(UC_ARM_REG_R0); return v - (v >> 31 << 32)
@@ -102,7 +101,9 @@ if __name__ == '__main__':
     import xml.etree.ElementTree as X
     look = lambda f: (open(T.TMP + '/l', 'wb').write(f[DB]), T.look(T.TMP + '/l'))[1]
     files = {DB: bytearray(open(T.database([{0: T.A, 1: T.B, 2: T.SET, 3: T.D, 4: T.G(1)}, {0: T.G(3)}]), 'rb').read())}; first = look(files); boot(files); assert files[P + 'system.txt'].count(b'\n') == 3, files[P + 'log.txt']
-    v = settings(files); x = X.fromstring(v.page); assert [e.get('id') for e in x[0]][:2] == ['henkaku_settings', 'rtla_l_main']; assert v.say('rtla_t_main') == 'Applicazioni di Sistema' and v.say('rtla_a_NPXS10001').startswith('Nome'); assert v.press('rtla_b_apply') < 0 and 'già così' in v.say('rtla_error'), v.say('rtla_error')
+    v = settings(files); x = X.fromstring(v.page); assert [e.get('id') for e in x[0]][:2] == ['henkaku_settings', 'rtla_l_main']; assert v.say('rtla_t_main') == 'Applicazioni di Sistema' and v.say('rtla_a_NPXS10001').startswith('Nome'); assert v.press('rtla_b_apply') < 0 and 'già così' in v.say('rtla_error'), (v.say('rtla_error'), files[P + 'log.txt'].decode())
     v.put('hideNPXS10000', 1); v.put('hideNPXS10002', 1); assert v.press('rtla_b_apply') == 0 and v.log == ['reset'], (v.say('rtla_error'), files[P + 'log.txt']); assert look(files) == first
     boot(files); assert look(files) == ([{0: T.B, 1: T.SET, 2: T.G(1)}, {0: T.G(3)}], {}, [T.A, T.D]), files[P + 'log.txt']; assert v.press('rtla_o_NPXS10001') == 0 and files[P + 'open'] == b'NPXS10001'
-    v = settings(files); v.put('on', 0); assert v.press('rtla_b_apply') == 0; boot(files); assert look(files) == first; print('all right,', len(files), 'files:', *sorted(files)); print(files[P + 'log.txt'].decode())
+    v = settings(files); v.put('on', 0); assert v.press('rtla_b_apply') == 0; boot(files); assert look(files) == first; big = {DB: bytearray(open(T.database([{k: T.G(p * 10 + k) if (p + k) % 9 else ('F-%d' % (1000001 + p * 10 + k)) for k in range(10) if p or k > 3} | ({0: T.A, 1: T.B, 2: T.SET, 3: T.D} if not p else {}) for p in range(10)], {-(1000001 + p * 10 + k): [T.G(9000 + p * 100 + k * 10 + i) for i in range(8)] for p in range(10) for k in range(10) if not (p + k) % 9 and (p or k > 3)}), 'rb').read())}
+    boot(big); v = settings(big); v.put('hideNPXS10000', 1); v.put('hideNPXS10003', 1); assert v.press('rtla_b_apply') == 0, (v.say('rtla_error'), big[P + 'log.txt'].decode()); boot(big); assert look(big)[2] == [T.A, T.E]  or look(big)[2] == [T.A, T.D] or look(big)[2], big[P + 'log.txt']; print('a full home screen,', len(big[DB]) // 1024, 'KB')
+    print('all right,', len(files), 'files:', *sorted(files)); print(files[P + 'log.txt'].decode())

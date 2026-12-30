@@ -124,7 +124,7 @@ class Page(unittest.TestCase):
                 for k in ('title', 'hint', 'error_dialog_message'):
                     if e.get(k): w = L.page_text(e.get(k).encode()); s.assertTrue(w, e.get(k)); s.assertLess(len(w.decode()), 66 if k != 'error_dialog_message' else 400, w)
         s.assertEqual(L.page_text(b'rtla_t_main').decode(), 'Applicazioni di Sistema'); s.assertEqual(L.page_text(b'rtla_a_NPXS10003').decode(), 'Nome & <3>'); s.assertIsNone(L.page_text(b'other')); s.assertEqual(L.page_rows(b, 5000), 0)
-        kinds = [(e.tag, e.get('key')) for e in x.find(".//setting_list[@id='rtla_l_NPXS10003']")]; s.assertEqual(kinds, [('label', None), ('label', None), ('button', None), ('toggle_switch', '/CONFIG/RTLA/hideNPXS10003')])
+        kinds = [(e.tag, e.get('key')) for e in x.find(".//setting_list[@id='rtla_l_NPXS10003']")]; s.assertEqual(kinds, [('label', None), ('button', None), ('toggle_switch', '/CONFIG/RTLA/hideNPXS10003')])
     def test_choices(s):
         L.page_set(b'hideNPXS10003', 1); s.assertEqual(L.page_get(b'hideNPXS10003'), 1); L.page_set(b'hideNPXS10015', 1); s.assertEqual(L.page_get(b'hideNPXS10015'), 0); L.page_set(b'hideNPXS10003', 0); s.assertEqual(L.page_get(b'hideNPXS10003'), 0); s.assertFalse(L.page_set(b'mode', 7) & 1)
 if __name__ == '__main__': unittest.main()

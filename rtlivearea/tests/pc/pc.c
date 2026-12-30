@@ -8,8 +8,10 @@ int sceIoRename(const char *a, const char *b) { if (pc_fail_rename && !--pc_fail
 int pc_import(void **ref, const char *m, uint32_t lib, uint32_t nid, void *f) { extern int pc_nothing(void); (void)m; (void)lib; *ref = (void *)pc_nothing; hooks[hook_count].nid = nid; hooks[hook_count++].f = f; return hook_count; }
 int pc_nothing(void) { return 0; }
 void *pc_hook(uint32_t nid) { for (int i = 0; i < hook_count; i++) if (hooks[i].nid == nid) return hooks[i].f; return 0; }
-int sceKernelCreateThread(const char *n, int (*f)(SceSize, void *), int prio, int stack, int a, int c, const void *o) { (void)n; (void)prio; (void)stack; (void)a; (void)c; (void)o; body = f; return 5; }
-int sceKernelStartThread(int t, int n, void *a) { (void)t; if (pc_shell) return 0; body(n, a); return 0; } // the shell's is run by pc_run
+static int order_now, (*order_body)(SceSize, void *); int order_start(SceSize, const void *);
+int sceKernelLoadStartModule(const char *path, SceSize n, const void *arg, int f, void *o, int *status) { (void)f; (void)o; (void)status; if (getenv("NO_ORDER") || !strstr(path, "order.suprx")) return (int)0x80010002; order_now = 1; order_start(n, arg); order_now = 0; return 0x40010001; }
+int sceKernelCreateThread(const char *n, int (*f)(SceSize, void *), int prio, int stack, int a, int c, const void *o) { (void)n; (void)prio; (void)stack; (void)a; (void)c; (void)o; if (order_now) order_body = f; else body = f; return 5; }
+int sceKernelStartThread(int t, int n, void *a) { (void)t; if (order_now) { order_body(n, a); return 0; } if (pc_shell) return 0; body(n, a); return 0; } // the shell's is run by pc_run
 int sceKernelDelayThread(int us) { (void)us; if (pc_shell) { extern void pc_stop(void); if (ticks_left-- <= 0) pc_stop(); } else if (pc_other) pc_other(0); return 0; }
 int scePowerRequestColdReset(void) { resets++; return 0; }
 int sceAppMgrLaunchAppByName2ForShell(const char *id, const char *p, void *o) { (void)p; (void)o; snprintf(opened, 32, "%s", id); return 0; }

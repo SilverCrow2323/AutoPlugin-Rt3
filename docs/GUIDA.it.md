@@ -186,7 +186,7 @@ Sono in *Console*. Animazione e suono di avvio, Quick Menu e QuickLauncher, pann
 
 ## Impostazioni
 
-Lingua, font, dimensione del testo, stile, onda animata, animazione iniziale, vista della lista, correzione automatica, ricerca aggiornamenti, avviso iniziale, *Scarica tutti i file* e *Svuota i download*.
+Lingua, font, dimensione del testo, stile, onda animata, animazione iniziale (sei, una a caso a ogni avvio tra quelle che scegli), vista della lista, correzione automatica, ricerca aggiornamenti, avviso iniziale, *Scarica tutti i file* e *Svuota i download*.
 
 ## Se qualcosa va storto
 
