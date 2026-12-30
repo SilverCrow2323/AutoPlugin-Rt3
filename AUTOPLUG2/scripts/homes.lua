@@ -390,3 +390,16 @@ HOMES[8] = { id = "slats",
 		status_panel(state.stats,20,350+far(6,200),920,110)
 	end,
 }
+
+-- What moves behind them: addons/homefx.lua
+function home_fx(sel, front)
+	local id = home_now().id
+	if (homefx.front[id] or false) != (front or false) then return end
+	local x, w = nil, nil
+	if id == "slats" and wide then
+		x = 20
+		for i=1, sel-1 do x += math.floor(wide[i])+8 end
+		w = math.floor(wide[sel])
+	end
+	homefx.draw(id,sel,x,w)
+end

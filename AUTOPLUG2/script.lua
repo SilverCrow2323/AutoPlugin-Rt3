@@ -72,6 +72,7 @@ if snd then
 end
 
 dofile("addons/motion.lua")
+dofile("addons/homefx.lua")
 dofile("scripts/commons.lua")
 dofile("scripts/report.lua")
 rt_trail_start()

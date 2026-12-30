@@ -162,7 +162,7 @@ function menu_settings()
 		for i=1, #ui.themes do if ui.themes[i].id == ui.theme then theme = ui.themes[i] end end
 		local out = {
 			{ head = T("RT_S_LANGUAGE"), icon = ICON.language },
-			{ text = T("MENU_SETTINGS_CHANGE_LANGUAGE"), desc = T("MENU_SETTINGS_CHANGE_LANGUAGE_DESC"), value = __LANG, funct = change_lang },
+			{ text = T("MENU_SETTINGS_CHANGE_LANGUAGE"), desc = T("MENU_SETTINGS_CHANGE_LANGUAGE_DESC"), value = lang_name(__LANG), funct = change_lang },
 			choice({ text = T("RT_SET_SIZE"), desc = T("RT_SET_SIZE_DESC") },ui.sizes,ui.size,function (n) return n.." %" end,function (n)
 				ui.size = n
 				keep("size",n)
@@ -177,6 +177,10 @@ function menu_settings()
 			choice({ text = T("RT_SET_HOME"), desc = T("RT_SET_HOME_DESC") },homes,home_choice(),home_name,function (id)
 				home_set(id)
 				home_enter()
+			end),
+			choice({ text = T("RT_HOMEFX"), desc = T("RT_HOMEFX_DESC"), icon = ICON.flask },homefx.levels,homefx.level,function (n) return T("RT_HOMEFX_"..n) end,function (n)
+				homefx.set(n)
+				keep("homefx",n)
 			end),
 			choice({ text = T("RT_SET_WAVE"), desc = T("RT_MOTION_DESC") },motion.kinds,motion.kind,function (k) return T("RT_MOTION_"..k:upper()) end,function (k)
 				motion.set(k)

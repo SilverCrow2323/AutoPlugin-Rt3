@@ -63,9 +63,11 @@ function menu_gral()
 
 		local news = tonumber(cont_global:get())
 		state.news = news
+		home_fx(sel)
 		home_now().paint(sel, state, function (i, x, y, w, h)
 			input.spot(x,y,w,h,function () if i == sel then input.press("accept") else sel = i end end)
 		end)
+		home_fx(sel,true)
 
 		-- the news, on triangle
 		local unread = news_unread()
@@ -104,14 +106,9 @@ function menu_gral()
 		local home, news = home_now(), tonumber(cont_global:get())
 		home_tick()
 		scene()
-		ui.footer({ {saccept,T("RT_OPEN")}, {scancel,T("STRING_CLOSE")}, {__SQUARE,T("RT_H_UPDATES")} })
 		-- L: how the page looks. For a moment after a change, the name of the new one
 		if styled > 0 then styled -= 1 end
-		local style = styled > 0 and home_name(home_now().id) or T("RT_HOME_STYLE")
-		local at, tw = 480, screen.textwidth(style,ui.fit(0.9))
-		input.pad(math.floor(at-tw/2)-34,516,"l")
-		screen.print(math.floor(at-tw/2),518,style,ui.fit(0.9),styled > 0 and ui.cyan or ui.text,0x0,__ALEFT)
-		input.spot(math.floor(at-tw/2)-40,506,math.floor(tw)+50,38,"l")
+		ui.footer({ {saccept,T("RT_OPEN")}, {scancel,T("STRING_CLOSE")}, {__SQUARE,T("RT_H_UPDATES")} },nil,{ "l", styled > 0 and home_name(home_now().id) or T("RT_HOME_STYLE"), styled > 0 and ui.cyan or nil })
 		lab_paint()
 		screen.flip()
 

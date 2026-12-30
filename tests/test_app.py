@@ -1058,8 +1058,21 @@ class Look(Base):
         v=self.app(); v.lua.execute('P={} local p=screen.print screen.print=function(x,y,t,...) if tostring(t):find(" %%$") then P[#P+1]=t end return p(x,y,t,...) end onNetGetFile(200,50,1) onNetGetFile(0,50,1) onNetGetFile(nil,nil,nil) ui.step(1,4,"a") onNetGetFile(100,50,1) onExtractFiles(10,5,"f",100,100) ui.step() onExtractFiles(0,0,"f",0,0) onAppInstall(3,1,1,"f",10,9)')
         self.assertEqual(list(v.g.P.values()),['25 %','25 %','38 %','50 %','90 %'])
     def test_change_language(self):
-        v=self.app(BASE); src=open(os.path.join(os.path.dirname(__file__),'../AUTOPLUG2/scripts/settings/change_lang.lua'),encoding='utf-8').read(); fn=re.search(r'^function (\w+)\(',src,re.M)[1]
-        v.answer=0; v.play(fn+'()',['','down','accept']+['']*3+['cancel']*3); self.assertNotEqual(v.g.__LANG,"ITALIAN"); self.assertGreater(len(v.g.psp_catalog),20); self.assertTrue(v.lua.eval('#GROUPS')>3)
+        v=self.app(BASE); self.assertEqual(sorted(v.g.LANGS.values()),sorted(f[:-4] for f in os.listdir(ROOT+'/AUTOPLUG2/lang') if f!='Langdatabase.lua')); self.assertTrue(all(os.path.exists(f'{ROOT}/AUTOPLUG2/imgs/langs/{l}.png') for l in v.g.LANGS.values()))
+        v.lua.execute('KEPT=nil local w=write_config write_config=function() KEPT=__LANG return w() end os.restart=function() error("RESTART",0) end')
+        was=v.lua.eval('__LANG'); v.play('change_lang()',['','accept','','cancel']); self.assertIsNone(v.g.KEPT)   # the one in use: nothing
+        with self.assertRaises(Exception) as e: v.play('change_lang()',['','down','','accept','',''])
+        self.assertIn('RESTART',str(e.exception)); self.assertNotEqual(v.g.KEPT,was); self.assertEqual(v.g.KEPT,v.lua.eval('__LANG'))
+        for l in v.g.LANGS.values():
+            t=open(f'{ROOT}/AUTOPLUG2/lang/{l}.lua',encoding='utf-8').read(); self.assertTrue(all(f'["RT_LN_{x}"]' in t for x in v.g.LANGS.values()),l)
+    def test_effects_of_each_home(self):
+        v=self.app(BASE); v.lua.execute('N=0 local f=draw.fillrect draw.fillrect=function(...) N=N+1 return f(...) end local r,p=draw.rect,screen.print draw.rect=function(...) N=N+1 return r(...) end screen.print=function(...) N=N+1 return p(...) end ui.anim=true')
+        for h in v.g.HOMES.values():
+            n=[]
+            for q in range(4):
+                v.g.homefx.set(q); v.g.N=0; [v.g.homefx.draw(h.id,1+k%6,20,330) for k in range(40)]; n.append(v.g.N)
+            self.assertEqual(n[0],0,h.id); self.assertTrue(0<n[1]<n[2]<n[3],(h.id,n)); self.assertLess(n[3]/40,620,h.id)
+        v.g.ui.anim=False; v.g.N=0; v.g.homefx.draw('tiles',1); self.assertEqual(v.g.N,0)
     def test_every_text_exists(self):
         import glob
         root=os.path.join(os.path.dirname(__file__),'../AUTOPLUG2'); en=set(re.findall(r'^ENGLISH_US\["([^"]+)"\]',open(root+'/lang/ENGLISH_US.lua',encoding='utf-8').read(),re.M)); used=set()

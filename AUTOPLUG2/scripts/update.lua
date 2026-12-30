@@ -170,6 +170,7 @@ function self_small(new)
 end
 
 function self_restart()
+	if rt_trail_end then rt_trail_end() end	-- it is meant: not a crash
 	os.restart()
 	os.delay(3000)
 	-- still here: the user opens it again

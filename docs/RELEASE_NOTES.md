@@ -13,6 +13,9 @@ Same app, same Title ID `RTAP00001`: one replaces the other. [User guide](https:
 
 - Updates of AutoPlugin: from this version on, only what changed is downloaded, checked file by file. If something is missing, the whole package is used as before. Who comes from an older version takes the whole package once more.
 - Conflicts: Fruitpeel and Start Screen Plus do not go together, both change the picture behind the peel of the lock screen.
+- Home page effects: each style has its own. Settings, Effects of the home page: off, low, medium or high quality.
+- Languages: each with its flag and its own name. After a change the app restarts by itself.
+- The buttons at the bottom of the home page no longer cover each other.
 
 ## New in 3.4.4
 

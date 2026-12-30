@@ -207,6 +207,7 @@ function ui.load()
 	input.load()
 	ui.size = tonumber(ini.read(__PATH_INI,"LOOK","size","110")) or 110
 	-- who had turned the wave off keeps a still background
+	homefx.set(ini.read(__PATH_INI,"LOOK","homefx","2"))
 	motion.set(ini.read(__PATH_INI,"LOOK","motion",ini.read(__PATH_INI,"LOOK","wave","1") == "1" and "dots" or "off"))
 	sfx.set(tonumber(ini.read(__PATH_INI,"LOOK","sfx","0")) or 0)
 	ui.apply(ini.read(__PATH_INI,"LOOK","theme","rt"))
@@ -375,10 +376,11 @@ end
 --   X opens or confirms, the back button goes back, Triangle opens the card, Square is the second action of the row
 --   (the footer says which), L and R change tab, START has the options of the page, SELECT the quick panel
 -- keys: { {sprite, text}, ... }; start: true or a word, for the pages that have options
-function ui.footer(keys, start)
+-- more: { pad, text, tint }, one more button, in the middle of what the others leave free
+function ui.footer(keys, start, more)
 	draw.fillrect(0,508,960,36,ui.panel)
 	draw.fillrect(0,506,960,2,ui.line)
-	ui.keys(keys,start and (start == true and T("RT_OPTIONS") or start) or nil,T("RT_QP"))
+	ui.keys(keys,start and (start == true and T("RT_OPTIONS") or start) or nil,T("RT_QP"),more)
 end
 -- For the pages that write their buttons one above the other
 function ui.panel_hint()
@@ -388,16 +390,17 @@ function ui.panel_hint()
 end
 
 -- The row of buttons at the bottom. When it is too long for the screen the text gets smaller
-function ui.keys(keys, right, select_text)
+function ui.keys(keys, right, select_text, more)
 	local size, wide = 0.9, 0
 	repeat
 		wide = 20
 		for i=1, #keys do wide += 52 + screen.textwidth(keys[i][2],size) end
+		if more then wide += 62 + screen.textwidth(more[2],size) end
 		if right then wide += 55 + screen.textwidth(right,size) end
 		if select_text then wide += 55 + screen.textwidth(select_text,size) end
 		if wide > 950 then size -= 0.05 end
 	until wide <= 950 or size < 0.5
-	draw_keys(keys,10,516,size)
+	local left = draw_keys(keys,10,516,size)
 	local x = 950
 	if right then
 		input.pad(x-35,516,"start")
@@ -409,6 +412,14 @@ function ui.keys(keys, right, select_text)
 		input.pad(x-35,516,"select")
 		screen.print(x-40,518,select_text,size,ui.text,0x0,__ARIGHT)
 		input.spot(x-44-screen.textwidth(select_text,size),506,48+screen.textwidth(select_text,size),38,"select")
+		x -= 55 + screen.textwidth(select_text,size)
+	end
+	if more then
+		local w = 34+screen.textwidth(more[2],size)
+		local at = math.max(left,math.floor((left+x-w)/2))
+		input.pad(at,516,more[1])
+		screen.print(at+34,518,more[2],size,more[3] or ui.text,0x0,__ALEFT)
+		input.spot(at-6,506,w+12,38,more[1])
 	end
 end
 
@@ -1009,13 +1020,14 @@ function ui.menu(title, items, opts)
 				ui.row(20,y,920,ROW-4,i == scroll.sel)
 				local pic = icon_of(i)
 				if it.hex then ui.swatch(41,y+10,24,24,it.hex)
+				elseif it.paint then it.paint(41,y+5)
 				elseif it.sign then ui.sign(41,y+11,it.sign)
 				elseif ui.small and pic then ui.small:blitsprite(38,y+8,pic,i == scroll.sel and 255 or 190) end
 				local vw = it.on != nil and 58 or it.value and math.min(screen.textwidth(tostring(it.value),0.9),360) or 0
 				if it.step and i == scroll.sel then vw += 40 end
 				if it.bar then vw = 330 end
 				local room = vw > 0 and 890-vw-x or 850
-				local name = it.text or ""
+				local name = it.paint and "" or it.text or ""
 				if it.mark then vw = 40 room = (it.plate and 600 or 850)-x end
 				if it.plate then -- its colour, large, with the code
 					ui.swatch(785,y+9,100,26,it.hex)

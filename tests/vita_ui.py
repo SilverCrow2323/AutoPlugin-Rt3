@@ -106,7 +106,7 @@ class App(Vita):
         s.lua.execute('loadfile=function(p) return loadstring(CONVERT(p),"@"..p) end')
         s.run('git/shared.lua'); s.lua.execute('cont_global=atomic.new(0) __LANG=LANG_ __AUTO=0 __UPDATE=0 _update,_autotai="",""')
         s.lua.execute('back,back2=image.load("imgs/back1.png"),image.load("imgs/back2.png") buttonskey=image.load("imgs/buttons.png",20,20) buttonskey2=image.load("imgs/buttons2.png",20,20) buttonskey3=image.load("imgs/buttons3.png",35,25)')
-        for f in ('scripts/language.lua','scripts/commons.lua','scripts/report.lua','scripts/scroll.lua','addons/motion.lua','scripts/ui.lua','scripts/sfx.lua','scripts/tai.lua'):
+        for f in ('scripts/language.lua','scripts/commons.lua','scripts/report.lua','scripts/scroll.lua','addons/motion.lua','addons/homefx.lua','scripts/ui.lua','scripts/sfx.lua','scripts/tai.lua'):
             s.run(f)
         s.lua.execute('__PATH_INI="ux0:data/AUTOPLUGRT/config.ini" ui.load() snow=false tai.load()')
         for f in ('scripts/psvita/menu_psvita.lua','scripts/extras/menu_extras.lua','scripts/psp/psp.lua','scripts/psp/adrenaline.lua','scripts/psp/setup.lua','scripts/settings/menu_settings.lua','scripts/extras/downloads.lua','scripts/extras/apps.lua','scripts/extras/installers.lua','scripts/extras/appcard.lua','scripts/update.lua','scripts/extras/appmanager.lua','scripts/extras/care.lua','scripts/extras/toolkit.lua','scripts/extras/vpn.lua','scripts/extras/notes.lua','scripts/extras/newsfiles.lua','scripts/extras/catalognews.lua','scripts/extras/newsletter.lua','scripts/extras/lab.lua','scripts/extras/updates.lua','scripts/extras/quick.lua','scripts/extras/restart.lua','scripts/homes.lua'): s.run(f)
