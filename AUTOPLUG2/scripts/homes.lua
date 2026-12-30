@@ -282,6 +282,7 @@ local MIDX, MIDY, RX, RY = 480, 204, 350, 92
 local threads, spark, heat = nil, nil, 1
 -- Their pictures turn on themselves, as the one of the logo does: strips of 24, in two sizes
 local spun = {}
+function home_free() spun = {} end
 local function spin(i, cx, cy, big)
 	local key, side = i..(big and "" or "s"), big and 96 or 64
 	if spun[key] == nil then spun[key] = files.exists("imgs/spin/"..key..".png") and image.load("imgs/spin/"..key..".png",side,side) or false end

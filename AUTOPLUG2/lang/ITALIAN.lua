@@ -675,7 +675,6 @@ ITALIAN["RT_APP_X_LUMIVITAUI"] = "I LED della Vita con interfaccia touch: effett
 ITALIAN["RT_APP_X_EQVITA"] = "Equalizzatore per tutto il sistema, con plugin e app"
 ITALIAN["RT_APP_X_VITALS"] = "Connessioni sicure moderne (TLS 1.2 e 1.3) per browser, app e giochi"
 ITALIAN["RT_APP_X_BGFTP"] = "Server FTP che resta acceso in sottofondo"
-ITALIAN["RT_APP_X_ZEROVITA"] = "ZeroTier per la Vita: la tua rete privata, anche in sottofondo"
 ITALIAN["RT_APP_X_VIXENHELPER"] = "Impostazioni del plugin ViXEn (controller Xbox)"
 ITALIAN["RT_APP_X_VITATWEAKBOX"] = "Tanti ritocchi del sistema in una sola app"
 ITALIAN["RT_APP_X_ADRENALINERA"] = "Adrenaline con i RetroAchievements"

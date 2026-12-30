@@ -607,7 +607,6 @@ GERMAN["RT_APP_X_LUMIVITAUI"] = "Die LEDs der Vita mit Touch-Oberfläche: Effekt
 GERMAN["RT_APP_X_EQVITA"] = "Equalizer für das ganze System, mit Plugin und App"
 GERMAN["RT_APP_X_VITALS"] = "Moderne sichere Verbindungen (TLS 1.2 und 1.3) für Browser, Apps und Spiele"
 GERMAN["RT_APP_X_BGFTP"] = "FTP-Server, der im Hintergrund weiterläuft"
-GERMAN["RT_APP_X_ZEROVITA"] = "ZeroTier für die Vita: dein privates Netz, auch im Hintergrund"
 GERMAN["RT_APP_X_VIXENHELPER"] = "Einstellungen für das Plugin ViXEn (Xbox-Controller)"
 GERMAN["RT_APP_X_VITATWEAKBOX"] = "Viele System-Anpassungen in einer App"
 GERMAN["RT_APP_X_ADRENALINERA"] = "Adrenaline mit RetroAchievements"

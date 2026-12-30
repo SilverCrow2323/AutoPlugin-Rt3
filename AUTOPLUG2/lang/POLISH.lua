@@ -607,7 +607,6 @@ POLISH["RT_APP_X_LUMIVITAUI"] = "Diody Vity z dotykowym interfejsem: efekty, ryt
 POLISH["RT_APP_X_EQVITA"] = "Korektor dźwięku dla całego systemu, z wtyczką i aplikacją"
 POLISH["RT_APP_X_VITALS"] = "Nowoczesne połączenia TLS 1.2 i 1.3 dla przeglądarki, aplikacji i gier"
 POLISH["RT_APP_X_BGFTP"] = "Serwer FTP działający w tle"
-POLISH["RT_APP_X_ZEROVITA"] = "ZeroTier dla Vity: twoja prywatna sieć, także w tle"
 POLISH["RT_APP_X_VIXENHELPER"] = "Ustawienia wtyczki ViXEn (pady Xbox)"
 POLISH["RT_APP_X_VITATWEAKBOX"] = "Wiele poprawek systemu w jednej aplikacji"
 POLISH["RT_APP_X_ADRENALINERA"] = "Adrenaline z RetroAchievements"

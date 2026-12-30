@@ -607,7 +607,6 @@ KOREAN["RT_APP_X_LUMIVITAUI"] = "터치 화면으로 Vita LED 조절: 효과, �
 KOREAN["RT_APP_X_EQVITA"] = "시스템 전체 이퀄라이저, 플러그인과 앱 포함"
 KOREAN["RT_APP_X_VITALS"] = "브라우저, 앱, 게임에 TLS 1.2와 1.3을 더합니다"
 KOREAN["RT_APP_X_BGFTP"] = "백그라운드에서 계속 작동하는 FTP 서버"
-KOREAN["RT_APP_X_ZEROVITA"] = "Vita용 ZeroTier. 백그라운드에서도 이어지는 개인 네트워크"
 KOREAN["RT_APP_X_VIXENHELPER"] = "ViXEn 플러그인 설정(Xbox 컨트롤러)"
 KOREAN["RT_APP_X_VITATWEAKBOX"] = "여러 시스템 조정을 한 앱에 모았습니다"
 KOREAN["RT_APP_X_ADRENALINERA"] = "RetroAchievements를 지원하는 Adrenaline"

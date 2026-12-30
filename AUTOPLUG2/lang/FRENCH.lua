@@ -607,7 +607,6 @@ FRENCH["RT_APP_X_LUMIVITAUI"] = "Les LED de la Vita avec une interface tactile :
 FRENCH["RT_APP_X_EQVITA"] = "Égaliseur pour tout le système, avec plugin et app"
 FRENCH["RT_APP_X_VITALS"] = "Connexions sécurisées modernes (TLS 1.2 et 1.3) pour navigateur, apps et jeux"
 FRENCH["RT_APP_X_BGFTP"] = "Serveur FTP qui reste actif en arrière-plan"
-FRENCH["RT_APP_X_ZEROVITA"] = "ZeroTier pour la Vita : votre réseau privé, aussi en arrière-plan"
 FRENCH["RT_APP_X_VIXENHELPER"] = "Réglages du plugin ViXEn (manettes Xbox)"
 FRENCH["RT_APP_X_VITATWEAKBOX"] = "De nombreux réglages système dans une seule app"
 FRENCH["RT_APP_X_ADRENALINERA"] = "Adrenaline avec RetroAchievements"

@@ -1126,6 +1126,13 @@ end
 
 -- Pictures are read once and only when they come on screen
 local pictures, npictures = {}, 0
+-- Before something that needs memory, as installing a big app: every picture is given back, and read again when it is drawn
+function ui.free()
+	pictures, npictures = {}, 0
+	if home_free then home_free() end
+	collectgarbage("collect")
+	collectgarbage("collect")
+end
 function ui.picture_forget(path, w) pictures[path..w] = nil end	-- it has been downloaded, or is another one
 function ui.picture(path, w, h)
 	local key = path..w

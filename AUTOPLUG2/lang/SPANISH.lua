@@ -597,7 +597,6 @@ SPANISH["RT_APP_X_LUMIVITAUI"] = "Los LED de la Vita con interfaz táctil: efect
 SPANISH["RT_APP_X_EQVITA"] = "Ecualizador para todo el sistema, con plugin y app"
 SPANISH["RT_APP_X_VITALS"] = "Conexiones seguras modernas (TLS 1.2 y 1.3) para navegador, apps y juegos"
 SPANISH["RT_APP_X_BGFTP"] = "Servidor FTP que sigue activo en segundo plano"
-SPANISH["RT_APP_X_ZEROVITA"] = "ZeroTier para la Vita: tu red privada, también en segundo plano"
 SPANISH["RT_APP_X_VIXENHELPER"] = "Ajustes del plugin ViXEn (mandos Xbox)"
 SPANISH["RT_APP_X_VITATWEAKBOX"] = "Muchos ajustes del sistema en una sola app"
 SPANISH["RT_APP_X_ADRENALINERA"] = "Adrenaline con RetroAchievements"

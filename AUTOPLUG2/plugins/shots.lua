@@ -1,7 +1,6 @@
 -- How many screenshots each app has in plugins/shots. Made by scripts/release/get_shots.py
 app_shots = {
 	["AlphaSystemsPL_PSVitaJS"] = 2,
-	["ArchUserDesu_ZeroVita"] = 1,
 	["BMK_Studio_VitaTweakBox"] = 2,
 	["BMK_Studio_VitaUSBStream"] = 1,
 	["DrinkingSubset_PS_Vita_Recovery_Menu_Project"] = 2,

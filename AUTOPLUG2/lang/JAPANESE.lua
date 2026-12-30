@@ -607,7 +607,6 @@ JAPANESE["RT_APP_X_LUMIVITAUI"] = "VitaのLEDをタッチ操作で: 効果、音
 JAPANESE["RT_APP_X_EQVITA"] = "システム全体のイコライザー。プラグインとアプリ付き"
 JAPANESE["RT_APP_X_VITALS"] = "ブラウザー、アプリ、ゲームにTLS 1.2と1.3を追加"
 JAPANESE["RT_APP_X_BGFTP"] = "バックグラウンドで動き続けるFTPサーバー"
-JAPANESE["RT_APP_X_ZEROVITA"] = "Vita用ZeroTier。自分専用のネットワークを裏でも維持"
 JAPANESE["RT_APP_X_VIXENHELPER"] = "ViXEnプラグインの設定(Xboxコントローラー)"
 JAPANESE["RT_APP_X_VITATWEAKBOX"] = "システムの調整をひとつにまとめたアプリ"
 JAPANESE["RT_APP_X_ADRENALINERA"] = "RetroAchievements対応のAdrenaline"

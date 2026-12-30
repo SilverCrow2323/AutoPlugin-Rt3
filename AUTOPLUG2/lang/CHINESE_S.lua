@@ -607,7 +607,6 @@ CHINESE_S["RT_APP_X_LUMIVITAUI"] = "用触控界面控制 Vita 指示灯：效�
 CHINESE_S["RT_APP_X_EQVITA"] = "全系统均衡器，含插件和应用"
 CHINESE_S["RT_APP_X_VITALS"] = "为浏览器、应用和游戏提供 TLS 1.2 和 1.3"
 CHINESE_S["RT_APP_X_BGFTP"] = "在后台持续运行的 FTP 服务器"
-CHINESE_S["RT_APP_X_ZEROVITA"] = "Vita 版 ZeroTier：私人网络，可在后台保持"
 CHINESE_S["RT_APP_X_VIXENHELPER"] = "ViXEn 插件设置（Xbox 手柄）"
 CHINESE_S["RT_APP_X_VITATWEAKBOX"] = "集多种系统调整于一体"
 CHINESE_S["RT_APP_X_ADRENALINERA"] = "支持 RetroAchievements 的 Adrenaline"

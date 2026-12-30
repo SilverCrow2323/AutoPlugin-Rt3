@@ -607,7 +607,6 @@ RUSSIAN["RT_APP_X_LUMIVITAUI"] = "Индикаторы Vita с сенсорны�
 RUSSIAN["RT_APP_X_EQVITA"] = "Эквалайзер для всей системы: плагин и приложение"
 RUSSIAN["RT_APP_X_VITALS"] = "Современный TLS 1.2 и 1.3 для браузера, приложений и игр"
 RUSSIAN["RT_APP_X_BGFTP"] = "FTP-сервер, работающий в фоне"
-RUSSIAN["RT_APP_X_ZEROVITA"] = "ZeroTier для Vita: своя частная сеть, в том числе в фоне"
 RUSSIAN["RT_APP_X_VIXENHELPER"] = "Настройки плагина ViXEn (геймпады Xbox)"
 RUSSIAN["RT_APP_X_VITATWEAKBOX"] = "Много настроек системы в одном приложении"
 RUSSIAN["RT_APP_X_ADRENALINERA"] = "Adrenaline с RetroAchievements"

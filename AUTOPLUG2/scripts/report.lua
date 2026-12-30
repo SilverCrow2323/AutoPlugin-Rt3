@@ -98,6 +98,7 @@ end
 do
 	local install, download = game.install, http.download
 	if install then game.install = function (path, ...)
+		if ui and ui.free then ui.free() end
 		rt_trail("installing "..tostring(path):match("[^/]*$"))
 		local res = install(path, ...)
 		rt_trail("installed "..tostring(path):match("[^/]*$"))
