@@ -50,11 +50,13 @@ Menus and guides are in 11 languages. Some plugin descriptions are only in Engli
 | ![Rt:Newsletter](docs/images/news.png) | ![Guides](docs/images/guides.png) |
 | ![Tai Zeppelin](docs/images/zeppelin.png) | ![Tai Zeppelin, text version](docs/images/zeppelin-text.png) |
 
-There are four looks: Rt, Megastructure, AutoPlugin 2 and Classic.
+There are nine looks: Rt, Megastructure, AutoPlugin 2, Classic, Neon Rain, Phosphor, Power Lines, Midnight Wave and Sakura. The home page has eight styles, and L goes from one to the next.
 
 | | | |
 | --- | --- | --- |
 | ![Megastructure](docs/images/home-mega.png) | ![AutoPlugin 2](docs/images/home-ap2.png) | ![Classic](docs/images/home-classic.png) |
+| ![Neon Rain](docs/images/home-neon.png) | ![Phosphor](docs/images/home-phosphor.png) | ![Power Lines](docs/images/home-wires.png) |
+| ![Midnight Wave](docs/images/home-wave.png) | ![Sakura](docs/images/home-sakura.png) | |
 
 ## If the Vita does not start
 

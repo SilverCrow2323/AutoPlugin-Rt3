@@ -232,7 +232,7 @@ class Screens(Base):
         v.msgs.clear(); v.play('group_page(GROUPS[1])',['','accept','cancel','']); a=asks(v); v.msgs.clear(); v.play('group_page(GROUPS[1])',['','down','accept','cancel','']); self.assertTrue(a or asks(v))
     def test_backgrounds(self):
         v=self.app(); v.lua.execute('N=0 local i=getmetatable(image.load("imgs/snow1.png")).__index local b=i.blit i.blit=function(...) N=N+1 return b(...) end snow=true motion.draw() SNOW=N motion.draw() AGAIN=N snow=false screen.flip()'); self.assertEqual((v.g.SNOW,v.g.AGAIN),(30,30))
-        for th in ('rt','classic','ap2','mega'):
+        for th in ('rt','classic','ap2','mega','neon','phosphor','wires','wave','sakura'):
             for k in v.g.motion.kinds.values(): v.lua.execute(f'ui.apply("{th}") motion.set("{k}") for i=1,1500 do screen.flip() motion.draw() end N=0 screen.flip() motion.draw()'); self.assertLessEqual(v.g.N,30)
         v=self.app(); v.lua.execute('INI["LOOK/wave"]="0" ui.load()'); self.assertEqual(v.g.motion.kind,'off'); v.lua.execute('INI["LOOK/motion"]="scan" ui.load()'); self.assertEqual(v.g.motion.kind,'scan')
     def test_sounds(self):
@@ -484,6 +484,18 @@ class QuickButtons(Base):
             pages=[[r for r in t.values()] for t in v.g.ALL.values()]; page=next(p for p in pages if any(r.mark for r in p)); rows=[r for r in page if r.mark]
             self.assertEqual([r.mark for r in rows],sorted([r.mark for r in rows],reverse=True)); self.assertTrue(page[0].box); self.assertEqual([r.sub for r in rows if r.box],['FTP for Vita','VitaConnectEverywhere'])
             self.assertFalse(any('QuickMenuReborn)' in str(r.text)+str(r.sub) for r in rows)); self.assertTrue(all(r.sub and r.sub!=r.text for r in rows)); self.assertEqual(any(r.sub=='DolceWiFi' for r in rows),wifi,model)
+class Themes(Base):
+    def test_each_has_its_pictures_and_a_home(self):
+        import re
+        v=self.app(); homes={h.id for h in v.g.HOMES.values()}; src=open(ROOT+'/scripts/themes.py').read()
+        for t in v.g.ui.themes.values():
+            self.assertIn(v.g.HOME_OF[t.id],homes)
+            for f in ('icons','word','word_big','holo','holo_big','dot'): self.assertTrue(os.path.exists(f'{ROOT}/AUTOPLUG2/imgs/themes/{t.id}/{f}.png'),(t.id,f))
+            m=re.search(r'"%s": \(\(([\d, ]+)\), \(([\d, ]+)\)\)'%t.id,src)
+            if m: self.assertEqual([[int(x) for x in g.split(',')] for g in m.groups()],[list(t.cyan.values()),list(t.magenta.values())],t.id)
+        for l in ('ITALIAN','KOREAN'):
+            v=self.app(lang=l)
+            for h in homes: self.assertNotIn('RT_HOME',v.g.home_name(h))
 class Heads(Base):
     def test_no_letter_that_the_font_lacks(self):
         bad=[]
@@ -493,8 +505,8 @@ class Heads(Base):
         self.assertEqual(bad,[])
     def test_l_on_the_home_page(self):
         v=self.app(lang='ITALIAN'); v.lua.execute('exit_bye_bye=function() end INI["LOOK/home"]="theme"'); was=v.g.home_now().id; seen=[]
-        for _ in range(5): v.g.home_next(); seen.append(v.g.home_now().id)
-        self.assertEqual(len(set(seen)),5); self.assertEqual(seen[-1],was)
+        for _ in range(8): v.g.home_next(); seen.append(v.g.home_now().id)
+        self.assertEqual(len(set(seen)),8); self.assertEqual(seen[-1],was)
         v.play('dofile("menu.lua")',['','','l','','']); self.assertEqual(v.g.home_now().id,seen[0])
     def test_names_and_notes(self):
         for l in('ITALIAN','JAPANESE','GERMAN'):
@@ -551,7 +563,7 @@ class New(Base):
         self.assertNotIn('INSTALLP_DESC_DOLCEPOLCE',names()); v.g.device_set('PlayStation TV'); self.assertIn('INSTALLP_DESC_DOLCEPOLCE',names()); self.assertEqual(v.g.hw.model(),'PlayStation TV'); v.g.device_set(''); self.assertEqual(v.g.hw.model(),'Vita Fat')
         v.g.device_filter_set(False); self.assertIn('INSTALLP_DESC_DOLCEPOLCE',names())
     def test_homes_open_every_place(self):
-        for h in ('tiles','classic','card','strip','dash'):
+        for h in ('tiles','classic','card','strip','dash','orbit','term','slats'):
             v=self.app(); v.g.home_set(h); v.lua.execute('INI["WARNING/hide"]="1" WENT={} for i=1,6 do PLACES[i].funct=function() WENT[#WENT+1]=i end end'); keys=['']
             for k in ('right','right','right','right','right','right','down','down','down','down','down','left','up'): keys+=[k,'','accept','']
             v.play('dofile("menu.lua")',keys); self.assertEqual(len(set(v.g.WENT.values())),6,h)
@@ -595,7 +607,7 @@ class Manager(Base):
         v.play('cleaner()',['r','accept','cancel'])
 class Look(Base):
     def test_themes_sizes_and_warning(self):
-        for th in ('rt','classic','ap2','mega'):
+        for th in ('rt','classic','ap2','mega','neon','phosphor','wires','wave','sakura'):
             v=self.app(); v.lua.execute(f'INI["LOOK/theme"]="{th}" INI["LOOK/size"]="120"'); self.assertEqual(v.start(['','accept','down','up','right','left']),'open'); self.assertEqual(v.g.ui.theme,th)
         v=self.app(); v.play('menu_settings()',['r','down','down','accept','down','accept','cancel']); self.assertTrue(any(k.startswith('LOOK') for k in v.g.INI))
     def test_intro(self):

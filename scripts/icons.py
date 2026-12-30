@@ -12,6 +12,7 @@ from PIL import Image
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 APP = ROOT / "AUTOPLUG2"
 OLD, S = 22, 28
+# those of the other looks are made from "rt" by scripts/themes.py, to run after this one
 LOOKS = {"rt": ("#12e0b4", "#ff35c8"), "classic": ("#78c8ff", "#ffc83c"), "ap2": ("#ffe65a", "#78ff78"), "mega": ("#f0ba60", "#f46e44")}
 
 

@@ -17,6 +17,17 @@ ui.themes = {
 	  cyan = {255,230,90}, magenta = {120,255,120}, text = {255,255,255}, dim = {175,205,230}, panel = {0,20,50,110} },
 	{ id = "mega", name = "Megastructure", ink = true,
 	  cyan = {240,186,96}, magenta = {244,110,68}, text = {244,236,218}, dim = {176,164,142}, panel = {12,13,15,205} },
+	-- these are drawn by scripts/themes.py, which has the same first two colours
+	{ id = "neon", name = "Neon Rain", 
+	  cyan = {255,96,196}, magenta = {84,224,255}, text = {248,238,255}, dim = {182,164,204}, panel = {14,6,28,190} },
+	{ id = "phosphor", name = "Phosphor", 
+	  cyan = {124,255,132}, magenta = {214,255,120}, text = {226,255,226}, dim = {128,178,134}, panel = {2,12,6,190} },
+	{ id = "wires", name = "Power Lines", 
+	  cyan = {255,142,112}, magenta = {150,196,255}, text = {255,240,232}, dim = {204,168,164}, panel = {24,10,20,195} },
+	{ id = "wave", name = "Midnight Wave", 
+	  cyan = {150,200,255}, magenta = {196,160,255}, text = {244,248,255}, dim = {164,178,216}, panel = {6,12,40,180} },
+	{ id = "sakura", name = "Sakura", 
+	  cyan = {255,168,204}, magenta = {255,220,150}, text = {255,242,248}, dim = {202,170,192}, panel = {24,10,34,200} },
 }
 
 function ui.apply(id)

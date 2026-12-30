@@ -12,6 +12,7 @@ Same app, same Title ID `RTAP00001`: one replaces the other. [User guide](https:
 ## New in 3.4.1
 
 - Restoring, resetting, deleting and uninstalling: a window always asks first, in every menu.
+- Five new looks: Neon Rain, Phosphor, Power Lines, Midnight Wave and Sakura. Three new styles for the home page: Orbit, Terminal and Accordion.
 - Folders of the catalogue: round marks where only one can be chosen, square marks where you can take several.
 - Plugin installers: first the frames where you choose one, below them all the others.
 - LumiVita UI and LumiVita are now two entries: you can install both. With the first one its kernel plugin is put in place too.

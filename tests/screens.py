@@ -43,7 +43,7 @@ def shot(v, call, keys, name, folder=OUT):
 
 
 if __name__ == '__main__':
-    for theme in ('rt', 'mega', 'ap2', 'classic'):
+    for theme in ('rt', 'mega', 'ap2', 'classic', 'neon', 'phosphor', 'wires', 'wave', 'sakura'):
         v = app(theme); shot(v, 'dofile("menu.lua")', [], 'home-' + theme); v.close()
     v = app()
     shot(v, 'plugins_menu()', ['down'], 'menu')

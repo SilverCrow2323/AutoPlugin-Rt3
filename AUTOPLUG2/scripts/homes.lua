@@ -7,7 +7,7 @@
 ]]
 
 HOMES = {}
-HOME_OF = { rt = "tiles", classic = "classic", ap2 = "card", mega = "strip" }
+HOME_OF = { rt = "tiles", classic = "classic", ap2 = "card", mega = "strip", neon = "slats", phosphor = "term", wires = "dash", wave = "orbit", sakura = "card" }
 local chosen = nil
 -- "theme": the one of the theme
 function home_choice() chosen = chosen or ini.read(__PATH_INI,"LOOK","home","theme") return chosen end
@@ -39,8 +39,8 @@ end
 ------------------------------------------------------------------ what moves
 -- The parts come in from the sides, one after the other; then the light goes from a place to the next, and the picture of
 -- the chosen one breathes. All of it stops with the switch of the animations
-local ticks, light, turned, last = 0, nil, 0, nil
-function home_enter() ticks, light, turned, last = 0, nil, 0, nil end
+local ticks, light, turned, last, wide = 0, nil, 0, nil, nil
+function home_enter() ticks, light, turned, last, wide = 0, nil, 0, nil, nil end
 function home_tick() ticks += 1 end
 -- 1 when the part n has not come in yet, 0 when it is in its place
 local function away(n)
@@ -273,5 +273,128 @@ HOMES[5] = { id = "dash",
 			screen.print(542,302+b2+(i-1)*34,out[i][1],ui.fit(0.85),ui.dim,0x0,__ALEFT,260)
 			screen.print(926,302+b2+(i-1)*34,out[i][2],ui.fit(0.9),out[i][3] or ui.text,0x0,__ARIGHT)
 		end
+	end,
+}
+
+local function left_right(sel)
+	if buttons.left or ui.up() then return (sel-2) % 6 + 1 elseif buttons.right or ui.down() then return sel % 6 + 1 end
+	return sel
+end
+
+-- The six places go round the name of the one in front
+HOMES[6] = { id = "orbit",
+	rect = function () return 424, 290, 112, 112 end,
+	move = left_right,
+	paint = function (sel, state, choose)
+		if last and last != sel then turned += (sel-last+3) % 6 - 3 end
+		last = sel
+		turned = ui.anim and math.abs(turned) > 0.02 and turned*0.78 or 0
+		local open = 1-away(4)	-- they come out of the middle
+		local rx, ry = 340*open, 108*open
+		for k=0, 71 do
+			local a = k*math.pi/36
+			draw.fillrect(480+math.floor(math.sin(a)*rx),238+math.floor(math.cos(a)*ry),2,2,ui.line)
+		end
+		-- the ones behind first
+		local order = {}
+		for i=1, 6 do
+			local a = (i-sel+turned)*math.pi/3
+			order[i] = { i = i, x = 480+math.sin(a)*rx, y = 238+math.cos(a)*ry, near = math.cos(a) }
+		end
+		table.sort(order,function (a, b) if a.near != b.near then return a.near < b.near end return a.i < b.i end)
+		for n=1, 6 do
+			local o = order[n]
+			local on, big = o.i == sel, o.near > -0.2
+			local side = on and 112 or big and 88 or 48
+			local x, y = math.floor(o.x-side/2), math.floor(o.y-side/2)
+			draw.fillrect(x,y,side,side,color.new(6,10,20,200))
+			box(x,y,side,side,on)
+			if big then
+				if ui.icons then ui.icons:blitsprite(x+math.floor(side/2)-32,y+math.floor(side/2)-32+(on and breath() or 0),PLACES[o.i].icon) end
+			elseif ui.small then ui.small:blitsprite(x+10,y+10,ICON[PLACES[o.i].small]) end
+			if on then draw.fillrect(x,y+side-4,side,4,ui.cyan)
+			else screen.print(o.x,y+side+4,name(o.i),ui.fit(0.72),ui.dim,0x0,__ACENTER,150) end
+			badges(o.i,x+side+18,y-6,state)
+			choose(o.i,x,y,side,side)
+		end
+		screen.print(480,196,name(sel),ui.fit(1.6),ui.cyan,0x0,__ACENTER,400)
+		ui.wrap(480,234,desc(sel),ui.fit(0.8),ui.text,__ACENTER,380,2)
+		-- the numbers of the config files, in one line
+		local s = state.stats
+		local parts = { { "RT_ST_ACTIVE", s.active, ui.green }, { "RT_ST_OFF", s.off, ui.text }, { "RT_ST_ERRORS", s.errors, s.errors > 0 and ui.red or ui.text }, { "RT_CF", s.conflicts, s.conflicts > 0 and ui.amber or ui.text } }
+		for i=1, 4 do
+			local cx = 480+(i-2.5)*170
+			screen.print(cx,416,T(parts[i][1]).."  "..parts[i][2],ui.fit(0.8),parts[i][3],0x0,__ACENTER,160)
+		end
+	end,
+}
+
+-- A terminal: the places are what it lists, and the last line is the one that would be typed
+HOMES[7] = { id = "term",
+	rect = function (i) return 32, 110+(i-1)*33, 896, 32 end,
+	move = up_down,
+	paint = function (sel, state, choose)
+		draw.fillrect(20,80,920,262,ui.panel)
+		ui.frame(20,80,920,262,ui.line)
+		draw.fillrect(20,80,920,24,ui.sel)
+		screen.print(34,83,"rt3@vita:~$ ls",ui.fit(0.75),ui.cyan,0x0,__ALEFT,400)
+		screen.print(926,83,state.stats.active.." / "..(state.stats.active+state.stats.off).."  "..T("RT_H_PLUGINS"),ui.fit(0.75),ui.dim,0x0,__ARIGHT,400)
+		local x, y, w, h = glow(HOMES[7].rect(sel))
+		draw.fillrect(x,y,w,h,ui.sel)
+		draw.fillrect(x,y,4,h,ui.cyan)
+		for i=1, 6 do
+			-- one line after the other, as they are printed
+			if not ui.anim or ticks >= i*3 then
+				local x, y, w, h = HOMES[7].rect(i)
+				local on = i == sel
+				screen.print(x+14,y+7,on and ">" or tostring(i),ui.fit(0.9),on and ui.cyan or ui.dim,0x0,__ALEFT)
+				if ui.small then ui.small:blitsprite(x+40,y+2,ICON[PLACES[i].small],on and 255 or 170) end
+				screen.print(x+82,y+6,name(i),ui.fit_width(name(i),ui.fit(1.0),200),on and ui.cyan or ui.text,0x0,__ALEFT,200)
+				screen.print(x+296,y+8,desc(i),ui.fit(0.75),on and ui.text or ui.dim,0x0,__ALEFT,540)
+				badges(i,x+w-8,y+4,state)
+				choose(i,x,y,w,h)
+			end
+		end
+		local typed = "rt3@vita:~$ open "..name(sel)
+		screen.print(46,315,typed,ui.fit(0.85),ui.cyan,0x0,__ALEFT,700)
+		if not ui.anim or ticks % 40 < 24 then draw.fillrect(50+math.floor(math.min(screen.textwidth(typed,ui.fit(0.85)),700)),316,9,17,ui.cyan) end
+		status_panel(state.stats,20,350+far(6,200),920,110)
+	end,
+}
+
+-- Six upright plates: the chosen one opens and pushes the others aside
+local OPEN, SHUT = 330, 110
+HOMES[8] = { id = "slats",
+	rect = function (i) return 20+(i-1)*(SHUT+8), 80, OPEN, 260 end,
+	move = left_right,
+	paint = function (sel, state, choose)
+		if not wide then wide = {} for i=1, 6 do wide[i] = i == sel and OPEN or SHUT end end
+		-- the widths always make the whole row: what one loses another one takes
+		local rest = 0
+		for i=1, 6 do
+			if i != sel then
+				wide[i] = ui.anim and wide[i]-SHUT > 1 and wide[i]+(SHUT-wide[i])*0.3 or SHUT
+				rest += math.floor(wide[i])+8
+			end
+		end
+		wide[sel] = 920-rest
+		local x = 20
+		for i=1, 6 do
+			local w, on = math.floor(wide[i]), i == sel
+			local y, h = 80+far(i,i % 2 == 0 and 420 or -380), 260
+			draw.fillrect(x,y,w,h,color.new(6,10,20,150))
+			box(x,y,w,h,on)
+			local cx = x+math.floor(w/2)
+			if ui.icons then ui.icons:blitsprite(cx-32,y+(on and 34 or 70)+(on and breath() or 0),PLACES[i].icon) end
+			if on and w > OPEN-60 then
+				draw.fillrect(x,y+h-5,w,5,ui.cyan)
+				screen.print(cx,y+118,name(i),ui.fit_width(name(i),ui.fit(1.45),w-30),ui.cyan,0x0,__ACENTER,w-24)
+				ui.wrap(cx,y+164,desc(i),ui.fit(0.8),ui.text,__ACENTER,w-40,3)
+			elseif not on then screen.print(cx,y+150,name(i),ui.fit_width(name(i),ui.fit(0.8),w-12),ui.dim,0x0,__ACENTER,w-8) end
+			badges(i,x+w-8,y+8,state)
+			choose(i,x,y,w,h)
+			x += w+8
+		end
+		status_panel(state.stats,20,350+far(6,200),920,110)
 	end,
 }
