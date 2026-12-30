@@ -34,6 +34,7 @@ static int make(void) {
 	log_line("order: %s, hidden %d, back %d, moved %d, no room for %d, changed %d\n", ok ? "ready" : rep.why, rep.hidden, rep.back, rep.moved, rep.left, rep.changed);
 	if (!ok || r) { stop(E_ORDER, r); goto out; }
 	if (!rep.changed) { stop(E_NOTHING, 0); goto out; }
+	state_set(S_READY, 0, rep.hidden);
 	stop(E_WRITE, 0);
 	sceIoRemove(NEW_PATH);
 	if (sceIoRename(WORK_PATH, NEW_PATH) >= 0 && sum_of(NEW_PATH, &s) && write_file(NEW_PLACES, now, 8 + (int)(now->count * sizeof(Place))) && write_file(GO_PATH, &s, sizeof s)) stop(-1, 0);

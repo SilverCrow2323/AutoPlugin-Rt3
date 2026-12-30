@@ -9,6 +9,7 @@ It is a new program. What the old RtLiveArea did (styles, icons, quick panel) is
 - **Hide the Selected Applications**: off, every app comes back. The choices are kept
 - **Mode**: *Group and Hide* closes the gaps and drops the pages left empty. *Hide in Place* leaves the gap where the icon was
 - **Apply and Restart**: the choices are used at the next start
+- **Last time**: how it went, read from the home screen after the restart: how many apps are hidden, or where it stopped
 - Each app of the system, with what it is for, a button to open it, and a switch to hide it. A hidden app still opens from here. Settings itself cannot be hidden
 
 ## How it works

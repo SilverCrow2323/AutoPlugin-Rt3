@@ -3,6 +3,7 @@
 #define CATEGORY "/CONFIG/RTLA"
 int page_language, page_error, page_code;
 Config page_config;
+State page_state;
 int app_count;
 static char ids[APPS_MAX][ID_SIZE], names[APPS_MAX][64];
 
@@ -125,6 +126,7 @@ int page_rows(char *out, int size) {
 	row(&o, "<list_item", "i_1", "t_mode1", 0, 0, " value=\"1\"/>");
 	put(&o, "</list>");
 	row(&o, "<button", "b_apply", "t_apply", "h_apply", 0, " icon=\"tex_spanner\" error_dialog_message=\"rtla_error\"/>");
+	row(&o, "<label", "x_5", "t_state", 0, 0, "/>");
 	row(&o, "<label", "x_3", app_count ? "t_apps" : "t_none", 0, 0, "/>");
 	for (int i = 0; i < app_count; i++) {
 		char a[24], b[24], k[24];
@@ -182,6 +184,29 @@ const char *page_text(const char *id) {
 		if (page_code) {
 			char n[12] = " (00000000)";
 			for (int i = 0; i < 8; i++) n[2 + i] = "0123456789ABCDEF"[(uint32_t)page_code >> (28 - 4 * i) & 15];
+			put(&o, n);
+		}
+		return said;
+	}
+	if (eq(id, "t_state")) { // how the last time went: it is read here, no file has to be taken off the console
+		static const char *const STATE[S_COUNT][2] = {
+			{"Last time: not used yet.", "Ultima volta: mai usato."},
+			{"Last time: the new order is ready, it waits for the restart.", "Ultima volta: il nuovo ordine è pronto, aspetta il riavvio."},
+			{"Last time: the new order is in, the home screen is being checked.", "Ultima volta: il nuovo ordine è al suo posto, controllo la schermata principale."},
+			{"Last time: after the restart the new order was not accepted.", "Ultima volta: dopo il riavvio il nuovo ordine non è stato accettato."},
+			{"Last time: all right. Hidden apps: ", "Ultima volta: tutto a posto. App nascoste: "},
+			{"Last time: the home screen put the icons back by itself. Still hidden: ", "Ultima volta: la schermata principale ha rimesso le icone da sola. Ancora nascoste: "},
+			{"Last time: three starts did not finish, the order of before is back.", "Ultima volta: tre avvii non finiti, è tornato l'ordine di prima."},
+		};
+		static char said[400];
+		Out o = {said, 0, sizeof said, false};
+		int w = page_state.what, e = w - S_ERROR;
+		if (e >= 0 && e < E_COUNT) { put(&o, l ? "Ultima volta: " : "Last time: "); put(&o, ERRORS[e][l]); }
+		else put(&o, STATE[w > 0 && w < S_COUNT ? w : 0][l]);
+		if (w == S_HIDDEN || w == S_SHOWN_AGAIN) { char n[4] = {(char)('0' + page_state.hidden / 10 % 10), (char)('0' + page_state.hidden % 10), 0}; put(&o, page_state.hidden > 9 ? n : n + 1); }
+		if (page_state.code) {
+			char n[12] = " (00000000)";
+			for (int i = 0; i < 8; i++) n[2 + i] = "0123456789ABCDEF"[(uint32_t)page_state.code >> (28 - 4 * i) & 15];
 			put(&o, n);
 		}
 		return said;

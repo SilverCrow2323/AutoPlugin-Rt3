@@ -69,7 +69,7 @@ int sqlite3_os_end(void) { return SQLITE_OK; }
 int sql_ready(void) {
 	void *base = 0;
 	int size = 1536 * 1024;
-	for (; size >= 512 * 1024; size -= 256 * 1024) if ((heap = sceKernelAllocMemBlock("rtlivearea_sql", SCE_KERNEL_MEMBLOCK_TYPE_USER_RW, size, NULL)) >= 0) break;
+	for (; size >= 384 * 1024; size -= 128 * 1024) if ((heap = sceKernelAllocMemBlock("rtlivearea_sql", SCE_KERNEL_MEMBLOCK_TYPE_USER_RW, size, NULL)) >= 0) break;
 	if (heap < 0) return heap;
 	int r = sceKernelGetMemBlockBase(heap, &base);
 	if (r < 0) return r;

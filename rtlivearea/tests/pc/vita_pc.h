@@ -25,6 +25,7 @@ static inline SceUID sceIoOpen(const char *p, int f, int m) { return open(pc_pat
 #define sceIoPwrite(f, b, n, o) ((int)pwrite(f, b, n, o))
 #define sceIoLseek lseek
 #define sceIoSyncByFd(f, x) fsync(f)
+#define sceIoSync(d, x) 0
 static inline int sceIoChstatByFd(int f, SceIoStat *s, int what) { (void)what; return ftruncate(f, s->st_size); }
 static inline int sceIoGetstat(const char *p, SceIoStat *s) { struct stat t; if (stat(pc_path(p), &t)) return -1; s->st_size = t.st_size; s->st_mtime = t.st_mtim.tv_nsec + t.st_mtim.tv_sec; return 0; }
 static inline int sceIoRemove(const char *p) { return unlink(pc_path(p)); }

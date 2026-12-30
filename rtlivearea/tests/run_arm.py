@@ -85,7 +85,7 @@ class Vita:
         elif k == 'sceIoChstatByFd': o = struct.unpack('<q', u.mem_read(r[1] + 8, 8))[0]; del F[s.fds[r[0]][0]][o:]
         elif k == 'sceKernelGetProcessTimeWide': v = 12345; u.reg_write(UC_ARM_REG_R1, 0)
         elif k == 'sceKernelGetFreeMemorySize': w(r[0] + 4, 'I', 9 << 20)
-        elif k not in ('sceIoClose', 'sceIoMkdir', 'sceIoSyncByFd', 'sceKernelExitThread', 'sceKernelWaitThreadEnd', 'sceKernelDeleteThread', 'sceKernelFreeMemBlock'): raise SystemExit('not answered: ' + k)
+        elif k not in ('sceIoClose', 'sceIoMkdir', 'sceIoSyncByFd', 'sceIoSync', 'sceKernelExitThread', 'sceKernelWaitThreadEnd', 'sceKernelDeleteThread', 'sceKernelFreeMemBlock'): raise SystemExit('not answered: ' + k)
         u.reg_write(UC_ARM_REG_R0, int(v) & 0xFFFFFFFF)
     def call(s, fn, *a):
         u = s.u; [u.reg_write(x, y & 0xFFFFFFFF) for x, y in zip(R, a)]; u.reg_write(UC_ARM_REG_SP, 0x700F0000); u.mem_write(0x700F0000, struct.pack('<2I', *(list(a[4:]) + [0, 0])[:2])); u.reg_write(UC_ARM_REG_LR, 0xF0000101); u.emu_start(fn | 1, 0xF0000100); v = u.reg_read(UC_ARM_REG_R0); return v - (v >> 31 << 32)

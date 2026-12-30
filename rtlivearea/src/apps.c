@@ -104,6 +104,7 @@ static bool walk(uint32_t no, int depth, Row row) {
 	return kind == 13 || walk(right, depth + 1, row);
 }
 
+int apps_parked;
 static uint32_t root_page, root_icon;
 static bool text_is(const Col *c, const char *s) {
 	int i = 0;
@@ -131,6 +132,7 @@ static void icon_row(int64_t id, const Col *c, int n) {
 	for (int i = 0; i < ID_SIZE - 1; i++) never = never && c[6].s[i] == (uint8_t)NEVER[i];
 	bool seen = false; // on a page of the home screen or in a folder; elsewhere only if it is there because of us
 	for (int i = 0; i < page_count; i++) seen = seen || (pages[i].id == c[0].i && pages[i].no != HIDDEN_PAGE && pages[i].id != 0);
+	if (!never && !seen && c[1].i >= PARKED) apps_parked++;
 	if (never || (!seen && c[1].i < PARKED)) return;
 	for (int at = 0; at + ID_SIZE <= target_at; at++) if (!at || target[at - 1] == '\n') { int k = 0; while (k < ID_SIZE - 1 && target[at + k] == (char)c[6].s[k]) k++; if (k == ID_SIZE - 1) return; } // twice in there
 	int len = c[3].len > 60 ? 60 : c[3].len;
@@ -148,6 +150,7 @@ int apps_list(ReadAt read, void *file, char *out, int size) {
 	target_at = 0;
 	page_count = 0;
 	root_page = root_icon = 0;
+	apps_parked = 0;
 	db.read = read;
 	db.file = file;
 	db.loaded = 0;

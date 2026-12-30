@@ -37,6 +37,10 @@ static uint32_t crc(uint32_t c, const uint8_t *p, int n) {
 	while (n--) { c ^= *p++; for (int k = 0; k < 8; k++) c = c >> 1 ^ (0xEDB88320u & -(c & 1)); }
 	return ~c;
 }
+static void state_set(int what, int code, int hidden) { State s = {what, code, hidden}; write_file(STATE_PATH, &s, sizeof s); }
+static State state_get(void) { State s; return read_file(STATE_PATH, &s, sizeof s) == sizeof s ? s : (State){0, 0, 0}; }
+// A change that SQLite has not finished: the file alone says nothing, it may be kept with its first bytes blank
+static bool unfinished(void) { uint8_t h[4] = {0}; return read_file(APPDB "-journal", h, 4) == 4 && h[0] == 0xD9; }
 typedef struct { uint32_t size, crc; } Sum;
 static uint8_t buffer[32 * 1024];
 static bool sum_of(const char *path, Sum *s) {

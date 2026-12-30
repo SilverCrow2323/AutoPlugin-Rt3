@@ -4,7 +4,7 @@
 #pragma once
 #include <stdint.h>
 #include <stdbool.h>
-#define VERSION "3.0 test 4"
+#define VERSION "3.0 test 5"
 #define NAME "RtLiveArea Shin " VERSION
 #define DIR "ur0:data/rtlivearea"
 #define CONFIG_PATH DIR "/apps.cfg"
@@ -22,6 +22,7 @@
 #define BEFORE_PATH DIR "/before.db"  // the database as it was
 #define BEFORE_PLACES DIR "/places.old"
 #define TRIAL_PATH DIR "/trial"       // starts since then that did not get to 30 seconds
+#define STATE_PATH DIR "/state"       // how the last time went, for the page
 #define OPEN_PATH DIR "/open"         // an app to be opened
 
 #define ID_SIZE 10
@@ -52,7 +53,13 @@ bool order_apply(struct sqlite3 *db, const Config *c, const Places *was, Places 
 typedef int (*ReadAt)(void *file, uint32_t offset, void *out, int size);
 int apps_list(ReadAt read, void *file, char *out, int size); // "NPXS10000 near" and a line break each; below 0 when it can't be read
 
+extern int apps_parked; // of those, how many are hidden by us
+
 // page.c
+// What the page says about the last time. An error on the way: S_ERROR + its E_ number
+enum { S_NONE, S_READY, S_IN, S_NOT_USED, S_HIDDEN, S_SHOWN_AGAIN, S_FELL_BACK, S_COUNT, S_ERROR = 100 };
+typedef struct { int what, code, hidden; } State;
+extern State page_state;
 extern int page_language; // Sony's number: 1 English, 5 Italian
 extern Config page_config;
 extern int page_error, page_code;

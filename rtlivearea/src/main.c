@@ -23,15 +23,27 @@ void *memcpy(void *d, const void *s, size_t n) { return sceClibMemcpy(d, s, n); 
 #endif
 
 // ---- in the home screen's process, before the home screen itself
+static int put_code;
 static bool put_in(const char *from, const Sum *want) { // in Sony's place; the old one goes only when the new one is beside it, whole
 	Sum s;
-	if (exists(APPDB "-journal")) { log_line("a change of the home screen's own is not finished: not now\n"); return false; }
+	if (unfinished()) { log_line("a change of the home screen's own is not finished: not now\n"); return false; }
 	if (!copy(from, APPDB ".rtla", &s) || (want && !same_sum(&s, want))) { sceIoRemove(APPDB ".rtla"); log_line("the copy is not right\n"); return false; }
 	int r = sceIoRename(APPDB, APPDB ".old");
-	if (r < 0) { sceIoRemove(APPDB ".rtla"); log_line("in use: %08X\n", (unsigned)r); return false; }
+	put_code = r;
+	if (r < 0) { // somebody has it open: the same bytes inside the file that is there. The one of before is in before.db
+		Sum was, now;
+		log_line("in use: %08X, written inside it\n", (unsigned)r);
+		bool whole = sum_of(APPDB, &was) && copy(APPDB ".rtla", APPDB, &now) && same_sum(&now, &s);
+		if (!whole) log_line("not written, back: %d\n", want && copy(BEFORE_PATH, APPDB, &now) && same_sum(&now, &was));
+		sceIoRemove(APPDB ".rtla");
+		sceIoSync("ur0:", 0);
+		return whole;
+	}
 	r = sceIoRename(APPDB ".rtla", APPDB);
+	put_code = r;
 	if (r < 0) { log_line("not put in: %08X, back %08X\n", (unsigned)r, (unsigned)sceIoRename(APPDB ".old", APPDB)); return false; }
 	sceIoRemove(APPDB ".old");
+	sceIoSync("ur0:", 0);
 	return true;
 }
 static void at_start(void) {
@@ -46,8 +58,12 @@ static void at_start(void) {
 			sceIoRename(PLACES_PATH, BEFORE_PLACES);
 			sceIoRename(NEW_PLACES, PLACES_PATH);
 			write_file(TRIAL_PATH, "1", 1);
+			state_set(S_IN, 0, state_get().hidden);
 			log_line("the new order is in\n");
-		} else log_line("the new order was not used\n");
+		} else {
+			state_set(S_NOT_USED, put_code < 0 ? put_code : 0, 0);
+			log_line("the new order was not used\n");
+		}
 		sceIoRemove(NEW_PATH);
 		sceIoRemove(NEW_PLACES);
 		return;
@@ -59,6 +75,7 @@ static void at_start(void) {
 	if (put_in(BEFORE_PATH, 0)) {
 		sceIoRemove(PLACES_PATH);
 		sceIoRename(BEFORE_PLACES, PLACES_PATH);
+		state_set(S_FELL_BACK, 0, 0);
 		log_line("three starts did not finish: the order of before is back\n");
 	}
 }
@@ -70,6 +87,11 @@ static void list_apps(void) {
 	int n = apps_list(read_at, &f, text, sizeof text);
 	sceIoClose(f);
 	if (n <= 0) return; // the home screen may be writing it: again later
+	State now = state_get(); // is what we wrote still there, after the home screen has read it?
+	if (now.what == S_IN) {
+		log_line("hidden %d, wanted %d\n", apps_parked, now.hidden);
+		state_set(apps_parked >= now.hidden ? S_HIDDEN : S_SHOWN_AGAIN, 0, apps_parked);
+	}
 	if (read_file(APPS_PATH, was, sizeof was) != n || sceClibMemcmp(was, text, n)) { write_file(APPS_PATH, text, n); log_line("the list of Sony's apps, %d bytes\n", n); }
 }
 static void run_order(void) { // order.suprx: SQLite is in there, and only while it is needed
@@ -89,7 +111,7 @@ static void answer_settings(void) { // only one that nobody was writing meanwhil
 		SceIoStat a, b;
 		Sum s;
 		if (i) sceKernelDelayThread(300 * 1000);
-		ok = !exists(APPDB "-journal") && sceIoGetstat(APPDB, &a) >= 0 && copy(APPDB, WORK_PATH, &s) && !exists(APPDB "-journal") && sceIoGetstat(APPDB, &b) >= 0
+		ok = !unfinished() && sceIoGetstat(APPDB, &a) >= 0 && copy(APPDB, WORK_PATH, &s) && !unfinished() && sceIoGetstat(APPDB, &b) >= 0
 			&& a.st_size == b.st_size && !sceClibMemcmp(&a.st_mtime, &b.st_mtime, sizeof a.st_mtime);
 	}
 	log_line("a copy: %d\n", ok);
@@ -165,6 +187,7 @@ static int apply(void) {
 	sceIoRemove(COPIED_PATH);
 	sceIoRemove(GO_PATH);
 	if (!write_file(ASK_PATH, "", 0)) { page_error = E_WRITE; return -1; }
+	state_set(S_ERROR + E_NO_SHELL, 0, 0); // until somebody answers
 	for (int i = 0; i < 300 && !(heard = read_file(COPIED_PATH, &a, sizeof a) == sizeof a); i++) sceKernelDelayThread(100 * 1000);
 	sceIoRemove(ASK_PATH);
 	sceIoRemove(COPIED_PATH);
@@ -173,7 +196,13 @@ static int apply(void) {
 	page_code = a.code;
 	if (page_error == E_SQL || page_error == E_FAILED) run_order(); // not there: here, if there is room
 	sceIoRemove(WORK_PATH);
-	if (page_error >= 0) { sceIoRemove(GO_PATH); return -1; }
+	if (page_error >= 0) {
+		sceIoRemove(GO_PATH);
+		if (page_error != E_NOTHING) state_set(S_ERROR + page_error, page_code, 0);
+		page_state = state_get();
+		return -1;
+	}
+	sceIoSync("ur0:", 0); // the new names too, not only what is in the files
 	int r = scePowerRequestColdReset();
 	log_line("restart: %08X\n", (unsigned)r);
 	return 0;
@@ -199,6 +228,7 @@ static int load_xml(void *o, const char *xml, int size, void *more) {
 		page_apps(text, n > 0 ? n : 0);
 		n = read_file(CONFIG_PATH, text, sizeof text);
 		config_parse(&page_config, text, n > 0 ? n : 0);
+		page_state = state_get();
 		int v = 1;
 		if (sceRegMgrGetKeyInt("/CONFIG/SYSTEM", "language", &v) >= 0) page_language = v;
 		int head = (int)(at - xml), room = 4 * 1024 + app_count * 512, rows = take(size + room) ? page_rows(memory + head, room) : 0;

@@ -26,6 +26,7 @@ def press(i): r=L.on_button_pc(i.encode()); return r, L.page_text(b"rtla_error")
         finally:
             if p: p.kill(); p.wait()
     def db(s): return T.look(s.root + '/' + DB)
+    def state(s): return s.settings('print(L.page_text(b"rtla_t_state").decode())', shell=False)
     def log(s): return open(s.root + '/' + D + 'log.txt').read()
     def has(s, f): return os.path.exists(s.root + '/' + D + f)
 class Whole(unittest.TestCase):
@@ -48,8 +49,18 @@ class Whole(unittest.TestCase):
         for k in (1, 2, 3):
             v = s.vita(); first = v.db(); v.boot(); v.settings('put("hideNPXS10000",1); print(press("rtla_b_apply"))'); v.boot(400, f'C.c_int.in_dll(L,"pc_fail_rename").value={k}'); s.assertTrue(v.db()[0]); v.boot(); s.assertIn(v.db()[2], ([], [T.A])); s.assertEqual(sorted(os.listdir(v.root + '/ur0/shell/db')), ['app.db'])
         v = s.vita(); v.boot(); v.settings('put("hideNPXS10000",1); print(press("rtla_b_apply"))'); open(v.root + '/' + D + 'new.db', 'ab').write(b'x'); first = v.db(); v.boot(); s.assertEqual(v.db(), first); s.assertIn('not used', v.log())
-        v = s.vita(); v.boot(); v.settings('put("hideNPXS10000",1); print(press("rtla_b_apply"))'); open(v.root + '/' + DB + '-journal', 'wb').write(b'x'); first = v.db.__self__ and open(v.root + '/' + DB, 'rb').read(); v.boot(); s.assertEqual(open(v.root + '/' + DB, 'rb').read(), first)
+        v = s.vita(); v.boot(); v.settings('put("hideNPXS10000",1); print(press("rtla_b_apply"))'); open(v.root + '/' + DB + '-journal', 'wb').write(b'\xd9\xd5\x05\xf9' + b'x' * 600); first = v.db.__self__ and open(v.root + '/' + DB, 'rb').read(); v.boot(); s.assertEqual(open(v.root + '/' + DB, 'rb').read(), first)
         os.rename(v.root + '/' + DB, v.root + '/' + DB + '.old'); os.remove(v.root + '/' + DB + '-journal'); v.boot(); s.assertTrue(v.db()[0])
+        v = s.vita(); v.boot(); open(v.root + '/' + DB + '-journal', 'wb').write(bytes(600)); v.settings('put("hideNPXS10000",1); print(press("rtla_b_apply"))'); v.boot(); s.assertEqual(v.db()[2], [T.A], v.log())  # kept blank: nothing is unfinished
+    def test_in_use(s): # it cannot be renamed: the same bytes, written inside it
+        v = s.vita(); first = v.db(); v.boot(); v.settings('put("hideNPXS10000",1); print(press("rtla_b_apply"))'); v.boot(400, 'C.c_int.in_dll(L,"pc_fail_rename").value=1'); s.assertEqual(v.db()[2], [T.A], v.log()); s.assertIn('written inside', v.log()); s.assertIn('App nascoste: 1', v.state())
+        v.settings('put("on",0); print(press("rtla_b_apply"))'); v.boot(); s.assertEqual(v.db(), first)
+    def test_what_the_page_says(s):
+        v = s.vita(); v.boot(); s.assertIn('mai usato', v.state()); v.settings('put("hideNPXS10000",1); put("hideNPXS10002",1); print(press("rtla_b_apply"))'); s.assertIn('aspetta il riavvio', v.state()); v.boot(100); s.assertIn('controllo', v.state())
+        v.boot(); s.assertIn('App nascoste: 2', v.state(), v.log())
+        w = s.vita(); db = open(w.root + '/' + DB, 'rb').read(); w.boot(); w.settings('put("hideNPXS10000",1); print(press("rtla_b_apply"))'); w.boot(100); open(w.root + '/' + DB, 'wb').write(db); w.boot(); s.assertIn('da sola. Ancora nascoste: 0', w.state())  # the home screen undid it
+        w = s.vita(); w.boot(); w.settings('put("hideNPXS10000",1); print(press("rtla_b_apply"))', shell=False); s.assertIn('non risponde', w.state())
+        w = s.vita(); w.boot(); w.settings('put("hideNPXS10000",1); print(press("rtla_b_apply"))'); open(w.root + '/' + D + 'new.db', 'ab').write(b'x'); w.boot(); s.assertIn('non è stato accettato', w.state())
     def test_no_answer(s):
         v = s.vita(); v.boot(); s.assertIn('non risponde', v.settings('put("hideNPXS10000",1); print(press("rtla_b_apply"))', shell=False)); s.assertFalse(v.has('ask') or v.has('go'))
     def test_without_its_file(s): # order.suprx is missing: said, and nothing is touched
