@@ -10,7 +10,7 @@ permissions:
   contents: write
 
 env:
-  VERSION: 3.4.2
+  VERSION: 3.4.3
 
 concurrency:
   group: vita-vpk-release

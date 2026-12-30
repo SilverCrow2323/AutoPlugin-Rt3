@@ -426,17 +426,20 @@ class Groups(Base):
         v=self.app(); v.play('autoplugin()',['down']*4+['cancel']); v.play('group_page(GROUPS[2])',['down','accept','triangle','cancel','square','cancel']); self.assertIn('repatch.skprx',self.cfg(v))
         for n in range(1,5): v.lua.execute(f'__VIEW={n}'); v.play('autoplugin()',['r','r','down','l','cancel'])
 class Folders(Base):
+    def test_guests_of_a_folder(self):
+        v=self.app(); group=lambda i:next(g for g in v.g.GROUPS.values() if g.id==i); q=group('QUICKMENU'); c=group('CLOCKS'); t=self.rec(v,'VITATUNER'); self.assertEqual(t.group.id,'CLOCKS'); self.assertEqual(list(c.best.values()),['VITATUNER']); self.assertIn('VITATUNER',[m.key for m in q.members.values()])
+        w=v.g.group_start(q); v.g.group_choose(q,w,'PSVSHELLPLUS',True); v.g.group_choose(q,w,'VITATUNER',True); self.assertEqual(list(w),['VITATUNER']); self.assertTrue(v.g.group_apply(q,w),v.msgs); self.assertEqual(v.g.plugin_state(t),'on'); self.assertEqual(len(v.g.config_conflicts()),0)
     def test_frames_first_round_and_square(self):
         v=self.app(lang='ITALIAN')
         for g in v.g.GROUPS.values():
-            ms=[m for m in g['items'].values() if not m.needs]; n=lambda m:m.x and sum(o.x==m.x for o in g['items'].values())>1
+            ms=[m for m in g['items'].values() if not m.needs and not m.guest]; n=lambda m:m.x and sum(o.x==m.x for o in g['items'].values())>1
             # the first part of Quick Menu is what the frame below it is an add-on of
             self.assertEqual([bool(n(m)) for m in ms],sorted([bool(n(m)) for m in ms],reverse=True),g.id)
         v.lua.execute('R,C=0,0 local r,c=ui.radio,ui.check ui.radio=function(...) R=R+1 return r(...) end ui.check=function(...) C=C+1 return c(...) end')
         for g,r,c in(('REPATCH',True,False),('CPUMEM',False,True),('COLORS',True,True)):
             v.lua.execute('R,C=0,0 SEEN={}'); v.lua.execute('for i=1,#GROUPS do if GROUPS[i].id=="%s" then G_=GROUPS[i] end end'%g); v.play('group_page(G_)',['']*3+['cancel']); self.assertEqual((v.g.R>0,v.g.C>0),(r,c),g)
     def test_one_folder_each_and_names_everywhere(self):
-        v=self.app(); keys=[i.key for g in v.g.GROUPS.values() for i in g['items'].values()]; self.assertEqual(len(keys),len(set(keys)))
+        v=self.app(); keys=[i.key for g in v.g.GROUPS.values() for i in g['items'].values() if not i.guest]; self.assertEqual(len(keys),len(set(keys)))
         have={r.KEY.replace('INSTALLP_DESC_','') for r in v.g.plugins.values()}|{r.KEY for r in v.g.plugins.values()}; self.assertEqual([k for k in keys if k not in have],[])
         need={x for g in v.g.GROUPS.values() for x in [g.name]+[i.sec for i in g['items'].values()] if x and x.startswith('RT_')}|{'RT_GS_SWAP','RT_IN_ONE_NOTE','RT_PU_ASK'}
         for l in ('ENGLISH_US','ITALIAN','FRENCH','GERMAN','SPANISH','PORTUGUESE_BR','POLISH','RUSSIAN','JAPANESE','KOREAN','CHINESE_S'):
@@ -642,6 +645,25 @@ class Look(Base):
         v.play('wave_menu()',['','accept','cancel']); self.assertEqual(v.lua.eval('INI["LOOK/wavehex"]'),'FF00A0'); self.assertEqual(len(on()),1); self.assertTrue(v.g.LIST()[1].picked); self.assertIn('set_value',v.read(W))
         v.play('wave_menu()',['','down','down','down','accept','cancel']); self.assertEqual(on(),['Dalia']); self.assertEqual(v.read(W),open(d+'dalia.txt').read())
         self.assertEqual(v.g.LIST()[1].hex,'FF00A0')
+    def test_companion(self):
+        import zipfile,io
+        b=io.BytesIO(); z=zipfile.ZipFile(b,'w'); z.writestr('eboot.bin',os.urandom(3000)); z.close(); good=b.getvalue(); page=b'<html>'+b'x'*3000
+        def put(v,p,t): v.write(p,''); open(v.path(p),'wb').write(t)
+        v=self.app(); put(v,'ux0:data/a.vpk',good); self.assertTrue(v.g.vpk_whole('ux0:data/a.vpk'))
+        for bad in (page,good[:2000],b''): put(v,'ux0:data/b.vpk',bad); self.assertFalse(v.g.vpk_whole('ux0:data/b.vpk'))
+        self.assertFalse(v.g.vpk_whole('ux0:data/none.vpk')); self.assertIsNone(v.g.plugin_companion(self.rec(v,'COMBOPEEL')))
+        for body,n in ((good,1),(page,0)):
+            v=self.app(); put(v,'ux0:data/body.bin',body)
+            v.lua.execute('http_file=function(u,d) URL=u local a=io.open("ux0:data/body.bin","rb") local t=a:read("*a") a:close() local o=io.open(d,"wb") o:write(t) o:close() return true end')
+            v.msgs.clear(); v.g.plugin_install_app(self.rec(v,'VITAPAD')); self.assertEqual(len(v.g.INSTALLED),n,v.msgs); self.assertEqual(len(v.msgs),1-n); self.assertEqual(v.g.URL,'https://github.com/carlelieser/vitapad/releases/latest/download/vitapad.vpk')
+    def test_crash_record(self):
+        W='ux0:data/AUTOPLUGRT/where.txt'; v=self.app(); g=v.g; v.msgs.clear(); many=lambda:list(g.crash_files().values())
+        g.rt_trail('Plugins'); g.rt_trail('installing X.vpk'); self.assertIn('installing X.vpk',v.read(W)); had=len(many())
+        v.write('ux0:data/psp2core-1700-0x01-eboot.bin.psp2dmp','x'); g.rt_trail_start(); n=many(); self.assertEqual(len(n),had+1)
+        t=g.crash_read(n[0]); self.assertIn('psp2core-1700',t); self.assertIn('Plugins',t); g.crash_notice(); self.assertIn('installing X.vpk',str(v.msgs[-1])); k=len(v.msgs); g.crash_notice(); self.assertEqual(len(v.msgs),k)
+        g.rt_trail('Settings'); g.rt_trail_start(); g.crash_notice(); self.assertEqual(len(v.msgs),k)  # the same dump: closed from outside, nothing is said
+        g.rt_trail_end(); m=len(many()); g.rt_trail_start(); self.assertEqual(len(many()),m)
+        self.assertIn('LAST STEPS',g.report_text()); v.play('report_menu()',['','down','down','down','accept','','accept','cancel','cancel','cancel'])
     def test_intro_changes(self):
         v=self.app(); last=lambda:v.lua.eval('INI["LOOK/introlast"]'); go=lambda:(v.play('local t=os.time os.time=function() N=(N or 7)*31%99991 return N end dofile("scripts/intro.lua") os.time=t',['','accept','']),last())[1]
         seen=[go() for _ in range(60)]; self.assertEqual(set(seen),set(self.INTROS)); self.assertTrue(all(a!=b for a,b in zip(seen,seen[1:])))
@@ -1138,7 +1160,7 @@ class Updates(Base):
             v.run('scripts/update.lua'); self.go(v,'update_poll()'); self.assertEqual(v.g.RESTART,int(on))
     def test_apps(self):
         v=self.app(); v.run('scripts/update.lua'); a=next(x for x in v.g.apps.values() if x.id=='XYZZ00002'); url='https://github.com/xyzz/vita-moonlight/releases/download/%s/moonlight.vpk'
-        def out(t): v.answers={'https://api.github.com/repos/xyzz/vita-moonlight/releases/latest':self.releases((t,[('moonlight.vpk',4,url%t)])).strip(b'[]'),url%t:b'PK\3\4',self.API:self.releases(('v3.0.0-beta.9',[]))}
+        def out(t): v.answers={'https://api.github.com/repos/xyzz/vita-moonlight/releases/latest':self.releases((t,[('moonlight.vpk',1204,url%t)])).strip(b'[]'),url%t:b'PK\3\4'+b'x'*1196+b'PK\5\6',self.API:self.releases(('v3.0.0-beta.9',[]))}
         v.lua.execute('GAMES_={{id="XYZZ00002",title="Moonlight"},{id="PSPEMUCFW",title="Adrenaline"},{id="VITASHELL",title="VitaShell"}} wlan={isconnected=function() return true end}'); out('v1'); v.http=[]
         v.answer=0; l,u=v.g.apps_newer(False); self.assertEqual(([],['XYZZ00002']),(list(l.values()),[x.id for x in u.values()])); v.g.update_apps_now(); self.assertEqual(v.g.INI['APPTAG/xyzz_vita_moonlight'],'no')
         v.answer=1; v.g.app_follow(a,'v1'); v.g.release_ask(a.repo,'releases/latest','xyzz_vita_moonlight.json'); self.assertEqual(len(list(v.g.apps_newer(False)[0].values())),0)

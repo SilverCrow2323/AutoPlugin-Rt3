@@ -9,6 +9,14 @@ Made and tested on a PS Vita 1000 (OLED), firmware 3.65 Ensō, with SD2Vita. **S
 
 Same app, same Title ID `RTAP00001`: one replaces the other. [User guide](https://github.com/SilverCrow2323/AutoPlugin-Rt3/blob/master/docs/GUIDE.md) · [Guida in italiano](https://github.com/SilverCrow2323/AutoPlugin-Rt3/blob/master/docs/GUIDA.it.md)
 
+## New in 3.4.3
+
+- Plugins with an app of their own: the app comes straight from GitHub, and a file that is not whole is not installed. AutoPlugin could close there.
+- ComboPeel no longer asks for its app: it only installed the plugin, which AutoPlugin already does.
+- Crashes and sudden closings, in Reports and errors: what the app was doing, step by step. After a crash you are told at the next start.
+- LiveArea wave: every colour has its square and its code, and the one in use is marked. Orange and Yellow really are orange and yellow.
+- Speed and overclock: VitaTuner, built on PSVshellPlus, is now the suggested one. It is in the Quick Menu folder too.
+
 ## New in 3.4.2
 
 - Settings, catalogue options, Tai Zeppelin and plugin options: X opens a window with every choice, the one in use marked. Left and right still take the next one.

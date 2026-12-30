@@ -22,6 +22,9 @@ class App(Vita):
         f=s.path(d); os.makedirs(os.path.dirname(f),exist_ok=True)
         if s.page: data=s.page
         elif u in s.answers: data=s.answers[u]
+        elif u.lower().endswith('.vpk') and '/AUTOPLUG2/' not in u:
+            import io,zipfile
+            b=io.BytesIO(); z=zipfile.ZipFile(b,'w'); z.writestr('eboot.bin','fake '*400+u); z.close(); data=b.getvalue()
         elif 'raw.githubusercontent.com' in u and '/AUTOPLUG2/' in u:
             # like GitHub: upper and lower case matter
             p=os.path.join(SRC,u.split('/AUTOPLUG2/')[1])

@@ -279,6 +279,7 @@ local function app_update(a, new)
 	local vpk = dir..a.id..".vpk"
 	local ok, why = fetch(new.file.url, vpk, T("RT_UP_GET",a.name.." "..new.tag), new.file.size)
 	if not ok then return false, why end
+	if not vpk_whole(vpk) then files.delete(vpk) return false, "net" end
 	__file = a.name
 	__icon = image.load("imgs/apps/"..a.id..".png")
 	if __icon then __icon:center() end

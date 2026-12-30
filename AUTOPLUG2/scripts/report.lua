@@ -28,22 +28,89 @@ end
 
 -- Where the app is, in a file that goes away when it closes well. If it is still there at the next start the app was
 -- stopped from outside or stood still, and the diary says in which page
-local WHERE, last_page = DIR.."where.txt", nil
+-- It holds the last steps, one for each line, and above them the newest memory dump there was: the console writes one
+-- (ux0:data/psp2core-...) when an app falls, not when somebody closes it
+local WHERE, CRASHES, last_page = DIR.."where.txt", DIR.."crashes/", nil
+local steps, dump_was = {}, ""
+local function newest_dump()
+	local best = ""
+	pcall(function ()
+		local list = files.listfiles("ux0:data/") or {}
+		for i=1, #list do if list[i].name:lower():match("^psp2core") and list[i].name > best then best = list[i].name end end
+	end)
+	return best
+end
 function rt_trail(name)
 	name = tostring(name)
-	if name == last_page then return end
+	if name == last_page or name == "" then return end
 	last_page = name
+	steps[#steps+1] = os.date("%H:%M:%S").."  "..name
+	if #steps > 14 then table.remove(steps,1) end
 	pcall(function ()
 		local fp = io.open(WHERE, "w")
-		if fp then fp:write(os.date("%H:%M:%S").."  "..name) fp:close() end
+		if fp then fp:write("dump "..dump_was.."\n"..table.concat(steps,"\n")) fp:close() end
+	end)
+end
+-- One file for each time, the newest twelve
+function crash_files()
+	local out, list = {}, files.exists(CRASHES) and files.listfiles(CRASHES) or {}
+	for i=1, #list do if list[i].name:match("%.txt$") then out[#out+1] = list[i].name end end
+	table.sort(out, function (a,b) return a > b end)
+	return out
+end
+function crash_read(name) return read_all(CRASHES..name) or "" end
+local function crash_write(why, body)
+	pcall(function ()
+		files.mkdir(CRASHES)
+		local ok, about = pcall(function () return tostring(hw.model()).."   "..tostring(os.swversion()) end)
+		local diary = (read_all(LOG) or ""):sub(-3000)
+		local fp = io.open(CRASHES..os.date("%Y%m%d-%H%M%S")..".txt", "w")
+		if not fp then return end
+		fp:write("AutoPlugin Rt:3 "..APP_RELEASE.."   "..os.date("%Y-%m-%d %H:%M").."\n"..(ok and about.."\n" or "")..why.."\n\n"..body.."\n\n===== "..LOG.." =====\n"..diary)
+		fp:close()
+		local all = crash_files()
+		for i=13, #all do files.delete(CRASHES..all[i]) end
 	end)
 end
 function rt_trail_start()
 	local text = read_all(WHERE)
-	if text and text != "" then rt_log("The last time it was not closed with its own key. It was at: "..text) end
+	dump_was = newest_dump()
+	if text and text != "" then
+		local was, went = text:match("^dump ([^\n]*)\n(.*)$")
+		went = went or text
+		local at = went:match("([^\n]*)$")
+		rt_log("The last time it was not closed with its own key. It was at: "..at)
+		-- a dump that was not there: it fell. Otherwise it may have been closed from the home screen, or the battery
+		local fell = was != nil and dump_was != "" and dump_was != was
+		crash_write((fell and "It fell. The console's own file: ux0:data/"..dump_was or "Closed from outside, or it stood still: no new file from the console"),"===== LAST STEPS =====\n"..went)
+		if fell then CRASH_AT = at:gsub("^%S+%s+","") end
+	end
 	rt_trail("start")
 end
 function rt_trail_end() pcall(files.delete, WHERE) end
+-- Said once, at the next start. Only when the console says that it fell
+function crash_notice()
+	local at = CRASH_AT
+	CRASH_AT = nil
+	if at then os.message(T("RT_CR_SEEN",at)) end
+end
+-- What can stop the engine leaves its name before it starts: the crash cannot be written while it happens
+do
+	local install, download = game.install, http.download
+	if install then game.install = function (path, ...)
+		rt_trail("installing "..tostring(path):match("[^/]*$"))
+		local res = install(path, ...)
+		rt_trail("installed "..tostring(path):match("[^/]*$"))
+		return res
+	end end
+	if download then http.download = function (url, ...)
+		local name = tostring(url):gsub("[%?#].*",""):match("[^/]*$")
+		rt_trail("downloading "..name)
+		local res = download(url, ...)
+		rt_trail("downloaded "..name..": "..tostring(res and res.headers and res.headers.status_code or "no answer"))
+		return res
+	end end
+end
 
 -- Closing or restarting is not an error, however the engine does it
 local leaving = false
@@ -65,6 +132,7 @@ function report_guard(work)
 		if leaving then error(err,0) end
 		falls += 1
 		rt_log("ERROR "..APP_RELEASE.."\n"..err)
+		crash_write("An error in a page, the app went on","===== ERROR =====\n"..err.."\n\n===== LAST STEPS =====\n"..table.concat(steps,"\n"))
 		-- callbacks and stopped animations of the page that failed
 		ui.still, __later, __file = nil, nil, ""
 		buttons.homepopup(1)
@@ -104,6 +172,8 @@ function report_text()
 		local text = files.exists(paths[i]) and read_all(paths[i])
 		if text then out = out..section(paths[i],text:gsub("\r",""):sub(-24576)) end
 	end
+	local last = crash_files()[1]
+	if last then out = out..section("CRASH "..last,(crash_read(last):gsub("\n+=+ ux0:.*$",""))) end
 	return out
 end
 
@@ -130,6 +200,7 @@ function report_link(kind, words)
 	for i=1, #plugins do if plugin_look(plugins[i]) == "on" then on += 1 end end
 	local about = APP_RELEASE.."  "..tostring(device_real()).."  "..tostring(__VERSION)..(files.exists("ur0:tai/boot_config.txt") and "  Enso" or "").."  "..__LANG.."\n"
 	about = about.."plugins "..on..", conflicts "..#config_conflicts()..", errors "..#config_check()
+	if kind == "CRASH" and not err and crash_files()[1] then err = crash_read(crash_files()[1]):match("LAST STEPS =+\n(.-)\n\n") err = err and "at "..err:match("([^\n]*)$") end
 	if kind == "CRASH" and err then about = about.."\n"..first(err,90) end
 	-- letters that are not Latin take nine places each: the text gets shorter until it fits
 	for room=260, 20, -20 do
@@ -179,6 +250,21 @@ function report_issue(_, from)
 	ui.still = before
 end
 
+local function crash_menu()
+	ui.menu(T("RT_CR"), function ()
+		local list, out = crash_files(), {}
+		for i=1, #list do
+			local text = crash_read(list[i])
+			local y, m, d, h, n = list[i]:match("^(%d%d%d%d)(%d%d)(%d%d)%-(%d%d)(%d%d)")
+			local at = text:match("LAST STEPS =+\n(.-)\n\n")
+			local kind = text:find("\nIt fell",1,true) and "RT_CR_FELL" or text:find("\nAn error",1,true) and "RT_CR_ERROR" or "RT_CR_CLOSED"
+			out[i] = { text = y and d.."/"..m.."/"..y.."  "..h..":"..n or list[i], sub = at and at:match("([^\n]*)$") or nil, value = T(kind), icon = ICON.log, desc = CRASHES..list[i], funct = function () view_text(list[i],(text:gsub("\r",""))) end }
+		end
+		if #out == 0 then out[1] = { text = T("RT_CR_NONE"), tint = ui.dim } end
+		return out
+	end)
+end
+
 function report_menu()
 	ui.back()
 	message_wait()
@@ -191,6 +277,7 @@ function report_menu()
 		{ text = T("RT_RP_SEND"), desc = T("RT_RP_SEND_DESC"), funct = function (_, from)
 			credits_card({ name = T("RT_RP_SEND"), role = REPORT, text = T("RT_RP_HOW"), link = "https://github.com/"..APP_REPO.."/"..APP_PROJECT.."/issues/new" }, from)
 		end },
+		{ text = T("RT_CR"), desc = T("RT_CR_D"), value = tostring(#crash_files()), funct = crash_menu },
 		{ text = T("RT_RP_DIARY"), desc = T("RT_RP_DIARY_DESC"), funct = function () view_text(T("RT_RP_DIARY"),read_all(LOG) or "-") end },
 	})
 end

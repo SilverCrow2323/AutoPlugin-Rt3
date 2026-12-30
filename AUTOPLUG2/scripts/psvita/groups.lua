@@ -45,7 +45,7 @@ function groups_build()
 			local other = obj and ((obj.path == "udcd_uvc_lcd_off.skprx" and oled) or (obj.path == "udcd_uvc_oled_off.skprx" and not oled))
 			if other then obj.other = true end
 			if obj and not obj.REMOVE and not other and not lab_hides(obj) then
-				obj.group = group
+				if not it.guest then obj.group = group end
 				group.members[#group.members+1] = { key = it.key, obj = obj, x = it.x, needs = it.needs, alone = it.alone, no = it.no, note = it.note, sec = it.sec, both = it.both }
 				if it.both then obj.both = true end
 			end

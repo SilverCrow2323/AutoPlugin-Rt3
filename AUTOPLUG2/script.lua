@@ -197,6 +197,7 @@ zeppelin_start()
 deploy_start()
 pcall(livearea_pictures)
 update_welcome()
+crash_notice()
 
 --Main Cycle
 -- An error in a page does not close the app: it is written down and the home page comes back

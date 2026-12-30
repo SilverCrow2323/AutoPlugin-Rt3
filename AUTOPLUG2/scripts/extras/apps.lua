@@ -106,6 +106,7 @@ function app_get(a)
 	if not ok and not pre then tag = a.url:match("/releases/download/([^/]+)/") end
 	if not ok and not pre then ok = a.latest and http_file("https://github.com/"..a.repo.."/releases/latest/download/"..a.latest, vpk) end
 	if not ok and not pre then ok = http_file(a.url, vpk) end
+	if ok and not vpk_whole(vpk) then ok = false files.delete(vpk) end
 	if not ok then os.message(T("HUB_DOWNLOAD_FAILED",a.name,pre and pre.file.name or files.nopath(a.url)))
 	else
 		__icon = image.load("imgs/apps/"..a.id..".png")

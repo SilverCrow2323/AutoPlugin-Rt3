@@ -202,6 +202,19 @@ function http_file(url, dest)
 	return false
 end
 
+-- A VPK that is there from its first byte to its last. What a site gives in its place (a page, half a file) must not
+-- get to the engine: it does not check, and may close the app
+function vpk_whole(path)
+	local fp = io.open(path,"rb")
+	if not fp then return false end
+	local head = fp:read(4)
+	local size = fp:seek("end") or 0
+	fp:seek("set",math.max(0,size-66000))
+	local tail = fp:read("*a") or ""
+	fp:close()
+	return head == "PK\3\4" and size > 1000 and tail:find("PK\5\6",1,true) != nil
+end
+
 -- Archives keep their own folder, so two plugins can ship a file with the same name
 function plugin_cache(obj)
 	if obj.archive or obj.own then return path_plugins..obj.KEY:lower().."/" end
@@ -625,25 +638,30 @@ function plugin_companion(obj)
 	return nil
 end
 
+-- The same way as every other app: the file on ux0: first, whole, then the installation. The page of the release on GitHub
+-- is no longer read to find it: the engine closed the app on it. GitHub leads to the newest by itself
 local function install_companion(obj, app)
-	files.mkdir("ux0:data/AUTOPLUGRT/vpks/")
+	local dir = "ux0:data/AUTOPLUGRT/vpks/"
+	files.mkdir(dir)
+	local name = app.file or app.vpk or files.nopath(app.url)
+	local vpk, ok = dir..name, false
+	__file = app.name or name
 	if app.file then
-		__file = app.file
-		if asset("plugins/"..app.file) then game.install(path_plugins..app.file, false) else os.message(T("INSTALLP_NO_VPK")) end
-	elseif app.latest then
+		files.delete(vpk)
+		ok = asset("plugins/"..app.file) and files.copy(path_plugins..app.file, dir) and files.exists(vpk)
+	else
 		if obj.path == "VitaGrafix.suprx" then
 			__file = "patchlist.txt"
 			local list = "ux0:data/AUTOPLUGRT/patchlist.txt"
 			if http_file("https://raw.githubusercontent.com/Electry/VitaGrafixPatchlist/master/patchlist.txt", list) then files.move(list, "ux0:data/VitaGrafix/") end
+			__file = app.name or name
 		end
-		download_install(app.latest, app.vpk)
-	else
-		local vpk = "ux0:data/AUTOPLUGRT/vpks/"..files.nopath(app.url)
-		__file = files.nopath(app.url)
-		if http_file(app.url, vpk) then game.install(vpk, false) else os.message(T("INSTALLP_NO_VPK")) end
+		ok = http_file(app.latest and app.latest.."download/"..app.vpk or app.url, vpk)
 	end
-	files.delete("tmp")
-	files.delete("ux0:data/AUTOPLUGRT/vpks/")
+	if ok and vpk_whole(vpk) then
+		game.install(vpk, false)
+	else os.message(T("INSTALLP_NO_VPK")) end
+	files.delete(vpk)
 	__file = ""
 end
 

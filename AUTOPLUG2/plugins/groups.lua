@@ -9,6 +9,7 @@
 	no    cannot stay with this one
 	sec   title of the part it is in
 	both  it is for other things too: it shows in the main list as well as in here
+	guest its folder is another one: it shows in here too, because it has a page in there
 	note  what makes it different; best = the one that is advised
 	This file is made for reading: every plugin of the list may be in one folder only (tests/test_app.py checks it)
 ]]
@@ -41,7 +42,9 @@ GROUPS = {
 -- plugins about the same thing: the folder says which
 { id = "QUICKMENU", name = "Quick Menu", cat = "ESSENTIAL", topic = true, best = { "QUICKMENU" }, items = {
 	{ key = "QUICKMENU", sec = "RT_GS_QM_BASE", note = "RT_G_QMP" }, { key = "QUICKMENUREBORN", sec = "RT_GS_QM_BASE", note = "RT_G_QMR" }, { key = "QUICKMENUMINUS", alone = true, sec = "RT_GS_QM_BASE", note = "RT_G_QMM" },
-	{ key = "FTPFORVITA", x = "f", needs = "QUICKMENUREBORN", sec = "RT_GS_QM_FTP" }, { key = "VITACONNECT", x = "f", needs = "QUICKMENUREBORN", sec = "RT_GS_QM_FTP" }, { key = "QUICKLAUNCHER", needs = "QUICKMENUREBORN", sec = "RT_GS_QM_ADD" },
+	{ key = "FTPFORVITA", x = "f", needs = "QUICKMENUREBORN", sec = "RT_GS_QM_FTP" }, { key = "VITACONNECT", x = "f", needs = "QUICKMENUREBORN", sec = "RT_GS_QM_FTP" },
+	{ key = "VITATUNER", guest = true, x = "c", sec = "RT_GS_QM_CLK", note = "RT_G_VTUN" }, { key = "PSVSHELLPLUS", guest = true, x = "c", sec = "RT_GS_QM_CLK", note = "RT_G_PSVP" },
+	{ key = "QUICKLAUNCHER", needs = "QUICKMENUREBORN", sec = "RT_GS_QM_ADD" },
 	{ key = "CAFFEINE", needs = "QUICKMENUREBORN", sec = "RT_GS_QM_ADD" }, { key = "VITAQMBLUETOOTH", needs = "QUICKMENUREBORN", sec = "RT_GS_QM_ADD" }, { key = "VITAFLUX", needs = "QUICKMENUREBORN", sec = "RT_GS_QM_ADD" },
 	{ key = "DOLCEWIFI", needs = "QUICKMENUREBORN", sec = "RT_GS_QM_ADD" }, { key = "QUICKPOWER", no = "QUICKMENU", sec = "RT_GS_QM_OLD" }, { key = "QUICKVOLUME", no = "QUICKMENU", sec = "RT_GS_QM_OLD" },
 	{ key = "RAPIDMENU", no = "QUICKMENU", sec = "RT_GS_QM_OLD" },
@@ -96,9 +99,10 @@ GROUPS = {
 	{ key = "SHOWINFOFU", x = "a", sec = "ShowInfo" }, { key = "SHOWINFO", x = "a", sec = "ShowInfo" }, { key = "VGI" },
 	{ key = "VITABATTERYPLUS" }, { key = "SYSIDENT" },
 } },
-{ id = "CLOCKS", name = "RT_GN_CLOCKS", cat = "PERF", topic = true, best = { "PSVSHELLPLUS" }, items = {
+{ id = "CLOCKS", name = "RT_GN_CLOCKS", cat = "PERF", topic = true, best = { "VITATUNER" }, items = {
+	{ key = "VITATUNER", x = "a", sec = "RT_GS_CLOCKS", note = "RT_G_VTUN" },
 	{ key = "PSVSHELLPLUS", x = "a", sec = "RT_GS_CLOCKS", note = "RT_G_PSVP" }, { key = "PSVSHELL_MOD", x = "a", sec = "RT_GS_CLOCKS", note = "RT_G_PSVM" }, { key = "PSVSHELL", x = "a", sec = "RT_GS_CLOCKS", note = "RT_G_PSVO" },
-	{ key = "VITATUNER", x = "a", sec = "RT_GS_CLOCKS" }, { key = "DYNCLOCKVITA", x = "a", sec = "RT_GS_CLOCKS" }, { key = "UCLOCKVITA", x = "a", sec = "RT_GS_CLOCKS" },
+	{ key = "DYNCLOCKVITA", x = "a", sec = "RT_GS_CLOCKS" }, { key = "UCLOCKVITA", x = "a", sec = "RT_GS_CLOCKS" },
 	{ key = "LOLITA4", x = "a", sec = "RT_GS_CLOCKS" }, { key = "LOLITA", x = "a", sec = "RT_GS_CLOCKS" }, { key = "LOLICON", x = "a", sec = "RT_GS_CLOCKS" },
 	{ key = "OVERCLOCK", x = "a", sec = "RT_GS_CLOCKS" }, { key = "NOPOWERL" }, { key = "DERIN" },
 } },
