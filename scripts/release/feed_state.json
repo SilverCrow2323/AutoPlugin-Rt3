@@ -23,8 +23,8 @@
 "18f21739d9c5343a"
 ],
 "BBLX00000|Bubblix Manager": [
-1,
-"2be0e89e21e1cbdb"
+2,
+"83df4574f74f367f"
 ],
 "BREWSVITA|BrewStore": [
 1,
@@ -107,8 +107,8 @@
 "34ac482aa2914952"
 ],
 "LUMIVITA1|LumiVita": [
-1,
-"778d1318456771c8"
+2,
+"2184200ff746e518"
 ],
 "LUMIVITA2|LumiVita UI": [
 1,
@@ -6924,5 +6924,5 @@
 ]
 }
 },
-"rev": 1
+"rev": 2
 }

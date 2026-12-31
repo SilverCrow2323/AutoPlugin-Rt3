@@ -1,9 +1,12 @@
 {
 "format":1,
-"rev":1,
+"rev":2,
 "plugins":[],
 "psp":[],
-"apps":[],
+"apps":[
+{"n":2,"k":"LUMIVITA1|LumiVita","after":"LUMIVITA2|LumiVita UI","r":{"author":"Shimakaze909","cat":"PLUGIN","desc":"RT_APP_X_LUMIVITA","fixed":true,"id":"LUMIVITA1","name":"LumiVita","plugs":["lumivita.skprx"],"repo":"Shimakaze909/lumivita","url":"https://github.com/Shimakaze909/lumivita/releases/download/v2/LumiVitaUI.vpk","v":"v2"}},
+{"n":2,"k":"BBLX00000|Bubblix Manager","after":"EMU4VPLUS|Emu4Vita++","r":{"author":"theheroGAC","cat":"TOOL","desc":"RT_APP_X_BUBBLIXMANAGER","id":"BBLX00000","latest":"BubblixManager.vpk","name":"Bubblix Manager","needs":["libshacccg.suprx","app:PSPEMUCFW"],"repo":"theheroGAC/Bubblix-Manager","url":"https://github.com/theheroGAC/Bubblix-Manager/releases/download/1.03/BubblixManager.vpk"}}
+],
 "gone":[],
 "tables":{},
 "texts":{},
