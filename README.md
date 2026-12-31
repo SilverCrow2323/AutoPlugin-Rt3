@@ -26,7 +26,7 @@ This is not a list of features: it is a manual. Seven sections, one for the home
 > Tested on a **PS Vita 1000 (OLED), firmware 3.65 Ensō**, with SD2Vita. Other models and firmwares are not confirmed. Before you start, copy `ur0:tai/config.txt` to a PC, and `boot_config.txt` if you have it.
 
 > [!NOTE]
-> The manual follows version **3.4.7**. In 3.4.6 you will not find yet how to move plugins, nor Tai Zeppelin 3.0.
+> The manual follows version **3.4.7**.
 
 ## Contents
 
@@ -249,6 +249,12 @@ It knows what AutoPlugin knows, because AutoPlugin writes it down for it. It als
 <p align="center"><img src="docs/manual/open-apps-en.png" alt="The app catalogue: 1 kinds, 2 a card for each app, 3 already here, 4 what it is for" width="100%"></p>
 
 **App catalogue.** Tools, plugin installers and stores, downloaded **from their authors**. Once a day the ones installed from here are brought to their latest version; about those you already had, the app asks once.
+
+<a href="umao/README.md"><img src="umao/docs/logo/icon-umao.png" alt="UMAO!" width="84" align="left"></a>
+
+**[UMAO!](umao/README.md)** Made here. The games on `uma0:` start without swapping memories: PS Vita games, homebrew, PSP and PS1, each with its bubble. It is among the tools.
+
+<br clear="left">
 
 **PKGj.** Downloads the TSV databases and edits its configuration.
 

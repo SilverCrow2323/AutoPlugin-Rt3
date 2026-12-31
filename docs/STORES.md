@@ -22,7 +22,19 @@ Installs, updates and repairs the plugins of your PS Vita from one app, with a c
 - Apps, saves and useless files, in 11 languages
 - Tai Zeppelin, SettingsDeploy and Esplora Risorse are in the plugin list
 
-Based on AutoPlugin II by theheroGAC and ONElua (CC BY-SA 4.0). Used on a PS Vita 1000 (OLED) with firmware 3.65 Ensō. Still in development: what is new in 3.4.6 has only passed tests on a PC. Written with the help of AI.
+Based on AutoPlugin II by theheroGAC and ONElua (CC BY-SA 4.0). Used on a PS Vita 1000 (OLED) with firmware 3.65 Ensō. Still in development: what is new in 3.4.7 has only passed tests on a PC. Written with the help of AI.
+
+## UMAO!
+
+The games on uma0: finally start, without swapping memories. PS Vita games, homebrew, PSP and PS1, all with a bubble.
+
+# How to use it
+- Open UMAO!, choose a game and press Cross
+- If it needs a bubble, the app makes it: a few MB on ux0:, the game stays on uma0:
+- The first time, say yes to its plugin. When a game has started: START > Install the plugin for good
+- PSP and PS1 need Adrenaline and AdrBubbleBooter
+
+Tried on a PS Vita 1000 (OLED) with firmware 3.65 Ensō: not every game has been tried. If one stops, START > Encrypted games has a Method B. Deleting a bubble from the LiveArea also deletes its saves. Written with the help of AI.
 
 ## Tai Zeppelin
 
@@ -35,12 +47,14 @@ A recovery menu that opens before the other plugins, so the Vita can start even 
 - To change the buttons, use Options in the menu, or AutoPlugin Rt:3
 
 # What you can do there
+- Read what is wrong, why it happened and how to repair it
+- Edit config.txt and boot_config.txt, and change the order of the plugins
 - Start without plugins, leave one out, or turn it off in config.txt
 - Files: copy, move, rename and delete before the plugins load
 - Memory and SD: choose what goes on ux0:, check a card that the Vita wants to format, use the memories as a USB drive on a PC
 - Read the report of every start, with the reason next to what failed
 
-Used on a PS Vita 1000 (OLED) with firmware 3.65 Ensō. Still in development: what is new in 2.0.1 has only passed tests on a PC. Written with the help of AI.
+Used on a PS Vita 1000 (OLED) with firmware 3.65 Ensō. Still in development: what is new in 3.0 has only passed tests on a PC. Written with the help of AI.
 
 ## SettingsDeploy
 

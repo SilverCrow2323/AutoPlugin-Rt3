@@ -1,0 +1,37 @@
+<h1 align="center"><img src="docs/logo/umao.png" alt="UMAO!" width="560"></h1>
+
+**The games on `uma0:` finally start, without swapping memories.** PS Vita games, homebrew, PSP and PS1, all from one app, each with its bubble.
+
+<p align="center"><img src="docs/shots/opening.gif" alt="The opening: a horse dances and the name appears" width="480"></p>
+
+## How to use it
+
+1. Install `UMAO.vpk` with VitaShell. Unsafe homebrew must be on in HENkaku Settings.
+2. Open UMAO!: everything on `uma0:` is there. **X** starts it.
+3. A Vita game or a homebrew needs a bubble: the app makes it, a few MB on `ux0:`. The game stays on `uma0:`.
+4. The first time it asks to turn its plugin on. When a game has started, **START** > *Install the plugin for good*: the bubbles then work after a restart too.
+
+PSP and PS1 start with Adrenaline and AdrBubbleBooter, and with the launch bubble of RetroFlow or Vita Launcher. For these a bubble of their own is up to you: Triangle makes it.
+
+![The main screen, with invented games](docs/shots/grid.png)
+
+START has the font, the size of the text and the language, English or Italian.
+
+![The menu](docs/shots/menu.png)
+
+## Good to know
+
+- Tried on **one console**: PS Vita 1000, 3.65 Ensō, SD2Vita as `ux0:` and a Sony card as `uma0:`. Homebrew and an encrypted game started. Not every game has been tried.
+- If an encrypted game stops: START > *Encrypted games*, and choose Method B. Or Triangle > *Copy it all to ux0*.
+- Saves and licences stay on `ux0:`. **Deleting a bubble from the LiveArea also deletes its saves there**: that is the Vita, not the app.
+- The app never deletes files, and does not take its plugin away. To turn it off use AutoPlugin Rt:3, or remove `ur0:tai/umabridge.skprx` from `config.txt`.
+- If the Vita does not start, hold **L** while turning it on.
+- If something does not work: START > *Diagnosis*, and send a photo of that page.
+
+## How it works
+
+`plugin/` has the kernel plugin. When a game with a bubble of UMAO! starts, it gets a read-only drive made of its folder on `uma0:` (`plugin/drive.c`). It is made only then: the start of the console is not touched. `VITASDK=... VITA2D=... sh build.sh` builds it, `tests/` has the checks for a PC.
+
+Thanks to shoui520 (app0stream: redirecting the mount, and what PFS needs from the drive below it), TheFloW (VitaShell), LMAN (AdrBubbleBooter), xerpi (vita2d), Sean Barrett (stb). Fonts Rubik, Exo 2 and JetBrains Mono, OFL 1.1. GPL-3.0. Written with the help of AI.
+
+<p align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/logo/spdw-factory-umao-dark.png"><img src="docs/logo/spdw-factory-umao-light.png" alt="SPDW Factory" width="220"></picture></p>

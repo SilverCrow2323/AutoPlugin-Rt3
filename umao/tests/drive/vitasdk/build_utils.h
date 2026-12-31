@@ -1,0 +1,2 @@
+#define VITASDK_BUILD_ASSERT(...)
+#define VITASDK_BUILD_ASSERT_EQ(...)

@@ -1,0 +1,12 @@
+<p align="center"><img src="https://raw.githubusercontent.com/SilverCrow2323/AutoPlugin-Rt3/master/umao/docs/logo/umao.png" alt="UMAO!" width="560"></p>
+
+**The games on `uma0:` finally start, without swapping memories.** PS Vita games, homebrew, PSP and PS1, all from one app.
+
+- Install `UMAO.vpk` with VitaShell and open it
+- X starts a game. If it needs a bubble, the app makes it: a few MB on `ux0:`, the game stays on `uma0:`
+- The first time, say yes to the plugin. When a game has started: START > Install the plugin for good
+- PSP and PS1 need Adrenaline and AdrBubbleBooter
+
+Tried on one console: PS Vita 1000, 3.65 Ensō. Homebrew and an encrypted game started; not every game has been tried. If one stops: START > Encrypted games, Method B. Do not delete the bubbles from the LiveArea if you care for the saves.
+
+[Guide and sources](https://github.com/SilverCrow2323/AutoPlugin-Rt3/tree/master/umao)

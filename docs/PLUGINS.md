@@ -4,7 +4,7 @@
 
 > Written by `scripts/release/make_docs.py`: do not edit it by hand.
 
-**274** PS Vita plugins, **36** PSP plugins for Adrenaline and **90** apps and installers. A plugin in this list may not suit
+**274** PS Vita plugins, **36** PSP plugins for Adrenaline and **91** apps and installers. A plugin in this list may not suit
 every firmware or model: the app checks the known limits and conflicts before it installs anything. *Older* means that a better version is in the list too.
 
 ## PS Vita
@@ -442,6 +442,7 @@ Downloaded from their authors when you choose them.
 | [TLS Fixer](https://github.com/devnoname120/vita_tls_fixer) | devnoname120 | TLS 1.2/1.3 for browser and system. It replaces iTLS and changes system modules. |
 | [Trophies Fixer](https://github.com/Yoti/psv_trophfix) | Yoti | Repairs broken trophy data |
 | [Tweaks Reborn](https://github.com/chazzarchibald-ops/vita-tweaks-plugins) | chazzarchibald-ops | Hidden options and plugin switches in Settings |
+| [UMAO!](https://github.com/SilverCrow2323/AutoPlugin-Rt3) | sirpips [SPDW Factory Lab] | Starts what is on uma0 without swapping memories: Vita games, homebrew, PSP and PS1, with their bubbles |
 | [VBackup](https://github.com/GrapheneCt/VBackup) | GrapheneCt | Backs up apps, games and saves |
 | [Vita Auto Launcher](https://github.com/Fanatiikon/vita-auto-launcher) | Fanatiikon | Starts an app of your choice at boot and when a game closes |
 | [Vita Storage Health](https://github.com/Holoflix/VitaStorageHealth) | Holoflix | Checks and measures the memory card |

@@ -9,6 +9,14 @@ Made and tested on a PS Vita 1000 (OLED), firmware 3.65 Ensō, with SD2Vita. **S
 
 Same app, same Title ID `RTAP00001`: one replaces the other. [User guide](https://github.com/SilverCrow2323/AutoPlugin-Rt3/blob/master/docs/GUIDE.md) · [Guida in italiano](https://github.com/SilverCrow2323/AutoPlugin-Rt3/blob/master/docs/GUIDA.it.md)
 
+## New in 3.4.7
+
+- UMAO!, new in the catalogue, Tools: Vita games, homebrew, PSP and PS1 start from uma0 without swapping memories. The app makes the bubbles: a few MB on ux0, the game stays where it is.
+- Tai Zeppelin 3.0: a new menu in sections. For each problem it says what is wrong, why, and how to repair it. It edits config.txt and boot_config.txt, and opens by itself when a start goes wrong.
+- Order of the plugins: in the plugin manager, Triangle takes a plugin and moves it up or down.
+- Conflicts: AutoPlugin and Tai Zeppelin know the same things and give the same reasons.
+- Addresses of the catalogue checked: those that no longer worked are repaired.
+
 ## New in 3.4.6
 
 - Nexus: a new style of the home page. The places come along a great orbit, and the chosen one stops in its frame with its numbers beside it. Memories, battery and plugins are below. L changes the style.

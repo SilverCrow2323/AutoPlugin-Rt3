@@ -1,0 +1,2 @@
+Exo 2, Rubik, JetBrains Mono - SIL Open Font License 1.1 - https://openfontlicense.org
+The slanted letters beside the names of the pages (resources/italic.ttf) are Exo 2 Italic, with fewer letters.

@@ -1,0 +1,25 @@
+name: Publish UMAO!
+
+on:
+  push:
+    branches:
+      - master
+    paths:
+      - umao/UMAO.vpk
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Publish
+        run: |
+          v=$(grep -o 'APP_VER=[0-9.]*' umao/build.sh | cut -d= -f2); v="$((10#${v%.*})).$((10#${v#*.}))"; tag="umao-v$v"
+          if gh release view "$tag" > /dev/null 2>&1; then echo "$tag is already there"; exit 0; fi
+          gh release create "$tag" umao/UMAO.vpk --title "UMAO! $v" --notes-file umao/RELEASE.md --target "$GITHUB_SHA" --latest=false
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
