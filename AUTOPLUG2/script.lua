@@ -186,6 +186,9 @@ dofile("scripts/extras/quick.lua")
 dofile("scripts/extras/finder.lua")
 dofile("scripts/extras/restart.lua")
 dofile("scripts/homes.lua")
+-- what came after this version of the app
+dofile("scripts/feed.lua")
+feed_apply()
 
 
 -- Shown after the logo until the user asks not to see it again

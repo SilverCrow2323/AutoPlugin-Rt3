@@ -24,7 +24,7 @@ Installs, updates and repairs the plugins of your PS Vita from one app, with a c
 - Apps, saves and useless files, in 11 languages
 - Tai Zeppelin, SettingsDeploy and Esplora Risorse are in the plugin list
 
-Based on AutoPlugin II by theheroGAC and ONElua (CC BY-SA 4.0). Used on a PS Vita 1000 (OLED) with firmware 3.65 Ensō. Still in development: what is new in 3.5.1 has only passed tests on a PC. Written with the help of AI.
+Based on AutoPlugin II by theheroGAC and ONElua (CC BY-SA 4.0). Used on a PS Vita 1000 (OLED) with firmware 3.65 Ensō. Still in development: what is new in 3.6.0 has only passed tests on a PC. Written with the help of AI.
 
 ## UMAO!
 

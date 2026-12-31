@@ -105,8 +105,11 @@ VITAGRAFIX_GAMES = {
 	{ name = "Ys: Memories of Celceta", ids = {"PCSB00497", "PCSE00245", "PCSH00181", "PCSG00105"}, what = "544p" },
 }
 
-VITAGRAFIX = {}
-for i=1, #VITAGRAFIX_GAMES do
-	local g = VITAGRAFIX_GAMES[i]
-	for j=1, #g.ids do VITAGRAFIX[g.ids[j]] = "VitaGrafix"..(g.what != "" and ": "..g.what or "") end
+function vitagrafix_index()
+	VITAGRAFIX = {}
+	for i=1, #VITAGRAFIX_GAMES do
+		local g = VITAGRAFIX_GAMES[i]
+		for j=1, #g.ids do VITAGRAFIX[g.ids[j]] = "VitaGrafix"..(g.what ~= "" and ": "..g.what or "") end
+	end
 end
+vitagrafix_index()

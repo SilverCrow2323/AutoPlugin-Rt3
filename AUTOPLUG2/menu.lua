@@ -117,6 +117,7 @@ function menu_gral()
 			if update_works then update_works() end
 			update_poll()
 			if not refreshed then refreshed = true plugins_refresh() end
+			run(feed_poll,true)
 			run(news_poll,true)
 			lab_poll()
 		end

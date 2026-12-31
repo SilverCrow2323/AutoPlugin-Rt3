@@ -1,3 +1,4 @@
+3.6.0|2026-12-31|1|news/images/app.png|APP
 3.5.1|2026-12-31|1|news/images/app.png|APP
 3.5.0|2026-12-31|1|news/images/app.png|APP
 3.4.7|2026-12-31|1|news/images/app.png|APP

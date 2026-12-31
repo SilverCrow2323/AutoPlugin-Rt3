@@ -111,6 +111,8 @@ def main() -> None:
         "scripts/intro.lua",
         "scripts/psvita/assets.lua",
         "plugins/files.lua",
+        "plugins/rev.lua",
+        "scripts/feed.lua",
         "scripts/extras/appmanager.lua",
         "guides/ENGLISH_US/repatch.md",
     ]

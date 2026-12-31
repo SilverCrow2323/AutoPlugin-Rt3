@@ -1,0 +1,6928 @@
+{
+"gone": {},
+"items": {
+"apps": {
+"1MENUVITA|ONEMenu": [
+1,
+"9ad3bdb886bb75c0"
+],
+"ADRBUBMAN|Adrenaline Bubble Manager": [
+1,
+"4f72c1583e8f3d1a"
+],
+"ARPL00001|Area Play": [
+1,
+"1f5d50499bf9b859"
+],
+"AUTOPLUG0|AutoPlugin": [
+1,
+"fee53cdb1213f8eb"
+],
+"AUTOPLUG2|AutoPlugin II": [
+1,
+"18f21739d9c5343a"
+],
+"BBLX00000|Bubblix Manager": [
+1,
+"2be0e89e21e1cbdb"
+],
+"BREWSVITA|BrewStore": [
+1,
+"286e92f6079b6975"
+],
+"CFNE00001|Caffeine": [
+1,
+"68e5562e117448ec"
+],
+"CLEAN0000|PSV Cleaner": [
+1,
+"659520990d628f68"
+],
+"COCKPIT01|VitaCockpit": [
+1,
+"c1d56b3dcd93b4d0"
+],
+"DRMW00001|Dreamware": [
+1,
+"1c2957e23d9c5eea"
+],
+"ELICRY001|Crystal PSM": [
+1,
+"06389acf34f66d5c"
+],
+"EMU4VPLUS|Emu4Vita++": [
+1,
+"adb44f660ec1a027"
+],
+"ENGR00001|Engram": [
+1,
+"9dcef2610c831ff6"
+],
+"EQSP00001|EQVita": [
+1,
+"b357ecaf284bf7de"
+],
+"FASTERARK|FasterARK": [
+1,
+"af9edc21cdf29133"
+],
+"FILEMGR01|FileManager": [
+1,
+"37c5cc1d9aba9090"
+],
+"FTPV00001|FTP for Vita": [
+1,
+"990857cca0967b37"
+],
+"GCTK10000|GCToolKit": [
+1,
+"4f7bfcab2f9fd3b9"
+],
+"GMOS00000|PSP2 GameOS": [
+1,
+"9b86ac9b0e6b69e3"
+],
+"GRVA00001|BGFTP": [
+1,
+"d5431ce57c2e1c9c"
+],
+"GRVA00020|VBackup": [
+1,
+"667f767e2e12a9e3"
+],
+"IMAG00001|Imago": [
+1,
+"be9bce51447502c9"
+],
+"JAJTIC001|Speedtest": [
+1,
+"1e85337e6aec7983"
+],
+"LIVAREA01|LiveArea Designer": [
+1,
+"64968e2d6b55d257"
+],
+"LNXONVITA|LinuxOnVita": [
+1,
+"34ac482aa2914952"
+],
+"LUMIVITA1|LumiVita": [
+1,
+"778d1318456771c8"
+],
+"LUMIVITA2|LumiVita UI": [
+1,
+"c9d9cdb413dd93d4"
+],
+"NEOVITADB|NeoVitaDB Downloader": [
+1,
+"8e7b866d935b7518"
+],
+"NESTF0001|nestfolder": [
+1,
+"0102921967225fa5"
+],
+"PIGS00001|PIB Configuration Tool": [
+1,
+"3233a2036120c91e"
+],
+"PKGJ00000|PKGj": [
+1,
+"e203d9a87ee28959"
+],
+"PSPEMUCFW|Adrenaline 7": [
+1,
+"ca76530e219d096f"
+],
+"PSPEMUCFW|Adrenaline 8": [
+1,
+"6254da9702bca720"
+],
+"PSPEMUCFW|AdrenalineRA": [
+1,
+"81000735e4c6e263"
+],
+"PSVAS1178|PSVita Alive Store": [
+1,
+"adbb54c58d3b81b5"
+],
+"PSVSEND01|PSVSend": [
+1,
+"b8dac370ac579d53"
+],
+"RECM00001|PS Vita Recovery Menu": [
+1,
+"49d9850cb019b60d"
+],
+"REPOHUB01|RepoHub": [
+1,
+"114a3e4210fdd6b7"
+],
+"RPKG10031|Real Package Installer": [
+1,
+"173d6a5fab775a62"
+],
+"RTLCONFIG|Return to Launcher": [
+1,
+"4aa1a525f75bcc27"
+],
+"RTPSV0002|Accessory Mount Plugin": [
+1,
+"88b0f12611d02060"
+],
+"SHRKBR33D|ShaRKBR33D": [
+1,
+"4c2ac5ac6f97e5bb"
+],
+"SKGB4TF1X|Battery Fixer": [
+1,
+"f13fcbf707a02cc6"
+],
+"SKGD3PL0Y|VitaDeploy": [
+1,
+"cfea9cd4a15413b6"
+],
+"SKGTLSE12|iTLS-Enso": [
+1,
+"ec9bd1f432a20f71"
+],
+"SKGVBANIM|vita-bootanim": [
+1,
+"c8fca5419c2a0a52"
+],
+"SKGYAMT01|YAMT": [
+1,
+"ccfb881489e88c96"
+],
+"SPDWKODI1|Codi on Vita": [
+1,
+"3666384f1db2171f"
+],
+"SPDWUMA01|UMAO!": [
+1,
+"567c356b75686e8b"
+],
+"SVK000001|Save Keeper": [
+1,
+"6bd05bbd527e426b"
+],
+"SYNCTHING|Syncthing": [
+1,
+"d23513de03912950"
+],
+"TLSF00001|TLS Fixer": [
+1,
+"62dcc27e2576d3e2"
+],
+"TROPHYFIX|Trophies Fixer": [
+1,
+"02dc035a9f9c884b"
+],
+"TSVITAML1|Moonlight Tailscale": [
+1,
+"46ceeeb65b3518d0"
+],
+"TVIT00013|Tailvita MCP": [
+1,
+"94f138dde8fddbe7"
+],
+"TWKS00001|Tweaks Reborn": [
+1,
+"803904dfb42e3f37"
+],
+"VALC00001|Vita Auto Launcher": [
+1,
+"f923a31c1698cb05"
+],
+"VBDG00001|VitaBootDiag": [
+1,
+"0f6b58b9b445392c"
+],
+"VBRIGHTTL|VitaBright LUT Editor": [
+1,
+"8db6a149bbcfcb69"
+],
+"VCEL00001|VitaCell": [
+1,
+"052edab608df1e61"
+],
+"VCMR00001|Content Manager Pro": [
+1,
+"cd35a01ca36e14c1"
+],
+"VDBG00001|VitaDbg": [
+1,
+"8d3d8ccb442566fc"
+],
+"VDST00001|VitDirStat": [
+1,
+"8d1d0fb86299b6b2"
+],
+"VFUP00001|Fix User Permissions": [
+1,
+"0becbf8bb8eb631a"
+],
+"VGCF00001|VitaGrafix Configurator": [
+1,
+"36de0b30f51793f6"
+],
+"VID000016|VITAident": [
+1,
+"572516f86e1f8f87"
+],
+"VIT000001|Vitesin": [
+1,
+"5b2b7fc26cc97305"
+],
+"VITADOC00|VitaDoctor": [
+1,
+"e8fe14f4820ff6c9"
+],
+"VITADRIVE|VitaDrive": [
+1,
+"e4f7e11ba21d27cb"
+],
+"VITAFORGE|VitaForge": [
+1,
+"b58d295e4898e013"
+],
+"VITAJS001|VitaJS": [
+1,
+"2c122e55a6179e56"
+],
+"VITALS001|vitals": [
+1,
+"060eea0e1e792fbd"
+],
+"VITASHELL|VitaShell": [
+1,
+"3c8bdbe303abe7bf"
+],
+"VITASHELL|VitaShell (Yoti)": [
+1,
+"a90cc3904fbf0dae"
+],
+"VNSF00001|VitaNetView": [
+1,
+"a14e66dfe6e43f74"
+],
+"VPKDIRECT|VPK Direct": [
+1,
+"8dcbc0f08865e8a3"
+],
+"VPNT00001|Vita Turbo VPN": [
+1,
+"c07846612de5f994"
+],
+"VSHELLENH|VitaShell Enhanced": [
+1,
+"725293f47cf71c50"
+],
+"VSHL00001|Vita Storage Health": [
+1,
+"f56746294770a618"
+],
+"VSSH00001|ssh-vita": [
+1,
+"eff42cb23e5cdf4c"
+],
+"VSSH00004|VitaSSH": [
+1,
+"03487bee28c1c6f5"
+],
+"VTBX00001|VitaTweakBox": [
+1,
+"54aac5158c7889a8"
+],
+"VTDY00001|HomeTidy": [
+1,
+"452f6f769d442ce2"
+],
+"VTIN00001|VitaTuner Installer": [
+1,
+"532dc6834257aaf8"
+],
+"VUSC00001|VitaUSBStream": [
+1,
+"fade8b88c6ce745e"
+],
+"VVID00001|ViViD": [
+1,
+"59ecf956a04a414e"
+],
+"VXNH00001|ViXEn Helper": [
+1,
+"0c7c1230eedd3a4e"
+],
+"WFFS00042|Wolff's Store": [
+1,
+"4be1c513e45b92a4"
+],
+"WPPR00001|psp2wpp reload": [
+1,
+"f727917ae28c6108"
+],
+"XYZZ00002|Moonlight": [
+1,
+"c68567ec683964cb"
+]
+},
+"assets": {
+"guides/CHINESE_S/0syscall6.md": [
+1,
+"bca956c7c0a39f97"
+],
+"guides/CHINESE_S/bluetoothturbo_kernel.md": [
+1,
+"5416c7098daccb42"
+],
+"guides/CHINESE_S/coldboot_reset.md": [
+1,
+"aaf0fee9fa6c5cd3"
+],
+"guides/CHINESE_S/cpu_tweaks.md": [
+1,
+"be4783d2ad9872a6"
+],
+"guides/CHINESE_S/nonpdrm_un.md": [
+1,
+"1f5290c8151657a3"
+],
+"guides/CHINESE_S/nopowerlimits.md": [
+1,
+"a6482e12f2d3dbaa"
+],
+"guides/CHINESE_S/padunlock.md": [
+1,
+"44f14db5632575ff"
+],
+"guides/CHINESE_S/psp2xmb.md": [
+1,
+"3a5b4c02e2cb87ba"
+],
+"guides/CHINESE_S/psvshellplus.md": [
+1,
+"add36b9cd7e66074"
+],
+"guides/CHINESE_S/quickmenuplus.md": [
+1,
+"1350f6465fd8f4ef"
+],
+"guides/CHINESE_S/quickmenureborn.md": [
+1,
+"d8cc94af74eb3c08"
+],
+"guides/CHINESE_S/repatch.md": [
+1,
+"2cd09be1c10d83f1"
+],
+"guides/CHINESE_S/rtexplorer.md": [
+1,
+"1bac63f9e31ab8a3"
+],
+"guides/CHINESE_S/settingsdeploy.md": [
+1,
+"466e752a82802766"
+],
+"guides/CHINESE_S/startscreenplus.md": [
+1,
+"d7e90a0ebba645e3"
+],
+"guides/CHINESE_S/taizeppelin.md": [
+1,
+"a82e12e26d43734a"
+],
+"guides/CHINESE_S/umao.md": [
+1,
+"2d86861f5f6d71e9"
+],
+"guides/CHINESE_S/unitytweaks.md": [
+1,
+"fa7d7d1984973386"
+],
+"guides/CHINESE_S/vitabright.md": [
+1,
+"5a8d9a049a160e12"
+],
+"guides/CHINESE_S/vitacompanion.md": [
+1,
+"853d065c830a9de9"
+],
+"guides/CHINESE_S/vitaflux.md": [
+1,
+"b085c4ac5925f42a"
+],
+"guides/CHINESE_S/vitagrafix.md": [
+1,
+"0b2e154def8241a9"
+],
+"guides/CHINESE_S/vitamemio_kernel.md": [
+1,
+"db8b95b759e3d9a0"
+],
+"guides/CHINESE_S/vitasaver.md": [
+1,
+"ef9a0e638399376f"
+],
+"guides/CHINESE_S/vitastream.md": [
+1,
+"2f49d9a1e51dcfb5"
+],
+"guides/CHINESE_S/vpnturbo.md": [
+1,
+"ab5ba84c1723c0c3"
+],
+"guides/ENGLISH_US/0syscall6.md": [
+1,
+"ae63fd49dd6e06ed"
+],
+"guides/ENGLISH_US/bluetoothturbo_kernel.md": [
+1,
+"da4b6f59f816981c"
+],
+"guides/ENGLISH_US/coldboot_reset.md": [
+1,
+"85d54e893f2d0e2d"
+],
+"guides/ENGLISH_US/cpu_tweaks.md": [
+1,
+"93ba94aaa522003d"
+],
+"guides/ENGLISH_US/nonpdrm_un.md": [
+1,
+"3e87d228ac5dd388"
+],
+"guides/ENGLISH_US/nopowerlimits.md": [
+1,
+"4480aae495f7ba26"
+],
+"guides/ENGLISH_US/padunlock.md": [
+1,
+"f3338ab0147371d3"
+],
+"guides/ENGLISH_US/psp2xmb.md": [
+1,
+"136214d03b2f6464"
+],
+"guides/ENGLISH_US/psvshellplus.md": [
+1,
+"e1c20fd7764c01ee"
+],
+"guides/ENGLISH_US/quickmenuplus.md": [
+1,
+"b36f57a13fdadbf5"
+],
+"guides/ENGLISH_US/quickmenureborn.md": [
+1,
+"1af11438662c0e9d"
+],
+"guides/ENGLISH_US/repatch.md": [
+1,
+"488a6e771d56d456"
+],
+"guides/ENGLISH_US/rtexplorer.md": [
+1,
+"949d894a227fb578"
+],
+"guides/ENGLISH_US/settingsdeploy.md": [
+1,
+"a803a175f5c106da"
+],
+"guides/ENGLISH_US/startscreenplus.md": [
+1,
+"5d4ed5aa3c45182b"
+],
+"guides/ENGLISH_US/taizeppelin.md": [
+1,
+"69d58e7d93dd9506"
+],
+"guides/ENGLISH_US/umao.md": [
+1,
+"caf8f5ffa4af9d69"
+],
+"guides/ENGLISH_US/unitytweaks.md": [
+1,
+"6653f6c1ed85d9b2"
+],
+"guides/ENGLISH_US/vitabright.md": [
+1,
+"528e0097fc58d1fe"
+],
+"guides/ENGLISH_US/vitacompanion.md": [
+1,
+"9aa555316ba77014"
+],
+"guides/ENGLISH_US/vitaflux.md": [
+1,
+"2b34e23b7253f9d4"
+],
+"guides/ENGLISH_US/vitagrafix.md": [
+1,
+"daef79f3b5c60bdc"
+],
+"guides/ENGLISH_US/vitamemio_kernel.md": [
+1,
+"ba899918a6b697ab"
+],
+"guides/ENGLISH_US/vitasaver.md": [
+1,
+"0d9aa87438433249"
+],
+"guides/ENGLISH_US/vitastream.md": [
+1,
+"fd18ea8579569d74"
+],
+"guides/ENGLISH_US/vpnturbo.md": [
+1,
+"372e79686a0d1a49"
+],
+"guides/FRENCH/0syscall6.md": [
+1,
+"47e542973d9794b7"
+],
+"guides/FRENCH/bluetoothturbo_kernel.md": [
+1,
+"5624091d9d8d7aa4"
+],
+"guides/FRENCH/coldboot_reset.md": [
+1,
+"dbe07b236d359d29"
+],
+"guides/FRENCH/cpu_tweaks.md": [
+1,
+"34dcce728fcf19d0"
+],
+"guides/FRENCH/nonpdrm_un.md": [
+1,
+"3dee8de41ea2521c"
+],
+"guides/FRENCH/nopowerlimits.md": [
+1,
+"7cb6bb5e6f255360"
+],
+"guides/FRENCH/padunlock.md": [
+1,
+"afd180fdf8e8711a"
+],
+"guides/FRENCH/psp2xmb.md": [
+1,
+"c57d12c3089b6319"
+],
+"guides/FRENCH/psvshellplus.md": [
+1,
+"3cbc2b1462255e32"
+],
+"guides/FRENCH/quickmenuplus.md": [
+1,
+"dc59dce2ff7ff168"
+],
+"guides/FRENCH/quickmenureborn.md": [
+1,
+"563d3a7b33d969a0"
+],
+"guides/FRENCH/repatch.md": [
+1,
+"9d6011713d7c9a89"
+],
+"guides/FRENCH/rtexplorer.md": [
+1,
+"d08e831d6b970ad3"
+],
+"guides/FRENCH/settingsdeploy.md": [
+1,
+"b472f53e2d470caf"
+],
+"guides/FRENCH/startscreenplus.md": [
+1,
+"30fab7991d0cb794"
+],
+"guides/FRENCH/taizeppelin.md": [
+1,
+"171901a593b740c7"
+],
+"guides/FRENCH/umao.md": [
+1,
+"bd74af8495f98d6c"
+],
+"guides/FRENCH/unitytweaks.md": [
+1,
+"4f5241edf4aed7f2"
+],
+"guides/FRENCH/vitabright.md": [
+1,
+"6131423c1feec49f"
+],
+"guides/FRENCH/vitacompanion.md": [
+1,
+"d9ec2cbd8f2c7813"
+],
+"guides/FRENCH/vitaflux.md": [
+1,
+"f98abeec36667e12"
+],
+"guides/FRENCH/vitagrafix.md": [
+1,
+"16887a475443c325"
+],
+"guides/FRENCH/vitamemio_kernel.md": [
+1,
+"1092b32e1c6c9969"
+],
+"guides/FRENCH/vitasaver.md": [
+1,
+"540b43f04251c552"
+],
+"guides/FRENCH/vitastream.md": [
+1,
+"4a09dad0239b16cc"
+],
+"guides/FRENCH/vpnturbo.md": [
+1,
+"e722028a7127fffa"
+],
+"guides/GERMAN/0syscall6.md": [
+1,
+"5077ca228fc27cde"
+],
+"guides/GERMAN/bluetoothturbo_kernel.md": [
+1,
+"39bc2a5a3bb39825"
+],
+"guides/GERMAN/coldboot_reset.md": [
+1,
+"2ad2b66225c7068e"
+],
+"guides/GERMAN/cpu_tweaks.md": [
+1,
+"8f4a9edc568fe4ff"
+],
+"guides/GERMAN/nonpdrm_un.md": [
+1,
+"b0f81d9de3b0923d"
+],
+"guides/GERMAN/nopowerlimits.md": [
+1,
+"96051c7c989b6ad5"
+],
+"guides/GERMAN/padunlock.md": [
+1,
+"05471b9bb9e82a89"
+],
+"guides/GERMAN/psp2xmb.md": [
+1,
+"2f7706dacd874f3a"
+],
+"guides/GERMAN/psvshellplus.md": [
+1,
+"e9fbffc4817a8bef"
+],
+"guides/GERMAN/quickmenuplus.md": [
+1,
+"f0dcaad2588dbfe4"
+],
+"guides/GERMAN/quickmenureborn.md": [
+1,
+"50b6fcb4dcbc712b"
+],
+"guides/GERMAN/repatch.md": [
+1,
+"d479554d9a65751f"
+],
+"guides/GERMAN/rtexplorer.md": [
+1,
+"149aa1b43a475cb8"
+],
+"guides/GERMAN/settingsdeploy.md": [
+1,
+"5fda09081cd54bd4"
+],
+"guides/GERMAN/startscreenplus.md": [
+1,
+"f5a6fa7c0b1e384e"
+],
+"guides/GERMAN/taizeppelin.md": [
+1,
+"6c3138a4775b3d1e"
+],
+"guides/GERMAN/umao.md": [
+1,
+"26febf7a65b04a36"
+],
+"guides/GERMAN/unitytweaks.md": [
+1,
+"e0cb4427ffb690ab"
+],
+"guides/GERMAN/vitabright.md": [
+1,
+"0adc1a02f9a5faaa"
+],
+"guides/GERMAN/vitacompanion.md": [
+1,
+"5a1f18c96eb6634e"
+],
+"guides/GERMAN/vitaflux.md": [
+1,
+"e5b658682a508a60"
+],
+"guides/GERMAN/vitagrafix.md": [
+1,
+"d4811d0bd23859d7"
+],
+"guides/GERMAN/vitamemio_kernel.md": [
+1,
+"bc694ce00b128193"
+],
+"guides/GERMAN/vitasaver.md": [
+1,
+"84495e15c344568d"
+],
+"guides/GERMAN/vitastream.md": [
+1,
+"69e78668a446901b"
+],
+"guides/GERMAN/vpnturbo.md": [
+1,
+"eeab684825a441b9"
+],
+"guides/ITALIAN/0syscall6.md": [
+1,
+"15723bb82f418c3e"
+],
+"guides/ITALIAN/bluetoothturbo_kernel.md": [
+1,
+"876ace17646b2cec"
+],
+"guides/ITALIAN/coldboot_reset.md": [
+1,
+"87b112a250ff780b"
+],
+"guides/ITALIAN/cpu_tweaks.md": [
+1,
+"cde2d07aa9ce241c"
+],
+"guides/ITALIAN/nonpdrm_un.md": [
+1,
+"4862e424674b3bff"
+],
+"guides/ITALIAN/nopowerlimits.md": [
+1,
+"c41974eab10e24f7"
+],
+"guides/ITALIAN/padunlock.md": [
+1,
+"8ad87454898fc296"
+],
+"guides/ITALIAN/psp2xmb.md": [
+1,
+"831cb2852de9d2fb"
+],
+"guides/ITALIAN/psvshellplus.md": [
+1,
+"127e57e1bbae5fd3"
+],
+"guides/ITALIAN/quickmenuplus.md": [
+1,
+"9670fed1df1c3266"
+],
+"guides/ITALIAN/quickmenureborn.md": [
+1,
+"0a44631a6f03da59"
+],
+"guides/ITALIAN/repatch.md": [
+1,
+"c45cd4dbc104f554"
+],
+"guides/ITALIAN/rtexplorer.md": [
+1,
+"b73d4ae417bbc47e"
+],
+"guides/ITALIAN/settingsdeploy.md": [
+1,
+"e1a7225d4a6f33d3"
+],
+"guides/ITALIAN/startscreenplus.md": [
+1,
+"1dde4684fe07d941"
+],
+"guides/ITALIAN/taizeppelin.md": [
+1,
+"a8e60ba83cd81ed3"
+],
+"guides/ITALIAN/umao.md": [
+1,
+"2f7fb026e5c25233"
+],
+"guides/ITALIAN/unitytweaks.md": [
+1,
+"195fb1e15e377f7f"
+],
+"guides/ITALIAN/vitabright.md": [
+1,
+"dfce300db5573919"
+],
+"guides/ITALIAN/vitacompanion.md": [
+1,
+"f0ff7ab71a461302"
+],
+"guides/ITALIAN/vitaflux.md": [
+1,
+"21bc50d3008ffe5a"
+],
+"guides/ITALIAN/vitagrafix.md": [
+1,
+"245b9f615e7149ea"
+],
+"guides/ITALIAN/vitamemio_kernel.md": [
+1,
+"cab03d0fef0e11d2"
+],
+"guides/ITALIAN/vitasaver.md": [
+1,
+"8d5dd80ecde17830"
+],
+"guides/ITALIAN/vitastream.md": [
+1,
+"73f60dfd1aa38453"
+],
+"guides/ITALIAN/vpnturbo.md": [
+1,
+"38bd6e9c8dce5f47"
+],
+"guides/JAPANESE/0syscall6.md": [
+1,
+"0317a51e7655796f"
+],
+"guides/JAPANESE/bluetoothturbo_kernel.md": [
+1,
+"2446769a9ccdac3a"
+],
+"guides/JAPANESE/coldboot_reset.md": [
+1,
+"4718d1e40050cce0"
+],
+"guides/JAPANESE/cpu_tweaks.md": [
+1,
+"c420635b941f340a"
+],
+"guides/JAPANESE/nonpdrm_un.md": [
+1,
+"be94561e2ecdfce6"
+],
+"guides/JAPANESE/nopowerlimits.md": [
+1,
+"b84d8cf0aed657bc"
+],
+"guides/JAPANESE/padunlock.md": [
+1,
+"a094523292517bd0"
+],
+"guides/JAPANESE/psp2xmb.md": [
+1,
+"86da879d1a7ee7b9"
+],
+"guides/JAPANESE/psvshellplus.md": [
+1,
+"e60ad7730f4bb5e6"
+],
+"guides/JAPANESE/quickmenuplus.md": [
+1,
+"3dd39fd97b1da89a"
+],
+"guides/JAPANESE/quickmenureborn.md": [
+1,
+"172ba52fe222d423"
+],
+"guides/JAPANESE/repatch.md": [
+1,
+"92ec9939d369da7d"
+],
+"guides/JAPANESE/rtexplorer.md": [
+1,
+"23f34bd557cc2317"
+],
+"guides/JAPANESE/settingsdeploy.md": [
+1,
+"4677d216e975f6c2"
+],
+"guides/JAPANESE/startscreenplus.md": [
+1,
+"d185972c171c342c"
+],
+"guides/JAPANESE/taizeppelin.md": [
+1,
+"16b40267d1e823e9"
+],
+"guides/JAPANESE/umao.md": [
+1,
+"a147703b20626931"
+],
+"guides/JAPANESE/unitytweaks.md": [
+1,
+"cb26ddc17fb73b1f"
+],
+"guides/JAPANESE/vitabright.md": [
+1,
+"a0af79306d11028e"
+],
+"guides/JAPANESE/vitacompanion.md": [
+1,
+"b40df0ceeb517027"
+],
+"guides/JAPANESE/vitaflux.md": [
+1,
+"0325b3a7da662aa7"
+],
+"guides/JAPANESE/vitagrafix.md": [
+1,
+"aadf3bd3d7cd5326"
+],
+"guides/JAPANESE/vitamemio_kernel.md": [
+1,
+"16bbf847e9d97067"
+],
+"guides/JAPANESE/vitasaver.md": [
+1,
+"3b77868302ac37c7"
+],
+"guides/JAPANESE/vitastream.md": [
+1,
+"d19e9194a3ed2176"
+],
+"guides/JAPANESE/vpnturbo.md": [
+1,
+"e8b71e1a90ed32d7"
+],
+"guides/KOREAN/0syscall6.md": [
+1,
+"ac58afb044c3e4f1"
+],
+"guides/KOREAN/bluetoothturbo_kernel.md": [
+1,
+"778173dd797c4379"
+],
+"guides/KOREAN/coldboot_reset.md": [
+1,
+"5f5d6d008c882c60"
+],
+"guides/KOREAN/cpu_tweaks.md": [
+1,
+"937226a92be5df6a"
+],
+"guides/KOREAN/nonpdrm_un.md": [
+1,
+"dccd6de2e80568e2"
+],
+"guides/KOREAN/nopowerlimits.md": [
+1,
+"328903b8e7453c5b"
+],
+"guides/KOREAN/padunlock.md": [
+1,
+"82093f01cfec83a1"
+],
+"guides/KOREAN/psp2xmb.md": [
+1,
+"88311749c2e8723f"
+],
+"guides/KOREAN/psvshellplus.md": [
+1,
+"aa81481dc53ad70e"
+],
+"guides/KOREAN/quickmenuplus.md": [
+1,
+"c64832a24b3ede58"
+],
+"guides/KOREAN/quickmenureborn.md": [
+1,
+"aff09541add81ded"
+],
+"guides/KOREAN/repatch.md": [
+1,
+"93ebb39273bc979e"
+],
+"guides/KOREAN/rtexplorer.md": [
+1,
+"e0ef91435626a5f0"
+],
+"guides/KOREAN/settingsdeploy.md": [
+1,
+"71afb92ce9340972"
+],
+"guides/KOREAN/startscreenplus.md": [
+1,
+"0097ebd8dfaf1350"
+],
+"guides/KOREAN/taizeppelin.md": [
+1,
+"fd746167f1342bd0"
+],
+"guides/KOREAN/umao.md": [
+1,
+"54a3c64f8144cd42"
+],
+"guides/KOREAN/unitytweaks.md": [
+1,
+"97bef4b1a429a179"
+],
+"guides/KOREAN/vitabright.md": [
+1,
+"e1edc2c4c1ca5345"
+],
+"guides/KOREAN/vitacompanion.md": [
+1,
+"7492bc0f6b340454"
+],
+"guides/KOREAN/vitaflux.md": [
+1,
+"de6e74337a387f0f"
+],
+"guides/KOREAN/vitagrafix.md": [
+1,
+"877dc014f50f0605"
+],
+"guides/KOREAN/vitamemio_kernel.md": [
+1,
+"390094567fbc1957"
+],
+"guides/KOREAN/vitasaver.md": [
+1,
+"d5d0c71e3050fc23"
+],
+"guides/KOREAN/vitastream.md": [
+1,
+"ac51fde4a5cf18b9"
+],
+"guides/KOREAN/vpnturbo.md": [
+1,
+"61883393f6c48cca"
+],
+"guides/POLISH/0syscall6.md": [
+1,
+"797e3a0db10eba36"
+],
+"guides/POLISH/bluetoothturbo_kernel.md": [
+1,
+"a9a91355aaddeb65"
+],
+"guides/POLISH/coldboot_reset.md": [
+1,
+"a414a7aa30ac259f"
+],
+"guides/POLISH/cpu_tweaks.md": [
+1,
+"ea4c0e14743bd6b2"
+],
+"guides/POLISH/nonpdrm_un.md": [
+1,
+"96f4a01bb4c73dd3"
+],
+"guides/POLISH/nopowerlimits.md": [
+1,
+"05cc3e5a2b1901a3"
+],
+"guides/POLISH/padunlock.md": [
+1,
+"09c04d3ab8128335"
+],
+"guides/POLISH/psp2xmb.md": [
+1,
+"b8e484872281230c"
+],
+"guides/POLISH/psvshellplus.md": [
+1,
+"ba82be9711cf8c3e"
+],
+"guides/POLISH/quickmenuplus.md": [
+1,
+"84a192e4bdae4589"
+],
+"guides/POLISH/quickmenureborn.md": [
+1,
+"1f7a631d62e2a52c"
+],
+"guides/POLISH/repatch.md": [
+1,
+"80e2952fb317201b"
+],
+"guides/POLISH/rtexplorer.md": [
+1,
+"b0d611b33baf6350"
+],
+"guides/POLISH/settingsdeploy.md": [
+1,
+"8fd5d02644e39fcd"
+],
+"guides/POLISH/startscreenplus.md": [
+1,
+"73cc10b165f5fb87"
+],
+"guides/POLISH/taizeppelin.md": [
+1,
+"0a0a85e499b974c5"
+],
+"guides/POLISH/umao.md": [
+1,
+"1ca0a0f4b899ab7c"
+],
+"guides/POLISH/unitytweaks.md": [
+1,
+"498638455018b494"
+],
+"guides/POLISH/vitabright.md": [
+1,
+"1535f18e88cf0fdb"
+],
+"guides/POLISH/vitacompanion.md": [
+1,
+"0767957306099867"
+],
+"guides/POLISH/vitaflux.md": [
+1,
+"4073e4fa3f70e450"
+],
+"guides/POLISH/vitagrafix.md": [
+1,
+"ffb373d0b53420bc"
+],
+"guides/POLISH/vitamemio_kernel.md": [
+1,
+"864556d60d19b238"
+],
+"guides/POLISH/vitasaver.md": [
+1,
+"d4208cab7808487c"
+],
+"guides/POLISH/vitastream.md": [
+1,
+"1231ce1c62b4c681"
+],
+"guides/POLISH/vpnturbo.md": [
+1,
+"4d226a064466128f"
+],
+"guides/PORTUGUESE_BR/0syscall6.md": [
+1,
+"4e391e0ccf14bd5d"
+],
+"guides/PORTUGUESE_BR/bluetoothturbo_kernel.md": [
+1,
+"1108f56ba8555cbb"
+],
+"guides/PORTUGUESE_BR/coldboot_reset.md": [
+1,
+"432e792b0d1c2be6"
+],
+"guides/PORTUGUESE_BR/cpu_tweaks.md": [
+1,
+"19e7e827a7537801"
+],
+"guides/PORTUGUESE_BR/nonpdrm_un.md": [
+1,
+"c84930b2c4f98cf8"
+],
+"guides/PORTUGUESE_BR/nopowerlimits.md": [
+1,
+"4dd361e066439542"
+],
+"guides/PORTUGUESE_BR/padunlock.md": [
+1,
+"cdbe1a0e0be767c3"
+],
+"guides/PORTUGUESE_BR/psp2xmb.md": [
+1,
+"55a18f5bf45c2620"
+],
+"guides/PORTUGUESE_BR/psvshellplus.md": [
+1,
+"bfc7862a3ea941eb"
+],
+"guides/PORTUGUESE_BR/quickmenuplus.md": [
+1,
+"72bec7a114d45798"
+],
+"guides/PORTUGUESE_BR/quickmenureborn.md": [
+1,
+"70c117afb6ea2d8f"
+],
+"guides/PORTUGUESE_BR/repatch.md": [
+1,
+"8bf6a48b4a2bce82"
+],
+"guides/PORTUGUESE_BR/rtexplorer.md": [
+1,
+"75d010bb96d8634b"
+],
+"guides/PORTUGUESE_BR/settingsdeploy.md": [
+1,
+"5598b730fd7ca934"
+],
+"guides/PORTUGUESE_BR/startscreenplus.md": [
+1,
+"f5a881500de9014c"
+],
+"guides/PORTUGUESE_BR/taizeppelin.md": [
+1,
+"b1ff926b25dfe15d"
+],
+"guides/PORTUGUESE_BR/umao.md": [
+1,
+"8ebd2246f0d5d33e"
+],
+"guides/PORTUGUESE_BR/unitytweaks.md": [
+1,
+"886cbbb76e79b85a"
+],
+"guides/PORTUGUESE_BR/vitabright.md": [
+1,
+"cab88d2bf401059b"
+],
+"guides/PORTUGUESE_BR/vitacompanion.md": [
+1,
+"2f8918b0d69c9d2c"
+],
+"guides/PORTUGUESE_BR/vitaflux.md": [
+1,
+"ce33b118dc8aa563"
+],
+"guides/PORTUGUESE_BR/vitagrafix.md": [
+1,
+"bf11a1cafdba88b1"
+],
+"guides/PORTUGUESE_BR/vitamemio_kernel.md": [
+1,
+"73d409a6582b391c"
+],
+"guides/PORTUGUESE_BR/vitasaver.md": [
+1,
+"c03fac6710455b3c"
+],
+"guides/PORTUGUESE_BR/vitastream.md": [
+1,
+"33948b75b4fa60f7"
+],
+"guides/PORTUGUESE_BR/vpnturbo.md": [
+1,
+"948c526c5df13a3c"
+],
+"guides/RUSSIAN/0syscall6.md": [
+1,
+"530c5f859c413b08"
+],
+"guides/RUSSIAN/bluetoothturbo_kernel.md": [
+1,
+"d7c4e6522d73a57a"
+],
+"guides/RUSSIAN/coldboot_reset.md": [
+1,
+"dbc6caf45543a855"
+],
+"guides/RUSSIAN/cpu_tweaks.md": [
+1,
+"65bd7b2be65f3f8c"
+],
+"guides/RUSSIAN/nonpdrm_un.md": [
+1,
+"abe8ced8e4075ffd"
+],
+"guides/RUSSIAN/nopowerlimits.md": [
+1,
+"caec42df3744ed70"
+],
+"guides/RUSSIAN/padunlock.md": [
+1,
+"42e82eea81d46ca6"
+],
+"guides/RUSSIAN/psp2xmb.md": [
+1,
+"78503d442faaff95"
+],
+"guides/RUSSIAN/psvshellplus.md": [
+1,
+"91c3500bb0ccf87e"
+],
+"guides/RUSSIAN/quickmenuplus.md": [
+1,
+"ca0da275e92f094e"
+],
+"guides/RUSSIAN/quickmenureborn.md": [
+1,
+"bbe738704213dc1f"
+],
+"guides/RUSSIAN/repatch.md": [
+1,
+"40cef916f0bbf581"
+],
+"guides/RUSSIAN/rtexplorer.md": [
+1,
+"463b7e28b10f114b"
+],
+"guides/RUSSIAN/settingsdeploy.md": [
+1,
+"fb9b14f34e989e9a"
+],
+"guides/RUSSIAN/startscreenplus.md": [
+1,
+"9b41da32781f6fe6"
+],
+"guides/RUSSIAN/taizeppelin.md": [
+1,
+"0375d16235d16a27"
+],
+"guides/RUSSIAN/umao.md": [
+1,
+"6dd996bfdf9f898e"
+],
+"guides/RUSSIAN/unitytweaks.md": [
+1,
+"a4d4ba8c492f5be1"
+],
+"guides/RUSSIAN/vitabright.md": [
+1,
+"4adaac71960ac709"
+],
+"guides/RUSSIAN/vitacompanion.md": [
+1,
+"ff678e1aa7864050"
+],
+"guides/RUSSIAN/vitaflux.md": [
+1,
+"fa465e985a377b27"
+],
+"guides/RUSSIAN/vitagrafix.md": [
+1,
+"e4945d3bee312a0a"
+],
+"guides/RUSSIAN/vitamemio_kernel.md": [
+1,
+"77e70c3e2f8df897"
+],
+"guides/RUSSIAN/vitasaver.md": [
+1,
+"da0652e30aa9e19c"
+],
+"guides/RUSSIAN/vitastream.md": [
+1,
+"d20df47d6fb30cda"
+],
+"guides/RUSSIAN/vpnturbo.md": [
+1,
+"533401dddf293d18"
+],
+"guides/SPANISH/0syscall6.md": [
+1,
+"e35264549b8c7936"
+],
+"guides/SPANISH/bluetoothturbo_kernel.md": [
+1,
+"0f07d21711bca8c5"
+],
+"guides/SPANISH/coldboot_reset.md": [
+1,
+"c3f4e81720c6fec4"
+],
+"guides/SPANISH/cpu_tweaks.md": [
+1,
+"403cf32642acc5ea"
+],
+"guides/SPANISH/nonpdrm_un.md": [
+1,
+"9568a39b620fec61"
+],
+"guides/SPANISH/nopowerlimits.md": [
+1,
+"4fb15aa8fce2c84b"
+],
+"guides/SPANISH/padunlock.md": [
+1,
+"de178aff2e5a81d8"
+],
+"guides/SPANISH/psp2xmb.md": [
+1,
+"5e823803e5423c18"
+],
+"guides/SPANISH/psvshellplus.md": [
+1,
+"94637f5ebbd222c4"
+],
+"guides/SPANISH/quickmenuplus.md": [
+1,
+"a4a7de9c06464fa5"
+],
+"guides/SPANISH/quickmenureborn.md": [
+1,
+"8b99f05597717223"
+],
+"guides/SPANISH/repatch.md": [
+1,
+"3af89b4959a9f6e9"
+],
+"guides/SPANISH/rtexplorer.md": [
+1,
+"5141fff3c10b79fc"
+],
+"guides/SPANISH/settingsdeploy.md": [
+1,
+"ebe85564858a8cb9"
+],
+"guides/SPANISH/startscreenplus.md": [
+1,
+"9a364591c5e4396f"
+],
+"guides/SPANISH/taizeppelin.md": [
+1,
+"feb75fff33b5042e"
+],
+"guides/SPANISH/umao.md": [
+1,
+"d9b0424557ffb931"
+],
+"guides/SPANISH/unitytweaks.md": [
+1,
+"b9c3529c24414be3"
+],
+"guides/SPANISH/vitabright.md": [
+1,
+"3d571901c747871b"
+],
+"guides/SPANISH/vitacompanion.md": [
+1,
+"aa29ce7bfd8a6983"
+],
+"guides/SPANISH/vitaflux.md": [
+1,
+"c8d1346fa24e6c17"
+],
+"guides/SPANISH/vitagrafix.md": [
+1,
+"19cca460896c7554"
+],
+"guides/SPANISH/vitamemio_kernel.md": [
+1,
+"a41fab75963f0739"
+],
+"guides/SPANISH/vitasaver.md": [
+1,
+"9530d188a6ad3cec"
+],
+"guides/SPANISH/vitastream.md": [
+1,
+"8557669a5bd283a3"
+],
+"guides/SPANISH/vpnturbo.md": [
+1,
+"f0916c80b51a5727"
+],
+"imgs/apps/1MENUVITA.png": [
+1,
+"a2a71e5eb83ea426"
+],
+"imgs/apps/ADRBUBMAN.png": [
+1,
+"1beccd38548924f4"
+],
+"imgs/apps/AKRK00003.png": [
+1,
+"8c112815902d6a8d"
+],
+"imgs/apps/AKRK00006.png": [
+1,
+"dcde97bd5e6533d2"
+],
+"imgs/apps/ARPL00001.png": [
+1,
+"70e1eaf7a4e42469"
+],
+"imgs/apps/AUTOPLUG0.png": [
+1,
+"994731ed6f533834"
+],
+"imgs/apps/AUTOPLUG2.png": [
+1,
+"c0b82880c69d493e"
+],
+"imgs/apps/BBLX00000.png": [
+1,
+"bad4482959597506"
+],
+"imgs/apps/BREWSVITA.png": [
+1,
+"897a0a5e240496e7"
+],
+"imgs/apps/CFNE00001.png": [
+1,
+"3d60999158b970d6"
+],
+"imgs/apps/CLEAN0000.png": [
+1,
+"68d2e9cf35ec7255"
+],
+"imgs/apps/COCKPIT01.png": [
+1,
+"51573b7798867118"
+],
+"imgs/apps/DRMW00001.png": [
+1,
+"73a124101ad92b5b"
+],
+"imgs/apps/DSDSZT003.png": [
+1,
+"5b5e3943b790bc4a"
+],
+"imgs/apps/ELICRY001.png": [
+1,
+"8f04c3c044ae3fe6"
+],
+"imgs/apps/EMU4VPLUS.png": [
+1,
+"dafb88ced18ae6b1"
+],
+"imgs/apps/ENGR00001.png": [
+1,
+"c56d1546d5f00afd"
+],
+"imgs/apps/EQSP00001.png": [
+1,
+"b425205fd8826c6c"
+],
+"imgs/apps/FASTERARK.png": [
+1,
+"29d02bd61f9e1f2a"
+],
+"imgs/apps/FILEMGR01.png": [
+1,
+"ec7a07705bac43d9"
+],
+"imgs/apps/FTPV00001.png": [
+1,
+"346860570c41915c"
+],
+"imgs/apps/GCTK10000.png": [
+1,
+"857fd79791b0e9fd"
+],
+"imgs/apps/GMOS00000.png": [
+1,
+"e24e380cba944fda"
+],
+"imgs/apps/GRVA00001.png": [
+1,
+"3745974222baa39a"
+],
+"imgs/apps/GRVA00020.png": [
+1,
+"d822e1eee8f7cd0b"
+],
+"imgs/apps/IMAG00001.png": [
+1,
+"d301d442189769e4"
+],
+"imgs/apps/JAJTIC001.png": [
+1,
+"a97cb218f8e8e403"
+],
+"imgs/apps/KEYBOARD0.png": [
+1,
+"3161656f11a18bae"
+],
+"imgs/apps/LIVAREA01.png": [
+1,
+"f0f0c65841f7f08c"
+],
+"imgs/apps/LNXONVITA.png": [
+1,
+"c39b8a5a4da959f7"
+],
+"imgs/apps/LUMIVITA1.png": [
+1,
+"d132ce7f9c06472a"
+],
+"imgs/apps/LUMIVITA2.png": [
+1,
+"d132ce7f9c06472a"
+],
+"imgs/apps/NEOVITADB.png": [
+1,
+"cd504bf000698c08"
+],
+"imgs/apps/NESTF0001.png": [
+1,
+"d1d3493c58c84190"
+],
+"imgs/apps/PIGS00001.png": [
+1,
+"32679c795101b098"
+],
+"imgs/apps/PKGJ00000.png": [
+1,
+"f606d98443630119"
+],
+"imgs/apps/PSPEMUCFW.png": [
+1,
+"3a4482385a188381"
+],
+"imgs/apps/PSVAS1178.png": [
+1,
+"60e70bf0332afde3"
+],
+"imgs/apps/PSVSEND01.png": [
+1,
+"14ded13d96be5d6b"
+],
+"imgs/apps/RECM00001.png": [
+1,
+"eb05b0ac77055ef4"
+],
+"imgs/apps/REPOHUB01.png": [
+1,
+"9c1d5c840d40a167"
+],
+"imgs/apps/RPKG10031.png": [
+1,
+"371f38abc6413527"
+],
+"imgs/apps/RTLCONFIG.png": [
+1,
+"8fd09146f2cb8d90"
+],
+"imgs/apps/RTPSV0002.png": [
+1,
+"93ad316fa8f03ef8"
+],
+"imgs/apps/SHRKBR33D.png": [
+1,
+"4f61e0055b260d83"
+],
+"imgs/apps/SKGB4TF1X.png": [
+1,
+"cab4050a125ca05b"
+],
+"imgs/apps/SKGD3PL0Y.png": [
+1,
+"f1cb12de8afa7a4c"
+],
+"imgs/apps/SKGTLSE12.png": [
+1,
+"a17b454b22c1ac02"
+],
+"imgs/apps/SKGVBANIM.png": [
+1,
+"1f0cdad1f6453f83"
+],
+"imgs/apps/SKGYAMT01.png": [
+1,
+"1f0cdad1f6453f83"
+],
+"imgs/apps/SPDWKODI1.png": [
+1,
+"f306dd0e520ba91c"
+],
+"imgs/apps/SPDWUMA01.png": [
+1,
+"e193bc8aa1c3e949"
+],
+"imgs/apps/SVK000001.png": [
+1,
+"679cc23b8466193a"
+],
+"imgs/apps/SYNCTHING.png": [
+1,
+"b45f8efcac9cde32"
+],
+"imgs/apps/TLSF00001.png": [
+1,
+"a17b454b22c1ac02"
+],
+"imgs/apps/TROPHYFIX.png": [
+1,
+"0ffe456d7f9a33a5"
+],
+"imgs/apps/TSVITAML1.png": [
+1,
+"19977850164f914e"
+],
+"imgs/apps/TVIT00013.png": [
+1,
+"68ee2a6f60c583c9"
+],
+"imgs/apps/TWKS00001.png": [
+1,
+"c3f95fa460934b44"
+],
+"imgs/apps/VALC00001.png": [
+1,
+"ad8f7294eb94bb85"
+],
+"imgs/apps/VBDG00001.png": [
+1,
+"9c8ac173d0b309df"
+],
+"imgs/apps/VBRIGHTTL.png": [
+1,
+"4be3a4c15d83997c"
+],
+"imgs/apps/VCEL00001.png": [
+1,
+"99b516e2a99da3c4"
+],
+"imgs/apps/VCMR00001.png": [
+1,
+"394bcb90db8da23c"
+],
+"imgs/apps/VDBG00001.png": [
+1,
+"8cfbeb0b9cb4aba1"
+],
+"imgs/apps/VDST00001.png": [
+1,
+"73b2cbe6e1a603e2"
+],
+"imgs/apps/VFUP00001.png": [
+1,
+"d319f79883b1f943"
+],
+"imgs/apps/VGCF00001.png": [
+1,
+"ebfc409f1bad9856"
+],
+"imgs/apps/VID000016.png": [
+1,
+"9919947d6a14c861"
+],
+"imgs/apps/VIT000001.png": [
+1,
+"8d13f2d769461134"
+],
+"imgs/apps/VITADOC00.png": [
+1,
+"bd439a4b9d292b3a"
+],
+"imgs/apps/VITADRIVE.png": [
+1,
+"6dfb29ecc500160e"
+],
+"imgs/apps/VITAFORGE.png": [
+1,
+"8eb45860ca6bfca7"
+],
+"imgs/apps/VITAJS001.png": [
+1,
+"d319f79883b1f943"
+],
+"imgs/apps/VITALS001.png": [
+1,
+"ba24bee4aa688e1c"
+],
+"imgs/apps/VITAPAD00.png": [
+1,
+"6080ff340592af44"
+],
+"imgs/apps/VITASHELL.png": [
+1,
+"459925dc596ebc2d"
+],
+"imgs/apps/VITASTICK.png": [
+1,
+"ff7b22871ff6bd91"
+],
+"imgs/apps/VNSF00001.png": [
+1,
+"0b10e004693e115f"
+],
+"imgs/apps/VPKDIRECT.png": [
+1,
+"d7ee41850bbe11e9"
+],
+"imgs/apps/VPNT00001.png": [
+1,
+"4c4bd38b0a6c6222"
+],
+"imgs/apps/VSHELLENH.png": [
+1,
+"82b509d0da9b3576"
+],
+"imgs/apps/VSHL00001.png": [
+1,
+"9e0ea2f1c70db62f"
+],
+"imgs/apps/VSSH00001.png": [
+1,
+"77b012316fcfbd5e"
+],
+"imgs/apps/VSSH00004.png": [
+1,
+"f70847ff3d8a4023"
+],
+"imgs/apps/VTBX00001.png": [
+1,
+"7d3e3f91e3533910"
+],
+"imgs/apps/VTDY00001.png": [
+1,
+"f3bf36c4a4172fd3"
+],
+"imgs/apps/VTIN00001.png": [
+1,
+"b129bc5b6c89ab25"
+],
+"imgs/apps/VUSC00001.png": [
+1,
+"b74541499f0eea45"
+],
+"imgs/apps/VVID00001.png": [
+1,
+"d5b25acba2ac66bd"
+],
+"imgs/apps/VXNH00001.png": [
+1,
+"2a079c432ad836bb"
+],
+"imgs/apps/WFFS00042.png": [
+1,
+"44a318353bd050c8"
+],
+"imgs/apps/XYZZ00002.png": [
+1,
+"b4543e59327f4eb1"
+],
+"news/images/app.png": [
+1,
+"a9601bb861924ec5"
+],
+"news/images/rtexplorer.png": [
+1,
+"87ce0d7af2d49874"
+],
+"news/images/rtlivearea.png": [
+1,
+"1a7cedc974cfd46c"
+],
+"news/images/settingsdeploy.png": [
+1,
+"a68346fd726d8fcf"
+],
+"news/images/umao.png": [
+1,
+"314fe364d2dfd51b"
+],
+"news/images/zeppelin.png": [
+1,
+"754314b1f652065a"
+]
+},
+"files": {
+"bootanim/Falo.rcf": [
+1,
+"28bd1836addd9ed3"
+],
+"bootanim/Glitch.rcf": [
+1,
+"91e3f2543c9b7fe6"
+],
+"bootanim/Neon_SPDW.rcf": [
+1,
+"d3b1b16a7d10d3ed"
+],
+"bootanim/Scanline.rcf": [
+1,
+"5d41f46572a328af"
+],
+"bootanim/Sound_8bit.wav": [
+1,
+"ed19dfa742a53d24"
+],
+"bootanim/Sound_chime.wav": [
+1,
+"da51b663bfdff883"
+],
+"bootanim/Sound_deep.wav": [
+1,
+"771eab931502cb10"
+],
+"bootanim/Sound_glitch.wav": [
+1,
+"4d239eafb857b269"
+],
+"bootanim/Warp.rcf": [
+1,
+"5d92154533cc0fc6"
+],
+"plugins/0syscall6.skprx": [
+1,
+"8a778286f3bc7cba"
+],
+"plugins/8BitVita.skprx": [
+1,
+"a3d2d34963f846cc"
+],
+"plugins/Allefresher_vita.suprx": [
+1,
+"1250b54b862e013c"
+],
+"plugins/AnalogStickDisable.skprx": [
+1,
+"9db14d9a59359856"
+],
+"plugins/AnalogStickDisable_LeftOnly.skprx": [
+1,
+"625e833d76b93790"
+],
+"plugins/AnalogStickDisable_LeftToRight.skprx": [
+1,
+"b06eb13467281ac2"
+],
+"plugins/AnalogStickDisable_RightOnly.skprx": [
+1,
+"75d0fcef4ca32605"
+],
+"plugins/AnalogStickDisable_RightToLeft.skprx": [
+1,
+"0d7cb1eacd3b493c"
+],
+"plugins/AnalogStickDisable_SwapLeftAndRight.skprx": [
+1,
+"18e1c39793eafcbc"
+],
+"plugins/AnalogsEnhancer.skprx": [
+1,
+"ece71ec104c55db4"
+],
+"plugins/AnalogsEnhancer_mod.skprx": [
+1,
+"a20bdf2790621a12"
+],
+"plugins/AutoBoot.suprx": [
+1,
+"d597fb0c2ab8814a"
+],
+"plugins/BetterTrackPlug.skprx": [
+1,
+"aac87c781a4991db"
+],
+"plugins/BootMenu.skprx": [
+1,
+"332bdcc1c2e65589"
+],
+"plugins/CapUnlocker.skprx": [
+1,
+"40df9f495275fd57"
+],
+"plugins/ColorfulDebug.suprx": [
+1,
+"4f5843a2e8450401"
+],
+"plugins/CoreUnlocker80000H.skprx": [
+1,
+"5cb21ff61b8c562a"
+],
+"plugins/CpuAffinityChanger.skprx": [
+1,
+"35d28353bf9759d5"
+],
+"plugins/DMR.skprx": [
+1,
+"862f2132a771d422"
+],
+"plugins/DolcePolce.suprx": [
+1,
+"e3e4b28ad683df78"
+],
+"plugins/DolceWiFi.suprx": [
+1,
+"6a4a9b8ef90b6a67"
+],
+"plugins/EmergencyMount.skprx": [
+1,
+"d177d8a87ef68c2e"
+],
+"plugins/FTPForVita.suprx": [
+1,
+"d39b262127f4cb64"
+],
+"plugins/Framecounter.suprx": [
+1,
+"e32ffedefc32b5e0"
+],
+"plugins/FreePSM.suprx": [
+1,
+"d2b7da497910b818"
+],
+"plugins/FuckPSSE.suprx": [
+1,
+"95fb02188a2b1fce"
+],
+"plugins/GR544P.suprx": [
+1,
+"e2c008990cd9b786"
+],
+"plugins/GoW_PSDV2.suprx": [
+1,
+"2b9931a08ddb861b"
+],
+"plugins/HonRipper.suprx": [
+1,
+"31dd77e1e5431e65"
+],
+"plugins/InfiniteNet.suprx": [
+1,
+"1bd7c96aa2f64501"
+],
+"plugins/LOLIcon.skprx": [
+1,
+"439bb229a722e906"
+],
+"plugins/LiveSky.suprx": [
+1,
+"04d60c78fe8cd843"
+],
+"plugins/LowMemMode.suprx": [
+1,
+"6d17d4bcbe835f5c"
+],
+"plugins/MAFUinput.skprx": [
+1,
+"401ecc7e19a9899f"
+],
+"plugins/MakePsmGreatAgain.suprx": [
+1,
+"807834784fdbda30"
+],
+"plugins/ModalVol.suprx": [
+1,
+"d12e452e0f458c4f"
+],
+"plugins/MonauralConfig.vpk": [
+1,
+"935ad3cd97498475"
+],
+"plugins/NoPowerLimits.skprx": [
+1,
+"6308c42e7b478791"
+],
+"plugins/NoPspEmuDrm_kern.skprx": [
+1,
+"70e1c8bcfffd7d25"
+],
+"plugins/NoPspEmuDrm_kern_mod.skprx": [
+1,
+"f4cc8de21312e2fc"
+],
+"plugins/NoPspEmuDrm_user.suprx": [
+1,
+"261fb224ea24b7bc"
+],
+"plugins/NoPspEmuDrm_user_mod.suprx": [
+1,
+"753574c5206df188"
+],
+"plugins/NoSharedFb.suprx": [
+1,
+"85a627468d0f013a"
+],
+"plugins/NoTrpDrm.suprx": [
+1,
+"b1860a0df2b74909"
+],
+"plugins/PSMPatch.suprx": [
+1,
+"30e8f62f95abcafa"
+],
+"plugins/PSVshell.skprx": [
+1,
+"f6164ddfdc29428d"
+],
+"plugins/PSVshellPlus_Kernel.skprx": [
+1,
+"2c6f086e803ed5b9"
+],
+"plugins/PSVshellPlus_Shell.suprx": [
+1,
+"3a1e929532872524"
+],
+"plugins/PSVshell_mod.skprx": [
+1,
+"a970b857c72f5588"
+],
+"plugins/PasteUnlock.suprx": [
+1,
+"0f1bd924ab68ad2c"
+],
+"plugins/PasteUnlockFix.suprx": [
+1,
+"84126923c41f723f"
+],
+"plugins/QAscreenshot.suprx": [
+1,
+"87d571ab0ab000af"
+],
+"plugins/QuickLauncher.suprx": [
+1,
+"f96a7a3bc12d876b"
+],
+"plugins/QuickMenuReborn.suprx": [
+1,
+"7b1fdd0c97a8e8c8"
+],
+"plugins/QuickMenuReborn/QuickLauncher.suprx": [
+1,
+"8ec2a61c81c1659c"
+],
+"plugins/ReHomeArcade.suprx": [
+1,
+"508c2bd91d0b2f8c"
+],
+"plugins/ScoreHax.suprx": [
+1,
+"4bb011bed10808c0"
+],
+"plugins/ShowInfo.suprx": [
+1,
+"157ec337f0b92f1a"
+],
+"plugins/ShowInfoLite.suprx": [
+1,
+"2062c02b480984a2"
+],
+"plugins/TrImpose.suprx": [
+1,
+"e638057523c55ada"
+],
+"plugins/TrackPlug.suprx": [
+1,
+"1f98b99e2e5254d5"
+],
+"plugins/TriggerRemap.suprx": [
+1,
+"5dfc7eab8a8d7714"
+],
+"plugins/TrophyShot.suprx": [
+1,
+"4f77b3cc6b7dd7b7"
+],
+"plugins/TurboPad.suprx": [
+1,
+"a99115e5c0556f23"
+],
+"plugins/USBDisable.suprx": [
+1,
+"d0983107617609d1"
+],
+"plugins/UnityTweaks.suprx": [
+1,
+"55e448b18e25de7d"
+],
+"plugins/VGi.suprx": [
+1,
+"72ee8cfccc0226ca"
+],
+"plugins/ViBeS.suprx": [
+1,
+"70a7e189f54d34e0"
+],
+"plugins/VitaBilinear.suprx": [
+1,
+"ac768a26e9fe7aa1"
+],
+"plugins/VitaGrafix.suprx": [
+1,
+"bdac93eca38b1896"
+],
+"plugins/VitaMP4Recorder.suprx": [
+1,
+"3117d049a4d7357a"
+],
+"plugins/VitaNearestNeighbour.suprx": [
+1,
+"b42f8b40b0d7453f"
+],
+"plugins/VitaPresence.skprx": [
+1,
+"0d68451f06781a11"
+],
+"plugins/VolLightbarCtrlWithDS4.skprx": [
+1,
+"ed64022cd9a18ec8"
+],
+"plugins/VolumeControl.vpk": [
+1,
+"e47e26d90d415475"
+],
+"plugins/WDNF.suprx": [
+1,
+"f2be1ccc22de23ba"
+],
+"plugins/WDNR.suprx": [
+1,
+"2ecdee03b683058b"
+],
+"plugins/X1Vita.skprx": [
+1,
+"b559271136ea0930"
+],
+"plugins/aciddumper.skprx": [
+1,
+"515e0714dc18a28b"
+],
+"plugins/adrenaline_usb_enabler.suprx": [
+1,
+"c4a55983ce38f642"
+],
+"plugins/alienhook.suprx": [
+1,
+"371fce701617fe32"
+],
+"plugins/bluetoothturbo.suprx": [
+1,
+"95641df43f49dbf3"
+],
+"plugins/bluetoothturbo_aac.skprx": [
+1,
+"b7409d4b4b041a21"
+],
+"plugins/bluetoothturbo_aptx.skprx": [
+1,
+"f077a595a3062bb5"
+],
+"plugins/bluetoothturbo_kernel.skprx": [
+1,
+"0d591572b05b0f38"
+],
+"plugins/bluetoothturbo_ldac.skprx": [
+1,
+"ffee2cba337f0e7f"
+],
+"plugins/bluetoothturbo_settings.suprx": [
+1,
+"98b2114209c06559"
+],
+"plugins/bootsound.suprx": [
+1,
+"4123e7a13428bdf6"
+],
+"plugins/caffeine.suprx": [
+1,
+"4d7a7f0d5cc897fc"
+],
+"plugins/catherineHD/catherinefbhd.suprx": [
+1,
+"28fb48283ff2522c"
+],
+"plugins/catherinefbhd.suprx": [
+1,
+"28fb48283ff2522c"
+],
+"plugins/cfgk_v05.skprx": [
+1,
+"6ff79114d6b52973"
+],
+"plugins/cidSpoof.skprx": [
+1,
+"97493df4699347dd"
+],
+"plugins/combo_peel.skprx": [
+1,
+"9c9e1e5a1c47d659"
+],
+"plugins/cpu_tweaks.skprx": [
+1,
+"823edff677b9d32c"
+],
+"plugins/custom_boot_splash.skprx": [
+1,
+"b1e58a162374a1ce"
+],
+"plugins/custom_warning.suprx": [
+1,
+"c977aae9c91e0782"
+],
+"plugins/dejavu.skprx": [
+1,
+"5f01a39f2e337b55"
+],
+"plugins/deplayenabler.suprx": [
+1,
+"073f166086866bc6"
+],
+"plugins/derinclocks.skprx": [
+1,
+"10db85ab81182e75"
+],
+"plugins/divaf-touch-emu.suprx": [
+1,
+"57845eea0c33323e"
+],
+"plugins/divasplit.suprx": [
+1,
+"c66ea620fcf71f78"
+],
+"plugins/divasplit_qm.suprx": [
+1,
+"5f84dfcfa5178c96"
+],
+"plugins/download_enabler.suprx": [
+1,
+"d3815fd6abfc5412"
+],
+"plugins/ds3.skprx": [
+1,
+"460cf9feceba852a"
+],
+"plugins/ds34vita.skprx": [
+1,
+"5212c4460d105d41"
+],
+"plugins/ds3ext.skprx": [
+1,
+"cad20746af65b4e6"
+],
+"plugins/ds3vita.skprx": [
+1,
+"e344de133a7737a8"
+],
+"plugins/ds4touch.skprx": [
+1,
+"dec4a9aa9df0edb1"
+],
+"plugins/ds4touch.suprx": [
+1,
+"a2c3d8b258340032"
+],
+"plugins/ds4vita.skprx": [
+1,
+"a93593b7acaacbea"
+],
+"plugins/ds4vita_jp.skprx": [
+1,
+"349945bf34126a7c"
+],
+"plugins/dsmotion.skprx": [
+1,
+"249e9a78ea412ff4"
+],
+"plugins/dsmotion.suprx": [
+1,
+"7c5b1af55e0e67a4"
+],
+"plugins/dt2s.suprx": [
+1,
+"20a132989065edbe"
+],
+"plugins/dt2s_statusbar.suprx": [
+1,
+"5cd788aa09135eda"
+],
+"plugins/dualsense-driver.skprx": [
+1,
+"e4bea4d96d8dc47a"
+],
+"plugins/ef2uma.suprx": [
+1,
+"12aa1db39f8285d9"
+],
+"plugins/ef2xmc.suprx": [
+1,
+"cd6a488f02849513"
+],
+"plugins/engine.skprx": [
+1,
+"354cd26dca3aea5c"
+],
+"plugins/engram.suprx": [
+1,
+"2b589862156f8405"
+],
+"plugins/engram_kernel.skprx": [
+1,
+"8591960cc7501230"
+],
+"plugins/f2nd60fps.suprx": [
+1,
+"ba5b074bbbe692dc"
+],
+"plugins/fd_fix.skprx": [
+1,
+"f3f1f3eb57d98377"
+],
+"plugins/font365.zip": [
+1,
+"48dcd124e89504ae"
+],
+"plugins/fontRedirect.suprx": [
+1,
+"614a32aaeec14b41"
+],
+"plugins/forcelang.suprx": [
+1,
+"fa6c6128ccec7b39"
+],
+"plugins/fruitpeel.suprx": [
+1,
+"48e6b8b15a7e261f"
+],
+"plugins/ftpeverywhere.suprx": [
+1,
+"682fba92499b54f3"
+],
+"plugins/hd1_tpv.suprx": [
+1,
+"a867c922d694c5cc"
+],
+"plugins/hidkeyboard.skprx": [
+1,
+"2e14ca5c25e0094e"
+],
+"plugins/installp_desc_ddtouch/DDTouchUI.suprx": [
+1,
+"1738f6cbdc20b445"
+],
+"plugins/installp_desc_framecapper20/Framecapper20.suprx": [
+1,
+"3d56634f109e32c2"
+],
+"plugins/installp_desc_framecapper30/Framecapper30.suprx": [
+1,
+"59b46ee55955a517"
+],
+"plugins/installp_desc_handitems/handitems.suprx": [
+1,
+"18dd6ee2f4d686b8"
+],
+"plugins/installp_desc_liveareasearch/livearea_search.suprx": [
+1,
+"5818525741c53304"
+],
+"plugins/installp_desc_vitabrightex/vitabright.skprx": [
+1,
+"8dfadf3daf213e5c"
+],
+"plugins/installp_desc_vitacompanosleep/vitacompanion.suprx": [
+1,
+"9375cf4501c55ae8"
+],
+"plugins/installp_desc_vitacompanosleep/vitacompanion_kernel.skprx": [
+1,
+"d1f00fb63cb88792"
+],
+"plugins/installp_desc_vitaconnect/QuickMenuReborn.suprx": [
+1,
+"7b1fdd0c97a8e8c8"
+],
+"plugins/installp_desc_vitaconnect/VitaConnectEverywhere.suprx": [
+1,
+"fc5f88b3a3f6fb1f"
+],
+"plugins/installp_desc_vitaconnect/kernel.skprx": [
+1,
+"7b958e5da6f19bca"
+],
+"plugins/installp_desc_vitaconnect/patch.skprx": [
+1,
+"ca8c892ca0f5079d"
+],
+"plugins/installp_desc_vitaconnect/umass.skprx": [
+1,
+"f1f367d280ef5b65"
+],
+"plugins/installp_desc_vitaconnect/usbdevice.skprx": [
+1,
+"b7b26011fb28ac63"
+],
+"plugins/installp_desc_vitaconnect/user.suprx": [
+1,
+"ac7a606cf666e3c8"
+],
+"plugins/installp_desc_vitaflux/vitaflux.skprx": [
+1,
+"a085ee8c0ddd10c2"
+],
+"plugins/installp_desc_vitaflux/vitaflux.suprx": [
+1,
+"3e97dfc78f0d61f6"
+],
+"plugins/installp_desc_vitaflux/vitaflux_settings.suprx": [
+1,
+"da45a2261707154a"
+],
+"plugins/installp_desc_vitajpoverlay/VitaJPOverlay_Kernel.skprx": [
+1,
+"0be701477a1713cb"
+],
+"plugins/installp_desc_vitajpoverlay/VitaJPOverlay_Shell.suprx": [
+1,
+"8cd61bde3a8cf164"
+],
+"plugins/installp_desc_vitamemio/vitamemio.suprx": [
+1,
+"26f017e822c28127"
+],
+"plugins/installp_desc_vitamemio/vitamemio_hud.skprx": [
+1,
+"391d41ecea39218f"
+],
+"plugins/installp_desc_vitamemio/vitamemio_kernel.skprx": [
+1,
+"354b54f5feb2bf50"
+],
+"plugins/ioplus.skprx": [
+1,
+"3b1bc7a77f7e5f93"
+],
+"plugins/iostaging.skprx": [
+1,
+"51c19591c6d66c72"
+],
+"plugins/jav.suprx": [
+1,
+"d316fbaab8a72050"
+],
+"plugins/kubridge.skprx": [
+1,
+"93361eafcdb17a5f"
+],
+"plugins/kuio.skprx": [
+1,
+"93d3d00a660eb8b5"
+],
+"plugins/lastseconds.suprx": [
+1,
+"823af4dba78d46e4"
+],
+"plugins/lcd-colour-crunch.vpk": [
+1,
+"5c9f6703e8e50806"
+],
+"plugins/livearea_no_confirmation.suprx": [
+1,
+"604f26462f8b8236"
+],
+"plugins/livearea_nolimits.suprx": [
+1,
+"3645f2eff7bc848d"
+],
+"plugins/lolita444.skprx": [
+1,
+"be07cfa79832377f"
+],
+"plugins/lolita500.skprx": [
+1,
+"46181540ffc5a938"
+],
+"plugins/macspoofer.suprx": [
+1,
+"33c23b9bbf282b4d"
+],
+"plugins/mikuar.suprx": [
+1,
+"047400493394f574"
+],
+"plugins/minivitatv.skprx": [
+1,
+"a22b9c59c46303c1"
+],
+"plugins/mk9hook_vita.suprx": [
+1,
+"b483b8b0a564d809"
+],
+"plugins/monaural.skprx": [
+1,
+"42bdcd254597522a"
+],
+"plugins/music_premium.skprx": [
+1,
+"9b43defbefbf32f0"
+],
+"plugins/naavls.skprx": [
+1,
+"bc5a2b38aaa04134"
+],
+"plugins/noPsmWhitelist.skprx": [
+1,
+"1c3681cd62e05b6e"
+],
+"plugins/noavls.skprx": [
+1,
+"a1998ef24d5f96cd"
+],
+"plugins/noled.skprx": [
+1,
+"86e183441cf8616a"
+],
+"plugins/nolockscreen.suprx": [
+1,
+"cfbb0b7ec65d48b1"
+],
+"plugins/nonpdrm.skprx": [
+1,
+"6600602020e8aedd"
+],
+"plugins/nonpdrm_un.skprx": [
+1,
+"119781b5e2772b6e"
+],
+"plugins/nopsmdrm.skprx": [
+1,
+"0a78b44d3c782646"
+],
+"plugins/nosleep.skprx": [
+1,
+"e38cbf38c7c0bb37"
+],
+"plugins/notrophymsg.suprx": [
+1,
+"c339815aa16e9cf6"
+],
+"plugins/novsync.suprx": [
+1,
+"5b94703e43bee06b"
+],
+"plugins/oclockvita.suprx": [
+1,
+"4c5b4742dc9fdfbd"
+],
+"plugins/p4goldenHD/p4goldenhd_1280x720.suprx": [
+1,
+"8158654b55ab71d2"
+],
+"plugins/p4goldenHD/p4goldenhd_1920x1080.suprx": [
+1,
+"c561c12449e113db"
+],
+"plugins/p4goldenhd_1280x720.suprx": [
+1,
+"8158654b55ab71d2"
+],
+"plugins/p4goldenhd_1920x1080.suprx": [
+1,
+"c561c12449e113db"
+],
+"plugins/padunlock.skprx": [
+1,
+"5e8fef40f8d8dcc3"
+],
+"plugins/pngshot.suprx": [
+1,
+"22273dc737ff81aa"
+],
+"plugins/pocketstationunlocker.skprx": [
+1,
+"b84fddc90c058b15"
+],
+"plugins/ps-vita-mqtt.suprx": [
+1,
+"6ddd9623ab0e8e04"
+],
+"plugins/ps4linkcontrols.suprx": [
+1,
+"4386d87743fce1c3"
+],
+"plugins/pso2_psn_bypass.suprx": [
+1,
+"febf035abf74b129"
+],
+"plugins/psonescrot.skprx": [
+1,
+"61a3fb4bfbc02435"
+],
+"plugins/psp2wpp.suprx": [
+1,
+"36ff44a83527f76c"
+],
+"plugins/psp2xmb-data-v0.4.1.zip": [
+1,
+"b8d7ed28c51f4d95"
+],
+"plugins/psp2xmb.suprx": [
+1,
+"e76832ec848f7e12"
+],
+"plugins/pspemu-colour-crunch.skprx": [
+1,
+"dd0dc62c2f0e25ca"
+],
+"plugins/pspemu_inet_multithread.suprx": [
+1,
+"5eea059679efae65"
+],
+"plugins/psvita_usb_audio_midi.skprx": [
+1,
+"f6f359581116cc19"
+],
+"plugins/quick_power.suprx": [
+1,
+"c652c0b83a80a7a8"
+],
+"plugins/quick_volume.suprx": [
+1,
+"49b4cf8471ed257b"
+],
+"plugins/quickmenuminus.suprx": [
+1,
+"b793e5f81491904b"
+],
+"plugins/quickmenuplus.suprx": [
+1,
+"19584e5aa3104700"
+],
+"plugins/quietshot.suprx": [
+1,
+"c955a46db0d2778f"
+],
+"plugins/randomize_mac.skprx": [
+1,
+"01fcc234806a0f23"
+],
+"plugins/rapidmenu.skprx": [
+1,
+"c31a1e261ad65741"
+],
+"plugins/rc_collection_fixes.suprx": [
+1,
+"f71eb10d9aa93dd0"
+],
+"plugins/reAuth.skprx": [
+1,
+"8cc9cc320d047dc7"
+],
+"plugins/reAuth.zip": [
+1,
+"d04765f63c480ffc"
+],
+"plugins/reF00D.skprx": [
+1,
+"f2f9891c7b6879cb"
+],
+"plugins/reRescaler.suprx": [
+1,
+"f5f694c1906bd034"
+],
+"plugins/reScreeny.suprx": [
+1,
+"bbdf5008d01d2e56"
+],
+"plugins/reSkype.suprx": [
+1,
+"d3d52a9a7156a842"
+],
+"plugins/reVita.skprx": [
+1,
+"64a6dc604bd251a2"
+],
+"plugins/reVitaMotion.suprx": [
+1,
+"d6242a39b88434c2"
+],
+"plugins/reVita_extended.skprx": [
+1,
+"a3ba9b6f1df44761"
+],
+"plugins/remaPSV.suprx": [
+1,
+"f9596ddb25ac16a1"
+],
+"plugins/remaPSV2.suprx": [
+1,
+"c19fd3dbac12406e"
+],
+"plugins/repad.skprx": [
+1,
+"d7995ae81ec5cae0"
+],
+"plugins/repatch.skprx": [
+1,
+"47c6841333a7f319"
+],
+"plugins/repatch_4.skprx": [
+1,
+"829dbcf15623c40f"
+],
+"plugins/repatch_ex.skprx": [
+1,
+"30edac715f2b59f4"
+],
+"plugins/resavedata.skprx": [
+1,
+"0cdc4b30120837de"
+],
+"plugins/restorepsmdev.suprx": [
+1,
+"069835294f0c3e52"
+],
+"plugins/return-to-launcher-hide-livearea.skprx": [
+1,
+"da655d8457bafe75"
+],
+"plugins/return-to-launcher.suprx": [
+1,
+"8261d821aced3c0b"
+],
+"plugins/rtexplorer.suprx": [
+1,
+"6a490ad65cf79225"
+],
+"plugins/screenshot_noshard.suprx": [
+1,
+"5c8ebb49a70f5983"
+],
+"plugins/settingsdeploy.suprx": [
+1,
+"dcca57da7f0a6261"
+],
+"plugins/sharpscale.skprx": [
+1,
+"c2c02fd582268c66"
+],
+"plugins/shellbat.suprx": [
+1,
+"d169ca70683795dd"
+],
+"plugins/shellbat_mod.suprx": [
+1,
+"e4baef24c719e81b"
+],
+"plugins/shellsecbat.suprx": [
+1,
+"262eaac3d0583a23"
+],
+"plugins/staybright.skprx": [
+1,
+"3a93ed2cc38c4a5b"
+],
+"plugins/storagemgr.skprx": [
+1,
+"af61cd5f7902117b"
+],
+"plugins/storageturbo.suprx": [
+1,
+"3d416b553233513f"
+],
+"plugins/storageturbo_kernel.skprx": [
+1,
+"c4dca0ba5201177f"
+],
+"plugins/storageturbo_qm.suprx": [
+1,
+"517f7228af5ae8f8"
+],
+"plugins/storageturbo_settings.suprx": [
+1,
+"2d4d8e4b1df9b21b"
+],
+"plugins/sysident.skprx": [
+1,
+"13764cbaeda25885"
+],
+"plugins/sysident.suprx": [
+1,
+"5a71969f96baca1c"
+],
+"plugins/taizeppelin.skprx": [
+1,
+"a2167cc6827f1ffd"
+],
+"plugins/trophax2.0.suprx": [
+1,
+"b58a956a1bae62a7"
+],
+"plugins/trophyshot_app.suprx": [
+1,
+"1d29fd0fd3384303"
+],
+"plugins/trophyshot_shell.suprx": [
+1,
+"4e17da8988e604bf"
+],
+"plugins/tvikey.skprx": [
+1,
+"b100b22f1d3882b7"
+],
+"plugins/tweaks.suprx": [
+1,
+"5df0696b681d1720"
+],
+"plugins/uac_pstv.skprx": [
+1,
+"69ef40e2d7ed86b1"
+],
+"plugins/udcd_uvc.skprx": [
+1,
+"d70156a958b7b000"
+],
+"plugins/udcd_uvc_lcd_off.skprx": [
+1,
+"f7a2cc2911e9775f"
+],
+"plugins/udcd_uvc_oled_off.skprx": [
+1,
+"1e138c039a04ef0f"
+],
+"plugins/umabridge.skprx": [
+1,
+"f91f4a7494d5e14d"
+],
+"plugins/usbmc.skprx": [
+1,
+"7a3808c6874680e3"
+],
+"plugins/usbmcm.skprx": [
+1,
+"a16ca7a27b33624a"
+],
+"plugins/vFlux.suprx": [
+1,
+"d10a33c5777eda2c"
+],
+"plugins/vbanim.skprx": [
+1,
+"99ee34644cb88a64"
+],
+"plugins/vbanim.suprx": [
+1,
+"a648fd31e849e6b4"
+],
+"plugins/vbsound.suprx": [
+1,
+"bc4e9b811c5f1cb0"
+],
+"plugins/vd.suprx": [
+1,
+"c834263e1d585e88"
+],
+"plugins/videoDebug.skprx": [
+1,
+"d52198f2562d946d"
+],
+"plugins/viimote.skprx": [
+1,
+"2b86631f1a4932ae"
+],
+"plugins/vita2tv_usb_fix.skprx": [
+1,
+"2e4c9bee83b6e031"
+],
+"plugins/vita3g-disable.suprx": [
+1,
+"8b470fb3d529cb15"
+],
+"plugins/vitaQmBluetooth.skprx": [
+1,
+"e2f5c5c1a3e1b5a2"
+],
+"plugins/vitaQmBluetooth.suprx": [
+1,
+"391173b5eb99d56a"
+],
+"plugins/vita_ns_controller.skprx": [
+1,
+"12a836489ca0b0cb"
+],
+"plugins/vitabatteryplus.suprx": [
+1,
+"3deb4f731c015290"
+],
+"plugins/vitabright.skprx": [
+1,
+"de8dfc751e507eed"
+],
+"plugins/vitabtfix.skprx": [
+1,
+"c22e12dac6d870cd"
+],
+"plugins/vitacam.skprx": [
+1,
+"426c37bed8a1a36b"
+],
+"plugins/vitacam_settings.suprx": [
+1,
+"80426ce40bebbc86"
+],
+"plugins/vitacheat.skprx": [
+1,
+"ddd2a527771292a3"
+],
+"plugins/vitacheat.zip": [
+1,
+"10e79b78bac66a7d"
+],
+"plugins/vitacheat360.skprx": [
+1,
+"4b900ecc34280c96"
+],
+"plugins/vitacheat360/vitacheat.suprx": [
+1,
+"681fd8287de22f3a"
+],
+"plugins/vitacheat365/vitacheat.suprx": [
+1,
+"738583a9ce6d3379"
+],
+"plugins/vitacompanion.suprx": [
+1,
+"88380752e7123210"
+],
+"plugins/vitacompanion_kernel.skprx": [
+1,
+"d1f00fb63cb88792"
+],
+"plugins/vitacontrol.skprx": [
+1,
+"7bd29371ee8624a7"
+],
+"plugins/vitadock_psfix.skprx": [
+1,
+"5d503206b423db7e"
+],
+"plugins/vitapad.skprx": [
+1,
+"15ff8e8c74c50c09"
+],
+"plugins/vitasaver.skprx": [
+1,
+"f517bfc89c595d20"
+],
+"plugins/vitascrob.suprx": [
+1,
+"b1f96474e812bc4e"
+],
+"plugins/vitastick.skprx": [
+1,
+"0b209e8d93eb6351"
+],
+"plugins/vitastick.vpk": [
+1,
+"013d1cd15f09fbad"
+],
+"plugins/vitastream.skprx": [
+1,
+"03027f74702f59fe"
+],
+"plugins/vitazoom.skprx": [
+1,
+"d0d8d7e7a36d7741"
+],
+"plugins/vitc.skprx": [
+1,
+"87d0c46c5484ba76"
+],
+"plugins/vixen.skprx": [
+1,
+"78aad260ca07ac53"
+],
+"plugins/vmass.skprx": [
+1,
+"332a293d71d74556"
+],
+"plugins/vsh.suprx": [
+1,
+"bec282506412bcd3"
+],
+"plugins/vshPatch.skprx": [
+1,
+"61efb4cb33fced56"
+],
+"plugins/walk.suprx": [
+1,
+"a11bd8cd7d85394b"
+],
+"plugins/wifiturbo.suprx": [
+1,
+"9cafafd210a2dafe"
+],
+"plugins/wifiturbo_kernel.skprx": [
+1,
+"5e03301fab9a6351"
+],
+"plugins/wifiturbo_qm.suprx": [
+1,
+"63a4c272cf3ba52f"
+],
+"plugins/wifiturbo_settings.suprx": [
+1,
+"9aaf9945591e6a1c"
+],
+"plugins/ytrevive.suprx": [
+1,
+"545bf54a6360f2f2"
+],
+"plugins_psp/Allefresher.prx": [
+1,
+"75f4d760c4afb2e5"
+],
+"plugins_psp/LangSwapper.prx": [
+1,
+"0083f69550f1eb98"
+],
+"plugins_psp/adrenaline_disc_swap.prx": [
+1,
+"90517a7d41ed0f9b"
+],
+"plugins_psp/bbsfmUndub.prx": [
+1,
+"acb93de13f4587ee"
+],
+"plugins_psp/camera_patch_lite.prx": [
+1,
+"94bc2238c05975af"
+],
+"plugins_psp/camera_patch_lite_alt.prx": [
+1,
+"03ed6b285062af19"
+],
+"plugins_psp/category_lite.prx": [
+1,
+"576d2ff2e9fdfc4c"
+],
+"plugins_psp/category_lite_xmbih.prx": [
+1,
+"07db91e8323397a5"
+],
+"plugins_psp/ccc_remastered.prx": [
+1,
+"6cc609b55485545a"
+],
+"plugins_psp/controls_psp/gta_remastered.prx": [
+1,
+"c521e6ba21167246"
+],
+"plugins_psp/controls_psp/gta_remastered_v2.prx": [
+1,
+"21f022c8c6a9ac21"
+],
+"plugins_psp/controls_psp/khbbs_remastered.prx": [
+1,
+"cf9dcdba6bceca06"
+],
+"plugins_psp/controls_psp/mgs_remastered.prx": [
+1,
+"23a4524e294e83dd"
+],
+"plugins_psp/controls_psp/pop_remastered.prx": [
+1,
+"af6ba7162284a5a5"
+],
+"plugins_psp/controls_psp/ratchet_remastered.prx": [
+1,
+"7adaba2c0ef6d12a"
+],
+"plugins_psp/controls_psp/resistance_remastered.prx": [
+1,
+"53af1f5550186801"
+],
+"plugins_psp/controls_psp/splintercell_remastered.prx": [
+1,
+"41e01848e98192e0"
+],
+"plugins_psp/controls_psp/tombraider_remastered.prx": [
+1,
+"58bd6036f48d34fd"
+],
+"plugins_psp/controls_psp/tonyhawk_remastered.prx": [
+1,
+"b894b3565646632e"
+],
+"plugins_psp/controls_psp/warriors_remastered.prx": [
+1,
+"15912a6bd5a68115"
+],
+"plugins_psp/cxmb.prx": [
+1,
+"d8db8f0ddc0bcbb1"
+],
+"plugins_psp/ge_patch.prx": [
+1,
+"8549cefbf850203c"
+],
+"plugins_psp/ge_patch_2x.prx": [
+1,
+"091579af5b29ccc7"
+],
+"plugins_psp/gta_native.prx": [
+1,
+"7ca32be4a1344176"
+],
+"plugins_psp/gta_remastered.prx": [
+1,
+"c521e6ba21167246"
+],
+"plugins_psp/gta_remastered_v2.prx": [
+1,
+"21f022c8c6a9ac21"
+],
+"plugins_psp/gta_trophies.prx": [
+1,
+"6b6ae79cd87f7457"
+],
+"plugins_psp/khbbs_remastered.prx": [
+1,
+"cf9dcdba6bceca06"
+],
+"plugins_psp/langPatch.prx": [
+1,
+"1ffd76c46d8ae2aa"
+],
+"plugins_psp/leda.prx": [
+1,
+"4b6f4dcc290a0f44"
+],
+"plugins_psp/manhuntunlock.prx": [
+1,
+"cef2929c5c33cce4"
+],
+"plugins_psp/mgs_remastered.prx": [
+1,
+"23a4524e294e83dd"
+],
+"plugins_psp/missyhud.prx": [
+1,
+"602892b860aa4e0e"
+],
+"plugins_psp/npdrm_free.prx": [
+1,
+"44577839e24f881f"
+],
+"plugins_psp/npdrm_free_mod.prx": [
+1,
+"5a1bc15c6af3f8aa"
+],
+"plugins_psp/nploader.prx": [
+1,
+"cf9d317f461a5adc"
+],
+"plugins_psp/nploader_mod.prx": [
+1,
+"1b2daba762ce99e6"
+],
+"plugins_psp/pop_remastered.prx": [
+1,
+"af6ba7162284a5a5"
+],
+"plugins_psp/pspdoc.prx": [
+1,
+"3eff4e8a025b911a"
+],
+"plugins_psp/pspnet_inet_kermit_redirect.prx": [
+1,
+"60d5a98a7ffd97d7"
+],
+"plugins_psp/ratchet_remastered.prx": [
+1,
+"7adaba2c0ef6d12a"
+],
+"plugins_psp/ratchet_remastered_analog.prx": [
+1,
+"7adaba2c0ef6d12a"
+],
+"plugins_psp/resistance_remastered.prx": [
+1,
+"53af1f5550186801"
+],
+"plugins_psp/resistance_retribution_infected_eu.prx": [
+1,
+"787538c0999e9658"
+],
+"plugins_psp/splintercell_remastered.prx": [
+1,
+"41e01848e98192e0"
+],
+"plugins_psp/tombraider_remastered.prx": [
+1,
+"58bd6036f48d34fd"
+],
+"plugins_psp/tonyhawk_remastered.prx": [
+1,
+"b894b3565646632e"
+],
+"plugins_psp/warriors_remastered.prx": [
+1,
+"15912a6bd5a68115"
+],
+"plugins_psp/xmbih.prx": [
+1,
+"2ded60d50b5cb584"
+]
+},
+"plugins": {
+"INSTALLP_DESC_3GDISABLE": [
+1,
+"e9cedaf37b82185c"
+],
+"INSTALLP_DESC_8BIVITA": [
+1,
+"6d438f9ef2c37851"
+],
+"INSTALLP_DESC_ACIDDUMPER": [
+1,
+"266f1fd0382d0815"
+],
+"INSTALLP_DESC_ADRENALINE": [
+1,
+"20f3596df00e7925"
+],
+"INSTALLP_DESC_ADRUSBENABLER": [
+1,
+"818a0e86f34d4e9c"
+],
+"INSTALLP_DESC_ALIENDLC": [
+1,
+"9adc0c0ffe95c923"
+],
+"INSTALLP_DESC_ANALOGSENHANCER": [
+1,
+"e1ddaa68aff016f6"
+],
+"INSTALLP_DESC_ANALOGSENHANCER_MOD": [
+1,
+"2d99a092f477c323"
+],
+"INSTALLP_DESC_ANALOGSTICK": [
+1,
+"86a4a3db1a23bb1d"
+],
+"INSTALLP_DESC_ANALOGSTICK1": [
+1,
+"e7b4188b1d7ad566"
+],
+"INSTALLP_DESC_ANALOGSTICK2": [
+1,
+"fe8be532a319a314"
+],
+"INSTALLP_DESC_ANALOGSTICK3": [
+1,
+"a54cba270248783e"
+],
+"INSTALLP_DESC_ANALOGSTICK4": [
+1,
+"856923cd1136a698"
+],
+"INSTALLP_DESC_ANALOGSTICK5": [
+1,
+"eabc5e4120bdcae3"
+],
+"INSTALLP_DESC_ANIMBUBBLE": [
+1,
+"79c2743bed2e18df"
+],
+"INSTALLP_DESC_AUTOBOOT": [
+1,
+"0b1eca7d2ff9c4e9"
+],
+"INSTALLP_DESC_BL2PERF": [
+1,
+"fcf1bb804015cb32"
+],
+"INSTALLP_DESC_BLUETOOTHTURBO": [
+1,
+"ef4e3d53e451b531"
+],
+"INSTALLP_DESC_BLUETOOTHTURBO_AAC": [
+1,
+"07dd617e108f39cc"
+],
+"INSTALLP_DESC_BLUETOOTHTURBO_APTX": [
+1,
+"f0da65d1c8f7409a"
+],
+"INSTALLP_DESC_BLUETOOTHTURBO_LDAC": [
+1,
+"c88873c2c41d1260"
+],
+"INSTALLP_DESC_BOOTMENU": [
+1,
+"c8f3e79694ed4e88"
+],
+"INSTALLP_DESC_BOOTSOUND": [
+1,
+"64abf7940e18c320"
+],
+"INSTALLP_DESC_CAFFEINE": [
+1,
+"11598bf69f375e80"
+],
+"INSTALLP_DESC_CAPUNLOCK": [
+1,
+"5a9ecd18aab2b87c"
+],
+"INSTALLP_DESC_CIDSPOOF": [
+1,
+"88e152067cb683da"
+],
+"INSTALLP_DESC_COLDBOOT": [
+1,
+"5c8cd1499d17a89e"
+],
+"INSTALLP_DESC_COLORFULDEBUG": [
+1,
+"6902a78c50139ecf"
+],
+"INSTALLP_DESC_COMBOPEEL": [
+1,
+"ce1116c7cba0d6d1"
+],
+"INSTALLP_DESC_CONSOLEDOCK": [
+1,
+"dec1e97a31f19694"
+],
+"INSTALLP_DESC_COREUNLOCK": [
+1,
+"5ad5ea04795c171f"
+],
+"INSTALLP_DESC_CPUAFFCHANGER": [
+1,
+"d41b7cd5e39cdce5"
+],
+"INSTALLP_DESC_CPUTWEAKS": [
+1,
+"5f5f559138575b11"
+],
+"INSTALLP_DESC_CUSTOMBOOTSPLASH": [
+1,
+"c4ac701690dd8338"
+],
+"INSTALLP_DESC_CUSTOMWARNING": [
+1,
+"9b835a662f7a1d1e"
+],
+"INSTALLP_DESC_DDTOUCH": [
+1,
+"8e48e42a7ca71b79"
+],
+"INSTALLP_DESC_DEJAVU": [
+1,
+"ef15765a751e2c61"
+],
+"INSTALLP_DESC_DENABLER": [
+1,
+"1d7c6e9878e8f403"
+],
+"INSTALLP_DESC_DEPLAYENABLER": [
+1,
+"f1a22c5ec7b4de49"
+],
+"INSTALLP_DESC_DERIN": [
+1,
+"4d65c8b7f22f1dce"
+],
+"INSTALLP_DESC_DISPLAYCAL": [
+1,
+"99c72c15d548ffbd"
+],
+"INSTALLP_DESC_DIVAFTOUCH": [
+1,
+"958ef423de772baa"
+],
+"INSTALLP_DESC_DIVASPLIT": [
+1,
+"1f425c1210901368"
+],
+"INSTALLP_DESC_DMR": [
+1,
+"5f168b4dc00f1803"
+],
+"INSTALLP_DESC_DOLCEPOLCE": [
+1,
+"6078cd24897cabf4"
+],
+"INSTALLP_DESC_DOLCEWIFI": [
+1,
+"ed627e9877098bb1"
+],
+"INSTALLP_DESC_DS34VITA": [
+1,
+"20420f40c899bd0d"
+],
+"INSTALLP_DESC_DS3EXT": [
+1,
+"656e1d79c0c82332"
+],
+"INSTALLP_DESC_DS3VITA": [
+1,
+"fdc418dda3afce18"
+],
+"INSTALLP_DESC_DS4AMBI": [
+1,
+"d71a9340a7986233"
+],
+"INSTALLP_DESC_DS4TOUCH": [
+1,
+"77d0dc9aeb701dbc"
+],
+"INSTALLP_DESC_DS4VITA": [
+1,
+"b4d5dee2b22ca0c2"
+],
+"INSTALLP_DESC_DS4VITAJAPANESE": [
+1,
+"4a6174e02836e60b"
+],
+"INSTALLP_DESC_DSMOTION": [
+1,
+"94b79b4a5854dd64"
+],
+"INSTALLP_DESC_DT2S": [
+1,
+"1ae88a56c54a93ec"
+],
+"INSTALLP_DESC_DT2S_STATUSBAR": [
+1,
+"0e568443c0a27be3"
+],
+"INSTALLP_DESC_DUALSENSE": [
+1,
+"fe84d2f7a7fa6a5d"
+],
+"INSTALLP_DESC_DYNCLOCKVITA": [
+1,
+"c3d0d38e641e68b9"
+],
+"INSTALLP_DESC_EF2UMAF": [
+1,
+"a294e75e46ab9e6c"
+],
+"INSTALLP_DESC_EF2XMC": [
+1,
+"5cf8d933c5f89ddc"
+],
+"INSTALLP_DESC_EMERGENCYMOUNT": [
+1,
+"9c4b9f04b4a0738d"
+],
+"INSTALLP_DESC_ENGRAM": [
+1,
+"4932d0c28e2b8022"
+],
+"INSTALLP_DESC_FAKECAMERA": [
+1,
+"d0296b11351385a6"
+],
+"INSTALLP_DESC_FDFIX": [
+1,
+"69015ef5ef700e34"
+],
+"INSTALLP_DESC_FONTREDIRECT": [
+1,
+"89db22b0ad2a47ee"
+],
+"INSTALLP_DESC_FORCELANG": [
+1,
+"7d53c0a926d6d54b"
+],
+"INSTALLP_DESC_FPSVITA": [
+1,
+"9416625b00c02807"
+],
+"INSTALLP_DESC_FRAMECAPPER20": [
+1,
+"f90b664d622d47fe"
+],
+"INSTALLP_DESC_FRAMECAPPER30": [
+1,
+"ab688fe4c3b6b13e"
+],
+"INSTALLP_DESC_FRAMECOUNTER": [
+1,
+"69c4d2c8d1e354f9"
+],
+"INSTALLP_DESC_FRAMEGEN": [
+1,
+"f9e7e0594e935d3a"
+],
+"INSTALLP_DESC_FREEPSM": [
+1,
+"375a9e51afed7599"
+],
+"INSTALLP_DESC_FRUITPEEL": [
+1,
+"ca8e06ef56d635b0"
+],
+"INSTALLP_DESC_FTPEVERYWHERE": [
+1,
+"b751eee1635f37b6"
+],
+"INSTALLP_DESC_FTPFORVITA": [
+1,
+"ae8d7fbfbe55d469"
+],
+"INSTALLP_DESC_FUCKPSSE": [
+1,
+"0827a3d29c70f5d1"
+],
+"INSTALLP_DESC_GOW60": [
+1,
+"76f127ecd4de578c"
+],
+"INSTALLP_DESC_GR544P": [
+1,
+"efbc05e5c325e53b"
+],
+"INSTALLP_DESC_HANDITEMS": [
+1,
+"77c83f0405af5796"
+],
+"INSTALLP_DESC_HBREDIRECT": [
+1,
+"93e547f344511859"
+],
+"INSTALLP_DESC_HD1TPV": [
+1,
+"cfcfb35e5df85bdf"
+],
+"INSTALLP_DESC_HOMEBREWUPDATE": [
+1,
+"763f05cfffd7e42a"
+],
+"INSTALLP_DESC_HONRIPPER": [
+1,
+"4b7954b24a980d53"
+],
+"INSTALLP_DESC_INFINITENET": [
+1,
+"0f8a50b4f7930c61"
+],
+"INSTALLP_DESC_IOPLUS": [
+1,
+"ea7a98fca578a46e"
+],
+"INSTALLP_DESC_IOSTAGING": [
+1,
+"82321a4e67f0b02b"
+],
+"INSTALLP_DESC_JAMAISVU": [
+1,
+"7abed6cf86096c27"
+],
+"INSTALLP_DESC_KUBRIDGE": [
+1,
+"dd64a4817497c626"
+],
+"INSTALLP_DESC_KUIO": [
+1,
+"51597865f4a43187"
+],
+"INSTALLP_DESC_LASTSECONDS": [
+1,
+"b2849fb5f3445c98"
+],
+"INSTALLP_DESC_LCDSPACE": [
+1,
+"8f1c5fc8e1a28745"
+],
+"INSTALLP_DESC_LIVEAREANOCONFIRMATION": [
+1,
+"f75d21206ad7b650"
+],
+"INSTALLP_DESC_LIVEAREANOLIMITS": [
+1,
+"5c1babd2debeb8ee"
+],
+"INSTALLP_DESC_LIVEAREASEARCH": [
+1,
+"8405103c10610405"
+],
+"INSTALLP_DESC_LIVESKY": [
+1,
+"d8dbecc7a7e33dfb"
+],
+"INSTALLP_DESC_LOLICON": [
+1,
+"4b554ec9a647f6bf"
+],
+"INSTALLP_DESC_LOLITA": [
+1,
+"ac873c25d735ed12"
+],
+"INSTALLP_DESC_LOLITA4": [
+1,
+"0465e7dac4d81c73"
+],
+"INSTALLP_DESC_LOWMEMMODE": [
+1,
+"b6f4f505fbf377c1"
+],
+"INSTALLP_DESC_MACADDRESSHIDDEN": [
+1,
+"adbebf542ec0825e"
+],
+"INSTALLP_DESC_MACSPOOF": [
+1,
+"fa075fdc48ddf9ca"
+],
+"INSTALLP_DESC_MACSPOOFER": [
+1,
+"00fed7a0cc19bc87"
+],
+"INSTALLP_DESC_MAFUINPUT": [
+1,
+"43cfcdf646d4c8e6"
+],
+"INSTALLP_DESC_MAKEPSM": [
+1,
+"bc349d8200415e99"
+],
+"INSTALLP_DESC_MAKEPSMGREATAGAIN": [
+1,
+"03aaf0c679fb93de"
+],
+"INSTALLP_DESC_MIKUAR": [
+1,
+"891080f921575947"
+],
+"INSTALLP_DESC_MINIVITATV": [
+1,
+"d99cded6bb5d61ae"
+],
+"INSTALLP_DESC_MK9HOOK": [
+1,
+"b452a557e2b4dbd9"
+],
+"INSTALLP_DESC_MODALVOL": [
+1,
+"dc3e9745d76b1aa9"
+],
+"INSTALLP_DESC_MONAURAL": [
+1,
+"f54e1d440b1d7698"
+],
+"INSTALLP_DESC_MUPREMIUM": [
+1,
+"43ddb53723062648"
+],
+"INSTALLP_DESC_NATIVERES": [
+1,
+"06219028ad0c22fd"
+],
+"INSTALLP_DESC_NOAVLS": [
+1,
+"f0c484fef404b73d"
+],
+"INSTALLP_DESC_NOLED": [
+1,
+"af1f62d2d27b0005"
+],
+"INSTALLP_DESC_NOLOCKSCREEN": [
+1,
+"c7466dc691c04e7b"
+],
+"INSTALLP_DESC_NONPDRM": [
+1,
+"85c8735db09a56d4"
+],
+"INSTALLP_DESC_NONPDRMU": [
+1,
+"025f72a31094012b"
+],
+"INSTALLP_DESC_NOPOWERL": [
+1,
+"963e490ad3f4df29"
+],
+"INSTALLP_DESC_NOPSLOCK": [
+1,
+"1d69d9160f395559"
+],
+"INSTALLP_DESC_NOPSMDRM": [
+1,
+"19df2ce948687a08"
+],
+"INSTALLP_DESC_NOPSMWHITELIST": [
+1,
+"fc7ddf3e1ef1797d"
+],
+"INSTALLP_DESC_NOPSPEMUDRM": [
+1,
+"1dda21e40b618e96"
+],
+"INSTALLP_DESC_NOPSPEMUDRM_MOD": [
+1,
+"f2da4f73ad76a281"
+],
+"INSTALLP_DESC_NOSHAREDFB": [
+1,
+"27c84b61e312c61d"
+],
+"INSTALLP_DESC_NOSLEEP": [
+1,
+"d9d7119539c33ff0"
+],
+"INSTALLP_DESC_NOTROPHYMSG": [
+1,
+"72a302cef64c61dd"
+],
+"INSTALLP_DESC_NOTRPDRM": [
+1,
+"27b9fc232cdafeea"
+],
+"INSTALLP_DESC_NOVSYNC": [
+1,
+"4b9f90c1c354d1a3"
+],
+"INSTALLP_DESC_NSCONTROLLER": [
+1,
+"97c465109f093f58"
+],
+"INSTALLP_DESC_OVERCLOCK": [
+1,
+"0963a6a1c2d5d3f8"
+],
+"INSTALLP_DESC_PADUNLOCK": [
+1,
+"7b1302c37f31e38f"
+],
+"INSTALLP_DESC_PASTEUNLOCK": [
+1,
+"a448bf66ee1573e3"
+],
+"INSTALLP_DESC_PASTEUNLOCKFIX": [
+1,
+"9c5fb94fb6a950f5"
+],
+"INSTALLP_DESC_PLUGINRPC": [
+1,
+"00bfc458e2452d3e"
+],
+"INSTALLP_DESC_PNGSHOT": [
+1,
+"e9f9c58ea6875fe4"
+],
+"INSTALLP_DESC_PNGSHOTSSU": [
+1,
+"77eae82fcb28e307"
+],
+"INSTALLP_DESC_POCKETSTATION": [
+1,
+"9e42298f2299390b"
+],
+"INSTALLP_DESC_PROJECTDIVA60FPS": [
+1,
+"6cc4ed0cea7c3e0d"
+],
+"INSTALLP_DESC_PS4LINK": [
+1,
+"882d1bb9041f61d3"
+],
+"INSTALLP_DESC_PSMPATCH": [
+1,
+"4300ec5bf12218df"
+],
+"INSTALLP_DESC_PSO2BYPASS": [
+1,
+"074c30a7fc02b154"
+],
+"INSTALLP_DESC_PSONESCROT": [
+1,
+"7a1df227d9cba570"
+],
+"INSTALLP_DESC_PSP2XMB": [
+1,
+"596c843624c50cee"
+],
+"INSTALLP_DESC_PSPINET": [
+1,
+"578dbdba7290a3cc"
+],
+"INSTALLP_DESC_PSVITAMQTT": [
+1,
+"cc1d633d61f65a59"
+],
+"INSTALLP_DESC_PSVSHELL": [
+1,
+"06235699f3d2fb59"
+],
+"INSTALLP_DESC_PSVSHELLPLUS": [
+1,
+"1c5dc5d796c9b6ae"
+],
+"INSTALLP_DESC_PSVSHELL_MOD": [
+1,
+"a72517f534bc6fb4"
+],
+"INSTALLP_DESC_QASCREEN": [
+1,
+"2a9d2339f29b9211"
+],
+"INSTALLP_DESC_QUICKLAUNCHER": [
+1,
+"e924d8a7f629645f"
+],
+"INSTALLP_DESC_QUICKMENU": [
+1,
+"4b90a62cf6c6352b"
+],
+"INSTALLP_DESC_QUICKMENUMINUS": [
+1,
+"eb165131db3e5937"
+],
+"INSTALLP_DESC_QUICKMENUREBORN": [
+1,
+"08b5478f39c227fb"
+],
+"INSTALLP_DESC_QUICKPOWER": [
+1,
+"07f3ab7aa58fd1b3"
+],
+"INSTALLP_DESC_QUICKVOLUME": [
+1,
+"9640d00f827a8a68"
+],
+"INSTALLP_DESC_QUIETSHOT": [
+1,
+"d77893a5d2836e90"
+],
+"INSTALLP_DESC_RANDOMIZEMAC": [
+1,
+"b79b56a995f7dfc5"
+],
+"INSTALLP_DESC_RAPIDMENU": [
+1,
+"7842bdfea6ef1ba5"
+],
+"INSTALLP_DESC_RATCHETPATCHES": [
+1,
+"d1ed533698d04137"
+],
+"INSTALLP_DESC_RAZORCONNECT": [
+1,
+"b87b8e7e68a73206"
+],
+"INSTALLP_DESC_REAUTH": [
+1,
+"b9bcd147b456bd2e"
+],
+"INSTALLP_DESC_REBOOTMENU": [
+1,
+"270fa4d22fe5e84f"
+],
+"INSTALLP_DESC_REFOOD": [
+1,
+"8028131a65cdcc9f"
+],
+"INSTALLP_DESC_REHOMEARCADE": [
+1,
+"e32c15753078725e"
+],
+"INSTALLP_DESC_REMAPSV": [
+1,
+"9861c6f56dfea616"
+],
+"INSTALLP_DESC_REMAPSV2": [
+1,
+"22e455a43d1307d6"
+],
+"INSTALLP_DESC_REPAD": [
+1,
+"2a8c8b4ea3f3d6b9"
+],
+"INSTALLP_DESC_REPATCH": [
+1,
+"8db0f7ee36344eb3"
+],
+"INSTALLP_DESC_REPATCH271": [
+1,
+"45cc9fc97ae4b4e4"
+],
+"INSTALLP_DESC_REPATCHEX": [
+1,
+"94ff4d457552b88f"
+],
+"INSTALLP_DESC_RESAVEDATA": [
+1,
+"ec90fa08a2a329b0"
+],
+"INSTALLP_DESC_RESCALER": [
+1,
+"5a3299aafe3386cc"
+],
+"INSTALLP_DESC_RESCREENY": [
+1,
+"a58557ec3f1319b3"
+],
+"INSTALLP_DESC_RESKYPE": [
+1,
+"bdff7518599e541e"
+],
+"INSTALLP_DESC_RETURNTOLAUNCHER": [
+1,
+"8f821c1713844a53"
+],
+"INSTALLP_DESC_REVITA": [
+1,
+"faf4eb028ce057ac"
+],
+"INSTALLP_DESC_REVITAEX": [
+1,
+"0c5976b818cd8f8e"
+],
+"INSTALLP_DESC_RTEXPLORER": [
+1,
+"35d3ae178f7be6a7"
+],
+"INSTALLP_DESC_RTLIVEAREA": [
+1,
+"69085e55c4e00ccf"
+],
+"INSTALLP_DESC_SCOREHAX": [
+1,
+"1439939409760436"
+],
+"INSTALLP_DESC_SCREENSHOTNOSHARD": [
+1,
+"ba2862358ae1a1f5"
+],
+"INSTALLP_DESC_SETTINGSDEPLOY": [
+1,
+"5f7fb795e9b4b792"
+],
+"INSTALLP_DESC_SHARPSCALE": [
+1,
+"aaff1279ea9d5d69"
+],
+"INSTALLP_DESC_SHELLBAT": [
+1,
+"cfc8fad7669d40fc"
+],
+"INSTALLP_DESC_SHELLBATM": [
+1,
+"64ce8eeec831cec3"
+],
+"INSTALLP_DESC_SHELLSECBAT": [
+1,
+"ae3b62938e9cdb4d"
+],
+"INSTALLP_DESC_SHOWINFO": [
+1,
+"41a60c03b32cc742"
+],
+"INSTALLP_DESC_SHOWINFOFU": [
+1,
+"9e64e438fcc10454"
+],
+"INSTALLP_DESC_SOUNDPLAYDISABLE": [
+1,
+"36831c6490b65b30"
+],
+"INSTALLP_DESC_STARTSCREENMUSIC": [
+1,
+"293c39c14ae400cf"
+],
+"INSTALLP_DESC_STAYBRIGHT": [
+1,
+"530ea3ebe34c8a50"
+],
+"INSTALLP_DESC_SYSCALL6": [
+1,
+"d9ab58c935fe6c1f"
+],
+"INSTALLP_DESC_SYSDUALTOUCH": [
+1,
+"37e06b8e5a91a1cb"
+],
+"INSTALLP_DESC_SYSIDENT": [
+1,
+"97c554e825ad173e"
+],
+"INSTALLP_DESC_TRACKPLUG": [
+1,
+"22af1f17eec6197b"
+],
+"INSTALLP_DESC_TRACKPLUGMOD": [
+1,
+"573c88ff461fe4fc"
+],
+"INSTALLP_DESC_TRIGGERREMAP": [
+1,
+"c7ee45d698bb107c"
+],
+"INSTALLP_DESC_TRIMPOSE": [
+1,
+"f46c4948ad45c2dc"
+],
+"INSTALLP_DESC_TROPHAX": [
+1,
+"cceb09efb38090d4"
+],
+"INSTALLP_DESC_TROPHYSHOT": [
+1,
+"645f710e80c45bc6"
+],
+"INSTALLP_DESC_TURBOPAD": [
+1,
+"22551846ef962280"
+],
+"INSTALLP_DESC_TURBOSTORAGE": [
+1,
+"045ce31c9f566b82"
+],
+"INSTALLP_DESC_TVIKEY": [
+1,
+"3f3347d9a4e936f2"
+],
+"INSTALLP_DESC_TWEAKSREBORN": [
+1,
+"7c135703d3404da5"
+],
+"INSTALLP_DESC_UACPSTV": [
+1,
+"0a2d431f819e4964"
+],
+"INSTALLP_DESC_UCLOCKVITA": [
+1,
+"e85ba3d141e4f897"
+],
+"INSTALLP_DESC_UDCDUVC": [
+1,
+"726bbe8ecbed81e1"
+],
+"INSTALLP_DESC_UDCDUVCL": [
+1,
+"d5038b3f31c0c6d2"
+],
+"INSTALLP_DESC_UDCDUVCO": [
+1,
+"6c632df4d2e351fc"
+],
+"INSTALLP_DESC_UMAO": [
+1,
+"dfb68d7c2f415e23"
+],
+"INSTALLP_DESC_UNITYTWEAKS": [
+1,
+"e6bc90f85acf422f"
+],
+"INSTALLP_DESC_USBAUDIOMIDI": [
+1,
+"23b8d6e5e05b20b1"
+],
+"INSTALLP_DESC_USBDISABLE": [
+1,
+"a2c4d755a382d992"
+],
+"INSTALLP_DESC_USBMC": [
+1,
+"5cc583a022a550bb"
+],
+"INSTALLP_DESC_USBMCMOD": [
+1,
+"b96502b1e7cbc09b"
+],
+"INSTALLP_DESC_VBANIM": [
+1,
+"e7e92c67f3bc0aaf"
+],
+"INSTALLP_DESC_VBSOUND": [
+1,
+"04f18fd38faae38b"
+],
+"INSTALLP_DESC_VFLUX": [
+1,
+"a822cdb569e758de"
+],
+"INSTALLP_DESC_VGI": [
+1,
+"b8be7376eb3d2f9f"
+],
+"INSTALLP_DESC_VIBES": [
+1,
+"3175ea32caf610b2"
+],
+"INSTALLP_DESC_VIDEODBG": [
+1,
+"d3e8ccf5912f5b40"
+],
+"INSTALLP_DESC_VIIMOTE": [
+1,
+"d255ce0ea24e21bc"
+],
+"INSTALLP_DESC_VITA2TVUSBFIX": [
+1,
+"be8d5bd50153f6ac"
+],
+"INSTALLP_DESC_VITABATTERYPLUS": [
+1,
+"13da64f539508ade"
+],
+"INSTALLP_DESC_VITABILINEAR": [
+1,
+"3a99517044e5faab"
+],
+"INSTALLP_DESC_VITABRIGHT": [
+1,
+"7768ac5b6dc91ad8"
+],
+"INSTALLP_DESC_VITABRIGHTEX": [
+1,
+"52185bcabc4d441d"
+],
+"INSTALLP_DESC_VITABTFIX": [
+1,
+"29aba621e649b955"
+],
+"INSTALLP_DESC_VITACAM": [
+1,
+"d5c52622671df584"
+],
+"INSTALLP_DESC_VITACHEAT": [
+1,
+"1645e01e00fd2590"
+],
+"INSTALLP_DESC_VITACHEAT2": [
+1,
+"d4729c917cc1f838"
+],
+"INSTALLP_DESC_VITACOMPA": [
+1,
+"da63da19e5e68c1e"
+],
+"INSTALLP_DESC_VITACOMPANOSLEEP": [
+1,
+"1fa382451b15c919"
+],
+"INSTALLP_DESC_VITACONNECT": [
+1,
+"b7b270ac6221f337"
+],
+"INSTALLP_DESC_VITACONTROL": [
+1,
+"a920589beab9e461"
+],
+"INSTALLP_DESC_VITADOCK": [
+1,
+"6ca9e876039e03c7"
+],
+"INSTALLP_DESC_VITAFLUX": [
+1,
+"e529b6a864dbe5f7"
+],
+"INSTALLP_DESC_VITAFPS": [
+1,
+"e1935497e393fa56"
+],
+"INSTALLP_DESC_VITAGRAFIX": [
+1,
+"2d67f64b476766a4"
+],
+"INSTALLP_DESC_VITAJPOVERLAY": [
+1,
+"0b2c6595c6cc0dfe"
+],
+"INSTALLP_DESC_VITAKEYBOARD": [
+1,
+"ba48cfac36894810"
+],
+"INSTALLP_DESC_VITAMEMIO": [
+1,
+"70ba457a564fd451"
+],
+"INSTALLP_DESC_VITAMP4RECORDER": [
+1,
+"cbf91356b555c23d"
+],
+"INSTALLP_DESC_VITANEARESTN": [
+1,
+"2590fa76bb644560"
+],
+"INSTALLP_DESC_VITAPAD": [
+1,
+"7ca4601f0a2f3d3d"
+],
+"INSTALLP_DESC_VITAPRESENCE": [
+1,
+"01cb35e57eeda169"
+],
+"INSTALLP_DESC_VITAQMBLUETOOTH": [
+1,
+"2dbde0af5df859de"
+],
+"INSTALLP_DESC_VITASAVER": [
+1,
+"295f4bf8ba9f1b02"
+],
+"INSTALLP_DESC_VITASCROB": [
+1,
+"8dfe56cd3e42ae15"
+],
+"INSTALLP_DESC_VITASTICK": [
+1,
+"33358d4c7706cb31"
+],
+"INSTALLP_DESC_VITASTREAM": [
+1,
+"06224a186e92c040"
+],
+"INSTALLP_DESC_VITATUNER": [
+1,
+"2e40ad28e562e0ad"
+],
+"INSTALLP_DESC_VITAWARM": [
+1,
+"bb094dabb2e496ab"
+],
+"INSTALLP_DESC_VITAZOOM": [
+1,
+"7233808651debe26"
+],
+"INSTALLP_DESC_VITC": [
+1,
+"90c12682e969ce5b"
+],
+"INSTALLP_DESC_VIXEN": [
+1,
+"d4506c75f91083fe"
+],
+"INSTALLP_DESC_VMASSS": [
+1,
+"f5d8863dc6ffaf85"
+],
+"INSTALLP_DESC_VOLLIGHTBAR_DS4": [
+1,
+"b2df776288ef91d9"
+],
+"INSTALLP_DESC_VOLUPROF": [
+1,
+"ee4ef9dc926d39df"
+],
+"INSTALLP_DESC_VPNTURBO": [
+1,
+"e5078b0c3df527e1"
+],
+"INSTALLP_DESC_VSHMENU": [
+1,
+"4796e0418788ae36"
+],
+"INSTALLP_DESC_VSHPATCH": [
+1,
+"6da02473876f26f2"
+],
+"INSTALLP_DESC_VTATHEME": [
+1,
+"4b8ab9c06071c6b2"
+],
+"INSTALLP_DESC_VWMKDIR": [
+1,
+"087442e5df8683a1"
+],
+"INSTALLP_DESC_WALK": [
+1,
+"717e531bfd86e700"
+],
+"INSTALLP_DESC_WAVE": [
+1,
+"2775e44c4892788d"
+],
+"INSTALLP_DESC_WDNF": [
+1,
+"6c0bb3b79b25d25e"
+],
+"INSTALLP_DESC_WDNR": [
+1,
+"455340256ffa5496"
+],
+"INSTALLP_DESC_WIFITURBO": [
+1,
+"a5ed56e8c1fd4287"
+],
+"INSTALLP_DESC_X1VITA": [
+1,
+"0fd1aea6946bbff2"
+],
+"INSTALLP_DESC_YTREVIVE": [
+1,
+"31c13dbf5d48364d"
+],
+"INSTALLP_DESC_ZEPPELIN": [
+1,
+"46b334397f2535f0"
+],
+"LBP_ALLEFRESHER_DESC": [
+1,
+"182b2d3c3b3c02fe"
+],
+"MENU_PSVITA_INSTALL_P4G_HD_DESC": [
+1,
+"05444d4939dd0d38"
+],
+"MENU_PSVITA_INSTALL_SD2VITA_DESC": [
+1,
+"c9263c5bdbfadb04"
+],
+"P4G_1280x720_DESC": [
+1,
+"61972f64ad155201"
+],
+"P4G_1920x1080_DESC": [
+1,
+"83d62c0517f34cb6"
+]
+},
+"psp": {
+"CAMERA_PATCH_DESC": [
+1,
+"531a01fbb9d2d15d"
+],
+"CATEGORYLITE_DESC": [
+1,
+"fdc47b6361a75f69"
+],
+"CXMB_DESC": [
+1,
+"b750a45313d3939a"
+],
+"GE_PATCH_DESC": [
+1,
+"105b1bcac5311fb9"
+],
+"GTAV2_REMASTERED_DESC": [
+1,
+"4edddb09c3a9ec45"
+],
+"GTA_PATCH_DESC": [
+1,
+"933c3b0cc128af65"
+],
+"GTA_REMASTERED_DESC": [
+1,
+"4995b055ca953ed6"
+],
+"KHBBS_REMASTERED_DESC": [
+1,
+"3c80b032c8bc8c4f"
+],
+"KHBBS_UNDUB_DESC": [
+1,
+"39ab9d3966dd56d3"
+],
+"LANGSWAPPER_DESC": [
+1,
+"4871c6d8e973f030"
+],
+"LBP_ALLEFRESHER_DESC": [
+1,
+"bc6348427e339024"
+],
+"LEDA_DESC": [
+1,
+"91bf2fe061f082fb"
+],
+"MENU_PSP_GTA_TROPHIES_DESC": [
+1,
+"e8a401c8d06e03a0"
+],
+"MENU_PSP_NPDRMFREE_DESC": [
+1,
+"91805fc76636d5a4"
+],
+"MENU_PSP_NPDRMFREE_MOD_DESC": [
+1,
+"58d4f9f9c851250b"
+],
+"MENU_PSP_PSPDOC_DESC": [
+1,
+"1a97b022d8c8a2fc"
+],
+"METALGEARSOLID_REMASTERED_DESC": [
+1,
+"c1ce0c4d97e1adc9"
+],
+"PRINCEOFPERSIA_REMASTERED_DESC": [
+1,
+"9bf4e361cd1de72b"
+],
+"RATCHET_REMASTERED_DESC": [
+1,
+"23ce796c46acd0f1"
+],
+"RESISTANCE_REMASTERED_DESC": [
+1,
+"6ce11ec1defab6d4"
+],
+"RT_PSP_CAMERA_ALT": [
+1,
+"953a81e634516f83"
+],
+"RT_PSP_CATXMBIH": [
+1,
+"57ceb6de12429bea"
+],
+"RT_PSP_CCC": [
+1,
+"a8fce40dc5e12ca8"
+],
+"RT_PSP_DISCSWAP": [
+1,
+"d6e0cd9ea931a704"
+],
+"RT_PSP_GE2X": [
+1,
+"485cf26ed0d0c563"
+],
+"RT_PSP_INET": [
+1,
+"fb2c149e83a49101"
+],
+"RT_PSP_LANGPATCH": [
+1,
+"93c4540a2b601319"
+],
+"RT_PSP_MANHUNT": [
+1,
+"af43ff8fc861f47f"
+],
+"RT_PSP_MISSYHUD": [
+1,
+"314d6800bc9a3a81"
+],
+"RT_PSP_RATCHET": [
+1,
+"00b565395ca8798d"
+],
+"RT_PSP_RESISTANCE": [
+1,
+"e8e593ea0a7fea2b"
+],
+"RT_PSP_XMBIH": [
+1,
+"c1ae3d8f097ab884"
+],
+"SPLINTER_REMASTERED_DESC": [
+1,
+"347643357ba0dd32"
+],
+"TOMBRAIDER_REMASTERED_DESC": [
+1,
+"83511329fad54a2c"
+],
+"TONYHAWKS_REMASTERED_DESC": [
+1,
+"32e21ab9b1bf739b"
+],
+"WARRIORS_REMASTERED_DESC": [
+1,
+"5cc89a16f1d68577"
+]
+},
+"tables": {
+"CONFLICTS": [
+1,
+"8d0357b73f693e97"
+],
+"CREDITS": [
+1,
+"ce25e212e22f8214"
+],
+"DATAFOLDERS": [
+1,
+"2115ccc70d1fb43e"
+],
+"GROUPS": [
+1,
+"3e41ea34cd9dcab3"
+],
+"ORDER": [
+1,
+"e4ea0fba50969ee8"
+],
+"VITAGRAFIX_GAMES": [
+1,
+"77db4d3258798809"
+],
+"app_shots": [
+1,
+"cefb029fafe30417"
+]
+},
+"texts": {
+"CAMERA_PATCH_DESC": [
+1,
+"14864e97bc7d495d"
+],
+"CATEGORYLITE_DESC": [
+1,
+"3ca0bd4d99e03898"
+],
+"CXMB_DESC": [
+1,
+"c71998c197924dfc"
+],
+"GE_PATCH_DESC": [
+1,
+"b911741c350ae20c"
+],
+"GTAV2_REMASTERED_DESC": [
+1,
+"63e656eefa0875f9"
+],
+"GTA_PATCH_DESC": [
+1,
+"9d72bd2f7d98d11b"
+],
+"GTA_REMASTERED_DESC": [
+1,
+"3195dd96470423a9"
+],
+"INSTALLING_LBP_VERSION": [
+1,
+"8109103944d3add4"
+],
+"INSTALLING_LBP_VERSION_PBP": [
+1,
+"3a20db4242b5343c"
+],
+"INSTALLP_DESC_3GDISABLE": [
+1,
+"d99307357e7dac2a"
+],
+"INSTALLP_DESC_8BIVITA": [
+1,
+"e95f8008603cb6a2"
+],
+"INSTALLP_DESC_ACIDDUMPER": [
+1,
+"8e0024ec61fb307c"
+],
+"INSTALLP_DESC_ADRENALINE": [
+1,
+"0a34cd3b6b9b0eff"
+],
+"INSTALLP_DESC_ADRUSBENABLER": [
+1,
+"55cf668f7aef3c0d"
+],
+"INSTALLP_DESC_ALIENDLC": [
+1,
+"d4e18956437aa061"
+],
+"INSTALLP_DESC_ANALOGSENHANCER": [
+1,
+"840eae481580e4e2"
+],
+"INSTALLP_DESC_ANALOGSENHANCER_MOD": [
+1,
+"9f5fff27c6cd2e51"
+],
+"INSTALLP_DESC_ANALOGSTICK": [
+1,
+"02cfa75b8cca78f4"
+],
+"INSTALLP_DESC_ANALOGSTICK1": [
+1,
+"69f05dc57faf7501"
+],
+"INSTALLP_DESC_ANALOGSTICK2": [
+1,
+"072a9450950dae35"
+],
+"INSTALLP_DESC_ANALOGSTICK3": [
+1,
+"489937690e331d87"
+],
+"INSTALLP_DESC_ANALOGSTICK4": [
+1,
+"ec05a9a131439af7"
+],
+"INSTALLP_DESC_ANALOGSTICK5": [
+1,
+"0d559ab7c24bdfbc"
+],
+"INSTALLP_DESC_ANIMBUBBLE": [
+1,
+"1e94761a464d68b5"
+],
+"INSTALLP_DESC_AUTOBOOT": [
+1,
+"a66de5c34583d082"
+],
+"INSTALLP_DESC_BL2PERF": [
+1,
+"af86eebff9b81de1"
+],
+"INSTALLP_DESC_BLUETOOTHTURBO": [
+1,
+"d8612124840c0d7c"
+],
+"INSTALLP_DESC_BLUETOOTHTURBO_AAC": [
+1,
+"f382fde47b700a65"
+],
+"INSTALLP_DESC_BLUETOOTHTURBO_APTX": [
+1,
+"281105a6600c5372"
+],
+"INSTALLP_DESC_BLUETOOTHTURBO_LDAC": [
+1,
+"f5cc013394c2c34c"
+],
+"INSTALLP_DESC_BOOTMENU": [
+1,
+"9ec99f73c8f9a103"
+],
+"INSTALLP_DESC_BOOTSOUND": [
+1,
+"857492f89f684493"
+],
+"INSTALLP_DESC_CAFFEINE": [
+1,
+"8d891e7ce84ed83e"
+],
+"INSTALLP_DESC_CAPUNLOCK": [
+1,
+"a15f69c77c27be6a"
+],
+"INSTALLP_DESC_CIDSPOOF": [
+1,
+"1372009b4d124c6b"
+],
+"INSTALLP_DESC_COLDBOOT": [
+1,
+"a0aaadc53aeb930a"
+],
+"INSTALLP_DESC_COLORFULDEBUG": [
+1,
+"8fa80aee4de2d328"
+],
+"INSTALLP_DESC_COMBOPEEL": [
+1,
+"0c75cba39114c32e"
+],
+"INSTALLP_DESC_CONSOLEDOCK": [
+1,
+"70bbf667208c103f"
+],
+"INSTALLP_DESC_COREUNLOCK": [
+1,
+"6021e9f7e54cfb98"
+],
+"INSTALLP_DESC_CPUAFFCHANGER": [
+1,
+"00f2370d79a33669"
+],
+"INSTALLP_DESC_CPUTWEAKS": [
+1,
+"e286aa1a45a68560"
+],
+"INSTALLP_DESC_CUSTOMBOOTSPLASH": [
+1,
+"1371139c09d6aaa2"
+],
+"INSTALLP_DESC_CUSTOMWARNING": [
+1,
+"858951d78ddb469e"
+],
+"INSTALLP_DESC_DDTOUCH": [
+1,
+"3cce887466496207"
+],
+"INSTALLP_DESC_DEJAVU": [
+1,
+"454817d36751ced4"
+],
+"INSTALLP_DESC_DENABLER": [
+1,
+"8fc4985ed769ab2f"
+],
+"INSTALLP_DESC_DEPLAYENABLER": [
+1,
+"2de1b2f0e51aa17a"
+],
+"INSTALLP_DESC_DERIN": [
+1,
+"253b89d6393bfb92"
+],
+"INSTALLP_DESC_DISPLAYCAL": [
+1,
+"21eac5b51e29c249"
+],
+"INSTALLP_DESC_DIVAFTOUCH": [
+1,
+"4e496ee986cd9e7b"
+],
+"INSTALLP_DESC_DIVASPLIT": [
+1,
+"30f5b52cfcc5e22a"
+],
+"INSTALLP_DESC_DMR": [
+1,
+"283953865bb41383"
+],
+"INSTALLP_DESC_DOLCEPOLCE": [
+1,
+"b9f26dbee2cab829"
+],
+"INSTALLP_DESC_DOLCEWIFI": [
+1,
+"2510713a64cc2623"
+],
+"INSTALLP_DESC_DS34VITA": [
+1,
+"d6aa5652af54ff17"
+],
+"INSTALLP_DESC_DS3EXT": [
+1,
+"655e6585741886b7"
+],
+"INSTALLP_DESC_DS3VITA": [
+1,
+"68294f92ac61d781"
+],
+"INSTALLP_DESC_DS4AMBI": [
+1,
+"6ba91b838fb81ad5"
+],
+"INSTALLP_DESC_DS4TOUCH": [
+1,
+"3f59ad6802c18b80"
+],
+"INSTALLP_DESC_DS4VITA": [
+1,
+"278d98ad580ae682"
+],
+"INSTALLP_DESC_DS4VITAJAPANESE": [
+1,
+"ccf97e30f242ae82"
+],
+"INSTALLP_DESC_DSMOTION": [
+1,
+"570453214d850c18"
+],
+"INSTALLP_DESC_DT2S": [
+1,
+"71e3010ac4752e1e"
+],
+"INSTALLP_DESC_DT2S_STATUSBAR": [
+1,
+"02dff5c306f8fe92"
+],
+"INSTALLP_DESC_DUALSENSE": [
+1,
+"4c179fdb78a51e1e"
+],
+"INSTALLP_DESC_DYNCLOCKVITA": [
+1,
+"98fecb48fa7ad81b"
+],
+"INSTALLP_DESC_EF2UMA": [
+1,
+"e83b48a70b4827bc"
+],
+"INSTALLP_DESC_EF2UMAF": [
+1,
+"6cfeedf62048d39a"
+],
+"INSTALLP_DESC_EF2XMC": [
+1,
+"005643a4048e8f94"
+],
+"INSTALLP_DESC_EMERGENCYMOUNT": [
+1,
+"e6af63bea9835773"
+],
+"INSTALLP_DESC_ENGRAM": [
+1,
+"2db4d26060e03ac7"
+],
+"INSTALLP_DESC_FAKECAMERA": [
+1,
+"846a224158c95db4"
+],
+"INSTALLP_DESC_FDFIX": [
+1,
+"e06c53e054e7cc42"
+],
+"INSTALLP_DESC_FONTREDIRECT": [
+1,
+"e28b7b32232724fb"
+],
+"INSTALLP_DESC_FORCELANG": [
+1,
+"8167013e0e4fc8ef"
+],
+"INSTALLP_DESC_FPSVITA": [
+1,
+"7d6323bc92338045"
+],
+"INSTALLP_DESC_FRAMECAPPER20": [
+1,
+"060b696745ec9d7a"
+],
+"INSTALLP_DESC_FRAMECAPPER30": [
+1,
+"a8b499272974a078"
+],
+"INSTALLP_DESC_FRAMECOUNTER": [
+1,
+"c6fc91ef87cc86af"
+],
+"INSTALLP_DESC_FRAMEGEN": [
+1,
+"9090d43a9e3f0cbc"
+],
+"INSTALLP_DESC_FREEPSM": [
+1,
+"3e4353a92df3e1cc"
+],
+"INSTALLP_DESC_FRUITPEEL": [
+1,
+"f46b39eb9ebe2b85"
+],
+"INSTALLP_DESC_FTPEVERYWHERE": [
+1,
+"48f56eec34f2c003"
+],
+"INSTALLP_DESC_FTPFORVITA": [
+1,
+"5478e7c3ae402e0d"
+],
+"INSTALLP_DESC_FUCKPSSE": [
+1,
+"777acc27534e7ad0"
+],
+"INSTALLP_DESC_GOW60": [
+1,
+"9bb711e71e82b354"
+],
+"INSTALLP_DESC_GR544P": [
+1,
+"449dfbca8a7304ea"
+],
+"INSTALLP_DESC_HANDITEMS": [
+1,
+"d00a16502e579438"
+],
+"INSTALLP_DESC_HBREDIRECT": [
+1,
+"93d1c2cb2bab29a9"
+],
+"INSTALLP_DESC_HD1TPV": [
+1,
+"6e46d72f69164447"
+],
+"INSTALLP_DESC_HOMEBREWUPDATE": [
+1,
+"94c779e8c6bf61b0"
+],
+"INSTALLP_DESC_HONRIPPER": [
+1,
+"ae017ee99da94e89"
+],
+"INSTALLP_DESC_INFINITENET": [
+1,
+"5316fe18d9c3bf3b"
+],
+"INSTALLP_DESC_IOPLUS": [
+1,
+"b07b2452498205f1"
+],
+"INSTALLP_DESC_IOSTAGING": [
+1,
+"adb0fb5d5277b307"
+],
+"INSTALLP_DESC_JAMAISVU": [
+1,
+"ed848cf21d166df2"
+],
+"INSTALLP_DESC_KUBRIDGE": [
+1,
+"3c27b660ff72e0b3"
+],
+"INSTALLP_DESC_KUIO": [
+1,
+"777d3b711f2a5b80"
+],
+"INSTALLP_DESC_LASTSECONDS": [
+1,
+"34e7b77b47adebe8"
+],
+"INSTALLP_DESC_LCDSPACE": [
+1,
+"75c313b8b6073d46"
+],
+"INSTALLP_DESC_LIVEAREANOCONFIRMATION": [
+1,
+"442447b381f88da2"
+],
+"INSTALLP_DESC_LIVEAREANOLIMITS": [
+1,
+"54617f5a3ae46bdb"
+],
+"INSTALLP_DESC_LIVEAREASEARCH": [
+1,
+"699e7c9915685ab6"
+],
+"INSTALLP_DESC_LIVESKY": [
+1,
+"eda0d1b0d9734636"
+],
+"INSTALLP_DESC_LOLICON": [
+1,
+"2de8f4f5d4e9eb61"
+],
+"INSTALLP_DESC_LOLITA": [
+1,
+"f450e9cd95552578"
+],
+"INSTALLP_DESC_LOLITA4": [
+1,
+"fb9888c45cbe8225"
+],
+"INSTALLP_DESC_LOWMEMMODE": [
+1,
+"144fd51e24f78ee9"
+],
+"INSTALLP_DESC_MACADDRESSHIDDEN": [
+1,
+"ea1927b7770be29e"
+],
+"INSTALLP_DESC_MACSPOOF": [
+1,
+"d9c9d6b1f95bbda8"
+],
+"INSTALLP_DESC_MACSPOOFER": [
+1,
+"16914086f6a48363"
+],
+"INSTALLP_DESC_MAFUINPUT": [
+1,
+"c0053df35b03c990"
+],
+"INSTALLP_DESC_MAKEPSM": [
+1,
+"399e328202864395"
+],
+"INSTALLP_DESC_MAKEPSMGREATAGAIN": [
+1,
+"b934ade75bba975f"
+],
+"INSTALLP_DESC_MIKUAR": [
+1,
+"d111875baf2baa17"
+],
+"INSTALLP_DESC_MINIVITATV": [
+1,
+"308940b5e599edf5"
+],
+"INSTALLP_DESC_MK9HOOK": [
+1,
+"186a2f0921eaebe4"
+],
+"INSTALLP_DESC_MODALVOL": [
+1,
+"af14bf2f697cd802"
+],
+"INSTALLP_DESC_MONAURAL": [
+1,
+"e69b49fb5e55cc71"
+],
+"INSTALLP_DESC_MUPREMIUM": [
+1,
+"cde51f232ffc2258"
+],
+"INSTALLP_DESC_NATIVERES": [
+1,
+"dccbb538171aeedb"
+],
+"INSTALLP_DESC_NOAVLS": [
+1,
+"2d1c4c1e0b648d7a"
+],
+"INSTALLP_DESC_NOLED": [
+1,
+"12455d408c1e39f3"
+],
+"INSTALLP_DESC_NOLOCKSCREEN": [
+1,
+"cb2a343488834cda"
+],
+"INSTALLP_DESC_NONPDRM": [
+1,
+"31ab6435cf143c62"
+],
+"INSTALLP_DESC_NONPDRMU": [
+1,
+"4ede16da6ee8c0ca"
+],
+"INSTALLP_DESC_NOPOWERL": [
+1,
+"4dc7b41ed71cffe5"
+],
+"INSTALLP_DESC_NOPSLOCK": [
+1,
+"fd4ec63e08b64a5b"
+],
+"INSTALLP_DESC_NOPSMDRM": [
+1,
+"c772de72d8c3d11b"
+],
+"INSTALLP_DESC_NOPSMWHITELIST": [
+1,
+"a4119c2deab56ea4"
+],
+"INSTALLP_DESC_NOPSPEMUDRM": [
+1,
+"341c8f7e16592fbe"
+],
+"INSTALLP_DESC_NOPSPEMUDRM_MOD": [
+1,
+"c4a72d0c453c1b32"
+],
+"INSTALLP_DESC_NOSHAREDFB": [
+1,
+"ae12fa5dd70e1e28"
+],
+"INSTALLP_DESC_NOSLEEP": [
+1,
+"eb5694d1600b80d3"
+],
+"INSTALLP_DESC_NOTROPHYMSG": [
+1,
+"bc5d97248e631808"
+],
+"INSTALLP_DESC_NOTRPDRM": [
+1,
+"639f463833bb0882"
+],
+"INSTALLP_DESC_NOVSYNC": [
+1,
+"be95357207c72184"
+],
+"INSTALLP_DESC_NSCONTROLLER": [
+1,
+"db5519449c55ab7b"
+],
+"INSTALLP_DESC_OVERCLOCK": [
+1,
+"e3b04f3d5633962d"
+],
+"INSTALLP_DESC_PADUNLOCK": [
+1,
+"d07d371e02f9edea"
+],
+"INSTALLP_DESC_PASTEUNLOCK": [
+1,
+"a91ce7a851ab21dc"
+],
+"INSTALLP_DESC_PASTEUNLOCKFIX": [
+1,
+"5c8b7b0b8f48e76b"
+],
+"INSTALLP_DESC_PLUGINRPC": [
+1,
+"27faddb5abc5b2c9"
+],
+"INSTALLP_DESC_PNGSHOT": [
+1,
+"91a32757a67ffc06"
+],
+"INSTALLP_DESC_PNGSHOTSSU": [
+1,
+"b1d9cbce8b5c25d8"
+],
+"INSTALLP_DESC_POCKETSTATION": [
+1,
+"b3c694d0da4145c9"
+],
+"INSTALLP_DESC_PROJECTDIVA60FPS": [
+1,
+"9bb2f95c27eb21fd"
+],
+"INSTALLP_DESC_PS4LINK": [
+1,
+"2a23c572848083be"
+],
+"INSTALLP_DESC_PSMPATCH": [
+1,
+"68fed0e94d1df83e"
+],
+"INSTALLP_DESC_PSO2BYPASS": [
+1,
+"7c1025d2355e31c0"
+],
+"INSTALLP_DESC_PSONESCROT": [
+1,
+"b331f74c31c75c54"
+],
+"INSTALLP_DESC_PSP2XMB": [
+1,
+"a7d6e48936c30a8e"
+],
+"INSTALLP_DESC_PSPINET": [
+1,
+"ee504606e06ce3d3"
+],
+"INSTALLP_DESC_PSVITAMQTT": [
+1,
+"08879edb30b6ea7d"
+],
+"INSTALLP_DESC_PSVSHELL": [
+1,
+"2c8fa2340bd90a3e"
+],
+"INSTALLP_DESC_PSVSHELLPLUS": [
+1,
+"f0a3d1761e8b2ae1"
+],
+"INSTALLP_DESC_PSVSHELL_MOD": [
+1,
+"d5d39f1338caecc7"
+],
+"INSTALLP_DESC_QASCREEN": [
+1,
+"73db1d63d5d4ff96"
+],
+"INSTALLP_DESC_QUICKLAUNCHER": [
+1,
+"599ece344d4aaf7e"
+],
+"INSTALLP_DESC_QUICKMENU": [
+1,
+"84726d06722bc837"
+],
+"INSTALLP_DESC_QUICKMENUMINUS": [
+1,
+"29f2c3abd3bc453a"
+],
+"INSTALLP_DESC_QUICKMENUREBORN": [
+1,
+"2f3426f248fdd2b0"
+],
+"INSTALLP_DESC_QUICKPOWER": [
+1,
+"54f3274d2d81dc05"
+],
+"INSTALLP_DESC_QUICKVOLUME": [
+1,
+"c8275a94a651b902"
+],
+"INSTALLP_DESC_QUIETSHOT": [
+1,
+"0133aca97b52374f"
+],
+"INSTALLP_DESC_RANDOMIZEMAC": [
+1,
+"0118c4a01054d8b7"
+],
+"INSTALLP_DESC_RAPIDMENU": [
+1,
+"817ec1c64a831d5c"
+],
+"INSTALLP_DESC_RATCHETPATCHES": [
+1,
+"7fa9ac8cebc13a53"
+],
+"INSTALLP_DESC_RAZORCONNECT": [
+1,
+"be07f1a78d4715d0"
+],
+"INSTALLP_DESC_REAUTH": [
+1,
+"19f3ec17587ca8b7"
+],
+"INSTALLP_DESC_REBOOTMENU": [
+1,
+"b3a301f3ece40a49"
+],
+"INSTALLP_DESC_REFOOD": [
+1,
+"b00dc06ef808c435"
+],
+"INSTALLP_DESC_REHOMEARCADE": [
+1,
+"eff53b1830ffd6ff"
+],
+"INSTALLP_DESC_REMAPSV": [
+1,
+"5137accd131b6617"
+],
+"INSTALLP_DESC_REMAPSV2": [
+1,
+"0e3209513dafe152"
+],
+"INSTALLP_DESC_REPAD": [
+1,
+"ff25bb9a63743f83"
+],
+"INSTALLP_DESC_REPATCH": [
+1,
+"ccb4f1c60d6d1ea5"
+],
+"INSTALLP_DESC_REPATCH271": [
+1,
+"c72e2565693f5494"
+],
+"INSTALLP_DESC_REPATCHEX": [
+1,
+"e694f898064a528c"
+],
+"INSTALLP_DESC_RESAVEDATA": [
+1,
+"7eb4ea9ae48d8bb6"
+],
+"INSTALLP_DESC_RESCALER": [
+1,
+"7f359feb158ebdb7"
+],
+"INSTALLP_DESC_RESCREENY": [
+1,
+"d72f3915fdbb4528"
+],
+"INSTALLP_DESC_RESKYPE": [
+1,
+"442aa824ba5c4564"
+],
+"INSTALLP_DESC_RETURNTOLAUNCHER": [
+1,
+"d37c260ba947ab20"
+],
+"INSTALLP_DESC_REVITA": [
+1,
+"75667359efcfc125"
+],
+"INSTALLP_DESC_REVITAEX": [
+1,
+"de040ad0f924761e"
+],
+"INSTALLP_DESC_RTEXPLORER": [
+1,
+"b14021dfbd96899a"
+],
+"INSTALLP_DESC_RTLIVEAREA": [
+1,
+"75c631ad5f1ff303"
+],
+"INSTALLP_DESC_SCOREHAX": [
+1,
+"99273b8aebcad240"
+],
+"INSTALLP_DESC_SCREENSHOTNOSHARD": [
+1,
+"20c5f54394f6fd14"
+],
+"INSTALLP_DESC_SETTINGSDEPLOY": [
+1,
+"324e54b901b5f998"
+],
+"INSTALLP_DESC_SHARPSCALE": [
+1,
+"63e1d4d3546f8498"
+],
+"INSTALLP_DESC_SHELLBAT": [
+1,
+"b69e01441207c5b1"
+],
+"INSTALLP_DESC_SHELLBATM": [
+1,
+"8b1be060069d5bcc"
+],
+"INSTALLP_DESC_SHELLSECBAT": [
+1,
+"aaea84f1c2081f24"
+],
+"INSTALLP_DESC_SHOWINFO": [
+1,
+"971b315020b33d49"
+],
+"INSTALLP_DESC_SHOWINFOFU": [
+1,
+"40106dc2133d3f6d"
+],
+"INSTALLP_DESC_SOUNDPLAYDISABLE": [
+1,
+"c8a2334d4a7a911e"
+],
+"INSTALLP_DESC_STARTSCREENMUSIC": [
+1,
+"cdca1367eb40fe3e"
+],
+"INSTALLP_DESC_STAYBRIGHT": [
+1,
+"d49738cf4da1adfe"
+],
+"INSTALLP_DESC_SYSCALL6": [
+1,
+"93cc869f4a04871c"
+],
+"INSTALLP_DESC_SYSDUALTOUCH": [
+1,
+"245b2bff8fdfb395"
+],
+"INSTALLP_DESC_SYSIDENT": [
+1,
+"10b2aeb821cc9168"
+],
+"INSTALLP_DESC_TRACKPLUG": [
+1,
+"b03493496488c21b"
+],
+"INSTALLP_DESC_TRACKPLUGMOD": [
+1,
+"870a07124b040d4c"
+],
+"INSTALLP_DESC_TRIGGERREMAP": [
+1,
+"2b333e4ca093e2a0"
+],
+"INSTALLP_DESC_TRIMPOSE": [
+1,
+"099713eb04af77da"
+],
+"INSTALLP_DESC_TROPHAX": [
+1,
+"8b2936e7250b5fee"
+],
+"INSTALLP_DESC_TROPHYSHOT": [
+1,
+"2849574839659b30"
+],
+"INSTALLP_DESC_TURBOPAD": [
+1,
+"6e610056d7726e77"
+],
+"INSTALLP_DESC_TURBOSTORAGE": [
+1,
+"c2d32293cc097bc7"
+],
+"INSTALLP_DESC_TVIKEY": [
+1,
+"f7411ea93fdb79de"
+],
+"INSTALLP_DESC_TWEAKSREBORN": [
+1,
+"4ecd9ce9a2ffb351"
+],
+"INSTALLP_DESC_UACPSTV": [
+1,
+"db28650f894dda05"
+],
+"INSTALLP_DESC_UCLOCKVITA": [
+1,
+"adc5b2859e912dcf"
+],
+"INSTALLP_DESC_UDCDUVC": [
+1,
+"d28aa7cfa146c806"
+],
+"INSTALLP_DESC_UDCDUVCL": [
+1,
+"52f8376fa11f0e32"
+],
+"INSTALLP_DESC_UDCDUVCO": [
+1,
+"52c955f0c7114b36"
+],
+"INSTALLP_DESC_UMAO": [
+1,
+"b9e5ff2739bf0264"
+],
+"INSTALLP_DESC_UNITYTWEAKS": [
+1,
+"4335f2a70f4db5f7"
+],
+"INSTALLP_DESC_USBAUDIOMIDI": [
+1,
+"bb3bffacc325b756"
+],
+"INSTALLP_DESC_USBDISABLE": [
+1,
+"4b597862a001f2b4"
+],
+"INSTALLP_DESC_USBMC": [
+1,
+"a2c061b3eb921693"
+],
+"INSTALLP_DESC_USBMCMOD": [
+1,
+"cef0bddec8beb231"
+],
+"INSTALLP_DESC_VBANIM": [
+1,
+"df66a322053892d1"
+],
+"INSTALLP_DESC_VBSOUND": [
+1,
+"e05e5ed6b4897590"
+],
+"INSTALLP_DESC_VFLUX": [
+1,
+"03487d0506e622ed"
+],
+"INSTALLP_DESC_VGI": [
+1,
+"ef16bb0ef65af51e"
+],
+"INSTALLP_DESC_VIBES": [
+1,
+"5d2aaacb56b84294"
+],
+"INSTALLP_DESC_VIDEODBG": [
+1,
+"d8edf3b95bbca631"
+],
+"INSTALLP_DESC_VIIMOTE": [
+1,
+"9a969ddca4b0f33a"
+],
+"INSTALLP_DESC_VITA2TVUSBFIX": [
+1,
+"06ea4c7135d89bb6"
+],
+"INSTALLP_DESC_VITABATTERYPLUS": [
+1,
+"9b7c51be500e29bb"
+],
+"INSTALLP_DESC_VITABILINEAR": [
+1,
+"a22f77f51e2514a2"
+],
+"INSTALLP_DESC_VITABRIGHT": [
+1,
+"8787a3c534698def"
+],
+"INSTALLP_DESC_VITABRIGHTEX": [
+1,
+"f16b89de141f888f"
+],
+"INSTALLP_DESC_VITABTFIX": [
+1,
+"372df475696228ec"
+],
+"INSTALLP_DESC_VITACAM": [
+1,
+"dd58f8e8decccf56"
+],
+"INSTALLP_DESC_VITACHEAT": [
+1,
+"f349afbf50f300a1"
+],
+"INSTALLP_DESC_VITACHEAT2": [
+1,
+"0db5253fb867a2a3"
+],
+"INSTALLP_DESC_VITACOMPA": [
+1,
+"18a99081b935aaa8"
+],
+"INSTALLP_DESC_VITACOMPANOSLEEP": [
+1,
+"1b5a8a65f9e9adf8"
+],
+"INSTALLP_DESC_VITACONNECT": [
+1,
+"1966c73d3f86abc1"
+],
+"INSTALLP_DESC_VITACONTROL": [
+1,
+"a4cb8f03560531bf"
+],
+"INSTALLP_DESC_VITADOCK": [
+1,
+"260ba62a9af6df16"
+],
+"INSTALLP_DESC_VITAFLUX": [
+1,
+"2b741512d0302c3f"
+],
+"INSTALLP_DESC_VITAFPS": [
+1,
+"b5b5a7eb4477bb66"
+],
+"INSTALLP_DESC_VITAGRAFIX": [
+1,
+"0c213e09690ca157"
+],
+"INSTALLP_DESC_VITAJPOVERLAY": [
+1,
+"21f904c3f96e2647"
+],
+"INSTALLP_DESC_VITAKEYBOARD": [
+1,
+"dca5c2a115252e3e"
+],
+"INSTALLP_DESC_VITAMEMIO": [
+1,
+"34f6ef49d302d363"
+],
+"INSTALLP_DESC_VITAMP4RECORDER": [
+1,
+"e9fa222277ae6b28"
+],
+"INSTALLP_DESC_VITANEARESTN": [
+1,
+"9262f043cb37f1c8"
+],
+"INSTALLP_DESC_VITAPAD": [
+1,
+"4c8b5ca72a381650"
+],
+"INSTALLP_DESC_VITAPRESENCE": [
+1,
+"8e7c4186367b2bb1"
+],
+"INSTALLP_DESC_VITAQMBLUETOOTH": [
+1,
+"6e0c0cbda6d95894"
+],
+"INSTALLP_DESC_VITASAVER": [
+1,
+"2232415865289185"
+],
+"INSTALLP_DESC_VITASCROB": [
+1,
+"62ea6e3b79d4a3ab"
+],
+"INSTALLP_DESC_VITASTICK": [
+1,
+"68d06288e99ebbf1"
+],
+"INSTALLP_DESC_VITASTREAM": [
+1,
+"ebd3585cccc0b960"
+],
+"INSTALLP_DESC_VITATUNER": [
+1,
+"74ae6a8d7b9630bd"
+],
+"INSTALLP_DESC_VITAWARM": [
+1,
+"45f7e169b6216ddf"
+],
+"INSTALLP_DESC_VITAZOOM": [
+1,
+"08f1f0c717bfbe0c"
+],
+"INSTALLP_DESC_VITC": [
+1,
+"3d5e96df98e6c150"
+],
+"INSTALLP_DESC_VIXEN": [
+1,
+"8a0e930e41847afa"
+],
+"INSTALLP_DESC_VMASSS": [
+1,
+"db9f853d3ecac0e7"
+],
+"INSTALLP_DESC_VOLLIGHTBAR_DS4": [
+1,
+"430c42e9934c9f83"
+],
+"INSTALLP_DESC_VOLUPROF": [
+1,
+"0d7133b54c5a9913"
+],
+"INSTALLP_DESC_VPNTURBO": [
+1,
+"a54fceec63f09026"
+],
+"INSTALLP_DESC_VSHMENU": [
+1,
+"b894466beadd2bdc"
+],
+"INSTALLP_DESC_VSHPATCH": [
+1,
+"43e3e77301998dba"
+],
+"INSTALLP_DESC_VTATHEME": [
+1,
+"f020c32ce284e468"
+],
+"INSTALLP_DESC_VWMKDIR": [
+1,
+"c9eb607694159f17"
+],
+"INSTALLP_DESC_WALK": [
+1,
+"9c2810400763a95a"
+],
+"INSTALLP_DESC_WAVE": [
+1,
+"5c34e556c14eba83"
+],
+"INSTALLP_DESC_WDNF": [
+1,
+"166090aaa204da22"
+],
+"INSTALLP_DESC_WDNR": [
+1,
+"0baecf59cc791477"
+],
+"INSTALLP_DESC_WIFITURBO": [
+1,
+"2c6b4a87e83348aa"
+],
+"INSTALLP_DESC_X1VITA": [
+1,
+"e414b6394b10ebb9"
+],
+"INSTALLP_DESC_YTREVIVE": [
+1,
+"aae3f3b85fce74a5"
+],
+"INSTALLP_DESC_ZEPPELIN": [
+1,
+"693b84d843b2e5e5"
+],
+"INSTRUCTIONS_HD_PATCH": [
+1,
+"2cac15c00a53da70"
+],
+"KHBBS_REMASTERED_DESC": [
+1,
+"9fd72539346bd82c"
+],
+"KHBBS_UNDUB_DESC": [
+1,
+"d237995a2510ea89"
+],
+"LANGSWAPPER_DESC": [
+1,
+"ba44f93e393e9d2d"
+],
+"LBP_ALLEFRESHER_DESC": [
+1,
+"549b18030f23215a"
+],
+"LEDA_DESC": [
+1,
+"ce28260592b64bbd"
+],
+"MENU_EXTRAS_INSTALL_DESC_BATTFIX": [
+1,
+"6f7f87ea2e624947"
+],
+"MENU_EXTRAS_INSTALL_ITLSENSO_DESC": [
+1,
+"d763de96cc6cb3db"
+],
+"MENU_EXTRAS_INSTALL_ONEMENU_DESC": [
+1,
+"057453c036002ced"
+],
+"MENU_EXTRAS_INSTALL_VITASHELL2_DESC": [
+1,
+"d46e20ac80ee0b12"
+],
+"MENU_EXTRAS_INSTALL_VITASHELL_DESC": [
+1,
+"d46e20ac80ee0b12"
+],
+"MENU_EXTRAS_INSTALL_WAVERELOAD_DESC": [
+1,
+"4bba2db96564c6df"
+],
+"MENU_EXTRAS_INSTALL_YAMT_DESC": [
+1,
+"2e173fc21cb3b1c5"
+],
+"MENU_PSP_GTA_TROPHIES_DESC": [
+1,
+"24e997f56f44a789"
+],
+"MENU_PSP_NPDRMFREE_DESC": [
+1,
+"17a86bcea3e22916"
+],
+"MENU_PSP_NPDRMFREE_MOD_DESC": [
+1,
+"4fd7bbe764b47e91"
+],
+"MENU_PSP_PSPDOC_DESC": [
+1,
+"de10c5ebde62d635"
+],
+"MENU_PSVITA_INSTALL_CATHERINE_HD_DESC": [
+1,
+"de30397affefc2cf"
+],
+"MENU_PSVITA_INSTALL_P4G_HD_DESC": [
+1,
+"bea176ad7619bcee"
+],
+"MENU_PSVITA_INSTALL_SD2VITA_DESC": [
+1,
+"eb065ff9661af104"
+],
+"METALGEARSOLID_REMASTERED_DESC": [
+1,
+"ec9b0bc777ffa7ba"
+],
+"P4G_1280x720_DESC": [
+1,
+"9428dbf6a89348ca"
+],
+"P4G_1920x1080_DESC": [
+1,
+"da08482700892d75"
+],
+"PRINCEOFPERSIA_REMASTERED_DESC": [
+1,
+"423e98bd3f6ef7ed"
+],
+"RATCHET_REMASTERED_DESC": [
+1,
+"4ab122c898bb42aa"
+],
+"RESISTANCE_REMASTERED_DESC": [
+1,
+"8034c21ce45a5b70"
+],
+"RT_APP_ABM": [
+1,
+"98c5e746fbb12af9"
+],
+"RT_APP_ADRENALINE": [
+1,
+"00a1376aa3410bf7"
+],
+"RT_APP_ADRENALINE7": [
+1,
+"19fcf937ad8acb0e"
+],
+"RT_APP_ALIVE": [
+1,
+"c99cbf1290f85643"
+],
+"RT_APP_AP1": [
+1,
+"0c1504d0f48e67f7"
+],
+"RT_APP_AP2": [
+1,
+"ad70958fd14d58a3"
+],
+"RT_APP_AP_WARN": [
+1,
+"789803657795f599"
+],
+"RT_APP_AREAPLAY": [
+1,
+"a3eeaaa65a45e956"
+],
+"RT_APP_BOOTANIM": [
+1,
+"454e61ed1c00fab0"
+],
+"RT_APP_CAFFEINE": [
+1,
+"9997fc2bd42a86f4"
+],
+"RT_APP_CLEANER": [
+1,
+"8341d37a337cfa24"
+],
+"RT_APP_COCKPIT": [
+1,
+"39b90b0635910d74"
+],
+"RT_APP_DEPLOY": [
+1,
+"0496f13c59b6af88"
+],
+"RT_APP_DEPLOY_WARN": [
+1,
+"4e82afcf9a31cd12"
+],
+"RT_APP_EMU4": [
+1,
+"9441bb249d57aca7"
+],
+"RT_APP_EMU4_WARN": [
+1,
+"fc3194dfde640b61"
+],
+"RT_APP_ENGRAM": [
+1,
+"8c7dd4e0b4179daf"
+],
+"RT_APP_FASTERARK": [
+1,
+"fa8c4f5cccc08332"
+],
+"RT_APP_FTP": [
+1,
+"cf6ea7cfe3d98736"
+],
+"RT_APP_GAMEOS": [
+1,
+"657d5b0ece57b64f"
+],
+"RT_APP_GAMEOS_WARN": [
+1,
+"ad5583c5c954445f"
+],
+"RT_APP_IDENT": [
+1,
+"7d2c208ca707f931"
+],
+"RT_APP_KODI": [
+1,
+"ee917ac3d69866da"
+],
+"RT_APP_KODI_WARN": [
+1,
+"aefbd1d812ab58bd"
+],
+"RT_APP_LINUX": [
+1,
+"4899dec228bfb79f"
+],
+"RT_APP_LINUX_WARN": [
+1,
+"daccaa3a52c7cac7"
+],
+"RT_APP_LUT": [
+1,
+"89fd292243d065f2"
+],
+"RT_APP_MOONLIGHT": [
+1,
+"2ee96badc5c11ce1"
+],
+"RT_APP_NESTFOLDER": [
+1,
+"916cfeb49ed0f6dc"
+],
+"RT_APP_PIB": [
+1,
+"8b9dccf60148b029"
+],
+"RT_APP_PKGINST": [
+1,
+"7f47a4b134e632f6"
+],
+"RT_APP_PKGJ": [
+1,
+"e031aea94818d057"
+],
+"RT_APP_PSM": [
+1,
+"1d3182de7a080915"
+],
+"RT_APP_PSVSD": [
+1,
+"7d4ded6d0e04e356"
+],
+"RT_APP_PSVSD_WARN": [
+1,
+"845d97bb6529af13"
+],
+"RT_APP_RECOVERY": [
+1,
+"8ff95e629c28276e"
+],
+"RT_APP_RECOVERY_WARN": [
+1,
+"7202ca84899dafd7"
+],
+"RT_APP_RETURN": [
+1,
+"d954b09126884844"
+],
+"RT_APP_SHARK": [
+1,
+"2478c9e1be6bb286"
+],
+"RT_APP_SSH": [
+1,
+"8666e40257dd8b55"
+],
+"RT_APP_TAILVITA": [
+1,
+"32f5b46d4df8e123"
+],
+"RT_APP_TLS": [
+1,
+"7015f9055d130a6c"
+],
+"RT_APP_TWEAKS": [
+1,
+"4c41aeb6ca8d2ebc"
+],
+"RT_APP_UMAO": [
+1,
+"bb99fff2c1d122a6"
+],
+"RT_APP_USBSTREAM": [
+1,
+"6b71f4da5c360bef"
+],
+"RT_APP_VGCONF": [
+1,
+"db831148e74ceeff"
+],
+"RT_APP_VITADBG": [
+1,
+"200b5d131448164b"
+],
+"RT_APP_VITADBG_WARN": [
+1,
+"c157f189b4df7fd3"
+],
+"RT_APP_VITAFORGE": [
+1,
+"8ae1a159d001915e"
+],
+"RT_APP_VPKDIRECT": [
+1,
+"59671b1bc50c7f46"
+],
+"RT_APP_VPN": [
+1,
+"eab7d0b46b92c816"
+],
+"RT_APP_VPN_WARN": [
+1,
+"3a3472aeb955b89d"
+],
+"RT_APP_X_ADRENALINERA": [
+1,
+"359927cfd55581bf"
+],
+"RT_APP_X_ADRRA_WARN": [
+1,
+"b89e4e5a017f84f9"
+],
+"RT_APP_X_BGFTP": [
+1,
+"83e51fbe6270b426"
+],
+"RT_APP_X_BREWSTORE": [
+1,
+"e354f6497e9ea37c"
+],
+"RT_APP_X_BUBBLIXMANAGER": [
+1,
+"94fdefcd90e0e68d"
+],
+"RT_APP_X_CONTENTMANAGERPRO": [
+1,
+"2a4b6e4d4056ec25"
+],
+"RT_APP_X_DREAMWARE": [
+1,
+"866a08ba7dfeed2b"
+],
+"RT_APP_X_DREAMWARE_WARN": [
+1,
+"4a71ecf0f19e50ab"
+],
+"RT_APP_X_EQVITA": [
+1,
+"bded9131f5a23632"
+],
+"RT_APP_X_FILEMANAGER": [
+1,
+"6a8c98dbf0bf801c"
+],
+"RT_APP_X_FIXUSERPERMISSIONS": [
+1,
+"b106e87c90cdb3ea"
+],
+"RT_APP_X_FM_WARN": [
+1,
+"67005dc9dde1ee2f"
+],
+"RT_APP_X_GCTOOLKIT": [
+1,
+"d0c68e33a6f86cff"
+],
+"RT_APP_X_HOMETIDY": [
+1,
+"cde60026111a0ef1"
+],
+"RT_APP_X_IMAGO": [
+1,
+"a072f7fc1e7a03e5"
+],
+"RT_APP_X_LIVEAREADESIGNER": [
+1,
+"e4d02642c820e9f4"
+],
+"RT_APP_X_LUMIVITA": [
+1,
+"c7eb1a93bc919fbc"
+],
+"RT_APP_X_LUMIVITAUI": [
+1,
+"c80d79077faf9471"
+],
+"RT_APP_X_MOONLIGHTTAILSCALE": [
+1,
+"2b528a03254165c4"
+],
+"RT_APP_X_NEOVITADBDOWNLOADER": [
+1,
+"758dcf2d457b664a"
+],
+"RT_APP_X_PSVSEND": [
+1,
+"57d0f1b2aa8f4c29"
+],
+"RT_APP_X_REPOHUB": [
+1,
+"00a08ddfb7a882f9"
+],
+"RT_APP_X_SAVEKEEPER": [
+1,
+"659d0555208b2851"
+],
+"RT_APP_X_SPEEDTEST": [
+1,
+"fb1a16cffa027f40"
+],
+"RT_APP_X_SSHVITA": [
+1,
+"a6310500f0ad5ec4"
+],
+"RT_APP_X_SYNCTHING": [
+1,
+"04d090581bd2d2a5"
+],
+"RT_APP_X_TROPHIESFIXER": [
+1,
+"86efb9b2e3b15b9c"
+],
+"RT_APP_X_VBACKUP": [
+1,
+"4c94fb0ce3b892dd"
+],
+"RT_APP_X_VITAAUTOLAUNCHER": [
+1,
+"8918409256ef1e9e"
+],
+"RT_APP_X_VITABOOTDIAG": [
+1,
+"4df0f85a176e2f54"
+],
+"RT_APP_X_VITACELL": [
+1,
+"bfc0f723ce47a9fe"
+],
+"RT_APP_X_VITADOCTOR": [
+1,
+"8666b05fa77b3e69"
+],
+"RT_APP_X_VITADRIVE": [
+1,
+"e99f4b1bc75a4ae4"
+],
+"RT_APP_X_VITAJS": [
+1,
+"438c2b099710c22e"
+],
+"RT_APP_X_VITALS": [
+1,
+"adab0115ade72286"
+],
+"RT_APP_X_VITANETVIEW": [
+1,
+"201b4982ffc8befa"
+],
+"RT_APP_X_VITASHELLENHANCED": [
+1,
+"457ee85f1fd39b4e"
+],
+"RT_APP_X_VITASTORAGEHEALTH": [
+1,
+"7bccb9c17af677e0"
+],
+"RT_APP_X_VITATUNER": [
+1,
+"49f8423d68cac770"
+],
+"RT_APP_X_VITATWEAKBOX": [
+1,
+"bf1aff0f9739cdd4"
+],
+"RT_APP_X_VITDIRSTAT": [
+1,
+"936e0a667fbea039"
+],
+"RT_APP_X_VITESIN": [
+1,
+"64f9409d28fdbf09"
+],
+"RT_APP_X_VIVID": [
+1,
+"def385b5619724dc"
+],
+"RT_APP_X_VIXENHELPER": [
+1,
+"5a9be65725771dff"
+],
+"RT_APP_X_WOLFFSSTORE": [
+1,
+"e10add4df91b81bc"
+],
+"RT_BOOT_WARNING": [
+1,
+"f4706a21541a17f3"
+],
+"RT_CM_CARDS": [
+1,
+"543b6fba7fb58b03"
+],
+"RT_CM_CHEAT": [
+1,
+"7c63e7b628d0449d"
+],
+"RT_CM_COUNTER": [
+1,
+"1a8132427fba4aa6"
+],
+"RT_CM_DS4ADR": [
+1,
+"6431a06485a380d9"
+],
+"RT_CM_FRAMES": [
+1,
+"e9a1b4f4401ea277"
+],
+"RT_CM_GOW": [
+1,
+"8368a0f79a89aa7b"
+],
+"RT_CM_HOME": [
+1,
+"581dce6baa0f041f"
+],
+"RT_CM_IMAGO": [
+1,
+"6170010d0e939579"
+],
+"RT_CM_LINUX": [
+1,
+"70b1b7d2bd9d0906"
+],
+"RT_CM_MEMORY": [
+1,
+"216de5fa254c9489"
+],
+"RT_CM_MOTION": [
+1,
+"cd94a9fe39d3a16e"
+],
+"RT_CM_PADS": [
+1,
+"e0544ff79d4af43e"
+],
+"RT_CM_PARTIAL": [
+1,
+"4202360e8fd641bd"
+],
+"RT_CM_PEEL": [
+1,
+"1f12b943af41dd51"
+],
+"RT_CM_PKGJ": [
+1,
+"b78d76d2f0f19d01"
+],
+"RT_CM_RESC": [
+1,
+"1028505f5fad9f26"
+],
+"RT_CM_SHARP": [
+1,
+"53541d9e094abadf"
+],
+"RT_CM_TLS": [
+1,
+"f8a9ee4ba40873f3"
+],
+"RT_CM_USB": [
+1,
+"197c59fac5a0f7bc"
+],
+"RT_CM_USBTRY": [
+1,
+"4d9933f5f366cc76"
+],
+"RT_CM_XMB": [
+1,
+"2e7d6f2ae52336f5"
+],
+"RT_CR_BASE": [
+1,
+"7f92c8fcf51e76ab"
+],
+"RT_CR_ORIGINAL": [
+1,
+"7d11b748b3dadd4d"
+],
+"RT_CR_R_DESIGN": [
+1,
+"5b73cc3a9b17a7b5"
+],
+"RT_CR_R_DEV": [
+1,
+"47dd5123445cfbe9"
+],
+"RT_CR_R_FORK": [
+1,
+"6b3ca16939496be2"
+],
+"RT_CR_R_TEAM": [
+1,
+"4450c7a875f19af1"
+],
+"RT_CR_R_TEST": [
+1,
+"3583ca811aaf7869"
+],
+"RT_CR_R_WITH": [
+1,
+"29804a73174c5ae3"
+],
+"RT_CR_THIS": [
+1,
+"6980424b20734aaa"
+],
+"RT_CR_WORDS": [
+1,
+"a318f1c13f8a3c3e"
+],
+"RT_GN_AUDIO": [
+1,
+"7654e479fb550886"
+],
+"RT_GN_AWAKE": [
+1,
+"8150bf50cb9acdd2"
+],
+"RT_GN_BOOT": [
+1,
+"3f98d3d19a9134da"
+],
+"RT_GN_BTAUDIO": [
+1,
+"bef9aab0c9faeed0"
+],
+"RT_GN_BUTTONS": [
+1,
+"3edeb3dc72de8c64"
+],
+"RT_GN_CLOCKS": [
+1,
+"719e3feb0ba0f274"
+],
+"RT_GN_COLORS": [
+1,
+"e693e7a3d13694f1"
+],
+"RT_GN_CPUMEM": [
+1,
+"71f6b0f27d9734f2"
+],
+"RT_GN_DEV": [
+1,
+"107c05d35db159f0"
+],
+"RT_GN_FPS": [
+1,
+"caabe4e5baffa62f"
+],
+"RT_GN_FTP": [
+1,
+"e00dd6a7ba922c55"
+],
+"RT_GN_GAMEGFX": [
+1,
+"5765d480d45f8194"
+],
+"RT_GN_GAMEHELP": [
+1,
+"1217bcf63592e425"
+],
+"RT_GN_INFO": [
+1,
+"e93a286fe9ee2aad"
+],
+"RT_GN_LIVEAREA": [
+1,
+"660df60daf0c60d4"
+],
+"RT_GN_LOCK": [
+1,
+"e45b6a46e2dad8e4"
+],
+"RT_GN_LOOKS": [
+1,
+"d886de1ee8c56cf1"
+],
+"RT_GN_MAC": [
+1,
+"2b817e102803fc58"
+],
+"RT_GN_OTHERPADS": [
+1,
+"5162fd315839720b"
+],
+"RT_GN_PADS": [
+1,
+"7cfdd09fef7e99c8"
+],
+"RT_GN_PRESENCE": [
+1,
+"47d1dad164ec2a45"
+],
+"RT_GN_PSPPS1": [
+1,
+"950415164b2c4b78"
+],
+"RT_GN_SAVES": [
+1,
+"852475ca5603a94c"
+],
+"RT_GN_SCREENSHOT": [
+1,
+"e453a06eca66660e"
+],
+"RT_GN_SELF": [
+1,
+"3ff42e7685c2f75b"
+],
+"RT_GN_STATUSBAR": [
+1,
+"a7b4e7ef5dc29337"
+],
+"RT_GN_STICKS": [
+1,
+"255f168d6658b629"
+],
+"RT_GN_STORAGE": [
+1,
+"9879a152cdb0ede1"
+],
+"RT_GN_TROPHIES": [
+1,
+"627d12b0f7da123a"
+],
+"RT_GN_USBVIDEO": [
+1,
+"aedb93d0b90e714d"
+],
+"RT_GN_WIFI": [
+1,
+"639b9256bfd3d5e6"
+],
+"RT_GS_AWAKE": [
+1,
+"4c3e487c07710e2c"
+],
+"RT_GS_BATTERY": [
+1,
+"cf8d65ce81239d26"
+],
+"RT_GS_BETTER": [
+1,
+"4376f3890d3bb29b"
+],
+"RT_GS_CLOCK": [
+1,
+"77413eb52b1443fb"
+],
+"RT_GS_CLOCKS": [
+1,
+"3e37be3d175f1a99"
+],
+"RT_GS_COUNTER": [
+1,
+"904c679561e485cd"
+],
+"RT_GS_DRIVE": [
+1,
+"ab7a35e45612e296"
+],
+"RT_GS_DRIVER": [
+1,
+"6a52bfd250d99504"
+],
+"RT_GS_DT2S": [
+1,
+"88cddd4aaa20472a"
+],
+"RT_GS_EF0": [
+1,
+"64aac3b381699e84"
+],
+"RT_GS_EXTRA": [
+1,
+"cf55b2466b3c0d44"
+],
+"RT_GS_FILTER": [
+1,
+"1a9440a4e4db424b"
+],
+"RT_GS_KEYS": [
+1,
+"53462150e2f27ec5"
+],
+"RT_GS_LAMORE": [
+1,
+"eca40cc8dc9afc6b"
+],
+"RT_GS_LIMIT": [
+1,
+"3e728aba0b91ef8c"
+],
+"RT_GS_LOCKLOOK": [
+1,
+"4f4fc6e7113671b2"
+],
+"RT_GS_MACREAL": [
+1,
+"0c6b00e62e4e9b74"
+],
+"RT_GS_MACSEEN": [
+1,
+"95c786387f31e1d4"
+],
+"RT_GS_OFF": [
+1,
+"9d91f483a6bc9659"
+],
+"RT_GS_OTHERHOME": [
+1,
+"2c5f7326d3b0393d"
+],
+"RT_GS_PANEL": [
+1,
+"ee3c85adcb8b2e16"
+],
+"RT_GS_PNG": [
+1,
+"b1ba2de5e9bd12b6"
+],
+"RT_GS_PSMDEV": [
+1,
+"964401d584c66214"
+],
+"RT_GS_PSMPLAY": [
+1,
+"071c856832597e89"
+],
+"RT_GS_QM_ADD": [
+1,
+"54302fa4855ed412"
+],
+"RT_GS_QM_BASE": [
+1,
+"14ba70bbaeaf95a7"
+],
+"RT_GS_QM_CLK": [
+1,
+"2ae8942b50093727"
+],
+"RT_GS_QM_FTP": [
+1,
+"c4ea3a2680ff1ee3"
+],
+"RT_GS_QM_OLD": [
+1,
+"c69c1ac9d812a2eb"
+],
+"RT_GS_REMAP": [
+1,
+"8e37b4db3dea0a5b"
+],
+"RT_GS_RES": [
+1,
+"ea8ff767ba282718"
+],
+"RT_GS_SHOTDIR": [
+1,
+"b2206b13ee4dff25"
+],
+"RT_GS_SHOTMORE": [
+1,
+"78783ef8f43b2885"
+],
+"RT_GS_STATES": [
+1,
+"c52a76d537574895"
+],
+"RT_GS_TV": [
+1,
+"e78ec1726031ddcd"
+],
+"RT_GS_UNLOCK": [
+1,
+"7e53afd37e4d4ff8"
+],
+"RT_GS_USBMORE": [
+1,
+"6ea06dce3d2d616d"
+],
+"RT_GS_USBPAD": [
+1,
+"7290264d4d1278a5"
+],
+"RT_GS_USBVIDEO": [
+1,
+"276ba43bba27cca1"
+],
+"RT_GS_WIRED": [
+1,
+"7503e5ffbe23b614"
+],
+"RT_G_AAC": [
+1,
+"8de393140718c3d7"
+],
+"RT_G_APTX": [
+1,
+"5d8b28ee994418c7"
+],
+"RT_G_BAT": [
+1,
+"7a28587471a1f1a6"
+],
+"RT_G_BATM": [
+1,
+"e5cecb63993a77f2"
+],
+"RT_G_BATS": [
+1,
+"9240c49b50f81ee7"
+],
+"RT_G_BRIGHT": [
+1,
+"f21c4a7d236e7f73"
+],
+"RT_G_BRIGHTEX": [
+1,
+"3ec2cc3b1c4dfa38"
+],
+"RT_G_DS3": [
+1,
+"bce394db6d9ae778"
+],
+"RT_G_DS34": [
+1,
+"da1630d93c122567"
+],
+"RT_G_DS4": [
+1,
+"6c448cde61eccd6d"
+],
+"RT_G_DS4J": [
+1,
+"52cf3437dfab6a8a"
+],
+"RT_G_FTPE": [
+1,
+"6ea7cbaf4da8a3ab"
+],
+"RT_G_LDAC": [
+1,
+"935d2fe3bb19fd15"
+],
+"RT_G_MEMIO": [
+1,
+"a696030af6948227"
+],
+"RT_G_NONP": [
+1,
+"92c84462c6019e2a"
+],
+"RT_G_NONPU": [
+1,
+"ba33186a62cdff57"
+],
+"RT_G_P41080": [
+1,
+"403cf370cee1827e"
+],
+"RT_G_P4720": [
+1,
+"3179177f3f3112d2"
+],
+"RT_G_PASTE": [
+1,
+"be664e971531f950"
+],
+"RT_G_PASTEFIX": [
+1,
+"4dddf2e619bb4795"
+],
+"RT_G_PSMDEV": [
+1,
+"f2f71c3615a9fbff"
+],
+"RT_G_PSMGREAT": [
+1,
+"2833de73fda178d5"
+],
+"RT_G_PSPM": [
+1,
+"e3845e72baf3acd0"
+],
+"RT_G_PSPO": [
+1,
+"7d94c60b80910fa2"
+],
+"RT_G_PSVM": [
+1,
+"45c9c8a3359e6559"
+],
+"RT_G_PSVO": [
+1,
+"05e953057365c0d8"
+],
+"RT_G_PSVP": [
+1,
+"cd3f8d46eda1d386"
+],
+"RT_G_QMM": [
+1,
+"41785a78e83cf397"
+],
+"RT_G_QMP": [
+1,
+"d6a107ca405afbb1"
+],
+"RT_G_QMR": [
+1,
+"a65fdf9e60d1e276"
+],
+"RT_G_REFOOD": [
+1,
+"dc8966f02180fa51"
+],
+"RT_G_REMAP1": [
+1,
+"5759404796939099"
+],
+"RT_G_REMAP2": [
+1,
+"7423f9263165bac6"
+],
+"RT_G_REPATCH2": [
+1,
+"6796ca56cf9f5b78"
+],
+"RT_G_REPATCH3": [
+1,
+"8fd9c34eedb21f6f"
+],
+"RT_G_REPATCHEX": [
+1,
+"813d46e888bdc644"
+],
+"RT_G_REVITA": [
+1,
+"46d610f525d4098b"
+],
+"RT_G_REVITAEX": [
+1,
+"19031b1f6fd31a95"
+],
+"RT_G_SYS6": [
+1,
+"c7f69977f9fc3593"
+],
+"RT_G_TURBOST": [
+1,
+"af2d20a91cd65ba4"
+],
+"RT_G_UVC": [
+1,
+"88183a3c5f729db2"
+],
+"RT_G_VCAM": [
+1,
+"6e17646b8f2cc02b"
+],
+"RT_G_VCOMP": [
+1,
+"8e7961e05115a793"
+],
+"RT_G_VCOMPNS": [
+1,
+"754d8f2f27cd3fd8"
+],
+"RT_G_VSTREAM": [
+1,
+"64e2b4f988a52c62"
+],
+"RT_G_VTUN": [
+1,
+"e58a72364c588ed2"
+],
+"RT_NOTE_BL2PERF": [
+1,
+"2a3422bf23029731"
+],
+"RT_NOTE_FRAMEGEN": [
+1,
+"530d16f673d289fc"
+],
+"RT_NOTE_JAMAISVU": [
+1,
+"d4b76d73fc9c5308"
+],
+"RT_PSP_CAMERA_ALT": [
+1,
+"035790cedbcabb3e"
+],
+"RT_PSP_CATXMBIH": [
+1,
+"db5b3ebd8eeae23d"
+],
+"RT_PSP_CCC": [
+1,
+"8623f643a6451750"
+],
+"RT_PSP_DISCSWAP": [
+1,
+"8569d74c89425f0d"
+],
+"RT_PSP_GE2X": [
+1,
+"0178d473f7126e9d"
+],
+"RT_PSP_INET": [
+1,
+"e9ef991613866f32"
+],
+"RT_PSP_LANGPATCH": [
+1,
+"53cb67fbd822165f"
+],
+"RT_PSP_MANHUNT": [
+1,
+"f694a89531e7748c"
+],
+"RT_PSP_MISSYHUD": [
+1,
+"561a03ec8f179ea9"
+],
+"RT_PSP_RATCHET": [
+1,
+"1aac03420d52e897"
+],
+"RT_PSP_RESISTANCE": [
+1,
+"f73bcf2ea72c8cba"
+],
+"RT_PSP_XMBIH": [
+1,
+"2b13c61ed91a04a5"
+],
+"RT_UMAO_NOTE": [
+1,
+"16c0ad0e62497b81"
+],
+"SPLINTER_REMASTERED_DESC": [
+1,
+"ac3935d570928b90"
+],
+"TOMBRAIDER_REMASTERED_DESC": [
+1,
+"d873d2663f0cd9a3"
+],
+"TONYHAWKS_REMASTERED_DESC": [
+1,
+"b40d25112fc91dd2"
+],
+"WARRIORS_REMASTERED_DESC": [
+1,
+"4998fd7f7d364424"
+]
+}
+},
+"rev": 1
+}

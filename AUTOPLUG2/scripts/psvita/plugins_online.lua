@@ -212,67 +212,40 @@ function plugins_refresh()
 	if #failed > 0 then os.message(T("HUB_BATCH_SKIPPED").."\n"..table.concat(failed,"\n")) end
 end
 
--- Refreshes the list of plugins and offers the update of the installed ones.
+-- Asks for the lists now, without waiting for the thread, and puts them in place.
+-- Gives back what has changed, or nil and "net" / "app"
+function lists_refresh()
+	local before = onNetGetFile
+	onNetGetFile = nil
+	local feed, why = feed_fetch()
+	if feed then pcall(news_fetch,feed_news(feed)) end
+	onNetGetFile = before
+	if not feed then return nil, why end
+	files.delete(UPDATES.."feed.txt")
+	local changes = feed_apply()
+	if #changes > 0 then catalog_news_start() end
+	news_reload()
+	return changes
+end
+
+-- The lists, then the update of the installed plugins that have a newer version.
 -- Nothing else is downloaded: the files of a plugin come when it is installed.
 function psvita_plugins_online()
 
 	if back then back:blit(0,0) end
 	message_wait(LANGUAGE["MENU_PSVITA_CHECK_ONLINE_PLUGINS"])
-
-	local onNetGetFileOld = onNetGetFile
-	onNetGetFile = nil
-	local sources = { { file = "plugins.lua", var = "plugins", list = plugins }, { file = "psp.lua", var = "psp_catalog", list = psp_catalog } }
-	local changes, installed, failure = {}, {}, nil
-	for s=1, #sources do
-		local src = sources[s]
-		ui.step(s-1,#sources,LANGUAGE["MENU_PSVITA_CHECK_ONLINE_PLUGINS"])
-		local text, why = catalog_download(src.file)
-		if text then
-			src.text, src.changes = text, catalog_changes(src.list, Online_Plugins)
-			for i=1, #src.changes do changes[#changes+1] = src.changes[i] end
-		else failure = why end
-	end
-	ui.step()
-	onNetGetFile = onNetGetFileOld
-	if failure then
+	local changes, failure = lists_refresh()
+	if not changes then
 		os.message(failure == "app" and T("HUB_CATALOG_APP") or (LANGUAGE["LANG_ONLINE_FAILDB"].."\n\n"..LANGUAGE["UPDATE_WIFI_IS_ON"]))
 		return
 	end
+	local installed, listed = feed_mine(true), {}
+	for i=1, #changes do listed[changes[i].obj.KEY or changes[i].obj] = true end
+	for i=1, #installed do if not listed[installed[i].KEY] then changes[#changes+1] = { obj = installed[i], new = false, kind = "plugins" } end end
 	if #changes == 0 then
-		cont_global:set(0)
 		os.message(LANGUAGE["PLUGINS_NO_ONLINE"])
 		return
 	end
-
-	for i=1, #sources[1].changes do
-		local obj = sources[1].changes[i].obj
-		if not sources[1].changes[i].new and not obj.REMOVE and here(obj) != "off" then installed[#installed+1] = obj end
-	end
-	for s=1, #sources do
-		local src, path = sources[s], "plugins/"..sources[s].file
-		if #src.changes > 0 then
-			local content = src.var.." = {"..src.text:sub(#"Online_Plugins = {"+1):gsub("%s+Online_Format = %d+%s*$", "\n")
-			files.write(path..".new", content)
-			local ok = files.read(path..".new") == content
-			files.delete(path..".new")
-			if not ok then os.message(T("HUB_CATALOG_WRITE")) return end
-			files.write(path, content)
-			-- the next install takes the new files
-			for i=1, #src.changes do
-				if not src.changes[i].new then
-					if s == 1 then drop_plugin_assets(src.changes[i].obj) else psp_drop_assets(src.changes[i].obj) end
-				end
-			end
-		end
-	end
-	assets_refresh()
-	update_lang(nil)
-	dofile("plugins/plugins.lua")
-	groups_build()
-	plugins_sort()
-	dofile("plugins/psp.lua")
-	psp_sort()
-	cont_global:set(0)
 
 	local updated, failed = {}, {}
 	if #installed > 0 then
@@ -282,24 +255,33 @@ function psvita_plugins_online()
 			for i=1, #installed do
 				local obj = installed[i]
 				ui.step(i-1,#installed,LANGUAGE["UPDATE_PLUGIN"].."\n\n"..plugin_title(obj))
-				if plugin_renew(obj) then updated[obj.KEY] = true
+				asset_forget(obj)
+				if plugin_renew(obj) then
+					updated[obj.KEY] = true
+					change = true
+					tai.sync()
 				else failed[#failed+1] = plugin_title(obj) end
 			end
 			ui.step()
-		end
+		else for i=1, #installed do feed_leave(installed[i]) end end	-- not asked again until the next version
 	end
+	cont_global:set(#feed_mine())
 	if #failed > 0 then os.message(T("HUB_BATCH_SKIPPED").."\n"..table.concat(failed, "\n")) end
 
 	table.sort(changes, function (a,b) return string.lower(a.obj.name)<string.lower(b.obj.name) end)
 	ui.menu(LANGUAGE["MENU_TITLE_PLUGINS_ONLINE"], function ()
 		local items = {}
 		for i=1, #changes do
-			local obj, new = changes[i].obj, changes[i].new
+			local obj, new, kind = changes[i].obj, changes[i].new, changes[i].kind
 			local label, tint = LANGUAGE["LANG_FILE_UPDATE"], ui.magenta
 			if new then label, tint = LANGUAGE["LANG_FILE_NEW"], ui.cyan
-			elseif updated[obj.KEY] then label, tint = T("HUB_STATE_ON"), ui.green
-			elseif plugin_state(obj) != "off" then label = T("RT_TO_UPDATE") end
-			items[i] = { text = plugin_title(obj).."  "..(obj.v or ""), desc = plugin_day(obj) != "" and plugin_day(obj).."  -  "..(obj.desc or "") or obj.desc, value = label, chip = tint, funct = function () plugin_info(obj) end }
+			elseif updated[obj.KEY or ""] then label, tint = T("HUB_STATE_ON"), ui.green
+			elseif kind == "plugins" and plugin_state(obj) != "off" then label = T("RT_TO_UPDATE") end
+			local desc = kind == "apps" and T(obj.desc) or obj.desc
+			items[i] = { text = (kind == "apps" and obj.name or plugin_title(obj)).."  "..(obj.v or ""), desc = plugin_day(obj) != "" and plugin_day(obj).."  -  "..(desc or "") or desc, value = label, chip = tint,
+				funct = function (_, from)
+					if kind == "apps" then app_card(obj,from) elseif kind == "psp" then psp_menu(obj.name) else plugin_info(obj) end
+				end }
 		end
 		return items
 	end, { right = tostring(#changes) })

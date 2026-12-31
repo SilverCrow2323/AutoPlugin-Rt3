@@ -1,5 +1,13 @@
 # Changelog
 
+## 3.6.0
+
+- The catalogue updates by itself. At every start, with the Wi-Fi on, the app reads one small JSON file and adds what is new: plugins, apps, PSP plugins, groups, conflicts, descriptions in eleven languages, guides and pictures. A new version of the app is no longer needed for it. What has come stays, also without a connection.
+- "New in the catalogue", in the newsletter, lists what has been added or updated, with its description. For a plugin that is installed the app offers the update, and does not ask again until the next version if the answer is no.
+- The file is only read, never run. One that is cut short, or made for a newer app, changes nothing.
+- Newsletter: one box for AutoPlugin, one for Tai Zeppelin, one for Settings Deploy, one for UMAO! and so on, each with all of its versions inside. A box stands where its last message puts it, the newest first. News about features and the catalogue have boxes of their own.
+- NoNpDrm Unofficial: its card and its guide, in eleven languages, say what it has more than the original: themes, the fix for shared DLC and the last fix by TheFloW.
+
 ## 3.5.1
 
 - Prerequisites, on the card of plugins and apps, under their parts: what they cannot do without, with a square for each. Green is there, amber will be downloaded with the rest. ioPlus, kuio, QuickMenuReborn, vitastream and others now come by themselves, also for the apps: VitaGrafix Configurator brings VitaGrafix and ioPlus.

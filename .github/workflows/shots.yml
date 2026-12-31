@@ -22,9 +22,10 @@ jobs:
         with:
           python-version: '3.12'
       - run: |
-          pip install pillow
+          pip install pillow lupa
           python3 scripts/release/get_shots.py
-          git add plugins/shots AUTOPLUG2/plugins/shots.lua
+          python3 scripts/release/sync_catalog.py
+          git add plugins/shots AUTOPLUG2/plugins feed scripts/release/feed_state.json
           if git diff --cached --quiet; then echo "Nothing new"; exit 0; fi
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"

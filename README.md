@@ -26,7 +26,7 @@ This is not a list of features: it is a manual. Seven sections, one for the home
 > Tested on a **PS Vita 1000 (OLED), firmware 3.65 Ensō**, with SD2Vita. Other models and firmwares are not confirmed. Before you start, copy `ur0:tai/config.txt` to a PC, and `boot_config.txt` if you have it.
 
 > [!NOTE]
-> The manual follows version **3.5.1**.
+> The manual follows version **3.6.0**.
 
 ## Contents
 
@@ -94,7 +94,7 @@ The home page is a dashboard. Six doors, one for each section, and around them t
 | --- | --- |
 | ✕ | Opens the section |
 | □ | Looks for **every** update: apps, plugins, AutoPlugin |
-| △ | **Rt:Newsletter**: what is new, in eleven languages |
+| △ | **Rt:Newsletter**: what is new, in eleven languages. One box for each app and plugin, one for the catalogue |
 | L | Changes the style of the home page |
 | START | **Search everything** |
 

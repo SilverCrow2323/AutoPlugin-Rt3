@@ -1,6 +1,8 @@
 --[[
 	AutoPlugin Rt - Rt:Newsletter, its files. Also run by the thread that looks for news.
-	news/index.txt: one a line, the newest first: id|date|revision|icon|kind   (kind: APP, PLUGIN, LAB)
+	news/index.txt: one a line, the newest first: id|date|revision|icon|kind   (kind: APP, PLUGIN, LAB, CATALOG, FEATURE)
+	The id says whose changelog it is: "3.6.0" of this app, "zeppelin-3.0" of Tai Zeppelin: each has one box, with all of
+	its versions. An id that does not end with a version is a piece of news on its own.
 	news/<LANGUAGE>/<id>.md: "# title", a line that sums it up, the text. English when a language has none.
 	Licensed by Creative Commons Attribution-ShareAlike 4.0
 ]]
@@ -13,6 +15,14 @@ local function whole(path)
 	local t = fp:read("*a")
 	fp:close()
 	return t
+end
+
+-- Whose changelog: "app", "zeppelin"... or nil for what stands on its own
+local SAME = { taizeppelin = "zeppelin" }
+function news_topic(id)
+	if id:match("^%d+%.%d") then return "app" end
+	local name = id:match("^(.-)%-v?%d+%.[%w%.%-]*$")
+	return name and (SAME[name] or name) or nil
 end
 
 function news_index(text)
@@ -62,8 +72,9 @@ function news_load()
 	return news_merge(news_index(whole("news/index.txt")), news_index(files.exists(NEWS_DIR.."index.txt") and whole(NEWS_DIR.."index.txt") or ""))
 end
 
--- In the thread: the list and the texts that are not here yet. True when there is something new to show
-function news_fetch()
+-- In the thread: the texts of the list that are not here yet. index: the list, as news/index.txt has it (scripts/feed.lua).
+-- True when there is something new to show
+function news_fetch(index)
 	local from = string.format("https://raw.githubusercontent.com/%s/%s/master/%s/news/",APP_REPO,APP_PROJECT,APP_FOLDER)
 	local function get(url, to)
 		files.delete(NEWS_DIR.."part")
@@ -79,8 +90,7 @@ function news_fetch()
 		return true
 	end
 	files.mkdir(NEWS_DIR)
-	if not get(from.."index.txt",NEWS_DIR.."index.new") then return false end
-	local ours, have, new = news_index(whole("news/index.txt")), {}, news_index(whole(NEWS_DIR.."index.new"))
+	local ours, have, new = news_index(whole("news/index.txt")), {}, news_index(index)
 	for i=1, #ours do have[ours[i].id] = ours[i].rev end
 	local fresh, ok, lang = false, #new > 0, language()
 	for i=1, #new do
@@ -98,8 +108,7 @@ function news_fetch()
 	-- the list only with its texts
 	if ok then
 		local fp = io.open(NEWS_DIR.."index.txt","wb")
-		if fp then fp:write(whole(NEWS_DIR.."index.new")) fp:close() end
+		if fp then fp:write(index) fp:close() end
 	end
-	files.delete(NEWS_DIR.."index.new")
 	return ok and fresh
 end

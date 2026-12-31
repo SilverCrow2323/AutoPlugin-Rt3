@@ -13,7 +13,8 @@ The app is written in Lua and runs on [ONElua](https://github.com/ONElua) (`eboo
 | `AUTOPLUG2/scripts/` | Code. `ui.lua` draws, `psvita/installer.lua` installs, `psvita/check.lua` checks the config, `psvita/assets.lua` finds or downloads files |
 | `AUTOPLUG2/resources/` | Plugin files |
 | `AUTOPLUG2/lang/`, `AUTOPLUG2/guides/` | Texts and guides, one per language. English is used when one is missing |
-| `plugins/` | Copies of the lists that the app reads online. Generated |
+| `feed/` | `catalog.json`: what is new since each version of the app, read by it at every start. Generated |
+| `plugins/` | Copies of the lists for the versions before 3.6.0. Generated |
 | `screenshots/`, `font/`, `vpks/`, `Translations/` | Read online by the app, not in the VPK |
 | `scripts/release/` | Build, checks, daily sync |
 | [`zeppelin/`](../zeppelin/README.md) | Source of Tai Zeppelin, in C. The built file is in `AUTOPLUG2/resources/plugins` |
@@ -27,7 +28,7 @@ Edit `AUTOPLUG2/plugins/plugins.lua` or `psp.lua`, then run:
 
 ```sh
 pip install lupa pillow
-python3 scripts/release/sync_catalog.py   # online copies and list of files
+python3 scripts/release/sync_catalog.py   # feed/catalog.json, online copies and list of files
 python3 scripts/release/make_docs.py      # docs/PLUGINS.md
 ```
 
@@ -59,7 +60,7 @@ Raise `version` when the files of a plugin change: that is what offers the updat
 ## Test
 
 ```sh
-cd tests && python3 -m unittest test_tai test_app test_history test_pre test_upstream
+cd tests && python3 -m unittest test_tai test_app test_history test_pre test_feed test_upstream
 python3 ../zeppelin/tests/test_zeppelin.py
 python3 ../settingsdeploy/tests/test_settingsdeploy.py
 python3 ../explorer/tests/test_explorer.py
@@ -70,8 +71,8 @@ Every plugin of the list is installed and removed on a simulated console. What i
 ## Build
 
 ```sh
-python3 scripts/release/build_vpk.py --version 3.5.1 --edition standard --output dist
-python3 scripts/release/build_vpk.py --version 3.5.1 --edition full --output dist
+python3 scripts/release/build_vpk.py --version 3.6.0 --edition standard --output dist
+python3 scripts/release/build_vpk.py --version 3.6.0 --edition full --output dist
 ```
 
 A release also has `...-update.zip`, made by `scripts/release/build_update.py`: the files that are not the same in the releases from 3.4.5 on. The app compares itself with `...-standard.vpk.files.txt` (or the full one), takes that package, asks one by one for what is still missing, checks everything and changes only those files. When it cannot, it takes the whole VPK. It is not a VPK because the installer of the console replaces the whole folder of the app.
@@ -116,3 +117,13 @@ An app of `plugins/apps.lua` with `cat = "PREVIEW"`, `lab = true` and a `repo` s
 ## Self update
 
 `git/release.lua` reads the releases of GitHub, `scripts/update.lua` downloads and checks, `git/apply.lua` puts the files in place from a copy in `ux0:data/AUTOPLUGRT/updates/`. For a new release change three things together: `VERSION` in the workflow, `APP_RELEASE` in `AUTOPLUG2/git/shared.lua` and the changelog; the build stops when the first two differ. `build_vpk.py` writes `git/files.txt` (size and name of every file), which the app checks before it replaces itself.
+
+## New things without a new version
+
+Everything in `AUTOPLUG2/plugins`, the texts it uses, the guides, the icons of the apps and `AUTOPLUG2/news` reach the consoles by themselves from 3.6.0 on:
+
+1. Change the lists in `AUTOPLUG2`, or add a page to `AUTOPLUG2/news` (a line in `index.txt`, a text for each language).
+2. `python3 scripts/release/sync_catalog.py`, then the tests.
+3. Push to `master` without `[release]`: at the next start the apps have it.
+
+A record that needs code of a newer app takes `min_app = "3.7.0"`. An id like `zeppelin-3.0` goes in the box of Tai Zeppelin, `3.6.0` in the one of the app, `new-emulators` stands on its own. `scripts/release/feed_state.json` holds the numbers of the changes: never delete it.

@@ -32,7 +32,7 @@ every firmware or model: the app checks the known limits and conflicts before it
 | [FreePSM by Li](https://silica.codes/Li/freepsm) | Enables Debug PSM InAppPurchases in retail PSM Runtime | `FreePSM.suprx` |
 | [MakePsmGreatAgain by Li](https://github.com/psv-plugins-archive/makepsmgreatagain) *(older)* | Modifies PlayStation Mobile Developer applications: restores publishing-license behaviour and USB serial access. Intended for PSM development setups only. | `MakePsmGreatAgain.suprx` |
 | [NoNpDrm by TheOfficialFloW](https://github.com/TheOfficialFloW/NoNpDrm) | Bypass DRM protection on any PS Vita content | `nonpdrm.skprx` |
-| [NoNpDrm Unofficial by LMAN/SuleMareVientu](https://github.com/SuleMareVientu/NoNpDrm-LMAN) | Bypass DRM protection on any PS Vita content(Unofficial MOD) | `nonpdrm_un.skprx` |
+| [NoNpDrm Unofficial by LMAN/SuleMareVientu](https://github.com/SuleMareVientu/NoNpDrm-LMAN) | Starts PS Vita content with generated licences. It is NoNpDrm plus themes and the fix for shared DLC (unofficial MOD) | `nonpdrm_un.skprx` |
 | [NoPsmDrm by frangarcj](https://github.com/frangarcj/NoPsmDrm) | Bypass DRM protection on PSM game content | `nopsmdrm.skprx` |
 | [NoPspEmuDrm by Li](https://github.com/LiEnby/NoPspEmuDrm) | A plugin to bypass all PSPEmu DRM Checks, so you can play digital PSP or PS1 game backups; or of course- games you legitimately own but on another PSN Account | `NoPspEmuDrm_kern.skprx`, `NoPspEmuDrm_user.suprx` |
 | [NoPspEmuDrm Mod ARK-V](https://github.com/PSP-Arkfive/NoPspEmuDrmArkMod) | (Special for ARK) A plugin to bypass all PSPEmu DRM Checks, so you can play digital PSP or PS1 game backups; or of course- games you legitimately own but on another PSN... | `NoPspEmuDrm_kern_mod.skprx`, `NoPspEmuDrm_user_mod.suprx` |

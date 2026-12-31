@@ -10,7 +10,7 @@ permissions:
   contents: write
 
 env:
-  VERSION: 3.5.1
+  VERSION: 3.6.0
 
 concurrency:
   group: vita-vpk-release
@@ -34,7 +34,7 @@ jobs:
           pip install lupa pillow
           python3 scripts/release/sync_catalog.py --check
           python3 scripts/release/make_docs.py --check
-          cd tests && python3 -W ignore -m unittest test_net test_tai test_app test_history test_pre test_upstream test_updates
+          cd tests && python3 -W ignore -m unittest test_net test_tai test_app test_history test_pre test_feed test_upstream test_updates
           python3 ../zeppelin/tests/test_zeppelin.py
           python3 ../settingsdeploy/tests/test_settingsdeploy.py
           python3 -W ignore test_settings_pages.py

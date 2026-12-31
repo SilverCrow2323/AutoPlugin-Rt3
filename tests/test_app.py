@@ -338,27 +338,8 @@ class Check(Base):
         self.add(v,'QUICKMENUREBORN'); self.add(v,'QUICKLAUNCHER'); v.play('quicklauncher_menu()',['accept','accept','cancel']); self.assertEqual(v.read('ux0:data/quicklauncher.txt'),'VITASHELL;PCSB00245;NPXS10015')
         v.play('quicklauncher_menu()',['down']*5+['accept','accept','cancel']); self.assertEqual(v.read('ux0:data/quicklauncher.txt'),'PCSB00245;VITASHELL;NPXS10015')
 class Online(Base):
-    URL='https://raw.githubusercontent.com/SilverCrow2323/AutoPlugin-Rt3/master/plugins/plugins.lua'
-    def setUp(self):
-        with open(ROOT+'/plugins/plugins.lua',encoding='utf-8') as f: self.text=f.read()
-    def go(self,text,**k):
-        v=self.app(**k); v.answers[self.URL]=text.encode(); v.answers[self.URL.replace('plugins.lua','psp.lua')]=open(ROOT+'/plugins/psp.lua','rb').read(); self.v=v; return v
+    """The lists that the versions before 3.6.0 read; what this one reads is in test_feed.py"""
     def test_copy_in_sync(self): subprocess.run([sys.executable,ROOT+'/scripts/release/sync_catalog.py','--check'],check=True)
-    def test_nothing_new(self):
-        v=self.go(self.text); v.play('psvita_plugins_online()',['cancel']); self.assertEqual(len(v.http),2)
-        v.lua.execute('L_=LANGUAGE'); v.run('scripts/thread/thread_plugins.lua'); v.lua.execute('LANGUAGE=L_'); self.assertEqual(v.lua.eval('cont_global:get()'),0)
-    def test_other_formats_are_refused(self):
-        for t in (self.text.replace('Online_Format = 3','Online_Format = 4'),self.text[:5000],self.text.split('Online_Format')[0],'404'):
-            v=self.go(t); old=v.read('plugins/plugins.lua'); v.play('psvita_plugins_online()',['cancel']); self.assertEqual(v.read('plugins/plugins.lua'),old); self.assertEqual(len(v.msgs),1)
-    def test_updates_only_what_is_installed(self):
-        t=self.text
-        for k in ('DMR','REPAD'): t=re.sub(r'(KEY = "INSTALLP_DESC_%s", v = ")v[\d.]+(",(?: \w+ = "[\d-]+",)? version = ")0001'%k,r'\1v9\g<2>0002',t)
-        t=t.replace('KEY = "INSTALLP_DESC_BOOTMENU"','KEY = "INSTALLP_DESC_BRANDNEW"')
-        v=self.go(t); self.add(v,'DMR'); v.http.clear(); before=self.cfg(v)
-        v.lua.execute('L_=LANGUAGE'); v.run('scripts/thread/thread_plugins.lua'); v.lua.execute('LANGUAGE=L_'); self.assertEqual(v.lua.eval('cont_global:get()'),3)
-        v.play('psvita_plugins_online()',['down','cancel']); u=[x for x in v.http if x.endswith('prx')]
-        self.assertEqual([x.split('/')[-1] for x in u],['DMR.skprx']); self.assertEqual(self.cfg(v),before)
-        self.assertEqual(self.rec(v,'DMR').v,'v9'); self.assertTrue(self.rec(v,'BRANDNEW')); self.assertEqual(v.lua.eval('cont_global:get()'),0)
 class Package(unittest.TestCase):
     def test_nothing_with_an_old_title_id(self):
         self.assertFalse(os.path.exists(ROOT+'/AUTOPLUG2/sce_sys/package'))
@@ -1099,10 +1080,10 @@ class Look(Base):
         self.assertIn('EXIT',str(e.exception))
     def test_news_from_the_net(self):
         v=self.app(); base='https://raw.githubusercontent.com/SilverCrow2323/AutoPlugin-Rt3/master/AUTOPLUG2/news/'; mine=open(ROOT+'/AUTOPLUG2/news/index.txt').read()
-        v.answers[base+'index.txt']=('new-one|2027-01-02|1|imgs/nocover.png|APP\n'+mine).encode(); v.answers[base+'ITALIAN/new-one.md']='# Una nuova\n\nRiga\n\n:::box ok X\nciao\n:::\n'.encode()
-        self.assertTrue(v.g.news_fetch()); self.assertFalse(v.g.news_fetch()); v.write('ux0:data/AUTOPLUGRT/updates/news.txt','1'); v.play('news_poll()',['']*16+['cancel']+['']*12)
+        index='new-one|2027-01-02|1|imgs/nocover.png|APP\n'+mine; v.answers[base+'ITALIAN/new-one.md']='# Una nuova\n\nRiga\n\n:::box ok X\nciao\n:::\n'.encode()
+        self.assertTrue(v.g.news_fetch(index)); self.assertFalse(v.g.news_fetch(index)); v.write('ux0:data/AUTOPLUGRT/updates/news.txt','1'); v.play('news_poll()',['']*16+['cancel']+['']*12)
         self.assertEqual(v.g.news_list()[1].id,'new-one'); self.assertEqual(v.lua.eval('INI["NEWS/new-one"]'),'1'); v.play('news_poll()',[''])
-        v=self.app(); v.answers[base+'index.txt']=b'../../x|2027-01-02|1|a|APP\nlost|2027-01-02|1|a|APP\n'; v.g.news_fetch(); self.assertNotIn('lost',[n.id for n in v.g.news_list().values()])  # a text that cannot be had: the list stays as it was
+        v=self.app(); v.g.news_fetch('../../x|2027-01-02|1|a|APP\nlost|2027-01-02|1|a|APP\n'); self.assertNotIn('lost',[n.id for n in v.g.news_list().values()])  # a text that cannot be had: the list stays as it was
     def test_first_start(self):
         v=self.app(); APP=v.g.APP_RELEASE; v.first=True; self.assertEqual(v.start(['','accept','','cancel']+['']*20+['cancel']+['']*12+['']),'open'); self.assertEqual(v.lua.eval('INI["LOOK/lab"]'),'0'); self.assertEqual(v.lua.eval('INI["NEWS/'+APP+'"]'),'1')
         v=self.app(BASE+'*NPXS10015\nur0:tai/rtexplorer.suprx\n',files=['ur0:tai/rtexplorer.suprx']); n=v.g.hub_count(); v.g.lab_set(False); self.assertLess(v.g.hub_count(),n); names=[p.path for p in v.g.hub_plugins().values() if not p.isgroup]+[m.obj.path for g in v.g.GROUPS.values() for m in g.members.values()]
@@ -1483,7 +1464,7 @@ class Signs(Base):
         self.assertEqual(say('ur0:tai/nobody.suprx'),v.g.T('RT_PD_NONE')); self.assertIn('ABCD12345',say('ux0:app/ABCD12345/x.suprx'))
 class OneLook(Base):
     def test_one_look_for_all(self):
-        v=self.app(); v.play('updates_page()',['cancel']); self.assertTrue(any('api.github.com' in u for u in v.http)); self.assertTrue(any(u.endswith('plugins.lua') for u in v.http)); v.net=False; v.play('updates_page()',['','cancel'])
+        v=self.app(); v.play('updates_page()',['cancel']); self.assertTrue(any('api.github.com' in u for u in v.http)); self.assertTrue(any(u.endswith('feed/catalog.json') for u in v.http)); v.net=False; v.play('updates_page()',['','cancel'])
         v=self.app(); self.assertTrue(self.add(v,'DSMOTION')); r=self.rec(v,'DSMOTION'); r.version='9999'; f=v.g.updates_look(); self.assertIn(r.KEY,[x.KEY for x in f.mine.values()])
         v.lua.execute('home_ready=true'); v.play('quick_panel()',['down','down','right','right','accept','','cancel','cancel'])
 

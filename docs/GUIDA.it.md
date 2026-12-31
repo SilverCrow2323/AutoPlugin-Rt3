@@ -53,7 +53,7 @@ Chiede sempre prima per i file mancanti, i nomi di sezione insoliti, un plugin c
 | **PSP** | Plugin per Adrenaline, 661.PBP |
 | **Console** | SD2Vita, StorageMgr, YAMT, salvataggi, cura della console; schermo e velocità, avvio e LiveArea, Quick Menu, VPN; velocità delle memorie, rapporto dell'ultimo avvio, log dei plugin, guide |
 | **Impostazioni** | Lingua e testo, stile, suoni; aggiornamenti; avanzate; guide, novità, rapporto errori, crediti |
-| **Rt:Newsletter** | Le novità dell'app e dei suoi plugin. Triangolo nella pagina principale |
+| **Rt:Newsletter** | Un riquadro per l'app, uno per ogni suo plugin, uno per il catalogo, dal più recente. Triangolo nella pagina principale. Catalogo e notizie si aggiornano da soli a ogni avvio, col Wi-Fi acceso |
 
 ## Tasti
 

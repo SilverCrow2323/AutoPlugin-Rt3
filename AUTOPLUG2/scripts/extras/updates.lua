@@ -4,36 +4,19 @@
 	Licensed by Creative Commons Attribution-ShareAlike 4.0
 ]]
 
--- { self, new, mine, apps, failed }: the new version of this app, plugins that the lists did not have, installed ones
+-- { self, mine, apps, failed }: the new version of this app, installed plugins
 -- with something newer, installed apps, and how many places did not answer
 function updates_look()
-	local out = { new = {}, mine = {}, apps = {}, failed = 0 }
+	local out = { mine = {}, apps = {}, failed = 0 }
 	local function step(n, what) ui.back() ui.wait(T("RT_UP_LOOK"),what,n/4) end
 	step(0,"AutoPlugin Rt:3")
 	if release_ask(APP_REPO.."/"..APP_PROJECT,"releases?per_page=8","self.json") then out.self = self_newest(release_read(UPDATES.."self.json"))
 	else out.failed += 1 end
-	local before = onNetGetFile
-	onNetGetFile = nil
-	local lists = { { "plugins.lua", plugins }, { "psp.lua", psp_catalog } }
-	for l=1, 2 do
-		step(l,T(l == 1 and "RT_H_PLUGINS" or "RT_PSP"))
-		if catalog_download(lists[l][1]) then
-			local all = catalog_changes(lists[l][2],Online_Plugins)
-			for i=1, #all do
-				local obj = all[i].obj
-				if all[i].new then out.new[#out.new+1] = obj
-				elseif l == 1 and not obj.REMOVE and plugin_look(obj) != "off" then out.mine[#out.mine+1] = obj end
-			end
-			out.lists = (out.lists or 0) + #all
-		else out.failed += 1 end
-	end
-	onNetGetFile = before
-	-- those of the list that is here already
+	step(1,T("RT_H_PLUGINS"))
+	-- what is new in the lists is there from now on: the newsletter says it
+	if not lists_refresh() then out.failed += 1 end
 	for i=1, #plugins do
-		local stale = plugin_stale(plugins[i])
-		local there = false
-		for j=1, #out.mine do if out.mine[j].KEY == plugins[i].KEY then there = true end end
-		if stale and not there then out.mine[#out.mine+1] = plugins[i] out.here = (out.here or 0) + 1 end
+		if plugin_stale(plugins[i]) then out.mine[#out.mine+1] = plugins[i] end
 	end
 	step(3,T("RT_H_APPS"))
 	out.apps, out.unknown = apps_newer(true)
@@ -50,16 +33,12 @@ function updates_page()
 			add{ head = "AutoPlugin Rt:3", icon = ICON.news }
 			add{ text = "AutoPlugin Rt:3 "..found.self.tag, desc = T("RT_UA_SELF"), value = APP_RELEASE, icon = ICON.install, funct = function () self_update(found.self) end }
 		end
-		if (found.lists or 0) > 0 or #found.mine > 0 then
+		if #found.mine > 0 then
 			add{ head = T("RT_H_PLUGINS"), icon = ICON.vita }
-			if (found.lists or 0) > 0 then add{ text = T("RT_UA_LIST",#found.new), desc = T("RT_UA_LIST_D"), icon = ICON.refresh, funct = function () psvita_plugins_online() found = updates_look() end } end
 			for i=1, #found.mine do
 				local obj = found.mine[i]
 				add{ text = plugin_title(obj), sub = plugin_brief(obj.desc), desc = T("RT_UA_PLUGIN"), value = obj.v, icon = ICON.box, funct = function ()
-					-- one that is newer only in the list online comes with the list
-					local now
-					for p=1, #plugins do if plugins[p].KEY == obj.KEY and plugins[p].version == obj.version then now = plugins[p] end end
-					if not now then psvita_plugins_online() found = updates_look() return end
+					local now = obj
 					if not ui.sure(LANGUAGE["UPDATE_PLUGIN"].." "..plugin_title(now)) then return end
 					asset_forget(now)
 					if plugin_renew(now) then

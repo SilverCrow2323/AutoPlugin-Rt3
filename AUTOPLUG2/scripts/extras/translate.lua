@@ -185,6 +185,7 @@ function translate()
             unsaved_translation = false
 			--Update
 			load_translates()
+			feed_texts()
         end
 
         if buttons.accept then
@@ -217,6 +218,7 @@ function translate()
 				if os.message("\n"..LANGUAGE["EXIT_SAVE_TRANSLATIONS"], 1) == 1 then save_translation() end
 				--Update
 				load_translates()
+				feed_texts()
 			end
 			return
         end

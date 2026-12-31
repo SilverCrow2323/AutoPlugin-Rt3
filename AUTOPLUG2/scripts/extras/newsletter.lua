@@ -15,13 +15,13 @@ local function head_of(it)
 	if not heads[key] then
 		local t = (news_text(it) or ""):gsub("\r","")
 		local title, rest = t:match("^#%s*([^\n]+)\n+(.*)$")
-		heads[key] = { title = title or it.id, line = rest and rest:match("^([^\n]+)") or "", text = rest or t }
+		heads[key] = { title = title or it.id, line = rest and (rest:match("^([^\n]+)") or ""):match("^%-? ?(.*)$") or "", text = rest or t }
 	end
 	return heads[key]
 end
 know_head = head_of
 local function icon_of(it, side) return ui.picture(it.icon,side,side) or ui.picture("imgs/nocover.png",side,side) end
-local function kind_of(it) return T("RT_NEWS_"..it.kind) end
+local function kind_of(it) return T(it.kind == "APP" and news_topic(it.id) != "app" and "RT_H_APPS" or "RT_NEWS_"..it.kind) end
 local function date_of(it) local y, m, d = it.date:match("(%d+)%-(%d+)%-(%d+)") return d.."/"..m.."/"..y end
 
 local function read_of(it) return ini.read(__PATH_INI,"NEWS",it.id,"") == tostring(it.rev) end
@@ -156,19 +156,34 @@ function news_open(at, from, shelf)
 	end
 end
 
--- What the page lists: the news of the catalogue, the changelogs of the app all in one place, then the others
+-- What the page lists: a box for what is new in the catalogue, one for each app or plugin with all of its changelogs,
+-- one for each piece of news on its own. Each is where its last message puts it, the newest first
 local function shelves()
-	local all, logs, out = news_list(), {}, {}
-	for i=1, #all do if all[i].kind == "APP" then logs[#logs+1] = all[i] end end
+	local all, out, by = news_list(), {}, {}
 	local fresh = catalog_news()
-	if #fresh > 0 then out[1] = { catalog = fresh } end
-	if #logs > 0 then out[#out+1] = { logs = logs } end
-	for i=1, #all do if all[i].kind != "APP" then out[#out+1] = all[i] end end
+	if #fresh > 0 then out[1] = { catalog = fresh, date = fresh[1].date } end
+	for i=1, #all do
+		local topic = news_topic(all[i].id)
+		local box = topic and by[topic]
+		if not box then
+			box = { logs = {}, date = all[i].date }
+			out[#out+1] = box
+			if topic then by[topic] = box end
+		end
+		box.logs[#box.logs+1] = all[i]
+	end
+	for i=1, #out do out[i].place = i end
+	table.sort(out,function (a, b) if a.date != b.date then return a.date > b.date end return a.place < b.place end)
 	return out
 end
--- The changelogs: the last one, or the whole archive
+-- "Tai Zeppelin 3.0" -> "Tai Zeppelin"
+local function name_of(logs)
+	local title = head_of(logs[1]).title
+	return news_topic(logs[1].id) and title:gsub("%s+v?%d[%w%.%-]*$","") or title
+end
+-- The changelogs of one: the last, and the whole archive
 local function logs_menu(logs)
-	ui.menu(T("RT_NEWS_LOG"), function ()
+	ui.menu(name_of(logs), function ()
 		local out = {
 			{ head = T("RT_NEWS_LAST"), icon = ICON.news },
 			{ text = head_of(logs[1]).title, desc = head_of(logs[1]).line, icon = ICON.news, value = date_of(logs[1]), tint = not read_of(logs[1]) and ui.magenta or ui.cyan, funct = function (_, from) news_open(1,from,logs) end },
@@ -211,17 +226,19 @@ function news_page(from)
 				if it.catalog then
 					local n, first = 0, 0
 					for k=1, #it.catalog do if it.catalog[k].unread then n += 1 end if it.catalog[k].old == "" then first += 1 end end
-					head = { title = T("RT_NEWS_CAT"), line = T("RT_NEWS_CAT_D",first,#it.catalog-first) }
+					head = { title = T("RT_NEWS_CAT"), line = T("RT_NEWS_CAT_N",first,#it.catalog-first) }
 					new = n > 0 and T("RT_NEWS_NEW").."  "..n or nil
 					line, icon = date_of(it.catalog[1]).."   "..NEWS_BY, ICON.store
-				elseif it.logs then
-					local n = 0
-					for k=1, #it.logs do if not read_of(it.logs[k]) then n += 1 end end
-					head = { title = T("RT_NEWS_LOG"), line = head_of(it.logs[1]).title..": "..head_of(it.logs[1]).line }
-					new = n > 0 and T("RT_NEWS_NEW").."  "..n or nil
-					line, icon = date_of(it.logs[1]).."   "..T("RT_NEWS_LOG_D",#it.logs), ICON.log
 				else
-					head, new, line = head_of(it), not read_of(it) and T("RT_NEWS_NEW") or nil, date_of(it).."   "..kind_of(it).."   "..NEWS_BY
+					local last, n = it.logs[1], 0
+					for k=1, #it.logs do if not read_of(it.logs[k]) then n += 1 end end
+					if #it.logs > 1 then
+						head = { title = name_of(it.logs), line = head_of(last).title..": "..head_of(last).line }
+						new = n > 0 and T("RT_NEWS_NEW").."  "..n or nil
+						line = date_of(last).."   "..T("RT_NEWS_LOG_D",#it.logs).."   "..NEWS_BY
+					else
+						head, new, line = head_of(last), n > 0 and T("RT_NEWS_NEW") or nil, date_of(last).."   "..kind_of(last).."   "..NEWS_BY
+					end
 				end
 				draw.fillrect(20,y,908,102,ui.panel)
 				ui.row(20,y,908,102,on)
@@ -231,10 +248,11 @@ function news_page(from)
 					draw.rect(32,y+11,80,80,ui.line)
 					if ui.small then ui.small:blitsprite(58,y+37,icon) end
 				else
-					local pic = icon_of(it,80)
+					local pic = icon_of(it.logs[1],80)
 					if pic then pic:blit(32,y+11) end
 				end
-				if it.kind == "LAB" then ui.dev(866,y+80) end
+				local lab = it.logs and it.logs[1].kind == "LAB"
+				if lab then ui.dev(866,y+80) end
 				local nw = new and screen.textwidth(new,0.7)+18 or 0
 				if new then
 					draw.fillrect(916-nw,y+10,nw,20,ui.magenta)
@@ -242,7 +260,7 @@ function news_page(from)
 				end
 				screen.print(128,y+9,head.title,ui.fit_width(head.title,1.1,770-nw),on and ui.cyan or ui.text,0x0,__ALEFT,770-nw)
 				screen.print(128,y+34,line,ui.fit(0.75),ui.dim,0x0,__ALEFT,780)
-				ui.wrap(128,y+57,head.line,ui.fit(0.85),ui.text,__ALEFT,it.kind == "LAB" and 720 or 770,2)
+				ui.wrap(128,y+57,head.line,ui.fit(0.85),ui.text,__ALEFT,lab and 720 or 770,2)
 			end
 		end
 		ui.scrollbar(58,limit*110,scroll,limit)
@@ -266,15 +284,8 @@ function news_page(from)
 		local it = rows[scroll.sel]
 		if buttons.accept and it then
 			if it.catalog then catalog_menu()
-			elseif it.logs then logs_menu(it.logs)
-			else
-				-- L and R go along the news, without the changelogs
-				local pages, at, first = {}, 1, nil
-				for i=1, #rows do if not rows[i].catalog and not rows[i].logs then first = first or i pages[#pages+1] = rows[i] if i == scroll.sel then at = #pages end end end
-				local last = news_open(at,{ x = 20, y = 58+(scroll.sel-scroll.ini)*110, w = 908, h = 102, paint = paint },pages)
-				while scroll.sel < last+first-1 and scroll:down() do end
-				while scroll.sel > last+first-1 and scroll:up() do end
-			end
+			elseif #it.logs > 1 then logs_menu(it.logs)
+			else news_open(1,{ x = 20, y = 58+(scroll.sel-scroll.ini)*110, w = 908, h = 102, paint = paint },it.logs) end
 			local sel, ini, lim = scroll.sel, scroll.ini, scroll.lim
 			rows = shelves()
 			scroll = newScroll(rows,limit)
@@ -298,6 +309,7 @@ function news_start()
 	catalog_news_start()
 	open_latest()
 end
+function news_reload() list, unread = nil, nil end
 function news_poll() -- the thread has found some
 	if not files.exists(UPDATES.."news.txt") then return end
 	files.delete(UPDATES.."news.txt")

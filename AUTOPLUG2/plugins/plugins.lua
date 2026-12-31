@@ -37,7 +37,7 @@ plugins = {
   crc = 0x5c099135, v = "v0.3.1 Hotfix", version = "0006", date = "2024-03-04", },
 { name = "NoNpDrm by TheOfficialFloW",	id = "NONPDRM.png", path = "nonpdrm.skprx",	section = "KERNEL", desc = LANGUAGE["INSTALLP_DESC_NONPDRM"], KEY = "INSTALLP_DESC_NONPDRM", replaces = {"nonpdrm_un.skprx"}, cat = "ESSENTIAL", also = "GAMES",
   crc = 0x1040b585, v = "v1.2",	version = "0001", date = "2018-03-08", link = "https://raw.githubusercontent.com/TheOfficialFloW/NoNpDrm/master/readme.md", },
-{ name = "NoNpDrm Unofficial by LMAN/SuleMareVientu",	id = "NONPDRM.png", path = "nonpdrm_un.skprx", section = "KERNEL", desc = LANGUAGE["INSTALLP_DESC_NONPDRMU"], KEY = "INSTALLP_DESC_NONPDRMU", replaces = {"nonpdrm.skprx"}, cat = "ESSENTIAL", also = "GAMES",
+{ name = "NoNpDrm Unofficial by LMAN/SuleMareVientu",	guide = "nonpdrm_un.md", id = "NONPDRM.png", path = "nonpdrm_un.skprx", section = "KERNEL", desc = LANGUAGE["INSTALLP_DESC_NONPDRMU"], KEY = "INSTALLP_DESC_NONPDRMU", replaces = {"nonpdrm.skprx"}, cat = "ESSENTIAL", also = "GAMES",
   crc = 0x28923b59, v = "v1.5", version = "0002", date = "2024-04-06", link = "https://raw.githubusercontent.com/SuleMareVientu/NoNpDrm-LMAN/refs/heads/main/readme.md" },
 { name = "NoPsmDrm by frangarcj", id = "NOPSMDRM.png", path = "nopsmdrm.skprx", section = "KERNEL", desc = LANGUAGE["INSTALLP_DESC_NOPSMDRM"], KEY = "INSTALLP_DESC_NOPSMDRM", cat = "ESSENTIAL", also = "GAMES",
   crc = 0x0451b3ee, v = "v1.5", version = "0002", date = "2023-07-31", link = "https://raw.githubusercontent.com/frangarcj/NoPsmDrm/master/README.md", },

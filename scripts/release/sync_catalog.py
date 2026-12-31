@@ -1,10 +1,13 @@
 #!/usr/bin/env python3
-"""plugins/plugins.lua and plugins/psp.lua (read online by the app) are copies of the files in AUTOPLUG2/plugins.
+"""feed/catalog.json, read by the app at every start, is made by feed.py.
+plugins/plugins.lua and plugins/psp.lua, read online by the versions before 3.6.0, are copies of the files in AUTOPLUG2/plugins.
 Edit only those in AUTOPLUG2, then run this. --check fails when they differ."""
 import sys
 from pathlib import Path
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import feed
 ROOT = Path(__file__).resolve().parents[2]
-FORMAT = 3  # CATALOG_FORMAT in AUTOPLUG2/scripts/psvita/catalog.lua
+FORMAT = 3  # CATALOG_FORMAT of those versions
 LISTS = {"plugins.lua": "plugins = {", "psp.lua": "psp_catalog = {"}
 def online_text(name: str) -> str:
     text = (ROOT / "AUTOPLUG2/plugins" / name).read_text(encoding="utf-8").replace("\r\n", "\n").strip()
@@ -35,5 +38,6 @@ def main() -> None:
                 raise SystemExit(f"plugins/{name} non è allineato: esegui scripts/release/sync_catalog.py")
         else:
             target.write_text(online_text(name), encoding="utf-8", newline="\n")
+    feed.main("--check" in sys.argv)
 if __name__ == "__main__":
     main()

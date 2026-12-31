@@ -7,9 +7,8 @@
    
 ]]
 
--- Counts what is new or newer in the online catalogue
+-- Looks for what is new: this app, the lists, the newsletter, the apps
 dofile("git/shared.lua")
-dofile("scripts/psvita/catalog.lua")
 
 -- How far it has got: the diary says it when the home page waits in vain
 local function step(text)
@@ -25,7 +24,6 @@ BACK_PORT, FRONT_PORT = channel.new("NET_BACK"), channel.new("NET_FRONT")
 NET_BACK, NET_FRONT = BACK_PORT:pop(), FRONT_PORT:pop()
 dofile("scripts/net.lua")
 net_guard(NET_BACK,NET_FRONT,true)
-cont_plugins = 0
 -- After a standby the Wi-Fi takes a while: up to a minute and a half
 step("wifi")
 for _=1, 90 do
@@ -61,18 +59,15 @@ end
 if wlan.isconnected() then pcall(look_self) end
 step("plugins")
 
+-- The lists and the newsletter: what is newer than this version of the app
 if wlan.isconnected() then pcall(function ()
-	LANGUAGE = {}
-	if catalog_download("plugins.lua") then
-		dofile("plugins/plugins.lua")
-		cont_plugins = #catalog_changes(plugins, Online_Plugins)
-	end
-	if catalog_download("psp.lua") then
-		dofile("plugins/psp.lua")
-		cont_plugins += #catalog_changes(psp_catalog, Online_Plugins)
-	end
+	dofile("scripts/feed.lua")
+	local feed, new = feed_fetch()
+	if not feed then return end
+	if new then said("feed.txt") end
+	dofile("scripts/extras/newsfiles.lua")
+	if news_fetch(feed_news(feed)) then said("news.txt") end
 end) end
-cont_global:set(cont_plugins)
 cont_global:lost()
 if wlan.isconnected() then pcall(look_apps) end
 -- the previews at every start: they show as soon as they are out
@@ -80,7 +75,6 @@ if wlan.isconnected() then pcall(function ()
 	dofile("plugins/apps.lua")
 	for i=1, #apps do if apps[i].cat == "PREVIEW" then preview_ask(apps[i]) end end
 end) end
-if wlan.isconnected() then pcall(function () dofile("scripts/extras/newsfiles.lua") if news_fetch() then said("news.txt") end end) end
 if wlan.isconnected() then pcall(function ()
 	if ini.read(INI,"LAB","open","") != "1" or ini.read(INI,"LAB","look","1") != "1" then return end
 	dofile("scripts/extras/lab.lua")

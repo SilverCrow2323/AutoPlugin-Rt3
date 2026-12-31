@@ -15,6 +15,13 @@ local function read_list()
 end
 read_list()
 
+-- One more, or with another size: see scripts/feed.lua
+function asset_known(rel, size)
+	local old = real[rel:lower()]
+	if old and old != rel then FILES[old] = nil end
+	FILES[rel], real[rel:lower()] = size, rel
+end
+
 -- The file as the repository writes it, or nil when it does not have it
 function asset_name(rel) return real[rel:lower()] end
 

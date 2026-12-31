@@ -51,7 +51,7 @@ It always asks about missing files, unusual section names, a plugin loaded by bo
 | **PSP** | Plugins for Adrenaline, 661.PBP |
 | **Console** | SD2Vita, StorageMgr, YAMT, saves, care of the console; screen and speed, start and LiveArea, Quick Menu, VPN; speed of the memories, report of the last start, plugin logs, guides |
 | **Settings** | Language and text, style, sounds; updates; advanced; guides, news, error report, credits |
-| **Rt:Newsletter** | What is new in the app and its plugins. Triangle on the main page |
+| **Rt:Newsletter** | One box for the app, one for each of its plugins, one for the catalogue, the latest first. Triangle on the main page. The catalogue and the news update by themselves at every start with the Wi-Fi on |
 
 ## Buttons
 

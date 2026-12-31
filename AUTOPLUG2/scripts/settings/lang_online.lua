@@ -93,6 +93,7 @@ function update_lang(tb)
 			dofile("lang/Langdatabase.lua")--Official
 			if #Langs > 1 then table.sort(Langs ,function (a,b) return string.lower(a.id)<string.lower(b.id) end) end
 			load_translates()
+			feed_texts()
 		end
 	end
 

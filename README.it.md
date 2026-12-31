@@ -26,7 +26,7 @@ Questo non è un elenco di funzioni: è un manuale. Sette sezioni, una per la ho
 > Provato su **PS Vita 1000 (OLED), firmware 3.65 Ensō**, con SD2Vita. Altri modelli e firmware non sono confermati. Prima di iniziare copia sul PC `ur0:tai/config.txt`, e `boot_config.txt` se c'è.
 
 > [!NOTE]
-> Il manuale segue la versione **3.5.1**.
+> Il manuale segue la versione **3.6.0**.
 
 ## Indice
 
@@ -94,7 +94,7 @@ La home è una plancia. Sei porte, una per reparto, e intorno i numeri che conta
 | --- | --- |
 | ✕ | Entra nel reparto |
 | □ | Cerca **tutti** gli aggiornamenti: app, plugin, AutoPlugin |
-| △ | **Rt:Newsletter**: cosa c'è di nuovo, in undici lingue |
+| △ | **Rt:Newsletter**: cosa c'è di nuovo, in undici lingue. Un riquadro per ogni app e plugin, uno per il catalogo |
 | L | Cambia stile della home |
 | START | **Cerca ovunque** |
 
