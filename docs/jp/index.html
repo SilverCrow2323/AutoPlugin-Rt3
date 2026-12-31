@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<!-- nothing can leave this page: no connection is allowed, only its own pictures -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src 'self'; form-action 'none'; base-uri 'none'">
+<meta name="referrer" content="no-referrer">
+<meta name="robots" content="noindex">
+<title>Vita JP Overlay - AutoPlugin Rt:3</title>
+<style>
+:root{--bg:#0a0f1c;--panel:#101a30;--ink:#eef3ff;--dim:#a9b6d3;--mint:#12e0b4;--pink:#ff35c8;--line:#22355c}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 system-ui,sans-serif}
+main{max-width:34rem;margin:0 auto;padding:20px 16px 40px}
+.logo{display:block;width:100%;max-width:300px;height:auto;margin:4px auto 18px}
+h1{font-size:1.5rem;line-height:1.25;margin:0 0 8px;text-wrap:balance}
+p{margin:0 0 14px}.dim{color:var(--dim)}
+ol{list-style:none;margin:22px 0 0;padding:0;counter-reset:n}
+li{position:relative;padding:0 0 22px 48px;counter-increment:n}
+li::before{content:counter(n);position:absolute;left:0;top:-2px;width:32px;height:32px;border:2px solid var(--mint);color:var(--mint);font-weight:700;display:grid;place-items:center}
+li:not(:last-child)::after{content:"";position:absolute;left:15px;top:36px;bottom:6px;width:2px;background:var(--line)}
+h2{font-size:1.1rem;margin:0 0 6px}
+a.go{display:inline-block;background:var(--mint);color:#04120e;font-weight:700;text-decoration:none;padding:11px 18px}
+input{width:100%;font:16px/1.4 ui-monospace,monospace;color:var(--ink);background:var(--panel);border:2px solid var(--line);padding:12px}
+input:focus,a:focus-visible,button:focus-visible{outline:3px solid var(--pink);outline-offset:2px}
+.bad{color:#ffb35c;margin:10px 0 0}
+#code{display:none;background:#fff;margin:4px 0 12px;width:100%;max-width:340px;height:auto;image-rendering:pixelated}
+button{font:inherit;color:var(--ink);background:none;border:2px solid var(--line);padding:9px 16px}
+.safe{border-left:4px solid var(--pink);padding:2px 0 2px 14px;margin-top:6px}
+.more{color:var(--mint)}
+.label{display:block;width:150px;height:auto;margin:30px auto 0}
+</style>
+</head>
+<body>
+<main>
+<img class="logo" src="../logo/autoplugin-rt.png" alt="AutoPlugin Rt:3">
+<h1 data-t="0"></h1>
+<p class="dim" data-t="1"></p>
+<ol>
+<li><h2 data-t="2"></h2><a class="go" href="https://jiten.moe/register" target="_blank" rel="noopener noreferrer" data-t="3"></a></li>
+<li><h2 data-t="4"></h2><p data-t="5"></p><a class="more" href="https://jiten.moe/settings" target="_blank" rel="noopener noreferrer">jiten.moe/settings</a><br><a class="more" href="https://jpdb.io/settings" target="_blank" rel="noopener noreferrer" data-t="12"></a></li>
+<li><h2><label for="key" data-t="6"></label></h2><p class="dim" data-t="7"></p><input id="key" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="done"><p class="bad" id="bad" role="alert" hidden data-t="10"></p></li>
+<li><h2>PS Vita</h2><p data-t="9"></p><canvas id="code" role="img" aria-label="QR"></canvas><button id="clear" hidden data-t="13"></button></li>
+</ol>
+<p class="safe dim" data-t="11"></p>
+<img class="label" src="../logo/spdw-factory-autoplugin-dark.png" alt="SPDW Factory">
+</main>
+<script>
+const S={"en": ["Your key for Vita JP Overlay", "The dictionary needs a personal key. It is free and takes two minutes.", "Create a free account", "Open jiten.moe", "Make the key", "In the settings open Advanced, then API Key, and press Generate API key. Copy it at once: it is shown only once.", "Paste it here", "A code appears below.", "Paste the key", "On the Vita, in AutoPlugin, choose “Read the key with the camera”, point at this code and press ✕.", "This does not look like a key: a jiten.moe one starts with ak_, a jpdb.io one has 32 characters.", "The key stays on this phone: this page sends nothing. It gives access to your account, so do not show the code to others.", "I use jpdb.io", "Clear"], "it": ["La tua chiave per Vita JP Overlay", "Il dizionario vuole una chiave personale. È gratis e bastano due minuti.", "Crea un account gratuito", "Apri jiten.moe", "Crea la chiave", "Nelle impostazioni apri Advanced, poi API Key, e premi Generate API key. Copiala subito: viene mostrata una volta sola.", "Incollala qui", "Sotto compare un codice.", "Incolla la chiave", "Sulla Vita, in AutoPlugin, scegli “Leggi la chiave con la fotocamera”, inquadra questo codice e premi ✕.", "Non sembra una chiave: quella di jiten.moe inizia con ak_, quella di jpdb.io ha 32 caratteri.", "La chiave resta su questo telefono: la pagina non invia niente. Dà accesso al tuo account, quindi non mostrare il codice ad altri.", "Uso jpdb.io", "Cancella"], "es": ["Tu clave para Vita JP Overlay", "El diccionario necesita una clave personal. Es gratis y tardas dos minutos.", "Crea una cuenta gratuita", "Abrir jiten.moe", "Crea la clave", "En los ajustes abre Advanced, luego API Key, y pulsa Generate API key. Cópiala enseguida: solo se muestra una vez.", "Pégala aquí", "Abajo aparece un código.", "Pega la clave", "En la Vita, en AutoPlugin, elige «Leer la clave con la cámara», apunta a este código y pulsa ✕.", "No parece una clave: la de jiten.moe empieza por ak_, la de jpdb.io tiene 32 caracteres.", "La clave se queda en este teléfono: la página no envía nada. Da acceso a tu cuenta, así que no enseñes el código.", "Uso jpdb.io", "Borrar"], "fr": ["Ta clé pour Vita JP Overlay", "Le dictionnaire demande une clé personnelle. C'est gratuit et ça prend deux minutes.", "Crée un compte gratuit", "Ouvrir jiten.moe", "Crée la clé", "Dans les réglages, ouvre Advanced, puis API Key, et appuie sur Generate API key. Copie-la tout de suite : elle n'est montrée qu'une fois.", "Colle-la ici", "Un code apparaît en dessous.", "Colle la clé", "Sur la Vita, dans AutoPlugin, choisis « Lire la clé avec l'appareil photo », vise ce code et appuie sur ✕.", "Cela ne ressemble pas à une clé : celle de jiten.moe commence par ak_, celle de jpdb.io a 32 caractères.", "La clé reste sur ce téléphone : la page n'envoie rien. Elle donne accès à ton compte, ne montre donc pas le code.", "J'utilise jpdb.io", "Effacer"], "de": ["Dein Schlüssel für Vita JP Overlay", "Das Wörterbuch braucht einen persönlichen Schlüssel. Er ist kostenlos und in zwei Minuten fertig.", "Kostenloses Konto anlegen", "jiten.moe öffnen", "Schlüssel erstellen", "Öffne in den Einstellungen Advanced, dann API Key, und tippe auf Generate API key. Gleich kopieren: Er wird nur einmal gezeigt.", "Hier einfügen", "Darunter erscheint ein Code.", "Schlüssel einfügen", "Wähle auf der Vita in AutoPlugin „Schlüssel mit der Kamera lesen“, richte sie auf diesen Code und drücke ✕.", "Das sieht nicht wie ein Schlüssel aus: Der von jiten.moe beginnt mit ak_, der von jpdb.io hat 32 Zeichen.", "Der Schlüssel bleibt auf diesem Telefon: Die Seite sendet nichts. Er gibt Zugang zu deinem Konto, zeige den Code also niemandem.", "Ich nutze jpdb.io", "Löschen"], "pt": ["Sua chave para o Vita JP Overlay", "O dicionário precisa de uma chave pessoal. É grátis e leva dois minutos.", "Crie uma conta gratuita", "Abrir jiten.moe", "Crie a chave", "Nas configurações abra Advanced, depois API Key, e toque em Generate API key. Copie na hora: ela só aparece uma vez.", "Cole aqui", "Um código aparece abaixo.", "Cole a chave", "No Vita, no AutoPlugin, escolha “Ler a chave com a câmera”, aponte para este código e pressione ✕.", "Isto não parece uma chave: a do jiten.moe começa com ak_, a do jpdb.io tem 32 caracteres.", "A chave fica neste telefone: a página não envia nada. Ela dá acesso à sua conta, então não mostre o código.", "Uso o jpdb.io", "Limpar"], "pl": ["Twój klucz do Vita JP Overlay", "Słownik wymaga osobistego klucza. Jest darmowy, zajmie to dwie minuty.", "Załóż darmowe konto", "Otwórz jiten.moe", "Utwórz klucz", "W ustawieniach otwórz Advanced, potem API Key, i naciśnij Generate API key. Skopiuj od razu: pokazuje się tylko raz.", "Wklej go tutaj", "Poniżej pojawi się kod.", "Wklej klucz", "Na Vicie, w AutoPlugin, wybierz „Odczytaj klucz aparatem”, skieruj na ten kod i naciśnij ✕.", "To nie wygląda na klucz: ten z jiten.moe zaczyna się od ak_, ten z jpdb.io ma 32 znaki.", "Klucz zostaje w tym telefonie: strona niczego nie wysyła. Daje dostęp do konta, więc nie pokazuj kodu innym.", "Używam jpdb.io", "Wyczyść"], "ru": ["Ваш ключ для Vita JP Overlay", "Словарю нужен личный ключ. Он бесплатный, это займёт две минуты.", "Создайте бесплатный аккаунт", "Открыть jiten.moe", "Создайте ключ", "В настройках откройте Advanced, затем API Key, и нажмите Generate API key. Скопируйте сразу: он показывается один раз.", "Вставьте его сюда", "Ниже появится код.", "Вставьте ключ", "На Vita в AutoPlugin выберите «Считать ключ камерой», наведите на этот код и нажмите ✕.", "Это не похоже на ключ: у jiten.moe он начинается с ak_, у jpdb.io в нём 32 символа.", "Ключ остаётся на этом телефоне: страница ничего не отправляет. Он даёт доступ к аккаунту, не показывайте код другим.", "Я использую jpdb.io", "Очистить"], "ja": ["Vita JP Overlay用のキー", "辞書には個人用のキーが必要です。無料で、2分ほどで終わります。", "無料アカウントを作成", "jiten.moeを開く", "キーを作成", "設定でAdvanced、API Keyの順に開き、Generate API keyを押します。表示は一度だけなので、すぐにコピーしてください。", "ここに貼り付け", "下にコードが表示されます。", "キーを貼り付け", "VitaのAutoPluginで「カメラでキーを読み取る」を選び、このコードに向けて✕を押します。", "キーではないようです。jiten.moeのキーはak_で始まり、jpdb.ioのキーは32文字です。", "キーはこの電話の中だけにあり、このページは何も送信しません。アカウントに入れるキーなので、コードを人に見せないでください。", "jpdb.ioを使う", "消去"], "ko": ["Vita JP Overlay용 키", "사전을 쓰려면 개인 키가 필요합니다. 무료이며 2분이면 됩니다.", "무료 계정 만들기", "jiten.moe 열기", "키 만들기", "설정에서 Advanced, API Key를 차례로 열고 Generate API key를 누릅니다. 한 번만 보이니 바로 복사하세요.", "여기에 붙여넣기", "아래에 코드가 나타납니다.", "키 붙여넣기", "Vita의 AutoPlugin에서 ‘카메라로 키 읽기’를 고르고 이 코드를 비춘 뒤 ✕를 누릅니다.", "키가 아닌 것 같습니다. jiten.moe 키는 ak_로 시작하고 jpdb.io 키는 32자입니다.", "키는 이 전화에만 남고 이 페이지는 아무것도 보내지 않습니다. 계정에 접근할 수 있는 키이니 코드를 보여주지 마세요.", "jpdb.io를 씁니다", "지우기"], "zh": ["Vita JP Overlay 的密钥", "词典需要一个个人密钥。免费，两分钟即可完成。", "创建免费账号", "打开 jiten.moe", "创建密钥", "在设置中依次打开 Advanced 和 API Key，点 Generate API key。密钥只显示一次，请立即复制。", "粘贴到这里", "下方会出现一个码。", "粘贴密钥", "在 Vita 的 AutoPlugin 中选择“用相机读取密钥”，对准此码并按 ✕。", "这不像密钥：jiten.moe 的以 ak_ 开头，jpdb.io 的有 32 个字符。", "密钥只留在这部手机上，本页不发送任何内容。它可以访问你的账号，请不要让别人看到此码。", "我用 jpdb.io", "清除"]};
+const lang=(navigator.languages||[navigator.language]).map(l=>l.slice(0,2).toLowerCase()).find(l=>S[l])||'en', T=S[lang];
+document.documentElement.lang=lang;
+for(const e of document.querySelectorAll('[data-t]')) e.textContent=T[e.dataset.t];
+document.getElementById('key').placeholder=T[8];
+// QR: bytes, level L, versions 1 to 5, up to 106 letters
+function qr(text){
+  const D=[19,34,55,80,108],E=[7,10,15,20,26],bytes=[...new TextEncoder().encode(text)],v=D.findIndex(d=>bytes.length+2<=d); if(v<0) return null;
+  const n=21+4*v,bits=[]; const put=(x,l)=>{for(let i=l-1;i>=0;i--)bits.push(x>>i&1)};
+  put(4,4);put(bytes.length,8);bytes.forEach(b=>put(b,8));put(0,4); const data=[];
+  for(let i=0;i<bits.length;i+=8)data.push(parseInt(bits.slice(i,i+8).join('').padEnd(8,'0'),2)); data.length=Math.min(data.length,D[v]);
+  for(let f=236;data.length<D[v];f^=253)data.push(f);
+  const X=[],L=[];for(let i=0,x=1;i<255;i++){X[i]=X[i+255]=x;L[x]=i;x<<=1;if(x>255)x^=285} const mul=(a,b)=>a&&b?X[L[a]+L[b]]:0;
+  let g=[1];for(let i=0;i<E[v];i++){const h=Array(g.length+1).fill(0);g.forEach((c,j)=>{h[j]^=c;h[j+1]^=mul(c,X[i])});g=h}
+  let r=Array(E[v]).fill(0);for(const d of data){const f=d^r.shift();r.push(0);r=r.map((c,j)=>c^mul(g[j+1],f))}
+  const all=data.concat(r),M=[...Array(n)].map(()=>Array(n).fill(null)),set=(y,x,b)=>{if(y>=0&&x>=0&&y<n&&x<n)M[y][x]=b?1:0};
+  for(const [a,b] of [[0,0],[0,n-7],[n-7,0]])for(let y=-1;y<8;y++)for(let x=-1;x<8;x++){const d=Math.max(Math.abs(y-3),Math.abs(x-3));set(a+y,b+x,d!=2&&d!=4)}
+  for(let i=8;i<n-8;i++){set(6,i,i%2==0);set(i,6,i%2==0)}
+  if(v)for(let y=-2;y<3;y++)for(let x=-2;x<3;x++)set(n-7+y,n-7+x,Math.max(Math.abs(y),Math.abs(x))!=1);
+  // mask 0 and its fifteen bits
+  const F='111011111000100',spots=[];for(let i=0;i<15;i++){spots.push([i<6?[8,i]:i==6?[8,7]:i==7?[8,8]:i==8?[7,8]:[14-i,8],i<7?[n-1-i,8]:[8,n-15+i]]);for(const [y,x] of spots[i])set(y,x,+F[i])}
+  set(n-8,8,1);
+  let k=0,up=true;for(let c=n-1;c>0;c-=2){if(c==6)c=5;for(let i=0;i<n;i++){const y=up?n-1-i:i;for(const x of [c,c-1])if(M[y][x]===null){const b=(all[k>>3]||0)>>(7-k%8)&1;M[y][x]=b^((y+x)%2==0);k++}}up=!up}
+  return M;
+}
+function good(k){return /^ak_[\w-]{8,90}$/.test(k)||/^[0-9a-f]{32}$/i.test(k)}
+const key=document.getElementById('key'),bad=document.getElementById('bad'),code=document.getElementById('code'),clear=document.getElementById('clear');
+function show(){
+  const k=key.value.trim(),ok=good(k); bad.hidden=ok||!k; clear.hidden=!k; code.style.display=ok?'block':'none'; if(!ok)return;
+  const M=qr(k),s=12,n=M.length+8,c=code.getContext('2d');code.width=code.height=n*s;c.fillStyle='#fff';c.fillRect(0,0,n*s,n*s);c.fillStyle='#000';
+  M.forEach((row,y)=>row.forEach((b,x)=>b&&c.fillRect((x+4)*s,(y+4)*s,s,s)));
+}
+key.addEventListener('input',show);
+clear.addEventListener('click',()=>{key.value='';show();key.focus()});
+</script>
+</body>
+</html>

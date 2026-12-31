@@ -643,6 +643,7 @@ function plugin_action(obj, behind)
 
 	local items, what = {}, {}
 	local function add(text, id) items[#items+1] = text what[#what+1] = id end
+	if plugin_setup(obj) then add(T("RT_SETUP"), "setup") end
 	if plugin_can_switch(obj) then add(T(look == "idle" and "HUB_TURN_ON" or "HUB_TURN_OFF"), "switch") end
 	local games = plugin_games(obj)
 	if #games > 0 then add(T("HUB_OTHER_GAME"), "game") end
@@ -652,6 +653,7 @@ function plugin_action(obj, behind)
 	local n = popup_menu(plugin_title(obj).."  -  "..state_text(look), items, behind)
 	if not n then return false end
 
+	if what[n] == "setup" then plugin_setup(obj)() return false end
 	if what[n] == "switch" then return plugin_switch(obj) end
 	if what[n] == "note" then return note_edit(obj) end
 	if what[n] == "game" then return plugins_installation(obj) end
@@ -899,7 +901,11 @@ function plugin_info(obj, from)
 		local b, changed = boxes[sel], false
 		if buttons.accept and b and not b.fixed then b.want = not b.want end
 		if buttons.released.square then
-			if look == "off" or boxes_changed(boxes) then changed = apply_boxes(obj, boxes) else changed = plugin_action(obj, paint) end
+			if look == "off" or boxes_changed(boxes) then
+				changed = apply_boxes(obj, boxes)
+				-- what it cannot do without comes right after it
+				if changed and look == "off" and plugin_setup(obj) and plugin_look(obj) != "off" and os.message(T("RT_SETUP_NOW",title),1) == 1 then plugin_setup(obj)() end
+			else changed = plugin_action(obj, paint) end
 		end
 		if buttons.released.triangle and note_edit(obj) then rows = make_plugin_rows(obj, screenshot) end
 		if changed then boxes, look, rows, pre = make_boxes(obj), plugin_look(obj), make_plugin_rows(obj, screenshot), plugin_pre(obj) end

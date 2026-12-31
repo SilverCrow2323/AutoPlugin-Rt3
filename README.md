@@ -26,7 +26,7 @@ This is not a list of features: it is a manual. Seven sections, one for the home
 > Tested on a **PS Vita 1000 (OLED), firmware 3.65 Ensō**, with SD2Vita. Other models and firmwares are not confirmed. Before you start, copy `ur0:tai/config.txt` to a PC, and `boot_config.txt` if you have it.
 
 > [!NOTE]
-> The manual follows version **3.6.0**.
+> The manual follows version **3.6.1**.
 
 ## Contents
 

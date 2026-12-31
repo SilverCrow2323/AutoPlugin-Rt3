@@ -2,7 +2,7 @@
 
 **The games on `uma0:` finally start, without swapping memories.** PS Vita games, homebrew, PSP and PS1, all from one app, each with its bubble.
 
-<p align="center"><img src="docs/shots/opening.gif" alt="The opening: a horse dances and the name appears" width="480"></p>
+<p align="center"><img src="docs/shots/opening.gif" alt="The opening: a memory card falls like a meteor and the name appears" width="480"></p>
 
 ## How to use it
 

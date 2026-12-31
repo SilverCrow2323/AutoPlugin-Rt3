@@ -9,6 +9,15 @@ Made and tested on a PS Vita 1000 (OLED), firmware 3.65 Ensō, with SD2Vita. **S
 
 Same app, same Title ID `RTAP00001`: one replaces the other. [User guide](https://github.com/SilverCrow2323/AutoPlugin-Rt3/blob/master/docs/GUIDE.md) · [Guida in italiano](https://github.com/SilverCrow2323/AutoPlugin-Rt3/blob/master/docs/GUIDA.it.md)
 
+## New in 3.6.1
+
+- Vita JP Overlay has its own page, right after it is installed, or from its card: Square > Set up. A QR code opens a page on the phone with the steps for the free key of jiten.moe, or jpdb.io. Pasted there, the key becomes another code: the camera of the console reads it and writes it in config.ini. It can also be typed.
+- In the same page: the dictionary, the buttons for the overlay and the subtitles, when the screen is read.
+- The key stays on the phone and on the console: the page sends nothing, and the app never shows it whole.
+- 50 plugins without a README, or with one of a single line, have an explanation by SPDW Factory, marked as not the original. Another 25 have their README linked.
+- UMAO! 1.1 in the catalogue: a new icon, a memory card that falls like a meteor.
+- New guides and pictures come faster: only in the language in use, and what has already come is not asked for again.
+
 ## New in 3.6.0
 
 - The catalogue updates by itself. At every start, with the Wi-Fi on, the app reads one small JSON file and adds what is new: plugins, apps, PSP plugins, groups, conflicts, descriptions in eleven languages, guides and pictures. A new version of the app is no longer needed for it. What has come stays, also without a connection.

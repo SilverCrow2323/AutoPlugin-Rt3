@@ -1,6 +1,6 @@
 {
 "format":1,
-"rev":4,
+"rev":5,
 "plugins":[
 {"n":3,"k":"INSTALLP_DESC_LCDSPACE","after":"INSTALLP_DESC_VOLLIGHTBAR_DS4","r":{"KEY":"INSTALLP_DESC_LCDSPACE","cat":"SCREEN","crc":2234784475,"desc":"@@INSTALLP_DESC_LCDSPACE","id":"LCDCOLOUR.png","link":"https://raw.githubusercontent.com/psv-plugins-archive/lcd-colour-crunch/HEAD/README.md","name":"LCD Colour Space Changer by cuevavirus","path":"pspemu-colour-crunch.skprx","repo":"psv-plugins-archive/lcd-colour-crunch","section":"KERNEL","upd":"2020-11-05","v":"v1.2.0","version":"0002"}},
 {"n":3,"k":"INSTALLP_DESC_RESAVEDATA","after":"INSTALLP_DESC_FDFIX","r":{"KEY":"INSTALLP_DESC_RESAVEDATA","cat":"GAMES","crc":3456740161,"date":"2021-04-20","desc":"@@INSTALLP_DESC_RESAVEDATA","id":"RESAVEDATA.png","link":"https://raw.githubusercontent.com/Princess-of-Sleeping/reSavedata/HEAD/README.md","name":"reSavedata by Princess of Sleeping","path":"resavedata.skprx","repo":"Princess-of-Sleeping/reSavedata","section":"KERNEL","v":"v1.0","version":"0002"}},
@@ -17,6 +17,7 @@
 {"n":3,"k":"INSTALLP_DESC_SYSDUALTOUCH","after":"INSTALLP_DESC_VMASSS","r":{"KEY":"INSTALLP_DESC_SYSDUALTOUCH","cat":"CONTROLS","date":"2020-10-22","desc":"@@INSTALLP_DESC_SYSDUALTOUCH","link":"https://raw.githubusercontent.com/psv-plugins-archive/Vita-SysDualTouch/HEAD/README.md","name":"Vita-SysDualTouch by Voxel9","path":"SysDualTouch.skprx","path_url":"https://store.brewology.com/dl/23923/SysDualTouch.skprx","repo":"psv-plugins-archive/Vita-SysDualTouch","section":"KERNEL","v":"v0.1","version":"0001"}},
 {"n":3,"k":"INSTALLP_DESC_NOPSMWHITELIST","after":"INSTALLP_DESC_TRIGGERREMAP","r":{"KEY":"INSTALLP_DESC_NOPSMWHITELIST","cat":"SYSTEM","desc":"@@INSTALLP_DESC_NOPSMWHITELIST","hw":"PlayStation TV","link":"https://raw.githubusercontent.com/psv-plugins-archive/nopsmwhitelist/HEAD/README.md","name":"NoPsmWhitelist by SilicaAndPina","path":"noPsmWhitelist.skprx","path_url":"https://store.brewology.com/dl/22518/noPsmWhitelist.skprx","repo":"psv-plugins-archive/nopsmwhitelist","section":"KERNEL","upd":"2019-12-20","v":"v1.0","version":"0001"}},
 {"n":3,"k":"INSTALLP_DESC_NOPSLOCK","after":"INSTALLP_DESC_DYNCLOCKVITA","r":{"KEY":"INSTALLP_DESC_NOPSLOCK","cat":"GAMES","desc":"@@INSTALLP_DESC_NOPSLOCK","link":"https://raw.githubusercontent.com/psv-plugins-archive/nopslock/HEAD/README.md","name":"noPsLock by SilicaAndPina","path":"noPsLock.suprx","path_url":"https://store.brewology.com/dl/22033/noPsLock.suprx","repo":"psv-plugins-archive/nopslock","section":"?","upd":"2018-08-04","v":"v1.0","version":"0001"}},
+{"n":5,"k":"INSTALLP_DESC_VITAJPOVERLAY","after":"INSTALLP_DESC_TWEAKSREBORN","r":{"KEY":"INSTALLP_DESC_VITAJPOVERLAY","archive":"VitaJPOverlay-0.7.zip","archive_dirs":["","ur0/tai/","ur0/data/VitaJPOverlay/"],"archive_url":"https://github.com/Dartv/vita-jp-overlay/releases/download/v0.7/VitaJPOverlay-0.7.zip","cat":"GAMES","date":"2026-10-12","desc":"@@INSTALLP_DESC_VITAJPOVERLAY","extra":[{"file":"vitajpoverlay.rco","to":"ur0:data/VitaJPOverlay/"},{"file":"config.ini","keep":true,"to":"ux0:data/VitaJPOverlay/"}],"link":"https://raw.githubusercontent.com/Dartv/vita-jp-overlay/HEAD/README.md","name":"Vita JP Overlay by Dartv","path":"VitaJPOverlay_Kernel.skprx","path2":"VitaJPOverlay_Shell.suprx","section":"KERNEL","section2":"main","setup":"jp","v":"v0.7","version":"0001"}},
 {"n":3,"k":"INSTALLP_DESC_MAKEPSMGREATAGAIN","after":"INSTALLP_DESC_VBSOUND","r":{"KEY":"INSTALLP_DESC_MAKEPSMGREATAGAIN","also":"GAMES","cat":"ESSENTIAL","desc":"@@INSTALLP_DESC_MAKEPSMGREATAGAIN","link":"https://raw.githubusercontent.com/psv-plugins-archive/makepsmgreatagain/HEAD/README.md","name":"MakePsmGreatAgain by Li","old":true,"path":"MakePsmGreatAgain.suprx","path2":"MakePsmGreatAgain.suprx","replaces":["restorepsmdev.suprx"],"repo":"psv-plugins-archive/makepsmgreatagain","section":"PCSI00007","section2":"PCSI00009","upd":"2020-04-18","v":"v1.5","version":"0001"}},
 {"n":3,"k":"INSTALLP_DESC_PSMPATCH","after":"INSTALLP_DESC_MAKEPSMGREATAGAIN","r":{"KEY":"INSTALLP_DESC_PSMPATCH","cat":"GAMES","clash":["FuckPSSE.suprx"],"desc":"@@INSTALLP_DESC_PSMPATCH","link":"https://raw.githubusercontent.com/psv-plugins-archive/psmpatch/HEAD/README.md","name":"PSMPatch by Li","old":true,"path":"PSMPatch.suprx","repo":"psv-plugins-archive/psmpatch","section":"ALL","upd":"2018-12-12","v":"v1.1","version":"0001"}},
 {"n":3,"k":"INSTALLP_DESC_LOLICON","after":"INSTALLP_DESC_PSMPATCH","r":{"KEY":"INSTALLP_DESC_LOLICON","cat":"PERF","clash":["derinclocks.skprx","lolita444.skprx","lolita500.skprx"],"date":"2018-08-26","desc":"@@INSTALLP_DESC_LOLICON","link":"https://raw.githubusercontent.com/dots-tb/LOLIcon/HEAD/README.md","name":"LOLIcon by dots-tb","old":true,"path":"LOLIcon.skprx","repo":"dots-tb/LOLIcon","section":"KERNEL","v":"v1.0.1.1","version":"0001"}},
@@ -31,6 +32,7 @@
 "psp":[],
 "apps":[
 {"n":4,"k":"LUMIVITA1|LumiVita","after":"LUMIVITA2|LumiVita UI","r":{"author":"Shimakaze909","cat":"PLUGIN","desc":"RT_APP_X_LUMIVITA","fixed":true,"id":"LUMIVITA1","name":"LumiVita","plugs":["lumivita.skprx"],"repo":"Shimakaze909/lumivita","url":"https://github.com/Shimakaze909/lumivita/releases/download/v1/LumiVita.vpk","v":"v1"}},
+{"n":5,"k":"SPDWUMA01|UMAO!","after":"VTIN00001|VitaTuner Installer","r":{"author":"sirpips [SPDW Factory Lab]","cat":"TOOL","date":"2027-01-01","desc":"RT_APP_UMAO","fixed":true,"id":"SPDWUMA01","name":"UMAO!","plugs":["umabridge.skprx"],"repo":"SilverCrow2323/AutoPlugin-Rt3","url":"https://github.com/SilverCrow2323/AutoPlugin-Rt3/releases/download/umao-v1.1/UMAO.vpk","v":"v1.1"}},
 {"n":2,"k":"BBLX00000|Bubblix Manager","after":"EMU4VPLUS|Emu4Vita++","r":{"author":"theheroGAC","cat":"TOOL","desc":"RT_APP_X_BUBBLIXMANAGER","id":"BBLX00000","latest":"BubblixManager.vpk","name":"Bubblix Manager","needs":["libshacccg.suprx","app:PSPEMUCFW"],"repo":"theheroGAC/Bubblix-Manager","url":"https://github.com/theheroGAC/Bubblix-Manager/releases/download/1.03/BubblixManager.vpk"}}
 ],
 "gone":[],
@@ -587,9 +589,13 @@
 "guides/SPANISH/uclockvita.md":{"n":3,"size":620},
 "guides/SPANISH/usbdisable.md":{"n":3,"size":518},
 "guides/SPANISH/wdnf.md":{"n":3,"size":439},
-"guides/SPANISH/wdnr.md":{"n":3,"size":428}
+"guides/SPANISH/wdnr.md":{"n":3,"size":428},
+"imgs/apps/SPDWUMA01.png":{"n":5,"size":5501},
+"news/images/umao.png":{"n":5,"size":13938}
 },
 "news":[
+{"id":"3.6.1","date":"2027-01-01","rev":1,"icon":"news/images/app.png","kind":"APP"},
+{"id":"umao-1.1","date":"2027-01-01","rev":1,"icon":"news/images/umao.png","kind":"APP"},
 {"id":"3.6.0","date":"2026-12-31","rev":1,"icon":"news/images/app.png","kind":"APP"},
 {"id":"plugin-guides","date":"2026-12-31","rev":1,"icon":"news/images/app.png","kind":"FEATURE"},
 {"id":"3.5.1","date":"2026-12-31","rev":1,"icon":"news/images/app.png","kind":"APP"},

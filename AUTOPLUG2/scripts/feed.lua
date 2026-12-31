@@ -120,11 +120,18 @@ local function asset_ok(path, lang)
 	if folder then return folder == lang or folder == "ENGLISH_US" end
 	return path:match("^imgs/apps/[^/]+%.png$") != nil or path:match("^news/images/[^/]+%.png$") != nil
 end
+local function got_put(had)
+	local out = {}
+	for path, n in pairs(had) do out[#out+1] = path.."|"..n end
+	put(GOT,table.concat(out,"\n").."\n")
+end
 local function assets_fetch(feed)
-	local lang, had, some = __LANG or ini.read("ux0:data/AUTOPLUGRT/config.ini","LANGUAGE","lang","ENGLISH_US"), {}, false
+	local lang, had, some = __LANG or ini.read("ux0:data/AUTOPLUGRT/config.ini","LANGUAGE","lang","ENGLISH_US"), {}, 0
 	for path, n in (whole(GOT) or ""):gmatch("([^|\n]+)|(%d+)") do had[path] = tonumber(n) end
 	for path, it in pairs(feed.assets) do
-		if type(it) == "table" and (tonumber(it.n) or 0) > CATALOG_REV and had[path] != it.n and asset_ok(path,lang) then
+		if type(it) == "table" and (tonumber(it.n) or 0) > CATALOG_REV and had[path] != it.n and asset_ok(path,lang)
+			-- the English one only where there is none in the language of the app
+			and not (lang != "ENGLISH_US" and path:find("guides/ENGLISH_US/",1,true) == 1 and feed.assets["guides/"..lang.."/"..path:match("[^/]+$")]) then
 			local dir, name = path:match("^(.*/)([^/]+)$")
 			files.delete(FEED_DIR..name)
 			local res = http.download(string.format("https://raw.githubusercontent.com/%s/%s/master/%s/%s",APP_REPO,APP_PROJECT,APP_FOLDER,path),FEED_DIR..name)
@@ -133,15 +140,14 @@ local function assets_fetch(feed)
 				files.mkdir(dir)
 				files.delete(path)
 				files.move(FEED_DIR..name,dir)
-				had[path], some = it.n, true
+				had[path], some = it.n, some+1
+				-- many at once: what is here is not asked for again if the app is closed halfway
+				if some % 10 == 0 then got_put(had) end
 			end
 			files.delete(FEED_DIR..name)
 		end
 	end
-	if not some then return end
-	local out = {}
-	for path, n in pairs(had) do out[#out+1] = path.."|"..n end
-	put(GOT,table.concat(out,"\n").."\n")
+	if some > 0 then got_put(had) end
 end
 
 -- Asks for the list. The feed and true when it is another one, the feed and false when it is the same;

@@ -79,8 +79,8 @@ static void icon(const Item *it, float x, float y, float s) {
   const char *t = type_name(it->type); int z = s / 6; text(x + (s - tw(z, t)) / 2, y + s / 2 + z / 3, z, TYPE_COLOR[it->type], t);
 }
 
-/* ---- the pictures of the program: the title and the horse */
-enum { O_TITLE, O_HORSE, O_BACK, O_ICONS, O_PADS, OWN };
+/* ---- the pictures of the program: the title and the meteor */
+enum { O_TITLE, O_METEOR, O_BACK, O_ICONS, O_PADS, OWN };
 static struct { Tex *t; int w, h; } own[OWN];
 enum { IC_START, IC_VITA, IC_OPTIONS, IC_MEMORY, IC_LANGUAGE, IC_NETWORK, IC_GAMES, IC_REFRESH, IC_SEARCH, IC_WARNING, IC_SIZE, IC_FONT, IC_MUSIC, IC_CHECK, IC_BOX, IC_USB, IC_IMAGE, IC_PLUS, IC_BLUETOOTH, IC_SORT, IC_EXIT, IC_LOG, IC_SYSTEM };
 static void small(int i, float x, float y) { if (own[O_ICONS].t) gfx_part(own[O_ICONS].t, i * 28, 0, 28, 28, x, y, 28, 28, ~0u); }
@@ -217,7 +217,7 @@ static void marks(const Item *it, float x, float y) { /* on its picture: bubble,
 }
 static void draw_main(void) {
   char b[128]; float x; read_now = 0; tick++; ground();
-  gfx_rect(0, 0, 960, 44, PANEL); gfx_rect(0, 44, 960, 2, EDGE); frame(8, 3, 206, 38, LIT, EDGE); if (own[O_HORSE].t) gfx_draw(own[O_HORSE].t, 14, 2, 40, 40, ~0u); name(62, 32, 25);
+  gfx_rect(0, 0, 960, 44, PANEL); gfx_rect(0, 44, 960, 2, EDGE); frame(8, 3, 206, 38, LIT, EDGE); if (own[O_METEOR].t) gfx_draw(own[O_METEOR].t, 14, 2, 40, 40, ~0u); name(62, 32, 25);
   int on = plat_bridge(); toggle(948, 10, on); x = 948 - tw(16, on ? "ON" : "OFF") - 34 - 12 - tw(19, "Plugin"); text(x, 22 + Z(19) * .36f, 19, on ? WHITE : SOFT, "Plugin");
   snprintf(b, sizeof b, L("%d su uma0", "%d on uma0"), nitems); text_fit(232, 22 + Z(19) * .36f, 19, CYAN, b, x - 250);
   /* tabs, L and R at the ends */
@@ -311,7 +311,7 @@ static void check_page(Item *it) {
   item_refresh(it); plat_busy(1); int v = game_check(it, &c); plat_busy(0); snprintf(m, sizeof m, "%08X", (unsigned)c.mount);
 #define YN(x) ((x) > 0 ? L("sì", "yes") : (x) == 0 ? "no" : "-")
   unsigned vc; const char *t = verdict(v, &vc); look_forget();
-  int n = snprintf(b, sizeof b, "%s\n\n%s   UMAO! 1.0\neboot %08X, %s %08X, mount %s, sce_pfs %s\n", t, it->id, (unsigned)c.raw, L("aperto", "opened"), (unsigned)c.head, m, YN(c.pfs));
+  int n = snprintf(b, sizeof b, "%s\n\n%s   UMAO! 1.1\neboot %08X, %s %08X, mount %s, sce_pfs %s\n", t, it->id, (unsigned)c.raw, L("aperto", "opened"), (unsigned)c.head, m, YN(c.pfs));
   n += snprintf(b + n, sizeof b - n, L("bolla uguale: eboot %s, sce_pfs %s, param %s\n", "same bubble: eboot %s, sce_pfs %s, param %s\n"), YN(c.same_eboot), YN(c.same_pfs), YN(c.same_sfo));
   n += snprintf(b + n, sizeof b - n, L("licenza su ux0 %s, nel gioco %s, uguali %s\n", "licence on ux0 %s, in the game %s, same %s\n"), YN(c.licence), YN(c.work), YN(c.same_licence));
   snprintf(b + n, sizeof b - n, "patch %s%s%s, rePatch %s%s%s", c.patch & 1 ? "ux0 " : "", c.patch & 2 ? "uma0" : "", c.patch ? "" : "no", c.repatch & 1 ? "ux0 " : "", c.repatch & 2 ? "uma0" : "", c.repatch ? "" : "no");
@@ -326,7 +326,7 @@ static Item *by_id(const char *id) { for (int i = 0; i < nitems; i++) if (items[
 /* everything that is needed to understand, on one page: to be photographed */
 static void diagnosis(void) {
   char id[12], log[700], b[1700], p[80]; int64_t a = 0, z = 0; int w = setup_what(id, log, sizeof log);
-  int n = snprintf(b, sizeof b, L("UMAO! 1.0   plugin %s, %s, %s\n%s%s%s\n", "UMAO! 1.0   plugin %s, %s, %s\n%s%s%s\n"), plat_bridge() ? L("acceso", "on") : L("spento", "off"), setup_alive() ? L("ha scritto", "it wrote") : L("non ha scritto", "it wrote nothing"), setup_installed() ? L("permanente", "for good") : setup_old() ? L("vecchio in ur0:tai", "old one in ur0:tai") : L("non permanente", "not for good"), id, id[0] ? ": " : "", what_text(w));
+  int n = snprintf(b, sizeof b, L("UMAO! 1.1   plugin %s, %s, %s\n%s%s%s\n", "UMAO! 1.1   plugin %s, %s, %s\n%s%s%s\n"), plat_bridge() ? L("acceso", "on") : L("spento", "off"), setup_alive() ? L("ha scritto", "it wrote") : L("non ha scritto", "it wrote nothing"), setup_installed() ? L("permanente", "for good") : setup_old() ? L("vecchio in ur0:tai", "old one in ur0:tai") : L("non permanente", "not for good"), id, id[0] ? ": " : "", what_text(w));
   if (id[0]) {
     snprintf(p, sizeof p, "ux0:app/%s/umadiver.txt", id); int m = io_stat(p, 0) == 1; snprintf(p, sizeof p, "ux0:app/%s/eboot.bin", id); io_stat(p, &a); snprintf(p, sizeof p, "uma0:app/%s/eboot.bin", id); io_stat(p, &z);
     snprintf(p, sizeof p, "uma0:app/%s/sce_pfs", id); n += snprintf(b + n, sizeof b - n, L("segno %s, eboot ux0 %lld, uma0 %lld, sce_pfs %s\n", "mark %s, eboot ux0 %lld, uma0 %lld, sce_pfs %s\n"), m ? L("sì", "yes") : "no", (long long)a, (long long)z, io_stat(p, 0) ? L("sì", "yes") : "no");
@@ -432,7 +432,7 @@ static void actions(Item *it) {
 }
 static void rescan(void) {
   gfx_begin(); gfx_end(); scan_begin(); unsigned t = plat_now(); char b[64];
-  while (scan_step()) if (plat_now() - t > 50) { t = plat_now(); gfx_begin(); ground(); if (own[O_HORSE].t) gfx_draw(own[O_HORSE].t, 400, 110, 160, 160, ~0u); name(36, 320, 40); snprintf(b, sizeof b, L("Leggo uma0: %d di %d", "Reading uma0: %d of %d"), scan_done, scan_total); text(36, 380, 22, WHITE, b); gfx_rect(36, 400, 888, 8, PANEL); gfx_rect(36, 400, scan_total ? 888.f * scan_done / scan_total : 0, 8, CYAN); gfx_end(); }
+  while (scan_step()) if (plat_now() - t > 50) { t = plat_now(); gfx_begin(); ground(); if (own[O_METEOR].t) gfx_draw(own[O_METEOR].t, 400, 110, 160, 160, ~0u); name(36, 320, 40); snprintf(b, sizeof b, L("Leggo uma0: %d di %d", "Reading uma0: %d of %d"), scan_done, scan_total); text(36, 380, 22, WHITE, b); gfx_rect(36, 400, 888, 8, PANEL); gfx_rect(36, 400, scan_total ? 888.f * scan_done / scan_total : 0, 8, CYAN); gfx_end(); }
   look_forget(); recall(0); rebuild(0);
 }
 /* ---- the menu: a page, in sections, with what is chosen on the right */
@@ -461,7 +461,7 @@ static int menu(void) { /* 1 to leave */
       small(M[i].ic, 32, y + rh / 2 - 15); text(76, y + rh / 2 - 1 + Z(22) * .36f, 22, WHITE, n[i]);
       if (i == M_PLUGIN) toggle(922, y + rh / 2 - 13, on); else if (v[i][0]) { int w = tw(20, v[i]), can = i == M_WAY || i == M_SORT || i == M_FONT || i == M_SIZE || i == M_LANG, most = 900 - 90 - tw(22, n[i]); if (w > most) w = most; float vx = 922 - w - (can ? 22 : 0); text_fit(vx, y + rh / 2 - 1 + Z(20) * .36f, 20, i == cur ? WHITE : CYAN, v[i], w + 1); if (can) { text(vx - 20, y + rh / 2 - 1 + Z(20) * .36f, 20, i == cur ? CYAN : EDGE, "<"); text(922 - 13, y + rh / 2 - 1 + Z(20) * .36f, 20, i == cur ? CYAN : EDGE, ">"); } }
     }
-    gfx_rect(0, 0, 960, 46, BG); head(IC_OPTIONS, "Menu"); if (own[O_HORSE].t) gfx_draw(own[O_HORSE].t, 756, 2, 40, 40, ~0u); name(804, 32, 25);
+    gfx_rect(0, 0, 960, 46, BG); head(IC_OPTIONS, "Menu"); if (own[O_METEOR].t) gfx_draw(own[O_METEOR].t, 756, 2, 40, 40, ~0u); name(804, 32, 25);
     gfx_rect(0, 440, 960, 104, BG); if (own[O_BACK].t) gfx_part(own[O_BACK].t, 0, 440, 960, 104, 0, 440, 960, 104, ~0u); frame(14, 444, 922, 56, PANEL, EDGE); wrap_most = 2; int one = tw(19, d[cur]) <= 880; wrap(34, one ? 472 - Z(19) * .62f - 3 : 445, one ? 19 : 17, WHITE, d[cur], 890, 1); wrap_most = 0;
     if (total > room) { gfx_rect(948, y0, 4, room, EDGE); gfx_rect(948, y0 + room * at / total, 4, room * room / total, CYAN); }
     Key k[] = {{PAD_X, L("Scegli", "Choose"), 0}, {PAD_O, L("Indietro", "Back"), 0}}; keys_bar(k, 2); gfx_end();
@@ -486,18 +486,18 @@ static int menu(void) { /* 1 to leave */
       case M_SEARCH: if (plat_keyboard(L("Titolo o codice", "Title or ID"), find, sizeof find)) rebuild(0); return 0;
       case M_SCAN: rescan(); return 0;
       case M_DIAG: diagnosis(); break;
-      case M_ABOUT: tell("UMAO! 1.0", L("SPDW Factory\nPlugin e bolle: idea del reindirizzamento da app0stream di shoui520, preparazione delle bolle da VitaShell di TheFloW, avvio PSP e PS1 con AdrBubbleBooter di LMAN. Caratteri Rubik, Exo 2 e JetBrains Mono.\nQuesta app non elimina nessun file.", "SPDW Factory\nPlugin and bubbles: the idea of redirecting comes from app0stream by shoui520, the preparation of bubbles from VitaShell by TheFloW, PSP and PS1 start with AdrBubbleBooter by LMAN. Fonts Rubik, Exo 2 and JetBrains Mono.\nThis app does not delete any file.")); break;
+      case M_ABOUT: tell("UMAO! 1.1", L("SPDW Factory\nPlugin e bolle: idea del reindirizzamento da app0stream di shoui520, preparazione delle bolle da VitaShell di TheFloW, avvio PSP e PS1 con AdrBubbleBooter di LMAN. Caratteri Rubik, Exo 2 e JetBrains Mono.\nQuesta app non elimina nessun file.", "SPDW Factory\nPlugin and bubbles: the idea of redirecting comes from app0stream by shoui520, the preparation of bubbles from VitaShell by TheFloW, PSP and PS1 start with AdrBubbleBooter by LMAN. Fonts Rubik, Exo 2 and JetBrains Mono.\nThis app does not delete any file.")); break;
       case M_EXIT: return 1;
     }
   }
 }
-/* ---- the opening: the horse dances, the name comes, "O!" is stamped on it. Any button goes on */
+/* ---- the opening: the card falls, the name comes, "0!" is stamped on it. Any button goes on */
 static float ease(float v) { v = v < 0 ? 0 : v > 1 ? 1 : v; return v * v * (3 - 2 * v); }
 static float spring(float v) { if (v <= 0) return 0; if (v >= 1) return 1; float u = v - 1; return 1 + 2.7f * u * u * u + 1.7f * u * u; } /* a little too far, then back */
 static void opening(void) {
-  static const char *const files[] = {"app0:/dance.png", "app0:/uma.png", "app0:/o.png", "app0:/wing.png"}; static const unsigned bars[] = {CYAN, MAGENTA, ACCENT, VIOLET};
-  struct { Tex *t; int w, h; } p[4]; int ok = 1, x, y; memset(p, 0, sizeof p);
-  for (int i = 0; i < 4; i++) { int n; unsigned char *f = io_load(files[i], 1 << 20, &n), *d = f ? img_load(f, n, &p[i].w, &p[i].h) : 0; free(f); if (d) p[i].t = gfx_tex(d, p[i].w, p[i].h); free(d); ok &= p[i].t != 0; }
+  static const char *const files[] = {"app0:/fall.png", "app0:/uma.png", "app0:/o.png"}; static const unsigned bars[] = {CYAN, MAGENTA, ACCENT, VIOLET};
+  struct { Tex *t; int w, h; } p[3]; int ok = 1, x, y; memset(p, 0, sizeof p);
+  for (int i = 0; i < 3; i++) { int n; unsigned char *f = io_load(files[i], 1 << 20, &n), *d = f ? img_load(f, n, &p[i].w, &p[i].h) : 0; free(f); if (d) p[i].t = gfx_tex(d, p[i].w, p[i].h); free(d); ok &= p[i].t != 0; }
   unsigned from = plat_now(); const float END = 5600; const int STAMP = 1750;
   while (ok) {
     float t = plat_now() - from, in = ease(t / 350), out = ease((END - t) / 350), a = in * out; if (t >= END) break;
@@ -505,21 +505,20 @@ static void opening(void) {
     gfx_begin(); ground();
     for (int i = 0; i < 24; i++) { float k = (float)(((i * 7919 + (int)t / 134 * 104729) >> 3) % 100) / 100, h = 26 + 118 * k * (1 - beat / 900.f); gfx_rect(i * 40 + 6, 366 - h, 28, h, glass(bars[i % 4], .16f * a)); }
     gfx_rect(0, 366, 960, 2, glass(CYAN, a)); gfx_rect(0, 368, 960, 138, glass(PANEL, .75f * a));
-    if (hit > 0) { float k = spring(hit / 420), w = 250 * k, up = 6 * (1 - ease((beat < 267 ? beat : 534 - beat) / 267.f)); gfx_draw(p[3].t, 590 - w / 2, 180 - w / 2 - up + shake, w, w, glass(~0u, a)); } /* behind it, like a wing */
-    int n = (int)(t / 1068 * 16) % 16, z = p[0].w / 8; float grow = 340 * (.9f + .1f * in); gfx_part(p[0].t, n % 8 * z, n / 8 * z, z, z, 480 - grow / 2 + shake, 378 - grow, grow, grow, glass(~0u, a));
+    int n = (int)(t / 1068 * 16) % 16, z = p[0].w / 8; float grow = 340 * (.9f + .1f * in); float far = (1 - ease(t / 1500)) * 620; gfx_part(p[0].t, n % 8 * z, n / 8 * z, z, z, 480 - grow / 2 + shake + far, 372 - grow - far * .84f, grow, grow, glass(~0u, a)); /* from the top on the right */
     float k = .8f, wu = p[1].w * k, wo = p[2].w * k, X = 480 - (wu + wo - 54) / 2; /* the letters, one after the other */
     float hu = p[1].h / 3;
     for (int i = 0; i < 3; i++) { float u = (t - 500 - i * 230) / 380; if (u > 0) gfx_part(p[1].t, 0, i * hu, p[1].w, hu, X + shake, 368 + (1 - spring(u)) * 120, wu, hu * k, glass(~0u, ease(u * 2) * a)); }
     if (hit > -170) { float u = ease((hit + 170) / 170), s = k * (3.4f - 2.4f * u), cx = X + wu - 54 + wo / 2, cy = 368 + p[2].h * k / 2; if (hit > 0 && hit < 200) s = k * (1 + .1f * (1 - hit / 200)); /* from near the eyes down to the page */
       gfx_draw(p[2].t, cx - p[2].w * s / 2 + shake, cy - p[2].h * s / 2, p[2].w * s, p[2].h * s, glass(~0u, u * a)); }
     if (hit > 0 && hit < 420) { float u = hit / 420, r = 60 + 420 * ease(u), cx = X + wu - 54 + wo / 2; unsigned c = glass(ACCENT, (1 - u) * a); for (int i = -1; i < 2; i += 2) { gfx_rect(cx + i * r - 2, 443 - r / 6, 4, r / 3, c); gfx_rect(cx - r, 443 + i * r / 6, r * 2, 3, c); } gfx_rect(0, 0, 960, 544, glass(~0u, .28f * (1 - u * 2.4f))); }
-    { static const char sub[] = "Dancing in the uma0!"; char b[40]; int m = (int)((t - 2350) / 42), all = sizeof sub - 1; if (m > all) m = all; if (m > 0) { memcpy(b, sub, m); b[m] = 0; float w = tw(26, sub), sx = 480 - w / 2; text(sx, 534, 26, glass(CYAN, a), b); if ((int)t / 200 % 2 && m < all) gfx_rect(sx + tw(26, b) + 3, 514, 10, 22, glass(CYAN, a)); } }
+    { static const char sub[] = "Launcher"; char b[40]; int m = (int)((t - 2350) / 42), all = sizeof sub - 1; if (m > all) m = all; if (m > 0) { memcpy(b, sub, m); b[m] = 0; float w = tw(26, sub), sx = 480 - w / 2; text(sx, 534, 26, glass(CYAN, a), b); if ((int)t / 200 % 2 && m < all) gfx_rect(sx + tw(26, b) + 3, 514, 10, 22, glass(CYAN, a)); } }
     gfx_end(); if (plat_input(&x, &y)) break;
   }
-  for (int i = 0; i < 4; i++) if (p[i].t) gfx_tex_free(p[i].t);
+  for (int i = 0; i < 3; i++) if (p[i].t) gfx_tex_free(p[i].t);
 }
 int ui_run(void) {
-  own_load(O_TITLE, "app0:/title.png"); own_load(O_HORSE, "app0:/horse.png"); own_load(O_BACK, "app0:/back.png"); own_load(O_ICONS, "app0:/icons.png"); own_load(O_PADS, "app0:/pads.png"); recall(1); if (!font_set(FONTS[font_now])) font_now = 0; opening(); rescan(); after_a_game(); int tx, ty;
+  own_load(O_TITLE, "app0:/title.png"); own_load(O_METEOR, "app0:/meteor.png"); own_load(O_BACK, "app0:/back.png"); own_load(O_ICONS, "app0:/icons.png"); own_load(O_PADS, "app0:/pads.png"); recall(1); if (!font_set(FONTS[font_now])) font_now = 0; opening(); rescan(); after_a_game(); int tx, ty;
   for (;;) {
     gfx_begin(); draw_main(); gfx_end(); int k = plat_input(&tx, &ty), old = tab; if (!k) { look_later(); continue; }
     if (k & P_START) { if (menu()) return 0; continue; }

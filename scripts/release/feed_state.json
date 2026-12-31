@@ -199,8 +199,8 @@
 "3666384f1db2171f"
 ],
 "SPDWUMA01|UMAO!": [
-1,
-"567c356b75686e8b"
+5,
+"2772894f212d5896"
 ],
 "SVK000001|Save Keeper": [
 1,
@@ -3917,8 +3917,8 @@
 "f306dd0e520ba91c"
 ],
 "imgs/apps/SPDWUMA01.png": [
-1,
-"e193bc8aa1c3e949"
+5,
+"16f2d8dece842c7a"
 ],
 "imgs/apps/SVK000001.png": [
 1,
@@ -4101,8 +4101,8 @@
 "a68346fd726d8fcf"
 ],
 "news/images/umao.png": [
-1,
-"314fe364d2dfd51b"
+5,
+"a52d2051d828edad"
 ],
 "news/images/zeppelin.png": [
 1,
@@ -6497,8 +6497,8 @@
 "2d67f64b476766a4"
 ],
 "INSTALLP_DESC_VITAJPOVERLAY": [
-1,
-"0b2c6595c6cc0dfe"
+5,
+"2b21908c911f00df"
 ],
 "INSTALLP_DESC_VITAKEYBOARD": [
 1,
@@ -9124,5 +9124,5 @@
 ]
 }
 },
-"rev": 4
+"rev": 5
 }

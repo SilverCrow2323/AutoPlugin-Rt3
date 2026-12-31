@@ -1085,7 +1085,7 @@ class Look(Base):
         self.assertEqual(v.g.news_list()[1].id,'new-one'); self.assertEqual(v.lua.eval('INI["NEWS/new-one"]'),'1'); v.play('news_poll()',[''])
         v=self.app(); v.g.news_fetch('../../x|2027-01-02|1|a|APP\nlost|2027-01-02|1|a|APP\n'); self.assertNotIn('lost',[n.id for n in v.g.news_list().values()])  # a text that cannot be had: the list stays as it was
     def test_first_start(self):
-        v=self.app(); APP=v.g.APP_RELEASE; v.first=True; self.assertEqual(v.start(['','accept','','cancel']+['']*20+['cancel']+['']*12+['']),'open'); self.assertEqual(v.lua.eval('INI["LOOK/lab"]'),'0'); self.assertEqual(v.lua.eval('INI["NEWS/'+APP+'"]'),'1')
+        v=self.app(); APP=v.g.APP_RELEASE; v.first=True; self.assertEqual(v.start(['','accept','','cancel']+['']*20+['cancel']+['']*12+['']),'open'); self.assertEqual(v.lua.eval('INI["LOOK/lab"]'),'0'); self.assertEqual(v.lua.eval('INI["NEWS/'+v.g.news_list()[1].id+'"]'),'1')
         v=self.app(BASE+'*NPXS10015\nur0:tai/rtexplorer.suprx\n',files=['ur0:tai/rtexplorer.suprx']); n=v.g.hub_count(); v.g.lab_set(False); self.assertLess(v.g.hub_count(),n); names=[p.path for p in v.g.hub_plugins().values() if not p.isgroup]+[m.obj.path for g in v.g.GROUPS.values() for m in g.members.values()]
         self.assertIn('rtexplorer.suprx',names); self.assertNotIn('vitc.skprx',names); v.g.lab_set(True); self.assertEqual(v.g.hub_count(),n)
     def test_percentage(self):

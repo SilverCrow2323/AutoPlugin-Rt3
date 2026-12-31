@@ -13,6 +13,7 @@ The app is written in Lua and runs on [ONElua](https://github.com/ONElua) (`eboo
 | `AUTOPLUG2/scripts/` | Code. `ui.lua` draws, `psvita/installer.lua` installs, `psvita/check.lua` checks the config, `psvita/assets.lua` finds or downloads files |
 | `AUTOPLUG2/resources/` | Plugin files |
 | `AUTOPLUG2/lang/`, `AUTOPLUG2/guides/` | Texts and guides, one per language. English is used when one is missing |
+| `docs/jp/` | The page for the phone that turns the key of Vita JP Overlay into a QR code. Published with GitHub Pages from `docs/` |
 | `feed/` | `catalog.json`: what is new since each version of the app, read by it at every start. Generated |
 | `plugins/` | Copies of the lists for the versions before 3.6.0. Generated |
 | `screenshots/`, `font/`, `vpks/`, `Translations/` | Read online by the app, not in the VPK |
@@ -60,7 +61,7 @@ Raise `version` when the files of a plugin change: that is what offers the updat
 ## Test
 
 ```sh
-cd tests && python3 -m unittest test_tai test_app test_history test_pre test_feed test_upstream
+cd tests && python3 -m unittest test_tai test_app test_history test_pre test_feed test_jp test_upstream
 python3 ../zeppelin/tests/test_zeppelin.py
 python3 ../settingsdeploy/tests/test_settingsdeploy.py
 python3 ../explorer/tests/test_explorer.py
@@ -71,8 +72,8 @@ Every plugin of the list is installed and removed on a simulated console. What i
 ## Build
 
 ```sh
-python3 scripts/release/build_vpk.py --version 3.6.0 --edition standard --output dist
-python3 scripts/release/build_vpk.py --version 3.6.0 --edition full --output dist
+python3 scripts/release/build_vpk.py --version 3.6.1 --edition standard --output dist
+python3 scripts/release/build_vpk.py --version 3.6.1 --edition full --output dist
 ```
 
 A release also has `...-update.zip`, made by `scripts/release/build_update.py`: the files that are not the same in the releases from 3.4.5 on. The app compares itself with `...-standard.vpk.files.txt` (or the full one), takes that package, asks one by one for what is still missing, checks everything and changes only those files. When it cannot, it takes the whole VPK. It is not a VPK because the installer of the console replaces the whole folder of the app.
