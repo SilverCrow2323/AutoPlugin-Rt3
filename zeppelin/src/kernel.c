@@ -172,14 +172,14 @@ static void screen_close(void) {
 	back_block = -1;
 }
 
-void *plat_memory(int size) {
-	static SceUID block = -1;
+void *plat_memory(int which, int size) {
+	static SceUID block[4] = { -1, -1, -1, -1 };
 	void *p = NULL;
-	if (block >= 0) ksceKernelFreeMemBlock(block);
-	block = -1;
+	if (block[which] >= 0) ksceKernelFreeMemBlock(block[which]);
+	block[which] = -1;
 	if (!size) return NULL;
-	block = ksceKernelAllocMemBlock("zeppelin_files", 0x1020D006, (size + 0xFFFFF) & ~0xFFFFF, NULL);
-	return block < 0 || ksceKernelGetMemBlockBase(block, &p) < 0 ? NULL : p;
+	block[which] = ksceKernelAllocMemBlock("zeppelin_work", 0x1020D006, (size + 0xFFF) & ~0xFFF, NULL);
+	return block[which] < 0 || ksceKernelGetMemBlockBase(block[which], &p) < 0 ? NULL : p;
 }
 
 // ---- ux0: for this start only
@@ -419,13 +419,28 @@ static int end_thread(SceSize n, void *p) {
 	log_note("DONE", "");
 	ksceKernelUnlockMutex(lock, 1);
 	log_read(&view, DIR "boot.txt");
+	if (!view.still) config_good();                             // this is the config.txt to go back to
+	know_open();
 	report_write(&view, DIR "frontbericht.txt");
+	know_close();
 	if (fb_block >= 0) {
 		SceUID b = fb_block;
 		fb_block = -1;
 		ksceKernelFreeMemBlock(b);
 	}
 	return ksceKernelExitDeleteThread(0);
+}
+
+// Plugins that gave an error: the page opens for them once, and again only when they are not the same ones
+static int new_errors(void) {
+	char now[12] = "", was[12];
+	unsigned mark = bad_mark();
+	int n = io_read(DIR "seen.txt", was, sizeof was - 1);
+	was[n > 0 ? n : 0] = 0;
+	put_hex(now, 0, sizeof now, mark);
+	if (str_same(now, was) || (!mark && n <= 0)) return 0;
+	io_write(DIR "seen.txt", now, 8, 0);
+	return mark != 0;
 }
 
 void _start() __attribute__((weak, alias("module_start")));
@@ -448,8 +463,11 @@ int module_start(SceSize argc, const void *args) {
 
 	if ((want = (unsigned)keys_which(held))) { why = WHY_KEYS; tui = want == 2; }
 	else if (io_read(DIR "open.txt", &ask, 1) >= 0) why = WHY_KEYS;       // another program asked for the menu, once
+	else if (!tv && hunt_on()) why = WHY_HUNT;
 	else if (prev.exists && prev.open >= 0) why = WHY_STUCK;
 	else if (prev.exists && !prev.done && !prev2_done) why = WHY_LOOP;
+	else if (!tv && prev.exists && prev.still) why = WHY_STILL;
+	else if (!tv && new_errors()) why = WHY_BAD;
 	io_remove(DIR "open.txt");
 	if (why >= 0) {
 		if (tv || screen_open() < 0) {
@@ -467,7 +485,7 @@ int module_start(SceSize argc, const void *args) {
 	hook = taiHookFunctionImportForKernel(KERNEL_PID, &load_ref, "taihen", TAI_ANY_LIBRARY, 0x9D953C22, load_plugin);
 	if (hook < 0) log_note("HOOK FAILED", "");
 	if (!left && ux0_choice) on_thread(mount_thread);
-	SceUID t = ksceKernelCreateThread("zeppelin_end", end_thread, 0x10000100, 0x1000, 0, 0, NULL);
+	SceUID t = ksceKernelCreateThread("zeppelin_end", end_thread, 0x10000100, 0x2000, 0, 0, NULL);
 	if (t >= 0) ksceKernelStartThread(t, 0, NULL);
 	return SCE_KERNEL_START_SUCCESS;
 }

@@ -4,7 +4,7 @@
 	taizeppelin.skprx (source in /zeppelin) writes ur0:tai/zeppelin/boot.txt at every start:
 	"> id K path" before a plugin loads, "= id result start" after it, "- 0 K path" when it is left out,
 	"M name" for the memory put on ux0:, "DONE" when the start is over. boot.1.txt is the start before, up to 5.
-	From 2.0 also "D day hour" for the start and "T hour" before each plugin. settings.txt holds its options.
+	From 3.0 config.good is the config.txt of the last start that went well, and know.txt is written here. From 2.0 also "D day hour" for the start and "T hour" before each plugin. settings.txt holds its options.
 ]]
 
 local DIR, FILE = "ur0:tai/zeppelin/", "taizeppelin.skprx"
@@ -58,6 +58,129 @@ function zeppelin_log(back)
 		end
 	end
 	return log
+end
+
+-- ---- what is known here is known there too: know.txt holds what the catalogue says of every plugin, in the language of the
+-- menu, and Tai Zeppelin reads it before any plugin loads. P file title firmware pstv needs section text, C a b sure why, O how section a b c
+local KNOW = "ur0:tai/zeppelin/know.txt"
+function zeppelin_knowledge()
+	local mine = BOOT_LANGS[__LANG] != nil
+	-- the menu has six languages: with another one it is in English
+	local function word(key)
+		if not key or key == "" then return "" end
+		local text = not mine and ENGLISH_US and ENGLISH_US[key] or rawget(LANGUAGE,key) or ""
+		text = text:gsub("[%s%c]+"," "):gsub("^ ",""):gsub(" $","")
+		if #text > 380 then text = text:sub(1,380):gsub(" [^ ]*$","").." ..." end
+		return text
+	end
+	local out, pairs_of, order_of = { "KNOW 1 "..(BOOT_LANGS[__LANG] or "en") }, {}, {}
+	local function pair(a, b, sure, why)
+		a, b = a:lower(), b:lower()
+		if a == b or a:sub(1,4) == "app:" or b:sub(1,4) == "app:" then return end
+		local key = a < b and a.."\t"..b or b.."\t"..a
+		local p = pairs_of[key]
+		if not p then p = { sure = sure, why = why } pairs_of[key] = p order_of[#order_of+1] = key end
+		if sure and not p.sure then p.sure = true end
+		if why and not p.why then p.why = why end
+	end
+	local done = {}
+	local function row(file, p)
+		if not file or file == "" or done[file:lower()] then return end
+		done[file:lower()] = true
+		out[#out+1] = table.concat({ "P", file:lower(), (plugin_title(p):gsub("^%((.*)%)$","%1")), table.concat(p.fw or {}," "), p.hw == "PlayStation TV" and "1" or "0", table.concat(p.needs or {},","), p.section or "", word(p.KEY) },"\t")
+	end
+	for i=1, #plugins do row(plugins[i].path,plugins[i]) end
+	for i=1, #plugins do
+		local p = plugins[i]
+		row(p.path2,p) row(p.path3,p)
+		for _, x in ipairs(p.clash or {}) do pair(p.path,x,true) end
+		for _, x in ipairs(p.replaces or {}) do if x:lower() != (p.path2 or ""):lower() then pair(p.path,x,true) end end
+	end
+	local more = {}
+	plugin_others(function (file, name, key)
+		if not done[file] then done[file] = true more[#more+1] = table.concat({ "P", file, name, "", "0", "", "", word(key) },"\t") end
+	end)
+	table.sort(more)
+	for i=1, #more do out[#out+1] = more[i] end
+	for g=1, #GROUPS do
+		local ms = GROUPS[g].members or {}
+		for i=1, #ms do for j=i+1, #ms do if members_fight(ms[i],ms[j]) then pair(ms[i].obj.path,ms[j].obj.path,true) end end end
+	end
+	for i=1, #CONFLICTS do local c = CONFLICTS[i] for _, x in ipairs(c[2]) do pair(c[1],x,c[5] == true,c[3]) end end
+	for i=1, #order_of do
+		local p = pairs_of[order_of[i]]
+		out[#out+1] = "C\t"..order_of[i].."\t"..(p.sure and "1" or "0").."\t"..word(p.why or "RT_CM_SAME")
+	end
+	for i=1, #ORDER do
+		local o = ORDER[i]
+		local un = o.unless or {}
+		if o.first or o.last then out[#out+1] = table.concat({ "O", o.first and "f" or "l", o.section, o.first or o.last, un[1] or "", un[2] or "" },"\t")
+		else for _, b in ipairs(o.b) do out[#out+1] = table.concat({ "O", o.move == "b" and "B" or "a", o.section, o.a, b, "" },"\t") end end
+	end
+	return table.concat(out,"\n").."\n"
+end
+function zeppelin_learn()
+	local text = zeppelin_knowledge()
+	if files.exists(KNOW) and files.read(KNOW) == text then return false end
+	files.mkdir(DIR)
+	files.write(KNOW, text)
+	return true
+end
+
+-- Why it happened: the same questions that Tai Zeppelin asks (src/check.c), in the same order
+local GOOD = "ur0:tai/zeppelin/config.good"
+local function above(file)
+	local at = {}
+	local s = tai.gameid.KERNEL
+	for i=1, #(s and s.prx or {}) do at[files.nopath(s.prx[i].path):lower()] = i end
+	return at[file:lower()]
+end
+local function is_new(path)
+	local text = files.exists(GOOD) and files.read(GOOD)
+	if not text or text == "" then return false end
+	for line in (text:gsub("\r","").."\n"):gmatch("(.-)\n") do
+		if line:gsub("^%s+",""):gsub("%s+$",""):lower() == path:lower() then return false end
+	end
+	return true
+end
+function zeppelin_cause(path, why)
+	local file, out = files.nopath(path), {}
+	local function say(key, x) out[#out+1] = T(key, x) end
+	if why == "RT_PS_MISSING" then
+		local mem = path:match("^(%w+:)") or "?"
+		if mem:lower() == "ur0:" then return T("RT_ZC_GONE") end
+		return T("RT_ZC_MEMORY",mem)
+	end
+	local _, obj = plugin_name_of(path)
+	if obj then
+		if obj.fw then
+			local fits = false
+			for i=1, #obj.fw do if obj.fw[i] == __VERSION then fits = true end end
+			if not fits then say("RT_ZC_FW",table.concat(obj.fw," ")) end
+		end
+		if obj.hw == "PlayStation TV" and device_real() != "PlayStation TV" then out[#out+1] = T("RT_ZC_TV") end
+		if (obj.path or ""):lower() == file:lower() then
+			for _, n in ipairs(obj.needs or {}) do
+				if #tai.findALL(n) == 0 then say("RT_ZC_NEEDS",n)
+				elseif above(n) and above(file) and above(n) > above(file) then say("RT_ZC_LATE",n) end
+			end
+		end
+	end
+	if why == "RT_PS_TWICE" then out[#out+1] = T("RT_ZC_TWICE") end
+	if why == "RT_PS_MEMORY" then out[#out+1] = T("RT_ZC_FULL") end
+	local function fights(list, key)
+		for i=1, #list do
+			local a, b = (list[i].oa and list[i].oa.path or list[i].a):lower(), (list[i].ob and list[i].ob.path or list[i].b):lower()
+			local other = a == file:lower() and b or b == file:lower() and a or nil
+			if other then say(key,side_name(other)) out[#out+1] = T(list[i].why or "RT_CM_SAME").."." end
+		end
+	end
+	fights(config_conflicts(),"RT_ZC_CLASH")
+	if #out == 0 then fights(config_maybe(true),"RT_ZC_MAYBE") end
+	for _, x in ipairs(config_order()) do if x.file:lower() == file:lower() then out[#out+1] = x.text end end
+	if is_new(path) then out[#out+1] = T("RT_ZC_NEW") end
+	if #out == 0 then out[1] = T(why == "RT_PS_NEEDS" and "RT_ZC_ASKS" or why == "RT_PS_REFUSED" and "RT_ZC_NO" or "RT_ZC_UNKNOWN") end
+	return table.concat(out," ")
 end
 
 function zeppelin_on() return tai.find("KERNEL",FILE) != nil end
@@ -141,7 +264,8 @@ local function report_page(back)
 				items[#items+1] = { text = last..".  "..plugin_name_of(item.path), value = item.on and "ON" or "OFF", chip = item.on and ui.green or ui.dim,
 					tint = not item.on and ui.dim or bad and ui.red or nil,
 					desc = (e and e.hour and e.hour.."   " or "")..item.path..(e and e.skipped and "   "..why or ""),
-					say = bad and (e.hour and e.hour.."   " or "")..why.."   "..item.path or nil }
+					say = bad and (e.hour and e.hour.."   " or "")..why.."   "..item.path or nil,
+					funct = bad and function () os.message(plugin_name_of(item.path).."\n"..why.."\n\n"..zeppelin_cause(item.path,not e.suspect and (e.why or "RT_PS_STUCK") or nil).."\n\n"..plugin_about(item.path,item.known)) end or nil, key = bad and T("RT_ZC") or nil }
 			end
 		end
 		-- loaded then, and no longer in the file
@@ -172,13 +296,13 @@ end
 -- ---- its options, that it reads while the Vita starts: name = value
 local KEYS = { "square", "triangle", "circle", "cross", "up", "down", "left", "right", "select", "start", "r", "r+square", "r+triangle", "r+circle", "r+cross", "r+up", "r+down", "r+left", "r+right" }
 function zeppelin_settings()
-	local text, out = files.exists(DIR.."settings.txt") and files.read(DIR.."settings.txt") or "", { graphic = "square", text = "r+square", ux0 = "auto", wait = "20" }
+	local text, out = files.exists(DIR.."settings.txt") and files.read(DIR.."settings.txt") or "", { graphic = "square", text = "r+square", ux0 = "auto", wait = "20", fix = "on" }
 	for key, value in text:lower():gmatch("(%w+)%s*=%s*([%w%+]+)") do if out[key] then out[key] = value end end
 	return out
 end
 local function settings_write(o)
 	files.mkdir(DIR)
-	files.write(DIR.."settings.txt","graphic="..o.graphic.."\ntext="..o.text.."\nux0="..o.ux0.."\nwait="..o.wait.."\n")
+	files.write(DIR.."settings.txt","graphic="..o.graphic.."\ntext="..o.text.."\nux0="..o.ux0.."\nwait="..o.wait.."\nfix="..o.fix.."\n")
 end
 local function key_name(k) return k == "off" and T("RT_ZK_OFF") or (k:gsub("^%l",string.upper):gsub("%+(%l)",function (c) return " + "..c:upper() end)) end
 local function key_row(o, which, other, name)
@@ -215,13 +339,28 @@ function zeppelin_menu()
 			{ text = T(on and "RT_PS_REMOVE" or "RT_PS_INSTALL"), desc = T("RT_PS_HOW"), value = T(on and "HUB_STATE_ON" or "HUB_STATE_OFF"), key = T("RT_CHANGE"), funct = function ()
 				if on then
 					if os.message(T("RT_PS_REMOVE").."?",1) == 1 then plugin_uninstall_record(record()) tai.sync() end
-				elseif plugins_installation(record()) then zeppelin_language() end
+				elseif plugins_installation(record()) then zeppelin_language() zeppelin_learn() end
 			end },
 		}
 		if on then
 			local o = zeppelin_settings()
 			items[#items+1] = key_row(o,"graphic","text","RT_ZK_GFX")
 			items[#items+1] = key_row(o,"text","graphic","RT_ZK_TUI")
+			items[#items+1] = { text = T("RT_ZK_FIX"), desc = T("RT_ZK_FIX_D"), on = o.fix == "on", funct = function ()
+				o.fix = o.fix == "on" and "off" or "on"
+				settings_write(o)
+			end }
+			if files.exists(GOOD) and files.read(GOOD) != files.read(tai.path) then
+				items[#items+1] = { text = T("RT_ZK_GOOD"), desc = T("RT_ZK_GOOD_D"), funct = function ()
+					if os.message(T("RT_ZK_GOOD").."?\n\n"..T("RT_ZK_GOOD_D"),1) != 1 then return end
+					local lines = tai.split(files.read(GOOD))
+					while #lines > 0 and lines[#lines] == "" do lines[#lines] = nil end
+					if #lines == 0 then return end
+					tai.raw = lines
+					tai.parse()
+					if tai.sync() != false then change = true ui.say(T("RT_SAVED")) end
+				end }
+			end
 		end
 		local bad = troubles()
 		if #bad > 0 then
@@ -257,6 +396,7 @@ function zeppelin_start()
 	elseif files.exists("ur0:tai/buildboot.skprx") then files.delete("ur0:tai/buildboot.skprx") end
 	if not zeppelin_on() then return end
 	zeppelin_language()
+	zeppelin_learn()
 	local log = zeppelin_log(1)
 	if log and log.halt then
 		local mark = "halt"..(log.day or "")..#log
@@ -271,5 +411,5 @@ function zeppelin_start()
 	if ini.read(__PATH_INI,"ZEPPELIN","seen","") == mark then return end
 	ini.write(__PATH_INI,"ZEPPELIN","seen",mark)
 	if #tai.findALL(files.nopath(path)) == 0 then return end
-	if os.message(T("RT_PS_STOPPED",path).."\n\n"..T("RT_PS_ASK_OFF",path),1) == 1 then turn_off(path) end
+	if os.message(T("RT_PS_STOPPED",path).."\n\n"..zeppelin_cause(path,"RT_PS_STUCK").."\n\n"..T("RT_PS_ASK_OFF",path),1) == 1 then turn_off(path) end
 end

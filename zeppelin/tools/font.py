@@ -2,7 +2,7 @@
 import sys; from PIL import Image,ImageDraw,ImageFont
 F=sys.argv[1] if len(sys.argv)>1 else '../AUTOPLUG2/resources/fonts/'
 exec(open('tools/strings.py',encoding='utf-8').read())
-base=set(map(chr,range(32,127)))|USED|set('«»°·')
+base=set(map(chr,range(32,127)))|USED|set('«»°·–—’‘“”…•×')|set(chr(c) for c in range(0xC0,0x180) if c<0xD7 or 0xD7<c<0x100 or c in(0x152,0x153))
 def var(f,z,w):
     t=ImageFont.truetype(F+f,z)
 

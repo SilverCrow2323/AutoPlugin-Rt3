@@ -128,6 +128,7 @@ DRAW int icon(int x, int y, int b) {
 		for (int j = -7; j <= 7; j++) for (int i = -7; i <= 7; i++) { int d = i * i + j * j; if (d <= 46 && d >= 28) screen[(y + 12 + j) * W + x + 12 + i] = C_RED; }
 	} else if (b == B_TRI) for (int j = 0; j < 12; j++) { l = RGB(110, 230, 180); int w = j / 2 + 1; if (j > 9) box(x + 12 - w, y + 5 + j, w * 2, 1, l); else { box(x + 11 - w, y + 5 + j, 2, 1, l); box(x + 11 + w, y + 5 + j, 2, 1, l); } }
 	else if (b == B_LEFT || b == B_RIGHT) for (int i = 0; i < 7; i++) box(b == B_LEFT ? x + 8 + i : x + 15 - i, y + 12 - i, 1, 2 * i + 1, l);
+	else if (b == B_UP || b == B_DOWN) for (int i = 0; i < 7; i++) box(x + 12 - i, b == B_UP ? y + 8 + i : y + 15 - i, 2 * i + 1, 1, l);
 	else say(&small, x + 12 - width(&small, b == B_L ? "L" : "R") / 2, y + 2, b == B_L ? "L" : "R", l, 0);
 	return x + 31;
 }

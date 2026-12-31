@@ -31,7 +31,7 @@ int io_list(const char *d, Item *o, int max) {
 	closedir(h); return n;
 }
 int io_copy(const char *a, const char *b) { static char t[1 << 20]; int n = io_read(a, t, sizeof t); return n < 0 ? -1 : io_write(b, t, n, 0) == n ? 0 : -1; }
-void *plat_memory(int n) { static void *p; free(p); p = n && !getenv("NOMEM") ? malloc(n) : NULL; return p; }
+void *plat_memory(int w, int n) { static void *p[4]; free(p[w]); p[w] = n && !getenv("NOMEM") ? malloc(n) : NULL; return p[w]; }
 int plat_sector(uint8_t b[512], int w) { return w ? io_write("sd.bin", (char *)b, 512, 0) == 512 ? 0 : -1 : io_read("sd.bin", (char *)b, 512) == 512 ? 0 : -1; }
 int plat_usb(int which, int on) { printf("USB %d %d\n", which, on); return which == UX0_CARD ? -1 : 0; }
 const char *plat_firmware(void) { return "3.65"; }
@@ -64,7 +64,14 @@ int main(int c, char **v) {          // host ROOT why keys
 	printf("prev n=%d done=%d bad=%d open=%d p2=%d cfg=%d first=%d after=%d\n", prev.n, prev.done, prev.bad, prev.open, prev2_done, cfg.n, cfg.first, kernel_after());
 	if (getenv("HELD")) { printf("which=%d\n", keys_which(strtoul(getenv("HELD"), 0, 0))); }
 	if (getenv("REPORT")) { log_name(n, 1); log_read(&view, n); report_write(&view, "ur0:tai/zeppelin/frontbericht.txt"); }
+	if (getenv("WHY")) {
+		static char b[900];
+		work_open(); know_open(); issues_read();
+		for (int i = 0; i < issues; i++) { issue_text(b, sizeof b, &issue[i]); printf("%s (%s): %s\n", issue[i].file, issue[i].section, b); issue_why(b, sizeof b, &issue[i]); printf("   %s\n", b); }
+		know_close(); work_close();
+	}
 	if (why >= 0) menu_run(why);
+	if (getenv("GOOD")) config_good();
 	printf("mode=%d ux0=%d gone=%d\n", skip_mode, ux0_choice, gone);
 	for (int i = 0; i < cfg.n; i++) printf("%s %s %s on=%d skip=%d\n", must_skip(cfg.line[i].path) ? "SKIP" : "LOAD", cfg.line[i].section, cfg.line[i].path, cfg.line[i].on, cfg.line[i].skip);
 }

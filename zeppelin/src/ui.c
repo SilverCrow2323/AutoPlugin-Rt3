@@ -89,13 +89,13 @@ static int key(int x, int b, int s) { return say(&small, icon(x, 510, b), 511, t
 static void foot(void) { box(0, 502, W, 42, RGB(4, 10, 22)); box(0, 502, W, 1, C_LINE); }
 
 // ---- buttons, with repeat
-static unsigned held;
-static int hold_ms;
+static unsigned held, again;                                    // again: other buttons that repeat while they are held
+static int hold_ms, leaving;                                    // leaving: the console is going off
 static void forget_buttons(void) { held = 0xFFFFFFFF; hold_ms = 0; }
 static unsigned press(void) {
 	unsigned now = plat_buttons(), fresh = now & ~held;
 	plat_delay(20);
-	const unsigned moves = B_UP | B_DOWN | B_LEFT | B_RIGHT;
+	const unsigned moves = B_UP | B_DOWN | B_LEFT | B_RIGHT | again;
 	static int runs;
 	if (now & moves && !fresh) {                                // after a moment it goes on by itself, faster and faster
 		if ((hold_ms += 20) > 280) { hold_ms -= runs > 12 ? 20 : runs > 4 ? 40 : 60; runs++; fresh |= now & moves; }
@@ -136,19 +136,18 @@ static void window(const char *s, uint32_t c) {                 // stays until s
 }
 static void tell(const char *s, uint32_t c) { window(s, c); plat_delay(1500); }
 static void notice(const char *s, uint32_t c) { window(s, c); while (!(press() & (B_X | B_O))) ; }
-// One of up to four words, -1 none
-static int pick(const char *title, const char *a, const char *b, const char *c, const char *d) {
-	const char *const w[4] = { a, b, c, d };
-	int n = d ? 4 : c ? 3 : 2, sel = 0;
+// One of up to seven words, -1 none
+static int pick_of(const char *title, const char *const *w, int n) {
+	int sel = 0;
 	for (;;) {
 		if (tui) {
-			box(TX(20), TY(7), 560, 22 * (n + 4), T_BACK);
-			put_frame(20, 7, 56, n + 4, title, C_AMBER);
-			for (int i = 0; i < n; i++) { if (i == sel) put_row(22, 9 + i, 52, RGB(16, 74, 50)); put_text(24, 9 + i, w[i], i == sel ? T_HIGH : T_TEXT, 48); }
+			box(TX(20), TY(5), 560, 22 * (n + 4), T_BACK);
+			put_frame(20, 5, 56, n + 4, title, C_AMBER);
+			for (int i = 0; i < n; i++) { if (i == sel) put_row(22, 7 + i, 52, RGB(16, 74, 50)); put_text(24, 7 + i, w[i], i == sel ? T_HIGH : T_TEXT, 48); }
 		} else {
-			frame_box(230, 150, 500, 66 + n * 38, C_PANEL, C_CYAN);
-			say(&mid, 254, 164, title, C_CYAN, 450);
-			for (int i = 0; i < n; i++) { if (i == sel) { box(240, 204 + i * 38, 480, 34, C_SEL); box(240, 204 + i * 38, 4, 34, C_CYAN); } else box(240, 204 + i * 38, 480, 34, C_PANEL); say(&mid, 262, 207 + i * 38, w[i], C_TEXT, 440); }
+			frame_box(210, 120, 540, 66 + n * 38, C_PANEL, C_CYAN);
+			say(&mid, 234, 134, title, C_CYAN, 490);
+			for (int i = 0; i < n; i++) { box(220, 174 + i * 38, 520, 34, i == sel ? C_SEL : C_PANEL); if (i == sel) box(220, 174 + i * 38, 4, 34, C_CYAN); say(&mid, 242, 177 + i * 38, w[i], C_TEXT, 480); }
 		}
 		plat_show();
 		unsigned p;
@@ -158,6 +157,10 @@ static int pick(const char *title, const char *a, const char *b, const char *c, 
 		if (p & B_UP) sel = (sel + n - 1) % n;
 		if (p & B_DOWN) sel = (sel + 1) % n;
 	}
+}
+static int pick(const char *title, const char *a, const char *b, const char *c, const char *d) {
+	const char *const w[4] = { a, b, c, d };
+	return pick_of(title, w, d ? 4 : c ? 3 : 2);
 }
 
 static uint32_t entry_color(const Entry *e) { return !e->ended || entry_bad(e) ? C_RED : e->skipped ? C_AMBER : C_CYAN; }
@@ -171,82 +174,11 @@ static void scroll_mark(int y, int h, int top, int seen, int all) {
 	box(W - 14, y + h * top / all, 4, h * seen / all + 1, C_CYAN);
 }
 
-// ---- plugins one by one
+// ---- what the last start did with one
 static const Entry *last_result(const char *path) {
 	for (int i = 0; i < prev.n; i++) if (str_same(prev.e[i].path, path)) return &prev.e[i];
 	return NULL;
 }
-static void list_page(void) {
-	enum { GUI_ROWS = 12, TUI_ROWS = 20 };
-	const int ROWS = tui ? TUI_ROWS : GUI_ROWS;
-	int sel = 0, top = 0, changed = 0;
-	char b[80];
-	if (cfg.len < 0 || !cfg.n) { tell(t(S_NOLIST), C_RED); return; }
-	for (;;) {
-		if (sel < top) top = sel;
-		if (sel >= top + ROWS) top = sel - ROWS + 1;
-		int n = put_int(b, 0, sizeof b, sel + 1);
-		put_int(b, put(b, n, sizeof b, " / "), sizeof b, cfg.n);
-		if (tui) {
-			text_head(b);
-			for (int i = top, r = 2; i < cfg.n && i < top + ROWS; i++, r++) {
-				const Line *l = &cfg.line[i];
-				const Entry *e = last_result(l->path);
-				uint32_t c = !l->on ? C_RED : l->skip ? C_AMBER : C_GREEN;
-				if (i == sel) { put_row(0, r, 96, RGB(16, 74, 50)); put_text(0, r, "▶", T_HIGH, 0); }
-				put_text(2, r, !l->on ? "[ ]" : l->skip ? "[-]" : "[x]", c, 0);
-				if (l->on != l->was) put_text(5, r, "*", C_MAGENTA, 0);
-				put_text(7, r, file_of(l->path), l->on ? T_TEXT : T_DIM, 34);
-				put_text(43, r, l->section, T_DIM, 11);
-				put_text(55, r, !l->on ? "OFF" : l->skip ? t(S_THIS) : "ON", c, 14);
-				if (e) { entry_text(b, sizeof b, e); put_right(95, r, b, e->ended && !entry_bad(e) ? T_DIM : entry_color(e), 25); }
-			}
-			text_key(text_key(text_key(text_key(1, "X", S_K_SKIP), "□", S_K_FILE), "L R", S_K_SECTION), "O", S_K_BACK);
-		} else {
-		head(b);
-		for (int i = top, y = 94; i < cfg.n && i < top + ROWS; i++, y += 33) {
-			const Line *l = &cfg.line[i];
-			const Entry *e = last_result(l->path);
-			uint32_t c = !l->on ? C_RED : l->skip ? C_AMBER : C_GREEN;
-			if (i == sel) { box(16, y, W - 40, 31, C_SEL); box(16, y, 4, 31, C_CYAN); }
-			box(32, y + 9, 13, 13, c);
-			if (!l->on) box(34, y + 11, 9, 9, RGB(5, 12, 24));
-			say(&mid, 58, y + 2, file_of(l->path), l->on ? C_TEXT : C_DIM, 340);
-			say(&small, 410, y + 6, l->section, C_DIM, 110);
-			say(&small, 530, y + 6, !l->on ? "OFF" : l->skip ? t(S_THIS) : "ON", c, 130);
-			if (l->on != l->was) say(&small, 520, y + 6, "*", C_MAGENTA, 0);
-			if (e) { entry_text(b, sizeof b, e); say_right(&small, W - 30, y + 6, b, e->ended && !entry_bad(e) ? C_DIM : entry_color(e), 280); }
-		}
-		scroll_mark(94, ROWS * 33, top, ROWS, cfg.n);
-		foot();
-		key(key(icon(key(key(20, B_X, S_K_SKIP), B_SQUARE, S_K_FILE), 510, B_L), B_R, S_K_SECTION), B_O, S_K_BACK);
-		}
-		plat_show();
-		unsigned p;
-		while (!(p = press())) ;
-		if (p & B_UP) sel = sel ? sel - 1 : cfg.n - 1;
-		else if (p & B_DOWN) sel = sel < cfg.n - 1 ? sel + 1 : 0;
-		else if (p & B_LEFT) sel = sel > ROWS ? sel - ROWS : 0;
-		else if (p & B_RIGHT) sel = sel + ROWS < cfg.n ? sel + ROWS : cfg.n - 1;
-		else if (p & (B_L | B_R)) {                               // to the first one of the section before or after
-			int i = sel, way = p & B_L ? -1 : 1;
-			while (i + way >= 0 && i + way < cfg.n && str_same(cfg.line[i].section, cfg.line[sel].section)) i += way;
-			if (way < 0) while (i && str_same(cfg.line[i - 1].section, cfg.line[i].section)) i--;
-			sel = i;
-		}
-		else if (p & (B_X | B_SQUARE) && is_core(cfg.line[sel].path)) notice(t(S_LOCKED), C_AMBER);
-		else if (p & B_X) { if (cfg.line[sel].on) cfg.line[sel].skip ^= 1; }
-		else if (p & B_SQUARE) cfg.line[sel].on ^= 1;
-		else if (p & B_O) {
-			for (int i = changed = 0; i < cfg.n; i++) changed |= cfg.line[i].on != cfg.line[i].was;
-			if (!changed) return;
-			if (ask(t(S_SAVE))) { if (config_save() < 0) tell(t(S_FAILED), C_RED); else tell(t(S_SAVED), C_CYAN); }
-			for (int i = 0; i < cfg.n; i++) cfg.line[i].on = cfg.line[i].was;
-			return;
-		}
-	}
-}
-
 // ---- the report of a start. boot.txt is the one that is going on now, so they begin from 1.
 // Numbered, with the hour; under the ones that went wrong the reason, slanted
 static void log_page(void) {
@@ -324,34 +256,158 @@ static void log_page(void) {
 
 #include "pages.h"
 
-// ---- main page
-enum { M_SKIP, M_KILL, M_GO, M_KEEP, M_NONE, M_LIST, M_CLASH, M_MEM, M_FILES, M_LOG, M_OPT, M_POWER, M_COUNT };
-static const struct { int text, help; } ITEMS[M_COUNT] = { { S_SKIP, S_SKIP_D }, { S_KILL, S_KILL_D }, { S_GO, S_GO_D }, { S_KEEP, S_KEEP_D }, { S_NONE, S_NONE_D },
-	{ S_LIST, S_LIST_D }, { S_CLASH, S_CLASH_D }, { S_MEM, S_MEM_D }, { S_FILES, S_FILES_D }, { S_LOG, S_LOG_D }, { S_OPT, S_OPT_D }, { S_POWER, S_POWER_D } };
-static int fights;
+// ---- plugins one by one
+static void list_page(void) {
+	enum { GUI_ROWS = 10, TUI_ROWS = 17 };
+	const int ROWS = tui ? TUI_ROWS : GUI_ROWS;
+	int sel = 0, top = 0, grab = 0;
+	char b[80];
+	static char words[420];
+	if (cfg.len < 0 || !cfg.n) { tell(t(S_NOLIST), C_RED); return; }
+	for (;;) {
+		if (sel < top) top = sel;
+		if (sel >= top + ROWS) top = sel - ROWS + 1;
+		int n = put_int(b, 0, sizeof b, sel + 1);
+		put_int(b, put(b, n, sizeof b, " / "), sizeof b, cfg.n);
+		const char *file = file_of(cfg.line[sel].path), *about = known(file, K_TEXT);
+		if (*about) put(words, put(words, put(words, 0, sizeof words, known(file, K_TITLE)), sizeof words, ". "), sizeof words, about); else copy(words, cfg.line[sel].path, sizeof words);
+		if (tui) {
+			text_head(b);
+			for (int i = top, r = 2; i < cfg.n && i < top + ROWS; i++, r++) {
+				const Line *l = &cfg.line[i];
+				const Entry *e = last_result(l->path);
+				uint32_t c = !l->on ? C_RED : l->skip ? C_AMBER : C_GREEN;
+				if (i == sel) { put_row(0, r, 96, RGB(16, 74, 50)); put_text(0, r, "▶", T_HIGH, 0); }
+				put_text(2, r, !l->on ? "[ ]" : l->skip ? "[-]" : "[x]", c, 0);
+				if (l->on != l->was || l->at != cfg.slot[i]) put_text(5, r, "*", C_MAGENTA, 0);
+				put_text(7, r, file_of(l->path), l->on ? T_TEXT : T_DIM, 34);
+				put_text(43, r, l->section, T_DIM, 11);
+				put_text(55, r, !l->on ? "OFF" : l->skip ? t(S_THIS) : "ON", c, 14);
+				if (e) { entry_text(b, sizeof b, e); put_right(95, r, b, e->ended && !entry_bad(e) ? T_DIM : entry_color(e), 25); }
+			}
+			box(0, TY(19) + 10, W, 1, T_DIM); wrap(&mono, TX(1), TY(20), words, T_TEXT, 940, 3);
+			if (grab) text_key(text_key(1, "Up Down", S_K_MOVE), "X", S_K_PUT);
+			else text_key(text_key(text_key(text_key(1, "□", S_K_ONOFF), "X", S_K_SKIP), "Triangle", S_K_MORE), "O", S_K_BACK);
+		} else {
+		head(b);
+		for (int i = top, y = 94; i < cfg.n && i < top + ROWS; i++, y += 33) {
+			const Line *l = &cfg.line[i];
+			const Entry *e = last_result(l->path);
+			uint32_t c = !l->on ? C_RED : l->skip ? C_AMBER : C_GREEN;
+			if (i == sel) { box(16, y, W - 40, 31, C_SEL); box(16, y, 4, 31, C_CYAN); }
+			box(32, y + 9, 13, 13, c);
+			if (!l->on) box(34, y + 11, 9, 9, RGB(5, 12, 24));
+			say(&mid, 58, y + 2, file_of(l->path), l->on ? C_TEXT : C_DIM, 340);
+			say(&small, 410, y + 6, l->section, C_DIM, 110);
+			say(&small, 530, y + 6, !l->on ? "OFF" : l->skip ? t(S_THIS) : "ON", c, 130);
+			if (l->on != l->was || l->at != cfg.slot[i]) say(&small, 520, y + 6, "*", C_MAGENTA, 0);
+			if (grab && i == sel) { box(28, y + 4, 22, 24, C_SEL); for (int k = 0; k < 7; k++) { box(38 - k, y + 6 + k, 2 * k + 1, 1, C_CYAN); box(38 - k, y + 25 - k, 2 * k + 1, 1, C_CYAN); } }
+			if (e) { entry_text(b, sizeof b, e); say_right(&small, W - 30, y + 6, b, e->ended && !entry_bad(e) ? C_DIM : entry_color(e), 280); }
+		}
+		scroll_mark(94, ROWS * 33, top, ROWS, cfg.n);
+		foot();
+		box(16, 428, W - 32, 1, C_LINE); wrap(&small, 24, 432, words, C_TEXT, 912, 3);
+		if (grab) key(key(icon(20, 510, B_UP), B_DOWN, S_K_MOVE), B_X, S_K_PUT);
+		else key(key(key(key(20, B_SQUARE, S_K_ONOFF), B_X, S_K_SKIP), B_TRI, S_K_MORE), B_O, S_K_BACK);
+		}
+		plat_show();
+		unsigned p;
+		while (!(p = press())) ;
+		if (grab) {
+			if (p & (B_UP | B_DOWN)) sel = line_move(sel, p & B_UP ? -1 : 1);
+			else if (p & (B_L | B_R)) { for (int was = -1; was != sel;) was = sel, sel = line_move(sel, p & B_L ? -1 : 1); }      // to the top, to the bottom
+			else if (p & (B_X | B_O | B_TRI)) grab = 0;
+			continue;
+		}
+		if (p & B_UP) sel = sel ? sel - 1 : cfg.n - 1;
+		else if (p & B_DOWN) sel = sel < cfg.n - 1 ? sel + 1 : 0;
+		else if (p & B_LEFT) sel = sel > ROWS ? sel - ROWS : 0;
+		else if (p & B_RIGHT) sel = sel + ROWS < cfg.n ? sel + ROWS : cfg.n - 1;
+		else if (p & (B_L | B_R)) {                               // to the first one of the section before or after
+			int i = sel, way = p & B_L ? -1 : 1;
+			while (i + way >= 0 && i + way < cfg.n && str_same(cfg.line[i].section, cfg.line[sel].section)) i += way;
+			if (way < 0) while (i && str_same(cfg.line[i - 1].section, cfg.line[i].section)) i--;
+			sel = i;
+		}
+		else if (p & (B_X | B_SQUARE) && is_core(cfg.line[sel].path)) notice(t(S_LOCKED), C_AMBER);
+		else if (p & B_X) { if (cfg.line[sel].on) cfg.line[sel].skip ^= 1; }
+		else if (p & B_SQUARE) cfg.line[sel].on ^= 1;
+		else if (p & B_TRI) {
+			int k = pick(file, t(S_K_MOVE), t(S_INFO), t(S_K_FILE), t(S_K_SKIP));
+			if (k == 0) grab = 1;
+			else if (k == 1) info_page(cfg.line[sel].path);
+			else if (k > 1 && is_core(cfg.line[sel].path)) notice(t(S_LOCKED), C_AMBER);
+			else if (k == 2) cfg.line[sel].on ^= 1;
+			else if (k == 3 && cfg.line[sel].on) cfg.line[sel].skip ^= 1;
+		} else if (p & B_O) {
+			if (!config_changed()) return;
+			if (ask(t(S_SAVE))) {
+				if (config_save() < 0) tell(t(S_FAILED), C_RED); else { tell(t(S_SAVED), C_CYAN); after_save(); return; }
+			}
+			config_again();
+			return;
+		}
+	}
+}
+
+// ---- the menu: a first page and its sections
+enum { M_SKIP, M_FIX, M_APPLY, M_GO, M_START, M_DIAG, M_PLUG, M_CONF, M_FILES, M_MEM, M_OPT, M_POWER, M_KEEP, M_NONE, M_HUNT, M_ISSUES, M_CLASH, M_LOG, M_REPAIRS, M_LIST, M_KILL, M_GOOD, M_UNDO, M_CFG, M_BOOTCFG, M_BOOTUNDO, M_COUNT };
+static const struct { short text, help; } ITEMS[M_COUNT] = { { S_SKIP, S_SKIP_D }, { S_FIX, S_FIX_D }, { S_APPLY, S_APPLY_D }, { S_GO, S_GO_D }, { S_START, S_START_D }, { S_DIAG, S_DIAG_D }, { S_PLUG, S_PLUG_D },
+	{ S_CONF, S_CONF_D }, { S_FILES, S_FILES_D }, { S_MEM, S_MEM_D }, { S_OPT, S_OPT_D }, { S_POWER, S_POWER_D }, { S_KEEP, S_KEEP_D }, { S_NONE, S_NONE_D }, { S_HUNT, S_HUNT_D }, { S_ISSUES, S_ISSUES_D },
+	{ S_CLASH, S_CLASH_D }, { S_LOG, S_LOG_D }, { S_REPAIRS, S_REPAIRS_D }, { S_LIST, S_LIST_D }, { S_KILL, S_KILL_D }, { S_GOOD, S_GOOD_D }, { S_UNDO, S_UNDO_D }, { S_CFG, S_CFG_D }, { S_BOOTCFG, S_BOOTCFG_D }, { S_BOOTUNDO, S_BOOTUNDO_D } };
+#define END 0xFF
+enum { P_HOME, P_START, P_DIAG, P_PLUG, P_CONF };
+static const uint8_t PAGES[][14] = { { M_SKIP, M_FIX, M_APPLY, M_GO, M_START, M_DIAG, M_PLUG, M_CONF, M_FILES, M_MEM, M_OPT, M_POWER, END },
+	{ M_SKIP, M_GO, M_KEEP, M_NONE, M_HUNT, END }, { M_ISSUES, M_FIX, M_CLASH, M_LOG, M_REPAIRS, END }, { M_LIST, M_KILL, M_CLASH, M_GOOD, M_UNDO, END }, { M_CFG, M_BOOTCFG, M_ISSUES, M_GOOD, M_UNDO, M_BOOTUNDO, END } };
+static const short NAMES[] = { S_COUNT, S_START, S_DIAG, S_PLUG, S_CONF };
+static int fights, fixes;
 
 static const char *culprit(void) { return prev.open >= 0 ? prev.e[prev.open].path : NULL; }
+static void look(void) {                                        // after every change
+	config_again();
+	issues_read();
+	fights = clashes(pair, 32);
+	fixes = 0;
+	for (int i = 0; i < issues; i++) fixes += issue[i].kind != I_CLASH && issue[i].kind != I_SUSPECT;
+}
 // The one that stopped the last start can be left out as long as config.txt still loads it
 static int can_show(int i) {
 	if (i == M_KILL) return troubles() > 0;
-	if (i == M_CLASH) return fights > 0;
+	if (i == M_FIX) return fixes > 0;
+	if (i == M_APPLY) return restart_for;
 	if (i != M_SKIP) return 1;
 	for (int k = 0; culprit() && k < cfg.n; k++) if (cfg.line[k].was && str_same(cfg.line[k].path, culprit())) return 1;
 	return 0;
 }
 static void item_text(char *b, int max, int i) {
 	if (i == M_SKIP) put(b, put(b, put(b, 0, max, t(S_SKIP)), max, " "), max, file_of(culprit()));
-	else with_number(b, max, t(ITEMS[i].text), i == M_CLASH ? fights : troubles());
+	else with_number(b, max, t(ITEMS[i].text), i == M_CLASH ? fights : i == M_FIX ? fixes : i == M_ISSUES ? issues : troubles());
+}
+static int item_hot(int i) { return i == M_SKIP || i == M_KILL || i == M_FIX || i == M_APPLY || (i == M_CLASH && fights) || (i == M_ISSUES && issues); }
+static const char *item_value(int i, uint32_t *c) {
+	static char b[16];
+	*c = 0;
+	if (i == M_MEM) { *c = ux0_choice ? C_MAGENTA : 0; return t(S_U0 + ux0_choice); }
+	if (i == M_DIAG && issues + fights) { *c = C_AMBER; put_int(b, 0, sizeof b, issues + fights); return b; }
+	if (i == M_PLUG) { int on = 0; for (int k = 0; k < cfg.n; k++) on += cfg.line[k].on; put_int(b, 0, sizeof b, on); return b; }
+	return i == M_START || i == M_DIAG || i == M_CONF ? ">" : NULL;
 }
 
-static void main_page(int sel, int seconds) {
+static void main_page(int page, int item_, int seconds) {
 	char b[160];
+	static char why[900];
 	const char *who = culprit();
-	int cut = prev.exists && !prev.done, wrong = who || prev.bad;
-	const char *title = who ? t(S_TITLE_STUCK) : cut ? t(prev2_done ? S_TITLE_CUT : S_TITLE_LOOP) : !prev.exists ? t(S_TITLE_FIRST) : NULL;
+	const int cut = prev.exists && !prev.done, wrong = who || prev.bad || prev.still || issues;
+	const char *title = who ? t(S_TITLE_STUCK) : cut ? t(prev2_done ? S_TITLE_CUT : S_TITLE_LOOP) : !prev.exists ? t(S_TITLE_FIRST) : prev.still ? t(S_TITLE_STILL) : NULL;
 	char sum[96];
 	if (!title) { with_number(sum, sizeof sum, t(prev.bad ? S_TITLE_BAD : S_TITLE_OK), prev.bad ? prev.bad : prev.n); title = sum; }
-	uint32_t c = !prev.exists ? C_DIM : wrong ? C_RED : cut ? C_AMBER : C_CYAN;
+	uint32_t c = !prev.exists ? C_DIM : who || prev.bad || prev.still ? C_RED : cut ? C_AMBER : C_CYAN, vc;
+	const uint8_t *list = PAGES[page];
+	const char *name = page ? t(NAMES[page]) : "MENU", *v;
+	int first = -1;                                            // the one that is explained: what stopped the start, or the first of the list
+	for (int i = 0; i < issues && first < 0; i++) if (issue[i].kind == I_STUCK) first = i;
+	if (first < 0 && issues) first = 0;
+	if (first >= 0) issue_why(why, sizeof why, &issue[first]);
 
 	if (tui) {
 		if (c == C_CYAN) c = T_HIGH;
@@ -361,28 +417,28 @@ static void main_page(int sel, int seconds) {
 		if (who) put_text(2, 3, who, c, 92);
 		else if (cut && prev.n) put_text(say(&mono, TX(2), TY(3), t(S_AFTER), T_DIM, 0) / 10 + 1, 3, prev.e[prev.n - 1].path, T_TEXT, 60);
 		else if (!cfg.first) put_text(2, 3, t(S_NOTFIRST), C_AMBER, 92);
-		put_frame(0, 5, 48, 17, "MENU", T_DIM);
-		for (int i = 0, r = 7; i < M_COUNT; i++) {
-			if (!can_show(i)) continue;
-			if (i == sel) { put_row(1, r, 46, RGB(16, 74, 50)); put_text(1, r, "▶", T_HIGH, 0); }
-			item_text(b, sizeof b, i);
-			put_text(3, r, b, i <= M_KILL || i == M_CLASH ? C_AMBER : i == sel ? T_HIGH : T_TEXT, i == M_MEM ? 24 : 43);
-			if (i == M_MEM) put_right(46, r, t(S_U0 + ux0_choice), ux0_choice ? C_MAGENTA : T_DIM, 18);
+		put_frame(0, 5, 48, 17, name, T_DIM);
+		for (int i = 0, r = 7; list[i] != END; i++) {
+			if (!can_show(list[i])) continue;
+			if (list[i] == item_) { put_row(1, r, 46, RGB(16, 74, 50)); put_text(1, r, "▶", T_HIGH, 0); }
+			item_text(b, sizeof b, list[i]);
+			v = page ? NULL : item_value(list[i], &vc);
+			put_text(3, r, b, item_hot(list[i]) ? C_AMBER : list[i] == item_ ? T_HIGH : T_TEXT, v ? 28 : 43);
+			if (v) put_right(46, r, v, vc ? vc : T_DIM, 15);
 			r++;
 		}
-		put_frame(48, 5, 48, 9, "INFO", T_DIM);
-		wrap(&mono, TX(50), TY(6), t(ITEMS[sel].help), T_TEXT, 440, 7);
-		put_frame(48, 14, 48, 8, t(wrong ? S_FOUND : S_NOERR), wrong ? C_RED : T_DIM);
-		for (int i = 0, r = 15; i < prev.n && r < 21; i++) {
-			const Entry *e = &prev.e[i];
-			if (!entry_bad(e) && i != prev.open) continue;
-			put_text(50, r, file_of(e->path), T_TEXT, 44);
-			entry_text(b, sizeof b, e);
-			put_text(52, r + 1, b, C_RED, 42);
-			r += 2;
+		put_frame(48, 5, 48, 7, "INFO", T_DIM);
+		wrap(&mono, TX(50), TY(6), t(ITEMS[item_].help), T_TEXT, 440, 5);
+		put_frame(48, 12, 48, 10, t(wrong && issues ? S_FOUND : S_NOERR), wrong ? C_RED : T_DIM);
+		if (first >= 0) {
+			put_text(50, 13, file_of(issue[first].file), T_TEXT, 44);
+			issue_text(b, sizeof b, &issue[first]);
+			put_text(50, 14, b, C_RED, 44);
+			wrap(&mono, TX(50), TY(15), why, T_TEXT, 440, 6);
 		}
 		if (seconds >= 0) { with_number(b, sizeof b, t(S_AUTO), seconds); put_text(1, 23, b, C_AMBER, 94); }
-		else text_key(1, "X", S_K_OK);
+		else if (page) text_key(text_key(1, "X", S_K_OK), "O", S_K_BACK);
+		else { int x = text_key(1, "X", S_K_OK); x = put_text(x, 23, "[□] config.txt", T_TEXT, 0) / 10 + 3; put_text(x, 23, "[Triangle] boot_config.txt", T_TEXT, 0); }
 		plat_show();
 		return;
 	}
@@ -398,38 +454,49 @@ static void main_page(int sel, int seconds) {
 
 	// what can be done
 	int rows = 0;
-	for (int i = 0; i < M_COUNT; i++) rows += can_show(i);
+	for (int i = 0; list[i] != END; i++) rows += can_show(list[i]);
+	const int top = page ? 206 : 170, high = (490 - top) / rows > 36 ? 36 : (490 - top) / rows;
 	frame_box(20, 164, 440, 330, C_PANEL, C_LINE);
-	for (int i = 0, y = 164 + (330 - rows * 27) / 2; i < M_COUNT; i++) {
-		if (!can_show(i)) continue;
-		if (i == sel) { box(24, y, 432, 27, C_SEL); box(24, y, 4, 27, C_CYAN); }
-		item_text(b, sizeof b, i);
-		say(&mid, 42, y, b, i <= M_KILL || i == M_CLASH ? C_AMBER : i == sel ? C_CYAN : C_TEXT, i == M_MEM ? 230 : 405);
-		if (i == M_MEM) say_right(&small, 446, y + 4, t(S_U0 + ux0_choice), ux0_choice ? C_MAGENTA : C_DIM, 165);
-		y += 27;
+	if (page) { box(21, 165, 438, 36, mix(C_PANEL, C_CYAN, 2)); say(&mid, icon(34, 171, B_LEFT) + 2, 169, name, C_CYAN, 380); }
+	for (int i = 0, y = top; list[i] != END; i++) {
+		const int on = list[i] == item_;
+		if (!can_show(list[i])) continue;
+		if (on) { box(24, y, 432, high - 1, C_SEL); box(24, y, 4, high - 1, C_CYAN); }
+		else if (high > 30) box(34, y + high - 1, 412, 1, RGB(14, 32, 48));
+		item_text(b, sizeof b, list[i]);
+		v = page ? NULL : item_value(list[i], &vc);
+		const int ty = y + (high - 27) / 2;
+		say(&mid, 42, ty, b, item_hot(list[i]) ? C_AMBER : on ? C_CYAN : C_TEXT, v ? list[i] == M_MEM ? 240 : 340 : 405);
+		if (v && v[0] == '>') { for (int k = 0; k < 6; k++) box(436 + k, ty + 8 + k, 1, 12 - 2 * k, on ? C_CYAN : C_DIM); }
+		else if (v) say_right(&small, 444, ty + 4, v, vc ? vc : C_DIM, 160);
+		y += high;
 	}
 
-	// help, and what went wrong
+	// what the row does; what is wrong and why
 	frame_box(474, 164, 466, 330, C_PANEL, C_LINE);
-	int y = wrap(&small, 492, 176, t(ITEMS[sel].help), C_TEXT, 430, 6) + 6;
-	if (y < 272) y = 272;
+	int y = wrap(&small, 492, 174, t(ITEMS[item_].help), C_TEXT, 430, 5) + 6;
+	if (y < 252) y = 252;
 	box(492, y, 430, 1, C_LINE);
-	y += 8;
-	say(&small, 492, y, t(wrong ? S_FOUND : S_NOERR), wrong ? C_RED : prev.exists ? C_CYAN : C_DIM, 430);
-	y += 26;
-	for (int i = 0; i < prev.n && y < 450; i++) {
-		const Entry *e = &prev.e[i];
-		if (!entry_bad(e) && i != prev.open) continue;
-		say(&small, 492, y, file_of(e->path), C_TEXT, 430);
-		entry_text(b, sizeof b, e);
-		say(&small, 508, y + 20, b, C_RED, 414);
-		y += 43;
+	y += 6;
+	if (first < 0) say(&small, 492, y, t(S_NOERR), prev.exists ? C_CYAN : C_DIM, 430);
+	else {
+		item_text(b, sizeof b, M_ISSUES);
+		say(&small, 492, y, b, C_RED, 430);
+		say(&mid, 492, y + 22, file_of(issue[first].file), C_TEXT, 430);
+		issue_text(b, sizeof b, &issue[first]);
+		say(&small, 492, y + 50, b, C_RED, 430);
+		y += 74;
+		wrap(&small, 492, y, why, C_TEXT, 430, (492 - y) / 22);
 	}
 	foot();
 	if (seconds >= 0) {
 		with_number(b, sizeof b, t(S_AUTO), seconds);
 		say(&small, 20, 511, b, C_AMBER, 920);
-	} else key(20, B_X, S_K_OK);
+	} else {
+		int x = key(20, B_X, S_K_OK);
+		if (page) key(x, B_O, S_K_BACK);
+		else { x = say(&small, icon(x, 510, B_SQUARE), 511, "config.txt", C_TEXT, 0) + 26; say(&small, icon(x, 510, B_TRI), 511, "boot_config.txt", C_TEXT, 0); }
+	}
 	plat_show();
 }
 
@@ -443,40 +510,109 @@ static void kill_troubles(void) {
 	if (!ask(q)) return;
 	if (troubles_off() < 0) tell(t(S_FAILED), C_RED); else tell(t(S_SAVED), C_CYAN);
 }
+static void put_back(const char *copy_, int boot) {
+	if (!io_exists(copy_)) { tell(t(S_NOCOPY), C_AMBER); return; }
+	if (!ask(t(S_RESTORE_Q))) return;
+	int ok;
+	if (boot) { int n = fresh ? io_read(copy_, fresh, TEXT_MAX) : 0; ok = n > 0 && n < TEXT_MAX && boot_save(fresh, n) >= 0; }
+	else ok = config_put_back(copy_) >= 0;
+	if (!ok) tell(t(S_FERR), C_RED); else after_save();
+}
+// The hunt has a start behind it: 1 go on with the next half
+static int hunt_page(void) {
+	static char found[PATH_LEN], q[260];
+	int fine = 0, n = 0;
+	for (const char *p = text2, *e = text2 + (io_read(DIR "hunt.txt", text2, TEXT_MAX - 1)); p < e; p++) n += *p == '\n';
+	if (prev.exists && !prev.done) fine = 0;                    // no need to ask
+	else {
+		with_number(q, sizeof q, t(S_HUNT_Q), n);
+		int k = pick(q, t(S_HUNT_OK), t(S_HUNT_BAD), t(S_HUNT_STOP), NULL);
+		if (k == 2) { hunt_end(); return 0; }
+		if (k < 0) return 0;
+		fine = k == 0;
+	}
+	n = hunt_next(fine, found);
+	if (n > 1) { notice(t(S_HUNT_GO), C_CYAN); return 1; }
+	if (!n) { notice(t(S_HUNT_NONE), C_AMBER); return 0; }
+	put(q, put(q, put(q, 0, sizeof q, title_of(found)), sizeof q, ". "), sizeof q, t(S_HUNT_FOUND));
+	if (ask(q)) for (int i = 0; i < cfg.n; i++) if (cfg.line[i].on && str_same(cfg.line[i].path, found)) { plugin_off(&cfg.line[i]); break; }
+	return 0;
+}
+// Nobody answered after a bad start: the repairs that are safe, and off for good what stopped the console twice
+static void by_itself(void) {
+	if (!opt.fix) return;
+	const char *who = culprit();
+	issues_read();
+	if (who && !storage_driver(file_of(who)) && stuck_times(who) > 1) for (int i = 0; i < issues; i++) if (issue[i].kind == I_STUCK) { issue_repair(i); break; }
+	issue_repair(-2);
+}
 
-int menu_run(int why) {
-	int sel = why == WHY_LOOP ? M_KEEP : can_show(M_SKIP) ? M_SKIP : M_GO, wait = why == WHY_KEYS || !opt.wait ? -1 : opt.wait * 1000;
+static int next_item(int page, int now, int way) {
+	const uint8_t *l = PAGES[page];
+	int n = 0, at = 0;
+	while (l[n] != END) { if (l[n] == now) at = n; n++; }
+	do at = (at + way + n) % n; while (!can_show(l[at]));
+	return l[at];
+}
+static int menu_loop(int why) {
+	int page = P_HOME, sel, last = M_GO, wait = why == WHY_KEYS || why == WHY_HUNT || !opt.wait ? -1 : opt.wait * 1000, stale = 1;
+	leaving = 0;
 	forget_buttons();
+	if (why == WHY_HUNT && hunt_page()) return 0;
+	look();
+	sel = why == WHY_LOOP ? M_KEEP : can_show(M_SKIP) ? M_SKIP : M_GO;
+	if (sel == M_KEEP) { page = P_START; last = M_START; }
 	for (;;) {
-		fights = clashes(pair, 32);
-		while (!can_show(sel)) sel = (sel + 1) % M_COUNT;
-		main_page(sel, wait < 0 ? -1 : (wait + 999) / 1000);
+		if (leaving) return 1;
+		if (stale) look();
+		stale = 0;
+		for (int i = 0; ; i++) if (PAGES[page][i] == END) { sel = next_item(page, PAGES[page][i - 1], 1); break; } else if (PAGES[page][i] == sel && can_show(sel)) break;
+		main_page(page, sel, wait < 0 ? -1 : (wait + 999) / 1000);
 		unsigned p = 0;
 		while (!p) {
 			int s = wait / 1000;
 			p = press();
 			if (wait >= 0 && !p) {
-				if ((wait -= 20) <= 0) p = B_X;
+				if ((wait -= 20) <= 0) { by_itself(); p = B_X; }
 				else if (wait / 1000 != s) break;
 			}
 		}
 		if (!p) continue;
 		if (wait > 0) { wait = -1; if (!(p & (B_X | B_UP | B_DOWN))) continue; }
 		wait = -1;
-		if (p & B_UP) do sel = (sel + M_COUNT - 1) % M_COUNT; while (!can_show(sel));
-		else if (p & B_DOWN) do sel = (sel + 1) % M_COUNT; while (!can_show(sel));
+		if (p & B_UP) sel = next_item(page, sel, -1);
+		else if (p & B_DOWN) sel = next_item(page, sel, 1);
+		else if (p & B_O && page) { page = P_HOME; sel = last; }
+		else if (p & (B_SQUARE | B_TRI) && !page) { edit_page(p & B_TRI ? BOOT_FILE : cfg.file); stale = 1; }
 		else if (sel == M_MEM && p & (B_LEFT | B_RIGHT)) ux0_choice = (ux0_choice + (p & B_LEFT ? UX0_COUNT - 1 : 1)) % UX0_COUNT;
-		else if (p & (B_LEFT | B_L)) { sel = 0; while (!can_show(sel)) sel++; }
-		else if (p & (B_RIGHT | B_R)) sel = M_COUNT - 1;
-		else if (p & B_X) switch (sel) {
+		else if (p & (B_LEFT | B_L)) sel = next_item(page, PAGES[page][0], 0 + !can_show(PAGES[page][0]));
+		else if (p & (B_RIGHT | B_R)) { sel = PAGES[page][0]; sel = next_item(page, sel, -1); }
+		else if (p & B_X) {
+			stale = 1;
+			switch (sel) {
 			case M_SKIP: skip_path(culprit()); return 0;
+			case M_FIX: fix_all(); break;
+			case M_APPLY: plat_off(1); return 1;
 			case M_KILL: kill_troubles(); break;
 			case M_GO: return 0;
 			case M_KEEP: skip_mode = SKIP_KEEP; return 0;
 			case M_NONE: skip_mode = SKIP_ALL; return 0;
+			case M_HUNT:
+				if (!ask(t(S_HUNT_GO))) break;
+				if (hunt_begin()) return 0;
+				tell(t(S_HUNT_NONE), C_AMBER);
+				break;
+			case M_START: case M_DIAG: case M_PLUG: case M_CONF: last = sel; page = P_START + sel - M_START; sel = PAGES[page][0]; stale = 0; break;
+			case M_ISSUES: issues_page(); break;
+			case M_REPAIRS: if (io_exists(DIR "repairs.txt")) text_page(DIR "repairs.txt"); else tell(t(S_EMPTY), C_CYAN); break;
 			case M_LIST: list_page(); break;
 			case M_LOG: log_page(); break;
 			case M_CLASH: clash_page(); break;
+			case M_GOOD: put_back(DIR "config.good", 0); break;
+			case M_UNDO: put_back(DIR "config.bak", 0); break;
+			case M_BOOTUNDO: put_back(DIR "boot_config.bak", 1); break;
+			case M_CFG: edit_page(cfg.file); break;
+			case M_BOOTCFG: edit_page(BOOT_FILE); break;
 			case M_MEM: mem_page(); break;
 			case M_FILES: files_page(); break;
 			case M_OPT: opt_page(); break;
@@ -485,6 +621,15 @@ int menu_run(int why) {
 				if (k == 0) { plat_off(1); return 1; }
 				if (k > 0 && ask(t(k == 2 ? S_SONY_D : S_SURE))) { plat_off(0); return 1; }
 			}
+			}
 		}
 	}
+}
+int menu_run(int why) {
+	work_open();                                                // without it the menu still starts the Vita, but writes nothing
+	know_open();
+	int r = menu_loop(why);
+	know_close();
+	work_close();
+	return r;
 }

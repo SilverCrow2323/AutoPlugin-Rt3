@@ -81,6 +81,11 @@ end
 local OTHERS = { ["henkaku.suprx"] = "RT_PD_HENKAKU", ["taihen.skprx"] = "RT_PD_TAIHEN", ["vitassh_boot.suprx"] = "RT_PD_SSH_BOOT", ["vitassh.suprx"] = "RT_PD_SSH", ["vitassh_khelper.skprx"] = "RT_PD_SSH_K",
 	["vitassh_ctl.suprx"] = "RT_PD_SSH_CTL", ["umabridge.skprx"] = "RT_PD_UMAO", ["tailnet_shell.suprx"] = "RT_PD_TAILNET", ["tailnet_capture.skprx"] = "RT_PD_TAILNET", ["vixen-helper.skprx"] = "RT_APP_X_VIXENHELPER",
 	["vitausbstream.skprx"] = "RT_APP_USBSTREAM", ["homebrewupdate.suprx"] = "RT_APP_X_VITATWEAKBOX", ["homebrewpatch.suprx"] = "RT_APP_X_VITATWEAKBOX", ["rtlivearea.suprx"] = "RT_PD_RTLA" }
+-- The same for every one of them: funct(file, name, key)
+function plugin_others(funct)
+	for file, key in pairs(OTHERS) do funct(file, file, key) end
+	for i=1, #apps do for _, file in ipairs(apps[i].plugs or {}) do funct(file:lower(), apps[i].name, apps[i].desc) end end
+end
 -- The words of the catalogue without its marks, on one line
 function plugin_brief(text)
 	text = tostring(text or ""):gsub("[\r\n]+"," "):gsub("%s+"," "):gsub("^%s+",""):gsub("%s+$","")
@@ -119,6 +124,62 @@ function section_name(id)
 	return "*"..id..(name and "  -  "..name or "")
 end
 
+-- Changes the order of the plugins of a section: names is the new order of its items. The lines of the plugins change place
+-- among themselves, notes and empty lines stay where they are
+function config_reorder(items, order)
+	local rows, text = {}, {}
+	for i=1, #items do rows[i], text[i] = items[i].line, tai.raw[items[i].line] end
+	for i=1, #order do tai.raw[rows[i]] = text[order[i]] end
+	tai.parse()
+end
+-- The plugin is held: up and down take it along. Gives back by how many places it has moved
+function plugin_order(id, item)
+	local items, order, at = nil, {}, 1
+	for _, s in ipairs(config_sections()) do if s.id == id then items = s.items end end
+	if not items or #items < 2 then os.message(T("RT_MV_ONE")) return 0 end
+	for i=1, #items do order[i] = i if items[i].line == item.line then at = i end end
+	local from, limit, top = at, 12, 1
+	local function go(to)
+		if to < 1 or to > #order or to == at then return end
+		table.insert(order,to,table.remove(order,at))
+		at = to
+	end
+	buttons.interval(10,6)
+	while true do
+		ui.read()
+		if at < top then top = at elseif at > top+limit-1 then top = at-limit+1 end
+		ui.header(T("RT_MV"), at.." / "..#order)
+		ui.section(20,56,920,34,{ head = section_name(id), icon = ICON.file })
+		for i=top, math.min(#order,top+limit-1) do
+			local it, y = items[order[i]], 94+(i-top)*31
+			ui.row(20,y,920,29,i == at)
+			screen.print(54,y+6,tostring(i),0.75,ui.dim,0x0,__ARIGHT)
+			screen.print(i == at and 92 or 72,y+5,plugin_name_of(it.path),0.95,not it.on and ui.dim or i == at and ui.cyan or ui.text,0x0,__ALEFT,560)
+			if i == at then screen.print(72,y+5,"=",0.95,ui.cyan) end
+			screen.print(930,y+7,files.nopath(it.path),0.75,ui.dim,0x0,__ARIGHT,270)
+		end
+		screen.print(480,484,T("RT_MV_HINT").."   L / R: "..T("RT_MV_ENDS"),0.8,ui.dim,0x0,__ACENTER,920)
+		ui.footer({ {scancel,T("STRING_BACK")}, {saccept,T("RT_MV_PUT")} })
+		screen.flip()
+		if ui.up() then go(at-1) end
+		if ui.down() then go(at+1) end
+		if buttons.released.l then go(1) elseif buttons.released.r then go(#order) end
+		if ui.cancel() then return 0 end
+		if buttons.accept then
+			if at == from then return 0 end
+			config_reorder(items, order)
+			touched(id)
+			-- an author may want another place for it
+			local file = files.nopath(item.path):lower()
+			for _, x in ipairs(config_order()) do
+				if x.section == id and x.file:lower() == file or x.text:lower():find(file,1,true) then os.message(x.text) break end
+			end
+			return at-from
+		end
+		vol_mp3()
+	end
+end
+
 function pluginsmanager()
 	if #config_sections() == 0 then os.message(LANGUAGE["UNINSTALLP_NO_PLUGINS"]) return end
 	ui.menu(LANGUAGE["UNINSTALLP_TITLE"], function ()
@@ -138,6 +199,7 @@ function pluginsmanager()
 						if not item.on and item.known and plugin_can_switch(item.known) then plugin_switch(item.known) return end
 						config_toggle(id, item)
 					end,
+					triangle = { T("RT_MV"), function () return plugin_order(id, item) end },
 					square = not item.system and { T("HUB_UNINSTALL"), function ()
 						if os.dialog(item.path, LANGUAGE["UNINSTALLP_QUESTION"], __DIALOG_MODE_OK_CANCEL) != true then return end
 						-- a known plugin goes with its other parts, an unknown line goes alone

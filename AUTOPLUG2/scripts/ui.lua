@@ -1067,6 +1067,7 @@ function ui.menu(title, items, opts)
 		local keys = { {scancel,T("STRING_BACK")} }
 		if it and (it.funct or it.step) then keys[2] = {saccept,it.key or it.names and T("RT_CHOOSE") or (it.step or it.on != nil) and T("RT_CHANGE") or T("RT_OPEN")} end
 		if it and it.square then keys[#keys+1] = {__SQUARE,it.square[1]} end
+		if it and it.triangle then keys[#keys+1] = {__TRIANGLE,it.triangle[1]} end
 		if opts.triangle then keys[#keys+1] = {__TRIANGLE,opts.triangle[1]} end	-- for the whole page
 		ui.footer(keys,opts.start != nil)
 	end
@@ -1119,6 +1120,15 @@ function ui.menu(title, items, opts)
 			if #list == 0 then return end
 		end
 		if opts.triangle and buttons.released.triangle then opts.triangle[2]() end
+		if list[scroll.sel] and list[scroll.sel].triangle and buttons.released.triangle then
+			-- it may change place: it says by how many rows, and stays the one that is chosen
+			local by = list[scroll.sel].triangle[2](list[scroll.sel]) or 0
+			local sel, ini, lim = scroll.sel, scroll.ini, scroll.lim
+			list = build()
+			scroll = newScroll(list,limit)
+			if lim <= #list then scroll.sel, scroll.ini, scroll.lim = sel, ini, lim scroll:settle() end
+			for _=1, math.abs(by) do if by > 0 then scroll:down() else scroll:up() end end
+		end
 		if opts.start and buttons.start then opts.start() list = build() scroll = newScroll(list,limit) end
 		vol_mp3()
 	end

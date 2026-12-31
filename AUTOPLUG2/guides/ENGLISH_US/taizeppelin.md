@@ -1,4 +1,4 @@
-# Tai Zeppelin 2.0
+# Tai Zeppelin 3.0
 
 ## What it does
 
@@ -10,13 +10,19 @@ Hold Square (graphics) or R + Square (text) while the Vita starts to open it. Fr
 
 If a plugin stops the start, the next time the menu opens by itself and after 20 seconds goes on without that plugin. In the app the logs are in Config & boot > Tai Zeppelin.
 
-## 2.0
+## 3.0
 
-- Hold Square for the graphic menu or R + Square for the text one while the Vita starts. In Options, or in AutoPlugin, choose other buttons or turn one of the two off.
+- The menu has sections: Start, Diagnosis, Plugins, config.txt and boot_config.txt, Files, Memory and SD, Options.
+- For every problem it says what is wrong, why it happened and what the repair does: missing file, plugin that is needed and is off, wrong order, conflict, other firmware, plugin new since the last good start.
+- It knows what AutoPlugin knows: names, descriptions, conflicts with their reason, order. AutoPlugin writes it at every opening.
+- It opens by itself after a start that a plugin stopped, that stayed on a still screen, that never finished twice, or that had new errors.
+- If nobody answers it repairs config.txt where it is safe, and a plugin that stopped two starts goes off. Always with a copy. Options turns this off.
+- Triangle on a plugin moves it: up and down take it along. The same in AutoPlugin, in the plugin manager.
+- Square opens config.txt, Triangle boot_config.txt, and they can be edited line by line. In boot_config.txt the lines of the system are locked.
+- After every good start a copy of config.txt is kept: one row puts it back, another undoes the last change.
+- Find the plugin that gives trouble: half of the plugins at every start, until it has a name.
 - File manager before the plugins load: copy, move, rename, delete, new folder, read a text. Left and right skip a page in every list.
 - Memory and SD does what EmergencyMount did: the memories as a USB drive on the PC. It also checks an SD card that the Vita wants to format, and can keep it as ux0: at every start.
-- The report of every start, TAI ZEPPELIN FRONTBERICHT, has day and hour, a number, the hour to the second and the path of each plugin, and the reason under those that failed.
-- It looks for plugins that should not be together. henkaku can no longer be turned off by mistake.
 
 Made and tested on a PS Vita 1000 (OLED), 3.65 Enso. Still in development: what is new here has yet to be tried on the console. If the Vita does not start, hold L while turning it on.
 

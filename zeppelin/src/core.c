@@ -1,13 +1,12 @@
 // Tai Zeppelin - config.txt, log of the plugins, what to skip. MIT licence.
 #include "zep.h"
 #include "strings.h"
-#include "clash.h"
 
 Config cfg;
 Log prev, view;
-char text[TEXT_MAX], text2[TEXT_MAX];
-Options opt = { B_SQUARE, B_R | B_SQUARE, 0, 20 };
-int skip_mode, ux0_choice, lang, prev2_done, tui;
+char text[TEXT_MAX], text2[TEXT_MAX], *fresh;
+Options opt = { B_SQUARE, B_R | B_SQUARE, 0, 20, 1 };
+int skip_mode, ux0_choice, lang, prev2_done, tui, restart_for;
 
 int str_len(const char *s) { int n = 0; while (s[n]) n++; return n; }
 static char low(char c) { return c >= 'A' && c <= 'Z' ? c + 32 : c; }
@@ -64,7 +63,7 @@ static int starts(const char *s, const char *what) {
 	return 1;
 }
 
-// ---- settings.txt: graphic, text (buttons), ux0, wait
+// ---- settings.txt: graphic, text (buttons), ux0, wait, fix
 static const struct { unsigned b; const char *id, *nice; } KEY[] = { { B_SQUARE, "square", "Square" }, { B_TRI, "triangle", "Triangle" }, { B_O, "circle", "Circle" }, { B_X, "cross", "Cross" },
 	{ B_UP, "up", "Up" }, { B_DOWN, "down", "Down" }, { B_LEFT, "left", "Left" }, { B_RIGHT, "right", "Right" }, { B_SELECT, "select", "Select" }, { B_START, "start", "Start" }, { B_R, "r", "R" } };
 static const unsigned CHOICES[] = { B_SQUARE, B_TRI, B_O, B_X, B_UP, B_DOWN, B_LEFT, B_RIGHT, B_SELECT, B_START, B_R, B_R | B_SQUARE, B_R | B_TRI, B_R | B_O, B_R | B_X, B_R | B_UP, B_R | B_DOWN, B_R | B_LEFT, B_R | B_RIGHT, 0 };
@@ -107,6 +106,7 @@ static void options_read(void) {
 		if (str_same(key, "graphic")) opt.graphic = keys_read(value, opt.graphic);
 		else if (str_same(key, "text")) opt.text = keys_read(value, opt.text);
 		else if (str_same(key, "ux0")) { for (int u = 0; u < UX0_COUNT; u++) if (str_same(value, UX0_ID[u])) opt.ux0 = u; }
+		else if (str_same(key, "fix")) opt.fix = !str_same(value, "off");
 		else if (str_same(key, "wait") && v) { const char *p = value; int s = get_int(&p); if (!*p && s <= 120) opt.wait = s; }
 	}
 	if (opt.graphic == opt.text) { opt.graphic = B_SQUARE; opt.text = B_R | B_SQUARE; }
@@ -117,7 +117,7 @@ int settings_write(void) {
 	int n = put(b, 0, sizeof b, "graphic=");
 	keys_name(opt.graphic, k, sizeof k, 0); n = put(b, n, sizeof b, k); n = put(b, n, sizeof b, "\ntext=");
 	keys_name(opt.text, k, sizeof k, 0); n = put(b, n, sizeof b, k); n = put(b, n, sizeof b, "\nux0=");
-	n = put(b, n, sizeof b, UX0_ID[opt.ux0]); n = put(b, n, sizeof b, "\nwait="); n = put_int(b, n, sizeof b, opt.wait); n = put(b, n, sizeof b, "\n");
+	n = put(b, n, sizeof b, UX0_ID[opt.ux0]); n = put(b, n, sizeof b, "\nwait="); n = put_int(b, n, sizeof b, opt.wait); n = put(b, n, sizeof b, opt.fix ? "\nfix=on\n" : "\nfix=off\n");
 	return io_write(DIR "settings.txt", b, n, 0);
 }
 
@@ -163,7 +163,7 @@ static void parse(int len) {
 		if (kernel && !off && str_same(file_of(l->path), SELF)) { seen = 1; cfg.first = 1; continue; }
 		if (kernel && !off && !seen) cfg.first = 0;
 		l->after = kernel && !off && seen;
-		cfg.n++;
+		cfg.slot[cfg.n++] = start;
 	}
 	for (int i = 0; i < cfg.n; i++) if (cfg.line[i].kernel && cfg.line[i].on && !cfg.line[i].after) cfg.first = 0;
 }
@@ -190,36 +190,77 @@ static int same_file(const char *path, const char *want, int len) {
 	return 1;
 }
 
-// Writes the on/off changes. The file is copied first; it is replaced only after the new one has been read back.
+// The file is copied first; it is replaced only after the new one has been read back.
+int safe_write(const char *path, const char *bak, const char *data, int n) {
+	char tmp[280];
+	int64_t old = io_size(path);
+	put(tmp, put(tmp, 0, sizeof tmp, path), sizeof tmp, ".zep");
+	if (old >= 0 && bak && io_copy(path, bak) < 0) return -1;
+	if (io_write(tmp, data, n, 0) < 0 || !same_file(tmp, data, n)) { io_remove(tmp); return -1; }
+	io_remove(path);
+	if (io_rename(tmp, path) < 0) { io_write(path, data, n, 0); io_remove(tmp); }
+	if (same_file(path, data, n)) return 0;
+	if (old >= 0 && bak) io_copy(bak, path);
+	return -1;
+}
+int config_store(int n) {
+	if (!fresh || n <= 0 || n >= TEXT_MAX || !cfg.file[0]) return -1;
+	return safe_write(cfg.file, DIR "config.bak", fresh, n);
+}
+int config_changed(void) {
+	for (int i = 0; i < cfg.n; i++) if (cfg.line[i].on != cfg.line[i].was || cfg.line[i].at != cfg.slot[i]) return 1;
+	return 0;
+}
+int line_move(int at, int way) {
+	int to = at + way;
+	if (to < 0 || to >= cfg.n || !str_same(cfg.line[at].section, cfg.line[to].section)) return at;
+	Line *a = &cfg.line[at], *b = &cfg.line[to];               // a byte at a time: a Line is too big for the stack here
+	for (unsigned i = 0; i < sizeof *a; i++) { char c = ((char *)a)[i]; ((char *)a)[i] = ((char *)b)[i]; ((char *)b)[i] = c; }
+	return to;
+}
+// Writes what was turned on or off and the new order. Notes and empty lines stay where they are: only the plugins change place
 int config_save(void) {
-	static char fresh[TEXT_MAX];
-	char tmp[48];
-	int out = 0, next = 0, n = io_read(cfg.file, text, TEXT_MAX);
-	if (cfg.len < 0 || n != cfg.len) return -1;
+	int out = 0, k = 0, n = io_read(cfg.file, text, TEXT_MAX), later = 0;
+	if (!fresh || cfg.len < 0 || n != cfg.len) return -1;
 	for (int i = 0; i < n;) {
-		int turn = 0;
-		while (next < cfg.n && cfg.line[next].at < i) next++;
-		if (next < cfg.n && cfg.line[next].at == i && cfg.line[next].on != cfg.line[next].was && (cfg.line[next].on || !is_core(cfg.line[next].path))) turn = cfg.line[next].on ? 1 : -1;
-		if (turn < 0) { if (out + 1 >= TEXT_MAX) return -1; fresh[out++] = '#'; }
-		if (turn > 0) while (i < n && (text[i] == ' ' || text[i] == '\t' || text[i] == '#')) i++;
-		while (i < n) {
-			if (out + 1 >= TEXT_MAX) return -1;
-			fresh[out++] = text[i];
-			if (text[i++] == '\n') break;
+		int from = i, end = i, own;
+		while (i < n && text[i] != '\n') i++;
+		own = i;                                               // the end of this line stays its own
+		if (own > from && text[own - 1] == '\r') own--;
+		end = own;
+		while (k < cfg.n && cfg.slot[k] < from) k++;
+		if (k < cfg.n && cfg.slot[k] == from) {
+			const Line *l = &cfg.line[k];
+			int a = l->at, turn = l->on == l->was || (l->was && is_core(l->path)) ? 0 : l->on ? 1 : -1;
+			if (l->at != cfg.slot[k] || turn > 0) later = 1;
+			if (turn < 0) { if (out + 1 >= TEXT_MAX) return -1; fresh[out++] = '#'; }
+			if (turn > 0) while (a < n && (text[a] == ' ' || text[a] == '\t' || text[a] == '#')) a++;
+			for (from = end = a; end < n && text[end] != '\n' && text[end] != '\r';) end++;
 		}
+		for (; from < end; from++) { if (out + 3 >= TEXT_MAX) return -1; fresh[out++] = text[from]; }
+		if (own < n && text[own] == '\r') fresh[out++] = '\r';
+		if (i < n) { fresh[out++] = '\n'; i++; }
 	}
-	if (io_write(DIR "config.bak", text, n, 0) < 0 || !same_file(DIR "config.bak", text, n)) return -1;
-	put(tmp, put(tmp, 0, sizeof tmp, cfg.file), sizeof tmp, ".zep");
-	if (io_write(tmp, fresh, out, 0) < 0 || !same_file(tmp, fresh, out)) { io_remove(tmp); return -1; }
-	io_remove(cfg.file);
-	if (io_rename(tmp, cfg.file) < 0) io_write(cfg.file, fresh, out, 0);
-	if (!same_file(cfg.file, fresh, out)) {
-		io_write(cfg.file, text, n, 0);
-		return -1;
-	}
+	if (config_store(out) < 0) return -1;
+	restart_for |= later;
 	// what was turned off now must not load now either
 	config_again();
 	return 0;
+}
+int config_put_back(const char *path) {
+	int n = fresh ? io_read(path, fresh, TEXT_MAX) : -1, star = 0;
+	for (int i = 0; i < n; i++) star |= fresh[i] == '*';
+	if (n <= 0 || n >= TEXT_MAX || !star) return -1;
+	if (config_store(n) < 0) return -1;
+	restart_for = 1;
+	config_again();
+	return 0;
+}
+// text still holds what taiHEN read, if nothing was written that waits for a restart
+void config_good(void) {
+	if (cfg.len <= 0 || restart_for || skip_mode != SKIP_NONE) return;
+	for (int i = 0; i < cfg.n; i++) if (cfg.line[i].on && cfg.line[i].skip) return;
+	if (!same_file(DIR "config.good", text, cfg.len)) io_write(DIR "config.good", text, cfg.len, 0);
 }
 void config_again(void) {
 	static char skipped[LINES][PATH_LEN];
@@ -300,6 +341,21 @@ int troubles(void) {
 	for (int i = 0; i < cfg.n; i++) n += is_trouble(&cfg.line[i]);
 	return n;
 }
+int stuck_times(const char *path) {
+	char name[48];
+	int n = 0;
+	for (int i = 1; i <= KEEP; i++) {
+		log_name(name, i);
+		log_read(&view, name);
+		n += view.open >= 0 && str_same(view.e[view.open].path, path);
+	}
+	return n;
+}
+unsigned bad_mark(void) {
+	unsigned h = 0;
+	for (int i = 0; i < prev.n; i++) if (entry_bad(&prev.e[i])) for (const char *p = prev.e[i].path; *p; p++) h = h * 31 + (uint8_t)low(*p) + 1;
+	return h;
+}
 int troubles_off(void) {
 	for (int i = 0; i < cfg.n; i++) cfg.line[i].on = is_trouble(&cfg.line[i]) ? 0 : cfg.line[i].was;
 	if (config_save() == 0) return 0;
@@ -371,17 +427,21 @@ int is_core(const char *path) {
 	const char *f = file_of(path);
 	return str_same(f, "henkaku.suprx") || str_same(f, "henkaku.skprx") || str_same(f, "taihen.skprx");
 }
-int clashes(uint8_t (*out)[2], int max) {
+int clashes(uint8_t (*out)[3], int max) {
 	int n = 0;
-	for (int a = 0; a < cfg.n; a++) for (int b = a + 1; b < cfg.n; b++) {
+	Pair p;
+	for (int a = 0; a < cfg.n; a++) for (int b = a + 1; b < cfg.n && n < max; b++) {         // written twice in one section
 		const Line *x = &cfg.line[a], *y = &cfg.line[b];
-		int hit = 0;
-		if (!x->on || !y->on || n >= max) continue;
-		const char *f = file_of(x->path), *g = file_of(y->path);
-		if (str_same(f, g)) hit = str_same(x->section, y->section);                       // written twice in one section
-		else for (unsigned i = 0; !hit && i < sizeof CLASH / sizeof *CLASH; i++)
-			hit = (str_same(f, CLASH[i][0]) && str_same(g, CLASH[i][1])) || (str_same(g, CLASH[i][0]) && str_same(f, CLASH[i][1]));
-		if (hit) { out[n][0] = (uint8_t)a; out[n++][1] = (uint8_t)b; }
+		if (x->on && y->on && str_same(file_of(x->path), file_of(y->path)) && str_same(x->section, y->section)) { out[n][0] = (uint8_t)a; out[n][1] = (uint8_t)b; out[n++][2] = 1; }
+	}
+	for (int sure = 1; sure >= 0; sure--) for (int i = 0; n < max && pair_get(i, &p); i++) {
+		int a = -1, b = -1;
+		if (!p.a || p.sure != sure) continue;
+		for (int k = 0; k < cfg.n; k++) if (cfg.line[k].on) {
+			const char *f = file_of(cfg.line[k].path);
+			if (a < 0 && str_same(f, p.a)) a = k; else if (b < 0 && str_same(f, p.b)) b = k;
+		}
+		if (a >= 0 && b >= 0) { out[n][0] = (uint8_t)(a < b ? a : b); out[n][1] = (uint8_t)(a < b ? b : a); out[n++][2] = (uint8_t)sure; }
 	}
 	return n;
 }
@@ -399,7 +459,7 @@ int sd_judge(const uint8_t *s) {
 // ---- the report that people read: numbered, with the hour, and under the plugins that failed the reason in italics
 void report_write(const Log *l, const char *path) {
 	static char row[PATH_LEN + 96];
-	uint8_t pair[16][2];
+	uint8_t pair[16][3];
 	int n = put(row, 0, sizeof row, "TAI ZEPPELIN FRONTBERICHT\n");
 	n = put(row, put(row, n, sizeof row, l->day), sizeof row, "\n\n");
 	if (io_write(path, row, n, 0) < 0) return;
@@ -430,7 +490,7 @@ void report_write(const Log *l, const char *path) {
 }
 
 // ---- what to load
-static int storage_driver(const char *file) {
+int storage_driver(const char *file) {
 	static const char *const names[] = { "storagemgr.skprx", "yamt.skprx", "yamt_helper.skprx", "yamt_kernel.skprx", "gamesd.skprx", "usbmc.skprx",
 		"psvgamesd.skprx", "gamecard-microsd.skprx", "vitastorage.skprx", "gcsd.skprx", "umassmount.skprx", "exfat.skprx" };
 	for (unsigned i = 0; i < sizeof names / sizeof *names; i++) if (str_same(file, names[i])) return 1;

@@ -1,7 +1,7 @@
 taizeppelin:
   attributes: 0
   version:
-    major: 2
+    major: 3
     minor: 0
   main:
     start: module_start

@@ -97,6 +97,8 @@ local function fight(m, o)
 	return m.alone or o.alone or (m.x and m.x == o.x) or m.no == o.key or o.no == m.key or names_it(m, o) or names_it(o, m)
 end
 
+function members_fight(m, o) return m.obj and o.obj and fight(m, o) end
+
 -- Keeps a choice free of conflicts: want is { key = true }. Gives back who had to leave, those of the same frame aside
 function group_choose(group, want, key, on)
 	local m = member(group, key)

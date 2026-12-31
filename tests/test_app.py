@@ -1,3 +1,4 @@
+import tempfile
 """Whole app on a fake Vita: every plugin of the catalogue is installed and removed."""
 import os,re,subprocess,sys,unittest,zipfile
 from vita_ui import App,SRC
@@ -686,6 +687,37 @@ class Look(Base):
         seen=[go() for _ in range(60)]; self.assertEqual(set(seen),set(self.INTROS)); self.assertTrue(all(a!=b for a,b in zip(seen,seen[1:])))
         v.lua.execute('INI["LOOK/intros"]="term,tube"'); self.assertEqual({go() for _ in range(12)},{'term','tube'})
         v.lua.execute('INI["LOOK/intros"]="gone"'); self.assertIn(go(),self.INTROS)
+    # ---- Tai Zeppelin and this app know the same things
+    def test_order_of_the_plugins(self):
+        c='*KERNEL\nur0:tai/taizeppelin.skprx\n#note\nur0:tai/a.skprx\n#ur0:tai/b.skprx\n\nur0:tai/c.skprx\n*main\nur0:tai/henkaku.suprx\n*NPXS10015\nur0:tai/henkaku.suprx\n*NPXS10016\nur0:tai/henkaku.suprx\n'
+        v=self.app(c,files=['ur0:tai/a.skprx','ur0:tai/c.skprx'])
+        v.play('pluginsmanager()',['down']*3+['triangle','up','up','accept','cancel']); self.assertIn('ur0:tai/taizeppelin.skprx\n#note\nur0:tai/c.skprx\nur0:tai/a.skprx\n\n#ur0:tai/b.skprx\n*main',self.cfg(v)); self.assertTrue(v.g.change)
+        v.play('pluginsmanager()',['down','triangle','r','cancel','cancel']); self.assertIn('#note\nur0:tai/c.skprx\nur0:tai/a',self.cfg(v))
+        n=len(v.msgs); v.play('pluginsmanager()',['triangle','r','accept','cancel']); self.assertTrue(any('taizeppelin' in str(m) for m in v.msgs[n:]),v.msgs)      # its author wants it first: said, not forbidden
+        n=len(v.msgs); v.play('pluginsmanager()',['down']*4+['triangle','cancel']); self.assertGreater(len(v.msgs),n)
+    def test_the_same_knowledge(self):
+        import re,subprocess,shutil
+        Z=os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))),'zeppelin'); v=self.app(BASE,lang='ITALIAN'); know=v.g.zeppelin_knowledge(); rows=[l.split('\t') for l in know.split('\n')]
+        head=open(Z+'/src/clash.h').read(); inside={tuple(sorted(m[:2])):m[2] for m in re.findall(r'\{ "([^"]+)", "([^"]+)", (\d) \}',head)}; given={tuple(sorted(r[1:3])):r[3] for r in rows if r[0]=='C'}
+        self.assertEqual({k:x for k,x in inside.items() if k in given},given); self.assertTrue(all('lcd' in ''.join(k) for k in set(inside)-set(given)),set(inside)-set(given))       # tools/clash.py was run
+        self.assertEqual([r[1:6] for r in rows if r[0]=='O'],[list(m) for m in re.findall(r"\{ '(\w)', \"([^\"]*)\", \"([^\"]*)\", \"([^\"]*)\", \"([^\"]*)\" \}",head)])
+        names={r[1] for r in rows if r[0]=='P'}
+        for p in v.g.plugins.values(): self.assertIn(p.path.lower(),names)
+        self.assertTrue(all(len(r)==8 and r[7] for r in rows if r[0]=='P')); self.assertLess(len(know.encode('latin1')),0x30000-64); self.assertLess(len(rows),1600)
+        # and the same answer to "why"
+        cfg='*KERNEL\nur0:tai/taizeppelin.skprx\nur0:tai/ds3ext.skprx\nur0:tai/nonpdrm.skprx\nur0:tai/nonpdrm_un.skprx\nur0:tai/sharpscale.skprx\nur0:tai/PSVshell.skprx\nux0:tai/x.skprx\nur0:tai/mine.skprx\nur0:tai/other.skprx\n*main\nur0:tai/henkaku.suprx\n*NPXS10015\nur0:tai/henkaku.suprx\n*NPXS10016\nur0:tai/henkaku.suprx\n'
+        bad=[('ds3ext.skprx','8002D003','RT_PS_NEEDS'),('nonpdrm_un.skprx','8002D014','RT_PS_TWICE'),('sharpscale.skprx','8002D005','RT_PS_MEMORY'),('mine.skprx','8002D003','RT_PS_NEEDS'),('other.skprx','80020099','RT_PS_ERROR')]
+        files=['ur0:tai/'+x for x in ('taizeppelin.skprx','ds3ext.skprx','nonpdrm.skprx','nonpdrm_un.skprx','sharpscale.skprx','PSVshell.skprx','mine.skprx','other.skprx','henkaku.suprx')]; good=cfg.replace('ur0:tai/other.skprx\n','').replace('ur0:tai/ds3ext.skprx\n','')
+        v=self.app(cfg,files=files,lang='ITALIAN'); v.write('ur0:tai/zeppelin/config.good',good); BIN='/tmp/zeppelin_why'
+        subprocess.run(['cc','-std=gnu11','-w','-o',BIN]+[Z+'/'+x for x in ('tests/host.c','src/core.c','src/check.c','src/ui.c')],check=True)
+        with tempfile.TemporaryDirectory() as d:
+            os.makedirs(d+'/ur0:/tai/zeppelin'); w=lambda p,t:open(d+'/ur0:/tai/'+p,'wb').write(t)
+            for f in files: w(f[8:],b'x')
+            w('config.txt',cfg.encode()); w('zeppelin/config.good',good.encode()); w('zeppelin/lang.txt',b'it'); w('zeppelin/know.txt',v.g.zeppelin_knowledge().encode('latin1'))
+            w('zeppelin/boot.txt',('ZEPPELIN 1\n'+''.join(f'> {i} K ur0:tai/{f}\n= {i} {r} 00000000\n' for i,(f,r,_) in enumerate(bad,1))+'> 9 K ux0:tai/x.skprx\n= 9 80010002 00000000\nDONE\n').encode())
+            out=subprocess.run([BIN,d,'-1',''],capture_output=True,env={**os.environ,'WHY':'1'}).stdout.decode()
+        for f,_,why in bad+[('x.skprx','','RT_PS_MISSING')]:
+            path=('ux0:tai/' if f=='x.skprx' else 'ur0:tai/')+f; mine=v.g.zeppelin_cause(path,why).encode('latin1').decode(); there=re.search(re.escape(path)+r' \(KERNEL\): [^\n]*\n   ([^\n]*)',out)[1]; self.assertTrue(there.startswith(mine),(f,mine,there))
     def test_zeppelin(self):
         v=self.app('*KERNEL\nur0:tai/taizeppelin.skprx\nur0:tai/mine.skprx\n\n*main\nur0:tai/henkaku.suprx\n\n*NPXS10015\nur0:tai/henkaku.suprx\n\n*NPXS10016\nur0:tai/henkaku.suprx\n')
         v.write('ur0:tai/zeppelin/boot.txt','ZEPPELIN 1\n> 1 K ur0:tai/a.skprx\n= 1 40010A01 00000000\n> 2 K ur0:tai/b.skprx\n= 2 80010002 00000000\n- 0 U ur0:tai/c.suprx\n'); v.write('ur0:tai/zeppelin/boot.1.txt','ZEPPELIN 1\n> 1 K ur0:tai/mine.skprx\n')
@@ -694,7 +726,7 @@ class Look(Base):
         v.lua.execute('zeppelin_start()'); self.assertIn('\n#ur0:tai/mine.skprx',v.read('ur0:tai/config.txt')); self.assertEqual(v.read('ur0:tai/zeppelin/lang.txt'),'it')
     def test_zeppelin_turns_off_those_with_problems(self):
         v=self.app(BASE.replace('*KERNEL\n','*KERNEL\nur0:tai/taizeppelin.skprx\nur0:tai/b.skprx\n')); v.write('ur0:tai/zeppelin/boot.txt','ZEPPELIN 1\n> 1 K ur0:tai/b.skprx\n= 1 80010002 00000000\nDONE\n'); v.write('ur0:tai/zeppelin/boot.1.txt','ZEPPELIN 1\n> 1 K ur0:tai/mine.skprx\n')
-        v.play('zeppelin_menu()',['down']*3+['accept','cancel']); c=self.cfg(v); self.assertIn('\n#ur0:tai/b.skprx\n#ur0:tai/mine.skprx',c); self.assertIn('\nur0:tai/taizeppelin.skprx',c)
+        v.play('zeppelin_menu()',['down']*4+['accept','cancel']); c=self.cfg(v); self.assertIn('\n#ur0:tai/b.skprx\n#ur0:tai/mine.skprx',c); self.assertIn('\nur0:tai/taizeppelin.skprx',c)
     def test_old_name_is_replaced(self):
         v=self.app(BASE.replace('*KERNEL\n','*KERNEL\nur0:tai/pitstop.skprx\n'),files=['ur0:tai/pitstop.skprx']); v.lua.execute('zeppelin_start()'); c=self.cfg(v); self.assertNotIn('pitstop',c); self.assertIn('*KERNEL\nur0:tai/taizeppelin.skprx',c)
     def test_zeppelin_goes_first(self):
@@ -1003,7 +1035,7 @@ class Look(Base):
         v=self.app(BASE.replace('*KERNEL\n','*KERNEL\nur0:tai/taizeppelin.skprx\n')); v.write('ur0:tai/zeppelin/boot.txt','ZEPPELIN 1\nD 28.12.2026 08:01:02\nT 08:01:03\n> 1 K ur0:tai/mine.skprx\n= 1 80010002 00000000\nDONE\n')
         v.lua.execute('ITEMS=nil ui.menu=function(t,f) ITEMS=f() TITLE=t end zeppelin_report()'); self.assertEqual(v.g.TITLE,'TAI ZEPPELIN FRONTBERICHT'); it=[dict(x.items()) for x in v.g.ITEMS.values()]
         bad=next(x for x in it if x.get('say')); self.assertIn('08:01:03',bad['say']); self.assertEqual(bad['value'],'ON'); self.assertEqual(len([x for x in it if x.get('value')=='OFF']),1)
-        self.assertFalse([x for x in it if x.get('funct') or x.get('step') or x.get('square') or x.get('on') is not None])  # a report is only for reading
+        self.assertEqual([x['say'] for x in it if x.get('funct')],[x['say'] for x in it if x.get('say') and x.get('key')]); self.assertFalse([x for x in it if (x.get('funct') and not x.get('say')) or x.get('step') or x.get('square') or x.get('on') is not None])  # a report is only for reading
         self.assertEqual(v.g.zeppelin_settings().graphic,'square')
     def test_a_start_that_stopped_after_the_plugins(self):
         log='ZEPPELIN 1\nD 28.12.2026 12:01:02\nT 12:01:03\n> 1 K ur0:tai/mine.skprx\n= 1 40010A01 00000000\n> 2 U ur0:tai/henkaku.suprx\n= 2 40010A02 00000000\n> 3 U ur0:tai/rtlivearea.suprx\n= 3 40010A03 00000000\n'
@@ -1012,7 +1044,7 @@ class Look(Base):
             v=self.app(cfg,lang='ITALIAN'); v.write('ur0:tai/zeppelin/boot.1.txt',log+tail); v.write('ur0:tai/zeppelin/boot.txt',log+'DONE\n'); l=v.g.zeppelin_log(1); self.assertEqual(bool(l.halt),halt)
             if halt: self.assertEqual(list(l.suspects.values()),['ur0:tai/rtlivearea.suprx'])
             v.answer=0; v.g.zeppelin_start(); self.assertEqual(any('rtlivearea' in str(m) for m in v.msgs),halt); n=len(v.msgs); v.g.zeppelin_start(); self.assertEqual(len(v.msgs),n)
-            v.lua.execute('ui.menu=function(t,f) ITEMS=f() end zeppelin_report()'); red=[x.say for x in v.g.ITEMS.values() if x.say]; self.assertEqual(len(red),2 if halt else 0,red); self.assertFalse([x for x in v.g.ITEMS.values() if x.funct])
+            v.lua.execute('ui.menu=function(t,f) ITEMS=f() end zeppelin_report()'); red=[x.say for x in v.g.ITEMS.values() if x.say]; self.assertEqual(len(red),2 if halt else 0,red); self.assertFalse([x for x in v.g.ITEMS.values() if x.funct and not x.say])
     def test_plugins_follow_the_app(self):
         own=lambda v:(v.read('ur0:tai/rtexplorer.suprx') or '')[:3]
         v=self.app(BASE+'*NPXS10015\nur0:tai/rtexplorer.suprx\n*KERNEL\n#ur0:tai/taizeppelin.skprx\n',lang='ITALIAN'); v.write('ur0:tai/rtexplorer.suprx','SCEold'); v.write('ur0:tai/taizeppelin.skprx','SCEold'); before=v.read('ur0:tai/config.txt').count('rtexplorer')
