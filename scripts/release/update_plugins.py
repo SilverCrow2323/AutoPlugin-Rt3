@@ -10,7 +10,7 @@ A plugin is updated by itself only when all of this is true; anything else is wr
  - what its README says about config.txt and folders has not changed;
  - nothing of it goes under *KERNEL or in the boot config: one of those that is wrong stops the console from starting.
 Needs lupa (pip install lupa)."""
-import datetime, io, json, os, re, sys, time, urllib.error, urllib.request, zipfile
+import datetime, io, json, os, re, sys, time, urllib.error, urllib.request, zipfile, struct
 from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from check_authors import PARTS, numbers, plain
@@ -125,6 +125,19 @@ def changed(record, changes, new):
     return re.sub(r'\bdate = "[^"]*"', f'date = "{new.day}"', record, count=1)
 
 
+def title_id(data):
+    """Of a package, from its param.sfo; None when it cannot be read"""
+    try:
+        d = zipfile.ZipFile(io.BytesIO(data)).read("sce_sys/param.sfo")
+        keys, values, n = struct.unpack("<III", d[8:20])
+        for i in range(n):
+            k, _, size, _, at = struct.unpack("<HHIII", d[20 + i * 16:36 + i * 16])
+            if d[keys + k:].split(b"\0")[0] == b"TITLE_ID":
+                return d[values + at:values + at + size].split(b"\0")[0].decode()
+    except (KeyError, zipfile.BadZipFile, struct.error):
+        pass
+
+
 def apps_new(text, get=get):
     """Version, date and address of the installers and apps. The app asks for their latest release by itself already:
     this is what the page shows before it has asked."""
@@ -142,6 +155,10 @@ def apps_new(text, get=get):
         if not name:  # it has another name now: there is no doubt when it is the only package for the Vita
             packs = [n for n in new.files if n.lower().endswith(".vpk")]
             name = packs[0] if len(packs) == 1 else None
+            ours, theirs = re.search(r'\bid = "([^"]+)"', row), title_id(new.get(new.files[name])) if name else None
+            if ours and theirs and theirs != ours[1]:
+                print(repo[1], name, "is another app:", theirs)
+                continue
         if new.pre or not name or new.tag == m[2] or numbers(new.tag) <= numbers(m[2]):
             continue
         other = row.replace(f"/releases/download/{m[2]}/{m[3]}", f"/releases/download/{new.tag}/{name}")
