@@ -376,7 +376,11 @@ function tai.sync(path)
 	files.delete(tmp)
 	if not ok then return false end
 	files.write(target, content)
-	if files.read(target) == content then return true end
+	if files.read(target) == content then
+		-- the time machine: a full memory or a bad name must never stop a change that has already been written
+		if history_add and target == tai.path then pcall(history_add,previous,content) end
+		return true
+	end
 	if previous then files.write(target, previous) end
 	return false
 end
@@ -393,6 +397,7 @@ function tai.restore_backup()
 		return false
 	end
 	if current then files.write(bak, current) end
+	if history_add then pcall(history_add,current,saved) end
 	tai.raw = read_lines(tai.path) or {}
 	tai.parse()
 	return true

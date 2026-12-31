@@ -316,6 +316,15 @@ function profile_missing(text)
 	return out
 end
 -- The file goes through the same door as every other change: a backup first, and nothing taiHEN can't read
+function config_take(text)
+	local old = tai.raw
+	tai.raw = lines_of(text)
+	tai.parse()
+	if tai.sync() != false then change = true return true end
+	tai.raw = old
+	tai.parse()
+	return false
+end
 function profile_restore(name)
 	local text = profile_text(name)
 	if not text or not text:find("*",1,true) then os.message(T("RT_PF_BAD",name)) return false end
@@ -326,16 +335,10 @@ function profile_restore(name)
 		ask = ask.."\n\n"..T("RT_PF_MISSING",#gone).."\n"..table.concat(most,"\n")..(#gone > 6 and "\n..." or "")
 	end
 	if os.message(ask,1) != 1 then return false end
-	local old = tai.raw
-	tai.raw = lines_of(text)
-	tai.parse()
-	if tai.sync() != false then
-		change = true
+	if config_take(text) then
 		ui.say(T("RT_PF_DONE",name))
 		return true
 	end
-	tai.raw = old
-	tai.parse()
 	os.message(T("RT_WRITE_FAILED",tai.path))
 	return false
 end

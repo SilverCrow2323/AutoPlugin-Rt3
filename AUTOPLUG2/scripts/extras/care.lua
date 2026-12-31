@@ -27,7 +27,7 @@ function care_battery()
 	else out.say = "RT_CARE_FINE" end
 	return out
 end
-local function state_page()
+function state_page()
 	ui.menu(T("RT_CARE_STATE"), function ()
 		local b, items = care_battery(), { { head = T("RT_CARE_BATTERY"), icon = ICON.speed } }
 		local function add(text, value, desc, tint) items[#items+1] = { text = text, value = value, desc = desc, tint = tint, funct = function () if desc then os.message(desc) end end } end
@@ -91,7 +91,7 @@ function care_junk()
 	end
 	return out
 end
-local function junk_page()
+function junk_page()
 	ui.back() ui.wait(T("STRING_PLEASE_WAIT"))
 	local list, total = care_junk(), 0
 	for i=1, #list do total = total + list[i].size end
@@ -131,7 +131,7 @@ function care_guards()
 	for i=1, #CARE_GUARDS do if files.exists(CARE_GUARDS[i].path) then out[#out+1] = CARE_GUARDS[i] end end
 	return out
 end
-local function guards_page()
+function guards_page()
 	ui.menu(T("RT_CARE_GUARDS"), function ()
 		local items = { { text = T("RT_CARE_G_WHAT"), desc = T("RT_CARE_GUARDS_DESC"), funct = function () os.message(T("RT_CARE_G_TEXT")) end } }
 		local list = care_guards()

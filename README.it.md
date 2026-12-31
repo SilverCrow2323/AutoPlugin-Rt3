@@ -26,7 +26,7 @@ Questo non è un elenco di funzioni: è un manuale. Sette sezioni, una per la ho
 > Provato su **PS Vita 1000 (OLED), firmware 3.65 Ensō**, con SD2Vita. Altri modelli e firmware non sono confermati. Prima di iniziare copia sul PC `ur0:tai/config.txt`, e `boot_config.txt` se c'è.
 
 > [!NOTE]
-> Il manuale segue la versione **3.4.7**.
+> Il manuale segue la versione **3.5.0**.
 
 ## Indice
 
@@ -75,7 +75,7 @@ Serve una console con **HENkaku** o **Ensō** e la voce *Abilita homebrew non si
 | △ | La scheda: dettagli, conflitti, note |
 | □ | La seconda azione della riga. È scritta in basso |
 | L / R | Cambia scheda |
-| START | Opzioni della pagina: cerca, ordina, vista |
+| START | Nella home, la ricerca. In una lista, le sue opzioni: ordine, vista |
 | SELECT | Il **pannello rapido**, da qualunque pagina |
 | Tocco | Trascina per scorrere, tocca per scegliere, ritocca per aprire |
 
@@ -96,14 +96,23 @@ La home è una plancia. Sei porte, una per reparto, e intorno i numeri che conta
 | □ | Cerca **tutti** gli aggiornamenti: app, plugin, AutoPlugin |
 | △ | **Rt:Newsletter**: cosa c'è di nuovo, in undici lingue |
 | L | Cambia stile della home |
+| START | **Cerca ovunque** |
 
 ### Il pannello rapido
 
 <img src="docs/manual/quick-it.png" alt="Il pannello rapido" width="52%" align="right">
 
-**SELECT**, da qualunque pagina. Le sei porte, l'avvio veloce delle tue app, le note, gli errori, gli aggiornamenti e la lista di ciò che hai cambiato da quando hai aperto l'app.
+**SELECT**, da qualunque pagina. In alto ricerca, obiettivi e macchina del tempo; poi le sei porte, l'avvio veloce delle tue app, le note, gli errori, gli aggiornamenti e la lista di ciò che hai cambiato da quando hai aperto l'app.
 
 Se nella configurazione è cambiato qualcosa, uscendo dall'app la console si riavvia da sola, dopo un ultimo controllo.
+
+<br clear="right">
+
+### Cerca ovunque
+
+<img src="docs/manual/find-it.png" alt="La ricerca" width="52%" align="right">
+
+**START** nella home. Una ricerca sola per plugin, app, giochi, pagine, impostazioni e guide, **per nome o per quello che fanno**: prova *batteria*, *controller*, *screenshot*. Le parole vanno in qualsiasi ordine, e gli accenti non contano.
 
 <br clear="right">
 
@@ -118,6 +127,20 @@ Se nella configurazione è cambiato qualcosa, uscendo dall'app la console si ria
 <a id="s-plugins"></a>
 <p align="center"><img src="docs/manual/title-plugins-it.png" alt="Plugin" height="130"></p>
 <p align="center"><img src="docs/manual/open-plugins-it.png" alt="Il catalogo: 1 le schede, 2 gli essenziali, 3 le cartelle, 4 la luce verde, 5 lo stato, 6 la descrizione" width="100%"></p>
+
+### Comincia da qui: cosa vuoi fare?
+
+<table><tr>
+<td width="50%"><img src="docs/manual/goals-it.png" alt="Nove obiettivi, ognuno con il suo avanzamento"></td>
+<td width="50%"><img src="docs/manual/goal-it.png" alt="Un obiettivo: a sinistra di cosa si tratta, a destra cosa serve"></td>
+</tr></table>
+
+Non serve conoscere i plugin per nome. Scegli un **obiettivo**: giochi più veloci, giochi più belli, un controller, PSP e PS1, più spazio, una schermata iniziale più comoda, il PC, non perdere niente.
+
+1. L'app mostra **cosa serve**, cosa c'è già e cosa dovrebbe lasciare il posto
+2. Togli o aggiungi quello che vuoi: dove se ne può scegliere uno solo, al posto della casella c'è un cerchio
+3. *Prepara tutto* fa il resto, con **un solo riavvio** alla fine
+4. Se non ti piace, **un tasto annulla tutto**
 
 ### In breve: cos'è un plugin
 
@@ -146,7 +169,7 @@ ur0:tai/VitaGrafix.suprx
 
 ### Il catalogo
 
-<img src="docs/manual/chart-it.png" alt="Il catalogo in numeri: 274 plugin per la Vita, 36 per Adrenaline, 90 app, 294 coppie che non vanno insieme" width="100%">
+<img src="docs/manual/chart-it.png" alt="Il catalogo in numeri: 275 plugin per la Vita, 36 per Adrenaline, 91 app, 294 coppie che non vanno insieme" width="100%">
 
 I plugin stanno in **cartelle per argomento**. Dentro, un **riquadro** tiene insieme quelli tra cui se ne può scegliere uno solo; fuori dal riquadro prendi tutto quello che vuoi.
 
@@ -188,6 +211,16 @@ Se accendi un plugin che litiga con uno già attivo, l'avviso arriva **prima**.
 
 > [!TIP]
 > L'ordine conta soprattutto in `*KERNEL`: **Tai Zeppelin** per primo, poi i driver delle memorie, poi il resto. Dove l'autore di un plugin chiede un posto preciso, ci pensa l'app.
+
+### Macchina del tempo
+
+<img src="docs/manual/time-it.png" alt="La macchina del tempo" width="52%" align="right">
+
+Ogni modifica di `config.txt` resta in un elenco, **chiunque l'abbia fatta**: AutoPlugin, un'altra app, tu dal PC. Di ognuna vedi cosa è entrato e cosa è uscito. Aprine una per sapere cosa cambierebbe, e tornaci.
+
+Tiene le ultime 40. Con Tai Zeppelin, quelle con l'*avvio riuscito* hanno un segno verde. Tornare indietro cambia solo `config.txt`: file e app restano dove sono.
+
+<br clear="right">
 
 ### File di configurazione e recupero
 

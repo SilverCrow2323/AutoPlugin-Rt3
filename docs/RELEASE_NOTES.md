@@ -9,6 +9,16 @@ Made and tested on a PS Vita 1000 (OLED), firmware 3.65 Ensō, with SD2Vita. **S
 
 Same app, same Title ID `RTAP00001`: one replaces the other. [User guide](https://github.com/SilverCrow2323/AutoPlugin-Rt3/blob/master/docs/GUIDE.md) · [Guida in italiano](https://github.com/SilverCrow2323/AutoPlugin-Rt3/blob/master/docs/GUIDA.it.md)
 
+## New in 3.5.0
+
+- What do you want to do?, new, at the top of Plugins: choose an aim, like faster games, a controller, PSP and PS1 or more room, and the app gets ready everything it takes in one go. Before starting it says what goes in and what makes room for it, and one press undoes the whole.
+- Time machine, new: every change of config.txt stays in a list, also those made by other apps. See what changed, and go back to any of the last 40. The start that Tai Zeppelin saw going well has its mark.
+- Search everything, new: Start on the first page. Plugins, apps, games, pages, settings and guides, by name or by what they do.
+- UMAO! is now also among the plugins, Storage: its plugin stays on after a restart. The app is still in Tools.
+- Quick panel: the three new things are at the top, from any page.
+- The first time the app opens, it starts from what you want to do.
+- Lighter package: two files for PSP that were no longer used are gone.
+
 ## New in 3.4.7
 
 - UMAO!, new in the catalogue, Tools: Vita games, homebrew, PSP and PS1 start from uma0 without swapping memories. The app makes the bubbles: a few MB on ux0, the game stays where it is.

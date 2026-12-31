@@ -184,12 +184,13 @@ local function psp_lines(mount)
 	return out
 end
 
-function psp_menu()
+-- ask: what to look for, when it comes from the search
+function psp_menu(ask)
 	local mount = 1
 	if #PMounts == 0 then os.message(T("RT_NO_PSPEMU")) return end
 	local tabs = { "ALL", "ON", "GAMES", "CONTROLS", "SYSTEM", "LINES" }
 	local names = { T("HUB_CAT_ALL"), T("HUB_CAT_ON"), T("HUB_CAT_GAMES"), T("RT_RIGHT_STICK"), T("HUB_CAT_SYSTEM"), T("RT_PSP_FILES") }
-	local tab, query, list, scroll, limit = 1, "", {}, nil, 9
+	local tab, query, list, scroll, limit = 1, type(ask) == "string" and ask or "", {}, nil, 9
 	local states = {}
 	local function build(keep)
 		local old = keep and scroll or nil

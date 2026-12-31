@@ -754,7 +754,7 @@ class Look(Base):
     def test_profiles(self):
         v=self.app(BASE,files=['ur0:tai/mine.skprx']); g=v.g; one=self.cfg(v); P='ur0:data/AUTOPLUGRT/profiles/'
         for a,b in (('Giochi PSP','Giochi PSP'),('  a//b..\\c  ','abc'),('../../x','x'),('',None),('***',None),('x'*40,'x'*24)): self.assertEqual(g.profile_name(a),b,a)
-        g.OSK='Base'; v.play('plugins_menu()',['down']*5+['accept','accept','cancel','cancel']); self.assertEqual(v.read(P+'Base.txt').rstrip(),one.rstrip()); self.assertEqual(list(g.profiles_list().values()),['Base'])
+        g.OSK='Base'; v.play('plugins_menu()',['down']*7+['accept','accept','cancel','cancel']); self.assertEqual(v.read(P+'Base.txt').rstrip(),one.rstrip()); self.assertEqual(list(g.profiles_list().values()),['Base'])
         v.lua.execute('tai.put("KERNEL","ur0:tai/new.skprx") tai.sync()'); two=self.cfg(v); self.assertNotEqual(one,two); g.OSK='Con nuovo'; v.play('profiles_menu()',['accept','cancel'])
         v.answer=0; self.assertFalse(g.profile_restore('Base')); self.assertEqual(self.cfg(v),two); v.answer=1
         self.assertTrue(g.profile_restore('Base')); self.assertEqual(self.cfg(v).rstrip(),one.rstrip()); self.assertEqual(v.read('ur0:tai/config.txt.bak').rstrip(),two.rstrip())
@@ -814,7 +814,7 @@ class Look(Base):
         lines,failed=c.report(R,ask); self.assertEqual((len(lines),failed),(1,1)); self.assertIn('Not installed by us: x_ui.suprx',lines[0]); self.assertGreater(len(c.records()),280)
     def test_plugin_menu_sections(self):
         v=self.app(); v.lua.execute('WENT={} for _,n in ipairs{"autoplugin","pluginsmanager","quickmenu_editor","sd2vita","zeppelin_menu","profiles_menu"} do _G[n]=function() WENT[#WENT+1]=n end end')
-        v.play('plugins_menu()',['accept','r','accept','r','accept','r','accept','l','accept','cancel']); W=list(v.g.WENT.values()); self.assertEqual(W,['autoplugin','pluginsmanager','autoplugin','pluginsmanager','autoplugin'])
+        v.play('plugins_menu()',['down','accept','r','accept','r','accept','r','accept','l','accept','cancel']); W=list(v.g.WENT.values()); self.assertEqual(W,['autoplugin','pluginsmanager','autoplugin','pluginsmanager','autoplugin'])
     def test_kodi_is_on_top(self):
         v=self.app(); v.lua.execute('SEEN={} local p=screen.print screen.print=function(x,y,t,...) SEEN[#SEEN+1]=tostring(t) return p(x,y,t,...) end'); v.play('downloads()',['','down','down','up','up','','cancel']); t=list(v.g.SEEN.values()); self.assertIn(v.g.T('RT_TOP'),t); self.assertEqual([x for x in t if ' / ' in x][-1].split(' / ')[0],'1')
         self.assertEqual(len({x for x in t if x=='Codi on Vita'}),1); v.answer=0; v.write('ux0:data/AUTOPLUGRT/updates/x','1'); v.lua.execute('preview_read=function() return {tag="v1",file={url="u",name="a.vpk"}} end'); v.play('downloads()',['','accept','','accept','','cancel','','cancel']); self.assertIn('libshacccg',v.msgs[-1]); self.assertNotIn('\n\n',v.msgs[-1]); self.assertEqual(len(v.g.INSTALLED),0)
@@ -901,7 +901,10 @@ class Look(Base):
         f={'t/settingsdeploy.suprx':b'SCE\0test two','t/engine.self':b'SCE\0engine','t/p.png':b'\x89PNG'}
         l='@t|2|2.0 test 2|2026-12-28|t/p.png|INSTALLP_DESC_SETTINGSDEPLOY|Settings Deploy\n=Text\n=it Testo\n'+''.join('+%s|%d|%08X|%s\n'%(n,len(f[n]),zlib.crc32(f[n]),d) for n,d in(('t/settingsdeploy.suprx','ur0:tai/'),('t/engine.self','ur0:data/settingsdeploy/')))+'#NPXS10015|ur0:tai/settingsdeploy.suprx\n'
         f['list.txt']=l.encode(); return f
-    def serve(s,v,f): v.net=True; v.answers={'https://raw.githubusercontent.com/SilverCrow2323/spdw-lab/main/'+k:b for k,b in f.items()}
+    def serve(s,v,f): v.lua.execute('ui.anim=false'); v.net=True; v.answers={'https://raw.githubusercontent.com/SilverCrow2323/spdw-lab/main/'+k:b for k,b in f.items()}
+    def test_ride(self):
+        v=self.app(); v.lua.execute('INI["LAB/open"]="1" RIDES=0 local f=ui.footer ui.footer=function(...) RIDES=RIDES+1 return f(...) end lab_fetch=function() end FROM={x=0,y=0,w=9,h=9,paint=ui.back}'); v.lua.execute('ui.anim=true')
+        self.assertIsNone(v.play('lab_page(FROM)',['']*170+['cancel']+['']*110)); self.assertGreater(v.g.RIDES,3); self.assertIsNone(v.play('lab_page(FROM)',['']*9+['accept','','cancel']+['']*9+['cancel','']))
     def test_way_in(self):
         v=self.app(); v.g.sfx.set(2); v.lua.execute('INI["WARNING/hide"]="1" SUNG=0 local l=sound.load sound.load=function(p,...) if p:find("up.wav") then SUNG=SUNG+1 end return l(p,...) end'); v.answer=0; k=[x for c in self.CODE for x in(c,'')]
         v.play('dofile("menu.lua")',['']*4+k+['']*30); self.assertTrue(v.g.lab_open()); self.assertEqual(v.g.SUNG,1); self.assertFalse(any('?' in str(m) for m in v.msgs),v.msgs)

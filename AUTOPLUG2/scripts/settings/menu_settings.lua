@@ -152,9 +152,9 @@ local function intros_menu()
 	end)
 end
 
--- What people change, on one page; the rest behind two doors
-function menu_settings()
-	ui.menu(T("RT_H_SETTINGS"), function ()
+-- What people change, on one page; the rest behind two doors. at: the name of the row to start from
+function menu_settings(at)
+	local function rows()
 		local intro = look("intro","1") == "1"
 		local homes, models, theme, real = { "theme" }, { "" }, nil, DEVICE_NAMES[device_real()] or tostring(device_real())
 		for i=1, #HOMES do homes[i+1] = HOMES[i].id end
@@ -217,5 +217,14 @@ function menu_settings()
 		}
 		lab_rows(out)
 		return out
-	end)
+	end
+	local sel
+	if type(at) == "string" then
+		local list, n = rows(), 0
+		for i=1, #list do
+			if not list[i].head then n += 1 end
+			if list[i].text == at then sel = n end
+		end
+	end
+	ui.menu(T("RT_H_SETTINGS"),rows,{ sel = sel })
 end

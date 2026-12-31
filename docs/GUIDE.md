@@ -45,7 +45,7 @@ It always asks about missing files, unusual section names, a plugin loaded by bo
 
 | Entry | What is inside |
 | --- | --- |
-| **Plugins** | Catalogue, installers, updates; installed plugins, errors and conflicts, profiles; config files and recovery (editors, backups, Tai Zeppelin, boot_config.txt) |
+| **Plugins** | What do you want to do?; catalogue, installers, updates; installed plugins, errors and conflicts, time machine, profiles; config files and recovery (editors, backups, Tai Zeppelin, boot_config.txt) |
 | **Apps** | App catalogue, PKGj; games and app manager |
 | **Games** | Your games with their plugins, and all the plugins made for a game |
 | **PSP** | Plugins for Adrenaline, 661.PBP |
@@ -61,7 +61,7 @@ It always asks about missing files, unusual section names, a plugin loaded by bo
 | Triangle | Opens the card: details, conflicts, notes |
 | Square | The second action of the row: mark, apply, save. It is written at the bottom. On the home page: looks for every update |
 | L / R | Change tab |
-| Start | The options of the page: search, order, view, memory |
+| Start | On the main page, the search. In a list, its options: order, view, memory |
 | Select | The quick panel, from any page |
 | Sticks | Left: scrolls slowly. Right: fast |
 | Touch | Drag to scroll, tap to choose, tap again to open |
@@ -75,6 +75,10 @@ In *Settings > Controls* the buttons can be swapped. None can be turned off; tou
 The bar at the bottom always shows what works on the page you are on. When something in the config has changed, the console restarts as you close the app.
 
 ## Plugins
+
+**What do you want to do?** At the top of *Plugins* and in the quick panel. Choose an aim, like faster games or a controller: the page shows what it takes, what is there already and what has to make room. *Get it ready* does all of it; one press undoes the whole. Apps that were installed stay.
+
+**Search everything.** Start on the main page: plugins, apps, games, pages, settings and guides, by name or by what they do.
 
 Choose a plugin and press Cross. If it is for one game, the app asks which. `config.txt` is written only after every file has been downloaded and copied.
 
@@ -140,6 +144,7 @@ All of it is in **Plugins > Config files and recovery**.
 - **Profiles**: whole copies of config.txt with a name, up to 20, in `ur0:data/AUTOPLUGRT/profiles`. Restoring one keeps the present file as the last saved, and says which plugins are no longer on the Vita.
 - **Direct editor**: change, move, add or remove lines. **See the last saved config** shows the file before the last change.
 - **Check the config files** and **Conflicts**.
+- **Time machine**, in *Plugins* and in the quick panel: the last 40 changes of `config.txt`, whoever made them, with what went in and out. Open one to go back to it. They are in `ur0:data/AUTOPLUGRT/history`.
 - **Restore the previous config.txt**: back to the file before the last change.
 - **boot_config.txt**: plugins loaded earlier, with Ensō. System lines are locked. A mistake here cannot be skipped by holding L, so add one plugin at a time.
 
@@ -198,7 +203,7 @@ Language, font, text size, look, animated wave, start animation (six, one at ran
 
 | Problem | What to do |
 | --- | --- |
-| The Vita stops or restarts while starting | Turn it on holding **L**, open the app, *Plugins > Config files and recovery > Restore the previous config.txt* |
+| The Vita stops or restarts while starting | Turn it on holding **L**, open the app, *Plugins > Time machine*, and go back to a point that worked |
 | You do not know which plugin it is | With Tai Zeppelin installed, look at *Plugins > Config files and recovery > Tai Zeppelin* |
 | L does not help | The cause may be in `boot_config.txt`. Open Tai Zeppelin and use *Files* or *Memory and SD* > USB, or Safe Mode |
 | Safe Mode | Console off, then hold **R + PS + power** for 5 seconds. Do not format the memory card unless you have a copy |

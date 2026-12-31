@@ -47,7 +47,7 @@ Chiede sempre prima per i file mancanti, i nomi di sezione insoliti, un plugin c
 
 | Voce | Cosa contiene |
 | --- | --- |
-| **Plugin** | Catalogo, installer, aggiornamenti; plugin installati, errori e conflitti, profili; file di configurazione e recupero (editor, copie, Tai Zeppelin, boot_config.txt) |
+| **Plugin** | Cosa vuoi fare?; catalogo, installer, aggiornamenti; plugin installati, errori e conflitti, macchina del tempo, profili; file di configurazione e recupero (editor, copie, Tai Zeppelin, boot_config.txt) |
 | **App** | Catalogo app, PKGj; gestore di giochi e app |
 | **Giochi** | I tuoi giochi con i loro plugin, e tutti i plugin fatti per un gioco |
 | **PSP** | Plugin per Adrenaline, 661.PBP |
@@ -63,7 +63,7 @@ Chiede sempre prima per i file mancanti, i nomi di sezione insoliti, un plugin c
 | Triangolo | Apre la scheda: dettagli, conflitti, note |
 | Quadrato | La seconda azione della riga: segna, applica, salva. È scritta in basso. Nella home: cerca tutti gli aggiornamenti |
 | L / R | Cambia scheda |
-| Start | Le opzioni della pagina: cerca, ordina, vista, memoria |
+| Start | Nella pagina principale, la ricerca. In una lista, le sue opzioni: ordine, vista, memoria |
 | Select | Il pannello rapido, da ogni pagina |
 | Levette | Sinistra: scorre piano. Destra: veloce |
 | Touch | Trascina per scorrere, tocca per scegliere, tocca ancora per aprire |
@@ -77,6 +77,10 @@ In *Impostazioni > Comandi* i tasti si possono scambiare. Nessuno si può spegne
 La barra in basso mostra sempre i tasti validi nella pagina. Se qualcosa nel config è cambiato, la console si riavvia quando chiudi l'app.
 
 ## Plugin
+
+**Cosa vuoi fare?** In cima a *Plugin* e nel pannello rapido. Scegli un obiettivo, come giochi più veloci o un controller: la pagina mostra cosa serve, cosa c'è già e cosa deve lasciare il posto. *Prepara tutto* fa il resto; un tasto annulla tutto. Le app installate restano.
+
+**Cerca ovunque.** Start nella pagina principale: plugin, app, giochi, pagine, impostazioni e guide, per nome o per quello che fanno.
 
 Scegli un plugin e premi X. Se è per un solo gioco, l'app chiede quale. `config.txt` viene scritto solo quando tutti i file sono stati scaricati e copiati.
 
@@ -142,6 +146,7 @@ Tutto in **Plugin > File di configurazione e recupero**.
 - **Profili**: copie intere di config.txt con un nome, fino a 20, in `ur0:data/AUTOPLUGRT/profiles`. Ripristinandone uno il file di adesso resta come ultimo salvato, e ti dice quali plugin non sono più sulla Vita.
 - **Editor diretto**: modifica, sposta, aggiungi o togli righe. **Visualizza l'ultimo config salvato** mostra il file prima dell'ultima modifica.
 - **Controllo dei config** e **Conflitti**.
+- **Macchina del tempo**, in *Plugin* e nel pannello rapido: le ultime 40 modifiche di `config.txt`, chiunque le abbia fatte, con cosa è entrato e cosa è uscito. Aprine una per tornarci. Sono in `ur0:data/AUTOPLUGRT/history`.
 - **Ripristina il config.txt precedente**: torna al file prima dell'ultima modifica.
 - **boot_config.txt**: plugin caricati prima, con Ensō. Le righe di sistema sono bloccate. Un errore qui non si salta tenendo premuto L: aggiungi un plugin alla volta.
 
@@ -200,7 +205,7 @@ Lingua, font, dimensione del testo, stile, onda animata, animazione iniziale (se
 
 | Problema | Cosa fare |
 | --- | --- |
-| La Vita si blocca o si riavvia all'accensione | Accendila tenendo premuto **L**, apri l'app e ripristina il `config.txt` precedente da *Plugin > File di configurazione e recupero* |
+| La Vita si blocca o si riavvia all'accensione | Accendila tenendo premuto **L**, apri l'app, *Plugin > Macchina del tempo*, e torna a un punto che funzionava |
 | Non sai quale plugin è | Con Tai Zeppelin installato, guarda *Plugin > File di configurazione e recupero > Tai Zeppelin* |
 | L non basta | La causa può essere in `boot_config.txt`. Apri Tai Zeppelin e usa *File* o *Memoria e SD* > USB, oppure la Safe Mode |
 | Safe Mode | A console spenta tieni premuti **R + PS + accensione** per 5 secondi. Non formattare la memoria se non ne hai una copia |

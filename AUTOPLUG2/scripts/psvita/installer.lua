@@ -723,7 +723,8 @@ function plugins_installation(obj, opts)
 		for i=1, #rivals do names = names..(names != "" and "\n" or "")..plugin_title(rivals[i]) end
 		-- storage drivers: removing the active one could hide the memory card
 		if obj.hard then os.message(T("HUB_CLASH_HARD", title, names)); return false end
-		if os.message(T("HUB_CLASH", title, names), 1) != 1 then return false end
+		-- agreed: it has already been said, with everything else that is about to be done
+		if not opts.agreed and os.message(T("HUB_CLASH", title, names), 1) != 1 then return false end
 	end
 
 	if not opts.update and not opts.quiet then

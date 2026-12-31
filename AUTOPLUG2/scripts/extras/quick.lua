@@ -18,37 +18,10 @@ PLACES = {
 }
 
 ------------------------------------------------------------------ what this session has changed
--- Each plugin of config.txt: "section|file" = "on" or "off"
-local function lines_of(raw)
-	local out, section = {}, "?"
-	for i=1, #raw do
-		local text = raw[i]:gsub("^%s+",""):gsub("%s+$","")
-		if text:sub(1,1) == "*" then section = text:sub(2):upper()
-		else
-			local off = text:match("^#+%s*(%S+%.[sS][kKuU][pP][rR][xX])$")
-			local path = off or text:match("^(%S+%.[sS][kKuU][pP][rR][xX])$")
-			if path then out[section.."|"..path:lower()] = off and "off" or "on" end
-		end
-	end
-	return out
-end
 -- { { path, section, what } }: what is "+", "-", "on" or "off"
 function session_changes()
 	if not CONFIG_START or not tai or type(tai.raw) != "table" then return {} end
-	local old, new, out = {}, lines_of(tai.raw), {}
-	local raw = {}
-	for l in (CONFIG_START.."\n"):gmatch("(.-)\n") do raw[#raw+1] = l end
-	old = lines_of(raw)
-	local function add(key, what)
-		local section, path = key:match("^(.-)|(.+)$")
-		out[#out+1] = { path = path, section = section, what = what }
-	end
-	for key, state in pairs(new) do
-		if not old[key] then add(key,"+") elseif old[key] != state then add(key,state) end
-	end
-	for key in pairs(old) do if not new[key] then add(key,"-") end end
-	table.sort(out, function (a, b) if a.path != b.path then return a.path < b.path end return a.section < b.section end)
-	return out
+	return config_changes(CONFIG_START,table.concat(tai.raw,"\n"))
 end
 local WORD = { ["+"] = "RT_QP_ADDED", ["-"] = "RT_QP_REMOVED", on = "HUB_STATE_ON_SHORT", off = "HUB_LINE_OFF" }
 function session_menu()
@@ -118,14 +91,18 @@ function quick_panel()
 	end
 	local apps_here, changes, battery = launchers(), session_changes(), care_battery()
 	local mem = am_memories()
-	local rows, row, col = nil, home_ready and 1 or 2, { 1, 1, 1 }
+	local rows, row, col = nil, home_ready and 2 or 3, { 1, 1, 1, 1 }
 	local function build()
 		apps_here, changes = launchers(), session_changes()
-		rows = { {}, {}, {} }
-		for i=1, #PLACES do rows[1][i] = { place = i } end
-		for i=1, #apps_here do rows[2][i] = { id = apps_here[i] } end
-		rows[2][#rows[2]+1] = { add = true }
-		rows[3] = {
+		rows = { {
+			{ text = "RT_FN", icon = "search", funct = function () finder_page() end },
+			{ text = "RT_GL", icon = "rocket", funct = function () goals_page() end },
+			{ text = "RT_TM", icon = "refresh", funct = function () history_page() end },
+		}, {}, {}, {} }
+		for i=1, #PLACES do rows[2][i] = { place = i } end
+		for i=1, #apps_here do rows[3][i] = { id = apps_here[i] } end
+		rows[3][#rows[3]+1] = { add = true }
+		rows[4] = {
 			{ text = "RT_QP_CHANGES", icon = "list", funct = session_menu },
 			{ text = "RT_H_CHECK", icon = "warning", funct = function () if #config_check() > 0 then check_menu() elseif #config_conflicts() + #config_maybe() > 0 then conflicts_menu() else ui.say(T("RT_CK_OK")) end end },
 			{ text = "RT_H_UPDATES", icon = "refresh", funct = updates_page },
@@ -133,7 +110,7 @@ function quick_panel()
 			{ text = "RT_NEWS", icon = "news", funct = function () news_page() end },
 			{ text = "STRING_CLOSE", icon = "exit", leave = true },
 		}
-		for r=1, 3 do col[r] = math.min(col[r],#rows[r]) end
+		for r=1, 4 do col[r] = math.min(col[r],#rows[r]) end
 	end
 	build()
 	local function paint()
@@ -151,38 +128,46 @@ function quick_panel()
 			return on
 		end
 		local function label(x, y, w, text, on) screen.print(x+w/2,y,text,ui.fit_width(text,ui.fit(0.75),w-8),on and ui.cyan or ui.text,0x0,__ACENTER,w-6) end
+		-- what serves from everywhere
+		local w = math.floor((W-32-2*8)/3)
+		for i=1, #rows[1] do
+			local it, x = rows[1][i], X+16+(i-1)*(w+8)
+			local on = cell(1,i,x,Y+46,w,36)
+			if ui.small then ui.small:blitsprite(x+10,Y+50,ICON[it.icon]) end
+			screen.print(x+46,Y+55,T(it.text),ui.fit_width(T(it.text),ui.fit(0.9),w-56),on and ui.cyan or ui.text,0x0,__ALEFT,w-52)
+		end
 		-- the six places
-		local w = math.floor((W-32-5*8)/6)
+		w = math.floor((W-32-5*8)/6)
 		for i=1, 6 do
 			local x = X+16+(i-1)*(w+8)
-			local on = cell(1,i,x,Y+50,w,74)
-			if ui.small then ui.small:blitsprite(x+math.floor(w/2)-14,Y+60,ICON[PLACES[i].small]) end
-			label(x,Y+98,w,T(PLACES[i].text),on)
+			local on = cell(2,i,x,Y+90,w,60)
+			if ui.small then ui.small:blitsprite(x+math.floor(w/2)-14,Y+95,ICON[PLACES[i].small]) end
+			label(x,Y+126,w,T(PLACES[i].text),on)
 		end
 		-- quick launch
-		screen.print(X+16,Y+136,T("RT_QP_LAUNCH"),ui.fit(0.8),ui.dim,0x0,__ALEFT,500)
-		local first = math.max(1,math.min(col[2]-6,#rows[2]-6))
+		screen.print(X+16,Y+157,T("RT_QP_LAUNCH"),ui.fit(0.8),ui.dim,0x0,__ALEFT,500)
+		local first = math.max(1,math.min(col[3]-6,#rows[3]-6))
 		w = math.floor((W-32-6*8)/7)
-		for i=first, math.min(#rows[2],first+6) do
-			local it, x = rows[2][i], X+16+(i-first)*(w+8)
-			local on = cell(2,i,x,Y+158,w,96)
+		for i=first, math.min(#rows[3],first+6) do
+			local it, x = rows[3][i], X+16+(i-first)*(w+8)
+			local on = cell(3,i,x,Y+177,w,90)
 			if it.add then
-				if ui.small then ui.small:blitsprite(x+math.floor(w/2)-14,Y+178,ICON.plus) end
-				label(x,Y+230,w,T("RT_QP_ADD"),on)
+				if ui.small then ui.small:blitsprite(x+math.floor(w/2)-14,Y+193,ICON.plus) end
+				label(x,Y+243,w,T("RT_QP_ADD"),on)
 			else
 				local icon = ui.picture("imgs/apps/"..it.id..".png",56,56) or game_cover(it.id,56)
-				if icon then icon:blit(x+math.floor(w/2)-28,Y+166) end
-				label(x,Y+230,w,title_of(it.id),on)
-				if not game.exists(it.id) then draw.fillrect(x+1,Y+159,w-2,66,color.new(0,0,0,150)) end
+				if icon then icon:blit(x+math.floor(w/2)-28,Y+182) end
+				label(x,Y+243,w,title_of(it.id),on)
+				if not game.exists(it.id) then draw.fillrect(x+1,Y+178,w-2,63,color.new(0,0,0,150)) end
 			end
 		end
 		-- what can be done from here
-		w = math.floor((W-32-(#rows[3]-1)*8)/#rows[3])
-		for i=1, #rows[3] do
-			local it, x = rows[3][i], X+16+(i-1)*(w+8)
-			local on = cell(3,i,x,Y+268,w,44)
-			if ui.small then ui.small:blitsprite(x+8,Y+276,ICON[it.icon]) end
-			screen.print(x+42,Y+282,T(it.text),ui.fit_width(T(it.text),ui.fit(0.8),w-50),on and ui.cyan or ui.text,0x0,__ALEFT,w-48)
+		w = math.floor((W-32-(#rows[4]-1)*8)/#rows[4])
+		for i=1, #rows[4] do
+			local it, x = rows[4][i], X+16+(i-1)*(w+8)
+			local on = cell(4,i,x,Y+275,w,40)
+			if ui.small then ui.small:blitsprite(x+8,Y+281,ICON[it.icon]) end
+			screen.print(x+42,Y+287,T(it.text),ui.fit_width(T(it.text),ui.fit(0.8),w-50),on and ui.cyan or ui.text,0x0,__ALEFT,w-48)
 		end
 		-- the console, and the session
 		local cy, half = Y+324, math.floor((W-40)/2)
@@ -218,12 +203,12 @@ function quick_panel()
 		ps_button()
 		paint()
 		screen.flip()
-		if ui.up() and row > (home_ready and 1 or 2) then row -= 1 end
-		if ui.down() and row < 3 then row += 1 end
+		if ui.up() and row > 1 then row -= row == 3 and not home_ready and 2 or 1 end
+		if ui.down() and row < 4 then row += row == 1 and not home_ready and 2 or 1 end
 		if buttons.left and col[row] > 1 then col[row] -= 1 end
 		if buttons.right and col[row] < #rows[row] then col[row] += 1 end
 		-- L and R run along the six places from wherever one is
-		if home_ready and (buttons.released.l or buttons.released.r) then row, col[1] = 1, (col[1]-1+(buttons.released.r and 1 or -1)) % 6 + 1 end
+		if home_ready and (buttons.released.l or buttons.released.r) then row, col[2] = 2, (col[2]-1+(buttons.released.r and 1 or -1)) % 6 + 1 end
 		if ui.cancel() or buttons.released.select then break end
 		local it = rows[row][col[row]]
 		if buttons.released.square and it.id then

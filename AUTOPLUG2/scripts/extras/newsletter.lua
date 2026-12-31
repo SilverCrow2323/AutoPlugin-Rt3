@@ -19,6 +19,7 @@ local function head_of(it)
 	end
 	return heads[key]
 end
+know_head = head_of
 local function icon_of(it, side) return ui.picture(it.icon,side,side) or ui.picture("imgs/nocover.png",side,side) end
 local function kind_of(it) return T("RT_NEWS_"..it.kind) end
 local function date_of(it) local y, m, d = it.date:match("(%d+)%-(%d+)%-(%d+)") return d.."/"..m.."/"..y end
@@ -426,7 +427,7 @@ end
 -- Asked once: also what is still being tried?
 -- The first time: the few choices that change what is seen, all in one window. The same ones are in Settings
 function first_page()
-	if ini.read(__PATH_INI,"LOOK","first","") != "" then return end
+	if ini.read(__PATH_INI,"LOOK","first","") != "" then return false end
 	ini.write(__PATH_INI,"LOOK","first","1")
 	local lab, old, up, fix = ini.read(__PATH_INI,"LOOK","lab","0") == "1", ini.read(__PATH_INI,"LOOK","old","0") == "1", __UPDATE == 1, __AUTO == 1
 	local rows = {
@@ -463,4 +464,5 @@ function first_page()
 	lab_set(lab)
 	__UPDATE, __AUTO = up and 1 or 0, fix and 1 or 0
 	write_config()
+	return true
 end

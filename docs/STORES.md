@@ -8,21 +8,25 @@ Installs, updates and repairs the plugins of your PS Vita from one app, with a c
 
 # How to use it
 - Copy ur0:tai/config.txt to a PC, then open the app
-- Open Plugins, then the catalogue, choose one and press Cross to install it
+- Open Plugins > What do you want to do?, choose an aim and press Cross: the app gets ready everything it takes
+- To choose one by one: Plugins, then the catalogue, and Cross to install
+- Start on the first page searches everything: plugins, apps, games, pages
 - Press Cross on an installed plugin to turn it on or off
-- Select opens the quick panel from any page, Start the options of the page
+- Select opens the quick panel from any page, Start the options of a list
 - Restart the Vita when you have finished: the app checks for conflicts first
-- If the Vita does not start, turn it on holding L, open the app and choose Plugins > Config files and recovery > Restore the previous config.txt
+- If the Vita does not start, turn it on holding L, open the app and choose Plugins > Time machine, and go back to a point that worked
 
 # What it does
+- Nine aims done in one go, each one with a single undo
+- A time machine for config.txt: every change, whoever made it
 - Plugins by category and by game, with their date, parts, conflicts and firmware
 - Folders by topic, with a frame around the plugins that cannot stay together
-- Backup and profiles of config.txt, and an undo for updates
+- Profiles of config.txt, and an undo for updates
 - SD2Vita, screen and speed, boot animations and sounds, Quick Menu
 - Apps, saves and useless files, in 11 languages
 - Tai Zeppelin, SettingsDeploy and Esplora Risorse are in the plugin list
 
-Based on AutoPlugin II by theheroGAC and ONElua (CC BY-SA 4.0). Used on a PS Vita 1000 (OLED) with firmware 3.65 Ensō. Still in development: what is new in 3.4.7 has only passed tests on a PC. Written with the help of AI.
+Based on AutoPlugin II by theheroGAC and ONElua (CC BY-SA 4.0). Used on a PS Vita 1000 (OLED) with firmware 3.65 Ensō. Still in development: what is new in 3.5.0 has only passed tests on a PC. Written with the help of AI.
 
 ## UMAO!
 

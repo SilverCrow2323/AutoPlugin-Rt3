@@ -4,7 +4,7 @@
 
 > Written by `scripts/release/make_docs.py`: do not edit it by hand.
 
-**274** PS Vita plugins, **36** PSP plugins for Adrenaline and **91** apps and installers. A plugin in this list may not suit
+**275** PS Vita plugins, **36** PSP plugins for Adrenaline and **91** apps and installers. A plugin in this list may not suit
 every firmware or model: the app checks the known limits and conflicts before it installs anything. *Older* means that a better version is in the list too.
 
 ## PS Vita
@@ -15,7 +15,7 @@ every firmware or model: the app checks the known limits and conflicts before it
 - [Performance](#performance) (25)
 - [Controls](#controls) (44)
 - [Network and USB](#network-and-usb) (36)
-- [Storage](#storage) (8)
+- [Storage](#storage) (9)
 - [Games](#games) (45)
 - [System](#system) (23)
 
@@ -254,6 +254,7 @@ every firmware or model: the app checks the known limits and conflicts before it
 | [EmergencyMount by teakhanirons](https://github.com/teakhanirons/EmergencyMount) *(older)* | This plugin provides a brick protection for Vita. Simply hold triangle on boot and you will be presented with a menu to mount partitions (the same ones as Vitashell plus... | `EmergencyMount.skprx` |
 | [IOStaging Vita by bythos14](https://github.com/psv-plugins-archive/IOStaging) *(older)* | Plugin to improve PS Vita sequential I/O speeds | `iostaging.skprx` |
 | [Turbo Storage by juanjsebgarcia](https://github.com/juanjsebgarcia/vita-turbo-storage) | Speeds up SD2Vita and official memory-card reads and writes. Requires kernel, Home screen and Settings modules; the QuickMenuReborn module is optional. | `storageturbo_kernel.skprx`, `storageturbo.suprx`, `storageturbo_settings.suprx` |
+| [UMAO! by sirpips [SPDW Factory Lab]](https://github.com/SilverCrow2323/AutoPlugin-Rt3) | The plugin of UMAO!: games, homebrew, PSP and PS1 on uma0 start without swapping memories. Its app makes the bubbles. | `umabridge.skprx` |
 | [usbmc by yifanlu](https://github.com/yifanlu/usbmc) | USB storage as Vita memory card | `usbmc.skprx` |
 | [usbmc Mod by DevDavisNunez](https://github.com/yifanlu/usbmc) | USB storage as Vita memory card, Recommended for Psvsd v3.1 or Higher. | `usbmcm.skprx` |
 | [Virtual mass storage by Princess of Sleeping](https://github.com/Princess-of-Sleeping/vmass) | Creates a temporary 32 MiB RAM disk mounted as uma0. Its contents are lost on reboot and it conflicts with other plugins that mount uma0, including common storage setups. | `vmass.skprx` |

@@ -160,6 +160,7 @@ if not tai.hasHenkakuVariant() then
 	if tai.sync() then change = true end
 end
 
+dofile("scripts/psvita/history.lua")
 dofile("scripts/psvita/menu_psvita.lua")
 dofile("scripts/psp/psp.lua")
 dofile("scripts/psp/adrenaline.lua")
@@ -182,6 +183,8 @@ dofile("scripts/extras/vpn.lua")
 dofile("scripts/extras/lab.lua")
 dofile("scripts/extras/updates.lua")
 dofile("scripts/extras/quick.lua")
+dofile("scripts/extras/goals.lua")
+dofile("scripts/extras/finder.lua")
 dofile("scripts/extras/restart.lua")
 dofile("scripts/homes.lua")
 
@@ -190,8 +193,9 @@ dofile("scripts/homes.lua")
 if ini.read(__PATH_INI,"WARNING","hide","0") != "1" then
 	warning_page()
 end
-first_page()
+local first = first_page()
 news_start()
+history_start()
 
 care_start()
 check_start()
@@ -201,6 +205,7 @@ deploy_start()
 pcall(livearea_pictures)
 update_welcome()
 crash_notice()
+if first then goals_page() end	-- who opens the app for the first time starts from what they want to do
 
 --Main Cycle
 -- An error in a page does not close the app: it is written down and the home page comes back

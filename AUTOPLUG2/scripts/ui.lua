@@ -801,7 +801,7 @@ end
 local ROW_ICON = {
 	RT_H_PLUGINS = "vita", RT_H_APPS = "tiles", RT_H_CONSOLE = "system", RT_H_SETTINGS = "options", RT_GAMES = "games", RT_PSP_TITLE = "psp", RT_CK = "warning", RT_CF = "fight", RT_KEYS = "controls", RT_WAVE = "wave", MENU_PSVITA_INSTALL_PLUGINS = "store",
 	MENU_TITLE_LANGUAGE = "language", MENU_TITLE_LANG_ONLINE = "language", MENU_TITLE_PLUGINS_ONLINE = "refresh", RT_QP_CHANGES = "log", RT_NEWS_LOG = "news", RT_NEWS_CAT = "news", MENU_EXTRAS_QUICKMENU_PLUS = "options",
-	RT_VIEW = "store", RT_APPS_PLUGINS = "box", MENU_PSVITA_CHECK_ONLINE_PLUGINS = "refresh", UNINSTALLP_TITLE = "list", RT_H_CHECK = "warning", RT_PF = "stack", RT_H_CONFIG = "file",
+	RT_GL = "rocket", RT_TM = "refresh", RT_FN = "search", RT_VIEW = "store", RT_APPS_PLUGINS = "box", MENU_PSVITA_CHECK_ONLINE_PLUGINS = "refresh", UNINSTALLP_TITLE = "list", RT_H_CHECK = "warning", RT_PF = "stack", RT_H_CONFIG = "file",
 	RT_APPS = "tiles", RT_AM = "games", RT_AM_NOTHING = "eye", RT_PSP = "psp", RT_PBP = "install", RT_ADR = "disc",
 	RT_TK_SAVES = "trophy", RT_CARE = "wrench", RT_S_SCREEN = "sun", RT_S_START = "start", RT_QUICKMENU = "quickmenu", RT_TF = "note", RT_TK_SPEED = "speed", RT_ZK_REPORT = "recovery", RT_TK_LOGS = "log", RT_KNOW = "guide",
 	MENU_SETTINGS_CHANGE_LANGUAGE = "language", RT_SET_SIZE = "size", MENU_SETTINGS_CHANGE_FONT = "font", RT_SET_THEME = "look", RT_SET_HOME = "home", RT_SET_WAVE = "wave", RT_SFX = "sound", RT_SET_INTRO = "start",

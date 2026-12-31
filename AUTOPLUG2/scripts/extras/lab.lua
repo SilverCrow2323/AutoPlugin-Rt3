@@ -283,6 +283,102 @@ local function undress()
 	sfx.wear(nil)
 end
 
+---------------------------------------------------------------- the ranch: the way from the home page, and back
+local STRIDE = 237	-- one picture of the horse, 204 high, eight in two rows
+local function horse(x, y, n)
+	local sheet = ui.picture(ART.."gallop.png",STRIDE*4,408)
+	if sheet and x > -STRIDE and x < 960 then
+		n = math.floor(n) % 8
+		-- only the part that is on the screen
+		local cut = math.max(0,-math.floor(x))
+		local w = math.min(STRIDE-cut,960-math.floor(x)-cut)
+		if w > 0 then sheet:blit(math.floor(x)+cut,math.floor(y),(n % 4)*STRIDE+cut,math.floor(n/4)*204,w,204) end
+	end
+end
+-- from, to: the part of the screen it takes, from one side to the other. far: how much of the road has gone by
+local function ranch(from, to, far)
+	from, to = math.max(0,math.floor(from)), math.min(960,math.floor(to))
+	if to <= from then return end
+	local land = ui.picture(ART.."ranch.png",960,544)
+	if land then land:blit(from,0,from,0,to-from,544) else draw.fillrect(from,0,to-from,544,color.new(90,37,82)) end
+end
+local function fence(from, to, far)
+	local rail = ui.picture(ART.."fence.png",160,96)
+	if not rail then return end
+	for i=0, 7 do
+		local x = i*160-math.floor(far) % 160
+		local a, b = math.max(x,math.floor(from)), math.min(x+160,math.floor(to))
+		if b > a then rail:blit(a,448,a-x,0,b-a,96) end
+	end
+end
+-- What its hooves leave behind
+local function dust(x, y, tick)
+	for i=1, 9 do
+		local age = (tick*0.09+i/9) % 1
+		draw.circle(x-age*120+(i*37) % 23,y-age*(18+(i*13) % 22),3+age*11,color.new(214,160,104,math.floor(110*(1-age))),18)
+	end
+end
+-- The horse runs over the page that was there and brings the ranch with it; then it runs away, and the next page is behind it.
+-- Any button cuts it short, and with the animations off there is none
+local function ride(before, after, short)
+	if not ui.anim then return end
+	local start, tick = os.clock(), 0
+	local IN, OUT = 0.55, short and 0.55 or 1.75
+	local ALL = OUT+0.55
+	while tick < 220 do
+		tick += 1
+		local t = math.max(os.clock()-start,tick/60)
+		if t >= ALL then break end
+		buttons.read()
+		if tick > 6 and (buttons.accept or buttons.cancel) then break end
+		local x = t < IN and -STRIDE+(360+STRIDE)*t/IN or t < OUT and 360+30*math.sin((t-IN)*4) or 360+(1000-360)*(t-OUT)/(ALL-OUT)
+		local edge = x+STRIDE/2
+		if t < IN then
+			before()
+			ranch(0,edge)
+			dust(x+60,456,tick)
+			horse(x,262,tick/3.2)
+			fence(0,edge,t*620)
+		else
+			local from = t < OUT and 0 or edge*1.25-450
+			if t >= OUT then after() end
+			ranch(from,960)
+			dust(x+60,456,tick)
+			horse(x,262,tick/3.2)
+			fence(from,960,t*620)
+		end
+		screen.flip()
+	end
+	input.clear()
+	buttons.interval(10,6)
+end
+-- Nothing on the workbench: the horse has the ranch for itself
+local function empty_page()
+	local tick = 0
+	buttons.interval(10,6)
+	while true do
+		tick += 1
+		ui.read()
+		ranch(0,960)
+		local x = (tick*5) % 1700-STRIDE
+		dust(x+60,456,tick)
+		horse(x,262,tick/3.2)
+		fence(0,960,0)
+		draw.fillrect(218,58,524,122,color.new(74,42,28))
+		draw.fillrect(218,58,524,6,color.new(138,84,50))
+		draw.rect(218,58,524,122,color.new(31,16,40))
+		for i=0, 1 do draw.fillrect(262+i*430,0,6,58,color.new(31,16,40)) end
+		local a = L("Il ranch è vuoto","The ranch is empty")
+		local b = L("Le prove sono tutte uscite o riposte. Le nuove arrivano qui.","Every test is out or put away. The new ones come here.")
+		screen.print(480,76,a,ui.fit_width(a,ui.fit(1.5),490),GOLD,0x0,__ACENTER)
+		ui.wrap(480,122,b,ui.fit(0.85),color.white,__ACENTER,490,2)
+		ui.footer({ {scancel,T("STRING_BACK")} })
+		screen.flip()
+		if ui.cancel() then break end
+		vol_mp3()
+	end
+end
+
 ---------------------------------------------------------------- installing
 local function said(it, text) os.message(it.title.."  "..it.v.."\n\n"..text) end
 -- Every file and every line it is made of, and whether they are where they should be
@@ -652,7 +748,7 @@ local function pages()
 	if lab_fetch() then list, fresh = nil, nil end
 	pictures()
 	onNetGetFile = before
-	if #lab_list() == 0 then os.message(L("Per ora qui non c'è niente.","Nothing here yet.")) return end
+	if #lab_list() == 0 then empty_page() return end
 	-- the things, then the one that has the tests of all of them
 	local last = #list+1
 	local scroll, age, beat = newScroll(last,SLOTS), 0, 0
@@ -805,12 +901,16 @@ local function pages()
 	fresh = nil
 end
 function lab_page(from)
-	if from and from.paint then ui.zoom(from,L("Laboratorio","The Lab")) end
+	local behind = from and from.paint or ui.back
+	if ui.opened then ui.opened(L("Laboratorio","The Lab")) end
 	wear()
+	ride(behind,function () ui.back() bar(L("Laboratorio","The Lab")) end)
 	local able, why = pcall(pages)
+	local lab_back = ui.back
 	undress()
 	if not able then error(why,0) end
-	if from and from.paint then ui.zoom(from,L("Laboratorio","The Lab"),true) end
+	ride(lab_back,behind,true)
+	ui.picture_forget(ART.."ranch.png",960)
 end
 
 -- The thread has another list: the number beside R says so. Nothing here is ever installed by itself

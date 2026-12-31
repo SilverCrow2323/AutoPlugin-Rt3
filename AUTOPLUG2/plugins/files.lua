@@ -260,6 +260,7 @@ FILES = {
 	["plugins/udcd_uvc.skprx"] = 6159,
 	["plugins/udcd_uvc_lcd_off.skprx"] = 6294,
 	["plugins/udcd_uvc_oled_off.skprx"] = 6289,
+	["plugins/umabridge.skprx"] = 13420,
 	["plugins/usbmc.skprx"] = 3543,
 	["plugins/usbmcm.skprx"] = 3603,
 	["plugins/vFlux.suprx"] = 7708,

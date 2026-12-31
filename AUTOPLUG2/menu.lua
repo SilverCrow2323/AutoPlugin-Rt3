@@ -56,7 +56,7 @@ function menu_gral()
 	-- once to leave a page has not asked to leave the app
 	local calm, refreshed = 45, false
 	-- Everything of the page but its buttons: also what is behind a page that opens or closes
-	local nw, styled = 300, 0
+	local nw, styled, start_up = 300, 0, true	-- start_up: START has been let go
 	home_enter()
 	local function scene()
 		ui.home_header()
@@ -108,7 +108,7 @@ function menu_gral()
 		scene()
 		-- L: how the page looks. For a moment after a change, the name of the new one
 		if styled > 0 then styled -= 1 end
-		ui.footer({ {saccept,T("RT_OPEN")}, {scancel,T("STRING_CLOSE")}, {__SQUARE,T("RT_H_UPDATES")} },nil,{ "l", styled > 0 and home_name(home_now().id) or T("RT_HOME_STYLE"), styled > 0 and ui.cyan or nil })
+		ui.footer({ {saccept,T("RT_OPEN")}, {scancel,T("STRING_CLOSE")}, {__SQUARE,T("RT_H_UPDATES")} },T("RT_FN"),{ "l", styled > 0 and home_name(home_now().id) or T("RT_HOME_STYLE"), styled > 0 and ui.cyan or nil })
 		lab_paint()
 		screen.flip()
 
@@ -121,7 +121,8 @@ function menu_gral()
 			lab_poll()
 		end
 
-		lab_keys()
+		local sung = lab_keys()
+		if sung then start_up = false elseif not buttons.start and not (buttons.held and buttons.held.start) then start_up = true end
 		if news > 0 and not asked and __UPDATE == 1 and not lab_typing() then
 			asked = true
 			run(psvita_plugins_online)
@@ -143,6 +144,11 @@ function menu_gral()
 		end
 		if buttons.released.square and not lab_typing() then
 			run(updates_page)
+			calm = 45
+		end
+		if buttons.start and start_up and not sung then
+			start_up = false
+			run(function () finder_page("",{ x = 330, y = 230, w = 300, h = 60, paint = scene }) end)
 			calm = 45
 		end
 		if buttons.released.l then
