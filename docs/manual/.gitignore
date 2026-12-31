@@ -1,0 +1,22 @@
+# sources of the opening pages: tests/manual_shots.py makes them again
+appcat-*
+apps-*
+care-*
+catalogue-*
+console-*
+games-*
+home-*
+news-*
+orbit-*
+plugins-*
+psp-*
+pspplug-*
+sd-*
+settings-*
+setup-*
+strip-*
+term-*
+themes-*
+tiles-*
+zeppelin-en.png
+zeppelin-it.png
