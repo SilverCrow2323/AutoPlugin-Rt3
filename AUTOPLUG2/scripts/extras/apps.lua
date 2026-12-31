@@ -145,6 +145,11 @@ function app_get(a)
 				end
 			end
 			ui.say(a.name.."\n\n"..T("STRING_INSTALLED"))
+			if a.needs then	-- an app without what it works on is of no use
+				local fine, missing = pre_install(a)
+				if not fine then os.message(T("HUB_DOWNLOAD_FAILED",a.name,missing)) end
+				if change then tai.sync() end
+			end
 			if a.id == "PSPEMUCFW" and not pbp_there() and os.message(T("RT_PBP_ASK"),1) == 1 then download_pbp() end
 		else os.message(T("RT_APP_FAILED",a.name)) end
 	end

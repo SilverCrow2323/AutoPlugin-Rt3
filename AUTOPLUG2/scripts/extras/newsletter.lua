@@ -427,7 +427,7 @@ end
 -- Asked once: also what is still being tried?
 -- The first time: the few choices that change what is seen, all in one window. The same ones are in Settings
 function first_page()
-	if ini.read(__PATH_INI,"LOOK","first","") != "" then return false end
+	if ini.read(__PATH_INI,"LOOK","first","") != "" then return end
 	ini.write(__PATH_INI,"LOOK","first","1")
 	local lab, old, up, fix = ini.read(__PATH_INI,"LOOK","lab","0") == "1", ini.read(__PATH_INI,"LOOK","old","0") == "1", __UPDATE == 1, __AUTO == 1
 	local rows = {
@@ -464,5 +464,4 @@ function first_page()
 	lab_set(lab)
 	__UPDATE, __AUTO = up and 1 or 0, fix and 1 or 0
 	write_config()
-	return true
 end

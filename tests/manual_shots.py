@@ -12,7 +12,7 @@ GAMES = [('PCSB00245', 'Persona 4 Golden'), ('PCSF00017', 'Gravity Rush'), ('PCS
 D, A, C = 'down', 'accept', 'cancel'
 SHOTS = [  # name, what is run, buttons before the picture, home style
     ('home', 'dofile("menu.lua")', [''] * 40, 'nexus'), ('orbit', 'dofile("menu.lua")', [''] * 40, 'orbit'), ('tiles', 'dofile("menu.lua")', [''] * 40, 'tiles'), ('term', 'dofile("menu.lua")', [''] * 40, 'term'), ('strip', 'dofile("menu.lua")', [''] * 40, 'strip'),
-    ('goals', 'goals_page()', ['right'], None), ('goal', 'goal_page(GOALS[2])', ['right'], None), ('time', 'goal_run(GOALS[1],goal_steps(GOALS[1]),goal_marks(goal_steps(GOALS[1]))) goal_run(GOALS[2],goal_steps(GOALS[2]),{true,false,true}) goal_run(GOALS[7],goal_steps(GOALS[7]),goal_marks(goal_steps(GOALS[7]))) history_page()', ['down'], None), ('find', 'finder_page("controller")', [D], None),
+    ('time', 'for _,k in ipairs{"NOPOWERL","SYSCALL6","NOLOCKSCREEN"} do history_point() for i=1,#plugins do if plugins[i].KEY=="INSTALLP_DESC_"..k then plugins_installation(plugins[i],{quiet=true}) end end tai.sync() end history_page()', ['down'], None), ('find', 'finder_page("controller")', [D], None),
     ('quick', 'plugins_menu()', ['select', ''], None), ('plugins', 'plugins_menu()', [], None), ('catalogue', 'autoplugin()', [D] * 3, None),
     ('group', 'group_page(QM)', [D], None), ('manager', 'pluginsmanager()', [D, D, D], None), ('order', 'pluginsmanager()', [D, D, D, 'triangle', 'up'], None), ('config', 'config_menu()', [D], None),
     ('apps', 'apps_menu()', [], None), ('appcat', 'downloads()', ['r', 'r', D], None), ('appman', 'app_manager()', [D], None),

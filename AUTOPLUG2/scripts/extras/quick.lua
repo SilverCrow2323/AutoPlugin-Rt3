@@ -96,7 +96,6 @@ function quick_panel()
 		apps_here, changes = launchers(), session_changes()
 		rows = { {
 			{ text = "RT_FN", icon = "search", funct = function () finder_page() end },
-			{ text = "RT_GL", icon = "rocket", funct = function () goals_page() end },
 			{ text = "RT_TM", icon = "refresh", funct = function () history_page() end },
 		}, {}, {}, {} }
 		for i=1, #PLACES do rows[2][i] = { place = i } end
@@ -129,7 +128,7 @@ function quick_panel()
 		end
 		local function label(x, y, w, text, on) screen.print(x+w/2,y,text,ui.fit_width(text,ui.fit(0.75),w-8),on and ui.cyan or ui.text,0x0,__ACENTER,w-6) end
 		-- what serves from everywhere
-		local w = math.floor((W-32-2*8)/3)
+		local w = math.floor((W-32-(#rows[1]-1)*8)/#rows[1])
 		for i=1, #rows[1] do
 			local it, x = rows[1][i], X+16+(i-1)*(w+8)
 			local on = cell(1,i,x,Y+46,w,36)

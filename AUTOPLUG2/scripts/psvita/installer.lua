@@ -148,7 +148,11 @@ function plugin_state(obj)
 		total += 1
 		if main_on then ok += 1 end
 	end
-	if total > 0 and ok == total then return "on" end
+	if total > 0 and ok == total then
+		-- without its libraries it is there and does not work
+		for i=1, #(obj.needs or {}) do if not file_loaded(obj.needs[i]) then return "part" end end
+		return "on"
+	end
 	-- a shared helper (ioplus...) alone does not make the plugin installed
 	if main_on then return "part" end
 	return "off"
@@ -357,6 +361,13 @@ local function used_by_others(obj, file)
 	return false
 end
 
+-- A line of config.txt that loads it, and the file it names
+function file_loaded(file)
+	local all = tai.findALL(file)
+	for i=1, #all do if files.exists(tai.gameid[all[i].section].prx[all[i].index].path) then return true end end
+	return false
+end
+
 function plugin_file_wanted(obj, file) return used_by_others(obj, file) end
 
 -- First reason why the plugin cannot run on this console, or nil
@@ -387,6 +398,76 @@ end
 function plugin_of(file)
 	local obj = record_of(file)
 	return obj and plugin_title(obj) or file
+end
+
+---------------------------------------------------------------- prerequisites
+-- What a plugin or an app cannot do without, and is not one of its files:
+--   needs = the libraries of a plugin (ioPlus, kuio...), requires / qm_required = another plugin of the list,
+--   needs of an app = files of plugins, libshacccg.suprx, "app:TITLEID"
+local SHACC = { "ur0:data/libshacccg.suprx", "ur0:data/external/libshacccg.suprx" }
+local function app_of(id) for i=1, #(apps or {}) do if apps[i].id == id then return apps[i] end end end
+-- Gives back { { file = its name, have = it is there and works, rec = its plugin, app = the app that brings it } },
+-- each with its own before it
+function plugin_pre(obj)
+	local out, seen = {}, {}
+	local function add(file)
+		if seen[file:lower()] then return end
+		seen[file:lower()] = true
+		local id = file:match("^app:(%w+)$")
+		if id then
+			local a = app_of(id)
+			out[#out+1] = { file = a and (a.name:gsub("%s+%d+$","")) or id, have = game.exists(id), app = a }
+		elseif file == "libshacccg.suprx" then
+			out[#out+1] = { file = file, have = files.exists(SHACC[1]) or files.exists(SHACC[2]), app = app_of("SHRKBR33D") }
+		else
+			local rec = record_of(file)
+			if rec then
+				for i=1, #(rec.needs or {}) do add(rec.needs[i]) end
+				if rec.requires then add(rec.requires) end
+			end
+			out[#out+1] = { file = file, have = file_loaded(file), rec = rec }
+		end
+	end
+	if (obj.qm_required or is_addon(obj)) then add(QMR) end
+	if obj.requires then add(obj.requires) end
+	for i=1, #(obj.needs or {}) do add(obj.needs[i]) end
+	return out
+end
+-- Puts in what is missing. first: only the other plugins, before the files of this one. False when one could not be had
+function pre_install(obj)
+	local list = plugin_pre(obj)
+	for i=1, #list do
+		local p = list[i]
+		if not p.have and p.rec and p.rec.path != "adrenaline_kernel.skprx" then
+			-- its line can be there with the file gone: installing puts back both
+			if not plugins_installation(p.rec, { quiet = true, app = false }) then return false, p.file end
+		elseif not p.have and p.app then
+			if os.message(T("RT_PRE_ASK",obj.title or obj.name,p.file,p.app.name),1) == 1 then
+				app_get(p.app)
+				if p.file == "libshacccg.suprx" and game.exists(p.app.id) then os.message(T("RT_PRE_SHARK",p.app.name)) end
+			end
+		end
+	end
+	return true
+end
+-- The active plugins and the apps that need this file
+function plugin_users(file)
+	local out, low = {}, file:lower()
+	for i=1, #plugins do
+		local p = plugins[i]
+		local uses = p.requires and p.requires:lower() == low or low == QMR:lower() and (p.qm_required or is_addon(p))
+		for k=1, #(p.needs or {}) do uses = uses or p.needs[k]:lower() == low end
+		if uses and p.path and p.path:lower() != low and #tai.findALL(p.path) > 0 then out[#out+1] = plugin_title(p) end
+	end
+	for i=1, #(apps or {}) do
+		for k=1, #(apps[i].needs or {}) do if apps[i].needs[k]:lower() == low and game.exists(apps[i].id) then out[#out+1] = apps[i].name end end
+	end
+	return out
+end
+-- Before a library is taken away or turned off: who stops working
+function pre_leave(obj)
+	local users = obj.path and plugin_users(obj.path) or {}
+	return #users == 0 or os.message(T("RT_PRE_USED",plugin_title(obj),table.concat(users,", ")),1) == 1
 end
 
 -- The rules of the groups say it too: same letter, alone, no
@@ -713,6 +794,11 @@ function plugins_installation(obj, opts)
 	opts = opts or {}
 	local title = plugin_title(obj)
 
+	-- first what it cannot do without, when it is another plugin: QuickMenuReborn, vitastream...
+	if not opts.update and (obj.requires or obj.qm_required) and not (obj.hw and hw.model() != obj.hw) and not (obj.fw and not has(obj.fw, __VERSION)) then
+		local ok, bad = pre_install({ requires = obj.requires, qm_required = obj.qm_required, name = title })
+		if not ok then os.message(T("HUB_DOWNLOAD_FAILED", title, bad)) return false end
+	end
 	local reason = plugin_blocked(obj)
 	if reason then os.message(title.."\n\n"..reason); return false end
 
@@ -723,8 +809,7 @@ function plugins_installation(obj, opts)
 		for i=1, #rivals do names = names..(names != "" and "\n" or "")..plugin_title(rivals[i]) end
 		-- storage drivers: removing the active one could hide the memory card
 		if obj.hard then os.message(T("HUB_CLASH_HARD", title, names)); return false end
-		-- agreed: it has already been said, with everything else that is about to be done
-		if not opts.agreed and os.message(T("HUB_CLASH", title, names), 1) != 1 then return false end
+		if os.message(T("HUB_CLASH", title, names), 1) != 1 then return false end
 	end
 
 	if not opts.update and not opts.quiet then
@@ -778,7 +863,7 @@ function plugins_installation(obj, opts)
 	end
 	local needs = obj.needs or {}
 	for i=1, #needs do
-		if #tai.findALL(needs[i]) == 0 and not put_file(plug(needs[i]), path_tai) then return fail(needs[i]) end
+		if not file_loaded(needs[i]) and not put_file(plug(needs[i]), path_tai) then return fail(needs[i]) end
 	end
 	for i=1, #(obj.extra or {}) do
 		local e = obj.extra[i]
@@ -983,8 +1068,8 @@ local function uncomment(obj)
 	end
 	local needs = obj.needs or {}
 	for i=1, #needs do
-		if #tai.findALL(needs[i]) == 0 and files.exists(path_tai..needs[i]) then
-			tai.put("KERNEL", path_tai..needs[i])
+		if not file_loaded(needs[i]) and (files.exists(path_tai..needs[i]) or put_file(plug(needs[i]), path_tai)) then
+			if #tai.findALL(needs[i]) == 0 then tai.put("KERNEL", path_tai..needs[i]) end
 			change = true
 		end
 	end
@@ -1000,8 +1085,10 @@ function plugin_switch(obj, quiet)
 	if look == "off" or is_addon(obj) then return false end
 	if look != "idle" then
 		if obj.hard and (quiet or os.message(T("RT_SW_HARD", title), 1) != 1) then return false end
+		if not quiet and not pre_leave(obj) then return false end
 		return plugin_switch_off(obj)
 	end
+	if (obj.requires or obj.qm_required) and not quiet then pre_install({ requires = obj.requires, qm_required = obj.qm_required, name = title }) end
 	local reason = plugin_blocked(obj)
 	if reason then if not quiet then os.message(title.."\n\n"..reason) end return false end
 	-- the files were deleted by hand: only an install brings them back

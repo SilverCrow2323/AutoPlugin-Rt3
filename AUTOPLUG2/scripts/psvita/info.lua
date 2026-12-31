@@ -615,7 +615,9 @@ local function make_plugin_rows(obj, screenshot)
 	local kernel = false
 	for i=1, #lines do for k=1, #lines[i].sections do local w = lines[i].sections[k]:upper() if w == "KERNEL" or w == "MAIN" then kernel = true end end end
 	pair(T("RT_I_RESTART"), T(kernel and "RT_I_RESTART_YES" or "RT_I_RESTART_NO"))
-	if obj.needs then pair(T("HUB_NEEDS"), table.concat(obj.needs, ", "), ui.amber) end
+	local pre, names = plugin_pre(obj), {}
+	for i=1, #pre do names[i] = pre[i].file end
+	if #names > 0 then pair(T("RT_PRE"), table.concat(names, ", "), ui.amber) end
 	-- always there: that none is known is worth reading too
 	local fights = plugin_fights(obj)
 	pair(T("HUB_NOT_WITH"), #fights > 0 and table.concat(fights, ", ") or T("RT_CF_UNKNOWN"), #fights > 0 and ui.red or nil)
@@ -657,7 +659,7 @@ function plugin_action(obj, behind)
 		local idle = plugin_idle_lines(obj)
 		return plugins_installation(obj, { section = games[1] or (idle[1] and plugin_pick(obj) and idle[1].section) or nil })
 	end
-	if not ui.sure(T("HUB_UNINSTALL"),plugin_title(obj)) then return false end
+	if not ui.sure(T("HUB_UNINSTALL"),plugin_title(obj)) or not pre_leave(obj) then return false end
 	local removed, reason = plugin_erase(obj)
 	if reason then os.message(reason)
 	elseif removed then
@@ -734,7 +736,6 @@ local function make_boxes(obj)
 		list[#list+1] = { file = lines[i].file, text = lines[i].file, on = on, want = on or new, main = i == 1 }
 	end
 	if #list == 0 and obj.config then list[1] = { file = obj.config, text = obj.config, on = not new, want = true, main = true } end
-	for i=1, #(obj.needs or {}) do list[#list+1] = { text = obj.needs[i], on = #tai.findALL(obj.needs[i]) > 0, want = true, fixed = true } end
 	-- what it needs and is not a plugin: files and apps, only shown
 	if obj.parts == "bootmenu" then
 		local parts = bootmenu_parts()
@@ -767,7 +768,7 @@ local function apply_boxes(obj, boxes)
 	local done = false
 	if main and not main.want then
 		-- without its main file there is no plugin
-		if (main.on or plugin_look(obj) != "off") and ui.sure(T("HUB_UNINSTALL"),plugin_title(obj)) then done = plugin_erase(obj) end
+		if (main.on or plugin_look(obj) != "off") and ui.sure(T("HUB_UNINSTALL"),plugin_title(obj)) and pre_leave(obj) then done = plugin_erase(obj) end
 	elseif add then
 		done = plugins_installation(obj, { section = plugin_games(obj)[1], app = app != nil and app.want and not app.on, skip = skip })
 		if not done then return false end
@@ -782,6 +783,29 @@ end
 local WIN = { x = 16, y = 10, w = 928, h = 524, tx = 128, ty = 24, ts = 1.5 }
 local HEAD, FOOT = 176, 38	-- the top of the window, with name, parts and code; the buttons
 
+-- "Prerequisites:" and what they are, each with its square: full and green when it is there, amber when it will be
+-- downloaded with the rest. Gives back how high it is; dry: only that
+function pre_paint(list, x, y, w, dry)
+	if #list == 0 then return 0 end
+	local size = ui.fit(0.85)
+	local label = T("RT_PRE")..":"
+	local step = math.floor(24*size*ui.size/100)+4
+	local at, line = x+screen.textwidth(label,size)+14, 0
+	if not dry then screen.print(x,y,label,size,ui.amber) end
+	for i=1, #list do
+		local wide = 22+screen.textwidth(list[i].file,size)+16
+		if at+wide > x+w and at > x then at, line = x, line+1 end
+		if not dry then
+			local tint, ty = list[i].have and ui.green or ui.amber, y+line*step
+			draw.rect(at,ty+3,14,14,tint)
+			draw.fillrect(at+3,ty+6,8,8,tint)
+			screen.print(at+22,ty,list[i].file,size,list[i].have and ui.green or ui.text)
+		end
+		at += wide
+	end
+	return (line+1)*step
+end
+
 -- from: what it opens from, see ui.zoom
 function plugin_info(obj, from)
 	if not obj then return end
@@ -792,6 +816,8 @@ function plugin_info(obj, from)
 	ui.zoom(from, title, false, WIN)
 	local code = qr_of(url)
 	local boxes, look, rows = make_boxes(obj), plugin_look(obj), {}
+	local pre = plugin_pre(obj)
+	local HEAD = HEAD + (#pre > 0 and pre_paint(pre,0,0,WIN.w-(code and 176 or 0)-30,true)+4 or 0)
 	local sel, scroll_y, max_scroll = 1, 0, 0
 	add_wrapped(rows, obj.desc or "", "green", 0.8, 850)
 	add_wrapped(rows, "", "text")
@@ -844,6 +870,7 @@ function plugin_info(obj, from)
 			screen.print(tx,by+8,b.text,0.9,b.on and ui.green or ui.text,0x0,__ALEFT,bx+bw-20-nw-tx)
 			if note != "" then screen.print(bx+bw-14,by+10,note,0.75,ui.dim,0x0,__ARIGHT) end
 		end
+		pre_paint(pre,x+22,y+174,w-side-30)
 		max_scroll = draw_rows_bar(rows, scroll_y, x, w, y+HEAD, WIN.h-HEAD-FOOT)
 		local todo = boxes_changed(boxes)
 		local keys = { {scancel, T("STRING_BACK")} }
@@ -875,7 +902,7 @@ function plugin_info(obj, from)
 			if look == "off" or boxes_changed(boxes) then changed = apply_boxes(obj, boxes) else changed = plugin_action(obj, paint) end
 		end
 		if buttons.released.triangle and note_edit(obj) then rows = make_plugin_rows(obj, screenshot) end
-		if changed then boxes, look, rows = make_boxes(obj), plugin_look(obj), make_plugin_rows(obj, screenshot) end
+		if changed then boxes, look, rows, pre = make_boxes(obj), plugin_look(obj), make_plugin_rows(obj, screenshot), plugin_pre(obj) end
 		vol_mp3()
 	end
 end

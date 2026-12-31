@@ -6,7 +6,7 @@
 
 HISTORY = "ur0:data/AUTOPLUGRT/history/"
 HISTORY_MOST = 40
-history_tag = nil	-- what is being done, while it is done: "G_SPEED" for an aim
+history_tag = nil	-- what is being done, while it is done: "BACK" when one goes back
 local TOGETHER = 20	-- seconds: what is done in one go is one point
 local last, cache = nil, {}
 
@@ -180,8 +180,7 @@ function history_page(_, from)
 				end
 			end
 			it.words = #words > 0 and table.concat(words,"   ") or T(i == 1 and "RT_TM_FIRST_D" or "RT_TM_ORDER")
-			local goal = it.tag and it.tag:match("^G_(%u+)$")
-			it.title = goal and T("RT_GL_"..goal) or T(it.tag == "FIRST" and "RT_TM_FIRST" or it.tag == "OUT" and "RT_TM_OUT" or it.tag == "BACK" and "RT_TM_WENT" or "RT_TM_CHANGE")
+			it.title = T(it.tag == "FIRST" and "RT_TM_FIRST" or it.tag == "OUT" and "RT_TM_OUT" or it.tag == "BACK" and "RT_TM_WENT" or "RT_TM_CHANGE")
 			it.good = good:find(it.name,1,true) != nil
 			list[#list+1] = it
 		end

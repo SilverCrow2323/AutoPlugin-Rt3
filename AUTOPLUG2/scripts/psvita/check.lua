@@ -151,6 +151,21 @@ function config_check()
 			if not found then add("henkaku.suprx", id, T("RT_CK_HENKAKU",id), function () tai.put(id,"ur0:tai/henkaku.suprx",1) end, true) end
 		end
 	end
+	-- plugins that are on without their libraries: they load, and do nothing
+	for i=1, #plugins do
+		local p = plugins[i]
+		if p.needs and plugin_file_active(p.path) and plugin_state(p) == "part" then
+			for k=1, #p.needs do
+				local file = p.needs[k]
+				if not file_loaded(file) then
+					out[#out+1] = { file = p.path, section = "KERNEL", text = T("RT_CK_PRE",plugin_title(p),file), fix = function ()
+						if not put_file(plug(file),path_tai) then os.message(T("HUB_DOWNLOAD_FAILED",plugin_title(p),file)) return end
+						if #tai.findALL(file) == 0 then tai.put("KERNEL",path_tai..file) end
+					end }
+				end
+			end
+		end
+	end
 	local order = config_order()
 	for i=1, #order do
 		order[i].auto = true

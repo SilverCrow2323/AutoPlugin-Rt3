@@ -13,7 +13,7 @@ L["G"]["M"] = (84, "M0 100V0L42 62L84 0V100")
 L["G"]["B"] = (64, "M0 0V100H42Q64 100 64 78V70Q64 50 44 50H0M44 50Q60 50 60 32V22Q60 0 40 0H0")
 MINT, MAGENTA, VIOLET, AMBER, BLUE, CORAL, LIME = "#12e0b4", "#ff35c8", "#8c7bff", "#ffab2e", "#3da9ff", "#ff6a55", "#a8e33c"
 CATS = [("HOME", "Home screen", "Schermata home"), ("GAMES", "Games", "Giochi"), ("CONTROLS", "Controls", "Controlli"), ("NETWORK", "Network and USB", "Rete e USB"), ("ESSENTIAL", "Essentials", "Essenziali"),
-        ("PERF", "Performance", "Prestazioni"), ("SYSTEM", "System", "Sistema"), ("SCREEN", "Display", "Schermo"), ("STORAGE", "Storage", "Memorie")]
+        ("PERF", "Performance", "Prestazioni"), ("SYSTEM", "System", "Sistema"), ("SCREEN", "Display", "Schermo"), ("STORAGE", "Storage", "Memorie"), ("LIBRARY", "Libraries", "Librerie")]
 
 # ---- the sections: key, colour, icon (paths on 200 x 200: a white part and a part of the colour)
 def st(d, c, w=13): return f'<path d="{d}" fill="none" stroke="{c}" stroke-width="{w}" stroke-linejoin="round" stroke-linecap="round"/>'

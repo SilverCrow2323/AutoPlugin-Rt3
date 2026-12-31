@@ -218,7 +218,7 @@ function group_page(group, from)
 	page(group, from)
 	ui.unsaved = nil
 end
-local PICTURE = { ESSENTIAL = "essential", HOME = "home", SCREEN = "screen", PERF = "speed", CONTROLS = "controls", NETWORK = "network", STORAGE = "memory", GAMES = "games", SYSTEM = "system" }
+local PICTURE = { ESSENTIAL = "essential", HOME = "home", SCREEN = "screen", PERF = "speed", CONTROLS = "controls", NETWORK = "network", STORAGE = "memory", GAMES = "games", SYSTEM = "system", LIBRARY = "stack" }
 page = function (group, from)
 	local icon = ICON[group.id == "QUICKMENU" and "quickmenu" or PICTURE[group.cat] or "options"]
 	local before = ui.still

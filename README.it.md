@@ -26,7 +26,7 @@ Questo non è un elenco di funzioni: è un manuale. Sette sezioni, una per la ho
 > Provato su **PS Vita 1000 (OLED), firmware 3.65 Ensō**, con SD2Vita. Altri modelli e firmware non sono confermati. Prima di iniziare copia sul PC `ur0:tai/config.txt`, e `boot_config.txt` se c'è.
 
 > [!NOTE]
-> Il manuale segue la versione **3.5.0**.
+> Il manuale segue la versione **3.5.1**.
 
 ## Indice
 
@@ -102,7 +102,7 @@ La home è una plancia. Sei porte, una per reparto, e intorno i numeri che conta
 
 <img src="docs/manual/quick-it.png" alt="Il pannello rapido" width="52%" align="right">
 
-**SELECT**, da qualunque pagina. In alto ricerca, obiettivi e macchina del tempo; poi le sei porte, l'avvio veloce delle tue app, le note, gli errori, gli aggiornamenti e la lista di ciò che hai cambiato da quando hai aperto l'app.
+**SELECT**, da qualunque pagina. In alto ricerca e macchina del tempo; poi le sei porte, l'avvio veloce delle tue app, le note, gli errori, gli aggiornamenti e la lista di ciò che hai cambiato da quando hai aperto l'app.
 
 Se nella configurazione è cambiato qualcosa, uscendo dall'app la console si riavvia da sola, dopo un ultimo controllo.
 
@@ -127,20 +127,6 @@ Se nella configurazione è cambiato qualcosa, uscendo dall'app la console si ria
 <a id="s-plugins"></a>
 <p align="center"><img src="docs/manual/title-plugins-it.png" alt="Plugin" height="130"></p>
 <p align="center"><img src="docs/manual/open-plugins-it.png" alt="Il catalogo: 1 le schede, 2 gli essenziali, 3 le cartelle, 4 la luce verde, 5 lo stato, 6 la descrizione" width="100%"></p>
-
-### Comincia da qui: cosa vuoi fare?
-
-<table><tr>
-<td width="50%"><img src="docs/manual/goals-it.png" alt="Nove obiettivi, ognuno con il suo avanzamento"></td>
-<td width="50%"><img src="docs/manual/goal-it.png" alt="Un obiettivo: a sinistra di cosa si tratta, a destra cosa serve"></td>
-</tr></table>
-
-Non serve conoscere i plugin per nome. Scegli un **obiettivo**: giochi più veloci, giochi più belli, un controller, PSP e PS1, più spazio, una schermata iniziale più comoda, il PC, non perdere niente.
-
-1. L'app mostra **cosa serve**, cosa c'è già e cosa dovrebbe lasciare il posto
-2. Togli o aggiungi quello che vuoi: dove se ne può scegliere uno solo, al posto della casella c'è un cerchio
-3. *Prepara tutto* fa il resto, con **un solo riavvio** alla fine
-4. Se non ti piace, **un tasto annulla tutto**
 
 ### In breve: cos'è un plugin
 
@@ -169,7 +155,7 @@ ur0:tai/VitaGrafix.suprx
 
 ### Il catalogo
 
-<img src="docs/manual/chart-it.png" alt="Il catalogo in numeri: 275 plugin per la Vita, 36 per Adrenaline, 91 app, 294 coppie che non vanno insieme" width="100%">
+<img src="docs/manual/chart-it.png" alt="Il catalogo in numeri: 277 plugin per la Vita, 36 per Adrenaline, 91 app, 294 coppie che non vanno insieme" width="100%">
 
 I plugin stanno in **cartelle per argomento**. Dentro, un **riquadro** tiene insieme quelli tra cui se ne può scegliere uno solo; fuori dal riquadro prendi tutto quello che vuoi.
 
@@ -181,6 +167,8 @@ I plugin stanno in **cartelle per argomento**. Dentro, un **riquadro** tiene ins
 | ⚪ | non installato |
 
 Con **△** si apre la scheda: versione, autore, descrizione, README, QR della pagina del progetto, conflitti e le tue note. `config.txt` viene scritto **solo dopo** che ogni file è stato scaricato e copiato.
+
+I **prerequisiti** sono nella scheda, sotto i pezzi del plugin: 🟩 c'è già, 🟧 arriva insieme. ioPlus, kuio, QuickMenuReborn e gli altri si installano da soli, anche per le app. Hanno anche una categoria loro, **Librerie**: prima di toglierne una, l'app dice a chi serve.
 
 ➡️ [Lista completa dei plugin](docs/PLUGINS.md)
 

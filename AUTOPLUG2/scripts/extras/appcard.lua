@@ -106,6 +106,7 @@ function app_card(a, from, list, at)
 		d = { there = there, v = tag, day = plugin_day({ date = new and new.date or a.date }), size = new and new.file and new.file.size,
 			fights = a.cat == "PLUGIN" and installer_clashes(a) or {}, known = a.cat != "PREVIEW" and table.concat(installer_fights(a),", ") or "", soft = table.concat(installer_maybes(a),", ") }
 		local mine = a.repo and app_followed(a)
+		d.pre = plugin_pre(a)
 		d.due = there and mine and tag != "" and mine != tag
 		d.cmd = {
 			{ id = "launch", text = T("RT_OPEN"), able = there != nil },
@@ -136,6 +137,11 @@ function app_card(a, from, list, at)
 			ty += 6
 		end
 		lines(T(a.desc),ui.text)
+		if #d.pre > 0 then
+			local high = pre_paint(d.pre,SX,ty,SW-14,true)
+			if ty > TY-high and ty < TY+TH then pre_paint(d.pre,SX,ty,SW-14) end
+			ty += high+6
+		end
 		if #d.fights > 0 then lines(T("RT_IN_FIGHTS",table.concat(d.fights,", ")),ui.red) end
 		lines(T("HUB_NOT_WITH")..": "..(d.known != "" and d.known or T("RT_CF_UNKNOWN")),d.known != "" and ui.red or ui.dim)
 		if d.soft != "" then lines(T("RT_CM")..": "..d.soft,ui.amber) end

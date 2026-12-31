@@ -26,7 +26,7 @@ This is not a list of features: it is a manual. Seven sections, one for the home
 > Tested on a **PS Vita 1000 (OLED), firmware 3.65 Ensō**, with SD2Vita. Other models and firmwares are not confirmed. Before you start, copy `ur0:tai/config.txt` to a PC, and `boot_config.txt` if you have it.
 
 > [!NOTE]
-> The manual follows version **3.5.0**.
+> The manual follows version **3.5.1**.
 
 ## Contents
 
@@ -102,7 +102,7 @@ The home page is a dashboard. Six doors, one for each section, and around them t
 
 <img src="docs/manual/quick-en.png" alt="The quick panel" width="52%" align="right">
 
-**SELECT**, from any page. At the top search, aims and time machine; then the six doors, quick launch for your apps, your notes, errors, updates, and the list of what you have changed since you opened the app.
+**SELECT**, from any page. At the top search and time machine; then the six doors, quick launch for your apps, your notes, errors, updates, and the list of what you have changed since you opened the app.
 
 If something in the configuration has changed, the console restarts when you leave the app, after one last check.
 
@@ -127,20 +127,6 @@ If something in the configuration has changed, the console restarts when you lea
 <a id="s-plugins"></a>
 <p align="center"><img src="docs/manual/title-plugins-en.png" alt="Plugins" height="130"></p>
 <p align="center"><img src="docs/manual/open-plugins-en.png" alt="The catalogue: 1 tabs, 2 essentials, 3 folders, 4 the green light, 5 state, 6 description" width="100%"></p>
-
-### Start here: what do you want to do?
-
-<table><tr>
-<td width="50%"><img src="docs/manual/goals-en.png" alt="Nine aims, each with its progress"></td>
-<td width="50%"><img src="docs/manual/goal-en.png" alt="An aim: on the left what it is about, on the right what it takes"></td>
-</tr></table>
-
-You do not have to know the plugins by name. Choose an **aim**: faster games, better looking games, a controller, PSP and PS1, more room, a handier home screen, the PC, losing nothing.
-
-1. The app shows **what it takes**, what is there already and what would have to make room
-2. Take away or add what you like: where only one can be chosen, there is a ring instead of a box
-3. *Get it ready* does all of it, with **one restart** at the end
-4. If you do not like it, **one press undoes the whole**
 
 ### In short: what a plugin is
 
@@ -169,7 +155,7 @@ ur0:tai/VitaGrafix.suprx
 
 ### The catalogue
 
-<img src="docs/manual/chart-en.png" alt="The catalogue in numbers: 275 plugins for the Vita, 36 for Adrenaline, 91 apps, 294 pairs that do not go together" width="100%">
+<img src="docs/manual/chart-en.png" alt="The catalogue in numbers: 277 plugins for the Vita, 36 for Adrenaline, 91 apps, 294 pairs that do not go together" width="100%">
 
 Plugins are in **folders by topic**. Inside, a **frame** holds the ones among which only one can be chosen; outside the frame take as many as you want.
 
@@ -181,6 +167,8 @@ Plugins are in **folders by topic**. Inside, a **frame** holds the ones among wh
 | ⚪ | not installed |
 
 **△** opens the card: version, author, description, README, the QR code of the project page, conflicts and your notes. `config.txt` is written **only after** every file has been downloaded and copied.
+
+**Prerequisites** are on the card, under the parts of the plugin: 🟩 there already, 🟧 downloaded together with it. ioPlus, kuio, QuickMenuReborn and the others come by themselves, for apps too. They also have a category of their own, **Libraries**: before one is taken away, the app says who needs it.
 
 ➡️ [The whole list of plugins](docs/PLUGINS.md)
 

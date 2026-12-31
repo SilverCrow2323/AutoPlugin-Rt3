@@ -1,5 +1,5 @@
 --[[
-	AutoPlugin Rt - one search for the whole app: aims, plugins, apps, games, pages, settings and guides, by name and by
+	AutoPlugin Rt - one search for the whole app: plugins, apps, games, pages, settings and guides, by name and by
 	what they do. START on the home page, or from the quick panel.
 	Licensed by Creative Commons Attribution-ShareAlike 4.0
 ]]
@@ -21,7 +21,7 @@ end
 
 -- The pages: key of the name, the function, and other words by which one would look for it
 local PAGES = {
-	{ "RT_GL", "goals_page", "goal help wizard" }, { "RT_TM", "history_page", "undo backup restore history" }, { "RT_VIEW", "autoplugin" }, { "UNINSTALLP_TITLE", "pluginsmanager", "remove" }, { "RT_APPS_PLUGINS", "installers_page" },
+	{ "RT_TM", "history_page", "undo backup restore history" }, { "RT_VIEW", "autoplugin" }, { "UNINSTALLP_TITLE", "pluginsmanager", "remove" }, { "RT_APPS_PLUGINS", "installers_page" },
 	{ "RT_H_CHECK", "check_menu", "error" }, { "RT_CF", "conflicts_menu", "crash freeze" }, { "RT_PF", "profiles_menu", "backup" }, { "RT_H_CONFIG", "config_menu", "config.txt boot_config.txt" }, { "RT_PS", "zeppelin_menu", "tai zeppelin recovery" },
 	{ "RT_APPS", "downloads", "vpk homebrew store" }, { "RT_AM", "app_manager", "bubble bolle vpk delete" }, { "RT_GAMES", "games_menu" }, { "RT_TK_SAVES", "saves_menu", "save backup" },
 	{ "PSP", "psp_home", "adrenaline ps1 psx ark" }, { "RT_PSP", "psp_menu", "adrenaline" }, { "RT_ADR", "adrenaline_page" }, { "AdrBubbleBooter", "booter_page", "bubble psp ps1" },
@@ -32,7 +32,7 @@ local PAGES = {
 local SETTINGS = { "MENU_SETTINGS_CHANGE_LANGUAGE", "RT_SET_SIZE", "MENU_SETTINGS_CHANGE_FONT", "RT_SET_THEME", "RT_SET_HOME", "RT_HOMEFX", "RT_SET_WAVE", "RT_SFX", "RT_SET_ANIM", "RT_SET_INTRO", "RT_TOUCH", "RT_STICK_L", "RT_STICK_R", "RT_DV_FILTER", "RT_DV_MODEL" }
 
 -- Everything that can be found, in the order of its kinds
-local KINDS = { { "RT_GL", "rocket" }, { "RT_W_PLUGINS", "vita" }, { "RT_W_APPS", "tiles" }, { "RT_GAMES", "games" }, { "RT_FN_PAGES", "path" }, { "RT_FN_PSP", "psp" }, { "RT_KNOW", "guide" } }
+local KINDS = { { "RT_W_PLUGINS", "vita" }, { "RT_W_APPS", "tiles" }, { "RT_GAMES", "games" }, { "RT_FN_PAGES", "path" }, { "RT_FN_PSP", "psp" }, { "RT_KNOW", "guide" } }
 function finder_index()
 	local out = {}
 	local function add(kind, title, note, open, words, it)
@@ -41,42 +41,38 @@ function finder_index()
 		e.t, e.w = plain_text(title), plain_text(e.note.." "..(words or ""))
 		out[#out+1] = e
 	end
-	for i=1, #GOALS do
-		local g = GOALS[i]
-		add(1,T("RT_GL_"..g.id),T("RT_GL_"..g.id.."_D"),function (from) goal_page(g,from) end,nil,{ pic = "imgs/goals/"..g.id:lower()..".png" })
-	end
 	for i=1, #plugins do
 		local obj = plugins[i]
-		if not obj.REMOVE and not lab_hides(obj) then add(2,plugin_title(obj),obj.desc,function (from) plugin_info(obj,from) end,plugin_author(obj).." "..(obj.path or "").." "..(obj.game or "").." "..table.concat(obj.games or {}," "),{ obj = obj, dev = obj.lab }) end
+		if not obj.REMOVE and not lab_hides(obj) then add(1,plugin_title(obj),obj.desc,function (from) plugin_info(obj,from) end,plugin_author(obj).." "..(obj.path or "").." "..(obj.game or "").." "..table.concat(obj.games or {}," "),{ obj = obj, dev = obj.lab }) end
 	end
 	for i=1, #apps do
 		local a = apps[i]
-		if not device_hides(a) and not (a.lab and not lab_on()) then add(3,a.name,T(a.desc),function (from) app_card(a,from) end,(a.author or "").." "..a.id,{ app = a, pic = "imgs/apps/"..a.id..".png" }) end
+		if not device_hides(a) and not (a.lab and not lab_on()) then add(2,a.name,T(a.desc),function (from) app_card(a,from) end,(a.author or "").." "..a.id,{ app = a, pic = "imgs/apps/"..a.id..".png" }) end
 	end
 	local list = game.list(__GAME_LIST_APP) or {}
 	for i=1, #list do
 		local id = list[i].id
 		if id and id != os.titleid() then
 			local title = (list[i].title or id):gsub("[\r\n]+"," ")
-			add(4,title,id,function (from) game_page_of({ id = id, title = title }) end,nil,{ cover = id })
+			add(3,title,id,function (from) game_page_of({ id = id, title = title }) end,nil,{ cover = id })
 		end
 	end
 	local function page(name) return function (from) ui.open(from,function () _G[name]() end) end end
 	for i=1, #PAGES do
 		local p = PAGES[i]
 		local text = rawget(LANGUAGE,p[1]) and T(p[1]) or p[1]
-		if _G[p[2]] then add(5,text,ui.note_of(text) or rawget(LANGUAGE,p[1].."_D") or rawget(LANGUAGE,p[1].."_DESC") or "",page(p[2]),p[3],{ icon = ui.icon_of(text) }) end
+		if _G[p[2]] then add(4,text,ui.note_of(text) or rawget(LANGUAGE,p[1].."_D") or rawget(LANGUAGE,p[1].."_DESC") or "",page(p[2]),p[3],{ icon = ui.icon_of(text) }) end
 	end
 	for i=1, #SETTINGS do
 		local text = T(SETTINGS[i])
-		add(5,text,T("RT_H_SETTINGS"),function (from) ui.open(from,function () menu_settings(text) end) end,
+		add(4,text,T("RT_H_SETTINGS"),function (from) ui.open(from,function () menu_settings(text) end) end,
 			(rawget(LANGUAGE,SETTINGS[i].."_DESC") or ""),{ icon = ui.icon_of(text) or ICON.options })
 	end
-	for i=1, #psp_catalog do local p = psp_catalog[i] add(6,p.name,p.desc,function (from) ui.open(from,function () psp_menu(p.name) end) end,p.file) end
+	for i=1, #psp_catalog do local p = psp_catalog[i] add(5,p.name,p.desc,function (from) ui.open(from,function () psp_menu(p.name) end) end,p.file) end
 	local shelf = know_list()
 	for i=1, #shelf do
 		local head = know_head(shelf[i])
-		add(7,head.title,head.line,function (from) news_open(i,from,shelf) end,head.text,{ pic = shelf[i].icon })
+		add(6,head.title,head.line,function (from) news_open(i,from,shelf) end,head.text,{ pic = shelf[i].icon })
 	end
 	return out
 end
@@ -194,7 +190,7 @@ function finder_page(query, from)
 				elseif it.obj then ui.led(53,y+21,plugin_look(it.obj))
 				elseif ui.small then ui.small:blitsprite(39,y+8,it.icon or ICON[KINDS[it.kind][2]]) end
 				local state, tint
-				if it.obj and plugin_look(it.obj) != "off" then state, tint = state_text(plugin_look(it.obj)) elseif it.app and game.exists(it.app.id) then state, tint = T("RT_GL_THERE"), ui.green end
+				if it.obj and plugin_look(it.obj) != "off" then state, tint = state_text(plugin_look(it.obj)) elseif it.app and game.exists(it.app.id) then state, tint = T("HUB_STATE_ON"), ui.green end
 				local cw = state and ui.chip(930,y+11,state,0.7,tint,170)+10 or 0
 				if it.word then screen.print(84,y+11,it.title,ui.fit(1.0),on and ui.cyan or ui.text,0x0,__ALEFT,840)
 				else

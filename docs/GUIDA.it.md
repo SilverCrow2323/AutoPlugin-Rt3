@@ -47,7 +47,7 @@ Chiede sempre prima per i file mancanti, i nomi di sezione insoliti, un plugin c
 
 | Voce | Cosa contiene |
 | --- | --- |
-| **Plugin** | Cosa vuoi fare?; catalogo, installer, aggiornamenti; plugin installati, errori e conflitti, macchina del tempo, profili; file di configurazione e recupero (editor, copie, Tai Zeppelin, boot_config.txt) |
+| **Plugin** | Catalogo, installer, aggiornamenti; plugin installati, errori e conflitti, macchina del tempo, profili; file di configurazione e recupero (editor, copie, Tai Zeppelin, boot_config.txt) |
 | **App** | Catalogo app, PKGj; gestore di giochi e app |
 | **Giochi** | I tuoi giochi con i loro plugin, e tutti i plugin fatti per un gioco |
 | **PSP** | Plugin per Adrenaline, 661.PBP |
@@ -78,11 +78,11 @@ La barra in basso mostra sempre i tasti validi nella pagina. Se qualcosa nel con
 
 ## Plugin
 
-**Cosa vuoi fare?** In cima a *Plugin* e nel pannello rapido. Scegli un obiettivo, come giochi più veloci o un controller: la pagina mostra cosa serve, cosa c'è già e cosa deve lasciare il posto. *Prepara tutto* fa il resto; un tasto annulla tutto. Le app installate restano.
-
 **Cerca ovunque.** Start nella pagina principale: plugin, app, giochi, pagine, impostazioni e guide, per nome o per quello che fanno.
 
 Scegli un plugin e premi X. Se è per un solo gioco, l'app chiede quale. `config.txt` viene scritto solo quando tutti i file sono stati scaricati e copiati.
+
+**Prerequisiti.** La scheda mostra quello di cui un plugin o un'app non può fare a meno: verde c'è già, ambra viene scaricato insieme. Un plugin che ne ha perso uno è *incompleto*: lo rimette il controllo all'avvio, o *Plugin > Errori e conflitti*.
 
 **Cartelle.** Nella vista *Categorie + cartelle* i plugin sullo stesso argomento stanno in una pagina sola, con un nome che dice di cosa si occupano: Screenshot, Barra di stato, Schermata di blocco, Overclock e frequenze, Audio e volume. Quando una cartella contiene solo versioni dello stesso plugin ha il suo nome, come rePatch. Dentro, un **riquadro** raccoglie quelli tra cui sceglierne uno solo; fuori dal riquadro ne metti quanti ne vuoi. Se due litigano lo stesso, l'app toglie il primo dalla scelta e te lo dice.
 

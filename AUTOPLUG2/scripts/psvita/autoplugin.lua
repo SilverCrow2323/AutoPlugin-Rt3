@@ -17,8 +17,8 @@ if (month == 12 and (day >= 20 and day <= 25)) and ini.read(__PATH_INI,"LOOK","s
 screenshots = "ux0:data/AUTOPLUGRT/screenshots/"
 files.mkdir(screenshots)
 
-local CAT_ICON = { ESSENTIAL = "essential", HOME = "home", SCREEN = "screen", PERF = "speed", CONTROLS = "controls", NETWORK = "network", STORAGE = "memory", GAMES = "games", SYSTEM = "system" }
-local ALL_TABS = { "ALL", "ON", "ESSENTIAL", "HOME", "SCREEN", "PERF", "CONTROLS", "NETWORK", "STORAGE", "GAMES", "SYSTEM" }
+local CAT_ICON = { ESSENTIAL = "essential", HOME = "home", SCREEN = "screen", PERF = "speed", CONTROLS = "controls", NETWORK = "network", STORAGE = "memory", GAMES = "games", SYSTEM = "system", LIBRARY = "stack" }
+local ALL_TABS = { "ALL", "ON", "ESSENTIAL", "HOME", "SCREEN", "PERF", "CONTROLS", "NETWORK", "STORAGE", "GAMES", "SYSTEM", "LIBRARY" }
 
 -- Plugins shown in the list (the REMOVE ones have a menu of their own)
 -- How many plugins the list holds, those for single games left out
@@ -369,7 +369,7 @@ function autoplugin(ask)
 		if not obj then return end
 		if not card or card.obj != obj then
 			local clash = plugin_fights(obj)
-			card = { obj = obj, about = about(obj), needs = obj.needs and T("HUB_NEEDS")..": "..table.concat(obj.needs,", "), clash = #clash > 0 and T("HUB_NOT_WITH")..": "..table.concat(clash,", ") }
+			card = { obj = obj, about = about(obj), pre = plugin_pre(obj), clash = #clash > 0 and T("HUB_NOT_WITH")..": "..table.concat(clash,", ") }
 			local soft = plugin_maybes(obj.path)
 			card.soft = #soft > 0 and T("RT_CM")..": "..table.concat(soft,", ")
 		end
@@ -384,7 +384,7 @@ function autoplugin(ask)
 		local ty = 166
 		ty += ui.wrap(442,ty,obj.desc or "",0.9,ui.text,__ALEFT,490,7) + 12
 		if card.about != "" then ty += ui.wrap(442,ty,card.about,0.8,ui.dim,__ALEFT,490,3) + 8 end
-		if card.needs and ty < 440 then ty += ui.wrap(442,ty,card.needs,0.8,ui.amber,__ALEFT,490,2) + 8 end
+		if #card.pre > 0 and ty < 440 then ty += pre_paint(card.pre,442,ty,490) + 6 end
 		if card.clash and ty < 440 then
 			ui.sign(442,ty-2,1)
 			ty += ui.wrap(470,ty,card.clash,0.8,ui.red,__ALEFT,462,2) + 8

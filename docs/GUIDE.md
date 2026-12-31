@@ -45,7 +45,7 @@ It always asks about missing files, unusual section names, a plugin loaded by bo
 
 | Entry | What is inside |
 | --- | --- |
-| **Plugins** | What do you want to do?; catalogue, installers, updates; installed plugins, errors and conflicts, time machine, profiles; config files and recovery (editors, backups, Tai Zeppelin, boot_config.txt) |
+| **Plugins** | Catalogue, installers, updates; installed plugins, errors and conflicts, time machine, profiles; config files and recovery (editors, backups, Tai Zeppelin, boot_config.txt) |
 | **Apps** | App catalogue, PKGj; games and app manager |
 | **Games** | Your games with their plugins, and all the plugins made for a game |
 | **PSP** | Plugins for Adrenaline, 661.PBP |
@@ -76,11 +76,11 @@ The bar at the bottom always shows what works on the page you are on. When somet
 
 ## Plugins
 
-**What do you want to do?** At the top of *Plugins* and in the quick panel. Choose an aim, like faster games or a controller: the page shows what it takes, what is there already and what has to make room. *Get it ready* does all of it; one press undoes the whole. Apps that were installed stay.
-
 **Search everything.** Start on the main page: plugins, apps, games, pages, settings and guides, by name or by what they do.
 
 Choose a plugin and press Cross. If it is for one game, the app asks which. `config.txt` is written only after every file has been downloaded and copied.
+
+**Prerequisites.** The card shows what a plugin or an app cannot do without: green is there, amber is downloaded with it. A plugin that lost one is *incomplete*: the check at start, or *Plugins > Errors and conflicts*, puts it back.
 
 **Folders.** In the view *Categories + folders* plugins about the same thing share a page, with a name that says what they do: Screenshots, Status bar, Lock screen, Overclock and clocks, Audio and volume. A folder with only versions of one plugin has its name, like rePatch. Inside, a **frame** holds the ones among which only one can be chosen; outside it take as many as you want. If two still fight, the app takes the first one out of the choice and says so.
 

@@ -33,7 +33,7 @@ class Every(Base):
                 base=BASE.replace('ur0:tai/yamt.suprx\n','') if 'VMASSS' in key else BASE
                 v.write('ur0:tai/config.txt',base); v.lua.execute('tai.load()'); v.msgs.clear(); v.log.clear()
                 rec=next(r for r in v.g.plugins.values() if r.KEY==key)
-                for need in filter(None,[rec.requires,'QuickMenuReborn.suprx' if rec.qm_required else None]): v.lua.execute(f'tai.put("KERNEL","ur0:tai/{need}")')
+                for need in filter(None,[rec.requires,'QuickMenuReborn.suprx' if rec.qm_required else None]): (v.lua.execute(f'tai.put("KERNEL","ur0:tai/{need}")'),v.write('ur0:tai/'+need,'SCE\0'))
                 before=self.cfg(v)
                 self.assertTrue(v.g.plugins_installation(rec,v.lua.table_from(dict(quiet=True,app=False,section='PCSB00245'))),v.msgs)
                 self.assertEqual(v.log,[]); after=self.cfg(v)
@@ -60,7 +60,7 @@ class Standard(Base):
                 self.linux(v,key)
                 v.lua.execute(f'MODEL="{hw or ("Vita Slim" if "LCDSPACE" in key else "Vita Fat")}" __VERSION="{fw or "3.65"}"'); v.write('ur0:tai/config.txt',BASE.replace('ur0:tai/yamt.suprx\n','') if 'VMASSS' in key else BASE); v.lua.execute('tai.load()'); v.msgs.clear(); v.log.clear(); v.http.clear()
                 rec=next(r for r in v.g.plugins.values() if r.KEY==key)
-                for need in filter(None,[rec.requires,'QuickMenuReborn.suprx' if rec.qm_required else None]): v.lua.execute(f'tai.put("KERNEL","ur0:tai/{need}")')
+                for need in filter(None,[rec.requires,'QuickMenuReborn.suprx' if rec.qm_required else None]): (v.lua.execute(f'tai.put("KERNEL","ur0:tai/{need}")'),v.write('ur0:tai/'+need,'SCE\0'))
                 self.assertTrue(v.g.plugins_installation(rec,v.lua.table_from(dict(quiet=True,app=True,section='PCSB00245'))),v.msgs); self.assertEqual(v.log,[])
                 other=[u for u in v.http if 'AutoPlugin-Rt3' not in u and not u.endswith('.vpk') and '/latest' not in u and 'README' not in u and 'patchlist' not in u]
                 if other: self.assertFalse([u for u in other if os.path.basename(u) in [os.path.basename(x) for x in F]],other)
@@ -194,7 +194,7 @@ class Screens(Base):
         v.lua.execute('S=newScroll({},4) S:down() S:up() S=newScroll({{head="x"}},4) S:down()')
     def test_list_has_every_plugin_once_in_its_section(self):
         for view in (1,):
-            v=self.app(); v.lua.execute(f'__VIEW={view} local n=newScroll newScroll=function(t,l) LAST=t return n(t,l) end'); v.play('autoplugin()',['']); rows=list(v.g.LAST.values()); heads=[r.head for r in rows if r.head]; self.assertEqual(len(heads),9)
+            v=self.app(); v.lua.execute(f'__VIEW={view} local n=newScroll newScroll=function(t,l) LAST=t return n(t,l) end'); v.play('autoplugin()',['']); rows=list(v.g.LAST.values()); heads=[r.head for r in rows if r.head]; self.assertEqual(len(heads),10)
             want=[r.KEY for r in v.g.hub_plugins().values() if not v.g.game_only(r)]; both=[r.KEY for r in v.g.hub_plugins().values() if r.also and not v.g.game_only(r)]; got=[r.KEY for r in rows if not r.head]; self.assertGreater(len(both),10); self.assertEqual(sorted(want+both),sorted(got))
             box=[i for i,r in enumerate(rows) if r.box][0]; end=next(i for i in range(box+1,len(rows)) if rows[i].head); inside=[r.KEY for r in rows[box+1:end]]; self.assertEqual(sorted(inside),sorted(both)); self.assertTrue(all(k in [r.KEY for r in rows[end:] if not r.head] for k in both))
         v.lua.execute('__VIEW=3'); v.play('autoplugin()',['']); self.assertFalse([1 for r in v.g.LAST.values() if r.head])
@@ -364,7 +364,7 @@ class Package(unittest.TestCase):
         self.assertFalse(os.path.exists(ROOT+'/AUTOPLUG2/sce_sys/package'))
 class Catalogue(Base):
     def test_records(self):
-        v=self.app(lang='ENGLISH_US'); seen=set(); tabs={'ESSENTIAL','HOME','SCREEN','PERF','CONTROLS','NETWORK','STORAGE','GAMES','SYSTEM'}
+        v=self.app(lang='ENGLISH_US'); seen=set(); tabs={'ESSENTIAL','HOME','SCREEN','PERF','CONTROLS','NETWORK','STORAGE','GAMES','SYSTEM','LIBRARY'}
         for r in v.g.plugins.values():
             with self.subTest(r.KEY):
                 self.assertNotIn(r.KEY,seen); seen.add(r.KEY); self.assertIn(r.cat,tabs); self.assertNotEqual(r.desc,None); self.assertNotEqual(r.desc,r.KEY); self.assertTrue(r.version and int(r.version))
@@ -754,7 +754,7 @@ class Look(Base):
     def test_profiles(self):
         v=self.app(BASE,files=['ur0:tai/mine.skprx']); g=v.g; one=self.cfg(v); P='ur0:data/AUTOPLUGRT/profiles/'
         for a,b in (('Giochi PSP','Giochi PSP'),('  a//b..\\c  ','abc'),('../../x','x'),('',None),('***',None),('x'*40,'x'*24)): self.assertEqual(g.profile_name(a),b,a)
-        g.OSK='Base'; v.play('plugins_menu()',['down']*7+['accept','accept','cancel','cancel']); self.assertEqual(v.read(P+'Base.txt').rstrip(),one.rstrip()); self.assertEqual(list(g.profiles_list().values()),['Base'])
+        g.OSK='Base'; v.play('plugins_menu()',['down']*6+['accept','accept','cancel','cancel']); self.assertEqual(v.read(P+'Base.txt').rstrip(),one.rstrip()); self.assertEqual(list(g.profiles_list().values()),['Base'])
         v.lua.execute('tai.put("KERNEL","ur0:tai/new.skprx") tai.sync()'); two=self.cfg(v); self.assertNotEqual(one,two); g.OSK='Con nuovo'; v.play('profiles_menu()',['accept','cancel'])
         v.answer=0; self.assertFalse(g.profile_restore('Base')); self.assertEqual(self.cfg(v),two); v.answer=1
         self.assertTrue(g.profile_restore('Base')); self.assertEqual(self.cfg(v).rstrip(),one.rstrip()); self.assertEqual(v.read('ur0:tai/config.txt.bak').rstrip(),two.rstrip())
@@ -814,7 +814,7 @@ class Look(Base):
         lines,failed=c.report(R,ask); self.assertEqual((len(lines),failed),(1,1)); self.assertIn('Not installed by us: x_ui.suprx',lines[0]); self.assertGreater(len(c.records()),280)
     def test_plugin_menu_sections(self):
         v=self.app(); v.lua.execute('WENT={} for _,n in ipairs{"autoplugin","pluginsmanager","quickmenu_editor","sd2vita","zeppelin_menu","profiles_menu"} do _G[n]=function() WENT[#WENT+1]=n end end')
-        v.play('plugins_menu()',['down','accept','r','accept','r','accept','r','accept','l','accept','cancel']); W=list(v.g.WENT.values()); self.assertEqual(W,['autoplugin','pluginsmanager','autoplugin','pluginsmanager','autoplugin'])
+        v.play('plugins_menu()',['accept','r','accept','r','accept','r','accept','l','accept','cancel']); W=list(v.g.WENT.values()); self.assertEqual(W,['autoplugin','pluginsmanager','autoplugin','pluginsmanager','autoplugin'])
     def test_kodi_is_on_top(self):
         v=self.app(); v.lua.execute('SEEN={} local p=screen.print screen.print=function(x,y,t,...) SEEN[#SEEN+1]=tostring(t) return p(x,y,t,...) end'); v.play('downloads()',['','down','down','up','up','','cancel']); t=list(v.g.SEEN.values()); self.assertIn(v.g.T('RT_TOP'),t); self.assertEqual([x for x in t if ' / ' in x][-1].split(' / ')[0],'1')
         self.assertEqual(len({x for x in t if x=='Codi on Vita'}),1); v.answer=0; v.write('ux0:data/AUTOPLUGRT/updates/x','1'); v.lua.execute('preview_read=function() return {tag="v1",file={url="u",name="a.vpk"}} end'); v.play('downloads()',['','accept','','accept','','cancel','','cancel']); self.assertIn('libshacccg',v.msgs[-1]); self.assertNotIn('\n\n',v.msgs[-1]); self.assertEqual(len(v.g.INSTALLED),0)

@@ -9,7 +9,7 @@ import lupa.lua51 as lua51
 ROOT = Path(__file__).resolve().parents[2]
 OUT = ROOT / "docs/PLUGINS.md"
 FIGHTS = ROOT / "docs/CONFLICTS.md"
-VITA = [("ESSENTIAL", "Essentials"), ("HOME", "Home screen"), ("SCREEN", "Display"), ("PERF", "Performance"), ("CONTROLS", "Controls"),
+VITA = [("ESSENTIAL", "Essentials"), ("HOME", "Home screen"), ("SCREEN", "Display"), ("PERF", "Performance"), ("LIBRARY", "Libraries"), ("CONTROLS", "Controls"),
         ("NETWORK", "Network and USB"), ("STORAGE", "Storage"), ("GAMES", "Games"), ("SYSTEM", "System")]
 
 

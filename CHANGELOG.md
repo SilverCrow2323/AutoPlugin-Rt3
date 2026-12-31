@@ -1,5 +1,15 @@
 # Changelog
 
+## 3.5.1
+
+- Prerequisites, on the card of plugins and apps, under their parts: what they cannot do without, with a square for each. Green is there, amber will be downloaded with the rest. ioPlus, kuio, QuickMenuReborn, vitastream and others now come by themselves, also for the apps: VitaGrafix Configurator brings VitaGrafix and ioPlus.
+- The catalogue checked again, reading the files themselves where they can be had: 14 plugins that read their files from inside a game had no ioPlus, among them TriggerRemap, UnityTweaks, TrackPlug and divasplit.
+- Libraries, a new category: ioPlus, kuio, Kubridge and FdFix. Before one is taken away or turned off, the app says who needs it.
+- A plugin that is on without its library is shown as incomplete, and the check at start puts the library back.
+- libshacccg.suprx: Bubblix Manager, PIB and Codi on Vita need it. If it is missing, the app offers ShaRKBR33D, which takes it from Sony's own files.
+- "What do you want to do?" is gone, from Plugins, from the quick panel and from the first start: the app does not choose for you. Plugins are in their categories as before, with the essential ones in their box.
+- Time machine and Search everything stay, from the quick panel, Select. Start on the first page searches.
+
 ## 3.5.0
 
 - What do you want to do?, new, at the top of Plugins: choose an aim, like faster games, a controller, PSP and PS1 or more room, and the app gets ready everything it takes in one go. Before starting it says what goes in and what makes room for it, and one press undoes the whole.
