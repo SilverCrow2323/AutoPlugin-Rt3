@@ -930,6 +930,14 @@ class Look(Base):
         v.lua.execute('OK=1'); v.play('lab_page()',['','accept','','accept','','cancel','','cancel']); self.assertEqual(v.g.lab_has(it()),17,v.msgs); self.assertEqual(v.g.BYE,0); self.assertFalse(v.g.change); self.assertTrue(v.g.GOT[2].endswith('tmp/Codi.vpk')); self.assertFalse(os.path.exists(v.path('ux0:data/codi/Codi.vpk')))
         self.assertTrue(v.g.lab_remove(it())); self.assertEqual(v.g.lab_has(it()),0); self.assertIsNone(v.g.HERE['SPDWKODI1'])
         for bad in('!SPDW|a.vpk','!SPDWKODI1|../a.vpk','!SPDWKODI1|a.zip'): self.assertTrue(v.g.lab_read('@t|1|1|2026-01-01|||T\n'+bad)[1].bad,bad)
+    def test_lab_first_page(self):
+        """One thing at a time with its colour, the others below, and at the end the tests of all of them"""
+        one='@t%d|1|1.0|2026-12-30|||Thing %d\n%s=Text\n?it Uno\n?One\n?Two\n'; f={'list.txt':''.join(one%(i,i,'$C6F135\n' if i==1 else '$nothex\n' if i==2 else '') for i in range(1,9)).encode()}
+        v=self.app(); self.serve(v,f); v.lua.execute('INI["LAB/open"]="1" SAID={} local p=screen.print screen.print=function(x,y,t,...) SAID[tostring(t)]=true return p(x,y,t,...) end COL={} local a=powerfx.aura powerfx.aura=function(h) COL[#COL+1]=tostring(h) return a(h) end'); v.g.lab_fetch(); l=v.g.lab_list(); self.assertEqual((l[1].tint,l[2].tint,len(l)),('C6F135',None,8))
+        v.play('lab_page()',['']+['right','']*7+['triangle','','cancel','']+['down','','accept','','accept','','cancel','']+['left','']*9+['cancel'])
+        for t in('Thing 1','Thing 8','SPDW Factory   8 / 8','Tutte le prove','8'): self.assertTrue(v.g.SAID[t],t)
+        c=list(v.g.COL.values()); self.assertEqual((c[0],c[-1]),('C6F135','nil')); self.assertGreater(len(set(c)),6)
+        self.assertEqual(v.lua.eval('INI["LAB/try_t1"]')[:3],'1:1'); self.assertEqual(v.lua.eval('INI["LAB/seen_t8"]'),'1')
     def test_lab_quick_menu(self):
         """What QuickMenuReborn loads goes into the folder that it reads, without a line of its own"""
         import zlib

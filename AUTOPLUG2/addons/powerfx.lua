@@ -11,6 +11,18 @@ local step, sparks, rays, bolt, wait = 0, nil, nil, nil, 60
 local GOLD, FIRE, SKY, WHITE = color.new(255,214,64), color.new(255,110,20), color.new(130,190,255), color.new(255,255,255)
 local MIDX, MIDY, FLOOR = 705, 500, 506	-- where the light of the picture behind comes from, and where the keys begin
 
+-- The colour of the power, RRGGBB: nil is the usual fire
+local usual_gold, usual_fire, worn = GOLD, FIRE, nil
+function powerfx.aura(hex)
+	if hex == worn then return end
+	worn, sparks = hex, nil
+	GOLD, FIRE = usual_gold, usual_fire
+	if not hex then return end
+	local r, g, b = hex:match("^(%x%x)(%x%x)(%x%x)$")
+	r, g, b = tonumber(r,16), tonumber(g,16), tonumber(b,16)
+	FIRE, GOLD = color.new(r,g,b), color.new(floor(r+(255-r)*0.45),floor(g+(255-g)*0.45),floor(b+(255-b)*0.45))
+end
+
 local function born(s, low)
 	s.x, s.y, s.v, s.s, s.p, s.tint = rnd(0,959), low and rnd(120,500) or 508, rnd(20,60)/10, rnd(1,3), rnd(0,628)/100, rnd(1,4) == 1 and SKY or rnd(1,2) == 1 and FIRE or GOLD
 	return s

@@ -10,6 +10,7 @@
 	The folder ur0:QuickMenuReborn/ stands for the one that QuickMenuReborn really uses on this console
 	A file is in the repository, or tag:file for one of its releases (the only way over 100 MB)
 	What the daily search finds of others is not in here: it goes into the lists of the app, with the DEV mark
+	$RRGGBB, its colour on the first page
 	~text		~it text, a thing whose way of installing is still to be agreed: it is shown and nothing can be put in
 ]]
 LAB_REPO = "SilverCrow2323/spdw-lab"
@@ -61,6 +62,7 @@ function lab_read(text)
 		elseif it and sign == "?" then
 			local own = rest:match("^it (.*)$")
 			if own then it.look_own[#it.look_own+1] = own else it.look[#it.look+1] = rest end
+		elseif it and sign == "$" then it.tint = rest:match("^%x%x%x%x%x%x$")
 		elseif it and sign == "~" then
 			local own = rest:match("^it (.*)$")
 			if own then it.waits_own = own else it.waits = rest end
@@ -277,6 +279,7 @@ local function undress()
 	if not worn then return end
 	for k, v in pairs(worn) do ui[k] = v end
 	worn = nil
+	powerfx.aura(nil)
 	sfx.wear(nil)
 end
 
@@ -427,17 +430,14 @@ local function parts_page(it)
 		return rows
 	end)
 end
-local function picture(it)
-	if it.picture == "" then return nil end
-	return ui.picture(DIR..it.code.."_"..it.id..".png",180,102) or ui.picture("imgs/nocover.png",102,102)
-end
 local function pictures()
 	for i=1, #lab_list() do
 		local it = list[i]
 		local path = DIR..it.code.."_"..it.id..".png"
 		if it.picture != "" and wlan.isconnected() and not files.exists(path) then
 			http_file(url_of(it.picture),path)
-			ui.picture_forget(path,180)
+			ui.picture_forget(path,432)
+			ui.picture_forget(path,112)
 		end
 	end
 end
@@ -566,7 +566,83 @@ local function page(it)
 	end,{ triangle = { L("Scheda completa","Whole card"), function () card(it) end } })
 end
 
-local HIGH = 134
+---------------------------------------------------------------- the first page: choose your fighter
+-- The colour of each thing: its own, from the list, or one of these
+local AURAS = { "FF6A14", "3CC8FF", "B45CFF", "FF3C78", "3CE696", "FFC828" }
+local function aura(it, i) return it and it.tint or AURAS[(i-1) % #AURAS+1] end
+local function lighter(hex, part)	-- towards white: 0 as it is, 1 white
+	local r, g, b = hex:match("^(%x%x)(%x%x)(%x%x)$")
+	local function up(v) v = tonumber(v,16) return math.floor(v+(255-v)*part) end
+	return color.new(up(r),up(g),up(b))
+end
+-- Told by what it is made of
+local function kind(it)
+	local app, plug = false, #it.lines > 0
+	for i=1, #it.files do
+		if it.files[i].id then app = true elseif it.files[i].name:match("%.s[uk]prx$") then plug = true end
+	end
+	return app and plug and "APP + PLUGIN" or app and "APP" or plug and "PLUGIN" or L("ANTEPRIMA","PREVIEW")
+end
+local function state_of(it)
+	if due(it) then return T("RT_TO_UPDATE"), GOLD end
+	if lab_has(it) > 0 then return L("Installato","Installed"), ui.green end
+	if it.found then return L("Candidato","Candidate"), FIRE end
+	if (tonumber(get("seen_"..it.id,"0")) or 0) < it.code then return T("RT_NEWS_NEW"), FIRE end
+end
+-- A plate that leans, with an edge as thick as asked
+local function edge(x, y, w, h, skew, tint, thick)
+	for i=0, thick-1 do
+		draw.line(x+skew+i,y+i,x+w-i-1,y+i,tint)
+		draw.line(x+w-i-1,y+i,x+w-skew-i-1,y+h-i-1,tint)
+		draw.line(x+w-skew-i-1,y+h-i-1,x+i,y+h-i-1,tint)
+		draw.line(x+i,y+h-i-1,x+skew+i,y+i,tint)
+	end
+end
+-- One piece for each thing to look at: empty, green when it works, red when it does not. grow: how much of it is there, 0 to 1
+local function gauge(it, x, y, w, h, tint, grow)
+	local n = #looks(it)
+	if n == 0 then return end
+	local gap = h > 8 and 4 or 2
+	local one = (w-(n-1)*gap)/n
+	for i=1, n do
+		local px, m = x+(i-1)*(one+gap), tried(it,i)
+		draw.fillrect(px,y,one,h,color.new(6,6,24,230))
+		if m > 0 and i <= math.ceil(n*grow) then
+			draw.fillrect(px,y,one,h,m == 1 and ui.green or ui.red)
+			draw.fillrect(px,y,one,h/3,color.new(255,255,255,90))
+		end
+		if h > 8 then draw.rect(px,y,one,h,tint) end
+	end
+end
+local function results(it)
+	local yes, no = 0, 0
+	for i=1, #looks(it) do
+		local m = tried(it,i)
+		if m == 1 then yes += 1 elseif m == 2 then no += 1 end
+	end
+	return yes, no, #looks(it)
+end
+
+-- Everything that is still to be looked at, one thing under the other
+local function checks_page()
+	ui.menu(L("Tutte le prove","Every test"),function ()
+		local rows = {}
+		for n=1, #lab_list() do
+			local it = list[n]
+			local look = looks(it)
+			if #look > 0 then rows[#rows+1] = { head = it.title.."  "..it.v, icon = ICON.log } end
+			for i=1, #look do
+				local value, tint = verdict(tried(it,i))
+				rows[#rows+1] = { text = look[i], value = value, chip = tint, icon = ICON.log, key = L("Segna","Mark"), funct = function () try(it,i) end }
+			end
+		end
+		return rows
+	end)
+end
+
+local SLOTS, WIDE = 6, 154
+local INFO = { x = 478, y = 100, w = 468, h = 256 }
+local PIC = { x = 22, y = 106, w = 432, h = 245 }
 local function pages()
 	local name = L("Laboratorio","The Lab")
 	ui.back()
@@ -577,51 +653,151 @@ local function pages()
 	pictures()
 	onNetGetFile = before
 	if #lab_list() == 0 then os.message(L("Per ora qui non c'è niente.","Nothing here yet.")) return end
-	local limit, scroll = 3, newScroll(lab_list(),3)
+	-- the things, then the one that has the tests of all of them
+	local last = #list+1
+	local scroll, age, beat = newScroll(last,SLOTS), 0, 0
 	buttons.interval(10,6)
+	local function wide_text(x, y, text, size, tint, width) screen.print(x,y,text,ui.fit_width(text,size,width),tint,0x0,__ALEFT,width) end
+
+	local function big(it, i, t)
+		local hex = aura(it,i)
+		local tint, light = lighter(hex,0), lighter(hex,0.45)
+		-- its picture comes in from the left, with its shadow behind
+		local x = math.floor(PIC.x-(1-t)*90)
+		draw.fillrect(x-8,PIC.y+8,PIC.w,PIC.h,tint:a(math.floor(70*t)))
+		draw.fillrect(x,PIC.y,PIC.w,PIC.h,color.new(6,6,26))
+		local path = DIR..it.code.."_"..it.id..".png"
+		local pic = it.picture != "" and ui.picture(path,PIC.w,PIC.h)
+		if pic then pic:blit(x,PIC.y,math.floor(255*t))
+		else screen.print(x+PIC.w/2,PIC.y+70,it.title:sub(1,1):upper(),4,tint,0x0,__ACENTER) end
+		for k=0, 2 do draw.rect(x-k,PIC.y-k,PIC.w+k*2,PIC.h+k*2,k == 1 and light or tint) end
+		-- what it is
+		local I = INFO
+		ui.box(I.x,I.y,I.w,I.h)
+		local plate = ui.picture(ART.."info.png",I.w,I.h)
+		if plate then plate:blit(I.x,I.y) end
+		edge(I.x,I.y,I.w,I.h,24,tint,2)
+		local left, room = I.x+36, I.w-76
+		wide_text(left,I.y+12,it.title,ui.fit(1.6),light,room)
+		draw.fillrect(left,I.y+50,math.max(1,math.floor(room*t)),2,tint)
+		local what = kind(it)
+		local w = screen.textwidth(what,ui.fit(0.75))+16
+		draw.fillrect(left,I.y+60,w,22,tint)
+		screen.print(left+w/2,I.y+62,what,ui.fit(0.75),color.black,0x0,__ACENTER)
+		wide_text(left+w+12,I.y+62,it.v.."   "..it.date,ui.fit(0.75),color.white,room-w-12)
+		ui.wrap(left-4,I.y+92,mine(it,it.own,it.text)[1] or "",ui.fit(0.85),ui.text,__ALEFT,room,4)
+		local yes, no, all = results(it)
+		if all > 0 then
+			local text = yes == all and L("AL MASSIMO!!","AT FULL POWER!!") or L("Provate: ","Tested: ")..(yes+no).." / "..all..(no > 0 and L("    non vanno: ","    not working: ")..no or "")
+			local label = L("POTENZA","POWER")
+			local s = ui.fit(0.75)
+			screen.print(left-14,I.y+196,label,s,light,0x0,__ALEFT)
+			screen.print(I.x+I.w-44,I.y+196,text,s,yes == all and GOLD or color.white,0x0,__ARIGHT,room-screen.textwidth(label,s)-20)
+			gauge(it,left-16,I.y+220,room-6,16,tint,t)
+		end
+	end
+
+	-- the same place, for the tests of all of them: a table of who stands where
+	local function score(t)
+		local I, x, y, w, h = INFO, PIC.x, 100, INFO.x+INFO.w-PIC.x, 256
+		ui.box(x,y,w,h)
+		draw.fillrect(x,y,w,h,color.new(10,10,44,225))
+		draw.rect(x,y,w,h,GOLD)
+		draw.rect(x+1,y+1,w-2,h-2,GOLD)
+		wide_text(x+20,y+12,L("Tutte le prove","Every test"),ui.fit(1.5),GOLD,500)
+		local todo = 0
+		for i=1, #list do todo += left_of(list[i]) end
+		screen.print(x+w-20,y+18,todo == 0 and L("Provato tutto!!","All tested!!") or L("da provare: ","to be tried: ")..todo,ui.fit(0.9),color.white,0x0,__ARIGHT,360)
+		local n, first = math.min(#list,5), 1
+		for k=1, n do
+			local it, ly = list[first+k-1], y+58+(k-1)*38
+			local yes, no, all = results(it)
+			local tint = lighter(aura(it,first+k-1),0)
+			draw.fillrect(x+20,ly+2,6,22,tint)
+			wide_text(x+36,ly+2,it.title,ui.fit(0.9),color.white,220)
+			gauge(it,x+270,ly+4,math.max(1,math.floor(480*t)),16,tint,t)
+			screen.print(x+w-20,ly+3,(yes+no).." / "..all,ui.fit(0.8),ui.text,0x0,__ARIGHT,130)
+		end
+	end
+
+	local function tile(i, k)
+		local on, it = i == scroll.sel, list[i]
+		local hop = on and math.floor(3+3*math.sin(beat/9)) or 0
+		local x, y = 20+(k-1)*WIDE, 388-hop
+		if i > last then	-- nobody here yet
+			local plate = ui.picture(ART.."slot.png",150,104)
+			if plate then plate:blit(x,y) end
+			edge(x,y,150,104,16,ui.line,1)
+			screen.print(x+75,y+30,"?",1.8,color.new(96,100,220,110),0x0,__ACENTER)
+			return
+		end
+		local hex = it and aura(it,i) or "FFD640"
+		local tint = lighter(hex,0)
+		ui.box(x,y,150,104)
+		input.row(x,y,150,104,on)
+		local plate = ui.picture(ART..(on and "tile_on.png" or "tile.png"),150,104)
+		if plate then plate:blit(x,y) end
+		if it then
+			local pic = it.picture != "" and ui.picture(DIR..it.code.."_"..it.id..".png",112,63)
+			if pic then pic:blit(x+19,y+8,on and 255 or 170) else screen.print(x+75,y+20,it.title:sub(1,1):upper(),1.8,tint,0x0,__ACENTER) end
+			screen.print(x+70,y+76,it.title,ui.fit_width(it.title,ui.fit(0.7),122),on and color.white or ui.dim,0x0,__ACENTER,122)
+			gauge(it,x+14,y+96,112,4,tint,1)
+			local _, mark = state_of(it)
+			if mark then draw.fillrect(x+122,y+8,12,12,mark) draw.rect(x+121,y+7,14,14,color.black) end
+		else
+			local todo = 0
+			for n=1, #list do todo += left_of(list[n]) end
+			screen.print(x+75,y+16,tostring(todo),ui.fit(1.9),GOLD,0x0,__ACENTER)
+			local text = L("Tutte le prove","Every test")
+			screen.print(x+70,y+76,text,ui.fit_width(text,ui.fit(0.7),122),on and color.white or ui.dim,0x0,__ACENTER,122)
+		end
+		edge(x,y,150,104,16,on and lighter(hex,0.45) or tint:a(150),on and 3 or 1)
+		if on then	-- the hand of the first player
+			for n=0, 8 do draw.line(x+75-n,y-6-n,x+75+n,y-6-n,lighter(hex,0.45)) end
+		end
+	end
+
 	local function paint()
+		local i = scroll.sel
+		local it = list[i]
+		age += 1
+		beat += 1
+		if ui.still or not ui.anim then age, beat = 99, 0 end
+		local t = math.min(age/9,1)
+		t = 1-(1-t)*(1-t)
+		powerfx.aura(it and aura(it,i) or nil)
 		ui.back()
 		local logo = ui.picture(ART.."title.png",470,92)
 		if logo then logo:blit(8,2) end
-		screen.print(936,28,name,1.1,GOLD,0x0,__ARIGHT,420)
-		screen.print(936,58,"SPDW Factory   "..scroll.sel.." / "..#list,0.8,color.white,0x0,__ARIGHT,420)
-		for i=scroll.ini, scroll.lim do
-			local it = list[i]
-			if it then
-				local y, on = 98+(i-scroll.ini)*HIGH, i == scroll.sel
-				ui.box(14,y,916,124)
-				local plate = ui.picture(ART..(on and "row_on.png" or "row.png"),916,124)
-				if plate then plate:blit(14,y) end
-				local pic = picture(it)
-				if pic then pic:blit(46,y+11) end
-				local has = lab_has(it)
-				local state = due(it) and T("RT_TO_UPDATE") or has > 0 and L("Installato","Installed") or it.found and L("Candidato","Candidate") or (tonumber(get("seen_"..it.id,"0")) or 0) < it.code and T("RT_NEWS_NEW") or ""
-				local sw = state != "" and screen.textwidth(state,0.75)+20 or 0
-				if sw > 0 then
-					draw.fillrect(902-sw,y+20,sw,22,due(it) and GOLD or has > 0 and ui.green or FIRE)
-					screen.print(902-sw/2,y+23,state,0.75,color.black,0x0,__ACENTER)
-				end
-				screen.print(244,y+20,it.title,ui.fit_width(it.title,1.15,630-sw),on and GOLD or ui.text,0x0,__ALEFT,630-sw)
-				local n = left_of(it)
-				screen.print(244,y+46,it.v.."   "..it.date..(n > 0 and "   "..L("da verificare: ","to be looked at: ")..n or ""),ui.fit(0.75),on and color.white or ui.dim,0x0,__ALEFT,630)
-				local text = mine(it,it.own,it.text)
-				ui.wrap(244,y+70,text[1] or "",ui.fit(0.8),ui.text,__ALEFT,640,2)
-			end
+		local state, mark = nil, nil
+		if it then state, mark = state_of(it) end
+		screen.print(936,24,name,1.1,GOLD,0x0,__ARIGHT,420)
+		screen.print(936,54,"SPDW Factory   "..(it and i.." / "..#list or #list),0.8,color.white,0x0,__ARIGHT,420)
+		if it then big(it,i,t) else score(t) end
+		if state then	-- like a stamp on its picture
+			local w = screen.textwidth(state,ui.fit(0.85))+24
+			draw.fillrect(PIC.x+PIC.w-w,PIC.y+PIC.h-30,w,26,mark)
+			screen.print(PIC.x+PIC.w-w/2,PIC.y+PIC.h-27,state,ui.fit(0.85),color.black,0x0,__ACENTER)
 		end
-		ui.scrollbar(98,limit*HIGH,scroll,limit)
-		ui.footer({ {scancel,T("STRING_BACK")}, {saccept,T("RT_OPEN")}, {__TRIANGLE,L("Scheda completa","Whole card")} })
+		for k=1, SLOTS do tile(scroll.ini+k-1,k) end
+		if scroll.ini > 1 then screen.print(4,424,"<",1.2,GOLD,0x0,__ALEFT) end
+		if scroll.lim < last then screen.print(956,424,">",1.2,GOLD,0x0,__ARIGHT) end
+		ui.footer(it and { {scancel,T("STRING_BACK")}, {saccept,T("RT_OPEN")}, {__TRIANGLE,L("Scheda completa","Whole card")} } or { {scancel,T("STRING_BACK")}, {saccept,T("RT_OPEN")} })
 	end
 	while true do
 		ui.read()
 		paint()
 		screen.flip()
-		if ui.up() then scroll:up() end
-		if ui.down() then scroll:down() end
+		local at = scroll.sel
+		if ui.up() or buttons.left or buttons.released.l then scroll:up() end
+		if ui.down() or buttons.right or buttons.released.r then scroll:down() end
+		if scroll.sel != at then age = 0 end
 		if ui.cancel() then break end
-		if buttons.accept and list[scroll.sel] then
-			page(list[scroll.sel])
+		local it = list[scroll.sel]
+		if buttons.accept then
+			if it then page(it) else checks_page() end
 			buttons.interval(10,6)
-		elseif buttons.released.triangle and list[scroll.sel] then card(list[scroll.sel])
+		elseif buttons.released.triangle and it then card(it)
 		end
 		vol_mp3()
 	end
