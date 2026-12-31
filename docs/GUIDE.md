@@ -157,17 +157,23 @@ It is still being tried. It is made for firmware 3.60 and 3.65; if the entry is 
 
 A plugin made for this app. It works on a PS Vita 1000, 3.65 Ensō. Keep a copy of `config.txt` on a PC before you install it. It is in *Plugins > Config files and recovery > Tai Zeppelin*.
 
-- Hold Square for the graphic menu or R + Square for the text one while the Vita starts. In Options, or in AutoPlugin, choose other buttons or turn one of the two off.
+- The menu has sections: Start, Diagnosis, Plugins, config.txt and boot_config.txt, Files, Memory and SD, Options.
+- For every problem it says what is wrong, why it happened and what the repair does: missing file, plugin that is needed and is off, wrong order, conflict, other firmware, plugin new since the last good start.
+- It knows what AutoPlugin knows: names, descriptions, conflicts with their reason, order. AutoPlugin writes it at every opening.
+- It opens by itself after a start that a plugin stopped, that stayed on a still screen, that never finished twice, or that had new errors.
+- If nobody answers it repairs config.txt where it is safe, and a plugin that stopped two starts goes off. Always with a copy. Options turns this off.
+- Triangle on a plugin moves it: up and down take it along. The same in AutoPlugin, in the plugin manager.
+- Square opens config.txt, Triangle boot_config.txt, and they can be edited line by line. In boot_config.txt the lines of the system are locked.
+- After every good start a copy of config.txt is kept: one row puts it back, another undoes the last change.
+- Find the plugin that gives trouble: half of the plugins at every start, until it has a name.
 - File manager before the plugins load: copy, move, rename, delete, new folder, read a text. Left and right skip a page in every list.
 - Memory and SD does what EmergencyMount did: the memories as a USB drive on the PC. It also checks an SD card that the Vita wants to format, and can keep it as ux0: at every start.
-- The report of every start, TAI ZEPPELIN FRONTBERICHT, has day and hour, a number, the hour to the second and the path of each plugin, and the reason under those that failed.
-- It looks for plugins that should not be together. henkaku can no longer be turned off by mistake.
 
 Made and tested on a PS Vita 1000 (OLED), 3.65 Ensō. Still in development: what is new here has yet to be tried on the console. If the Vita does not start, hold L while turning it on.
 
 ![Tai Zeppelin](images/zeppelin.png)
 
-Hold **Square** while the Vita starts for the text version, **R + Square** for the one with graphics. You can:
+Hold **Square** while the Vita starts for the graphic version, **R + Square** for the text one. You can:
 
 - go on with storage drivers only, or without plugins (until you turn the Vita off)
 - turn off in `config.txt` all the plugins with problems at once: the one that stopped the last start and those with an error

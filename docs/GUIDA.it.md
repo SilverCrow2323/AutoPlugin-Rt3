@@ -159,17 +159,23 @@ Tutto in **Plugin > File di configurazione e recupero**.
 
 Un plugin fatto per quest'app. Funziona su PS Vita 1000, 3.65 Ensō. Tieni una copia di `config.txt` sul PC prima di installarlo. È in *Plugin > File di configurazione e recupero > Tai Zeppelin*.
 
-- All'avvio della Vita tieni premuto Quadrato per il menu grafico o R + Quadrato per quello testuale. In Opzioni, o in AutoPlugin, scegli altri tasti o spegni uno dei due.
+- Il menu è diviso in sezioni: Avvio, Diagnosi, Plugin, config.txt e boot_config.txt, File, Memoria e SD, Opzioni.
+- Per ogni problema dice cosa non va, perché è successo e cosa fa la correzione: file mancante, plugin necessario spento, ordine sbagliato, conflitto, altro firmware, plugin nuovo rispetto all'ultimo avvio riuscito.
+- Sa quello che sa AutoPlugin: nomi, descrizioni, conflitti con il motivo, ordine. AutoPlugin glielo scrive a ogni apertura.
+- Si apre da solo dopo un avvio fermato da un plugin, rimasto su uno schermo fermo, non finito per due volte, o con errori nuovi.
+- Se nessuno risponde ripara config.txt dove è sicuro, e un plugin che ha fermato due avvii si spegne. Sempre con una copia. Si disattiva in Opzioni.
+- Triangolo su un plugin lo sposta: su e giù lo portano con sé. Uguale in AutoPlugin, nella gestione plugin.
+- Quadrato apre config.txt, Triangolo boot_config.txt, e si modificano riga per riga. In boot_config.txt le righe di sistema sono bloccate.
+- Dopo ogni avvio riuscito resta una copia di config.txt: una voce la rimette, un'altra annulla l'ultima modifica.
+- Trova il plugin che dà problemi: metà dei plugin a ogni avvio, finché ha un nome.
 - File manager prima che partano i plugin: copia, sposta, rinomina, cancella, nuova cartella, leggi un testo. Sinistra e destra saltano una pagina in ogni elenco.
 - Memoria e SD fa quello che faceva EmergencyMount: le memorie come chiavetta USB sul PC. In più controlla la SD che la Vita vuole formattare e può tenerla come ux0: a ogni avvio.
-- Il rapporto di ogni avvio, TAI ZEPPELIN FRONTBERICHT, ha data e ora, elenco numerato, orario al secondo e percorso di ogni plugin, e il motivo sotto quelli che non sono andati.
-- Cerca i plugin che non dovrebbero stare insieme. henkaku non si può più spegnere per sbaglio.
 
 Fatto e testato su PS Vita 1000 (OLED), 3.65 Ensō. È ancora in fase di sviluppo: le novità di questa versione vanno ancora provate sulla console. Se la Vita non parte, accendila tenendo premuto L.
 
 ![Tai Zeppelin](images/zeppelin.png)
 
-Mentre la Vita si avvia tieni premuto **Quadrato** per la versione testuale, **R + Quadrato** per quella grafica. Puoi:
+Mentre la Vita si avvia tieni premuto **Quadrato** per la versione grafica, **R + Quadrato** per quella testuale. Puoi:
 
 - proseguire con i soli driver delle memorie, o senza plugin (finché non spegni la Vita)
 - spegnere in `config.txt` tutti i plugin con problemi in una volta: quello che ha fermato l'ultimo avvio e quelli con un errore

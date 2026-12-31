@@ -23,5 +23,5 @@ A Vita spenta, tieni premuti **R + PS + accensione** per cinque secondi.
 Con **Tai Zeppelin** installato, *Plugin > File di configurazione e recupero > Tai Zeppelin* mostra cosa si stava caricando quando l'avvio si è fermato.
 
 :::box warn Prima dei guai
-Installa EmergencyMount: tenendo Triangolo all'avvio, la memoria si vede dal PC via USB.
+Installa Tai Zeppelin: tenendo Quadrato all'avvio si apre un menu prima dei plugin, con il motivo del problema, la correzione e le memorie sul PC via USB.
 :::

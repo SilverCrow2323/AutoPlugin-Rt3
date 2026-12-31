@@ -23,5 +23,5 @@ With the Vita off, hold **R + PS + Power** for five seconds.
 With **Tai Zeppelin** installed, *Plugins > Config files and recovery > Tai Zeppelin* shows what was loading when the start stopped.
 
 :::box warn Before trouble
-Install EmergencyMount: holding Triangle at start, the memory shows on a PC through USB.
+Install Tai Zeppelin: holding Square at start you get a menu before the plugins, with the reason of the problem, its repair and the memories on a PC through USB.
 :::
