@@ -178,14 +178,14 @@ every firmware or model: the app checks the known limits and conflicts before it
 | [AnalogStickDisable Right Only by Hack-Usagi](https://github.com/Hack-Usagi/AnalogStickDisable) | Disable PSVITA Right analog stick | `AnalogStickDisable_RightOnly.skprx` |
 | [AnalogStickDisable Right To Left by Yoti](https://github.com/Yoti/AnalogStickDisable) | Assign Vita's right stick operation to left stick | `AnalogStickDisable_RightToLeft.skprx` |
 | [AnalogStickDisable Swap Left To Right by Yoti](https://github.com/Yoti/AnalogStickDisable) | Swap the operation of Vita's left and right analog sticks | `AnalogStickDisable_SwapLeftAndRight.skprx` |
-| ComboPeel by Retroaria | Unlocks the lock screen with Left Stick Down + Cross and plays the peel animation. Also offers its optional companion VPK. | `combo_peel.skprx` |
+| [ComboPeel by Retroaria](https://github.com/Retroaria/combo-peel-vita) | Unlocks the lock screen with Left Stick Down + Cross and plays the peel animation. Also offers its optional companion VPK. | `combo_peel.skprx` |
 | [ds34vita by MERLev](https://github.com/MERLev/ds34vita) | Combines functionality of xerpi's ds4vita and ds3vita. | `ds34vita.skprx` |
 | [ds3ext by Princess of Sleeping](https://github.com/Princess-of-Sleeping/SceDs3Ext) | Kernel helper for using the official DualShock 3 connection module on non-PS TV models. Requires ds3.skprx to be loaded first. | `ds3ext.skprx` |
 | [ds3vita by xerpi](https://github.com/xerpi/ds3vita) | Control your Vita with a DualShock 3 | `ds3vita.skprx` |
 | DS4Ambi by Sarcastic cat | Changes a DualShock 4 lightbar colour based on the dominant colour on screen. Requires a connected DS4 controller. | `ds4ambi.skprx`, `ds4ambi.suprx` |
 | [ds4touch by MERLev](https://github.com/MERLev/ds4touch) | Adds ds4 touchpad support (ds4vita way) to PS TV and Vita with MiniVitaTV. | `ds4touch.skprx` |
 | [ds4vita by xerpi](https://github.com/xerpi/ds4vita) | Control your Vita with a DualShock 4 | `ds4vita.skprx` |
-| ds4vita Japanese Layout by chrisspyris | ds4vita variant that swaps Cross and Circle for Japanese button-confirmation layout. Replaces the standard ds4vita binary. | `ds4vita_jp.skprx` |
+| [ds4vita Japanese Layout by chrisspyris](https://github.com/chrisspyris/ds4vita-Japanese-Layout-Edition) | ds4vita variant that swaps Cross and Circle for Japanese button-confirmation layout. Replaces the standard ds4vita binary. | `ds4vita_jp.skprx` |
 | [DSMotion by OperationNT414C](https://github.com/OperationNT414C/DSMotion) | DualShock motion control support for PlayStation TV | `dsmotion.skprx`, `dsmotion.suprx` |
 | [FakeCamera (PSTV) by OperationNT](https://github.com/OperationNT414C/FakeCamera) | PlayStation TV compatibility plugin that fakes camera API responses for titles that crash on PSTV. Optional BMP camera-source modules are not included. | `fakecamera.suprx` |
 | [Magic Automatic Fake User Input by Rufis01](https://github.com/Rufis01/MAFU-I) | MAFU-I is a plugin that lets you record the input you provide to your PSVita and play it back whenever you need to. | `MAFUinput.skprx` |
@@ -297,7 +297,7 @@ every firmware or model: the app checks the known limits and conflicts before it
 | [Persona 4 Golden HD 1280x720](https://github.com/psv-plugins-archive/p4goldenhd) | 1280x720 can be output to HDMI or USB (udcd Xerpi) or Vita users can enjoy a supersampled image directly on the screen. | `p4goldenhd_1280x720.suprx` |
 | [Persona 4 Golden HD 1920x1080](https://github.com/psv-plugins-archive/p4goldenhd) | 1920x1080 can be output to HDMI or Vita users can enjoy a supersampled image directly on the screen. | `p4goldenhd_1920x1080.suprx` |
 | [PocketStationUnlocker by Li](https://github.com/psv-plugins-archive/PocketstationUnlocker) | Forces pocketstation support on all PS1 Classics | `pocketstationunlocker.skprx` |
-| Project Diva F 2nd 60FPS by Pucas01 | 60 FPS patch for Hatsune Miku: Project DIVA F 2nd. Intended for that game only. | `f2nd60fps.suprx` |
+| [Project Diva F 2nd 60FPS by Pucas01](https://github.com/Pucas01/Project-Diva-F2nd-60FPS-patcher) | 60 FPS patch for Hatsune Miku: Project DIVA F 2nd. Intended for that game only. | `f2nd60fps.suprx` |
 | [Project DIVA f touch emulation by counter185](https://github.com/counter185/pjdf-touch-emu) | Project DIVA f: the scratches of the rear touch with the sticks. In the game choose the rear touch as Scratch Target. | `divaf-touch-emu.suprx` |
 | [PSMPatch by Li](https://github.com/psv-plugins-archive/psmpatch) *(older)* | Allows you to modify PSM Games, and also can be used to load PSM Homebrew. | `PSMPatch.suprx` |
 | [PSO2 PSN Bypass by MDashK](https://github.com/MDashK/pso2_psn_bypass) | Phantasy Star Online 2 goes to the list of servers without signing in to PSN. For private servers. | `pso2_psn_bypass.suprx` |

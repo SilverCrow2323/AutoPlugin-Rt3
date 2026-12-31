@@ -372,9 +372,29 @@
 1,
 "bca956c7c0a39f97"
 ],
+"guides/CHINESE_S/aciddumper.md": [
+3,
+"6381e9fff21fc374"
+],
+"guides/CHINESE_S/analogsenhancer_mod.md": [
+3,
+"825f820aab2c9aa8"
+],
+"guides/CHINESE_S/autoboot.md": [
+3,
+"c64c47e5ee1e77a7"
+],
 "guides/CHINESE_S/bluetoothturbo_kernel.md": [
 1,
 "5416c7098daccb42"
+],
+"guides/CHINESE_S/bootmenu.md": [
+3,
+"6b9f619cd3d01772"
+],
+"guides/CHINESE_S/bootsound.md": [
+3,
+"ad7ae52ea51a82d8"
 ],
 "guides/CHINESE_S/coldboot_reset.md": [
 1,
@@ -384,6 +404,98 @@
 1,
 "be4783d2ad9872a6"
 ],
+"guides/CHINESE_S/derinclocks.md": [
+3,
+"221c4e6af4e7996e"
+],
+"guides/CHINESE_S/dmr.md": [
+3,
+"63688e4fd489a8e5"
+],
+"guides/CHINESE_S/ds4ambi.md": [
+3,
+"600325ad4168e2d5"
+],
+"guides/CHINESE_S/dualsense-driver.md": [
+3,
+"48b07e665d944bfa"
+],
+"guides/CHINESE_S/dynclockvita.md": [
+3,
+"df81277376c5d7e8"
+],
+"guides/CHINESE_S/ef2uma.md": [
+3,
+"fa4eea9a7f34ac44"
+],
+"guides/CHINESE_S/ef2xmc.md": [
+3,
+"c414657ab4a243e3"
+],
+"guides/CHINESE_S/emergencymount.md": [
+3,
+"b32061dd1b91eab2"
+],
+"guides/CHINESE_S/fps.md": [
+3,
+"3543b2fe1f0c957e"
+],
+"guides/CHINESE_S/framecounter.md": [
+3,
+"b8d968d49e27f81f"
+],
+"guides/CHINESE_S/framegen.md": [
+3,
+"8a4eecdb4aec93b1"
+],
+"guides/CHINESE_S/ftpeverywhere.md": [
+3,
+"70130e0e1fb62e1a"
+],
+"guides/CHINESE_S/infinitenet.md": [
+3,
+"4707d333805611d9"
+],
+"guides/CHINESE_S/ioplus.md": [
+3,
+"808b9c2ceee5f289"
+],
+"guides/CHINESE_S/iostaging.md": [
+3,
+"6f64efa4da154164"
+],
+"guides/CHINESE_S/jav.md": [
+3,
+"475800e7f7538d6e"
+],
+"guides/CHINESE_S/kubridge.md": [
+3,
+"7433cdd84e6aef05"
+],
+"guides/CHINESE_S/lastseconds.md": [
+3,
+"c84c017d27bf960d"
+],
+"guides/CHINESE_S/lolita444.md": [
+3,
+"fa6d76d333ac6526"
+],
+"guides/CHINESE_S/lolita500.md": [
+3,
+"462c8fbe6bac9f8d"
+],
+"guides/CHINESE_S/mac-address-hidden.md": [
+3,
+"98c7dfee1b9cfccc"
+],
+"guides/CHINESE_S/mac_address_spoofer.md": [
+3,
+"b012586a21d128e9"
+],
+"guides/CHINESE_S/music_premium.md": [
+3,
+"bfd6f0187262bdfa"
+],
 "guides/CHINESE_S/nonpdrm_un.md": [
 1,
 "1f5290c8151657a3"
@@ -392,17 +504,45 @@
 1,
 "a6482e12f2d3dbaa"
 ],
+"guides/CHINESE_S/nosharedfb.md": [
+3,
+"279c06c22a3bfb0e"
+],
+"guides/CHINESE_S/nosleep.md": [
+3,
+"0b07371ac2619411"
+],
 "guides/CHINESE_S/padunlock.md": [
 1,
 "44f14db5632575ff"
+],
+"guides/CHINESE_S/pngshot-ssu.md": [
+3,
+"b27a950fd744de60"
+],
+"guides/CHINESE_S/pocketstationunlocker.md": [
+3,
+"a881321e5e7d26b8"
 ],
 "guides/CHINESE_S/psp2xmb.md": [
 1,
 "3a5b4c02e2cb87ba"
 ],
+"guides/CHINESE_S/pspemu_inet_multithread.md": [
+3,
+"8c58305e31eac58e"
+],
 "guides/CHINESE_S/psvshellplus.md": [
 1,
 "add36b9cd7e66074"
+],
+"guides/CHINESE_S/quick_power.md": [
+3,
+"f8e3962200d6a4c4"
+],
+"guides/CHINESE_S/quick_volume.md": [
+3,
+"9f1a359df37278ed"
 ],
 "guides/CHINESE_S/quickmenuplus.md": [
 1,
@@ -412,17 +552,53 @@
 1,
 "d8cc94af74eb3c08"
 ],
+"guides/CHINESE_S/quietshot.md": [
+3,
+"813873f52d0debda"
+],
+"guides/CHINESE_S/rapidmenu.md": [
+3,
+"f826d7661680c23f"
+],
+"guides/CHINESE_S/reauth.md": [
+3,
+"7b97edc3858aa941"
+],
+"guides/CHINESE_S/rehomearcade.md": [
+3,
+"44340b08152f6ffd"
+],
+"guides/CHINESE_S/remapsv.md": [
+3,
+"aa8b54ad4830c8f0"
+],
 "guides/CHINESE_S/repatch.md": [
 1,
 "2cd09be1c10d83f1"
+],
+"guides/CHINESE_S/rerescaler.md": [
+3,
+"69ce01a8ade35b89"
 ],
 "guides/CHINESE_S/rtexplorer.md": [
 1,
 "1bac63f9e31ab8a3"
 ],
+"guides/CHINESE_S/sceshuttersoundplaydisable.md": [
+3,
+"0a7cba195c806039"
+],
 "guides/CHINESE_S/settingsdeploy.md": [
 1,
 "466e752a82802766"
+],
+"guides/CHINESE_S/showinfo.md": [
+3,
+"4c11e4cf9b6c55e5"
+],
+"guides/CHINESE_S/showinfolite.md": [
+3,
+"8040c48dfe2080c0"
 ],
 "guides/CHINESE_S/startscreenplus.md": [
 1,
@@ -432,6 +608,18 @@
 1,
 "a82e12e26d43734a"
 ],
+"guides/CHINESE_S/trackplug.md": [
+3,
+"f59a4ca3123f10ac"
+],
+"guides/CHINESE_S/turbopad.md": [
+3,
+"1e32e2995db2314b"
+],
+"guides/CHINESE_S/uclockvita.md": [
+3,
+"f3a76a93cd2be96f"
+],
 "guides/CHINESE_S/umao.md": [
 1,
 "2d86861f5f6d71e9"
@@ -439,6 +627,10 @@
 "guides/CHINESE_S/unitytweaks.md": [
 1,
 "fa7d7d1984973386"
+],
+"guides/CHINESE_S/usbdisable.md": [
+3,
+"d88e6680b506199e"
 ],
 "guides/CHINESE_S/vitabright.md": [
 1,
@@ -472,13 +664,41 @@
 1,
 "ab5ba84c1723c0c3"
 ],
+"guides/CHINESE_S/wdnf.md": [
+3,
+"b54e4bedd9892830"
+],
+"guides/CHINESE_S/wdnr.md": [
+3,
+"159e9f6293fc542d"
+],
 "guides/ENGLISH_US/0syscall6.md": [
 1,
 "ae63fd49dd6e06ed"
 ],
+"guides/ENGLISH_US/aciddumper.md": [
+3,
+"acdd656778eb3636"
+],
+"guides/ENGLISH_US/analogsenhancer_mod.md": [
+3,
+"113dda9a61493159"
+],
+"guides/ENGLISH_US/autoboot.md": [
+3,
+"dbe791ff118cac11"
+],
 "guides/ENGLISH_US/bluetoothturbo_kernel.md": [
 1,
 "da4b6f59f816981c"
+],
+"guides/ENGLISH_US/bootmenu.md": [
+3,
+"8027b3389353c584"
+],
+"guides/ENGLISH_US/bootsound.md": [
+3,
+"f496c60c239e6989"
 ],
 "guides/ENGLISH_US/coldboot_reset.md": [
 1,
@@ -488,6 +708,98 @@
 1,
 "93ba94aaa522003d"
 ],
+"guides/ENGLISH_US/derinclocks.md": [
+3,
+"17e090b6cc0518e7"
+],
+"guides/ENGLISH_US/dmr.md": [
+3,
+"5d41e80f0d7a1e06"
+],
+"guides/ENGLISH_US/ds4ambi.md": [
+3,
+"1bedce11581b6d44"
+],
+"guides/ENGLISH_US/dualsense-driver.md": [
+3,
+"9eca5deaafc02769"
+],
+"guides/ENGLISH_US/dynclockvita.md": [
+3,
+"c1eaa55d90a124d3"
+],
+"guides/ENGLISH_US/ef2uma.md": [
+3,
+"728364bae2c01cd7"
+],
+"guides/ENGLISH_US/ef2xmc.md": [
+3,
+"387a71521a4247d2"
+],
+"guides/ENGLISH_US/emergencymount.md": [
+3,
+"5b28517347005114"
+],
+"guides/ENGLISH_US/fps.md": [
+3,
+"9fbd88887ffde722"
+],
+"guides/ENGLISH_US/framecounter.md": [
+3,
+"74fd589ba92f57cf"
+],
+"guides/ENGLISH_US/framegen.md": [
+3,
+"3573ec55fe57a039"
+],
+"guides/ENGLISH_US/ftpeverywhere.md": [
+3,
+"17329047d88e9a48"
+],
+"guides/ENGLISH_US/infinitenet.md": [
+3,
+"465d38f5b653915a"
+],
+"guides/ENGLISH_US/ioplus.md": [
+3,
+"c1b3ba68aedd0452"
+],
+"guides/ENGLISH_US/iostaging.md": [
+3,
+"5b0c30e6afcae279"
+],
+"guides/ENGLISH_US/jav.md": [
+3,
+"95194290d4cd21d3"
+],
+"guides/ENGLISH_US/kubridge.md": [
+3,
+"e52d6eb509905fa8"
+],
+"guides/ENGLISH_US/lastseconds.md": [
+3,
+"adb065d29955c381"
+],
+"guides/ENGLISH_US/lolita444.md": [
+3,
+"329ea22d24f5ca03"
+],
+"guides/ENGLISH_US/lolita500.md": [
+3,
+"4e648519209bf0a5"
+],
+"guides/ENGLISH_US/mac-address-hidden.md": [
+3,
+"a0e661a90b1eb45e"
+],
+"guides/ENGLISH_US/mac_address_spoofer.md": [
+3,
+"97fd6739db21741f"
+],
+"guides/ENGLISH_US/music_premium.md": [
+3,
+"ee93bafb6cc75643"
+],
 "guides/ENGLISH_US/nonpdrm_un.md": [
 1,
 "3e87d228ac5dd388"
@@ -496,17 +808,45 @@
 1,
 "4480aae495f7ba26"
 ],
+"guides/ENGLISH_US/nosharedfb.md": [
+3,
+"63ff929f3a074455"
+],
+"guides/ENGLISH_US/nosleep.md": [
+3,
+"b42c6d893c6d31f5"
+],
 "guides/ENGLISH_US/padunlock.md": [
 1,
 "f3338ab0147371d3"
+],
+"guides/ENGLISH_US/pngshot-ssu.md": [
+3,
+"7e2b6e70a766a575"
+],
+"guides/ENGLISH_US/pocketstationunlocker.md": [
+3,
+"41bace43d711156a"
 ],
 "guides/ENGLISH_US/psp2xmb.md": [
 1,
 "136214d03b2f6464"
 ],
+"guides/ENGLISH_US/pspemu_inet_multithread.md": [
+3,
+"d402cb20ec396f13"
+],
 "guides/ENGLISH_US/psvshellplus.md": [
 1,
 "e1c20fd7764c01ee"
+],
+"guides/ENGLISH_US/quick_power.md": [
+3,
+"cab1d67dccb6818b"
+],
+"guides/ENGLISH_US/quick_volume.md": [
+3,
+"f14067c2c4497269"
 ],
 "guides/ENGLISH_US/quickmenuplus.md": [
 1,
@@ -516,17 +856,53 @@
 1,
 "1af11438662c0e9d"
 ],
+"guides/ENGLISH_US/quietshot.md": [
+3,
+"f142f600ca9ed104"
+],
+"guides/ENGLISH_US/rapidmenu.md": [
+3,
+"2173ed768b5f8978"
+],
+"guides/ENGLISH_US/reauth.md": [
+3,
+"9e787f220efabf7d"
+],
+"guides/ENGLISH_US/rehomearcade.md": [
+3,
+"86769225e2097472"
+],
+"guides/ENGLISH_US/remapsv.md": [
+3,
+"1195e5c29af09347"
+],
 "guides/ENGLISH_US/repatch.md": [
 1,
 "488a6e771d56d456"
+],
+"guides/ENGLISH_US/rerescaler.md": [
+3,
+"a0a5b621a26bfc9d"
 ],
 "guides/ENGLISH_US/rtexplorer.md": [
 1,
 "949d894a227fb578"
 ],
+"guides/ENGLISH_US/sceshuttersoundplaydisable.md": [
+3,
+"3d55bbe576494781"
+],
 "guides/ENGLISH_US/settingsdeploy.md": [
 1,
 "a803a175f5c106da"
+],
+"guides/ENGLISH_US/showinfo.md": [
+3,
+"76b88b005ad5138e"
+],
+"guides/ENGLISH_US/showinfolite.md": [
+3,
+"7f58460608771ccc"
 ],
 "guides/ENGLISH_US/startscreenplus.md": [
 1,
@@ -536,6 +912,18 @@
 1,
 "69d58e7d93dd9506"
 ],
+"guides/ENGLISH_US/trackplug.md": [
+3,
+"fe3431a1b970d462"
+],
+"guides/ENGLISH_US/turbopad.md": [
+3,
+"9f09ae0cfde3e6b1"
+],
+"guides/ENGLISH_US/uclockvita.md": [
+3,
+"be2c22fee415cb8b"
+],
 "guides/ENGLISH_US/umao.md": [
 1,
 "caf8f5ffa4af9d69"
@@ -543,6 +931,10 @@
 "guides/ENGLISH_US/unitytweaks.md": [
 1,
 "6653f6c1ed85d9b2"
+],
+"guides/ENGLISH_US/usbdisable.md": [
+3,
+"f4ba85d8dc61379c"
 ],
 "guides/ENGLISH_US/vitabright.md": [
 1,
@@ -576,13 +968,41 @@
 1,
 "372e79686a0d1a49"
 ],
+"guides/ENGLISH_US/wdnf.md": [
+3,
+"acd86a6528d44d5d"
+],
+"guides/ENGLISH_US/wdnr.md": [
+3,
+"4a42fad5529cb8ac"
+],
 "guides/FRENCH/0syscall6.md": [
 1,
 "47e542973d9794b7"
 ],
+"guides/FRENCH/aciddumper.md": [
+3,
+"0344f16274bdf9d5"
+],
+"guides/FRENCH/analogsenhancer_mod.md": [
+3,
+"be398f6d67318c20"
+],
+"guides/FRENCH/autoboot.md": [
+3,
+"74f2694a8d1234d8"
+],
 "guides/FRENCH/bluetoothturbo_kernel.md": [
 1,
 "5624091d9d8d7aa4"
+],
+"guides/FRENCH/bootmenu.md": [
+3,
+"7d1db9333523ce39"
+],
+"guides/FRENCH/bootsound.md": [
+3,
+"f1327c3945763204"
 ],
 "guides/FRENCH/coldboot_reset.md": [
 1,
@@ -592,6 +1012,98 @@
 1,
 "34dcce728fcf19d0"
 ],
+"guides/FRENCH/derinclocks.md": [
+3,
+"709bb27307a8f3f3"
+],
+"guides/FRENCH/dmr.md": [
+3,
+"a2d87b6ef13e1cba"
+],
+"guides/FRENCH/ds4ambi.md": [
+3,
+"da245097a792ec9c"
+],
+"guides/FRENCH/dualsense-driver.md": [
+3,
+"a377118efaaca5b3"
+],
+"guides/FRENCH/dynclockvita.md": [
+3,
+"86fb7d33dfe1d875"
+],
+"guides/FRENCH/ef2uma.md": [
+3,
+"2c272a8db046e513"
+],
+"guides/FRENCH/ef2xmc.md": [
+3,
+"331e02975e420c6f"
+],
+"guides/FRENCH/emergencymount.md": [
+3,
+"d30219a691bbfebc"
+],
+"guides/FRENCH/fps.md": [
+3,
+"2c6a5f7cadeae9f0"
+],
+"guides/FRENCH/framecounter.md": [
+3,
+"ed7745c269f9c160"
+],
+"guides/FRENCH/framegen.md": [
+3,
+"4231e26ade3ad8fd"
+],
+"guides/FRENCH/ftpeverywhere.md": [
+3,
+"c0d87c5ab0f26d39"
+],
+"guides/FRENCH/infinitenet.md": [
+3,
+"3aa317e61ac27137"
+],
+"guides/FRENCH/ioplus.md": [
+3,
+"96edb043fe5680e5"
+],
+"guides/FRENCH/iostaging.md": [
+3,
+"da27c75d0ba1c0f8"
+],
+"guides/FRENCH/jav.md": [
+3,
+"76010a04c1a580ac"
+],
+"guides/FRENCH/kubridge.md": [
+3,
+"ea0b8a308e00c6ce"
+],
+"guides/FRENCH/lastseconds.md": [
+3,
+"9033c3c752d03db5"
+],
+"guides/FRENCH/lolita444.md": [
+3,
+"1247486c5b96ae01"
+],
+"guides/FRENCH/lolita500.md": [
+3,
+"ff9aae26b4cd37be"
+],
+"guides/FRENCH/mac-address-hidden.md": [
+3,
+"28f48e1fe9d08543"
+],
+"guides/FRENCH/mac_address_spoofer.md": [
+3,
+"e21f668ea6d00cb1"
+],
+"guides/FRENCH/music_premium.md": [
+3,
+"97436faea523be47"
+],
 "guides/FRENCH/nonpdrm_un.md": [
 1,
 "3dee8de41ea2521c"
@@ -600,17 +1112,45 @@
 1,
 "7cb6bb5e6f255360"
 ],
+"guides/FRENCH/nosharedfb.md": [
+3,
+"8421c9c2a75e6868"
+],
+"guides/FRENCH/nosleep.md": [
+3,
+"b64dc7e7ec72d7fd"
+],
 "guides/FRENCH/padunlock.md": [
 1,
 "afd180fdf8e8711a"
+],
+"guides/FRENCH/pngshot-ssu.md": [
+3,
+"1d622cdd14d4eb75"
+],
+"guides/FRENCH/pocketstationunlocker.md": [
+3,
+"b030c53d7ca9a2cd"
 ],
 "guides/FRENCH/psp2xmb.md": [
 1,
 "c57d12c3089b6319"
 ],
+"guides/FRENCH/pspemu_inet_multithread.md": [
+3,
+"f04536300a4bde71"
+],
 "guides/FRENCH/psvshellplus.md": [
 1,
 "3cbc2b1462255e32"
+],
+"guides/FRENCH/quick_power.md": [
+3,
+"70ebbf00c5a06f6a"
+],
+"guides/FRENCH/quick_volume.md": [
+3,
+"e10f4e39779b63b2"
 ],
 "guides/FRENCH/quickmenuplus.md": [
 1,
@@ -620,17 +1160,53 @@
 1,
 "563d3a7b33d969a0"
 ],
+"guides/FRENCH/quietshot.md": [
+3,
+"de1633687e3a0aa8"
+],
+"guides/FRENCH/rapidmenu.md": [
+3,
+"82aa8828b74a3167"
+],
+"guides/FRENCH/reauth.md": [
+3,
+"8352101e469799b5"
+],
+"guides/FRENCH/rehomearcade.md": [
+3,
+"354ff26deb3df380"
+],
+"guides/FRENCH/remapsv.md": [
+3,
+"26a43d7270593338"
+],
 "guides/FRENCH/repatch.md": [
 1,
 "9d6011713d7c9a89"
+],
+"guides/FRENCH/rerescaler.md": [
+3,
+"0a70d8b905e0010b"
 ],
 "guides/FRENCH/rtexplorer.md": [
 1,
 "d08e831d6b970ad3"
 ],
+"guides/FRENCH/sceshuttersoundplaydisable.md": [
+3,
+"4164710c6a238dad"
+],
 "guides/FRENCH/settingsdeploy.md": [
 1,
 "b472f53e2d470caf"
+],
+"guides/FRENCH/showinfo.md": [
+3,
+"c550a3b01412f912"
+],
+"guides/FRENCH/showinfolite.md": [
+3,
+"abd2deb33fe6a908"
 ],
 "guides/FRENCH/startscreenplus.md": [
 1,
@@ -640,6 +1216,18 @@
 1,
 "171901a593b740c7"
 ],
+"guides/FRENCH/trackplug.md": [
+3,
+"eb7bef56e9cef102"
+],
+"guides/FRENCH/turbopad.md": [
+3,
+"33443c4b35dbdfcc"
+],
+"guides/FRENCH/uclockvita.md": [
+3,
+"429d06dedd651e5b"
+],
 "guides/FRENCH/umao.md": [
 1,
 "bd74af8495f98d6c"
@@ -647,6 +1235,10 @@
 "guides/FRENCH/unitytweaks.md": [
 1,
 "4f5241edf4aed7f2"
+],
+"guides/FRENCH/usbdisable.md": [
+3,
+"8e74d871e996b08f"
 ],
 "guides/FRENCH/vitabright.md": [
 1,
@@ -680,13 +1272,41 @@
 1,
 "e722028a7127fffa"
 ],
+"guides/FRENCH/wdnf.md": [
+3,
+"3a48e434ab567142"
+],
+"guides/FRENCH/wdnr.md": [
+3,
+"5d96960daa195728"
+],
 "guides/GERMAN/0syscall6.md": [
 1,
 "5077ca228fc27cde"
 ],
+"guides/GERMAN/aciddumper.md": [
+3,
+"feacabf3c79dd092"
+],
+"guides/GERMAN/analogsenhancer_mod.md": [
+3,
+"d187772cb7335581"
+],
+"guides/GERMAN/autoboot.md": [
+3,
+"503a7f8115a22612"
+],
 "guides/GERMAN/bluetoothturbo_kernel.md": [
 1,
 "39bc2a5a3bb39825"
+],
+"guides/GERMAN/bootmenu.md": [
+3,
+"83c2cfaee8cb29ff"
+],
+"guides/GERMAN/bootsound.md": [
+3,
+"0932e6fd03e7a18f"
 ],
 "guides/GERMAN/coldboot_reset.md": [
 1,
@@ -696,6 +1316,98 @@
 1,
 "8f4a9edc568fe4ff"
 ],
+"guides/GERMAN/derinclocks.md": [
+3,
+"5693838b6c609d11"
+],
+"guides/GERMAN/dmr.md": [
+3,
+"6246d938f663bf3e"
+],
+"guides/GERMAN/ds4ambi.md": [
+3,
+"764ddbbb9eabfd88"
+],
+"guides/GERMAN/dualsense-driver.md": [
+3,
+"4256f43bff309929"
+],
+"guides/GERMAN/dynclockvita.md": [
+3,
+"46e907ebaa771999"
+],
+"guides/GERMAN/ef2uma.md": [
+3,
+"4d0bbed5366641a6"
+],
+"guides/GERMAN/ef2xmc.md": [
+3,
+"0a1d269bffac87ea"
+],
+"guides/GERMAN/emergencymount.md": [
+3,
+"61516d41f040a4a1"
+],
+"guides/GERMAN/fps.md": [
+3,
+"b1bd80231a1d1f25"
+],
+"guides/GERMAN/framecounter.md": [
+3,
+"87639f67b4fa20df"
+],
+"guides/GERMAN/framegen.md": [
+3,
+"62ba7b6eb87024d0"
+],
+"guides/GERMAN/ftpeverywhere.md": [
+3,
+"7d5bc49fd8af783c"
+],
+"guides/GERMAN/infinitenet.md": [
+3,
+"83eacbf1a486dcd7"
+],
+"guides/GERMAN/ioplus.md": [
+3,
+"2dc66c6b2c062fbd"
+],
+"guides/GERMAN/iostaging.md": [
+3,
+"74e2fdef1ce98659"
+],
+"guides/GERMAN/jav.md": [
+3,
+"f28cf2badc48f0fe"
+],
+"guides/GERMAN/kubridge.md": [
+3,
+"895e76c3c53b6076"
+],
+"guides/GERMAN/lastseconds.md": [
+3,
+"3028f40e343d480b"
+],
+"guides/GERMAN/lolita444.md": [
+3,
+"4eb2fe746e5a6cb8"
+],
+"guides/GERMAN/lolita500.md": [
+3,
+"c05351c60c948921"
+],
+"guides/GERMAN/mac-address-hidden.md": [
+3,
+"b026a3bd11c5d08a"
+],
+"guides/GERMAN/mac_address_spoofer.md": [
+3,
+"40e8e279d40fb65b"
+],
+"guides/GERMAN/music_premium.md": [
+3,
+"607a938e57e6cb86"
+],
 "guides/GERMAN/nonpdrm_un.md": [
 1,
 "b0f81d9de3b0923d"
@@ -704,17 +1416,45 @@
 1,
 "96051c7c989b6ad5"
 ],
+"guides/GERMAN/nosharedfb.md": [
+3,
+"f47238d40f69d737"
+],
+"guides/GERMAN/nosleep.md": [
+3,
+"caa6cd6955926999"
+],
 "guides/GERMAN/padunlock.md": [
 1,
 "05471b9bb9e82a89"
+],
+"guides/GERMAN/pngshot-ssu.md": [
+3,
+"5d0f036d0429bf24"
+],
+"guides/GERMAN/pocketstationunlocker.md": [
+3,
+"0f3f407786d6b897"
 ],
 "guides/GERMAN/psp2xmb.md": [
 1,
 "2f7706dacd874f3a"
 ],
+"guides/GERMAN/pspemu_inet_multithread.md": [
+3,
+"f9c98091bb9fffc8"
+],
 "guides/GERMAN/psvshellplus.md": [
 1,
 "e9fbffc4817a8bef"
+],
+"guides/GERMAN/quick_power.md": [
+3,
+"539845c9301a6abd"
+],
+"guides/GERMAN/quick_volume.md": [
+3,
+"32aa62fece6b92e5"
 ],
 "guides/GERMAN/quickmenuplus.md": [
 1,
@@ -724,17 +1464,53 @@
 1,
 "50b6fcb4dcbc712b"
 ],
+"guides/GERMAN/quietshot.md": [
+3,
+"6ef2cc434adcc9b5"
+],
+"guides/GERMAN/rapidmenu.md": [
+3,
+"d6caa91aeb1b00c8"
+],
+"guides/GERMAN/reauth.md": [
+3,
+"a8a9c1c8248befb5"
+],
+"guides/GERMAN/rehomearcade.md": [
+3,
+"5cec370b415ab022"
+],
+"guides/GERMAN/remapsv.md": [
+3,
+"4a4d54d0c68976df"
+],
 "guides/GERMAN/repatch.md": [
 1,
 "d479554d9a65751f"
+],
+"guides/GERMAN/rerescaler.md": [
+3,
+"ed7cc22abd325486"
 ],
 "guides/GERMAN/rtexplorer.md": [
 1,
 "149aa1b43a475cb8"
 ],
+"guides/GERMAN/sceshuttersoundplaydisable.md": [
+3,
+"a5f49376b175f0dc"
+],
 "guides/GERMAN/settingsdeploy.md": [
 1,
 "5fda09081cd54bd4"
+],
+"guides/GERMAN/showinfo.md": [
+3,
+"e778a7aa077de46f"
+],
+"guides/GERMAN/showinfolite.md": [
+3,
+"fcf44e3c3e5d1a31"
 ],
 "guides/GERMAN/startscreenplus.md": [
 1,
@@ -744,6 +1520,18 @@
 1,
 "6c3138a4775b3d1e"
 ],
+"guides/GERMAN/trackplug.md": [
+3,
+"3d7a82c30163ee27"
+],
+"guides/GERMAN/turbopad.md": [
+3,
+"8d372c6f8351c8a4"
+],
+"guides/GERMAN/uclockvita.md": [
+3,
+"cfbe94c39c6b7ef3"
+],
 "guides/GERMAN/umao.md": [
 1,
 "26febf7a65b04a36"
@@ -751,6 +1539,10 @@
 "guides/GERMAN/unitytweaks.md": [
 1,
 "e0cb4427ffb690ab"
+],
+"guides/GERMAN/usbdisable.md": [
+3,
+"a56ecfae8df9f595"
 ],
 "guides/GERMAN/vitabright.md": [
 1,
@@ -784,13 +1576,41 @@
 1,
 "eeab684825a441b9"
 ],
+"guides/GERMAN/wdnf.md": [
+3,
+"2c1348e6f768b745"
+],
+"guides/GERMAN/wdnr.md": [
+3,
+"1909a17a9086baec"
+],
 "guides/ITALIAN/0syscall6.md": [
 1,
 "15723bb82f418c3e"
 ],
+"guides/ITALIAN/aciddumper.md": [
+3,
+"9358fac125ae30ba"
+],
+"guides/ITALIAN/analogsenhancer_mod.md": [
+3,
+"a92099777d2aba1b"
+],
+"guides/ITALIAN/autoboot.md": [
+3,
+"a1a3fba0a7c9e7dd"
+],
 "guides/ITALIAN/bluetoothturbo_kernel.md": [
 1,
 "876ace17646b2cec"
+],
+"guides/ITALIAN/bootmenu.md": [
+3,
+"0f0935a24872a19c"
+],
+"guides/ITALIAN/bootsound.md": [
+3,
+"95619ad36b882d58"
 ],
 "guides/ITALIAN/coldboot_reset.md": [
 1,
@@ -800,6 +1620,98 @@
 1,
 "cde2d07aa9ce241c"
 ],
+"guides/ITALIAN/derinclocks.md": [
+3,
+"423caf5c532c0272"
+],
+"guides/ITALIAN/dmr.md": [
+3,
+"7ad418e9b11faea8"
+],
+"guides/ITALIAN/ds4ambi.md": [
+3,
+"5a22194f7829941c"
+],
+"guides/ITALIAN/dualsense-driver.md": [
+3,
+"bbaee2ac1a9e2dd0"
+],
+"guides/ITALIAN/dynclockvita.md": [
+3,
+"9d732cddddd3f8b9"
+],
+"guides/ITALIAN/ef2uma.md": [
+3,
+"b6fc4ce7e376996c"
+],
+"guides/ITALIAN/ef2xmc.md": [
+3,
+"ac49f9175fc10b0f"
+],
+"guides/ITALIAN/emergencymount.md": [
+3,
+"2010aef7b083b504"
+],
+"guides/ITALIAN/fps.md": [
+3,
+"4fa7f141f820bb5a"
+],
+"guides/ITALIAN/framecounter.md": [
+3,
+"ebea69bb35962616"
+],
+"guides/ITALIAN/framegen.md": [
+3,
+"f0fb449528ea1763"
+],
+"guides/ITALIAN/ftpeverywhere.md": [
+3,
+"abcc592d0d2f8edf"
+],
+"guides/ITALIAN/infinitenet.md": [
+3,
+"16d86d961d577be1"
+],
+"guides/ITALIAN/ioplus.md": [
+3,
+"dbc0e4aae50eb00a"
+],
+"guides/ITALIAN/iostaging.md": [
+3,
+"74c5bd328399d21b"
+],
+"guides/ITALIAN/jav.md": [
+3,
+"d581541280673fc6"
+],
+"guides/ITALIAN/kubridge.md": [
+3,
+"e2cd3018a08863ea"
+],
+"guides/ITALIAN/lastseconds.md": [
+3,
+"ac6d9c6a23fe1314"
+],
+"guides/ITALIAN/lolita444.md": [
+3,
+"2364950beda28f06"
+],
+"guides/ITALIAN/lolita500.md": [
+3,
+"3c86222031795f9b"
+],
+"guides/ITALIAN/mac-address-hidden.md": [
+3,
+"92443fbcb4d7dd77"
+],
+"guides/ITALIAN/mac_address_spoofer.md": [
+3,
+"89eaee295c21912f"
+],
+"guides/ITALIAN/music_premium.md": [
+3,
+"8ea6a3874c7d526f"
+],
 "guides/ITALIAN/nonpdrm_un.md": [
 1,
 "4862e424674b3bff"
@@ -808,17 +1720,45 @@
 1,
 "c41974eab10e24f7"
 ],
+"guides/ITALIAN/nosharedfb.md": [
+3,
+"a0928e23f9e57715"
+],
+"guides/ITALIAN/nosleep.md": [
+3,
+"651969b53c229473"
+],
 "guides/ITALIAN/padunlock.md": [
 1,
 "8ad87454898fc296"
+],
+"guides/ITALIAN/pngshot-ssu.md": [
+3,
+"683be79b3de26bf8"
+],
+"guides/ITALIAN/pocketstationunlocker.md": [
+3,
+"a0181453bb3dc9ad"
 ],
 "guides/ITALIAN/psp2xmb.md": [
 1,
 "831cb2852de9d2fb"
 ],
+"guides/ITALIAN/pspemu_inet_multithread.md": [
+3,
+"33377a92ab982a90"
+],
 "guides/ITALIAN/psvshellplus.md": [
 1,
 "127e57e1bbae5fd3"
+],
+"guides/ITALIAN/quick_power.md": [
+3,
+"e7a141a4db86fcb7"
+],
+"guides/ITALIAN/quick_volume.md": [
+3,
+"8b05d1caa943c511"
 ],
 "guides/ITALIAN/quickmenuplus.md": [
 1,
@@ -828,17 +1768,53 @@
 1,
 "0a44631a6f03da59"
 ],
+"guides/ITALIAN/quietshot.md": [
+3,
+"e418e0fb7d801de0"
+],
+"guides/ITALIAN/rapidmenu.md": [
+3,
+"f6a84617ba8c258a"
+],
+"guides/ITALIAN/reauth.md": [
+3,
+"a151516829d73acf"
+],
+"guides/ITALIAN/rehomearcade.md": [
+3,
+"bf047f0fb031a684"
+],
+"guides/ITALIAN/remapsv.md": [
+3,
+"49163b231904a81f"
+],
 "guides/ITALIAN/repatch.md": [
 1,
 "c45cd4dbc104f554"
+],
+"guides/ITALIAN/rerescaler.md": [
+3,
+"2292522fa074d47c"
 ],
 "guides/ITALIAN/rtexplorer.md": [
 1,
 "b73d4ae417bbc47e"
 ],
+"guides/ITALIAN/sceshuttersoundplaydisable.md": [
+3,
+"fc4b51b61ad7e876"
+],
 "guides/ITALIAN/settingsdeploy.md": [
 1,
 "e1a7225d4a6f33d3"
+],
+"guides/ITALIAN/showinfo.md": [
+3,
+"079c1956cb4ec9c3"
+],
+"guides/ITALIAN/showinfolite.md": [
+3,
+"4a0da887f08d45bc"
 ],
 "guides/ITALIAN/startscreenplus.md": [
 1,
@@ -848,6 +1824,18 @@
 1,
 "a8e60ba83cd81ed3"
 ],
+"guides/ITALIAN/trackplug.md": [
+3,
+"4e68002edc83c436"
+],
+"guides/ITALIAN/turbopad.md": [
+3,
+"8b729539a84f82fd"
+],
+"guides/ITALIAN/uclockvita.md": [
+3,
+"c75aceff18bd8491"
+],
 "guides/ITALIAN/umao.md": [
 1,
 "2f7fb026e5c25233"
@@ -855,6 +1843,10 @@
 "guides/ITALIAN/unitytweaks.md": [
 1,
 "195fb1e15e377f7f"
+],
+"guides/ITALIAN/usbdisable.md": [
+3,
+"b1a55214adae4032"
 ],
 "guides/ITALIAN/vitabright.md": [
 1,
@@ -888,13 +1880,41 @@
 1,
 "38bd6e9c8dce5f47"
 ],
+"guides/ITALIAN/wdnf.md": [
+3,
+"b3a1cb175001ef7a"
+],
+"guides/ITALIAN/wdnr.md": [
+3,
+"bf4422395bc51d54"
+],
 "guides/JAPANESE/0syscall6.md": [
 1,
 "0317a51e7655796f"
 ],
+"guides/JAPANESE/aciddumper.md": [
+3,
+"dcf98abcd6e37ca6"
+],
+"guides/JAPANESE/analogsenhancer_mod.md": [
+3,
+"ae578ef07be0cb83"
+],
+"guides/JAPANESE/autoboot.md": [
+3,
+"ff6128c19f29612d"
+],
 "guides/JAPANESE/bluetoothturbo_kernel.md": [
 1,
 "2446769a9ccdac3a"
+],
+"guides/JAPANESE/bootmenu.md": [
+3,
+"cf0b2808997bb07b"
+],
+"guides/JAPANESE/bootsound.md": [
+3,
+"e5be0de06227e1a5"
 ],
 "guides/JAPANESE/coldboot_reset.md": [
 1,
@@ -904,6 +1924,98 @@
 1,
 "c420635b941f340a"
 ],
+"guides/JAPANESE/derinclocks.md": [
+3,
+"dab7b6e83fa57d4c"
+],
+"guides/JAPANESE/dmr.md": [
+3,
+"7110755fbf047e08"
+],
+"guides/JAPANESE/ds4ambi.md": [
+3,
+"558c610c71747d4d"
+],
+"guides/JAPANESE/dualsense-driver.md": [
+3,
+"dd24c064c4168704"
+],
+"guides/JAPANESE/dynclockvita.md": [
+3,
+"bf5a814ee3d83779"
+],
+"guides/JAPANESE/ef2uma.md": [
+3,
+"f711e2c7a94f473a"
+],
+"guides/JAPANESE/ef2xmc.md": [
+3,
+"d658cf49d9376cb5"
+],
+"guides/JAPANESE/emergencymount.md": [
+3,
+"35fdc965817a3966"
+],
+"guides/JAPANESE/fps.md": [
+3,
+"70e60368ec278a2e"
+],
+"guides/JAPANESE/framecounter.md": [
+3,
+"212b539d262e5d4e"
+],
+"guides/JAPANESE/framegen.md": [
+3,
+"55357da94a3bf897"
+],
+"guides/JAPANESE/ftpeverywhere.md": [
+3,
+"0c3819e86c59e405"
+],
+"guides/JAPANESE/infinitenet.md": [
+3,
+"25eff8a7b8ff6172"
+],
+"guides/JAPANESE/ioplus.md": [
+3,
+"74e54c22e5aa8ca3"
+],
+"guides/JAPANESE/iostaging.md": [
+3,
+"5cc61f89bb4ee7fe"
+],
+"guides/JAPANESE/jav.md": [
+3,
+"7bde615b1f95bca9"
+],
+"guides/JAPANESE/kubridge.md": [
+3,
+"0265615534f494ab"
+],
+"guides/JAPANESE/lastseconds.md": [
+3,
+"abbcab9b4599615e"
+],
+"guides/JAPANESE/lolita444.md": [
+3,
+"bce9473f1e7a0fc3"
+],
+"guides/JAPANESE/lolita500.md": [
+3,
+"2e091882b2670eaf"
+],
+"guides/JAPANESE/mac-address-hidden.md": [
+3,
+"584041f100722e71"
+],
+"guides/JAPANESE/mac_address_spoofer.md": [
+3,
+"ee9d6032526a073a"
+],
+"guides/JAPANESE/music_premium.md": [
+3,
+"741c9a8c7b9f23c2"
+],
 "guides/JAPANESE/nonpdrm_un.md": [
 1,
 "be94561e2ecdfce6"
@@ -912,17 +2024,45 @@
 1,
 "b84d8cf0aed657bc"
 ],
+"guides/JAPANESE/nosharedfb.md": [
+3,
+"baa7cac138cb4414"
+],
+"guides/JAPANESE/nosleep.md": [
+3,
+"675dc723d21414c9"
+],
 "guides/JAPANESE/padunlock.md": [
 1,
 "a094523292517bd0"
+],
+"guides/JAPANESE/pngshot-ssu.md": [
+3,
+"db84dc89d45afd4b"
+],
+"guides/JAPANESE/pocketstationunlocker.md": [
+3,
+"f0e77e5cc91ba8c8"
 ],
 "guides/JAPANESE/psp2xmb.md": [
 1,
 "86da879d1a7ee7b9"
 ],
+"guides/JAPANESE/pspemu_inet_multithread.md": [
+3,
+"0dab57b6313a3fab"
+],
 "guides/JAPANESE/psvshellplus.md": [
 1,
 "e60ad7730f4bb5e6"
+],
+"guides/JAPANESE/quick_power.md": [
+3,
+"a9c0815e9917f9cc"
+],
+"guides/JAPANESE/quick_volume.md": [
+3,
+"f9ad0ce8136fb0ff"
 ],
 "guides/JAPANESE/quickmenuplus.md": [
 1,
@@ -932,17 +2072,53 @@
 1,
 "172ba52fe222d423"
 ],
+"guides/JAPANESE/quietshot.md": [
+3,
+"55a6762c64e269f8"
+],
+"guides/JAPANESE/rapidmenu.md": [
+3,
+"e00450e0d8cb021f"
+],
+"guides/JAPANESE/reauth.md": [
+3,
+"3ec4e6b84c6ed4d8"
+],
+"guides/JAPANESE/rehomearcade.md": [
+3,
+"c6a957bf42be53e3"
+],
+"guides/JAPANESE/remapsv.md": [
+3,
+"ee05a9ba1f28fbb9"
+],
 "guides/JAPANESE/repatch.md": [
 1,
 "92ec9939d369da7d"
+],
+"guides/JAPANESE/rerescaler.md": [
+3,
+"707d2f4de6e67a01"
 ],
 "guides/JAPANESE/rtexplorer.md": [
 1,
 "23f34bd557cc2317"
 ],
+"guides/JAPANESE/sceshuttersoundplaydisable.md": [
+3,
+"33a54f40917adcc2"
+],
 "guides/JAPANESE/settingsdeploy.md": [
 1,
 "4677d216e975f6c2"
+],
+"guides/JAPANESE/showinfo.md": [
+3,
+"be7dc1a2451881d1"
+],
+"guides/JAPANESE/showinfolite.md": [
+3,
+"f63b85546d2acf80"
 ],
 "guides/JAPANESE/startscreenplus.md": [
 1,
@@ -952,6 +2128,18 @@
 1,
 "16b40267d1e823e9"
 ],
+"guides/JAPANESE/trackplug.md": [
+3,
+"29b24c0edb928e54"
+],
+"guides/JAPANESE/turbopad.md": [
+3,
+"6d1596e95452b9f7"
+],
+"guides/JAPANESE/uclockvita.md": [
+3,
+"a859ed238fbed181"
+],
 "guides/JAPANESE/umao.md": [
 1,
 "a147703b20626931"
@@ -959,6 +2147,10 @@
 "guides/JAPANESE/unitytweaks.md": [
 1,
 "cb26ddc17fb73b1f"
+],
+"guides/JAPANESE/usbdisable.md": [
+3,
+"524a7c19c40e13b1"
 ],
 "guides/JAPANESE/vitabright.md": [
 1,
@@ -992,13 +2184,41 @@
 1,
 "e8b71e1a90ed32d7"
 ],
+"guides/JAPANESE/wdnf.md": [
+3,
+"32a2dcd860c30f68"
+],
+"guides/JAPANESE/wdnr.md": [
+3,
+"7bb9f248879559af"
+],
 "guides/KOREAN/0syscall6.md": [
 1,
 "ac58afb044c3e4f1"
 ],
+"guides/KOREAN/aciddumper.md": [
+3,
+"4a13409387eb2b3f"
+],
+"guides/KOREAN/analogsenhancer_mod.md": [
+3,
+"969a8bb8a80e5f77"
+],
+"guides/KOREAN/autoboot.md": [
+3,
+"44b24dec1e6a6a86"
+],
 "guides/KOREAN/bluetoothturbo_kernel.md": [
 1,
 "778173dd797c4379"
+],
+"guides/KOREAN/bootmenu.md": [
+3,
+"06dd4a47fc3fda9d"
+],
+"guides/KOREAN/bootsound.md": [
+3,
+"85f981faf3ca73d3"
 ],
 "guides/KOREAN/coldboot_reset.md": [
 1,
@@ -1008,6 +2228,98 @@
 1,
 "937226a92be5df6a"
 ],
+"guides/KOREAN/derinclocks.md": [
+3,
+"9bb2ac55c77dc82f"
+],
+"guides/KOREAN/dmr.md": [
+3,
+"b1954e58584877ab"
+],
+"guides/KOREAN/ds4ambi.md": [
+3,
+"f1765ada39aef01a"
+],
+"guides/KOREAN/dualsense-driver.md": [
+3,
+"0ff0cbff747d0593"
+],
+"guides/KOREAN/dynclockvita.md": [
+3,
+"b9731fb0426da954"
+],
+"guides/KOREAN/ef2uma.md": [
+3,
+"be0734f7081227f4"
+],
+"guides/KOREAN/ef2xmc.md": [
+3,
+"993f8cd44c1325f8"
+],
+"guides/KOREAN/emergencymount.md": [
+3,
+"8cbfc4877ddd5594"
+],
+"guides/KOREAN/fps.md": [
+3,
+"1b68332be9a6d605"
+],
+"guides/KOREAN/framecounter.md": [
+3,
+"e48084cc8cd545d7"
+],
+"guides/KOREAN/framegen.md": [
+3,
+"1b80400f48b3a9e1"
+],
+"guides/KOREAN/ftpeverywhere.md": [
+3,
+"250885d4cc3ad82a"
+],
+"guides/KOREAN/infinitenet.md": [
+3,
+"559160f5c42d71b4"
+],
+"guides/KOREAN/ioplus.md": [
+3,
+"a008bd5192f1f20a"
+],
+"guides/KOREAN/iostaging.md": [
+3,
+"cc245c734ed78312"
+],
+"guides/KOREAN/jav.md": [
+3,
+"7242b18e6582b9c0"
+],
+"guides/KOREAN/kubridge.md": [
+3,
+"44266b2567335fc3"
+],
+"guides/KOREAN/lastseconds.md": [
+3,
+"757cd695194fdf3d"
+],
+"guides/KOREAN/lolita444.md": [
+3,
+"e3234976083634d4"
+],
+"guides/KOREAN/lolita500.md": [
+3,
+"4887e394a49594c6"
+],
+"guides/KOREAN/mac-address-hidden.md": [
+3,
+"3c5d6f0530c92cc6"
+],
+"guides/KOREAN/mac_address_spoofer.md": [
+3,
+"0a69a937433605e7"
+],
+"guides/KOREAN/music_premium.md": [
+3,
+"2610bab1b9c2cac6"
+],
 "guides/KOREAN/nonpdrm_un.md": [
 1,
 "dccd6de2e80568e2"
@@ -1016,17 +2328,45 @@
 1,
 "328903b8e7453c5b"
 ],
+"guides/KOREAN/nosharedfb.md": [
+3,
+"787a97c8cb61e1b3"
+],
+"guides/KOREAN/nosleep.md": [
+3,
+"8019f7de0c96627f"
+],
 "guides/KOREAN/padunlock.md": [
 1,
 "82093f01cfec83a1"
+],
+"guides/KOREAN/pngshot-ssu.md": [
+3,
+"2702e6d870a7ee65"
+],
+"guides/KOREAN/pocketstationunlocker.md": [
+3,
+"1a862a831fa36f1f"
 ],
 "guides/KOREAN/psp2xmb.md": [
 1,
 "88311749c2e8723f"
 ],
+"guides/KOREAN/pspemu_inet_multithread.md": [
+3,
+"d0c44f6395c07f66"
+],
 "guides/KOREAN/psvshellplus.md": [
 1,
 "aa81481dc53ad70e"
+],
+"guides/KOREAN/quick_power.md": [
+3,
+"fa42fece002239ea"
+],
+"guides/KOREAN/quick_volume.md": [
+3,
+"0e184169bc0779d1"
 ],
 "guides/KOREAN/quickmenuplus.md": [
 1,
@@ -1036,17 +2376,53 @@
 1,
 "aff09541add81ded"
 ],
+"guides/KOREAN/quietshot.md": [
+3,
+"6ba959407ceb0f34"
+],
+"guides/KOREAN/rapidmenu.md": [
+3,
+"3038606ff049a594"
+],
+"guides/KOREAN/reauth.md": [
+3,
+"4e96686a3214a42b"
+],
+"guides/KOREAN/rehomearcade.md": [
+3,
+"4a72ec8bd729c4fc"
+],
+"guides/KOREAN/remapsv.md": [
+3,
+"3d065f28d6d01329"
+],
 "guides/KOREAN/repatch.md": [
 1,
 "93ebb39273bc979e"
+],
+"guides/KOREAN/rerescaler.md": [
+3,
+"46d47018a58a6562"
 ],
 "guides/KOREAN/rtexplorer.md": [
 1,
 "e0ef91435626a5f0"
 ],
+"guides/KOREAN/sceshuttersoundplaydisable.md": [
+3,
+"2b20544bf3a39791"
+],
 "guides/KOREAN/settingsdeploy.md": [
 1,
 "71afb92ce9340972"
+],
+"guides/KOREAN/showinfo.md": [
+3,
+"85100c589238291c"
+],
+"guides/KOREAN/showinfolite.md": [
+3,
+"cff186af2339d519"
 ],
 "guides/KOREAN/startscreenplus.md": [
 1,
@@ -1056,6 +2432,18 @@
 1,
 "fd746167f1342bd0"
 ],
+"guides/KOREAN/trackplug.md": [
+3,
+"f0a88af59b774931"
+],
+"guides/KOREAN/turbopad.md": [
+3,
+"05a39d1778161599"
+],
+"guides/KOREAN/uclockvita.md": [
+3,
+"add1a1344a509273"
+],
 "guides/KOREAN/umao.md": [
 1,
 "54a3c64f8144cd42"
@@ -1063,6 +2451,10 @@
 "guides/KOREAN/unitytweaks.md": [
 1,
 "97bef4b1a429a179"
+],
+"guides/KOREAN/usbdisable.md": [
+3,
+"736ffc58b642f1b5"
 ],
 "guides/KOREAN/vitabright.md": [
 1,
@@ -1096,13 +2488,41 @@
 1,
 "61883393f6c48cca"
 ],
+"guides/KOREAN/wdnf.md": [
+3,
+"233d4354fd8fa07c"
+],
+"guides/KOREAN/wdnr.md": [
+3,
+"aa93f63219b2e9b8"
+],
 "guides/POLISH/0syscall6.md": [
 1,
 "797e3a0db10eba36"
 ],
+"guides/POLISH/aciddumper.md": [
+3,
+"57184ed55ce9c73a"
+],
+"guides/POLISH/analogsenhancer_mod.md": [
+3,
+"00711fe649669d8b"
+],
+"guides/POLISH/autoboot.md": [
+3,
+"f160a2c9cc94f68e"
+],
 "guides/POLISH/bluetoothturbo_kernel.md": [
 1,
 "a9a91355aaddeb65"
+],
+"guides/POLISH/bootmenu.md": [
+3,
+"6ea64a6d31790240"
+],
+"guides/POLISH/bootsound.md": [
+3,
+"ae7987dea7c78336"
 ],
 "guides/POLISH/coldboot_reset.md": [
 1,
@@ -1112,6 +2532,98 @@
 1,
 "ea4c0e14743bd6b2"
 ],
+"guides/POLISH/derinclocks.md": [
+3,
+"80f56a357582f5fb"
+],
+"guides/POLISH/dmr.md": [
+3,
+"279f5d0f8a20a9f9"
+],
+"guides/POLISH/ds4ambi.md": [
+3,
+"63403e9e59ee129b"
+],
+"guides/POLISH/dualsense-driver.md": [
+3,
+"9571db762b963488"
+],
+"guides/POLISH/dynclockvita.md": [
+3,
+"70a0caa83af3367b"
+],
+"guides/POLISH/ef2uma.md": [
+3,
+"4a09c39b0cea8859"
+],
+"guides/POLISH/ef2xmc.md": [
+3,
+"96b45e919345c4e0"
+],
+"guides/POLISH/emergencymount.md": [
+3,
+"d90a5a43765bd800"
+],
+"guides/POLISH/fps.md": [
+3,
+"613aeeb2cbe5bdd4"
+],
+"guides/POLISH/framecounter.md": [
+3,
+"4958da85d9cf1534"
+],
+"guides/POLISH/framegen.md": [
+3,
+"0957e7c96fd9be15"
+],
+"guides/POLISH/ftpeverywhere.md": [
+3,
+"cf2b8a129fdf618d"
+],
+"guides/POLISH/infinitenet.md": [
+3,
+"8687376798932678"
+],
+"guides/POLISH/ioplus.md": [
+3,
+"50678f911534e2ac"
+],
+"guides/POLISH/iostaging.md": [
+3,
+"ecdc1fe4b0cbba22"
+],
+"guides/POLISH/jav.md": [
+3,
+"a36d2e5bbbca7481"
+],
+"guides/POLISH/kubridge.md": [
+3,
+"be14df47c0aba989"
+],
+"guides/POLISH/lastseconds.md": [
+3,
+"6c1925e45e25e291"
+],
+"guides/POLISH/lolita444.md": [
+3,
+"2ea477315a95f1fd"
+],
+"guides/POLISH/lolita500.md": [
+3,
+"c40686c29ad2b4cb"
+],
+"guides/POLISH/mac-address-hidden.md": [
+3,
+"562967f3c093630f"
+],
+"guides/POLISH/mac_address_spoofer.md": [
+3,
+"9d6dbf0fc91208ec"
+],
+"guides/POLISH/music_premium.md": [
+3,
+"e6a31aeba3e0b5be"
+],
 "guides/POLISH/nonpdrm_un.md": [
 1,
 "96f4a01bb4c73dd3"
@@ -1120,17 +2632,45 @@
 1,
 "05cc3e5a2b1901a3"
 ],
+"guides/POLISH/nosharedfb.md": [
+3,
+"5c75cc6dd0dfce83"
+],
+"guides/POLISH/nosleep.md": [
+3,
+"35d9c4e68479bdfa"
+],
 "guides/POLISH/padunlock.md": [
 1,
 "09c04d3ab8128335"
+],
+"guides/POLISH/pngshot-ssu.md": [
+3,
+"42cd124e58bf8eca"
+],
+"guides/POLISH/pocketstationunlocker.md": [
+3,
+"e55a8163c72e8caa"
 ],
 "guides/POLISH/psp2xmb.md": [
 1,
 "b8e484872281230c"
 ],
+"guides/POLISH/pspemu_inet_multithread.md": [
+3,
+"a9818b195846cb0d"
+],
 "guides/POLISH/psvshellplus.md": [
 1,
 "ba82be9711cf8c3e"
+],
+"guides/POLISH/quick_power.md": [
+3,
+"167d69db2cd8f785"
+],
+"guides/POLISH/quick_volume.md": [
+3,
+"d8f6a3b6d509eddb"
 ],
 "guides/POLISH/quickmenuplus.md": [
 1,
@@ -1140,17 +2680,53 @@
 1,
 "1f7a631d62e2a52c"
 ],
+"guides/POLISH/quietshot.md": [
+3,
+"4c23fc3d80cbf14b"
+],
+"guides/POLISH/rapidmenu.md": [
+3,
+"df99c2eda68e3321"
+],
+"guides/POLISH/reauth.md": [
+3,
+"717f5091c8edf637"
+],
+"guides/POLISH/rehomearcade.md": [
+3,
+"af49113c7cd4da20"
+],
+"guides/POLISH/remapsv.md": [
+3,
+"1f04dd0161a0b3a2"
+],
 "guides/POLISH/repatch.md": [
 1,
 "80e2952fb317201b"
+],
+"guides/POLISH/rerescaler.md": [
+3,
+"d736d806dd586c2c"
 ],
 "guides/POLISH/rtexplorer.md": [
 1,
 "b0d611b33baf6350"
 ],
+"guides/POLISH/sceshuttersoundplaydisable.md": [
+3,
+"c78e879494ad113b"
+],
 "guides/POLISH/settingsdeploy.md": [
 1,
 "8fd5d02644e39fcd"
+],
+"guides/POLISH/showinfo.md": [
+3,
+"37c3147264790c5b"
+],
+"guides/POLISH/showinfolite.md": [
+3,
+"d677b67bfa9a4eed"
 ],
 "guides/POLISH/startscreenplus.md": [
 1,
@@ -1160,6 +2736,18 @@
 1,
 "0a0a85e499b974c5"
 ],
+"guides/POLISH/trackplug.md": [
+3,
+"b819852ccc5fbfc2"
+],
+"guides/POLISH/turbopad.md": [
+3,
+"ba5aabad4c737dad"
+],
+"guides/POLISH/uclockvita.md": [
+3,
+"56c2c39d068cde31"
+],
 "guides/POLISH/umao.md": [
 1,
 "1ca0a0f4b899ab7c"
@@ -1167,6 +2755,10 @@
 "guides/POLISH/unitytweaks.md": [
 1,
 "498638455018b494"
+],
+"guides/POLISH/usbdisable.md": [
+3,
+"f74a43f0147afae8"
 ],
 "guides/POLISH/vitabright.md": [
 1,
@@ -1200,13 +2792,41 @@
 1,
 "4d226a064466128f"
 ],
+"guides/POLISH/wdnf.md": [
+3,
+"b75a04587c8b3543"
+],
+"guides/POLISH/wdnr.md": [
+3,
+"a44c025c4fedfd28"
+],
 "guides/PORTUGUESE_BR/0syscall6.md": [
 1,
 "4e391e0ccf14bd5d"
 ],
+"guides/PORTUGUESE_BR/aciddumper.md": [
+3,
+"efa306f59c3219ea"
+],
+"guides/PORTUGUESE_BR/analogsenhancer_mod.md": [
+3,
+"19ba6be280870058"
+],
+"guides/PORTUGUESE_BR/autoboot.md": [
+3,
+"e2a687d789fdcb45"
+],
 "guides/PORTUGUESE_BR/bluetoothturbo_kernel.md": [
 1,
 "1108f56ba8555cbb"
+],
+"guides/PORTUGUESE_BR/bootmenu.md": [
+3,
+"14e1f5f5d6a4fc71"
+],
+"guides/PORTUGUESE_BR/bootsound.md": [
+3,
+"c89f4f54f4c5a0b0"
 ],
 "guides/PORTUGUESE_BR/coldboot_reset.md": [
 1,
@@ -1216,6 +2836,98 @@
 1,
 "19e7e827a7537801"
 ],
+"guides/PORTUGUESE_BR/derinclocks.md": [
+3,
+"168b672eaec1a4f7"
+],
+"guides/PORTUGUESE_BR/dmr.md": [
+3,
+"cbfea4a705fbe42f"
+],
+"guides/PORTUGUESE_BR/ds4ambi.md": [
+3,
+"419cee01105190cf"
+],
+"guides/PORTUGUESE_BR/dualsense-driver.md": [
+3,
+"b172701a38752998"
+],
+"guides/PORTUGUESE_BR/dynclockvita.md": [
+3,
+"cb2a1c136c828f22"
+],
+"guides/PORTUGUESE_BR/ef2uma.md": [
+3,
+"5dc526647a4b13a6"
+],
+"guides/PORTUGUESE_BR/ef2xmc.md": [
+3,
+"c24b58999a63fa0d"
+],
+"guides/PORTUGUESE_BR/emergencymount.md": [
+3,
+"24413902966e179e"
+],
+"guides/PORTUGUESE_BR/fps.md": [
+3,
+"88a581e5996ad4f7"
+],
+"guides/PORTUGUESE_BR/framecounter.md": [
+3,
+"8e512afdeec638f3"
+],
+"guides/PORTUGUESE_BR/framegen.md": [
+3,
+"6af2fd5e58d34406"
+],
+"guides/PORTUGUESE_BR/ftpeverywhere.md": [
+3,
+"f837c4ff880f4be6"
+],
+"guides/PORTUGUESE_BR/infinitenet.md": [
+3,
+"252862c3e874c3c6"
+],
+"guides/PORTUGUESE_BR/ioplus.md": [
+3,
+"258c856cbe807c71"
+],
+"guides/PORTUGUESE_BR/iostaging.md": [
+3,
+"787052313c6e2df1"
+],
+"guides/PORTUGUESE_BR/jav.md": [
+3,
+"d41f6a325d9020ff"
+],
+"guides/PORTUGUESE_BR/kubridge.md": [
+3,
+"90d37301f99acb49"
+],
+"guides/PORTUGUESE_BR/lastseconds.md": [
+3,
+"4c0e43e1aebb0995"
+],
+"guides/PORTUGUESE_BR/lolita444.md": [
+3,
+"2e1032bdbc413500"
+],
+"guides/PORTUGUESE_BR/lolita500.md": [
+3,
+"f423ee21b706e926"
+],
+"guides/PORTUGUESE_BR/mac-address-hidden.md": [
+3,
+"0a80dfcca6b7b0cf"
+],
+"guides/PORTUGUESE_BR/mac_address_spoofer.md": [
+3,
+"faa3c806bd7a8418"
+],
+"guides/PORTUGUESE_BR/music_premium.md": [
+3,
+"18f0bfa54df70f1c"
+],
 "guides/PORTUGUESE_BR/nonpdrm_un.md": [
 1,
 "c84930b2c4f98cf8"
@@ -1224,17 +2936,45 @@
 1,
 "4dd361e066439542"
 ],
+"guides/PORTUGUESE_BR/nosharedfb.md": [
+3,
+"17a3b9b83335e61a"
+],
+"guides/PORTUGUESE_BR/nosleep.md": [
+3,
+"31c2732bcfacf3d9"
+],
 "guides/PORTUGUESE_BR/padunlock.md": [
 1,
 "cdbe1a0e0be767c3"
+],
+"guides/PORTUGUESE_BR/pngshot-ssu.md": [
+3,
+"92eb480cc1a0ec13"
+],
+"guides/PORTUGUESE_BR/pocketstationunlocker.md": [
+3,
+"9c67a48accf93b4b"
 ],
 "guides/PORTUGUESE_BR/psp2xmb.md": [
 1,
 "55a18f5bf45c2620"
 ],
+"guides/PORTUGUESE_BR/pspemu_inet_multithread.md": [
+3,
+"4faa3fe8455b186b"
+],
 "guides/PORTUGUESE_BR/psvshellplus.md": [
 1,
 "bfc7862a3ea941eb"
+],
+"guides/PORTUGUESE_BR/quick_power.md": [
+3,
+"b1e34436d53ea6e5"
+],
+"guides/PORTUGUESE_BR/quick_volume.md": [
+3,
+"82e1064fcc2fb1d1"
 ],
 "guides/PORTUGUESE_BR/quickmenuplus.md": [
 1,
@@ -1244,17 +2984,53 @@
 1,
 "70c117afb6ea2d8f"
 ],
+"guides/PORTUGUESE_BR/quietshot.md": [
+3,
+"77a221695d118b3c"
+],
+"guides/PORTUGUESE_BR/rapidmenu.md": [
+3,
+"1b0a1e7eeb74420d"
+],
+"guides/PORTUGUESE_BR/reauth.md": [
+3,
+"270248c78542abff"
+],
+"guides/PORTUGUESE_BR/rehomearcade.md": [
+3,
+"97f547bac1c40079"
+],
+"guides/PORTUGUESE_BR/remapsv.md": [
+3,
+"f29713d62462c913"
+],
 "guides/PORTUGUESE_BR/repatch.md": [
 1,
 "8bf6a48b4a2bce82"
+],
+"guides/PORTUGUESE_BR/rerescaler.md": [
+3,
+"35a28cdf32a8cdfd"
 ],
 "guides/PORTUGUESE_BR/rtexplorer.md": [
 1,
 "75d010bb96d8634b"
 ],
+"guides/PORTUGUESE_BR/sceshuttersoundplaydisable.md": [
+3,
+"8e643830d54fdfc6"
+],
 "guides/PORTUGUESE_BR/settingsdeploy.md": [
 1,
 "5598b730fd7ca934"
+],
+"guides/PORTUGUESE_BR/showinfo.md": [
+3,
+"f360796bf387ffba"
+],
+"guides/PORTUGUESE_BR/showinfolite.md": [
+3,
+"c5a1f184624244c1"
 ],
 "guides/PORTUGUESE_BR/startscreenplus.md": [
 1,
@@ -1264,6 +3040,18 @@
 1,
 "b1ff926b25dfe15d"
 ],
+"guides/PORTUGUESE_BR/trackplug.md": [
+3,
+"1cd41d853ab040f8"
+],
+"guides/PORTUGUESE_BR/turbopad.md": [
+3,
+"09c8e21be75c3daa"
+],
+"guides/PORTUGUESE_BR/uclockvita.md": [
+3,
+"a7e0d1780587f13a"
+],
 "guides/PORTUGUESE_BR/umao.md": [
 1,
 "8ebd2246f0d5d33e"
@@ -1271,6 +3059,10 @@
 "guides/PORTUGUESE_BR/unitytweaks.md": [
 1,
 "886cbbb76e79b85a"
+],
+"guides/PORTUGUESE_BR/usbdisable.md": [
+3,
+"9dc859a6a99dc983"
 ],
 "guides/PORTUGUESE_BR/vitabright.md": [
 1,
@@ -1304,13 +3096,41 @@
 1,
 "948c526c5df13a3c"
 ],
+"guides/PORTUGUESE_BR/wdnf.md": [
+3,
+"b8c3bb4259f5eced"
+],
+"guides/PORTUGUESE_BR/wdnr.md": [
+3,
+"8f3bc88ba1a421ef"
+],
 "guides/RUSSIAN/0syscall6.md": [
 1,
 "530c5f859c413b08"
 ],
+"guides/RUSSIAN/aciddumper.md": [
+3,
+"20008fc6526c1782"
+],
+"guides/RUSSIAN/analogsenhancer_mod.md": [
+3,
+"ac7530071978996a"
+],
+"guides/RUSSIAN/autoboot.md": [
+3,
+"5eeccaf52a413dd0"
+],
 "guides/RUSSIAN/bluetoothturbo_kernel.md": [
 1,
 "d7c4e6522d73a57a"
+],
+"guides/RUSSIAN/bootmenu.md": [
+3,
+"9c0bdecc36cf7005"
+],
+"guides/RUSSIAN/bootsound.md": [
+3,
+"5a3ae850196f2810"
 ],
 "guides/RUSSIAN/coldboot_reset.md": [
 1,
@@ -1320,6 +3140,98 @@
 1,
 "65bd7b2be65f3f8c"
 ],
+"guides/RUSSIAN/derinclocks.md": [
+3,
+"89f323106f04293f"
+],
+"guides/RUSSIAN/dmr.md": [
+3,
+"9d6960f5b6327539"
+],
+"guides/RUSSIAN/ds4ambi.md": [
+3,
+"f1efc92a9b7948fa"
+],
+"guides/RUSSIAN/dualsense-driver.md": [
+3,
+"5e23769f2643c1dd"
+],
+"guides/RUSSIAN/dynclockvita.md": [
+3,
+"8d177716c8973dc4"
+],
+"guides/RUSSIAN/ef2uma.md": [
+3,
+"9b9c8599ad0104d3"
+],
+"guides/RUSSIAN/ef2xmc.md": [
+3,
+"fb39e48db1706c46"
+],
+"guides/RUSSIAN/emergencymount.md": [
+3,
+"135bb97382c6f812"
+],
+"guides/RUSSIAN/fps.md": [
+3,
+"1cc61cc9ed4fedfe"
+],
+"guides/RUSSIAN/framecounter.md": [
+3,
+"fde2c0722be96a25"
+],
+"guides/RUSSIAN/framegen.md": [
+3,
+"c67b816a6987b6f4"
+],
+"guides/RUSSIAN/ftpeverywhere.md": [
+3,
+"0a12c4fadd654f81"
+],
+"guides/RUSSIAN/infinitenet.md": [
+3,
+"1d22c21e2875b517"
+],
+"guides/RUSSIAN/ioplus.md": [
+3,
+"82b4a5b4e25a5820"
+],
+"guides/RUSSIAN/iostaging.md": [
+3,
+"313a9e056938730a"
+],
+"guides/RUSSIAN/jav.md": [
+3,
+"658231af2e3e7add"
+],
+"guides/RUSSIAN/kubridge.md": [
+3,
+"3fede142e3df24cb"
+],
+"guides/RUSSIAN/lastseconds.md": [
+3,
+"d01e6c45246ababa"
+],
+"guides/RUSSIAN/lolita444.md": [
+3,
+"9474954eaece3cf6"
+],
+"guides/RUSSIAN/lolita500.md": [
+3,
+"faa8f544c9711219"
+],
+"guides/RUSSIAN/mac-address-hidden.md": [
+3,
+"c1529d20192633b5"
+],
+"guides/RUSSIAN/mac_address_spoofer.md": [
+3,
+"84ca3805097e3c93"
+],
+"guides/RUSSIAN/music_premium.md": [
+3,
+"96b953423a64d92e"
+],
 "guides/RUSSIAN/nonpdrm_un.md": [
 1,
 "abe8ced8e4075ffd"
@@ -1328,17 +3240,45 @@
 1,
 "caec42df3744ed70"
 ],
+"guides/RUSSIAN/nosharedfb.md": [
+3,
+"85c542d2d33f1fc5"
+],
+"guides/RUSSIAN/nosleep.md": [
+3,
+"d06b4a3dfa6ac8b9"
+],
 "guides/RUSSIAN/padunlock.md": [
 1,
 "42e82eea81d46ca6"
+],
+"guides/RUSSIAN/pngshot-ssu.md": [
+3,
+"960f48c6946d5c8a"
+],
+"guides/RUSSIAN/pocketstationunlocker.md": [
+3,
+"1904b7aa761319eb"
 ],
 "guides/RUSSIAN/psp2xmb.md": [
 1,
 "78503d442faaff95"
 ],
+"guides/RUSSIAN/pspemu_inet_multithread.md": [
+3,
+"cecb3bfea6a4dcb4"
+],
 "guides/RUSSIAN/psvshellplus.md": [
 1,
 "91c3500bb0ccf87e"
+],
+"guides/RUSSIAN/quick_power.md": [
+3,
+"0bed4922a70ef1af"
+],
+"guides/RUSSIAN/quick_volume.md": [
+3,
+"3334461f6c03b41c"
 ],
 "guides/RUSSIAN/quickmenuplus.md": [
 1,
@@ -1348,17 +3288,53 @@
 1,
 "bbe738704213dc1f"
 ],
+"guides/RUSSIAN/quietshot.md": [
+3,
+"f946def4f9948980"
+],
+"guides/RUSSIAN/rapidmenu.md": [
+3,
+"7a71327f62f76e32"
+],
+"guides/RUSSIAN/reauth.md": [
+3,
+"adece6ed1194c641"
+],
+"guides/RUSSIAN/rehomearcade.md": [
+3,
+"7aacd9be70e94cbf"
+],
+"guides/RUSSIAN/remapsv.md": [
+3,
+"42bda60c4eabbf68"
+],
 "guides/RUSSIAN/repatch.md": [
 1,
 "40cef916f0bbf581"
+],
+"guides/RUSSIAN/rerescaler.md": [
+3,
+"5d2bd0e2d71f38c2"
 ],
 "guides/RUSSIAN/rtexplorer.md": [
 1,
 "463b7e28b10f114b"
 ],
+"guides/RUSSIAN/sceshuttersoundplaydisable.md": [
+3,
+"dfaacd3dee10d694"
+],
 "guides/RUSSIAN/settingsdeploy.md": [
 1,
 "fb9b14f34e989e9a"
+],
+"guides/RUSSIAN/showinfo.md": [
+3,
+"6b3b7f570cf62552"
+],
+"guides/RUSSIAN/showinfolite.md": [
+3,
+"a05c060b19de004d"
 ],
 "guides/RUSSIAN/startscreenplus.md": [
 1,
@@ -1368,6 +3344,18 @@
 1,
 "0375d16235d16a27"
 ],
+"guides/RUSSIAN/trackplug.md": [
+3,
+"5bf5c20eb835e5aa"
+],
+"guides/RUSSIAN/turbopad.md": [
+3,
+"0063893336c9a547"
+],
+"guides/RUSSIAN/uclockvita.md": [
+3,
+"5f3f053039c1fb57"
+],
 "guides/RUSSIAN/umao.md": [
 1,
 "6dd996bfdf9f898e"
@@ -1375,6 +3363,10 @@
 "guides/RUSSIAN/unitytweaks.md": [
 1,
 "a4d4ba8c492f5be1"
+],
+"guides/RUSSIAN/usbdisable.md": [
+3,
+"9f2c7cc9e079734b"
 ],
 "guides/RUSSIAN/vitabright.md": [
 1,
@@ -1408,13 +3400,41 @@
 1,
 "533401dddf293d18"
 ],
+"guides/RUSSIAN/wdnf.md": [
+3,
+"5ca6a1447db81914"
+],
+"guides/RUSSIAN/wdnr.md": [
+3,
+"c29486c8c012379e"
+],
 "guides/SPANISH/0syscall6.md": [
 1,
 "e35264549b8c7936"
 ],
+"guides/SPANISH/aciddumper.md": [
+3,
+"806fdf3cb1ccfb05"
+],
+"guides/SPANISH/analogsenhancer_mod.md": [
+3,
+"e2278ad816d7fb8a"
+],
+"guides/SPANISH/autoboot.md": [
+3,
+"2f550b9304e09855"
+],
 "guides/SPANISH/bluetoothturbo_kernel.md": [
 1,
 "0f07d21711bca8c5"
+],
+"guides/SPANISH/bootmenu.md": [
+3,
+"dec3d5f26d58b49f"
+],
+"guides/SPANISH/bootsound.md": [
+3,
+"56228c8e306aa2c8"
 ],
 "guides/SPANISH/coldboot_reset.md": [
 1,
@@ -1424,6 +3444,98 @@
 1,
 "403cf32642acc5ea"
 ],
+"guides/SPANISH/derinclocks.md": [
+3,
+"9f37bd3038c02419"
+],
+"guides/SPANISH/dmr.md": [
+3,
+"95b4fcf2cec8b577"
+],
+"guides/SPANISH/ds4ambi.md": [
+3,
+"d1628adbaad405da"
+],
+"guides/SPANISH/dualsense-driver.md": [
+3,
+"5d72c305dc1a4c53"
+],
+"guides/SPANISH/dynclockvita.md": [
+3,
+"159492737fb96d50"
+],
+"guides/SPANISH/ef2uma.md": [
+3,
+"eebaf2ee6690c0bf"
+],
+"guides/SPANISH/ef2xmc.md": [
+3,
+"166e521587c1958c"
+],
+"guides/SPANISH/emergencymount.md": [
+3,
+"3f2bd9c582b83a66"
+],
+"guides/SPANISH/fps.md": [
+3,
+"254f25aaaf7a6d3d"
+],
+"guides/SPANISH/framecounter.md": [
+3,
+"3007b25a3a49ebeb"
+],
+"guides/SPANISH/framegen.md": [
+3,
+"fb84a35b817d72c1"
+],
+"guides/SPANISH/ftpeverywhere.md": [
+3,
+"13c406078cb5ca06"
+],
+"guides/SPANISH/infinitenet.md": [
+3,
+"93542d5bed0bb994"
+],
+"guides/SPANISH/ioplus.md": [
+3,
+"c7e8c69bdf7dcb09"
+],
+"guides/SPANISH/iostaging.md": [
+3,
+"e82659c0322010e8"
+],
+"guides/SPANISH/jav.md": [
+3,
+"67f48d0de628e644"
+],
+"guides/SPANISH/kubridge.md": [
+3,
+"25a94c377150dc05"
+],
+"guides/SPANISH/lastseconds.md": [
+3,
+"3d0dda51a1a89ba4"
+],
+"guides/SPANISH/lolita444.md": [
+3,
+"f800658711d15884"
+],
+"guides/SPANISH/lolita500.md": [
+3,
+"d17453415d1a86b3"
+],
+"guides/SPANISH/mac-address-hidden.md": [
+3,
+"144d61a74f2184b7"
+],
+"guides/SPANISH/mac_address_spoofer.md": [
+3,
+"2648921ede8f2463"
+],
+"guides/SPANISH/music_premium.md": [
+3,
+"4eae240f72d6f451"
+],
 "guides/SPANISH/nonpdrm_un.md": [
 1,
 "9568a39b620fec61"
@@ -1432,17 +3544,45 @@
 1,
 "4fb15aa8fce2c84b"
 ],
+"guides/SPANISH/nosharedfb.md": [
+3,
+"545ffb4dc515b716"
+],
+"guides/SPANISH/nosleep.md": [
+3,
+"e8984f31583db9b1"
+],
 "guides/SPANISH/padunlock.md": [
 1,
 "de178aff2e5a81d8"
+],
+"guides/SPANISH/pngshot-ssu.md": [
+3,
+"c348b1c26cf8bcae"
+],
+"guides/SPANISH/pocketstationunlocker.md": [
+3,
+"4a5cbf259854c02e"
 ],
 "guides/SPANISH/psp2xmb.md": [
 1,
 "5e823803e5423c18"
 ],
+"guides/SPANISH/pspemu_inet_multithread.md": [
+3,
+"73ea1a37bc8ea938"
+],
 "guides/SPANISH/psvshellplus.md": [
 1,
 "94637f5ebbd222c4"
+],
+"guides/SPANISH/quick_power.md": [
+3,
+"3d5521283f3fd247"
+],
+"guides/SPANISH/quick_volume.md": [
+3,
+"6b15416624abb3c7"
 ],
 "guides/SPANISH/quickmenuplus.md": [
 1,
@@ -1452,17 +3592,53 @@
 1,
 "8b99f05597717223"
 ],
+"guides/SPANISH/quietshot.md": [
+3,
+"0065a52c151c227c"
+],
+"guides/SPANISH/rapidmenu.md": [
+3,
+"3635365ef3c2b4a1"
+],
+"guides/SPANISH/reauth.md": [
+3,
+"7b5cc8c6284dca24"
+],
+"guides/SPANISH/rehomearcade.md": [
+3,
+"9a3b5ba49afcfdd5"
+],
+"guides/SPANISH/remapsv.md": [
+3,
+"a155ffe6356a39a8"
+],
 "guides/SPANISH/repatch.md": [
 1,
 "3af89b4959a9f6e9"
+],
+"guides/SPANISH/rerescaler.md": [
+3,
+"175dba1535e93391"
 ],
 "guides/SPANISH/rtexplorer.md": [
 1,
 "5141fff3c10b79fc"
 ],
+"guides/SPANISH/sceshuttersoundplaydisable.md": [
+3,
+"fecd567eae7014fa"
+],
 "guides/SPANISH/settingsdeploy.md": [
 1,
 "ebe85564858a8cb9"
+],
+"guides/SPANISH/showinfo.md": [
+3,
+"174382ced0d6f563"
+],
+"guides/SPANISH/showinfolite.md": [
+3,
+"447de40933dbad41"
 ],
 "guides/SPANISH/startscreenplus.md": [
 1,
@@ -1472,6 +3648,18 @@
 1,
 "feb75fff33b5042e"
 ],
+"guides/SPANISH/trackplug.md": [
+3,
+"1399be5078e67e5a"
+],
+"guides/SPANISH/turbopad.md": [
+3,
+"5ae06945785cc418"
+],
+"guides/SPANISH/uclockvita.md": [
+3,
+"b5ce77eef7046eb0"
+],
 "guides/SPANISH/umao.md": [
 1,
 "d9b0424557ffb931"
@@ -1479,6 +3667,10 @@
 "guides/SPANISH/unitytweaks.md": [
 1,
 "b9c3529c24414be3"
+],
+"guides/SPANISH/usbdisable.md": [
+3,
+"f16900a3924c3b7e"
 ],
 "guides/SPANISH/vitabright.md": [
 1,
@@ -1511,6 +3703,14 @@
 "guides/SPANISH/vpnturbo.md": [
 1,
 "f0916c80b51a5727"
+],
+"guides/SPANISH/wdnf.md": [
+3,
+"9e19ba27102480f4"
+],
+"guides/SPANISH/wdnr.md": [
+3,
+"dfefae0b1681f555"
 ],
 "imgs/apps/1MENUVITA.png": [
 1,
@@ -3453,16 +5653,16 @@
 "6902a78c50139ecf"
 ],
 "INSTALLP_DESC_COMBOPEEL": [
-1,
-"ce1116c7cba0d6d1"
+3,
+"53af79637e0aba20"
 ],
 "INSTALLP_DESC_CONSOLEDOCK": [
 1,
 "dec1e97a31f19694"
 ],
 "INSTALLP_DESC_COREUNLOCK": [
-1,
-"5ad5ea04795c171f"
+3,
+"cb6bf3a7f17ccef9"
 ],
 "INSTALLP_DESC_CPUAFFCHANGER": [
 1,
@@ -3493,8 +5693,8 @@
 "1d7c6e9878e8f403"
 ],
 "INSTALLP_DESC_DEPLAYENABLER": [
-1,
-"f1a22c5ec7b4de49"
+3,
+"c0e50110f96a908f"
 ],
 "INSTALLP_DESC_DERIN": [
 1,
@@ -3549,16 +5749,16 @@
 "b4d5dee2b22ca0c2"
 ],
 "INSTALLP_DESC_DS4VITAJAPANESE": [
-1,
-"4a6174e02836e60b"
+3,
+"4ee8bdaa01b9d60b"
 ],
 "INSTALLP_DESC_DSMOTION": [
 1,
 "94b79b4a5854dd64"
 ],
 "INSTALLP_DESC_DT2S": [
-1,
-"1ae88a56c54a93ec"
+3,
+"0c96a83d52f9aae7"
 ],
 "INSTALLP_DESC_DT2S_STATUSBAR": [
 1,
@@ -3589,8 +5789,8 @@
 "4932d0c28e2b8022"
 ],
 "INSTALLP_DESC_FAKECAMERA": [
-1,
-"d0296b11351385a6"
+3,
+"5e89328d4ef4dbc6"
 ],
 "INSTALLP_DESC_FDFIX": [
 1,
@@ -3601,8 +5801,8 @@
 "89db22b0ad2a47ee"
 ],
 "INSTALLP_DESC_FORCELANG": [
-1,
-"7d53c0a926d6d54b"
+3,
+"1923a36de8ebe134"
 ],
 "INSTALLP_DESC_FPSVITA": [
 1,
@@ -3629,8 +5829,8 @@
 "375a9e51afed7599"
 ],
 "INSTALLP_DESC_FRUITPEEL": [
-1,
-"ca8e06ef56d635b0"
+3,
+"f02bfec3945c3a07"
 ],
 "INSTALLP_DESC_FTPEVERYWHERE": [
 1,
@@ -3641,8 +5841,8 @@
 "ae8d7fbfbe55d469"
 ],
 "INSTALLP_DESC_FUCKPSSE": [
-1,
-"0827a3d29c70f5d1"
+3,
+"f588f2f4a8235055"
 ],
 "INSTALLP_DESC_GOW60": [
 1,
@@ -3657,8 +5857,8 @@
 "77c83f0405af5796"
 ],
 "INSTALLP_DESC_HBREDIRECT": [
-1,
-"93e547f344511859"
+3,
+"40204c07c7827fae"
 ],
 "INSTALLP_DESC_HD1TPV": [
 1,
@@ -3701,8 +5901,8 @@
 "b2849fb5f3445c98"
 ],
 "INSTALLP_DESC_LCDSPACE": [
-1,
-"8f1c5fc8e1a28745"
+3,
+"d0bd5827510f5cbc"
 ],
 "INSTALLP_DESC_LIVEAREANOCONFIRMATION": [
 1,
@@ -3721,8 +5921,8 @@
 "d8dbecc7a7e33dfb"
 ],
 "INSTALLP_DESC_LOLICON": [
-1,
-"4b554ec9a647f6bf"
+3,
+"fa4eb63d1fd7c799"
 ],
 "INSTALLP_DESC_LOLITA": [
 1,
@@ -3757,8 +5957,8 @@
 "bc349d8200415e99"
 ],
 "INSTALLP_DESC_MAKEPSMGREATAGAIN": [
-1,
-"03aaf0c679fb93de"
+3,
+"37ea9951599623c2"
 ],
 "INSTALLP_DESC_MIKUAR": [
 1,
@@ -3777,8 +5977,8 @@
 "dc3e9745d76b1aa9"
 ],
 "INSTALLP_DESC_MONAURAL": [
-1,
-"f54e1d440b1d7698"
+3,
+"b899c30acaffe803"
 ],
 "INSTALLP_DESC_MUPREMIUM": [
 1,
@@ -3813,16 +6013,16 @@
 "963e490ad3f4df29"
 ],
 "INSTALLP_DESC_NOPSLOCK": [
-1,
-"1d69d9160f395559"
+3,
+"fdda8e016ed1fe6f"
 ],
 "INSTALLP_DESC_NOPSMDRM": [
 1,
 "19df2ce948687a08"
 ],
 "INSTALLP_DESC_NOPSMWHITELIST": [
-1,
-"fc7ddf3e1ef1797d"
+3,
+"917ea39abfffb1ee"
 ],
 "INSTALLP_DESC_NOPSPEMUDRM": [
 1,
@@ -3857,8 +6057,8 @@
 "97c465109f093f58"
 ],
 "INSTALLP_DESC_OVERCLOCK": [
-1,
-"0963a6a1c2d5d3f8"
+3,
+"f71eae1e26126500"
 ],
 "INSTALLP_DESC_PADUNLOCK": [
 1,
@@ -3889,16 +6089,16 @@
 "9e42298f2299390b"
 ],
 "INSTALLP_DESC_PROJECTDIVA60FPS": [
-1,
-"6cc4ed0cea7c3e0d"
+3,
+"20eea2a28bc6b024"
 ],
 "INSTALLP_DESC_PS4LINK": [
 1,
 "882d1bb9041f61d3"
 ],
 "INSTALLP_DESC_PSMPATCH": [
-1,
-"4300ec5bf12218df"
+3,
+"17dc729b957d03aa"
 ],
 "INSTALLP_DESC_PSO2BYPASS": [
 1,
@@ -4021,8 +6221,8 @@
 "94ff4d457552b88f"
 ],
 "INSTALLP_DESC_RESAVEDATA": [
-1,
-"ec90fa08a2a329b0"
+3,
+"b5780f0bb9b651a8"
 ],
 "INSTALLP_DESC_RESCALER": [
 1,
@@ -4109,8 +6309,8 @@
 "d9ab58c935fe6c1f"
 ],
 "INSTALLP_DESC_SYSDUALTOUCH": [
-1,
-"37e06b8e5a91a1cb"
+3,
+"3c293e1ab60d7944"
 ],
 "INSTALLP_DESC_SYSIDENT": [
 1,
@@ -4429,24 +6629,24 @@
 "46b334397f2535f0"
 ],
 "LBP_ALLEFRESHER_DESC": [
-1,
-"182b2d3c3b3c02fe"
+3,
+"8ff245f3d347b34f"
 ],
 "MENU_PSVITA_INSTALL_P4G_HD_DESC": [
-1,
-"05444d4939dd0d38"
+3,
+"d5ae0f904c45bb07"
 ],
 "MENU_PSVITA_INSTALL_SD2VITA_DESC": [
 1,
 "c9263c5bdbfadb04"
 ],
 "P4G_1280x720_DESC": [
-1,
-"61972f64ad155201"
+3,
+"76e8e9f11148c18c"
 ],
 "P4G_1920x1080_DESC": [
-1,
-"83d62c0517f34cb6"
+3,
+"87aae41d26813e07"
 ]
 },
 "psp": {
@@ -6924,5 +9124,5 @@
 ]
 }
 },
-"rev": 2
+"rev": 3
 }
