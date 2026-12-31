@@ -34,7 +34,7 @@ The games on uma0: finally start, without swapping memories. PS Vita games, home
 - The first time, say yes to its plugin. When a game has started: START > Install the plugin for good
 - PSP and PS1 need Adrenaline and AdrBubbleBooter
 
-Tried on a PS Vita 1000 (OLED) with firmware 3.65 Ensō: not every game has been tried. If one stops, START > Encrypted games has a Method B. Deleting a bubble from the LiveArea also deletes its saves. Written with the help of AI.
+Tried on a PS Vita 1000 (OLED) with firmware 3.65 Ensō, with homebrew and encrypted games up to 4 GB: not every game has been tried. If one stops, START > Encrypted games has a Method B. Deleting a bubble from the LiveArea also deletes its saves. Written with the help of AI.
 
 ## Tai Zeppelin
 

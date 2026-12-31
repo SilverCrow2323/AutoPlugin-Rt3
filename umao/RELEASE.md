@@ -7,6 +7,6 @@
 - The first time, say yes to the plugin. When a game has started: START > Install the plugin for good
 - PSP and PS1 need Adrenaline and AdrBubbleBooter
 
-Tried on one console: PS Vita 1000, 3.65 Ensō. Homebrew and an encrypted game started; not every game has been tried. If one stops: START > Encrypted games, Method B. Do not delete the bubbles from the LiveArea if you care for the saves.
+Tried on one console: PS Vita 1000, 3.65 Ensō. Homebrew and encrypted games started, up to 4 GB; not every game has been tried. If one stops: START > Encrypted games, Method B. Do not delete the bubbles from the LiveArea if you care for the saves.
 
 [Guide and sources](https://github.com/SilverCrow2323/AutoPlugin-Rt3/tree/master/umao)

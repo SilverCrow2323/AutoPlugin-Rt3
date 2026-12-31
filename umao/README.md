@@ -21,7 +21,7 @@ START has the font, the size of the text and the language, English or Italian.
 
 ## Good to know
 
-- Tried on **one console**: PS Vita 1000, 3.65 Ensō, SD2Vita as `ux0:` and a Sony card as `uma0:`. Homebrew and an encrypted game started. Not every game has been tried.
+- Tried on **one console**: PS Vita 1000, 3.65 Ensō, SD2Vita as `ux0:` and a Sony card as `uma0:`. Homebrew and encrypted games started, up to 4 GB. Not every game has been tried.
 - If an encrypted game stops: START > *Encrypted games*, and choose Method B. Or Triangle > *Copy it all to ux0*.
 - Saves and licences stay on `ux0:`. **Deleting a bubble from the LiveArea also deletes its saves there**: that is the Vita, not the app.
 - The app never deletes files, and does not take its plugin away. To turn it off use AutoPlugin Rt:3, or remove `ur0:tai/umabridge.skprx` from `config.txt`.
