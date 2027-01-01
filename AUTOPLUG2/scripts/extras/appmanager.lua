@@ -79,13 +79,40 @@ local function remove_path(path)
 	end)
 end
 
--- Copies a folder into another one and checks that everything arrived
+-- A size-only check can accept a damaged copy. Compare every path and every byte
+-- before reporting success; this is used by memory copies and save/VPK data recovery.
+local function same_file_bytes(src,dst)
+	if am_size(src) != am_size(dst) then return false end
+	local a,b = io.open(src,"rb"),io.open(dst,"rb")
+	if not a or not b then if a then a:close() end if b then b:close() end return false end
+	local same = true
+	while true do
+		local x,y = a:read(65536),b:read(65536)
+		if x != y then same = false break end
+		if not x then break end
+	end
+	a:close(); b:close()
+	return same
+end
+local function same_tree(src,dst)
+	if not files.exists(src) or not files.exists(dst) then return false end
+	local sd,dd = files.listdirs(src) or {},files.listdirs(dst) or {}
+	local sf,df = files.listfiles(src) or {},files.listfiles(dst) or {}
+	if #sd != #dd or #sf != #df then return false end
+	local by_dir,by_file = {},{}
+	for i=1,#dd do by_dir[dd[i].name] = true end
+	for i=1,#df do by_file[df[i].name] = true end
+	for i=1,#sd do if not by_dir[sd[i].name] or not same_tree(src..sd[i].name.."/",dst..sd[i].name.."/") then return false end end
+	for i=1,#sf do if not by_file[sf[i].name] or not same_file_bytes(src..sf[i].name,dst..sf[i].name) then return false end end
+	return true
+end
+-- Copies a folder into another one and verifies the complete tree, not just its total size.
 local function copy_checked(src, dir)
 	files.mkdir(dir)
 	local dst = dir..files.nopath(src)
 	files.copy(src, dir)
 	am_forget(dst)
-	return files.exists(dst) and am_size(dst) == am_size(src)
+	return files.exists(dst) and same_tree(src,dst)
 end
 
 function ui.choose(title, options)
@@ -468,8 +495,13 @@ function am_move(a, to, quiet)
 	local total = am_size(a.path)
 	local result = busy(T("RT_AM_MOVE"), function () return game.move(a.id, how, total) end)
 	if result == 1 then
-		am_forget(a.path)
-		a.path, a.mem = to.."app/"..a.id, to
+		local target = to.."app/"..a.id
+		if not files.exists(target) or files.exists(a.path) then
+			if not quiet then os.message(T("RT_AM_FAILED")) end
+			return false
+		end
+		am_forget(a.path); am_forget(target)
+		a.path, a.mem = target, to
 		return true
 	end
 	if not quiet then os.message(result == -4 and T("RT_AM_NO_SPACE",to) or T("RT_AM_FAILED")) end
