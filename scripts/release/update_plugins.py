@@ -157,7 +157,7 @@ def apps_new(text, get=get):
             name = packs[0] if len(packs) == 1 else None
         if not name:
             continue
-        ours = re.search(r'\\bid = "([^"]+)"', row)
+        ours = re.search(r'\bid = "([^"]+)"', row)
         try:
             theirs = title_id(new.get(new.files[name]))
         except Exception as error:
