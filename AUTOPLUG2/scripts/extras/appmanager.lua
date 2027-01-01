@@ -950,7 +950,7 @@ function saves_menu()
 	table.sort(list, function (a,b) return a.title:lower()..a.id < b.title:lower()..b.id end)
 	-- copies of games that are not here any more
 	local old, gone = files.exists(DATA.."saves/") and files.listdirs(DATA.."saves/") or {}, {}
-	for i=1, #old do if not have[old[i].name] then gone[#gone+1] = { id = old[i].name, title = old[i].name, gone = true, path = "", kind = "game" } end end
+	for i=1, #old do if old[i].name != ".pending" and not have[old[i].name] then gone[#gone+1] = { id = old[i].name, title = old[i].name, gone = true, path = "", kind = "game" } end end
 	local function row(a)
 		local kept = save_backups(a)
 		return { text = a.title, value = #kept > 0 and day_of(kept[1].name):sub(1,10) or T("RT_TK_NEVER"), tint = #kept == 0 and ui.amber or nil, desc = T("RT_TK_SAVES_ROW",#kept), funct = function () save_page(a) end }
