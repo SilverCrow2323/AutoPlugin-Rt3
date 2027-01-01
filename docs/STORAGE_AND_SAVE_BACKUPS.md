@@ -1,0 +1,27 @@
+# Storage transfers and UMAO! save backups
+
+## Copy and move installed titles
+
+Open **Apps → Installed apps and games** (the app manager). The list can be filtered by title type and storage device. Open a title to see its storage actions:
+
+- **Copy** writes a second copy to another available memory. The original remains in place.
+- **Move** uses the Vita's title-move API for installed Vita titles. It is offered only when the system exposes a supported source/destination pair.
+- A copy is reported as successful only after the destination tree has the same directories, filenames, file sizes and file bytes as the source.
+- The manager refuses to overwrite an existing destination and checks free space before copying.
+- Save data remains in the Vita user-save area on `ux0:`; moving the app does not silently move or delete the saves.
+
+Loose titles and PSP files can be copied where supported, but are not offered the installed-title move operation. Some memory combinations or title types may not be movable through the system API.
+
+## Automatic backups for UMAO! bubbles
+
+AutoPlugin Rt:3 checks for UMAO!-marked Vita bubbles at startup. When it finds a matching save folder under `ux0:user/00/savedata/`, it creates a snapshot in the same store used by the existing Save Manager:
+
+```
+ux0:data/AUTOPLUGRT/saves/<TITLE_ID>/<YYYYMMDD-HHMMSS>/<TITLE_ID>/
+```
+
+A snapshot is created only when the save differs from the newest snapshot. Existing snapshots are never overwritten, and a copy is verified before it is treated as complete. If there is not enough free space or verification fails, the live save is left untouched and the error is recorded in `ux0:data/AUTOPLUGRT/saves/backup.log`.
+
+The automatic check runs when AutoPlugin Rt:3 is opened again after a play session; it does not run as a background daemon while the game is playing. Manual backup and restore remain available from **Console → Save backups**.
+
+The current automatic UMAO integration covers Vita/homebrew save folders in `ux0:user/00/savedata/`. PSP/PS1 Adrenaline saves use a different directory and are not yet included in this automatic pass.
