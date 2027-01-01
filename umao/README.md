@@ -47,6 +47,6 @@ This compiles and runs the path/name/share tests, the kernel-hook tests against 
 
 The AutoPlugin Rt:3 UMA0! Toolset integration tests are in `../tests/test_uma0.py`; they are also run by the dedicated GitHub Actions workflow when UMAO or its integration changes. These host tests do not replace testing on physical Vita hardware.
 
-Thanks to shoui520 (app0stream: redirecting the mount, and what PFS needs from the drive below it), TheFloW (VitaShell), LMAN (AdrBubbleBooter), xerpi (vita2d), Sean Barrett (stb). Fonts Rubik, Exo 2 and JetBrains Mono, OFL 1.1. GPL-3.0. Written with the help of AI.
+Thanks to shoui520 (app0stream: redirecting the mount, and what PFS needs from the drive below it), TheFloW (VitaShell), LMAN (AdrBubbleBooter), xerpi (vita2d), Sean Barrett (stb). Fonts Rubik, Exo 2 and JetBrains Mono, OFL 1.1. libvita2d's MIT notice is bundled in the VPK. GPL-3.0. Written with the help of AI.
 
 <p align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/logo/spdw-factory-umao-dark.png"><img src="docs/logo/spdw-factory-umao-light.png" alt="SPDW Factory" width="220"></picture></p>
