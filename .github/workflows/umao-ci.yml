@@ -1,0 +1,44 @@
+name: UMAO! tests
+
+on:
+  push:
+    paths:
+      - "umao/**"
+      - "AUTOPLUGIN2/scripts/extras/uma0.lua"
+      - "AUTOPLUGIN2/resources/umao.suprx"
+      - "tests/test_uma0.py"
+      - ".github/workflows/umao-ci.yml"
+  pull_request:
+    paths:
+      - "umao/**"
+      - "AUTOPLUGIN2/scripts/extras/uma0.lua"
+      - "AUTOPLUGIN2/resources/umao.suprx"
+      - "tests/test_uma0.py"
+      - ".github/workflows/umao-ci.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  portable:
+    name: Portable plugin, drive and app tests
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install host-test dependencies
+        run: python -m pip install --upgrade pip pillow lupa
+
+      - name: Run low-level UMAO tests
+        run: bash umao/tests/run-portable.sh
+
+      - name: Test AutoPlugin Rt:3 UMA0! Toolset integration
+        working-directory: tests
+        run: python -W ignore -m unittest -v test_uma0
