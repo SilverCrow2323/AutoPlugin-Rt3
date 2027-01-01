@@ -292,13 +292,14 @@ static SceVfsMountData data = {.assign_name = DRIVE_NAME, .fs_name = FS_NAME, .b
 int drive_direct(const char *file) {
   static char a[64], b[64]; uintptr_t o = 0, p = 0, c = 0; int fd, n, m;
   if (io_open) return 1;
+  io_pread = NULL; io_close = NULL; /* a failed probe must leave the trio entirely disabled */
   if (module_get_export_func(KERNEL_PID, "SceIofilemgr", LIB_IO, NID_OPEN, &o) < 0 || module_get_export_func(KERNEL_PID, "SceIofilemgr", LIB_IO, NID_PREAD, &p) < 0 || module_get_export_func(KERNEL_PID, "SceIofilemgr", LIB_IO, NID_CLOSE, &c) < 0 || !o || !p || !c) return 0;
   if ((fd = job(J_OPEN, file, 0, NULL, 0, 0)) < 0) return 0;
   n = job(J_READ, NULL, fd, a, sizeof(a), 16); job(J_CLOSE, NULL, fd, NULL, 0, 0);
   io_pread = (void *)p; io_close = (void *)c; io_open = (void *)o;
-  if ((fd = job(J_OPEN, file, 0, NULL, 0, 0)) < 0) { io_open = NULL; return 0; }
+  if ((fd = job(J_OPEN, file, 0, NULL, 0, 0)) < 0) { io_open = NULL; io_pread = NULL; io_close = NULL; return 0; }
   m = job(J_READ, NULL, fd, b, sizeof(b), 16); job(J_CLOSE, NULL, fd, NULL, 0, 0);
-  if (n <= 0 || n != m || memcmp(a, b, n)) { io_open = NULL; return 0; }
+  if (n <= 0 || n != m || memcmp(a, b, n)) { io_open = NULL; io_pread = NULL; io_close = NULL; return 0; }
   return 1;
 }
 
