@@ -100,6 +100,7 @@ local function same_file_bytes(src,dst)
 	return same
 end
 local function same_tree(src,dst)
+	src = src:gsub("/+$",""); dst = dst:gsub("/+$","")
 	if not files.exists(src) or not files.exists(dst) then return false end
 	local src_dir,dst_dir = files.exists(src.."/"),files.exists(dst.."/")
 	if src_dir != dst_dir then return false end
@@ -111,13 +112,17 @@ local function same_tree(src,dst)
 	local by_dir,by_file = {},{}
 	for i=1,#dd do by_dir[dd[i].name] = true end
 	for i=1,#df do by_file[df[i].name] = true end
-	for i=1,#sd do if not by_dir[sd[i].name] or not same_tree(src..sd[i].name.."/",dst..sd[i].name.."/") then return false end end
-	for i=1,#sf do if not by_file[sf[i].name] or not same_file_bytes(src..sf[i].name,dst..sf[i].name) then return false end end
+	for i=1,#sd do
+		local name = sd[i].name
+		if not by_dir[name] or not same_tree(src.."/"..name,dst.."/"..name) then return false end
+	end
+	for i=1,#sf do if not by_file[sf[i].name] or not same_file_bytes(src.."/"..sf[i].name,dst.."/"..sf[i].name) then return false end end
 	return true
 end
 -- Copy a complete tree explicitly. Vita's files.copy return value is not
 -- consistent across file types, so the final byte-for-byte tree check is authoritative.
 local function copy_tree(src,dst)
+	src = src:gsub("/+$",""); dst = dst:gsub("/+$","")
 	if not files.exists(src) then return false end
 	if not files.exists(dst) then files.mkdir(dst) end
 	if files.exists(src.."/") then
@@ -133,6 +138,7 @@ local function copy_tree(src,dst)
 	return same_tree(src,dst)
 end
 local function copy_checked(src, dir)
+	src = src:gsub("/+$","")
 	files.mkdir(dir)
 	local dst = dir..files.nopath(src)
 	am_forget_tree(dst)
