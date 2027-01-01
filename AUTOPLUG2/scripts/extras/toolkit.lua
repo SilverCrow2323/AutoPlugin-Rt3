@@ -222,6 +222,7 @@ function saves_auto_backup()
 	for id in pairs(tracked) do
 		local save_id = id
 		local sfo = "ux0:app/"..id.."/sce_sys/param.sfo"
+		if not files.exists(sfo) then sfo = "uma0:app/"..id.."/sce_sys/param.sfo" end
 		if files.exists(sfo) then
 			local ok,info = pcall(game.info,sfo)
 			if ok and type(info) == "table" and info.INSTALL_DIR_SAVEDATA and info.INSTALL_DIR_SAVEDATA != "" then
