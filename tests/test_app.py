@@ -1358,13 +1358,13 @@ class Updates(Base):
         def out(t):
             import io,zipfile
             b=io.BytesIO()
-            with zipfile.ZipFile(b,'w',zipfile.ZIP_STORED) as z: z.writestr('eboot.bin',bytes(range(256))*8)
+            with zipfile.ZipFile(b,'w',zipfile.ZIP_STORED) as z: z.writestr('eboot.bin',bytes(range(256))*8); z.writestr('sce_sys/param.sfo',b'fake SFO')
             payload=b.getvalue()
             v.answers={'https://api.github.com/repos/xyzz/vita-moonlight/releases/latest':self.releases((t,[('moonlight.vpk',len(payload),url%t)])).strip(b'[]'),url%t:payload,self.API:self.releases(('v3.0.0-beta.9',[]))}
         v.lua.execute('GAMES_={{id="XYZZ00002",title="Moonlight"},{id="PSPEMUCFW",title="Adrenaline"},{id="VITASHELL",title="VitaShell"}} wlan={isconnected=function() return true end}'); out('v1'); v.http=[]
         v.answer=0; l,u=v.g.apps_newer(False); self.assertEqual(([],['XYZZ00002']),(list(l.values()),[x.id for x in u.values()])); v.g.update_apps_now(); self.assertEqual(v.g.INI['APPTAG/xyzz_vita_moonlight'],'no')
         v.answer=1; v.g.app_follow(a,'v1'); v.g.release_ask(a.repo,'releases/latest','xyzz_vita_moonlight.json'); self.assertEqual(len(list(v.g.apps_newer(False)[0].values())),0)
-        out('v2'); v.g.release_ask(a.repo,'releases/latest','xyzz_vita_moonlight.json'); v.lua.execute('game.install=function(p) INSTALLED[#INSTALLED+1]=p; table.insert(GAMES_,{id="XYZZ00002",title="Moonlight"}) end'); v.write('ux0:data/AUTOPLUGRT/updates/self.txt','1'); v.write('ux0:data/AUTOPLUGRT/updates/apps.txt','1'); self.go(v,'update_poll()'); self.assertEqual((v.g.INI['APPTAG/xyzz_vita_moonlight'],len(list(v.g.INSTALLED.values()))),('v2',1)); self.assertIn('Moonlight v2',v.msgs[-1])
+        out('v2'); v.g.release_ask(a.repo,'releases/latest','xyzz_vita_moonlight.json'); v.lua.execute('game.info=function(p) if p=="ux0:data/AUTOPLUGRT/updates/app-title-check/" then return {TITLE_ID="XYZZ00002"} end return nil end; game.install=function(p) INSTALLED[#INSTALLED+1]=p; table.insert(GAMES_,{id="XYZZ00002",title="Moonlight"}) end'); v.write('ux0:data/AUTOPLUGRT/updates/self.txt','1'); v.write('ux0:data/AUTOPLUGRT/updates/apps.txt','1'); self.go(v,'update_poll()'); self.assertEqual((v.g.INI['APPTAG/xyzz_vita_moonlight'],len(list(v.g.INSTALLED.values()))),('v2',1)); self.assertIn('Moonlight v2',v.msgs[-1])
         for x in v.g.apps.values():
             if v.g.app_can_follow(x): self.assertIsNotNone(v.g.app_file(x,v.lua.table_from(dict(files=v.lua.table_from([v.lua.table_from(dict(name=x.url.rsplit('/',1)[1],size=1,url=x.url))])))),x.name)
 class Report(Base):
