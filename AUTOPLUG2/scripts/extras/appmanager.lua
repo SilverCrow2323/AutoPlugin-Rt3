@@ -96,12 +96,9 @@ local function same_file_bytes(src,dst)
 end
 local function same_tree(src,dst)
 	if not files.exists(src) or not files.exists(dst) then return false end
-	-- io.open succeeds for regular files and fails for directories on Vita.
-	local sfp,dfp = io.open(src,"rb"),io.open(dst,"rb")
-	if sfp then sfp:close() end
-	if dfp then dfp:close() end
-	if sfp or dfp then return sfp ~= nil and dfp ~= nil and same_file_bytes(src,dst) end
 	local sd,dd = files.listdirs(src),files.listdirs(dst)
+	-- A loose PSP image is a file, not a directory; verify it as a file.
+	if sd == nil and dd == nil then return same_file_bytes(src,dst) end
 	if not sd or not dd then return false end
 	local sf,df = files.listfiles(src) or {},files.listfiles(dst) or {}
 	if #sd != #dd or #sf != #df then return false end
