@@ -615,6 +615,14 @@ class Manager(Base):
         self.assertEqual(open(target,'rb').read(),original)
         self.assertEqual(open(source,'rb').read(),original)
         self.assertFalse(v.g.am_copy(a,'uma0:'))
+    def test_move_both_directions(self):
+        v=self.vita(); a=self.item(v,'VITASHELL')
+        self.assertTrue(v.g.am_move(a,'uma0:'))
+        self.assertTrue(os.path.isfile(v.path('uma0:app/VITASHELL/eboot.bin')))
+        self.assertFalse(os.path.exists(v.path('ux0:app/VITASHELL')))
+        self.assertTrue(v.g.am_move(a,'ux0:'))
+        self.assertTrue(os.path.isfile(v.path('ux0:app/VITASHELL/eboot.bin')))
+        self.assertFalse(os.path.exists(v.path('uma0:app/VITASHELL')))
     def test_move_and_uninstall(self):
         v=self.vita(); a=self.item(v,'VITASHELL'); self.assertTrue(v.g.am_move(a,'uma0:')); self.assertTrue(os.path.isfile(v.path('uma0:app/VITASHELL/eboot.bin'))); self.assertFalse(os.path.exists(v.path('ux0:app/VITASHELL')))
         self.assertTrue(v.g.am_uninstall(a,v.g.am_list())); self.assertFalse(os.path.exists(v.path('uma0:app/VITASHELL'))); self.assertFalse(os.path.exists(v.path('ux0:data/VitaShell'))); self.assertTrue(os.path.exists(v.path('ux0:data/OldGame')))
