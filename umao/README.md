@@ -30,9 +30,9 @@ START has the font, the size of the text and the language, English or Italian.
 
 ## How it works
 
-`plugin/` has the kernel plugin. When a game with a bubble of UMAO! starts, it gets a read-only drive made of its folder on `uma0:` (`plugin/drive.c`). It is made only then: the start of the console is not touched. `VITASDK=... VITA2D=... sh build.sh` builds it and copies the resulting `umabridge.skprx` into `AUTOPLUGIN2/resources/plugins/`, keeping the standalone VPK and AutoPlugin Rt:3 on the same bridge build.
+`plugin/` has the kernel plugin. When a game with a bubble of UMAO! starts, it gets a read-only drive made of its folder on `uma0:` (`plugin/drive.c`). It is made only then: the start of the console is not touched. `VITASDK=... VITA2D=... sh build.sh` builds it and copies the resulting `umabridge.skprx` into `AUTOPLUG2/resources/plugins/`, keeping the standalone VPK and AutoPlugin Rt:3 on the same bridge build.
 
-`engine/` is the same program without its pages: a module that AUTOPLUGIN Rt:3 loads for its *UMA0! Toolset*, in Games. It is asked through files and built with `engine/build.sh`. Since 3.7.0 AutoPlugin does everything this app does, so the app is for those who want it on its own.
+`engine/` is the same program without its pages: a module that AutoPlugin Rt:3 loads for its *UMA0! Toolset*, in Games. It is asked through files and built with `engine/build.sh`. Since 3.7.0 AutoPlugin does everything this app does, so the app is for those who want it on its own.
 
 ## Tests on a PC
 
