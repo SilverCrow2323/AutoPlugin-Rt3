@@ -155,9 +155,7 @@ local function save_copy_tree(src,dst)
 	for _,d in ipairs(save_dirs(src)) do
 		if not save_copy_tree(src..d.name.."/",dst..d.name.."/") then return false end
 	end
-	for _,f in ipairs(save_files(src)) do
-		if not files.copy(src..f.name,dst) then return false end
-	end
+	for _,f in ipairs(save_files(src)) do files.copy(src..f.name,dst) end
 	return true
 end
 local function save_stamp()
