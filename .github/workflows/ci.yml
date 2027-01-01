@@ -46,7 +46,7 @@ jobs:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           BRANCH: ${{ github.event.pull_request.head.ref || github.ref_name }}
         run: |
-          git add AUTOPLUG2/plugins/files.lua plugins/plugins.lua plugins/psp.lua feed/catalog.json scripts/release/feed_state.json
+          git add AUTOPLUG2/plugins/files.lua AUTOPLUG2/plugins/rev.lua plugins/plugins.lua plugins/psp.lua feed/catalog.json scripts/release/feed_state.json
           if git diff --cached --quiet; then
             echo "changed=false" >> "$GITHUB_OUTPUT"
             exit 0
