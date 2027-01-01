@@ -1,5 +1,8 @@
 /* Host-only subset of the Vita kernel I/O file-manager API used by drive.c.
  * The target plugin is built against the real VitaSDK headers. */
+#ifndef _GNU_SOURCE
+#define _GNU_SOURCE
+#endif
 #pragma once
 
 #include <psp2kern/types.h>
