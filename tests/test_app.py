@@ -758,8 +758,10 @@ class Look(Base):
         src='ux0:user/00/savedata/PCSB00245/'
         v.write(src+'data.bin','first save')
         v.write('ux0:app/PCSB00245/umadiver.txt','UMAO!')
+        v.write('ux0:data/AUTOPLUGRT/saves/.pending/PCSB00245/interrupted/PCSB00245/data.bin','partial')
         made,failed=v.g.saves_auto_backup()
         self.assertEqual((made,failed),(1,0))
+        self.assertFalse(os.path.exists(v.path('ux0:data/AUTOPLUGRT/saves/.pending')))
         root=v.path('ux0:data/AUTOPLUGRT/saves/PCSB00245')
         snapshots=sorted(os.listdir(root))
         self.assertEqual(len(snapshots),1)
