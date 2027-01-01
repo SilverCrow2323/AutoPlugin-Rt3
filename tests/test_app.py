@@ -649,12 +649,17 @@ class Look(Base):
         b=io.BytesIO(); z=zipfile.ZipFile(b,'w'); z.writestr('eboot.bin',os.urandom(3000)); z.close(); good=b.getvalue(); page=b'<html>'+b'x'*3000
         def put(v,p,t): v.write(p,''); open(v.path(p),'wb').write(t)
         v=self.app(); put(v,'ux0:data/a.vpk',good); self.assertTrue(v.g.vpk_whole('ux0:data/a.vpk'))
-        for bad in (page,good[:2000],b''): put(v,'ux0:data/b.vpk',bad); self.assertFalse(v.g.vpk_whole('ux0:data/b.vpk'))
+        broken=good.replace(b'PK\\x01\\x02',b'XX\\x01\\x02',1)
+        for bad in (page,good[:2000],broken,b''): put(v,'ux0:data/b.vpk',bad); self.assertFalse(v.g.vpk_whole('ux0:data/b.vpk'))
         self.assertFalse(v.g.vpk_whole('ux0:data/none.vpk')); self.assertIsNone(v.g.plugin_companion(self.rec(v,'COMBOPEEL')))
         for body,n in ((good,1),(page,0)):
             v=self.app(); put(v,'ux0:data/body.bin',body)
             v.lua.execute('http_file=function(u,d) URL=u local a=io.open("ux0:data/body.bin","rb") local t=a:read("*a") a:close() local o=io.open(d,"wb") o:write(t) o:close() return true end')
             v.msgs.clear(); v.g.plugin_install_app(self.rec(v,'VITAPAD')); self.assertEqual(len(v.g.INSTALLED),n,v.msgs); self.assertEqual(len(v.msgs),1-n); self.assertEqual(v.g.URL,'https://github.com/carlelieser/vitapad/releases/latest/download/vitapad.vpk')
+    def test_http_download_rejects_content_length_mismatch(self):
+        v=self.app()
+        v.lua.execute('http.download=function(u,d) local f=io.open(d,"wb"); f:write("SCE\\\\0"..string.rep("x",8)); f:close(); return {headers={status_code=200,content_length=99}} end')
+        self.assertFalse(v.g.http_file("https://example.invalid/plugin.suprx","ux0:data/plugin.suprx"))
     def test_crash_record(self):
         W='ux0:data/AUTOPLUGRT/where.txt'; v=self.app(); g=v.g; v.msgs.clear(); many=lambda:list(g.crash_files().values())
         g.rt_trail('Plugins'); g.rt_trail('installing X.vpk'); self.assertIn('installing X.vpk',v.read(W)); had=len(many())
