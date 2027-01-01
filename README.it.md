@@ -296,7 +296,7 @@ Tutto quello che c'è su `ux0:`, `uma0:` e le altre memorie, bolle o no.
 <br clear="right">
 
 > [!IMPORTANT]
-> I salvataggi copiati in `ux0:data/AUTOPLUGRT/saves` funzionano sulla stessa Vita. UMAO! crea automaticamente backup dei salvataggi Vita, PSP e PS1 quando AutoPlugin Rt:3 viene riaperto dopo una sessione di gioco, solo se sono cambiati. I backup Adrenaline sono raccolti sotto `PSP-<TITLE_ID>` e `PS1-<DISC_ID>`; il ripristino in-app per questi due tipi non è ancora disponibile. Le bolle-collegamento UMAO! restano su `ux0:` e sono escluse intenzionalmente dalle normali operazioni di copia e spostamento.
+> I salvataggi copiati in `ux0:data/AUTOPLUGRT/saves` funzionano sulla stessa Vita. UMAO! crea automaticamente backup dei salvataggi Vita, PSP e PS1 quando AutoPlugin Rt:3 viene riaperto dopo una sessione di gioco, solo se sono cambiati. I dati PSP/PS1 di Adrenaline sono raccolti insieme sotto `saves/ADRENALINE/`; il ripristino in-app di questi backup non è ancora disponibile. Le bolle-collegamento UMAO! restano su `ux0:` e sono escluse intenzionalmente dalle normali operazioni di copia e spostamento.
 
 ---
 
