@@ -201,7 +201,11 @@ end
 function http_file(url, dest)
 	files.delete(dest)
 	local res = http.download(url, dest)
-	if res and res.headers and res.headers.status_code == 200 and file_ok(dest) then return true end
+	if res and res.headers and res.headers.status_code == 200 then
+		local expected = tonumber(res.headers.content_length or res.headers["content-length"] or res.headers["Content-Length"])
+		local actual = file_size(dest)
+		if (not expected or expected == actual) and file_ok(dest) then return true end
+	end
 	files.delete(dest)
 	return false
 end
