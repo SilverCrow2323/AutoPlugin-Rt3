@@ -12,11 +12,53 @@ concurrency:
   cancel-in-progress: true
 
 permissions:
-  contents: read
+  actions: write
+  contents: write
 
 jobs:
+
+  sync-catalog:
+    name: Regenerate derived catalogue files
+    if: ${{ github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository }}
+    runs-on: ubuntu-latest
+    outputs:
+      changed: ${{ steps.sync.outputs.changed }}
+    steps:
+      - name: Check out the tested branch
+        uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+        with:
+          ref: ${{ github.event.pull_request.head.ref || github.ref_name }}
+
+      - name: Set up Python
+        uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6
+        with:
+          python-version: "3.12.16"
+
+      - name: Regenerate derived catalogue files
+        run: python3 scripts/release/sync_catalog.py
+
+      - name: Commit generated changes and dispatch CI
+        id: sync
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          BRANCH: ${{ github.event.pull_request.head.ref || github.ref_name }}
+        run: |
+          git add AUTOPLUG2/plugins/files.lua plugins/plugins.lua plugins/psp.lua feed/catalog.json
+          if git diff --cached --quiet; then
+            echo "changed=false" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "build(catalog): sync generated manifests [skip ci]"
+          git push origin "HEAD:$BRANCH"
+          echo "changed=true" >> "$GITHUB_OUTPUT"
+          gh workflow run ci.yml --ref "$BRANCH"
+
   tests:
     name: Lua, Python, catalogues and component tests
+    needs: [sync-catalog]
+    if: ${{ always() && needs.sync-catalog.result != 'failure' && needs.sync-catalog.outputs.changed != 'true' }}
     runs-on: ubuntu-latest
     steps:
       - name: Check out source
