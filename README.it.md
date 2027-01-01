@@ -4,7 +4,7 @@
 <a href="https://github.com/SilverCrow2323/AutoPlugin-Rt3/releases"><img src="https://img.shields.io/github/v/release/SilverCrow2323/AutoPlugin-Rt3?include_prereleases&style=for-the-badge&label=scarica&labelColor=0b1222&color=12e0b4" alt="Scarica"></a>
 <img src="https://img.shields.io/badge/HENkaku-Ens%C5%8D-8c7bff?style=for-the-badge&labelColor=0b1222" alt="HENkaku o Ensō">
 <img src="https://img.shields.io/badge/lingue-11-3da9ff?style=for-the-badge&labelColor=0b1222" alt="11 lingue">
-<img src="https://img.shields.io/badge/licenza-CC%20BY--SA%204.0-ff35c8?style=for-the-badge&labelColor=0b1222" alt="Licenza">
+<a href="docs/LICENSING.md"><img src="https://img.shields.io/badge/licenza-mista%20%26%20in%20verifica-ffb23c?style=for-the-badge&labelColor=0b1222" alt="Stato licenze"></a>
 </p>
 
 <h3 align="center">Il toolkit per modificare, potenziare, provare e capire la PS Vita</h3>
@@ -500,6 +500,6 @@ flowchart TD
 
 App originale di **TheHeroGAC**, **gdljjrod** e **DevDavisNunez** (ONElua Team). Rintromped by **sirpips [SPDW Factory Lab]**. Ogni plugin appartiene al suo autore. Una volta al giorno il progetto guarda AutoPlugin2 e ne riprende i plugin nuovi.
 
-Licenza [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/), come l'originale. Plugin e app mantengono le loro. App e plugin si usano a proprio rischio.
+Licenze: consulta [la verifica di provenienza e licenza](docs/LICENSING.md). Il repository contiene componenti con licenze distinte; non viene dichiarata una licenza generale per il materiale AutoPlugin2 ereditato finché la sua provenienza non sarà chiarita. Plugin e applicazioni di terze parti mantengono i propri termini.
 
 <p align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/logo/spdw-factory-autoplugin-dark.png"><img src="docs/logo/spdw-factory-autoplugin-light.png" alt="SPDW Factory" width="260"></picture></p>
