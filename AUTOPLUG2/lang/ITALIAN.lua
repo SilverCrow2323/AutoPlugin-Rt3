@@ -2185,3 +2185,4 @@ ITALIAN["RT_U0_E_SYSTEM"] = "La console ha rifiutato la bolla. I file su uma0 no
 ITALIAN["RT_U0_E_GAME"] = "Al gioco manca eboot.bin, oppure il percorso è troppo lungo."
 ITALIAN["INSTALLP_DESC_UMAO"] = "Il plugin di UMAO!: giochi, homebrew, PSP e PS1 su uma0 partono senza scambiare le memorie. Da AutoPlugin Rt:3 3.7.0 si gestisce tutto in Giochi, UMA0! Toolset, senza nessun VPK."
 ITALIAN["RT_UMAO_NOTE"] = "Si gestisce interamente da AutoPlugin Rt:3, Giochi, UMA0! Toolset. L'app UMAO! non serve più: fa le stesse cose, per chi le vuole a parte."
+ITALIAN["CONFIG_RECOVERY_FAILED"] = "Il recupero automatico di config.txt non è riuscito. Conserva il backup e ripristinalo prima di modificare i plugin."
