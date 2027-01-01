@@ -84,6 +84,7 @@ jobs:
       - name: Verify packaged bridge and engine match AutoPlugin resources
         run: |
           test -s umao/out/UMAO.vpk
+          cmp umao/out/UMAO.vpk umao/UMAO.vpk
           test -s umao/out/umabridge.skprx
           test -s umao/out/umao.suprx
           unzip -p umao/out/UMAO.vpk umabridge.skprx > "$RUNNER_TEMP/bridge-from-vpk.skprx"
