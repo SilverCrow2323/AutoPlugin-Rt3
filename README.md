@@ -287,15 +287,16 @@ Everything on `ux0:`, `uma0:` and the other memories, with a bubble or without.
 
 | You can | |
 | --- | --- |
-| **Saves** | copy them and bring them back |
+| **Saves** | make a backup and restore it |
 | **Updates and mods** | turn them off without deleting them |
-| **Move** | from one memory to another, several titles at once |
+| **Copy** | keep a second copy on another memory |
+| **Move** | transfer a title to another memory, several at once |
 | **VPK** | make one from a homebrew, with its data |
 
 <br clear="right">
 
 > [!IMPORTANT]
-> Saves copied to `ux0:data/AUTOPLUGRT/saves` work on the same Vita.
+> Saves copied to `ux0:data/AUTOPLUGRT/saves` work on the same Vita. UMAO! automatically snapshots Vita, PSP and PS1 game saves when AutoPlugin Rt:3 is opened again after a play session, only when they have changed. Adrenaline snapshots are stored under `PSP-<TITLE_ID>` and `PS1-<DISC_ID>`; in-app restore for those two types is not available yet. UMAO! link bubbles stay on `ux0:` and are intentionally excluded from the ordinary copy/move actions.
 
 ---
 
