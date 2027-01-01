@@ -777,7 +777,7 @@ class Look(Base):
         v.write(src+'data.bin','full install save')
         v.write('ux0:data/AUTOPLUGRT/umao-saves/PCSB00245.txt','PCSB00245')
         v.write('ux0:app/PCSB00245/sce_sys/param.sfo','sfo')
-        v.lua.execute('game.info=function(p) return {INSTALL_DIR_SAVEDATA="CUSTOM01"} end')
+        v.lua.execute('game.info=function(p) if p=="ux0:app/PCSB00245" then return {INSTALL_DIR_SAVEDATA="CUSTOM01"} end return nil end')
         made,failed=v.g.saves_auto_backup()
         self.assertEqual((made,failed),(1,0))
         root=v.path('ux0:data/AUTOPLUGRT/saves/CUSTOM01')
