@@ -347,7 +347,7 @@ local function app_vpk_matches(vpk,id)
 	local extracted = pcall(files.extract,vpk,dir)
 	local matches = false
 	if extracted and files.exists(dir.."sce_sys/param.sfo") then
-		local ok,info = pcall(game.info,dir)
+		local ok,info = pcall(game.info,dir:gsub("/+$",""))
 		matches = ok and type(info) == "table" and info.TITLE_ID == id
 	end
 	files.delete(dir)
