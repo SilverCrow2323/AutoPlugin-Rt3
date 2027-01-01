@@ -83,7 +83,7 @@ jobs:
               SYNC_RESOURCES=0 sh engine/build.sh
 
               mkdir -p /tmp/umao-disk/app/PCSB01075/Media /tmp/umao-disk/app/PCSB01075/sce_sys /tmp/umao-disk/patch/PCSB01075
-              printf "SCE\\0fixture-eboot" > /tmp/umao-disk/app/PCSB01075/eboot.bin
+              printf "SCE\\0fixture-eboot-more-than-64-bytes-0123456789-abcdefghijklmnopqrstuvwxyz" > /tmp/umao-disk/app/PCSB01075/eboot.bin
               printf "fixture-sfo-more-than-16-bytes" > /tmp/umao-disk/app/PCSB01075/sce_sys/param.sfo
               dd if=/dev/zero of=/tmp/umao-disk/app/PCSB01075/Media/日本.dat bs=777777 count=1 status=none
               printf "patch" > /tmp/umao-disk/patch/PCSB01075/eboot.bin
