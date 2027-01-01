@@ -137,6 +137,7 @@ local function copy_checked(src, dir)
 	local dst = dir..files.nopath(src)
 	am_forget_tree(dst)
 	local ok = copy_tree(src,dst) and same_tree(src,dst)
+	if not ok and files.exists(dst) then files.delete(dst) end
 	am_forget_tree(dst)
 	return ok
 end
