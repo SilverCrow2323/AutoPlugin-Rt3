@@ -128,13 +128,19 @@ static int promote(const char *dir, const char *slot) {
   return r;
 }
 static int mark(const char *dir) { char p[128]; static const char t[] = "UMAO!: this folder is only the bubble, the game is on uma0\n"; snprintf(p, sizeof p, "%s/" MARKER, dir); return io_save(p, t, sizeof t - 1); }
+static void register_save_id(const char *id) {
+  char p[128]; int n;
+  if (io_mkdirs("ux0:data/AUTOPLUGRT/umao-saves")) return;
+  n = snprintf(p, sizeof p, "ux0:data/AUTOPLUGRT/umao-saves/%s.txt", id);
+  if (n > 0 && (size_t)n < sizeof p) io_save(p, id, strlen(id));
+}
 
 int bubble_unmarked(const Item *it) { /* on ux0 there is a folder without our mark, and a part of the game is missing in it */
   Ent e; char p[600]; int h = io_opendir(it->path), miss = 0; if (h < 0) return 0;
   while (!miss && io_readdir(h, &e)) { if (e.name[0] == '.' || !strcmp(e.name, MARKER)) continue; snprintf(p, sizeof p, "ux0:app/%s/%s", it->id, e.name); miss = !io_stat(p, 0); }
   io_closedir(h); return miss;
 }
-int bubble_mark(Item *it) { char p[64]; snprintf(p, sizeof p, "ux0:app/%s", it->id); int r = mark(p); item_refresh(it); return r; }
+int bubble_mark(Item *it) { char p[64]; snprintf(p, sizeof p, "ux0:app/%s", it->id); int r = mark(p); if (!r) register_save_id(it->id); item_refresh(it); return r; }
 
 int vita_bubble(Item *it, int full, Progress f) {
   char home[64], a[400], from[80], to[80], more[4][64] = {{0}}; int r; bubble_notes = last_code = 0;
@@ -156,6 +162,7 @@ int vita_bubble(Item *it, int full, Progress f) {
   if ((last_code = promote(a, "ux0:temp/app")) < 0) { r = E_SYSTEM; goto end; }
   if (io_stat(home, 0) != 2) { r = E_SYSTEM; goto end; }
   if (!full && mark(home)) { r = E_WRITE; goto end; } /* only now: while the system works on it, it must be a folder like any other */
+  register_save_id(it->id); /* full copies and link bubbles both own saves under the same title ID */
   if (has_patch(it->id, from, to)) {
     char id[24]; snprintf(id, sizeof id, "patch-%s", it->id); bubble_notes = 1;
     if (!work_dir(a, 200, id) && !prepare(from, a, full) && promote(a, "ux0:temp/patch") >= 0 && io_stat(to, 0) == 2 && (full || !mark(to))) bubble_notes = 0;
