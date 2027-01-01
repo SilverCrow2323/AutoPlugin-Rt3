@@ -7,7 +7,7 @@
 - The first time, say yes to the plugin. When a game has started: START > Install the plugin for good
 - PSP and PS1 need Adrenaline and AdrBubbleBooter
 
-**1.1**: a new icon, LiveArea and opening, a memory card that falls like a meteor in place of the horse. The rest is as in 1.0, plugin included: bubbles and saves stay as they are.
+**1.2**: maintenance release. Hardens UMA0 direct-read probing and concurrent diagnostics, fixes memory cleanup on failed engine allocations, bounds path and UI formatting, and builds the VPK and both Vita binaries from pinned toolchain inputs. The bridge embedded in the VPK is checked against the freshly built bridge; AutoPlugin resources are synchronized from the same successful CI artifact.
 
 Tried on one console: PS Vita 1000, 3.65 Ensō. Homebrew and encrypted games started, up to 4 GB; not every game has been tried. If one stops: START > Encrypted games, Method B. Do not delete the bubbles from the LiveArea if you care for the saves.
 
