@@ -58,36 +58,75 @@ jobs:
           echo "changed=true" >> "$GITHUB_OUTPUT"
           gh workflow run ci.yml --ref "$BRANCH"
 
-  tests:
-    name: Lua, Python, catalogues and component tests
+  unit:
+    name: Core application and catalogue tests
     needs: [sync-catalog]
     if: ${{ always() && needs.sync-catalog.result != 'failure' && needs.sync-catalog.outputs.changed != 'true' }}
     runs-on: ubuntu-latest
+    timeout-minutes: 30
     steps:
       - name: Check out source
         uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
-
       - name: Set up Python
         uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6
         with:
           python-version: "3.12.16"
-
       - name: Install test dependencies
         run: python -m pip install lupa==2.9 pillow==13.0.0
-
-      - name: Check generated catalogues
-        run: python3 scripts/release/sync_catalog.py --check
-
-      - name: Check generated documentation
-        run: python3 scripts/release/make_docs.py --check
-
-      - name: Run application and catalogue tests
-        working-directory: tests
+      - name: Check generated catalogues and documentation
         run: |
-          python3 -W ignore -m unittest -v \
-            test_uma0 test_net test_tai test_app test_history test_pre \
-            test_feed test_jp test_upstream test_updates
+          python3 scripts/release/sync_catalog.py --check
+          python3 scripts/release/make_docs.py --check
+      - name: Run core tests
+        working-directory: tests
+        run: python3 -W ignore -m unittest -v test_uma0 test_net test_tai test_history test_pre test_feed test_jp test_upstream test_updates
 
+  app-tests:
+    name: Application tests — ${{ matrix.group }}
+    needs: [sync-catalog]
+    if: ${{ always() && needs.sync-catalog.result != 'failure' && needs.sync-catalog.outputs.changed != 'true' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - group: boot and plugin flows
+            suite: "test_app.Every test_app.Standard test_app.Rules test_app.Screens test_app.Boot test_app.Check test_app.Online"
+          - group: catalogues and interface
+            suite: "test_app.Catalogue test_app.Groups test_app.Folders test_app.Sure test_app.Back test_app.QuickButtons test_app.Themes test_app.Choices test_app.Heads test_app.Lumi test_app.New"
+          - group: manager, toolkit and updates
+            suite: "test_app.Manager test_app.Look test_app.Updates test_app.Report test_app.BootMenu"
+          - group: storage and integrations
+            suite: "test_app.Windows test_app.Storage test_app.Adrenaline test_app.Signs test_app.OneLook test_app.SharedPluginPaths"
+    steps:
+      - name: Check out source
+        uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+      - name: Set up Python
+        uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6
+        with:
+          python-version: "3.12.16"
+      - name: Install test dependencies
+        run: python -m pip install lupa==2.9 pillow==13.0.0
+      - name: Run selected application test group
+        working-directory: tests
+        run: python3 -W ignore -m unittest -v ${{ matrix.suite }}
+
+  components:
+    name: Independent component tests
+    needs: [sync-catalog]
+    if: ${{ always() && needs.sync-catalog.result != 'failure' && needs.sync-catalog.outputs.changed != 'true' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Check out source
+        uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+      - name: Set up Python
+        uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6
+        with:
+          python-version: "3.12.16"
+      - name: Install component test dependencies
+        run: python -m pip install lupa==2.9 pillow==13.0.0
       - name: Run independent component tests
         run: |
           python3 zeppelin/tests/test_zeppelin.py
@@ -98,7 +137,7 @@ jobs:
   packages:
     name: Standard and Full VPK validation
     runs-on: ubuntu-latest
-    needs: tests
+    needs: [unit, app-tests, components]
     steps:
       - name: Check out source
         uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
