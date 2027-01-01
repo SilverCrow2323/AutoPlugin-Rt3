@@ -30,9 +30,22 @@ START has the font, the size of the text and the language, English or Italian.
 
 ## How it works
 
-`plugin/` has the kernel plugin. When a game with a bubble of UMAO! starts, it gets a read-only drive made of its folder on `uma0:` (`plugin/drive.c`). It is made only then: the start of the console is not touched. `VITASDK=... VITA2D=... sh build.sh` builds it, `tests/` has the checks for a PC.
+`plugin/` has the kernel plugin. When a game with a bubble of UMAO! starts, it gets a read-only drive made of its folder on `uma0:` (`plugin/drive.c`). It is made only then: the start of the console is not touched. `VITASDK=... VITA2D=... sh build.sh` builds it.
 
 `engine/` is the same program without its pages: a module that AUTOPLUGIN Rt:3 loads for its *UMA0! Toolset*, in Games. It is asked through files and built with `engine/build.sh`. Since 3.7.0 AutoPlugin does everything this app does, so the app is for those who want it on its own.
+
+## Tests on a PC
+
+The portable low-level tests need GCC, Python 3 and Pillow. From this directory run:
+
+```sh
+python3 -m pip install pillow
+bash tests/run-portable.sh
+```
+
+This compiles and runs the path/name/share tests, the kernel-hook tests against the local Vita API mocks, the virtual-drive tests and the standalone app's host-side integration tests. No Vita hardware or VitaSDK is required for this suite.
+
+The AutoPlugin Rt:3 UMA0! Toolset integration tests are in `../tests/test_uma0.py`; they are also run by the dedicated GitHub Actions workflow when UMAO or its integration changes. These host tests do not replace testing on physical Vita hardware.
 
 Thanks to shoui520 (app0stream: redirecting the mount, and what PFS needs from the drive below it), TheFloW (VitaShell), LMAN (AdrBubbleBooter), xerpi (vita2d), Sean Barrett (stb). Fonts Rubik, Exo 2 and JetBrains Mono, OFL 1.1. GPL-3.0. Written with the help of AI.
 
