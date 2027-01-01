@@ -33,7 +33,7 @@ static int same_file(const char *path, const void *p, int n) {
 }
 int io_save(const char *path, const void *p, int n) { return !write_all(path, p, n, IO_NEW) && same_file(path, p, n) ? 0 : -1; }
 int io_mkdirs(const char *path) {
-  char b[400]; int n = snprintf(b, sizeof b, "%s", path); if (n < 0 || (size_t)n >= sizeof b) return -1; char *c = strchr(b, ':'); if (!c) return -1;
+  char b[400]; size_t n = 0; while (n < sizeof b && path[n]) n++; if (n == sizeof b) return -1; memcpy(b, path, n + 1); char *c = strchr(b, ':'); if (!c) return -1;
   for (c++; *c; c++) if (*c == '/' && c[-1] != ':') { *c = 0; io_mkdir(b); *c = '/'; }
   io_mkdir(b); return io_stat(b, 0) == 2 ? 0 : -1;
 }
