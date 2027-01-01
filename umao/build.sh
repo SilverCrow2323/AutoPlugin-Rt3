@@ -1,9 +1,14 @@
 #!/bin/sh
 # Needs VITASDK, and VITA2D = a copy of xerpi/libvita2d
 set -e
-export PATH=$VITASDK/bin:$PATH; O=out; mkdir -p $O; VROOT=${VITA2D:-../ref/libvita2d}; V=$VROOT/libvita2d
-(cd plugin; arm-vita-eabi-gcc -std=gnu11 -Os -Wall -Wextra -D__VITA_KERNEL__ -fno-builtin-printf -nostdlib -Wl,-q -Wl,-z,nocopyreloc main.c redirect.c share.c drive.c names.c -o ../$O/umabridge.elf -ltaihenForKernel_stub -ltaihenModuleUtils_stub -lSceIofilemgrForDriver_stub -lSceSysclibForDriver_stub -lSceThreadmgrForDriver_stub -lSceSysmemForDriver_stub -lgcc
- vita-elf-create -e umabridge.yml ../$O/umabridge.elf ../$O/umabridge.velf; vita-make-fself -c ../$O/umabridge.velf ../$O/umabridge.skprx)
+export PATH=$VITASDK/bin:$PATH; O=out; mkdir -p "$O"; VROOT=${VITA2D:-../ref/libvita2d}; V=$VROOT/libvita2d; H=${VITA_HEADERS:-$VITASDK/arm-vita-eabi/include}
+(
+ set -e
+ cd plugin
+ arm-vita-eabi-gcc -std=gnu11 -Os -Wall -Wextra -D__VITA_KERNEL__ -fno-builtin-printf -nostdlib -Wl,-q -Wl,-z,nocopyreloc -I"$H" -I"$VITASDK/arm-vita-eabi/include" main.c redirect.c share.c drive.c names.c -o ../$O/umabridge.elf -ltaihenForKernel_stub -ltaihenModuleUtils_stub -lSceIofilemgrForDriver_stub -lSceSysclibForDriver_stub -lSceThreadmgrForDriver_stub -lSceSysmemForDriver_stub -lgcc
+ vita-elf-create -e umabridge.yml ../$O/umabridge.elf ../$O/umabridge.velf
+ vita-make-fself -c ../$O/umabridge.velf ../$O/umabridge.skprx
+)
 mkdir -p ../AUTOPLUG2/resources/plugins
 cp "$O/umabridge.skprx" ../AUTOPLUG2/resources/plugins/umabridge.skprx
 L=""; for f in $V/source/vita2d.c $V/source/vita2d_texture.c $V/source/vita2d_draw.c $V/source/utils.c $V/source/vita2d_pvf.c $V/source/bin_packing_2d.c $V/source/texture_atlas.c $V/source/int_htab.c; do o=$O/$(basename $f .c).o; arm-vita-eabi-gcc -O2 -w -I$V/include -c $f -o $o; L="$L $o"; done
