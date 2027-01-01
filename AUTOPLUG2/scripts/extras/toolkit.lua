@@ -199,19 +199,29 @@ end
 -- Only UMAO!-marked bubbles are automatic targets. The backup is taken the next
 -- time AutoPlugin Rt:3 opens, after the player has returned from the game.
 function saves_auto_backup()
-	local made,failed = 0,0
-	for _,d in ipairs(save_dirs(SAVE_SOURCE)) do
-		local id = d.name
+	local made,failed,seen = 0,0,{}
+	-- The SFO may point to a custom INSTALL_DIR_SAVEDATA instead of the title ID.
+	local apps = files.exists("ux0:app/") and files.listdirs("ux0:app/") or {}
+	for _,app in ipairs(apps) do
+		local id = app.name:upper()
 		if files.exists("ux0:app/"..id.."/umadiver.txt") then
-			local ok,why = save_backup_one(id)
-			if not ok then failed = failed + 1 elseif why == "created" then made = made + 1 end
+			local save_id = id
+			local ok,info = pcall(game.info,"ux0:app/"..id.."/sce_sys/param.sfo")
+			if ok and type(info) == "table" and info.INSTALL_DIR_SAVEDATA and info.INSTALL_DIR_SAVEDATA != "" then
+				save_id = tostring(info.INSTALL_DIR_SAVEDATA):upper()
+			end
+			if not seen[save_id] and files.exists(SAVE_SOURCE..save_id.."/") then
+				seen[save_id] = true
+				local good,why = save_backup_one(save_id)
+				if not good then failed = failed + 1 elseif why == "created" then made = made + 1 end
+			end
 		end
 	end
 	if failed > 0 then
 		local p = SAVE_ROOT.."backup.log"
 		files.mkdir(SAVE_ROOT)
 		local fp = io.open(p,"ab")
-		if fp then fp:write(os.date("%Y-%m-%d %H:%M:%S ").."automatic save backup: "..failed.." failed\\n"); fp:close() end
+		if fp then fp:write(os.date("%Y-%m-%d %H:%M:%S ").."automatic save backup: "..failed.." failed\n"); fp:close() end
 	end
 	return made,failed
 end
