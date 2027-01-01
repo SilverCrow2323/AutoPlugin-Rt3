@@ -1,6 +1,6 @@
 {
 "format":1,
-"rev":6,
+"rev":7,
 "plugins":[
 {"n":3,"k":"INSTALLP_DESC_LCDSPACE","after":"INSTALLP_DESC_VOLLIGHTBAR_DS4","r":{"KEY":"INSTALLP_DESC_LCDSPACE","cat":"SCREEN","crc":2234784475,"desc":"@@INSTALLP_DESC_LCDSPACE","id":"LCDCOLOUR.png","link":"https://raw.githubusercontent.com/psv-plugins-archive/lcd-colour-crunch/HEAD/README.md","name":"LCD Colour Space Changer by cuevavirus","path":"pspemu-colour-crunch.skprx","repo":"psv-plugins-archive/lcd-colour-crunch","section":"KERNEL","upd":"2020-11-05","v":"v1.2.0","version":"0002"}},
 {"n":3,"k":"INSTALLP_DESC_RESAVEDATA","after":"INSTALLP_DESC_FDFIX","r":{"KEY":"INSTALLP_DESC_RESAVEDATA","cat":"GAMES","crc":3456740161,"date":"2021-04-20","desc":"@@INSTALLP_DESC_RESAVEDATA","id":"RESAVEDATA.png","link":"https://raw.githubusercontent.com/Princess-of-Sleeping/reSavedata/HEAD/README.md","name":"reSavedata by Princess of Sleeping","path":"resavedata.skprx","repo":"Princess-of-Sleeping/reSavedata","section":"KERNEL","v":"v1.0","version":"0002"}},
@@ -34,6 +34,7 @@
 "apps":[
 {"n":4,"k":"LUMIVITA1|LumiVita","after":"LUMIVITA2|LumiVita UI","r":{"author":"Shimakaze909","cat":"PLUGIN","desc":"RT_APP_X_LUMIVITA","fixed":true,"id":"LUMIVITA1","name":"LumiVita","plugs":["lumivita.skprx"],"repo":"Shimakaze909/lumivita","url":"https://github.com/Shimakaze909/lumivita/releases/download/v1/LumiVita.vpk","v":"v1"}},
 {"n":5,"k":"SPDWUMA01|UMAO!","after":"VTIN00001|VitaTuner Installer","r":{"author":"sirpips [SPDW Factory Lab]","cat":"TOOL","date":"2027-01-01","desc":"RT_APP_UMAO","fixed":true,"id":"SPDWUMA01","name":"UMAO!","plugs":["umabridge.skprx"],"repo":"SilverCrow2323/AutoPlugin-Rt3","url":"https://github.com/SilverCrow2323/AutoPlugin-Rt3/releases/download/umao-v1.1/UMAO.vpk","v":"v1.1"}},
+{"n":7,"k":"EMU4VPLUS|Emu4Vita++","after":"SKGD3PL0Y|VitaDeploy","r":{"author":"noword","cat":"TOOL","desc":"RT_APP_EMU4","id":"EMU4VPLUS","name":"Emu4Vita++","repo":"noword/Emu4VitaPlus","url":"https://github.com/noword/Emu4VitaPlus/releases/download/v0.82/Emu4VitaPlus_v0.82.vpk","warn":"RT_APP_EMU4_WARN"}},
 {"n":2,"k":"BBLX00000|Bubblix Manager","after":"EMU4VPLUS|Emu4Vita++","r":{"author":"theheroGAC","cat":"TOOL","desc":"RT_APP_X_BUBBLIXMANAGER","id":"BBLX00000","latest":"BubblixManager.vpk","name":"Bubblix Manager","needs":["libshacccg.suprx","app:PSPEMUCFW"],"repo":"theheroGAC/Bubblix-Manager","url":"https://github.com/theheroGAC/Bubblix-Manager/releases/download/1.03/BubblixManager.vpk"}}
 ],
 "gone":[],
