@@ -2,6 +2,7 @@ name: UMAO! tests
 
 on:
   push:
+    branches: [master]
     paths:
       - "umao/**"
       - "AUTOPLUG2/scripts/extras/uma0.lua"
@@ -9,6 +10,7 @@ on:
       - "tests/test_uma0.py"
       - ".github/workflows/umao-ci.yml"
   pull_request:
+    branches: [master]
     paths:
       - "umao/**"
       - "AUTOPLUG2/scripts/extras/uma0.lua"
@@ -16,6 +18,10 @@ on:
       - "tests/test_uma0.py"
       - ".github/workflows/umao-ci.yml"
   workflow_dispatch:
+
+concurrency:
+  group: umao-ci-${{ github.ref }}
+  cancel-in-progress: true
 
 permissions:
   contents: read
