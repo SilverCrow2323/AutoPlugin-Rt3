@@ -5155,8 +5155,8 @@
 "1e138c039a04ef0f"
 ],
 "plugins/umabridge.skprx": [
-1,
-"f91f4a7494d5e14d"
+7,
+"cb22773b5accf448"
 ],
 "plugins/usbmc.skprx": [
 1,
@@ -9124,5 +9124,5 @@
 ]
 }
 },
-"rev": 6
+"rev": 7
 }
