@@ -58,7 +58,7 @@ jobs:
             vitasdk/vitasdk:2026.08-20260815 \
             sh -lc '
               set -e
-              apk add --no-cache git build-base
+              apt-get update && apt-get install -y git build-essential
               vdpm install taihen
               git clone --no-checkout https://github.com/xerpi/libvita2d.git /tmp/libvita2d
               git -C /tmp/libvita2d fetch --depth 1 origin 7b59ed181ebe54191d7ae786f9f2e78fb7a3ddaa
