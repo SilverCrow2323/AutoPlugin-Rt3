@@ -203,6 +203,75 @@ local function save_backup_one(id)
 	return true,"created"
 end
 
+-- Snapshot a set of related Adrenaline save folders (PSP can use more than one
+-- SAVEDATA folder per title). The source memories are encoded in folder names.
+local function save_backup_group(key,sources)
+	if not key or not key:match("^[%w_%-]+$") or #sources == 0 then return false,"no save data" end
+	local root = SAVE_ROOT..key.."/"
+	files.mkdir(SAVE_ROOT); files.mkdir(root)
+	local dirs = save_dirs(root)
+	if #dirs > 0 then
+		local latest = root..dirs[#dirs].name.."/"..key.."/"
+		local old = save_dirs(latest)
+		local same = #old == #sources
+		if same then
+			for i=1,#sources do
+				local found = false
+				for j=1,#old do
+					if old[j].name == sources[i].name and save_tree_equal(sources[i].path,latest..old[j].name.."/") then found = true break end
+				end
+				if not found then same = false break end
+			end
+		end
+		if same then return true,"unchanged" end
+	end
+	local need = 0
+	for _,s in ipairs(sources) do need = need + (tonumber(files.size(s.path)) or 0) end
+	local info = files.exists("ux0:") and os.devinfo("ux0:")
+	if info and tonumber(info.free) and tonumber(info.free) < need + 16*1024*1024 then return false,"not enough space" end
+	local stamp, dest, stage = save_stamp(), nil, nil
+	local pending = SAVE_ROOT..".pending/"..key.."/"
+	files.mkdir(SAVE_ROOT..".pending/"); files.mkdir(pending)
+	for i=0,999 do
+		local suffix = i == 0 and "" or string.format("-%02d",i)
+		local candidate, temporary = root..stamp..suffix,pending..stamp..suffix
+		if not files.exists(candidate) and not files.exists(temporary) then dest,stage = candidate,temporary break end
+	end
+	if not dest then return false,"cannot allocate snapshot name" end
+	local target = stage.."/"..key.."/"
+	files.mkdir(stage)
+	for _,s in ipairs(sources) do
+		local to = target..s.name.."/"
+		if not save_copy_tree(s.path,to) or not save_tree_equal(s.path,to) then
+			return false,"copy verification failed; live save was not touched"
+		end
+	end
+	files.move(stage,root)
+	if files.exists(stage) then return false,"snapshot publish failed; live save was not touched" end
+	for _,s in ipairs(sources) do
+		if not save_tree_equal(s.path,dest.."/"..key.."/"..s.name.."/") then
+			return false,"published snapshot verification failed; live save was not touched"
+		end
+	end
+	return true,"created"
+end
+
+local function adrenaline_save_sources(kind,id)
+	local sources, wanted = {}, tostring(id or ""):upper():gsub("%-","")
+	if wanted == "" then return sources end
+	for _,mem in ipairs({"ux0:","uma0:","ur0:","imc0:","xmc0:"}) do
+		local base = mem.."pspemu/PSP/SAVEDATA/"
+		if files.exists(base) then
+			for _,d in ipairs(save_dirs(base)) do
+				local name = d.name:upper():gsub("%-","")
+				local match = kind == "psp" and name:sub(1,#wanted) == wanted or kind == "ps1" and name == wanted
+				if match then sources[#sources+1] = {name=mem:sub(1,-2).."_"..d.name,path=base..d.name.."/"} end
+			end
+		end
+	end
+	return sources
+end
+
 -- Only UMAO!-marked bubbles are automatic targets. The backup is taken the next
 -- time AutoPlugin Rt:3 opens, after the player has returned from the game.
 function saves_auto_backup()
@@ -210,11 +279,20 @@ function saves_auto_backup()
 	-- A power loss can leave an unpublished staging tree. It is never a valid
 	-- snapshot, so reclaim only this private temporary directory on next start.
 	if files.exists(SAVE_ROOT..".pending/") then files.delete(SAVE_ROOT..".pending/") end
-	local tracked = {}
-	-- New UMAO! versions register both link bubbles and full ux0 installs.
+	local tracked, emulated = {}, { psp = {}, ps1 = {} }
+	-- Vita IDs are kept in the original flat registry for backwards compatibility.
 	for _,f in ipairs(save_files("ux0:data/AUTOPLUGRT/umao-saves/")) do
 		local id = f.name:match("^([%w_%-]+)%.txt$")
 		if id then tracked[id:upper()] = true end
+	end
+	-- PSP and PS1 bubbles have separate registries because their save folders
+	-- live under Adrenaline's PSP/SAVEDATA tree, not Vita's user/00/savedata.
+	for _,kind in ipairs({"psp","ps1"}) do
+		local folder = "ux0:data/AUTOPLUGRT/umao-saves/"..kind.."/"
+		for _,f in ipairs(save_files(folder)) do
+			local id = f.name:match("^([%w_%-]+)%.txt$")
+			if id then emulated[kind][id:upper()] = true end
+		end
 	end
 	-- Backward compatibility for link bubbles created before the registry existed.
 	local apps = files.exists("ux0:app/") and files.listdirs("ux0:app/") or {}
@@ -237,6 +315,16 @@ function saves_auto_backup()
 			seen[save_id] = true
 			local good,why = save_backup_one(save_id)
 			if not good then failed = failed + 1 elseif why == "created" then made = made + 1 end
+		end
+	end
+	for kind,ids in pairs(emulated) do
+		for id in pairs(ids) do
+			local key = kind:upper().."-"..id
+			local sources = adrenaline_save_sources(kind,id)
+			if #sources > 0 then
+				local good,why = save_backup_group(key,sources)
+				if not good then failed = failed + 1 elseif why == "created" then made = made + 1 end
+			end
 		end
 	end
 	if failed > 0 then
