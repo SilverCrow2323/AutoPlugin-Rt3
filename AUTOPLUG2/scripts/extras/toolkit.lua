@@ -179,17 +179,24 @@ local function save_backup_one(id)
 	local info = files.exists("ux0:") and os.devinfo("ux0:")
 	local need = tonumber(files.size(src)) or 0
 	if info and tonumber(info.free) and tonumber(info.free) < need + 16*1024*1024 then return false,"not enough space" end
-	local stamp, dest = save_stamp(), nil
+	local stamp, dest, stage = save_stamp(), nil, nil
+	files.mkdir(SAVE_ROOT..".pending/")
 	for i=0,999 do
 		local suffix = i == 0 and "" or string.format("-%02d",i)
-		local candidate = root..stamp..suffix.."/"
-		if not files.exists(candidate) then dest = candidate break end
+		local candidate = root..stamp..suffix
+		local temporary = SAVE_ROOT..".pending/"..id.."-"..stamp..suffix
+		if not files.exists(candidate) and not files.exists(temporary) then dest,stage = candidate,temporary break end
 	end
 	if not dest then return false,"cannot allocate snapshot name" end
-	local target = dest..id.."/"
-	files.mkdir(dest)
+	local target = stage.."/"..id.."/"
+	files.mkdir(stage)
 	if not save_copy_tree(src,target) or not save_tree_equal(src,target) then
 		return false,"copy verification failed; live save was not touched"
+	end
+	-- Publish the snapshot only after the entire tree has been read back and verified.
+	files.move(stage,dest)
+	if files.exists(stage) or not files.exists(dest.."/"..id.."/") or not save_tree_equal(src,dest.."/"..id.."/") then
+		return false,"verified snapshot could not be published; live save was not touched"
 	end
 	return true,"created"
 end
