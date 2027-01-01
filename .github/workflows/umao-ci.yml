@@ -63,6 +63,9 @@ jobs:
               git clone --no-checkout https://github.com/xerpi/libvita2d.git /tmp/libvita2d
               git -C /tmp/libvita2d fetch --depth 1 origin 7b59ed181ebe54191d7ae786f9f2e78fb7a3ddaa
               git -C /tmp/libvita2d checkout --detach 7b59ed181ebe54191d7ae786f9f2e78fb7a3ddaa
+              git clone --no-checkout https://github.com/vitasdk/vita-headers.git /tmp/vita-headers
+              git -C /tmp/vita-headers fetch --depth 1 origin 727e7aaf4ae9521e731fbdae89710dc454d0b2b8
+              git -C /tmp/vita-headers checkout --detach 727e7aaf4ae9521e731fbdae89710dc454d0b2b8
               VITA2D=/tmp/libvita2d sh build.sh
               sh engine/build.sh
 
@@ -73,7 +76,7 @@ jobs:
               printf "patch" > /tmp/umao-disk/patch/PCSB01075/eboot.bin
               COUNT=$(find /tmp/umao-disk/app/PCSB01075 -mindepth 1 | wc -l)
               gcc -std=gnu11 -O2 -pthread -D__VITA_KERNEL__ \
-                -I"$VITASDK/arm-vita-eabi/include" -Itests/drive -Itests/kernel -Iplugin \
+                -Itests/drive -I/tmp/vita-headers/include -I"$VITASDK/arm-vita-eabi/include" -Iplugin \
                 tests/drive/t.c plugin/names.c -o out/test_drive
               out/test_drive /tmp/umao-disk "$COUNT"
             '
