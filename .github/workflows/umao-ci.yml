@@ -22,7 +22,7 @@ permissions:
 
 jobs:
   portable:
-    name: Portable plugin, drive and app tests
+    name: Portable plugin and app tests
     runs-on: ubuntu-latest
     steps:
       - name: Check out source
