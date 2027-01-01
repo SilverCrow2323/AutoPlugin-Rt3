@@ -1,11 +1,20 @@
 """New releases taken by themselves: only the same parts in the same places."""
-import datetime, io, json, shutil, sys, tempfile, unittest, zipfile
+import datetime, io, json, shutil, struct, sys, tempfile, unittest, zipfile
 from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]; sys.path.insert(0, str(ROOT / 'scripts/release'))
 import update_plugins as U
 DAY = datetime.date(2027, 1, 10)
 def zipped(*names):
     b = io.BytesIO(); z = zipfile.ZipFile(b, 'w'); [z.writestr(n, 'x') for n in names]; z.close(); return b.getvalue()
+def vpk(title_id):
+    key, value = b"TITLE_ID\0", title_id.encode("ascii") + b"\0"
+    key_offset, data_offset = 36, 36 + len(key)
+    header = struct.pack("<4sIIII", b"\0PSF", 0x00000101, key_offset, data_offset, 1)
+    entry = struct.pack("<HHIII", 0, 0x0204, len(value), len(value), 0)
+    sfo = header + entry + key + value
+    b = io.BytesIO()
+    with zipfile.ZipFile(b, "w") as z: z.writestr("sce_sys/param.sfo", sfo)
+    return b.getvalue()
 class Web:
     """GitHub, with one repository"""
     def __init__(s, old, new, day='2027-01-05', pre=False, readme=('ur0:tai/zz.suprx', 'ur0:tai/zz.suprx')):
@@ -39,7 +48,11 @@ class Rules(unittest.TestCase):
 class Installers(unittest.TestCase):
     def test_cards(s):
         row = '{ name = "ZZ", id = "ZZZZ00001", cat = "PLUGIN", v = "v1.0", date = "2026-01-01", repo = "a/zz", url = "https://github.com/a/zz/releases/download/v1.0/zz_1.0.vpk", },'
-        t, d = U.apps_new('apps = {\n' + row + '\n}', Web({'zz_1.0.vpk': b'a'}, {'zz_1.2.vpk': b'b'})); s.assertEqual(len(d), 1); s.assertIn('v = "v1.2", date = "2027-01-05"', t); s.assertIn('/v1.2/zz_1.2.vpk"', t); s.assertIn('ZZ', d[0])
-        r2 = '{ name = "YY", repo = "a/zz", latest = "old-yy.vpk", url = "https://github.com/a/zz/releases/download/v1.0/old-yy.vpk", },'; t, d = U.apps_new(r2, Web({}, {'yy-new.vpk': b'b', 'yy.zip': b''})); s.assertIn('latest = "yy-new.vpk"', t); s.assertIn('/v1.2/yy-new.vpk', t); s.assertEqual(U.apps_new(r2, Web({}, {'a.vpk': b'', 'b.vpk': b''}))[1], [])
+        t, d = U.apps_new('apps = {\n' + row + '\n}', Web({'zz_1.0.vpk': vpk('ZZZZ00001')}, {'zz_1.2.vpk': vpk('ZZZZ00001')})); s.assertEqual(len(d), 1); s.assertIn('v = "v1.2", date = "2027-01-05"', t); s.assertIn('/v1.2/zz_1.2.vpk"', t); s.assertIn('ZZ', d[0])
+        r2 = '{ name = "YY", id = "ZZZZ00001", repo = "a/zz", latest = "old-yy.vpk", url = "https://github.com/a/zz/releases/download/v1.0/old-yy.vpk", },'; t, d = U.apps_new(r2, Web({}, {'yy-new.vpk': vpk('ZZZZ00001'), 'yy.zip': b''})); s.assertIn('latest = "yy-new.vpk"', t); s.assertIn('/v1.2/yy-new.vpk', t); s.assertEqual(U.apps_new(r2, Web({}, {'a.vpk': b'', 'b.vpk': b''}))[1], [])
         s.assertEqual(U.apps_new(row, Web({'zz_1.0.vpk': b'a'}, {'other.zip': b'b'})), (row, []))
+        wrong = Web({'zz_1.0.vpk': vpk('ZZZZ00001')}, {'zz_1.2.vpk': vpk('OTHER00001')})
+        self.assertEqual(U.apps_new(row, wrong), (row, []))
+        unreadable = Web({'zz_1.0.vpk': vpk('ZZZZ00001')}, {'zz_1.2.vpk': b'not a VPK'})
+        self.assertEqual(U.apps_new(row, unreadable), (row, []))
 if __name__ == '__main__': unittest.main()
