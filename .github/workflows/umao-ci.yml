@@ -4,15 +4,15 @@ on:
   push:
     paths:
       - "umao/**"
-      - "AUTOPLUGIN2/scripts/extras/uma0.lua"
-      - "AUTOPLUGIN2/resources/umao.suprx"
+      - "AUTOPLUG2/scripts/extras/uma0.lua"
+      - "AUTOPLUG2/resources/umao.suprx"
       - "tests/test_uma0.py"
       - ".github/workflows/umao-ci.yml"
   pull_request:
     paths:
       - "umao/**"
-      - "AUTOPLUGIN2/scripts/extras/uma0.lua"
-      - "AUTOPLUGIN2/resources/umao.suprx"
+      - "AUTOPLUG2/scripts/extras/uma0.lua"
+      - "AUTOPLUG2/resources/umao.suprx"
       - "tests/test_uma0.py"
       - ".github/workflows/umao-ci.yml"
   workflow_dispatch:
@@ -48,7 +48,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Check out source
-        uses: actions/checkout@v4
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
 
       - name: Build UMAO!, the AutoPlugin engine and stress-test the virtual drive
         run: |
