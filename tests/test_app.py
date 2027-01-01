@@ -1,6 +1,6 @@
 import tempfile
 """Whole app on a fake Vita: every plugin of the catalogue is installed and removed."""
-import os,re,subprocess,sys,unittest,zipfile
+import json,os,re,subprocess,sys,unittest,zipfile
 from vita_ui import App,SRC
 import taihen_real as real
 ROOT=os.path.join(os.path.dirname(os.path.abspath(__file__)),'..')
@@ -1467,6 +1467,33 @@ class OneLook(Base):
         v=self.app(); v.play('updates_page()',['cancel']); self.assertTrue(any('api.github.com' in u for u in v.http)); self.assertTrue(any(u.endswith('feed/catalog.json') for u in v.http)); v.net=False; v.play('updates_page()',['','cancel'])
         v=self.app(); self.assertTrue(self.add(v,'DSMOTION')); r=self.rec(v,'DSMOTION'); r.version='9999'; f=v.g.updates_look(); self.assertIn(r.KEY,[x.KEY for x in f.mine.values()])
         v.lua.execute('home_ready=true'); v.play('quick_panel()',['down','down','right','right','accept','','cancel','cancel'])
+
+
+class SharedPluginPaths(unittest.TestCase):
+    def test_cross_record_shared_paths_are_explicit(self):
+        v=App(BASE,games=GAMES); self.addCleanup(v.close)
+        records=list(v.g.plugins.values())
+        by_key={r.KEY:r for r in records}
+        paths={}
+        for record in records:
+            for field in ("path","path2","path3"):
+                value=getattr(record,field,None)
+                if value:
+                    paths.setdefault(value.lower(),set()).add(record.KEY)
+        actual={path:sorted(keys) for path,keys in sorted(paths.items()) if len(keys)>1}
+        with open(os.path.join(ROOT,"scripts","release","shared_plugin_paths.json"),encoding="utf-8") as f:
+            expected=json.load(f)
+        self.assertEqual(actual,expected)
+
+        quick_menu=expected["quickmenureborn.suprx"]
+        for key in quick_menu:
+            if key != "INSTALLP_DESC_QUICKMENUREBORN":
+                self.assertTrue(by_key[key].config,key)
+
+        self.assertEqual(by_key["INSTALLP_DESC_VITABRIGHT"].not_in,"vitabrightex/")
+        self.assertEqual(by_key["INSTALLP_DESC_VITABRIGHTEX"].dir,"vitabrightex/")
+        self.assertEqual(by_key["INSTALLP_DESC_VITACOMPA"].not_in,"vitacompanion-nosleep/")
+        self.assertEqual(by_key["INSTALLP_DESC_VITACOMPANOSLEEP"].dir,"vitacompanion-nosleep/")
 
 
 if __name__=='__main__': unittest.main()
