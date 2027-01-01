@@ -12,6 +12,34 @@ class Tai(unittest.TestCase):
         v.run('scripts/tai.lua'); v.lua.execute('tai.load()'); return v
     def do(self,code):
         self.v.lua.execute(code+' tai.sync()'); c=self.v.read('ur0:tai/config.txt'); self.assertTrue(real.valid(c),c); return c
+    def test_config_swap_keeps_verified_backup(self):
+        v=self.boot(BASE)
+        result=self.do('tai.put("KERNEL","ur0:tai/B.skprx")')
+        self.assertIn("ur0:tai/B.skprx",result)
+        self.assertEqual(v.read("ur0:tai/config.txt.bak"),BASE)
+        self.assertFalse(os.path.exists(v.path("ur0:tai/config.txt.swap.bak")))
+        self.assertFalse(os.path.exists(v.path("ur0:tai/config.txt.tmp")))
+
+    def test_load_recovers_interrupted_config_swap(self):
+        v=self.boot(BASE)
+        v.lua.execute('files.rename("ur0:tai/config.txt","config.txt.swap.bak")')
+        self.assertFalse(os.path.exists(v.path("ur0:tai/config.txt")))
+        recovered=Vita(APP,v.fs)
+        recovered.run("scripts/tai.lua")
+        recovered.lua.execute("tai.load()")
+        self.assertEqual(recovered.read("ur0:tai/config.txt"),BASE)
+        self.assertFalse(os.path.exists(recovered.path("ur0:tai/config.txt.swap.bak")))
+
+    def test_load_replaces_invalid_config_from_swap(self):
+        v=self.boot(BASE)
+        v.lua.execute('files.rename("ur0:tai/config.txt","config.txt.swap.bak")')
+        v.write("ur0:tai/config.txt","not a taiHEN section\n")
+        recovered=Vita(APP,v.fs)
+        recovered.run("scripts/tai.lua")
+        recovered.lua.execute("tai.load()")
+        self.assertEqual(recovered.read("ur0:tai/config.txt"),BASE)
+        self.assertTrue(os.path.exists(recovered.path("ur0:tai/config.txt.broken")))
+
     def test_untouched(self):
         c="# mio *main commento\n*KERNEL\n\nur0:tai/a.skprx\n\n\n#ur0:tai/off.skprx\n*!AKRK00005\n\n*PCSB00245\n\nur0:tai/GR544P.suprx\n*EMPTY0001\n*main\nur0:tai/henkaku.suprx\n"
         v=self.boot(c); self.assertEqual(self.do(''),c)
