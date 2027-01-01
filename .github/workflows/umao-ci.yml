@@ -72,7 +72,7 @@ jobs:
               git clone --no-checkout https://github.com/vitasdk/vita-headers.git /tmp/vita-headers
               git -C /tmp/vita-headers fetch --depth 1 origin 727e7aaf4ae9521e731fbdae89710dc454d0b2b8
               git -C /tmp/vita-headers checkout --detach 727e7aaf4ae9521e731fbdae89710dc454d0b2b8
-              VITA2D=/tmp/libvita2d sh build.sh
+              VITA2D=/tmp/libvita2d VITA_HEADERS=/tmp/vita-headers/include sh build.sh
               sh engine/build.sh
 
               mkdir -p /tmp/umao-disk/app/PCSB01075/Media /tmp/umao-disk/app/PCSB01075/sce_sys /tmp/umao-disk/patch/PCSB01075
