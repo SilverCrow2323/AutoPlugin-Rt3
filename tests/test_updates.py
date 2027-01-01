@@ -54,5 +54,5 @@ class Installers(unittest.TestCase):
         wrong = Web({'zz_1.0.vpk': vpk('ZZZZ00001')}, {'zz_1.2.vpk': vpk('OTHER00001')})
         s.assertEqual(U.apps_new(row, wrong), (row, []))
         unreadable = Web({'zz_1.0.vpk': vpk('ZZZZ00001')}, {'zz_1.2.vpk': b'not a VPK'})
-        self.assertEqual(U.apps_new(row, unreadable), (row, []))
+        s.assertEqual(U.apps_new(row, unreadable), (row, []))
 if __name__ == '__main__': unittest.main()
