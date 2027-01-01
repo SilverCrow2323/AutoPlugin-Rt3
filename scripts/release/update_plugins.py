@@ -151,6 +151,8 @@ def apps_new(text, get=get):
         except Exception as e:
             print(repo[1], type(e).__name__, e)
             continue
+        if new.pre or new.tag == m[2] or numbers(new.tag) <= numbers(m[2]):
+            continue
         name = new.same_as(m[3])
         if not name:  # a renamed asset is accepted only when it is the only VPK
             packs = [n for n in new.files if n.lower().endswith(".vpk")]
@@ -167,8 +169,6 @@ def apps_new(text, get=get):
         # unless both IDs are present and the package's param.sfo agrees.
         if not ours or not theirs or theirs != ours[1]:
             print(repo[1], name, "Title ID mismatch or unreadable:", theirs, "expected", ours[1] if ours else "missing")
-            continue
-        if new.pre or not name or new.tag == m[2] or numbers(new.tag) <= numbers(m[2]):
             continue
         other = row.replace(f"/releases/download/{m[2]}/{m[3]}", f"/releases/download/{new.tag}/{name}")
         other = other.replace(f'latest = "{m[3]}"', f'latest = "{name}"')
