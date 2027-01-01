@@ -96,10 +96,11 @@ local function same_file_bytes(src,dst)
 end
 local function same_tree(src,dst)
 	if not files.exists(src) or not files.exists(dst) then return false end
-	local sd,dd = files.listdirs(src),files.listdirs(dst)
+	local src_dir,dst_dir = files.exists(src.."/"),files.exists(dst.."/")
+	if src_dir != dst_dir then return false end
 	-- A loose PSP image is a file, not a directory; verify it as a file.
-	if sd == nil and dd == nil then return same_file_bytes(src,dst) end
-	if not sd or not dd then return false end
+	if not src_dir then return same_file_bytes(src,dst) end
+	local sd,dd = files.listdirs(src) or {},files.listdirs(dst) or {}
 	local sf,df = files.listfiles(src) or {},files.listfiles(dst) or {}
 	if #sd != #dd or #sf != #df then return false end
 	local by_dir,by_file = {},{}
