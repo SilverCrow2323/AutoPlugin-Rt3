@@ -1211,7 +1211,7 @@ class Updates(Base):
         v=self.app(); v.run('git/release.lua'); n=v.g.release_newer
         for a,b in (('v3.0.0-beta.10','3.0.0-beta.9'),('3.0.0','v3.0.0-beta.10'),('v1.10','1.9.9'),('v2','v1.9'),('v3.0.2-beta.1','3.0.0')): self.assertTrue(n(a,b),a); self.assertFalse(n(b,a),a)
         self.assertFalse(n('v1.0','1.0.0'))
-        yml=open(ROOT+'/.github/workflows/release-vita.yml').read(); self.assertEqual(re.search(r'VERSION: (\S+)',yml)[1],v.g.APP_RELEASE)
+        shared=open(ROOT+'/AUTOPLUG2/git/shared.lua').read(); release=re.search(r'^APP_RELEASE = "([^"]+)"',shared,re.M); yml=open(ROOT+'/.github/workflows/release-vita.yml').read(); self.assertIsNotNone(release); self.assertEqual(release[1],v.g.APP_RELEASE); self.assertIn('APP_RELEASE',yml); self.assertIn('VERSION=$VERSION',yml)
     def test_the_app_replaces_itself(self):
         v=self.ready(); self.go(v,'update_self_now()'); app='ux0:app/RTAP00001/'; self.assertEqual(v.g.RESTART,1,v.msgs)
         self.assertIn('"9.0.2"',v.read(app+'git/shared.lua')); self.assertEqual(os.path.getsize(v.path(app+'eboot.bin')),os.path.getsize(ROOT+'/AUTOPLUG2/eboot.bin')); self.assertFalse(v.exists_(app+'resources/plugins/engram.suprx') if hasattr(v,'exists_') else os.path.exists(v.path(app+'resources/plugins/engram.suprx')))
