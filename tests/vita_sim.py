@@ -95,7 +95,7 @@ class Vita:
         io.lines=PY.lines
         io.open=function(p,m) m=m or "r"
           if m:find("r") then local t=PY.rd(p); if not t then return nil end; return {read=function() return t end,close=function() end} end
-          local b={}; return {write=function(_,d) b[#b+1]=d return true end,flush=function() end,close=function() PY.wr(p,table.concat(b),m) end} end
+          local b={}; return {write=function(_,d) b[#b+1]=d return true end,flush=function() return true end,close=function() PY.wr(p,table.concat(b),m); return true end} end
         dofile=PY.dofile
         LANGUAGE=setmetatable({},{__index=function(_,k) return k end})
         MODEL="Vita Fat"; FW="3.65"
