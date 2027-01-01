@@ -97,10 +97,14 @@ jobs:
             suite: "test_app.Every test_app.Standard test_app.Rules test_app.Screens test_app.Boot test_app.Check test_app.Online"
           - group: catalogues and interface
             suite: "test_app.Catalogue test_app.Groups test_app.Folders test_app.Sure test_app.Back test_app.QuickButtons test_app.Themes test_app.Choices test_app.Heads test_app.Lumi test_app.New"
-          - group: manager, toolkit and updates
-            suite: "test_app.Manager test_app.Look test_app.Updates test_app.Report test_app.BootMenu"
+          - group: installed-title manager
+            suite: "test_app.Manager"
+          - group: toolkit and interface regression
+            suite: "test_app.Look"
+          - group: updates and system tools
+            suite: "test_app.Updates test_app.Report test_app.BootMenu test_app.Package"
           - group: storage and integrations
-            suite: "test_app.Windows test_app.Storage test_app.Adrenaline test_app.Signs test_app.OneLook test_app.SharedPluginPaths test_app.Package"
+            suite: "test_app.Windows test_app.Storage test_app.Adrenaline test_app.Signs test_app.OneLook test_app.SharedPluginPaths"
     steps:
       - name: Check out source
         uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
