@@ -110,13 +110,28 @@ local function same_tree(src,dst)
 	for i=1,#sf do if not by_file[sf[i].name] or not same_file_bytes(src..sf[i].name,dst..sf[i].name) then return false end end
 	return true
 end
--- Copies a folder into another one and verifies the complete tree, not just its total size.
+-- Copy a complete tree explicitly. Vita's files.copy return value is not
+-- consistent across file types, so the final byte-for-byte tree check is authoritative.
+local function copy_tree(src,dst)
+	if not files.exists(src) then return false end
+	if not files.exists(dst) then files.mkdir(dst) end
+	if files.exists(src.."/") then
+		for _,d in ipairs(files.listdirs(src) or {}) do
+			if not copy_tree(src.."/"..d.name,dst.."/"..d.name) then return false end
+		end
+		for _,f in ipairs(files.listfiles(src) or {}) do files.copy(src.."/"..f.name,dst) end
+	else
+		local parent = dst:match("^(.*)/[^/]+$")
+		if parent then files.mkdir(parent) end
+		files.copy(src,dst)
+	end
+	return same_tree(src,dst)
+end
 local function copy_checked(src, dir)
 	files.mkdir(dir)
 	local dst = dir..files.nopath(src)
-	files.copy(src, dir)
 	am_forget(dst)
-	return files.exists(dst) and same_tree(src,dst)
+	return copy_tree(src,dst) and same_tree(src,dst)
 end
 
 function ui.choose(title, options)
