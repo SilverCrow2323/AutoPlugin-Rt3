@@ -6,7 +6,7 @@
 
 ## How to use it
 
-1. Install `UMAO.vpk` with VitaShell. Unsafe homebrew must be on in HENkaku Settings.
+1. Download the latest `UMAO.vpk` from [GitHub Releases](https://github.com/SilverCrow2323/AutoPlugin-Rt3/releases/latest) and install it with VitaShell. Unsafe homebrew must be on in HENkaku Settings.
 2. Open UMAO!: everything on `uma0:` is there. **X** starts it.
 3. A Vita game or a homebrew needs a bubble: the app makes it, a few MB on `ux0:`. The game stays on `uma0:`.
 4. The first time it asks to turn its plugin on. When a game has started, **START** > *Install the plugin for good*: the bubbles then work after a restart too.
@@ -30,7 +30,7 @@ START has the font, the size of the text and the language, English or Italian.
 
 ## How it works
 
-`plugin/` has the kernel plugin. When a game with a bubble of UMAO! starts, it gets a read-only drive made of its folder on `uma0:` (`plugin/drive.c`). It is made only then: the start of the console is not touched. `VITASDK=... VITA2D=... VITA_HEADERS=... sh build.sh` builds it. `VITA_HEADERS` is optional and should point to a current `vita-headers/include` directory when the SDK's bundled kernel headers do not yet expose the VFS argument types used by the bridge. The build fails immediately if the bridge compile or packaging step fails. It copies the resulting `umabridge.skprx` into `AUTOPLUG2/resources/plugins/`, and synchronizes the generated package to `UMAO.vpk`. This keeps the standalone VPK and AutoPlugin Rt:3 on the same bridge build and prevents the tracked release package from silently lagging behind the source.
+`plugin/` has the kernel plugin. When a game with a bubble of UMAO! starts, it gets a read-only drive made of its folder on `uma0:` (`plugin/drive.c`). It is made only then: the start of the console is not touched. `VITASDK=... VITA2D=... VITA_HEADERS=... sh build.sh` builds it. `VITA_HEADERS` is optional and should point to a current `vita-headers/include` directory when the SDK's bundled kernel headers do not yet expose the VFS argument types used by the bridge. The build fails immediately if the bridge compile or packaging step fails. With the default `SYNC_RESOURCES=1`, it copies the resulting `umabridge.skprx` into `AUTOPLUG2/resources/plugins/`. The standalone package is produced at `out/UMAO.vpk`; CI publishes that exact tested artifact as a GitHub Release asset instead of storing a generated VPK in the source tree. Set `SYNC_RESOURCES=0` in CI to keep the build read-only and compare generated binaries against the tracked AutoPlugin resources.
 
 `engine/` is the same program without its pages: a module that AutoPlugin Rt:3 loads for its *UMA0! Toolset*, in Games. It is asked through files and built with `engine/build.sh`. Since 3.7.0 AutoPlugin does everything this app does, so the app is for those who want it on its own.
 
