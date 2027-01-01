@@ -207,6 +207,9 @@ end
 -- time AutoPlugin Rt:3 opens, after the player has returned from the game.
 function saves_auto_backup()
 	local made,failed,seen = 0,0,{}
+	-- A power loss can leave an unpublished staging tree. It is never a valid
+	-- snapshot, so reclaim only this private temporary directory on next start.
+	if files.exists(SAVE_ROOT..".pending/") then files.delete(SAVE_ROOT..".pending/") end
 	local tracked = {}
 	-- New UMAO! versions register both link bubbles and full ux0 installs.
 	for _,f in ipairs(save_files("ux0:data/AUTOPLUGRT/umao-saves/")) do
