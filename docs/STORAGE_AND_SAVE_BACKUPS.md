@@ -15,7 +15,7 @@ Loose titles and PSP files can be copied where supported, but are not offered th
 
 ## Automatic backups for UMAO! bubbles
 
-AutoPlugin Rt:3 checks for UMAO!-marked Vita bubbles at startup. When it finds a matching save folder under `ux0:user/00/savedata/`, it creates a snapshot in the same store used by the existing Save Manager:
+UMAO! registers each Vita title it creates (link bubble or full ux0 install) in `ux0:data/AUTOPLUGRT/umao-saves/`. AutoPlugin Rt:3 reads that registry at startup, resolves custom `INSTALL_DIR_SAVEDATA` values from the title SFO when available, and snapshots matching folders under `ux0:user/00/savedata/` in the same store used by the existing Save Manager:
 
 ```
 ux0:data/AUTOPLUGRT/saves/<TITLE_ID>/<YYYYMMDD-HHMMSS>/<TITLE_ID>/
@@ -25,4 +25,4 @@ A snapshot is created only when the save differs from the newest snapshot. Exist
 
 The automatic check runs when AutoPlugin Rt:3 is opened again after a play session; it does not run as a background daemon while the game is playing. Manual backup and restore remain available from **Console → Save backups**.
 
-The current automatic UMAO integration covers Vita/homebrew save folders in `ux0:user/00/savedata/`. PSP/PS1 Adrenaline saves use a different directory and are not yet included in this automatic pass.
+The current automatic UMAO integration covers Vita/homebrew save folders in `ux0:user/00/savedata/`, including full installs registered by UMAO!. PSP/PS1 Adrenaline saves use a different directory and are not yet included in this automatic pass.
