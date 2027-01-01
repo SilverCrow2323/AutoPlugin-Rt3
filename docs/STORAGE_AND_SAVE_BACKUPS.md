@@ -25,4 +25,9 @@ A snapshot is created only when the save differs from the newest snapshot. Exist
 
 The automatic check runs when AutoPlugin Rt:3 is opened again after a play session; it does not run as a background daemon while the game is playing. Manual backup and restore remain available from **Console → Save backups**.
 
-The current automatic UMAO integration covers Vita/homebrew save folders in `ux0:user/00/savedata/`, including full installs registered by UMAO!. PSP/PS1 Adrenaline saves use a different directory and are not yet included in this automatic pass.
+The automatic pass covers:
+- Vita/homebrew saves in `ux0:user/00/savedata/`, including full installs registered by UMAO! and custom `INSTALL_DIR_SAVEDATA` values.
+- PSP saves in Adrenaline's `<memory>:/pspemu/PSP/SAVEDATA/`. It finds folders whose names begin with the registered PSP title ID, including games that use more than one save folder.
+- PS1 Adrenaline memory cards in `<memory>:/pspemu/PSP/SAVEDATA/<DISC_ID>/` (for example `SCEVMC0.VMP`).
+
+For Adrenaline, the scan checks `ux0:`, `uma0:`, `ur0:`, `imc0:` and `xmc0:`, because its Memory Stick location is configurable. Backups appear under `saves/PSP-<TITLE_ID>/` and `saves/PS1-<DISC_ID>/`. These Adrenaline snapshots can be copied back manually from the backup folder; the Save Manager does not yet provide a dedicated in-app restore action for them. PSP save states in `SAVESTATE` are not included; this backs up game save data and PS1 virtual memory cards.
