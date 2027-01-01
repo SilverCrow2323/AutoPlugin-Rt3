@@ -3,6 +3,10 @@
 #ifndef _GNU_SOURCE
 #define _GNU_SOURCE
 #endif
+/* Do not pull Vita's kernel libc prototypes into a host libc test build. */
+#ifndef _PSP2KERN_KERNEL_SYSCLIB_H_
+#define _PSP2KERN_KERNEL_SYSCLIB_H_
+#endif
 #pragma once
 
 #include <psp2kern/types.h>
