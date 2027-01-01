@@ -207,28 +207,38 @@ end
 -- time AutoPlugin Rt:3 opens, after the player has returned from the game.
 function saves_auto_backup()
 	local made,failed,seen = 0,0,{}
-	-- The SFO may point to a custom INSTALL_DIR_SAVEDATA instead of the title ID.
+	local tracked = {}
+	-- New UMAO! versions register both link bubbles and full ux0 installs.
+	for _,f in ipairs(save_files("ux0:data/AUTOPLUGRT/umao-saves/")) do
+		local id = f.name:match("^([%w_%-]+)%.txt$")
+		if id then tracked[id:upper()] = true end
+	end
+	-- Backward compatibility for link bubbles created before the registry existed.
 	local apps = files.exists("ux0:app/") and files.listdirs("ux0:app/") or {}
 	for _,app in ipairs(apps) do
 		local id = app.name:upper()
-		if files.exists("ux0:app/"..id.."/umadiver.txt") then
-			local save_id = id
-			local ok,info = pcall(game.info,"ux0:app/"..id.."/sce_sys/param.sfo")
+		if files.exists("ux0:app/"..id.."/umadiver.txt") then tracked[id] = true end
+	end
+	for id in pairs(tracked) do
+		local save_id = id
+		local sfo = "ux0:app/"..id.."/sce_sys/param.sfo"
+		if files.exists(sfo) then
+			local ok,info = pcall(game.info,sfo)
 			if ok and type(info) == "table" and info.INSTALL_DIR_SAVEDATA and info.INSTALL_DIR_SAVEDATA != "" then
 				save_id = tostring(info.INSTALL_DIR_SAVEDATA):upper()
 			end
-			if not seen[save_id] and files.exists(SAVE_SOURCE..save_id.."/") then
-				seen[save_id] = true
-				local good,why = save_backup_one(save_id)
-				if not good then failed = failed + 1 elseif why == "created" then made = made + 1 end
-			end
+		end
+		if not seen[save_id] and files.exists(SAVE_SOURCE..save_id.."/") then
+			seen[save_id] = true
+			local good,why = save_backup_one(save_id)
+			if not good then failed = failed + 1 elseif why == "created" then made = made + 1 end
 		end
 	end
 	if failed > 0 then
 		local p = SAVE_ROOT.."backup.log"
 		files.mkdir(SAVE_ROOT)
 		local fp = io.open(p,"ab")
-		if fp then fp:write(os.date("%Y-%m-%d %H:%M:%S ").."automatic save backup: "..failed.." failed\n"); fp:close() end
+		if fp then fp:write(save_stamp().." automatic save backup: "..failed.." failed\n"); fp:close() end
 	end
 	return made,failed
 end
