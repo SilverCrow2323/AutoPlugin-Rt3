@@ -11,9 +11,6 @@ on:
       - umao/UMAO.vpk
   workflow_dispatch:
 
-permissions:
-  contents: write
-
 jobs:
   release:
     runs-on: ubuntu-latest
