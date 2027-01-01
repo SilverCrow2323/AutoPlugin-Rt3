@@ -45,7 +45,7 @@ bash tests/run-portable.sh
 
 This compiles and runs the path/name/share tests, the kernel-hook tests against the local Vita API mocks and the standalone app's host-side integration tests. No Vita hardware or VitaSDK is required for this suite. The deeper VFS/virtual-drive stress test in `tests/drive/t.c` uses VitaSDK headers and should be run separately in a VitaSDK-equipped development environment.
 
-The AutoPlugin Rt:3 UMA0! Toolset integration tests are in `../tests/test_uma0.py`; they are also run by the dedicated GitHub Actions workflow when UMAO or its integration changes. These host tests do not replace testing on physical Vita hardware.
+The AutoPlugin Rt:3 UMA0! Toolset integration tests are in `../tests/test_uma0.py`; they are also run by the dedicated GitHub Actions workflow when UMAO or its integration changes. That workflow additionally builds the Vita VPK and AutoPlugin engine with a pinned VitaSDK image, runs the VFS/virtual-drive stress test in `tests/drive/t.c`, and checks that the bridge and engine binaries packaged for the two entry points match. These automated tests do not replace testing on physical Vita hardware.
 
 Thanks to shoui520 (app0stream: redirecting the mount, and what PFS needs from the drive below it), TheFloW (VitaShell), LMAN (AdrBubbleBooter), xerpi (vita2d), Sean Barrett (stb). Fonts Rubik, Exo 2 and JetBrains Mono, OFL 1.1. libvita2d's MIT notice is bundled in the VPK. GPL-3.0. Written with the help of AI.
 
