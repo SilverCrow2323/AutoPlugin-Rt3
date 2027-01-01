@@ -798,9 +798,9 @@ class Look(Base):
         root=v.path('ux0:data/AUTOPLUGRT/saves/ADRENALINE')
         stamp=os.listdir(root)[0]
         snapshot=os.path.join(root,stamp,'ADRENALINE')
-        self.assertEqual(open(os.path.join(snapshot,'uma0_pspemu_ULUS10567DATA00','DATA.BIN')).read(),'psp save')
-        self.assertEqual(open(os.path.join(snapshot,'ux0_pspemu_SLUS01040','SCEVMC0.VMP')).read(),'ps1 memory card')
-        self.assertEqual(open(os.path.join(snapshot,'uma0_root_OTHERGAME','DATA.BIN')).read(),'root memory stick')
+        self.assertEqual(open(os.path.join(snapshot,'uma0_pspemu_SAVEDATA','ULUS10567DATA00','DATA.BIN')).read(),'psp save')
+        self.assertEqual(open(os.path.join(snapshot,'ux0_pspemu_SAVEDATA','SLUS01040','SCEVMC0.VMP')).read(),'ps1 memory card')
+        self.assertEqual(open(os.path.join(snapshot,'uma0_root_SAVEDATA','OTHERGAME','DATA.BIN')).read(),'root memory stick')
         v.write('ur0:data/rtlivearea/log.txt','one\ntwo\n'); v.play('logs_menu()',['','accept','cancel','cancel'])
         r=v.lua.eval('memory_test("ux0:",function() end)'); self.assertEqual(r.bad,0); self.assertGreater(r.write,0); self.assertFalse(v.lua.eval('files.exists("ux0:data/AUTOPLUGRT/speed.tmp")'))
         for f in ('console_menu()','speed_menu()','apps_menu()','psp_home()','config_menu()'): v.play(f,['','down','down','cancel'])
