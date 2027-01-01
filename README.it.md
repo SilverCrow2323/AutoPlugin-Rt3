@@ -23,7 +23,7 @@ Questo non è un elenco di funzioni: è un manuale. Sette sezioni, una per la ho
 <p align="center"><img src="docs/images/intro.gif" alt="L'animazione di avvio" width="480"></p>
 
 > [!WARNING]
-> Provato su **PS Vita 1000 (OLED), firmware 3.65 Ensō**, con SD2Vita. Altri modelli e firmware non sono confermati. Prima di iniziare copia sul PC `ur0:tai/config.txt`, e `boot_config.txt` se c'è.
+> La base hardware documentata è una **PS Vita 1000 (OLED), firmware 3.65 Ensō**, con SD2Vita. Il ramo di manutenzione attuale ha superato le build automatiche host e VitaSDK, ma queste ultime modifiche **non sono ancora state riverificate su una console fisica**. Altri modelli e firmware non sono confermati. Prima di iniziare copia sul PC `ur0:tai/config.txt`, e `boot_config.txt` se c'è.
 
 > [!NOTE]
 > Il manuale segue la versione **3.7.0**.
