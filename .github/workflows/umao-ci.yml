@@ -83,8 +83,7 @@ jobs:
               COUNT=$(find /tmp/umao-disk/app/PCSB01075 -mindepth 1 | wc -l)
               gcc -std=gnu11 -O2 -pthread -D__VITA_KERNEL__ \
                 -Itests/drive -I/tmp/vita-headers/include -I"$VITASDK/arm-vita-eabi/include" -Iplugin \
-                -include /tmp/vita-headers/include/psp2kern/vfs.h \
-                -include /tmp/vita-headers/include/psp2kern/kernel/iofilemgr.h \
+                -include tests/drive/iofilemgr_mock.h \
                 tests/drive/t.c plugin/names.c -o out/test_drive
               out/test_drive /tmp/umao-disk "$COUNT"
             '
