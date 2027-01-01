@@ -72,7 +72,7 @@ jobs:
               dd if=/dev/zero of=/tmp/umao-disk/app/PCSB01075/Media/日本.dat bs=777777 count=1 status=none
               printf "patch" > /tmp/umao-disk/patch/PCSB01075/eboot.bin
               COUNT=$(find /tmp/umao-disk/app/PCSB01075 -mindepth 1 | wc -l)
-              gcc -std=gnu11 -O2 -pthread \
+              gcc -std=gnu11 -O2 -pthread -D__VITA_KERNEL__ \
                 -I"$VITASDK/arm-vita-eabi/include" -Itests/drive -Itests/kernel -Iplugin \
                 tests/drive/t.c plugin/names.c -o out/test_drive
               out/test_drive /tmp/umao-disk "$COUNT"
