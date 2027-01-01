@@ -43,7 +43,7 @@ python3 -m pip install pillow
 bash tests/run-portable.sh
 ```
 
-This compiles and runs the path/name/share tests, the kernel-hook tests against the local Vita API mocks, the virtual-drive tests and the standalone app's host-side integration tests. No Vita hardware or VitaSDK is required for this suite.
+This compiles and runs the path/name/share tests, the kernel-hook tests against the local Vita API mocks and the standalone app's host-side integration tests. No Vita hardware or VitaSDK is required for this suite. The deeper VFS/virtual-drive stress test in `tests/drive/t.c` uses VitaSDK headers and should be run separately in a VitaSDK-equipped development environment.
 
 The AutoPlugin Rt:3 UMA0! Toolset integration tests are in `../tests/test_uma0.py`; they are also run by the dedicated GitHub Actions workflow when UMAO or its integration changes. These host tests do not replace testing on physical Vita hardware.
 
