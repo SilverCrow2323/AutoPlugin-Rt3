@@ -503,3 +503,4 @@ Original app by **TheHeroGAC**, **gdljjrod** and **DevDavisNunez** (ONElua Team)
 Licensing: see [the provenance and licensing audit](docs/LICENSING.md). The repository contains separately licensed components; no blanket licence is asserted for inherited AutoPlugin2 material while its provenance remains unresolved. Third-party plugins and apps retain their own terms.
 
 <p align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/logo/spdw-factory-autoplugin-dark.png"><img src="docs/logo/spdw-factory-autoplugin-light.png" alt="SPDW Factory" width="260"></picture></p>
+Storage transfers, verified copies and automatic UMAO! save snapshots are documented in [Storage and save backups](docs/STORAGE_AND_SAVE_BACKUPS.md).
