@@ -256,16 +256,16 @@ local function save_backup_group(key,sources)
 	return true,"created"
 end
 
-local function adrenaline_save_sources(kind,id)
-	local sources, wanted = {}, tostring(id or ""):upper():gsub("%-","")
-	if wanted == "" then return sources end
+local function adrenaline_save_sources()
+	local sources = {}
+	-- Adrenaline can be configured to use any of these partitions. Snapshot
+	-- every SAVEDATA folder once an UMAO PSP/PS1 bubble has been registered:
+	-- PSP games may use custom folder names, and PS1 uses DISC_ID folders.
 	for _,mem in ipairs({"ux0:","uma0:","ur0:","imc0:","xmc0:"}) do
 		local base = mem.."pspemu/PSP/SAVEDATA/"
 		if files.exists(base) then
 			for _,d in ipairs(save_dirs(base)) do
-				local name = d.name:upper():gsub("%-","")
-				local match = kind == "psp" and name:sub(1,#wanted) == wanted or kind == "ps1" and name == wanted
-				if match then sources[#sources+1] = {name=mem:sub(1,-2).."_"..d.name,path=base..d.name.."/"} end
+				sources[#sources+1] = {name=mem:sub(1,-2).."_"..d.name,path=base..d.name.."/"}
 			end
 		end
 	end
@@ -317,14 +317,11 @@ function saves_auto_backup()
 			if not good then failed = failed + 1 elseif why == "created" then made = made + 1 end
 		end
 	end
-	for kind,ids in pairs(emulated) do
-		for id in pairs(ids) do
-			local key = kind:upper().."-"..id
-			local sources = adrenaline_save_sources(kind,id)
-			if #sources > 0 then
-				local good,why = save_backup_group(key,sources)
-				if not good then failed = failed + 1 elseif why == "created" then made = made + 1 end
-			end
+	if next(emulated.psp) or next(emulated.ps1) then
+		local sources = adrenaline_save_sources()
+		if #sources > 0 then
+			local good,why = save_backup_group("ADRENALINE",sources)
+			if not good then failed = failed + 1 elseif why == "created" then made = made + 1 end
 		end
 	end
 	if failed > 0 then
