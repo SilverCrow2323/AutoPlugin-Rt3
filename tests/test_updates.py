@@ -52,7 +52,7 @@ class Installers(unittest.TestCase):
         r2 = '{ name = "YY", id = "ZZZZ00001", repo = "a/zz", latest = "old-yy.vpk", url = "https://github.com/a/zz/releases/download/v1.0/old-yy.vpk", },'; t, d = U.apps_new(r2, Web({}, {'yy-new.vpk': vpk('ZZZZ00001'), 'yy.zip': b''})); s.assertIn('latest = "yy-new.vpk"', t); s.assertIn('/v1.2/yy-new.vpk', t); s.assertEqual(U.apps_new(r2, Web({}, {'a.vpk': b'', 'b.vpk': b''}))[1], [])
         s.assertEqual(U.apps_new(row, Web({'zz_1.0.vpk': b'a'}, {'other.zip': b'b'})), (row, []))
         wrong = Web({'zz_1.0.vpk': vpk('ZZZZ00001')}, {'zz_1.2.vpk': vpk('OTHER00001')})
-        self.assertEqual(U.apps_new(row, wrong), (row, []))
+        s.assertEqual(U.apps_new(row, wrong), (row, []))
         unreadable = Web({'zz_1.0.vpk': vpk('ZZZZ00001')}, {'zz_1.2.vpk': b'not a VPK'})
         self.assertEqual(U.apps_new(row, unreadable), (row, []))
 if __name__ == '__main__': unittest.main()
