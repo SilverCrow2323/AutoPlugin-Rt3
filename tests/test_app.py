@@ -1341,7 +1341,7 @@ class Updates(Base):
         def out(t):
             import io,zipfile
             b=io.BytesIO()
-            with zipfile.ZipFile(b,'w',zipfile.ZIP_DEFLATED) as z: z.writestr('eboot.bin',b'vita app')
+            with zipfile.ZipFile(b,'w',zipfile.ZIP_STORED) as z: z.writestr('eboot.bin',bytes(range(256))*8)
             payload=b.getvalue()
             v.answers={'https://api.github.com/repos/xyzz/vita-moonlight/releases/latest':self.releases((t,[('moonlight.vpk',len(payload),url%t)])).strip(b'[]'),url%t:payload,self.API:self.releases(('v3.0.0-beta.9',[]))}
         v.lua.execute('GAMES_={{id="XYZZ00002",title="Moonlight"},{id="PSPEMUCFW",title="Adrenaline"},{id="VITASHELL",title="VitaShell"}} wlan={isconnected=function() return true end}'); out('v1'); v.http=[]
