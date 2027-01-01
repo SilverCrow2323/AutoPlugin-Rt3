@@ -609,9 +609,8 @@ class Manager(Base):
         v=self.vita(); a=self.item(v,'VITASHELL')
         source=v.path('ux0:app/VITASHELL/eboot.bin')
         original=open(source,'rb').read()
-        copied,target_path=v.g.am_copy(a,'uma0:')
-        self.assertTrue(copied)
-        self.assertEqual(target_path,'uma0:app/VITASHELL')
+        self.assertTrue(v.g.am_copy(a,'uma0:'))
+        target_path='uma0:app/VITASHELL'
         target=v.path('uma0:app/VITASHELL/eboot.bin')
         self.assertTrue(os.path.isfile(target))
         self.assertEqual(open(target,'rb').read(),original)
@@ -753,7 +752,7 @@ class Look(Base):
         v.msgs.clear(); v.write(W,'plugin INSTALLP_DESC_KUBRIDGE\n'); g.deploy_start(); self.assertEqual(len(v.msgs),1); v.msgs.clear(); v.lua.execute('wlan.isconnected=function() return false end'); n=len(v.http); v.write(W,'app VITASHELL\n'); v.lua.execute('local e=game.exists game.exists=function(i) return i~="VITASHELL" and e(i) end'); g.deploy_start(); self.assertEqual(len(v.msgs),1); self.assertEqual(len(v.http),n)
     def test_toolkit(self):
         S='ux0:user/00/savedata/PCSB00245/'; v=self.app(BASE); g=v.g; v.write(S+'data.bin','x'*300); v.write('ux0:data/AUTOPLUGRT/saves/PCSE09999/20260101-101010/PCSE09999/a.bin','y')
-        v.play('saves_menu()',['','accept','cancel','cancel']); d=v.path('ux0:data/AUTOPLUGRT/saves/PCSB00245'); self.assertTrue(os.path.isdir(d)); k=os.listdir(d); self.assertEqual(len(k),1); self.assertTrue(os.path.exists(f'{d}/{k[0]}/PCSB00245/data.bin'))
+        v.play('saves_menu()',['','down','accept','accept','cancel','cancel']); d=v.path('ux0:data/AUTOPLUGRT/saves/PCSB00245'); self.assertTrue(os.path.isdir(d)); k=os.listdir(d); self.assertEqual(len(k),1); self.assertTrue(os.path.exists(f'{d}/{k[0]}/PCSB00245/data.bin'))
     def test_umao_save_backup_is_automatic_and_incremental(self):
         v=self.app(BASE)
         src='ux0:user/00/savedata/PCSB00245/'
@@ -777,6 +776,7 @@ class Look(Base):
         src='ux0:user/00/savedata/CUSTOM01/'
         v.write(src+'data.bin','full install save')
         v.write('ux0:data/AUTOPLUGRT/umao-saves/PCSB00245.txt','PCSB00245')
+        v.write('ux0:app/PCSB00245/sce_sys/param.sfo','sfo')
         v.lua.execute('game.info=function(p) return {INSTALL_DIR_SAVEDATA="CUSTOM01"} end')
         made,failed=v.g.saves_auto_backup()
         self.assertEqual((made,failed),(1,0))
@@ -1338,7 +1338,12 @@ class Updates(Base):
             v.run('scripts/update.lua'); self.go(v,'update_poll()'); self.assertEqual(v.g.RESTART,int(on))
     def test_apps(self):
         v=self.app(); v.run('scripts/update.lua'); a=next(x for x in v.g.apps.values() if x.id=='XYZZ00002'); url='https://github.com/xyzz/vita-moonlight/releases/download/%s/moonlight.vpk'
-        def out(t): v.answers={'https://api.github.com/repos/xyzz/vita-moonlight/releases/latest':self.releases((t,[('moonlight.vpk',1204,url%t)])).strip(b'[]'),url%t:b'PK\3\4'+b'x'*1196+b'PK\5\6',self.API:self.releases(('v3.0.0-beta.9',[]))}
+        def out(t):
+            import io,zipfile
+            b=io.BytesIO()
+            with zipfile.ZipFile(b,'w',zipfile.ZIP_DEFLATED) as z: z.writestr('eboot.bin',b'vita app')
+            payload=b.getvalue()
+            v.answers={'https://api.github.com/repos/xyzz/vita-moonlight/releases/latest':self.releases((t,[('moonlight.vpk',len(payload),url%t)])).strip(b'[]'),url%t:payload,self.API:self.releases(('v3.0.0-beta.9',[]))}
         v.lua.execute('GAMES_={{id="XYZZ00002",title="Moonlight"},{id="PSPEMUCFW",title="Adrenaline"},{id="VITASHELL",title="VitaShell"}} wlan={isconnected=function() return true end}'); out('v1'); v.http=[]
         v.answer=0; l,u=v.g.apps_newer(False); self.assertEqual(([],['XYZZ00002']),(list(l.values()),[x.id for x in u.values()])); v.g.update_apps_now(); self.assertEqual(v.g.INI['APPTAG/xyzz_vita_moonlight'],'no')
         v.answer=1; v.g.app_follow(a,'v1'); v.g.release_ask(a.repo,'releases/latest','xyzz_vita_moonlight.json'); self.assertEqual(len(list(v.g.apps_newer(False)[0].values())),0)
