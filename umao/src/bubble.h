@@ -26,4 +26,5 @@ int psp_ready(void);            /* OK, E_LAUNCHER, E_MODULE */
 int psp_launch(const Item *it);
 int psp_bubble(Item *it);
 int64_t tree_size(const char *path);
+void bubble_register_emulated_save_id(const char *kind, const char *id);
 #endif
