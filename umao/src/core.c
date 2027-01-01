@@ -4,6 +4,7 @@
 #include <stdlib.h>
 #include <string.h>
 #include "core.h"
+#include "bubble.h"
 #include "plat.h"
 #include "stb_image.h"
 
@@ -213,7 +214,14 @@ void item_refresh(Item *it) {
   if (it->kind == K_DIR) {
     snprintf(p, sizeof p, "ux0:app/%s", it->id); if (io_stat(p, 0) != 2) return;
     snprintf(p, sizeof p, "ux0:app/%s/" MARKER, it->id); it->bubble = io_stat(p, 0) == 1 ? B_LINK : B_REAL; strcpy(it->bubble_id, it->id);
-  } else { read_bubbles(); for (int i = 0; i < nbub; i++) if (same_path(bub[i].path, it->path)) { it->bubble = B_LINK; strcpy(it->bubble_id, bub[i].id); } }
+  } else {
+    read_bubbles();
+    for (int i = 0; i < nbub; i++) if (same_path(bub[i].path, it->path)) {
+      it->bubble = B_LINK; strcpy(it->bubble_id, bub[i].id);
+      if (it->type == T_PS1) bubble_register_emulated_save_id("ps1", it->id);
+      else if (it->type == T_PSP) bubble_register_emulated_save_id("psp", it->id);
+    }
+  }
 }
 void scan_begin(void) {
   nitems = ntodo = scan_done = 0; read_bubbles();
