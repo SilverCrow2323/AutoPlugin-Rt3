@@ -248,7 +248,14 @@ function vpk_whole(path)
 		and cd_offset and cd_offset + cd_size <= eocd_abs
 		and comment and eocd + 21 + comment == #tail
 	local cd_sig
-	if valid then fp:seek("set",cd_offset); cd_sig = fp:read(4) end
+	if valid then
+		if cd_offset >= start and cd_offset + 4 <= start + #tail then
+			cd_sig = tail:sub(cd_offset - start + 1, cd_offset - start + 4)
+		else
+			fp:seek("set",cd_offset)
+			cd_sig = fp:read(4)
+		end
+	end
 	fp:close()
 	return valid and cd_sig == "PK\1\2"
 end
