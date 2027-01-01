@@ -70,8 +70,8 @@ jobs:
               git -C /tmp/libvita2d fetch --depth 1 origin 7b59ed181ebe54191d7ae786f9f2e78fb7a3ddaa
               git -C /tmp/libvita2d checkout --detach 7b59ed181ebe54191d7ae786f9f2e78fb7a3ddaa
               git clone --no-checkout https://github.com/vitasdk/vita-headers.git /tmp/vita-headers
-              git -C /tmp/vita-headers fetch --depth 1 origin ebc8f4f7ac8313fe4f74ca95724116b224bad184
-              git -C /tmp/vita-headers checkout --detach ebc8f4f7ac8313fe4f74ca95724116b224bad184
+              git -C /tmp/vita-headers fetch --depth 1 origin 727e7aaf4ae9521e731fbdae89710dc454d0b2b8
+              git -C /tmp/vita-headers checkout --detach 727e7aaf4ae9521e731fbdae89710dc454d0b2b8
               VITA2D=/tmp/libvita2d sh build.sh
               sh engine/build.sh
 
