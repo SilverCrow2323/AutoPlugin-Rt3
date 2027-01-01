@@ -492,8 +492,14 @@ local function move_const(from, to)
 	return _G["__GAME_MOVE_"..from:gsub(":",""):upper().."2"..to:gsub(":",""):upper()]
 end
 
+-- An UMAO! link bubble is a small ux0 stub that must stay on ux0.
+-- Moving or copying that stub would not move the real title on uma0.
+local function umao_link(a)
+	return a and a.id and files.exists("ux0:app/"..a.id.."/umadiver.txt")
+end
+
 function am_copy(a,to,quiet)
-	if not a or not to or not to:match("^[%w]+:$") or a.mem == to then return false end
+	if not a or not to or not to:match("^[%w]+:$") or a.mem == to or umao_link(a) then return false end
 	if a.self or a.kind == "psp" then return false end
 	local target = to.."app/"..a.id
 	if files.exists(target) then
@@ -514,6 +520,7 @@ function am_copy(a,to,quiet)
 end
 
 function am_move(a, to, quiet)
+	if umao_link(a) then if not quiet then os.message(T("RT_AM_MOVE_NO",a.mem,to)) end return false end
 	local how = move_const(a.mem, to)
 	if how == nil then if not quiet then os.message(T("RT_AM_MOVE_NO",a.mem,to)) end return false end
 	local total = am_size(a.path)
@@ -538,7 +545,7 @@ function am_move_many(list, to)
 	for i=1, #list do
 		local a = list[i]
 		if a.mem != to then
-			if a.self or a.loose or a.kind == "psp" or plugin_inside(a) or move_const(a.mem,to) == nil then stay[#stay+1] = a.title
+			if a.self or a.loose or a.kind == "psp" or umao_link(a) or plugin_inside(a) or move_const(a.mem,to) == nil then stay[#stay+1] = a.title
 			else go[#go+1] = a need += am_size(a.path) end
 		end
 	end
@@ -675,7 +682,7 @@ local function title_page(a, installed)
 				os.message(ok and T("RT_AM_SAVED_IN",dir) or T("RT_AM_FAILED"))
 			end)
 		end
-		if not a.self and a.kind != "psp" then
+		if not a.self and a.kind != "psp" and not umao_link(a) then
 			add(T("RT_AM_COPY"), T("RT_AM_COPY_DESC"), nil, function ()
 				local mem = pick_memory(a, T("RT_AM_COPY"), a.mem)
 				if not mem then return end
