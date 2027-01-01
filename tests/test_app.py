@@ -605,6 +605,16 @@ class Manager(Base):
         v=self.vita(); self.assertFalse(v.g.am_can_vpk(self.item(v,'PCSB00245'))); self.assertFalse(v.g.am_can_vpk(self.item(v,'RTAP00001'))); a=self.item(v,'VITASHELL'); self.assertTrue(v.g.am_can_vpk(a))
         ok,p=v.g.am_make_vpk(a,'uma0:'); self.assertTrue(ok,p); self.assertEqual(set(zipfile.ZipFile(v.path(p)).namelist()),{'eboot.bin','sce_sys/param.sfo'})
         v.lua.execute('files.makezip=function(z,l) PY.makezip(z,{"ux0:app"}) end' if 0 else 'FREE=10'); self.assertFalse(v.g.am_make_vpk(a,'uma0:')[0])
+    def test_copy_between_ux0_and_uma0_is_verified_and_keeps_source(self):
+        v=self.vita(); a=self.item(v,'VITASHELL')
+        source=v.path('ux0:app/VITASHELL/eboot.bin')
+        original=open(source,'rb').read()
+        self.assertTrue(v.g.am_copy(a,'uma0:'))
+        target=v.path('uma0:app/VITASHELL/eboot.bin')
+        self.assertTrue(os.path.isfile(target))
+        self.assertEqual(open(target,'rb').read(),original)
+        self.assertEqual(open(source,'rb').read(),original)
+        self.assertFalse(v.g.am_copy(a,'uma0:'))
     def test_move_and_uninstall(self):
         v=self.vita(); a=self.item(v,'VITASHELL'); self.assertTrue(v.g.am_move(a,'uma0:')); self.assertTrue(os.path.isfile(v.path('uma0:app/VITASHELL/eboot.bin'))); self.assertFalse(os.path.exists(v.path('ux0:app/VITASHELL')))
         self.assertTrue(v.g.am_uninstall(a,v.g.am_list())); self.assertFalse(os.path.exists(v.path('uma0:app/VITASHELL'))); self.assertFalse(os.path.exists(v.path('ux0:data/VitaShell'))); self.assertTrue(os.path.exists(v.path('ux0:data/OldGame')))
