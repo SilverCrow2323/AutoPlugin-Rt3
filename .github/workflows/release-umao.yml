@@ -30,7 +30,19 @@ jobs:
           test -n "$VPK"
           echo "VPK=$VPK" >> "$GITHUB_ENV"
 
+      - name: Verify the source snapshot matches this build
+        id: verify
+        run: |
+          if cmp "$RUNNER_TEMP/umao/umabridge.skprx" AUTOPLUG2/resources/plugins/umabridge.skprx \
+            && cmp "$RUNNER_TEMP/umao/umao.suprx" AUTOPLUG2/resources/umao.suprx; then
+            echo "ready=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "Generated resources are not yet synced to this commit; the follow-up CI run will publish."
+            echo "ready=false" >> "$GITHUB_OUTPUT"
+          fi
+
       - name: Publish
+        if: steps.verify.outputs.ready == 'true'
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           HEAD_SHA: ${{ github.event.workflow_run.head_sha }}
