@@ -4,7 +4,10 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__))); sys.path.ins
 from vita_ui import App
 U = ROOT + '/umao/'; BIN = os.path.join(tempfile.gettempdir(), 'umao-engine-host')
 def setUpModule():
-    subprocess.run(['gcc', '-std=gnu11', '-O1', '-g', '-w', '-fsanitize=address,undefined', '-DTEST', '-include', U + 'engine/shim.h', '-I' + U + 'src', '-I' + U + 'engine', '-o', BIN] + [U + 'engine/' + f for f in ('engine.c', 'shim.c', 'host.c')] + [U + 'src/' + f for f in ('core.c', 'bubble.c', 'setup.c', 'img.c')] + [U + 'host/plat_host.c', '-lm'], check=True)
+    # the host's own file has the C library of the PC; the engine has its small one. What newer compilers refuse is refused here too
+    strict = ['-Werror=incompatible-pointer-types', '-Werror=implicit-function-declaration', '-Werror=int-conversion', '-Werror=implicit-int']; base = ['gcc', '-std=gnu11', '-O1', '-g', '-w', '-fsanitize=address,undefined', '-I' + U + 'src', '-I' + U + 'engine'] + strict
+    subprocess.run(base + ['-DTEST', '-c', '-o', BIN + '.o', U + 'host/plat_host.c'], check=True)
+    subprocess.run(base + ['-include', U + 'engine/shim.h', '-o', BIN] + [U + 'engine/' + f for f in ('engine.c', 'shim.c', 'host.c')] + [U + 'src/' + f for f in ('core.c', 'bubble.c', 'setup.c', 'img.c')] + [BIN + '.o', '-lm'], check=True)
 KERNEL = '*KERNEL\nur0:tai/storagemgr.skprx\n*main\nur0:tai/henkaku.suprx\n'
 class Toolset(unittest.TestCase):
     def app(s, config=KERNEL, draw=False, lang='ITALIAN', env={}, games=(), uma=True, adrenaline=True, gcd='GCD=ux0\nMCD=uma0\n'):
