@@ -772,6 +772,18 @@ class Look(Base):
         made,failed=v.g.saves_auto_backup()
         self.assertEqual((made,failed),(1,0))
         self.assertEqual(len(os.listdir(root)),2)
+    def test_umao_full_install_registry_is_backed_up(self):
+        v=self.app(BASE)
+        src='ux0:user/00/savedata/CUSTOM01/'
+        v.write(src+'data.bin','full install save')
+        v.write('ux0:data/AUTOPLUGRT/umao-saves/PCSB00245.txt','PCSB00245')
+        v.lua.execute('game.info=function(p) return {INSTALL_DIR_SAVEDATA="CUSTOM01"} end')
+        made,failed=v.g.saves_auto_backup()
+        self.assertEqual((made,failed),(1,0))
+        root=v.path('ux0:data/AUTOPLUGRT/saves/CUSTOM01')
+        snapshots=os.listdir(root)
+        self.assertEqual(len(snapshots),1)
+        self.assertEqual(open(os.path.join(root,snapshots[0],'CUSTOM01','data.bin')).read(),'full install save')
         v.write('ur0:data/rtlivearea/log.txt','one\ntwo\n'); v.play('logs_menu()',['','accept','cancel','cancel'])
         r=v.lua.eval('memory_test("ux0:",function() end)'); self.assertEqual(r.bad,0); self.assertGreater(r.write,0); self.assertFalse(v.lua.eval('files.exists("ux0:data/AUTOPLUGRT/speed.tmp")'))
         for f in ('console_menu()','speed_menu()','apps_menu()','psp_home()','config_menu()'): v.play(f,['','down','down','cancel'])
