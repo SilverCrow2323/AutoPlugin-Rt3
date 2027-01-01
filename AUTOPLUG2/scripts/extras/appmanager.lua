@@ -24,6 +24,11 @@ function am_size(path)
 	return sizes[path]
 end
 local function am_forget(path) sizes[path] = nil end
+local function am_forget_tree(path)
+	for cached in pairs(sizes) do
+		if cached == path or cached:sub(1,#path+1) == path.."/" then sizes[cached] = nil end
+	end
+end
 
 function am_text(bytes) return tostring(files.sizeformat(bytes or 0)) end
 
@@ -130,8 +135,10 @@ end
 local function copy_checked(src, dir)
 	files.mkdir(dir)
 	local dst = dir..files.nopath(src)
-	am_forget(dst)
-	return copy_tree(src,dst) and same_tree(src,dst)
+	am_forget_tree(dst)
+	local ok = copy_tree(src,dst) and same_tree(src,dst)
+	am_forget_tree(dst)
+	return ok
 end
 
 function ui.choose(title, options)
