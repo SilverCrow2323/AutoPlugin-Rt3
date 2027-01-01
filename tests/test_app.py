@@ -617,6 +617,13 @@ class Manager(Base):
         self.assertEqual(open(target,'rb').read(),original)
         self.assertEqual(open(source,'rb').read(),original)
         self.assertFalse(v.g.am_copy(a,'uma0:'))
+    def test_umao_link_bubble_cannot_be_copied_or_moved(self):
+        v=self.vita(); a=self.item(v,'VITASHELL')
+        v.write('ux0:app/VITASHELL/umadiver.txt','UMAO!')
+        self.assertFalse(v.g.am_copy(a,'uma0:'))
+        self.assertFalse(v.g.am_move(a,'uma0:',True))
+        self.assertTrue(os.path.isfile(v.path('ux0:app/VITASHELL/eboot.bin')))
+        self.assertFalse(os.path.exists(v.path('uma0:app/VITASHELL')))
     def test_move_both_directions(self):
         v=self.vita(); a=self.item(v,'VITASHELL')
         self.assertTrue(v.g.am_move(a,'uma0:'))
