@@ -296,7 +296,7 @@ Everything on `ux0:`, `uma0:` and the other memories, with a bubble or without.
 <br clear="right">
 
 > [!IMPORTANT]
-> Saves copied to `ux0:data/AUTOPLUGRT/saves` work on the same Vita. UMAO! automatically snapshots Vita, PSP and PS1 game saves when AutoPlugin Rt:3 is opened again after a play session, only when they have changed. Adrenaline snapshots are stored under `PSP-<TITLE_ID>` and `PS1-<DISC_ID>`; in-app restore for those two types is not available yet. UMAO! link bubbles stay on `ux0:` and are intentionally excluded from the ordinary copy/move actions.
+> Saves copied to `ux0:data/AUTOPLUGRT/saves` work on the same Vita. UMAO! automatically snapshots Vita, PSP and PS1 game saves when AutoPlugin Rt:3 is opened again after a play session, only when they have changed. Adrenaline PSP/PS1 data is snapshotted together under `saves/ADRENALINE/`; in-app restore for those snapshots is not available yet. UMAO! link bubbles stay on `ux0:` and are intentionally excluded from the ordinary copy/move actions.
 
 ---
 
