@@ -793,12 +793,12 @@ class Look(Base):
         v.write('uma0:pspemu/PSP/SAVEDATA/ULUS10567DATA00/DATA.BIN','psp save')
         v.write('ux0:pspemu/PSP/SAVEDATA/SLUS01040/SCEVMC0.VMP','ps1 memory card')
         made,failed=v.g.saves_auto_backup()
-        self.assertEqual((made,failed),(2,0))
-        psp=v.path('ux0:data/AUTOPLUGRT/saves/PSP-ULUS10567')
-        ps1=v.path('ux0:data/AUTOPLUGRT/saves/PS1-SLUS01040')
-        psp_stamp=os.listdir(psp)[0]; ps1_stamp=os.listdir(ps1)[0]
-        self.assertEqual(open(os.path.join(psp,psp_stamp,'PSP-ULUS10567','uma0_ULUS10567DATA00','DATA.BIN')).read(),'psp save')
-        self.assertEqual(open(os.path.join(ps1,ps1_stamp,'PS1-SLUS01040','ux0_SLUS01040','SCEVMC0.VMP')).read(),'ps1 memory card')
+        self.assertEqual((made,failed),(1,0))
+        root=v.path('ux0:data/AUTOPLUGRT/saves/ADRENALINE')
+        stamp=os.listdir(root)[0]
+        snapshot=os.path.join(root,stamp,'ADRENALINE')
+        self.assertEqual(open(os.path.join(snapshot,'uma0_ULUS10567DATA00','DATA.BIN')).read(),'psp save')
+        self.assertEqual(open(os.path.join(snapshot,'ux0_SLUS01040','SCEVMC0.VMP')).read(),'ps1 memory card')
         v.write('ur0:data/rtlivearea/log.txt','one\ntwo\n'); v.play('logs_menu()',['','accept','cancel','cancel'])
         r=v.lua.eval('memory_test("ux0:",function() end)'); self.assertEqual(r.bad,0); self.assertGreater(r.write,0); self.assertFalse(v.lua.eval('files.exists("ux0:data/AUTOPLUGRT/speed.tmp")'))
         for f in ('console_menu()','speed_menu()','apps_menu()','psp_home()','config_menu()'): v.play(f,['','down','down','cancel'])
