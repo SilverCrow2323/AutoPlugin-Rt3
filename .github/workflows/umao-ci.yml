@@ -88,7 +88,7 @@ jobs:
               printf "patch" > /tmp/umao-disk/patch/PCSB01075/eboot.bin
               COUNT=$(find /tmp/umao-disk/app/PCSB01075 -mindepth 1 | wc -l)
               gcc -std=gnu11 -O2 -pthread -D__VITA_KERNEL__ \
-                -Itests/drive -I/tmp/vita-headers/include -I"$VITASDK/arm-vita-eabi/include" -Iplugin \
+                -Itests/drive -Iplugin -idirafter /tmp/vita-headers/include -idirafter "$VITASDK/arm-vita-eabi/include" \
                 -include tests/drive/iofilemgr_mock.h \
                 tests/drive/t.c plugin/names.c -o out/test_drive
               out/test_drive /tmp/umao-disk "$COUNT"
