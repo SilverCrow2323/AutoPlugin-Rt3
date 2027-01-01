@@ -42,3 +42,48 @@ jobs:
       - name: Test AutoPlugin Rt:3 UMA0! Toolset integration
         working-directory: tests
         run: python -W ignore -m unittest -v test_uma0
+
+  vita-build:
+    name: VitaSDK build and virtual-drive stress test
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+
+      - name: Build UMAO!, the AutoPlugin engine and stress-test the virtual drive
+        run: |
+          docker run --rm \
+            -v "$GITHUB_WORKSPACE:/workspace" \
+            -w /workspace/umao \
+            vitasdk/vitasdk:2026.08-20260815 \
+            sh -lc '
+              set -e
+              apk add --no-cache git build-base
+              vdpm install taihen
+              git clone --no-checkout https://github.com/xerpi/libvita2d.git /tmp/libvita2d
+              git -C /tmp/libvita2d fetch --depth 1 origin 7b59ed181ebe54191d7ae786f9f2e78fb7a3ddaa
+              git -C /tmp/libvita2d checkout --detach 7b59ed181ebe54191d7ae786f9f2e78fb7a3ddaa
+              VITA2D=/tmp/libvita2d sh build.sh
+              sh engine/build.sh
+
+              mkdir -p /tmp/umao-disk/app/PCSB01075/Media /tmp/umao-disk/app/PCSB01075/sce_sys /tmp/umao-disk/patch/PCSB01075
+              printf "SCE\\0fixture-eboot" > /tmp/umao-disk/app/PCSB01075/eboot.bin
+              printf "fixture-sfo" > /tmp/umao-disk/app/PCSB01075/sce_sys/param.sfo
+              dd if=/dev/zero of=/tmp/umao-disk/app/PCSB01075/Media/日本.dat bs=777777 count=1 status=none
+              printf "patch" > /tmp/umao-disk/patch/PCSB01075/eboot.bin
+              COUNT=$(find /tmp/umao-disk/app/PCSB01075 -mindepth 1 | wc -l)
+              gcc -std=gnu11 -O2 -pthread \
+                -I"$VITASDK/arm-vita-eabi/include" -Itests/drive -Itests/kernel -Iplugin \
+                tests/drive/t.c plugin/names.c -o out/test_drive
+              out/test_drive /tmp/umao-disk "$COUNT"
+            '
+
+      - name: Verify packaged bridge and engine match AutoPlugin resources
+        run: |
+          test -s umao/out/UMAO.vpk
+          test -s umao/out/umabridge.skprx
+          test -s umao/out/umao.suprx
+          unzip -p umao/out/UMAO.vpk umabridge.skprx > "$RUNNER_TEMP/bridge-from-vpk.skprx"
+          cmp "$RUNNER_TEMP/bridge-from-vpk.skprx" AUTOPLUG2/resources/plugins/umabridge.skprx
+          cmp umao/out/umao.suprx AUTOPLUG2/resources/umao.suprx
+          unzip -l umao/out/UMAO.vpk | grep -F "licenses/libvita2d.txt"
