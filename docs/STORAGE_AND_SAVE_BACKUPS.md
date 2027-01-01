@@ -8,6 +8,7 @@ Open **Apps → Installed apps and games** (the app manager). The list can be fi
 - **Move** uses the Vita's title-move API for installed Vita titles. It is offered only when the system exposes a supported source/destination pair.
 - A copy is reported as successful only after the destination tree has the same directories, filenames, file sizes and file bytes as the source.
 - The manager refuses to overwrite an existing destination and checks free space before copying.
+- UMAO! link bubbles are deliberately excluded from copy/move: their small launch stub must remain on `ux0:` while the actual title stays on `uma0:`. Use UMAO!'s own full-copy/install path when you want a complete `ux0:` installation.
 - Save data remains in the Vita user-save area on `ux0:`; moving the app does not silently move or delete the saves.
 
 Loose titles and PSP files can be copied where supported, but are not offered the installed-title move operation. Some memory combinations or title types may not be movable through the system API.
