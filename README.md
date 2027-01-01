@@ -23,7 +23,7 @@ This is not a list of features: it is a manual. Seven sections, one for the home
 <p align="center"><img src="docs/images/intro.gif" alt="The start animation" width="480"></p>
 
 > [!WARNING]
-> The recorded hardware baseline is a **PS Vita 1000 (OLED), firmware 3.65 Ensō**, with SD2Vita. The current maintenance branch has passed automated host and VitaSDK builds, but these latest changes have **not yet been revalidated on a physical console**. Other models and firmwares are unconfirmed. Before you start, copy `ur0:tai/config.txt` to a PC, and `boot_config.txt` if you have it.
+> The recorded hardware baseline is a **PS Vita 1000 (OLED), firmware 3.65 Ensō**, with SD2Vita. The project includes automated host and VitaSDK build checks, but these latest changes have **not yet been revalidated on a physical console**. Other models and firmwares are unconfirmed. Before you start, copy `ur0:tai/config.txt` to a PC, and `boot_config.txt` if you have it.
 
 > [!NOTE]
 > The manual follows version **3.7.0**.
