@@ -489,6 +489,27 @@ local function move_const(from, to)
 	return _G["__GAME_MOVE_"..from:gsub(":",""):upper().."2"..to:gsub(":",""):upper()]
 end
 
+function am_copy(a,to,quiet)
+	if not a or not to or not to:match("^[%w]+:$") or a.mem == to then return false end
+	if a.self or a.kind == "psp" then return false end
+	local target = to.."app/"..a.id
+	if files.exists(target) then
+		if not quiet then os.message(T("RT_AM_BOTH",target)) end
+		return false
+	end
+	if (free_space(to) or 0) < am_size(a.path) + 16*1024*1024 then
+		if not quiet then os.message(T("RT_AM_NO_SPACE",to)) end
+		return false
+	end
+	local ok = busy(T("RT_AM_COPY"),function () return copy_checked(a.path,to.."app/") end)
+	am_forget(target)
+	if not ok or not files.exists(target) or not same_tree(a.path,target) then
+		if not quiet then os.message(T("RT_AM_FAILED")) end
+		return false
+	end
+	return true,target
+end
+
 function am_move(a, to, quiet)
 	local how = move_const(a.mem, to)
 	if how == nil then if not quiet then os.message(T("RT_AM_MOVE_NO",a.mem,to)) end return false end
@@ -657,7 +678,7 @@ local function title_page(a, installed)
 				if not mem then return end
 				local target = mem.."app/"..files.nopath(a.path)
 				if files.exists(target) then os.message(T("RT_AM_BOTH",target)) return end
-				local ok = busy(T("RT_AM_COPY"), function () return copy_checked(a.path, mem.."app/") end)
+				local ok = am_copy(a,mem,true)
 				os.message(ok and T("RT_AM_SAVED_IN",target) or T("RT_AM_FAILED"))
 			end)
 			if not a.loose then add(T("RT_AM_MOVE"), T("RT_AM_MOVE_DESC"), a.mem, function ()
