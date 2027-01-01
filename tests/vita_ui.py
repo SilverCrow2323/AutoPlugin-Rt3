@@ -68,7 +68,7 @@ class App(Vita):
         local ropen=io.open
         io.open=function(p,m) if (m or "r"):find("r") then local t=PY.rd(p); if not t then return nil end
             local at=0
-            return {read=function(_,n) if type(n)=="number" then if at>=#t then return nil end local r=t:sub(at+1,at+n) at=at+n return r end return t:sub(at+1) end,seek=function(_,w) return w=="end" and #t or 0 end,close=function() end} end
+            return {read=function(_,n) if type(n)=="number" then if at>=#t then return nil end local r=t:sub(at+1,at+n) at=at+n return r end return t:sub(at+1) end,seek=function(_,w,off) off=off or 0 if w=="end" then at=#t+off elseif w=="set" then at=off elseif w=="cur" then at=at+off end return at end,close=function() end} end
           return ropen(p,m) end
         color=setmetatable({new=function(r,g,b,a) return r+g*256+b*65536+(a or 255)*16777216 end,loadpalette=function() end},{})
         debug.setmetatable(0,{__index={a=function(c,a) return c%16777216+math.floor(a)*16777216 end}})
