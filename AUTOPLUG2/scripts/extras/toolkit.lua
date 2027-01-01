@@ -195,23 +195,23 @@ end
 function saves_menu()
 	ui.menu(T("RT_TK_SAVES"),function()
 		local out = {
-			{ text = "Backup all saves now", desc = "Create a verified snapshot for every save that has changed.", funct = function()
+			{ text = __LANG == "ITALIAN" and "Backup di tutti i salvataggi" or "Backup all saves now", desc = __LANG == "ITALIAN" and "Crea una copia verificata di ogni salvataggio modificato." or "Create a verified snapshot for every save that has changed.", funct = function()
 				local dirs, made, same, failed = save_dirs(SAVE_SOURCE),0,0,0
 				for i=1,#dirs do
 					local ok,why = save_backup_one(dirs[i].name)
 					if not ok then failed = failed + 1 elseif why == "created" then made = made + 1 else same = same + 1 end
 				end
-				os.message(string.format("Backups created: %d\\nUnchanged: %d\\nFailed: %d\\nFolder: %s",made,same,failed,SAVE_ROOT))
+				os.message(string.format(__LANG == "ITALIAN" and "Backup creati: %d\\nInvariati: %d\\nErrori: %d\\nCartella: %s" or "Backups created: %d\\nUnchanged: %d\\nFailed: %d\\nFolder: %s",made,same,failed,SAVE_ROOT))
 			end }
 		}
 		for _,d in ipairs(save_dirs(SAVE_SOURCE)) do
 			local id = d.name
-			out[#out+1] = { text = id, desc = "Save data backup", value = files.exists(SAVE_ROOT..id.."/") and "Backup folder exists" or "No backup yet", funct = function()
+			out[#out+1] = { text = id, desc = __LANG == "ITALIAN" and "Backup del salvataggio" or "Save data backup", value = files.exists(SAVE_ROOT..id.."/") and (__LANG == "ITALIAN" and "Backup presente" or "Backup folder exists") or (__LANG == "ITALIAN" and "Nessun backup" or "No backup yet"), funct = function()
 				local ok,why = save_backup_one(id)
-				os.message(ok and (why == "created" and "Verified backup created." or "The latest backup is already current.") or ("Backup failed: "..tostring(why)))
+				os.message(ok and (why == "created" and (__LANG == "ITALIAN" and "Backup verificato creato." or "Verified backup created.") or (__LANG == "ITALIAN" and "Il backup è già aggiornato." or "The latest backup is already current.")) or ((__LANG == "ITALIAN" and "Backup non riuscito: " or "Backup failed: ")..tostring(why)))
 			end }
 		end
-		if #out == 1 then out[#out+1] = { text = "No save data found", tint = ui.dim } end
+		if #out == 1 then out[#out+1] = { text = __LANG == "ITALIAN" and "Nessun salvataggio trovato" or "No save data found", tint = ui.dim } end
 		return out
 	end)
 end
