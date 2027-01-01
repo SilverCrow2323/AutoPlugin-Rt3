@@ -109,3 +109,129 @@ function logs_menu()
 		return out
 	end)
 end
+
+
+------------------------------------------------------------------ save data: snapshots that never replace the live save
+local SAVE_ROOT = "ux0:data/AUTOPLUGRT/saves/"
+local SAVE_SOURCE = "ux0:user/00/savedata/"
+
+local function save_dirs(path)
+	local a = files.exists(path) and files.listdirs(path) or {}
+	table.sort(a,function(x,y) return x.name:lower() < y.name:lower() end)
+	return a
+end
+local function save_files(path)
+	local a = files.exists(path) and files.listfiles(path) or {}
+	table.sort(a,function(x,y) return x.name:lower() < y.name:lower() end)
+	return a
+end
+local function save_equal_file(a,b)
+	if file_size(a) != file_size(b) then return false end
+	local x,y = io.open(a,"rb"),io.open(b,"rb")
+	if not x or not y then if x then x:close() end if y then y:close() end return false end
+	local same = true
+	while true do
+		local p,q = x:read(65536),y:read(65536)
+		if p != q then same = false break end
+		if not p then break end
+	end
+	x:close(); y:close()
+	return same
+end
+local function save_tree_equal(a,b)
+	if not files.exists(a) or not files.exists(b) then return false end
+	local ad,bd,af,bf = save_dirs(a),save_dirs(b),save_files(a),save_files(b)
+	if #ad != #bd or #af != #bf then return false end
+	for i=1,#ad do
+		if ad[i].name != bd[i].name or not save_tree_equal(a..ad[i].name.."/",b..bd[i].name.."/") then return false end
+	end
+	for i=1,#af do
+		if af[i].name != bf[i].name or not save_equal_file(a..af[i].name,b..bf[i].name) then return false end
+	end
+	return true
+end
+local function save_copy_tree(src,dst)
+	if not files.exists(dst) then files.mkdir(dst) end
+	for _,d in ipairs(save_dirs(src)) do
+		if not save_copy_tree(src..d.name.."/",dst..d.name.."/") then return false end
+	end
+	for _,f in ipairs(save_files(src)) do
+		if not files.copy(src..f.name,dst) then return false end
+	end
+	return true
+end
+local function save_stamp()
+	local ok,s = pcall(os.date,"%Y%m%d-%H%M%S")
+	if ok and type(s) == "string" and s:match("^%d%d%d%d%d%d%d%d%-%d%d%d%d%d%d$") then return s end
+	return string.format("snapshot-%010d",math.floor(os.clock()*1000))
+end
+local function save_backup_one(id)
+	if not id or not id:match("^[%w_%-]+$") then return false,"invalid title ID" end
+	local src = SAVE_SOURCE..id.."/"
+	if not files.exists(src) then return false,"no save data" end
+	local root = SAVE_ROOT..id.."/"
+	files.mkdir(SAVE_ROOT); files.mkdir(root)
+	local dirs = save_dirs(root)
+	for i=#dirs,1,-1 do
+		local latest = root..dirs[i].name.."/"..id.."/"
+		if files.exists(latest) and save_tree_equal(src,latest) then return true,"unchanged" end
+	end
+	local stamp, dest = save_stamp(), nil
+	for i=0,999 do
+		local suffix = i == 0 and "" or string.format("-%02d",i)
+		local candidate = root..stamp..suffix.."/"
+		if not files.exists(candidate) then dest = candidate break end
+	end
+	if not dest then return false,"cannot allocate snapshot name" end
+	local target = dest..id.."/"
+	files.mkdir(dest)
+	if not save_copy_tree(src,target) or not save_tree_equal(src,target) then
+		return false,"copy verification failed; live save was not touched"
+	end
+	return true,"created"
+end
+
+-- Manual backup menu: all saves, or one title at a time.
+function saves_menu()
+	ui.menu(T("RT_TK_SAVES"),function()
+		local out = {
+			{ text = "Backup all saves now", desc = "Create a verified snapshot for every save that has changed.", funct = function()
+				local dirs, made, same, failed = save_dirs(SAVE_SOURCE),0,0,0
+				for i=1,#dirs do
+					local ok,why = save_backup_one(dirs[i].name)
+					if not ok then failed = failed + 1 elseif why == "created" then made = made + 1 else same = same + 1 end
+				end
+				os.message(string.format("Backups created: %d\\nUnchanged: %d\\nFailed: %d\\nFolder: %s",made,same,failed,SAVE_ROOT))
+			end }
+		}
+		for _,d in ipairs(save_dirs(SAVE_SOURCE)) do
+			local id = d.name
+			out[#out+1] = { text = id, desc = "Save data backup", value = files.exists(SAVE_ROOT..id.."/") and "Backup folder exists" or "No backup yet", funct = function()
+				local ok,why = save_backup_one(id)
+				os.message(ok and (why == "created" and "Verified backup created." or "The latest backup is already current.") or ("Backup failed: "..tostring(why)))
+			end }
+		end
+		if #out == 1 then out[#out+1] = { text = "No save data found", tint = ui.dim } end
+		return out
+	end)
+end
+
+-- Only UMAO!-marked bubbles are automatic targets. The backup is taken the next
+-- time AutoPlugin Rt:3 opens, after the player has returned from the game.
+function saves_auto_backup()
+	local made,failed = 0,0
+	for _,d in ipairs(save_dirs(SAVE_SOURCE)) do
+		local id = d.name
+		if files.exists("ux0:app/"..id.."/umadiver.txt") then
+			local ok,why = save_backup_one(id)
+			if not ok then failed = failed + 1 elseif why == "created" then made = made + 1 end
+		end
+	end
+	if failed > 0 then
+		local p = SAVE_ROOT.."backup.log"
+		files.mkdir(SAVE_ROOT)
+		local fp = io.open(p,"ab")
+		if fp then fp:write(os.date("%Y-%m-%d %H:%M:%S ").."automatic save backup: "..failed.." failed\\n"); fp:close() end
+	end
+	return made,failed
+end
