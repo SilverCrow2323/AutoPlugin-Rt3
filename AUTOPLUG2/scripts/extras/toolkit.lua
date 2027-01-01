@@ -221,10 +221,11 @@ function saves_auto_backup()
 	end
 	for id in pairs(tracked) do
 		local save_id = id
-		local sfo = "ux0:app/"..id.."/sce_sys/param.sfo"
-		if not files.exists(sfo) then sfo = "uma0:app/"..id.."/sce_sys/param.sfo" end
-		if files.exists(sfo) then
-			local ok,info = pcall(game.info,sfo)
+		local title_path = "ux0:app/"..id
+		if not files.exists(title_path.."/sce_sys/param.sfo") then title_path = "uma0:app/"..id end
+		if files.exists(title_path.."/sce_sys/param.sfo") then
+			-- game.info expects the title directory, not the param.sfo file path.
+			local ok,info = pcall(game.info,title_path)
 			if ok and type(info) == "table" and info.INSTALL_DIR_SAVEDATA and info.INSTALL_DIR_SAVEDATA != "" then
 				save_id = tostring(info.INSTALL_DIR_SAVEDATA):upper()
 			end
