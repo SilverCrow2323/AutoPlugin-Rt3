@@ -1,7 +1,7 @@
 #!/bin/sh
 # Needs VITASDK, and VITA2D = a copy of xerpi/libvita2d
 set -e
-export PATH=$VITASDK/bin:$PATH; O=out; mkdir -p $O; V=${VITA2D:-../ref/libvita2d}/libvita2d
+export PATH=$VITASDK/bin:$PATH; O=out; mkdir -p $O; VROOT=${VITA2D:-../ref/libvita2d}; V=$VROOT/libvita2d
 (cd plugin; arm-vita-eabi-gcc -std=gnu11 -Os -Wall -Wextra -D__VITA_KERNEL__ -fno-builtin-printf -nostdlib -Wl,-q -Wl,-z,nocopyreloc main.c redirect.c share.c drive.c names.c -o ../$O/umabridge.elf -ltaihenForKernel_stub -ltaihenModuleUtils_stub -lSceIofilemgrForDriver_stub -lSceSysclibForDriver_stub -lSceThreadmgrForDriver_stub -lSceSysmemForDriver_stub -lgcc
  vita-elf-create -e umabridge.yml ../$O/umabridge.elf ../$O/umabridge.velf; vita-make-fself -c ../$O/umabridge.velf ../$O/umabridge.skprx)
 mkdir -p ../AUTOPLUG2/resources/plugins
@@ -13,4 +13,4 @@ vita-elf-create $O/app.elf $O/app.velf; vita-make-fself -c $O/app.velf $O/eboot.
 vita-mksfoex -s APP_VER=01.01 -s TITLE_ID=SPDWUMA01 -d ATTRIBUTE2=12 "UMAO!" $O/param.sfo
 A=""; for f in icon0.png livearea/contents/bg0.png livearea/contents/startup.png livearea/contents/template.xml; do A="$A -a sce_sys/$f=sce_sys/$f"; done
 [ -f sce_sys/icon0.png ] || A=""
-vita-pack-vpk -s $O/param.sfo -b $O/eboot.bin -a $O/umabridge.skprx=umabridge.skprx -a LICENSE=LICENSE -a data/title.png=title.png -a data/meteor.png=meteor.png -a data/fall.png=fall.png -a data/uma.png=uma.png -a data/o.png=o.png -a data/back.png=back.png -a data/icons.png=icons.png -a data/pads.png=pads.png -a data/fonts/Rubik.ttf=fonts/Rubik.ttf -a data/fonts/Exo2.ttf=fonts/Exo2.ttf -a data/fonts/JetBrainsMono.ttf=fonts/JetBrainsMono.ttf -a data/fonts/LICENSE.txt=fonts/LICENSE.txt $A $O/UMAO.vpk
+vita-pack-vpk -s $O/param.sfo -b $O/eboot.bin -a $O/umabridge.skprx=umabridge.skprx -a LICENSE=LICENSE -a data/title.png=title.png -a data/meteor.png=meteor.png -a data/fall.png=fall.png -a data/uma.png=uma.png -a data/o.png=o.png -a data/back.png=back.png -a data/icons.png=icons.png -a data/pads.png=pads.png -a data/fonts/Rubik.ttf=fonts/Rubik.ttf -a data/fonts/Exo2.ttf=fonts/Exo2.ttf -a data/fonts/JetBrainsMono.ttf=fonts/JetBrainsMono.ttf -a data/fonts/LICENSE.txt=fonts/LICENSE.txt -a $VROOT/LICENSE=licenses/libvita2d.txt $A $O/UMAO.vpk
