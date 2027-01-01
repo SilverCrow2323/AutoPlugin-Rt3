@@ -649,7 +649,7 @@ class Look(Base):
         b=io.BytesIO(); z=zipfile.ZipFile(b,'w'); z.writestr('eboot.bin',os.urandom(3000)); z.close(); good=b.getvalue(); page=b'<html>'+b'x'*3000
         def put(v,p,t): v.write(p,''); open(v.path(p),'wb').write(t)
         v=self.app(); put(v,'ux0:data/a.vpk',good); self.assertTrue(v.g.vpk_whole('ux0:data/a.vpk'))
-        broken=good.replace(b'PK\\x01\\x02',b'XX\\x01\\x02',1)
+        broken=good.replace(b'PK\x01\x02',b'XX\x01\x02',1)
         for bad in (page,good[:2000],broken,b''): put(v,'ux0:data/b.vpk',bad); self.assertFalse(v.g.vpk_whole('ux0:data/b.vpk'))
         self.assertFalse(v.g.vpk_whole('ux0:data/none.vpk')); self.assertIsNone(v.g.plugin_companion(self.rec(v,'COMBOPEEL')))
         for body,n in ((good,1),(page,0)):
