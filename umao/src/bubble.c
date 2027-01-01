@@ -136,6 +136,9 @@ static void register_save_id(const char *id) {
 }
 static void register_emulated_save_id(const char *kind, const char *id) {
   char dir[128], p[160]; int n;
+  if (!kind || !id || !id[0] || (strcmp(kind, "psp") && strcmp(kind, "ps1"))) return;
+  for (const char *s = id; *s; s++)
+    if (!((*s >= 'A' && *s <= 'Z') || (*s >= 'a' && *s <= 'z') || (*s >= '0' && *s <= '9') || *s == '_' || *s == '-')) return;
   if (io_mkdirs("ux0:data/AUTOPLUGRT/umao-saves")) return;
   n = snprintf(dir, sizeof dir, "ux0:data/AUTOPLUGRT/umao-saves/%s", kind);
   if (n <= 0 || (size_t)n >= sizeof dir || io_mkdirs(dir)) return;
