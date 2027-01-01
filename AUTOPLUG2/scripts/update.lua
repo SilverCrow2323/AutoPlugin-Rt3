@@ -341,13 +341,26 @@ function app_newest(a, ask)
 	return file and { tag = rel.tag, date = rel.date, file = file } or nil
 end
 
+local function app_vpk_matches(vpk,id)
+	local dir = UPDATES.."app-title-check/"
+	files.delete(dir); files.mkdir(dir)
+	local extracted = pcall(files.extract,vpk,dir)
+	local matches = false
+	if extracted and files.exists(dir.."sce_sys/param.sfo") then
+		local ok,info = pcall(game.info,dir)
+		matches = ok and type(info) == "table" and info.TITLE_ID == id
+	end
+	files.delete(dir)
+	return matches
+end
+
 local function app_update(a, new)
 	local dir = "ux0:data/AUTOPLUGRT/vpks/"
 	files.mkdir(dir)
 	local vpk = dir..a.id..".vpk"
 	local ok, why = fetch(new.file.url, vpk, T("RT_UP_GET",a.name.." "..new.tag), new.file.size)
 	if not ok then return false, why end
-	if not vpk_whole(vpk) then files.delete(vpk) return false, "net" end
+	if not vpk_whole(vpk) or not app_vpk_matches(vpk,a.id) then files.delete(vpk) return false, "net" end
 	__file = a.name
 	__icon = image.load("imgs/apps/"..a.id..".png")
 	if __icon then __icon:center() end
