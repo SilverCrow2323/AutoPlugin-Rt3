@@ -172,10 +172,15 @@ local function save_backup_one(id)
 	local root = SAVE_ROOT..id.."/"
 	files.mkdir(SAVE_ROOT); files.mkdir(root)
 	local dirs = save_dirs(root)
-	for i=#dirs,1,-1 do
-		local latest = root..dirs[i].name.."/"..id.."/"
+	-- Compare only the newest snapshot. A save that returns to an older state
+	-- still deserves a new dated snapshot after a newer, different save.
+	if #dirs > 0 then
+		local latest = root..dirs[#dirs].name.."/"..id.."/"
 		if files.exists(latest) and save_tree_equal(src,latest) then return true,"unchanged" end
 	end
+	local info = files.exists("ux0:") and os.devinfo("ux0:")
+	local need = tonumber(files.size(src)) or 0
+	if info and tonumber(info.free) and tonumber(info.free) < need + 16*1024*1024 then return false,"not enough space" end
 	local stamp, dest = save_stamp(), nil
 	for i=0,999 do
 		local suffix = i == 0 and "" or string.format("-%02d",i)
