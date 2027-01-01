@@ -30,7 +30,7 @@ START has the font, the size of the text and the language, English or Italian.
 
 ## How it works
 
-`plugin/` has the kernel plugin. When a game with a bubble of UMAO! starts, it gets a read-only drive made of its folder on `uma0:` (`plugin/drive.c`). It is made only then: the start of the console is not touched. `VITASDK=... VITA2D=... sh build.sh` builds it, copies the resulting `umabridge.skprx` into `AUTOPLUG2/resources/plugins/`, and synchronizes the generated package to `UMAO.vpk`. This keeps the standalone VPK and AutoPlugin Rt:3 on the same bridge build and prevents the tracked release package from silently lagging behind the source.
+`plugin/` has the kernel plugin. When a game with a bubble of UMAO! starts, it gets a read-only drive made of its folder on `uma0:` (`plugin/drive.c`). It is made only then: the start of the console is not touched. `VITASDK=... VITA2D=... VITA_HEADERS=... sh build.sh` builds it. `VITA_HEADERS` is optional and should point to a current `vita-headers/include` directory when the SDK's bundled kernel headers do not yet expose the VFS argument types used by the bridge. The build fails immediately if the bridge compile or packaging step fails. It copies the resulting `umabridge.skprx` into `AUTOPLUG2/resources/plugins/`, and synchronizes the generated package to `UMAO.vpk`. This keeps the standalone VPK and AutoPlugin Rt:3 on the same bridge build and prevents the tracked release package from silently lagging behind the source.
 
 `engine/` is the same program without its pages: a module that AutoPlugin Rt:3 loads for its *UMA0! Toolset*, in Games. It is asked through files and built with `engine/build.sh`. Since 3.7.0 AutoPlugin does everything this app does, so the app is for those who want it on its own.
 
