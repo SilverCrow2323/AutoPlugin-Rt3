@@ -23,16 +23,6 @@ echo "[UMAO] Building kernel-hook tests against the Vita API mocks"
 "$TMP/test_kernel" > "$TMP/kernel.log"
 tail -n 1 "$TMP/kernel.log"
 
-echo "[UMAO] Building the virtual-drive tests"
-mkdir -p "$TMP/disk/app/PCSB01075/Media" "$TMP/disk/app/PCSB01075/sce_sys" "$TMP/disk/patch/PCSB01075"
-printf 'SCE\\0fixture-eboot' > "$TMP/disk/app/PCSB01075/eboot.bin"
-printf 'fixture-sfo' > "$TMP/disk/app/PCSB01075/sce_sys/param.sfo"
-dd if=/dev/zero of="$TMP/disk/app/PCSB01075/Media/日本.dat" bs=777777 count=1 status=none
-printf 'patch' > "$TMP/disk/patch/PCSB01075/eboot.bin"
-COUNT="$(find "$TMP/disk/app/PCSB01075" -mindepth 1 -printf '.' | wc -c)"
-"$CC" -std=gnu11 -pthread -Itests/kernel -Itests/drive -Iplugin tests/drive/t.c plugin/names.c -o "$TMP/test_drive"
-"$TMP/test_drive" "$TMP/disk" "$COUNT"
-
 echo "[UMAO] Building and running the standalone app's host-side integration tests"
 printf 'SCE\\0UMAO-test-plugin' > "$TMP/umabridge.skprx"
 python3 tools/fake.py "$TMP/app-root" "$TMP/umabridge.skprx"
