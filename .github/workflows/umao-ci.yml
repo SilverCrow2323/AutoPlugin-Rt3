@@ -78,8 +78,8 @@ jobs:
               git clone --no-checkout https://github.com/vitasdk/vita-headers.git /tmp/vita-headers
               git -C /tmp/vita-headers fetch --depth 1 origin 727e7aaf4ae9521e731fbdae89710dc454d0b2b8
               git -C /tmp/vita-headers checkout --detach 727e7aaf4ae9521e731fbdae89710dc454d0b2b8
-              VITA2D=/tmp/libvita2d VITA_HEADERS=/tmp/vita-headers/include sh build.sh
-              sh engine/build.sh
+              SYNC_RESOURCES=0 VITA2D=/tmp/libvita2d VITA_HEADERS=/tmp/vita-headers/include sh build.sh
+              SYNC_RESOURCES=0 sh engine/build.sh
 
               mkdir -p /tmp/umao-disk/app/PCSB01075/Media /tmp/umao-disk/app/PCSB01075/sce_sys /tmp/umao-disk/patch/PCSB01075
               printf "SCE\\0fixture-eboot" > /tmp/umao-disk/app/PCSB01075/eboot.bin
@@ -94,12 +94,27 @@ jobs:
               out/test_drive /tmp/umao-disk "$COUNT"
             '
 
+      - name: Upload Vita build outputs
+        if: always()
+        uses: actions/upload-artifact@330a01c490aca151604b8cf639adc76d48f6c5d4 # v5
+        with:
+          name: umao-vita-build
+          path: |
+            umao/out/UMAO.vpk
+            umao/out/umabridge.skprx
+            umao/out/umao.suprx
+          if-no-files-found: warn
+          retention-days: 7
+
       - name: Verify packaged bridge and engine match AutoPlugin resources
         run: |
           test -s umao/out/UMAO.vpk
           cmp umao/out/UMAO.vpk umao/UMAO.vpk
           test -s umao/out/umabridge.skprx
           test -s umao/out/umao.suprx
+          cmp umao/out/UMAO.vpk umao/UMAO.vpk
+          cmp umao/out/umabridge.skprx AUTOPLUG2/resources/plugins/umabridge.skprx
+          cmp umao/out/umao.suprx AUTOPLUG2/resources/umao.suprx
           unzip -p umao/out/UMAO.vpk umabridge.skprx > "$RUNNER_TEMP/bridge-from-vpk.skprx"
           cmp "$RUNNER_TEMP/bridge-from-vpk.skprx" AUTOPLUG2/resources/plugins/umabridge.skprx
           cmp umao/out/umao.suprx AUTOPLUG2/resources/umao.suprx
