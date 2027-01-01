@@ -15,9 +15,12 @@
 function files.write(path, data, mode)
 	local fp = io.open(path, mode or "w+")
 	if fp == nil then return false end
-	fp:write(data)
-	fp:flush()
-	fp:close()
+	local ok = pcall(function()
+		assert(fp:write(data))
+		assert(fp:flush())
+		assert(fp:close())
+	end)
+	if not ok then pcall(function() fp:close() end); return false end
 	return true
 end
 
@@ -148,6 +151,29 @@ local function read_lines(path)
 	return lines
 end
 
+-- A two-rename replacement cannot be one atomic operation on every Vita filesystem.
+-- Keep the old file under a recovery name until the new file is verified, and repair
+-- an interrupted swap before tai.load() parses the config on the next app launch.
+local function recover_swap(path)
+	local swap = path..".swap.bak"
+	if not files.exists(swap) then return true end
+	local current = files.exists(path) and read_lines(path) or nil
+	if current and #current > 0 and not tai.broken(current) then
+		files.delete(swap)
+		return true
+	end
+	local saved = read_lines(swap)
+	if not saved or #saved == 0 or tai.broken(saved) then return false end
+	local name = path:match("([^/]+)$") or path
+	if files.exists(path) then
+		files.rename(path, name..".broken")
+		if files.exists(path) then return false end
+	end
+	files.rename(swap, name)
+	local restored = files.exists(path) and read_lines(path) or nil
+	return restored != nil and #restored > 0 and not tai.broken(restored)
+end
+
 -- Rebuilds tai.gameid from tai.raw. The only edit it makes is the spelling of the three
 -- special section names, which taiHEN compares case-sensitively.
 function tai.parse()
@@ -173,6 +199,10 @@ end
 
 function tai.load(path, mix_path)
 	tai.path = path or __TAI_PATH_UR0
+	if not recover_swap(tai.path) then
+		os.message(LANGUAGE["CONFIG_RECOVERY_FAILED"] or "config.txt recovery failed; use the backup before editing plugins.")
+		return false
+	end
 	local lines = is_file(tai.path) and read_lines(tai.path) or nil
 	if lines and #lines > 0 then
 		tai.raw = lines
