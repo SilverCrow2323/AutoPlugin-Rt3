@@ -130,6 +130,8 @@ Adrenaline 8 reads plugins from `plugins.txt`: for the ones added here use *Reco
 
 **Games & app manager** lists games, apps and PSP/PSM titles with their size. For each one you can back up or restore saves, turn an update or a mod off without deleting it, copy or move it to another memory, and uninstall it. What is on uma0 or on another memory without a bubble is there too, with the PSP games. You can make a VPK of a homebrew, also with its data folder: after installing it, open its page here and AutoPlugin puts the data back. A whole game can be packed too, as a copy for this console: the licence, the updates and the DLC are not inside, and more than 4 GB do not fit.
 
+**UMA0! Toolset**, the first line of *Games*, starts the Vita games, homebrew, PSP and PS1 that are on `uma0:`, without swapping memories and without the UMAO! app. It says which memory uma0 is, makes the bubbles, installs its plugin and turns it on when it is needed. If you have changed plugins without a restart, it says so before a game starts.
+
 Left and right go from all the memories to one, for example from `ux0:` to `uma0:`. Square marks several titles; Start moves them together, after checking the space.
 
 Saves are copied `ux0:data/AUTOPLUGRT/saves` and work on the same Vita.

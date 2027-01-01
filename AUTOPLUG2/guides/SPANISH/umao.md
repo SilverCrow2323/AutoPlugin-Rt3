@@ -6,9 +6,9 @@ Los juegos de Vita, homebrew, PSP y PS1 en uma0 arrancan sin intercambiar memori
 
 ## Cómo se usa
 
-- Instala la app UMAO!: muestra lo que hay en uma0 y crea las burbujas
-- Abre un juego desde la app o desde su burbuja en la pantalla de inicio
-- La primera vez, mejor activa el plugin desde la app: dura hasta reiniciar. Cuando un juego haya arrancado, este lo deja activo
+- Desde AutoPlugin Rt:3 3.7.0 todo se hace en Juegos, UMA0! Toolset: ningún VPK que instalar
+- Elige un juego y pulsa X: la burbuja y el plugin se preparan solos
+- Si un juego cifrado se para: START, Juegos cifrados, Método B. La app UMAO! sigue en el catálogo de Apps, para quien la quiera aparte
 
 ## Atención
 

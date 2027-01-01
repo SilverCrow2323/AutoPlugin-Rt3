@@ -9,8 +9,13 @@ Made and tested on a PS Vita 1000 (OLED), firmware 3.65 Ensō, with SD2Vita. **S
 
 Same app, same Title ID `RTAP00001`: one replaces the other. [User guide](https://github.com/SilverCrow2323/AutoPlugin-Rt3/blob/master/docs/GUIDE.md) · [Guida in italiano](https://github.com/SilverCrow2323/AutoPlugin-Rt3/blob/master/docs/GUIDA.it.md)
 
-## New in 3.6.1
+## New in 3.7.0
 
+- UMA0! Toolset, new, the first line of Games: everything UMAO! does, without its VPK. At the top, what it is for, who can use it, and which memory uma0 is, drawn with its size: a Sony memory card, a microSD in an SD2Vita, a USB drive.
+- It lists the Vita games, homebrew, PSP and PS1 that are on uma0, with their icons. Cross starts one, and makes its bubble first if there is none. Triangle has the rest: a whole copy on ux0, a check of the copy, of the bubble and of the licence, the bubble written again, the plugins for that game.
+- Its plugin is installed for good and turned on at once, without a restart, the first time a game needs it. Method A and B for encrypted games, favourites shared with the UMAO! app, search, four orders, and a diagnosis of the last game.
+- If plugins have changed and the console has not been restarted, it says so before a game starts: restart, or go on anyway.
+- The catalogue says that umabridge.skprx is managed from here, and no longer asks for the app.
 - Vita JP Overlay has its own page, right after it is installed, or from its card: Square > Set up. A QR code opens a page on the phone with the steps for the free key of jiten.moe, or jpdb.io. Pasted there, the key becomes another code: the camera of the console reads it and writes it in config.ini. It can also be typed.
 - In the same page: the dictionary, the buttons for the overlay and the subtitles, when the screen is read.
 - The key stays on the phone and on the console: the page sends nothing, and the app never shows it whole.

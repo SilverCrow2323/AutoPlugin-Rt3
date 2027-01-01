@@ -6,9 +6,9 @@ Vita games, homebrew, PSP and PS1 on uma0 start without swapping memories.
 
 ## How to use it
 
-- Install the UMAO! app: it shows what is on uma0 and makes the bubbles
-- Open a game from the app, or from its bubble on the home screen
-- The first time, better turn the plugin on from the app: it lasts until the next restart. When a game has started, this one keeps it on
+- From AutoPlugin Rt:3 3.7.0 everything is done in Games, UMA0! Toolset: no VPK to install
+- Choose a game and press Cross: the bubble and the plugin get ready by themselves
+- If an encrypted game stops: START, Encrypted games, Method B. The UMAO! app stays in the Apps catalogue, for those who want it on its own
 
 ## Watch out
 

@@ -836,7 +836,7 @@ function plugins_installation(obj, opts)
 		if not target then return false end
 	end
 
-	if obj.note and not opts.update then os.message(title.."\n\n"..T(obj.note)) end
+	if obj.note and not opts.update and not opts.setup then os.message(title.."\n\n"..T(obj.note)) end
 
 	local app, with_app = plugin_companion(obj), opts.app
 	if app and with_app == nil then with_app = os.message(T("HUB_APP_QUESTION", title, app.name), 1) == 1 end

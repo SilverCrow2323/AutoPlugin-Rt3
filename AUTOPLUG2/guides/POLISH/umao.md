@@ -6,9 +6,9 @@ Gry z Vity, homebrew, PSP i PS1 z uma0 startują bez zamiany pamięci.
 
 ## Jak używać
 
-- Zainstaluj aplikację UMAO!: pokazuje zawartość uma0 i tworzy bąbelki
-- Otwórz grę z aplikacji lub z jej bąbelka
-- Za pierwszym razem lepiej włącz wtyczkę z aplikacji: działa do restartu. Gdy gra już wystartowała, ta wtyczka zostaje włączona na stałe
+- Od AutoPlugin Rt:3 3.7.0 wszystko robi się w Gry, UMA0! Toolset: żadnego VPK do instalacji
+- Wybierz grę i naciśnij X: bąbelek i wtyczka przygotują się same
+- Gdy szyfrowana gra stanie: START, Gry szyfrowane, Metoda B. Aplikacja UMAO! zostaje w katalogu aplikacji, dla chętnych
 
 ## Uwaga
 

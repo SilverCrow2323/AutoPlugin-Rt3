@@ -43,6 +43,6 @@ class Finder(Base):
         v = self.app(); v.lua.execute('INI["WARNING/hide"]="1" finder_page=function() FOUND=(FOUND or 0)+1 end exit_bye_bye=function() end'); v.play('dofile("menu.lua")', [''] * 3 + ['start', 'start', '', '', 'start', '']); self.assertEqual(v.g.FOUND, 2)
 class Umao(Base):
     def test_a_plugin_and_an_app(self):
-        v = self.app(); r = self.rec(v, 'UMAO'); self.assertTrue(self.add(v, 'UMAO')); self.assertIn('ur0:tai/umabridge.skprx', self.cfg(v)); self.assertEqual(v.g.plugin_companion(r).id, 'SPDWUMA01')
+        v = self.app(); r = self.rec(v, 'UMAO'); self.assertTrue(self.add(v, 'UMAO')); self.assertIn('ur0:tai/umabridge.skprx', self.cfg(v)); self.assertIsNone(v.g.plugin_companion(r)); self.assertTrue(v.g.plugin_setup(r))
         self.assertTrue(any(a.id == 'SPDWUMA01' for a in v.g.apps.values())); self.assertTrue(v.g.plugin_erase(r)); self.assertNotIn('umabridge', self.cfg(v))
 if __name__ == '__main__': unittest.main()

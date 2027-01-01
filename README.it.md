@@ -26,7 +26,7 @@ Questo non è un elenco di funzioni: è un manuale. Sette sezioni, una per la ho
 > Provato su **PS Vita 1000 (OLED), firmware 3.65 Ensō**, con SD2Vita. Altri modelli e firmware non sono confermati. Prima di iniziare copia sul PC `ur0:tai/config.txt`, e `boot_config.txt` se c'è.
 
 > [!NOTE]
-> Il manuale segue la versione **3.6.1**.
+> Il manuale segue la versione **3.7.0**.
 
 ## Indice
 
@@ -308,6 +308,20 @@ Risoluzione HD, 60 fotogrammi, traduzioni, server alternativi: molti plugin valg
 - **Per i tuoi giochi**: quelli trovati sulla console, con i plugin adatti alla loro versione
 - **App ufficiali riportate in vita**: programmi Sony spenti che la scena ha fatto ripartire
 - **Catalogo**: tutti i giochi che hanno almeno un plugin
+
+### UMA0! Toolset
+
+<img src="docs/manual/uma0-it.png" alt="UMA0! Toolset" width="46%" align="right">
+
+La prima riga di Giochi. Avvia da `uma0:` quello che c'è sopra, **senza scambiare le memorie**: giochi PS Vita, homebrew, PSP e PS1. È tutto [UMAO!](umao/README.md) dentro AutoPlugin: non serve installare altro.
+
+- In alto dice **che memoria è uma0** e quanto è grande: memory card Sony, microSD su SD2Vita, memoria USB
+- **X** avvia un gioco: la bolla e il plugin, se mancano, vengono preparati prima
+- **Triangolo** apre la scheda: copia intera su ux0, controllo della copia e della licenza, plugin per quel gioco
+- **START**: metodo A o B per i giochi cifrati, ricerca, ordine, diagnosi
+- Se i plugin sono cambiati e manca il riavvio, lo dice prima di avviare
+
+Eliminare una bolla cancella anche i salvataggi su ux0. PSP e PS1 richiedono Adrenaline e la bolla di avvio di RetroFlow.
 
 > [!TIP]
 > Un plugin per un gioco finisce sotto il **suo ID** (`*PCSB00245`), quindi non rallenta e non disturba il resto della console.

@@ -6,9 +6,9 @@ Vita-Spiele, Homebrew, PSP und PS1 auf uma0 starten ohne Speichertausch.
 
 ## Benutzung
 
-- Installiere die App UMAO!: Sie zeigt, was auf uma0 liegt, und macht die Blasen
-- Öffne ein Spiel aus der App oder über seine Blase
-- Beim ersten Mal das Plugin besser aus der App einschalten: Es bleibt bis zum Neustart an. Wenn ein Spiel gestartet ist, hält dieses Plugin es dauerhaft an
+- Ab AutoPlugin Rt:3 3.7.0 geht alles in Spiele, UMA0! Toolset: kein VPK nötig
+- Spiel wählen und X drücken: Blase und Plugin werden von selbst vorbereitet
+- Bleibt ein verschlüsseltes Spiel stehen: START, Verschlüsselte Spiele, Methode B. Die App UMAO! bleibt im App-Katalog, für alle, die sie getrennt möchten
 
 ## Achtung
 

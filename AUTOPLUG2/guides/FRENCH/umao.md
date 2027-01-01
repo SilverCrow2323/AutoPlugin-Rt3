@@ -6,9 +6,9 @@ Les jeux Vita, homebrews, PSP et PS1 sur uma0 démarrent sans échanger les mém
 
 ## Comment l'utiliser
 
-- Installe l'app UMAO! : elle montre ce qu'il y a sur uma0 et crée les bulles
-- Ouvre un jeu depuis l'app ou depuis sa bulle sur l'écran d'accueil
-- La première fois, active plutôt le plugin depuis l'app : il dure jusqu'au redémarrage. Quand un jeu a démarré, celui-ci le garde actif
+- Depuis AutoPlugin Rt:3 3.7.0 tout se fait dans Jeux, UMA0! Toolset : aucun VPK à installer
+- Choisis un jeu et appuie sur X : la bulle et le plugin se préparent tout seuls
+- Si un jeu chiffré s'arrête : START, Jeux chiffrés, Méthode B. L'app UMAO! reste dans le catalogue Apps, pour qui la veut à part
 
 ## Attention
 

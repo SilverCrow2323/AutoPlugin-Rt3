@@ -6,9 +6,9 @@ Jogos de Vita, homebrew, PSP e PS1 em uma0 iniciam sem trocar memórias.
 
 ## Como usar
 
-- Instale o app UMAO!: ele mostra o que há em uma0 e cria as bolhas
-- Abra um jogo pelo app ou pela bolha na tela inicial
-- Na primeira vez, ligue o plugin pelo app: dura até reiniciar. Quando um jogo tiver iniciado, este o mantém ligado
+- A partir do AutoPlugin Rt:3 3.7.0 tudo é feito em Jogos, UMA0! Toolset: nenhum VPK para instalar
+- Escolha um jogo e aperte X: a bolha e o plugin se preparam sozinhos
+- Se um jogo criptografado parar: START, Jogos criptografados, Método B. O app UMAO! continua no catálogo de Apps, para quem quer separado
 
 ## Atenção
 

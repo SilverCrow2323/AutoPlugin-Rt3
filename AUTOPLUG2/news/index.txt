@@ -1,4 +1,4 @@
-3.6.1|2027-01-01|1|news/images/app.png|APP
+3.7.0|2027-01-01|1|news/images/app.png|APP
 umao-1.1|2027-01-01|1|news/images/umao.png|APP
 3.6.0|2026-12-31|1|news/images/app.png|APP
 plugin-guides|2026-12-31|1|news/images/app.png|FEATURE

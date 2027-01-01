@@ -26,7 +26,7 @@ This is not a list of features: it is a manual. Seven sections, one for the home
 > Tested on a **PS Vita 1000 (OLED), firmware 3.65 Ensō**, with SD2Vita. Other models and firmwares are not confirmed. Before you start, copy `ur0:tai/config.txt` to a PC, and `boot_config.txt` if you have it.
 
 > [!NOTE]
-> The manual follows version **3.6.1**.
+> The manual follows version **3.7.0**.
 
 ## Contents
 
@@ -308,6 +308,20 @@ HD resolution, 60 frames, translations, other servers: many plugins are for **on
 - **For your games**: the ones found on the console, with the plugins that suit their version
 - **Official apps revived**: Sony programs that were switched off and that the scene has brought back
 - **Catalogue**: every game that has at least one plugin
+
+### UMA0! Toolset
+
+<img src="docs/manual/uma0-en.png" alt="UMA0! Toolset" width="46%" align="right">
+
+The first line of Games. Starts from `uma0:` what is on it, **without swapping memories**: PS Vita games, homebrew, PSP and PS1. It is the whole of [UMAO!](umao/README.md) inside AutoPlugin: nothing else to install.
+
+- At the top, **which memory uma0 is** and how large: a Sony memory card, a microSD in an SD2Vita, a USB drive
+- **Cross** starts a game: its bubble and the plugin, if they are missing, are made ready first
+- **Triangle** opens its card: a whole copy on ux0, a check of the copy and of the licence, the plugins for that game
+- **START**: method A or B for encrypted games, search, order, diagnosis
+- If plugins have changed and the restart is missing, it says so before a game starts
+
+Deleting a bubble also deletes the saves on ux0. PSP and PS1 need Adrenaline and the launch bubble of RetroFlow.
 
 > [!TIP]
 > A plugin for one game goes under **its ID** (`*PCSB00245`), so it does not slow down or disturb the rest of the console.

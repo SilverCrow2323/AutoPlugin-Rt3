@@ -32,6 +32,8 @@ START has the font, the size of the text and the language, English or Italian.
 
 `plugin/` has the kernel plugin. When a game with a bubble of UMAO! starts, it gets a read-only drive made of its folder on `uma0:` (`plugin/drive.c`). It is made only then: the start of the console is not touched. `VITASDK=... VITA2D=... sh build.sh` builds it, `tests/` has the checks for a PC.
 
+`engine/` is the same program without its pages: a module that AUTOPLUGIN Rt:3 loads for its *UMA0! Toolset*, in Games. It is asked through files and built with `engine/build.sh`. Since 3.7.0 AutoPlugin does everything this app does, so the app is for those who want it on its own.
+
 Thanks to shoui520 (app0stream: redirecting the mount, and what PFS needs from the drive below it), TheFloW (VitaShell), LMAN (AdrBubbleBooter), xerpi (vita2d), Sean Barrett (stb). Fonts Rubik, Exo 2 and JetBrains Mono, OFL 1.1. GPL-3.0. Written with the help of AI.
 
 <p align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/logo/spdw-factory-umao-dark.png"><img src="docs/logo/spdw-factory-umao-light.png" alt="SPDW Factory" width="220"></picture></p>

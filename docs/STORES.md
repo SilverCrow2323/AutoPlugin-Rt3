@@ -21,10 +21,11 @@ Installs, updates and repairs the plugins of your PS Vita from one app, with a c
 - Folders by topic, with a frame around the plugins that cannot stay together
 - Profiles of config.txt, and an undo for updates
 - SD2Vita, screen and speed, boot animations and sounds, Quick Menu
+- UMA0! Toolset, in Games: starts the games on uma0: without swapping memories, all from here
 - Apps, saves and useless files, in 11 languages
 - Tai Zeppelin, SettingsDeploy and Esplora Risorse are in the plugin list
 
-Based on AutoPlugin II by theheroGAC and ONElua (CC BY-SA 4.0). Used on a PS Vita 1000 (OLED) with firmware 3.65 Ensō. Still in development: what is new in 3.6.1 has only passed tests on a PC. Written with the help of AI.
+Based on AutoPlugin II by theheroGAC and ONElua (CC BY-SA 4.0). Used on a PS Vita 1000 (OLED) with firmware 3.65 Ensō. Still in development: what is new in 3.7.0 has only passed tests on a PC. Written with the help of AI.
 
 ## UMAO!
 

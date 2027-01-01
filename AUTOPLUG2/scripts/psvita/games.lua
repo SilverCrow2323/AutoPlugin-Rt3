@@ -152,7 +152,7 @@ function games_menu()
 	local only = ini.read(__PATH_INI,"LOOK","gameshere","0") == "1"	-- square: those of the games that are here, or all
 	local function build(keep)
 		local old = keep and scroll or nil
-		list = {}
+		list = query == "" and { { toolset = true } } or {}
 		if tab == 1 then
 			local q = query:lower()
 			local function part(title, icon, from, want)
@@ -190,6 +190,13 @@ function games_menu()
 		for i=scroll.ini, scroll.lim do
 			local g = list[i]
 			if g and g.head then ui.section(20,y+12,920,38,g)
+			elseif g and g.toolset then
+				draw.fillrect(20,y,920,60,ui.panel)
+				ui.row(20,y,920,60,i == scroll.sel)
+				local pic = ui.picture("imgs/uma0/sony.png",46,54)
+				if pic then pic:blit(35,y+3) end
+				screen.print(100,y+9,"UMA0! Toolset",1.0,ui.cyan,0x0,__ALEFT,600)
+				screen.print(100,y+34,T("RT_U0_MENU_D"),0.8,ui.dim,0x0,__ALEFT,800)
 			elseif g and g.ids then
 				draw.fillrect(20,y,920,60,ui.panel)
 				ui.row(20,y,920,60,i == scroll.sel)
@@ -226,9 +233,9 @@ function games_menu()
 			y += 64
 		end
 		ui.scrollbar(90,limit*64,scroll,limit)
-		if #list == 0 then screen.print(480,250,T("HUB_NO_GAMES"),1.0,ui.text,0x0,__ACENTER) end
+		if #list == (list[1] and list[1].toolset and 1 or 0) then screen.print(480,250,T("HUB_NO_GAMES"),1.0,ui.text,0x0,__ACENTER) end
 		local keys = { {scancel,T("STRING_BACK")}, {saccept,T("RT_OPEN")} }
-		if tab == 1 and list[scroll.sel] then keys = { keys[1], {saccept,plugin_look(list[scroll.sel].ids and grafix or list[scroll.sel]) == "off" and T("HUB_INSTALL") or T("HUB_ACTIONS")}, {__TRIANGLE,T("HUB_DETAILS")} } end
+		if tab == 1 and list[scroll.sel] and not list[scroll.sel].toolset then keys = { keys[1], {saccept,plugin_look(list[scroll.sel].ids and grafix or list[scroll.sel]) == "off" and T("HUB_INSTALL") or T("HUB_ACTIONS")}, {__TRIANGLE,T("HUB_DETAILS")} } end
 		if tab == 1 then keys[#keys+1] = {__SQUARE,T(only and "RT_GM_ALL" or "RT_GM_ONLY")} end
 		ui.footer(keys, T("HUB_SEARCH"))
 		screen.flip()
@@ -250,7 +257,9 @@ function games_menu()
 			if query != "" then query = "" build() else return end
 		end
 		local g = list[scroll.sel]
-		if g and tab == 1 and not g.head then
+		if g and g.toolset then
+			if buttons.accept then uma0_menu() build(true) end
+		elseif g and tab == 1 and not g.head then
 			-- a patch of VitaGrafix comes with VitaGrafix
 			local obj = g.ids and grafix or g
 			if obj and buttons.accept then plugin_action(obj) build(true)

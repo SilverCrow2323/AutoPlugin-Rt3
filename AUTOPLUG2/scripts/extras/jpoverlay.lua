@@ -114,5 +114,5 @@ function jp_menu()
 end
 
 -- Plugins with a page to set them up: setup = "jp" in the list
-local PAGES = { jp = jp_menu }
+local PAGES = { jp = jp_menu, uma0 = function () uma0_menu() end }
 function plugin_setup(obj) return obj.setup and PAGES[obj.setup] or nil end

@@ -132,6 +132,8 @@ Adrenaline 8 legge i plugin da `plugins.txt`: per quelli aggiunti da qui usa *Re
 
 Il **gestore di giochi e app** elenca giochi, app e titoli PSP/PSM con il loro peso. Per ognuno puoi salvare o ripristinare i salvataggi, spegnere un aggiornamento o una mod senza cancellarli, copiarlo o spostarlo su un'altra memoria e disinstallarlo. Compare anche quello che sta su uma0 o su un'altra memoria senza bolla, giochi PSP compresi. Degli homebrew puoi creare il VPK, anche con la loro cartella dati: dopo averlo installato, apri qui la sua pagina e AutoPlugin rimette i dati al loro posto. Puoi impacchettare anche un gioco intero, come copia per questa console: licenza, aggiornamenti e DLC non sono dentro, e oltre i 4 GB non ci sta.
 
+**UMA0! Toolset**, la prima riga di *Giochi*, avvia giochi Vita, homebrew, PSP e PS1 che stanno su `uma0:`, senza scambiare le memorie e senza l'app UMAO!. Dice che memoria è uma0, crea le bolle, installa e accende il suo plugin quando serve. Se hai cambiato dei plugin senza riavviare, lo dice prima di avviare un gioco.
+
 Sinistra e destra passano da tutte le memorie a una sola, per esempio da `ux0:` a `uma0:`. Quadrato segna più titoli; Start li sposta tutti insieme, dopo aver controllato lo spazio.
 
 I salvataggi vengono copiati in `ux0:data/AUTOPLUGRT/saves` e valgono sulla stessa Vita.

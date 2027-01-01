@@ -80,6 +80,8 @@ function exit_bye_bye()
 	end
 
 	if change then
+		-- until the console restarts: UMA0! Toolset says it before it starts a game
+		if restart_pending and #session_changes() > 0 then restart_pending() end
 		os.delay(250)
 		-- how to get out of a start that does not end, said while it can still be read
 		local ok, now = true, true

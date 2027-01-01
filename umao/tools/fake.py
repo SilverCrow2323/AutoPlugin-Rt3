@@ -2,7 +2,8 @@
 import io,os,random,shutil,struct,sys,zlib
 from PIL import Image,ImageDraw,ImageFont
 R=sys.argv[1]; shutil.rmtree(R,ignore_errors=True)
-F=lambda s:ImageFont.truetype('/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf',s)
+D='/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf'
+F=lambda s:ImageFont.truetype(D,s) if os.path.exists(D) else ImageFont.load_default(s)
 def sfo(**k):
     ks=sorted(k); kt=b''; dt=b''; e=b''
     for n in ks:

@@ -72,8 +72,8 @@ Every plugin of the list is installed and removed on a simulated console. What i
 ## Build
 
 ```sh
-python3 scripts/release/build_vpk.py --version 3.6.1 --edition standard --output dist
-python3 scripts/release/build_vpk.py --version 3.6.1 --edition full --output dist
+python3 scripts/release/build_vpk.py --version 3.7.0 --edition standard --output dist
+python3 scripts/release/build_vpk.py --version 3.7.0 --edition full --output dist
 ```
 
 A release also has `...-update.zip`, made by `scripts/release/build_update.py`: the files that are not the same in the releases from 3.4.5 on. The app compares itself with `...-standard.vpk.files.txt` (or the full one), takes that package, asks one by one for what is still missing, checks everything and changes only those files. When it cannot, it takes the whole VPK. It is not a VPK because the installer of the console replaces the whole folder of the app.

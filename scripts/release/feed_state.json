@@ -621,8 +621,8 @@
 "f3a76a93cd2be96f"
 ],
 "guides/CHINESE_S/umao.md": [
-1,
-"2d86861f5f6d71e9"
+6,
+"84adfb77ce452181"
 ],
 "guides/CHINESE_S/unitytweaks.md": [
 1,
@@ -925,8 +925,8 @@
 "be2c22fee415cb8b"
 ],
 "guides/ENGLISH_US/umao.md": [
-1,
-"caf8f5ffa4af9d69"
+6,
+"1393c396c8776a44"
 ],
 "guides/ENGLISH_US/unitytweaks.md": [
 1,
@@ -1229,8 +1229,8 @@
 "429d06dedd651e5b"
 ],
 "guides/FRENCH/umao.md": [
-1,
-"bd74af8495f98d6c"
+6,
+"598793b943f8e9d7"
 ],
 "guides/FRENCH/unitytweaks.md": [
 1,
@@ -1533,8 +1533,8 @@
 "cfbe94c39c6b7ef3"
 ],
 "guides/GERMAN/umao.md": [
-1,
-"26febf7a65b04a36"
+6,
+"c5d120be7059efeb"
 ],
 "guides/GERMAN/unitytweaks.md": [
 1,
@@ -1837,8 +1837,8 @@
 "c75aceff18bd8491"
 ],
 "guides/ITALIAN/umao.md": [
-1,
-"2f7fb026e5c25233"
+6,
+"b7bee272a72d99a0"
 ],
 "guides/ITALIAN/unitytweaks.md": [
 1,
@@ -2141,8 +2141,8 @@
 "a859ed238fbed181"
 ],
 "guides/JAPANESE/umao.md": [
-1,
-"a147703b20626931"
+6,
+"8576d920054092c7"
 ],
 "guides/JAPANESE/unitytweaks.md": [
 1,
@@ -2445,8 +2445,8 @@
 "add1a1344a509273"
 ],
 "guides/KOREAN/umao.md": [
-1,
-"54a3c64f8144cd42"
+6,
+"f70896d23b0fa9d2"
 ],
 "guides/KOREAN/unitytweaks.md": [
 1,
@@ -2749,8 +2749,8 @@
 "56c2c39d068cde31"
 ],
 "guides/POLISH/umao.md": [
-1,
-"1ca0a0f4b899ab7c"
+6,
+"23398ad6675e31e9"
 ],
 "guides/POLISH/unitytweaks.md": [
 1,
@@ -3053,8 +3053,8 @@
 "a7e0d1780587f13a"
 ],
 "guides/PORTUGUESE_BR/umao.md": [
-1,
-"8ebd2246f0d5d33e"
+6,
+"28a186090dc603c9"
 ],
 "guides/PORTUGUESE_BR/unitytweaks.md": [
 1,
@@ -3357,8 +3357,8 @@
 "5f3f053039c1fb57"
 ],
 "guides/RUSSIAN/umao.md": [
-1,
-"6dd996bfdf9f898e"
+6,
+"1d74a1d44f7a5a9e"
 ],
 "guides/RUSSIAN/unitytweaks.md": [
 1,
@@ -3661,8 +3661,8 @@
 "b5ce77eef7046eb0"
 ],
 "guides/SPANISH/umao.md": [
-1,
-"d9b0424557ffb931"
+6,
+"650dd11eee1a8dfd"
 ],
 "guides/SPANISH/unitytweaks.md": [
 1,
@@ -6377,8 +6377,8 @@
 "6c632df4d2e351fc"
 ],
 "INSTALLP_DESC_UMAO": [
-1,
-"dfb68d7c2f415e23"
+6,
+"6ea90b1ea25ab3e3"
 ],
 "INSTALLP_DESC_UNITYTWEAKS": [
 1,
@@ -7703,8 +7703,8 @@
 "52c955f0c7114b36"
 ],
 "INSTALLP_DESC_UMAO": [
-1,
-"b9e5ff2739bf0264"
+6,
+"674ab3cf4f751453"
 ],
 "INSTALLP_DESC_UNITYTWEAKS": [
 1,
@@ -9103,8 +9103,8 @@
 "2b13c61ed91a04a5"
 ],
 "RT_UMAO_NOTE": [
-1,
-"16c0ad0e62497b81"
+6,
+"2be4a73752b20a98"
 ],
 "SPLINTER_REMASTERED_DESC": [
 1,
@@ -9124,5 +9124,5 @@
 ]
 }
 },
-"rev": 5
+"rev": 6
 }
