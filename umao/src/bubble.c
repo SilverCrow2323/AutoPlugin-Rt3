@@ -134,6 +134,14 @@ static void register_save_id(const char *id) {
   n = snprintf(p, sizeof p, "ux0:data/AUTOPLUGRT/umao-saves/%s.txt", id);
   if (n > 0 && (size_t)n < sizeof p) io_save(p, id, strlen(id));
 }
+static void register_emulated_save_id(const char *kind, const char *id) {
+  char dir[128], p[160]; int n;
+  if (io_mkdirs("ux0:data/AUTOPLUGRT/umao-saves")) return;
+  n = snprintf(dir, sizeof dir, "ux0:data/AUTOPLUGRT/umao-saves/%s", kind);
+  if (n <= 0 || (size_t)n >= sizeof dir || io_mkdirs(dir)) return;
+  n = snprintf(p, sizeof p, "%s/%s.txt", dir, id);
+  if (n > 0 && (size_t)n < sizeof p) io_save(p, id, strlen(id));
+}
 
 int bubble_unmarked(const Item *it) { /* on ux0 there is a folder without our mark, and a part of the game is missing in it */
   Ent e; char p[600]; int h = io_opendir(it->path), miss = 0; if (h < 0) return 0;
@@ -264,7 +272,11 @@ int psp_bubble(Item *it) {
   snprintf(q, sizeof q, "%s/sce_sys/param.sfo", a); if (bad || io_save(q, s, n)) r = E_WRITE;
   free(s); if (r || (r = head_bin(a))) goto end;
   if ((last_code = promote(a, "ux0:temp/app")) < 0) r = E_SYSTEM;
-  else { snprintf(p, sizeof p, "ux0:app/%s", id); if (io_stat(p, 0) != 2) r = E_SYSTEM; }
+  else {
+    snprintf(p, sizeof p, "ux0:app/%s", id);
+    if (io_stat(p, 0) != 2) r = E_SYSTEM;
+    else register_emulated_save_id(it->type == T_PS1 ? "ps1" : "psp", it->id);
+  }
 end:
   free(block); block = 0; plat_busy(0); item_refresh(it); return r;
 }
