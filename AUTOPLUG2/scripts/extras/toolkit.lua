@@ -262,10 +262,15 @@ local function adrenaline_save_sources()
 	-- every SAVEDATA folder once an UMAO PSP/PS1 bubble has been registered:
 	-- PSP games may use custom folder names, and PS1 uses DISC_ID folders.
 	for _,mem in ipairs({"ux0:","uma0:","ur0:","imc0:","xmc0:"}) do
-		local base = mem.."pspemu/PSP/SAVEDATA/"
-		if files.exists(base) then
-			for _,d in ipairs(save_dirs(base)) do
-				sources[#sources+1] = {name=mem:sub(1,-2).."_"..d.name,path=base..d.name.."/"}
+		-- Usually Adrenaline stores its virtual Memory Stick under pspemu/.
+		-- Its "memory stick = <partition>:" setting can also use the partition root.
+		for _,sub in ipairs({"pspemu/PSP/SAVEDATA/","PSP/SAVEDATA/"}) do
+			local base = mem..sub
+			if files.exists(base) then
+				local label = sub:sub(1,6) == "pspemu" and "pspemu_" or "root_"
+				for _,d in ipairs(save_dirs(base)) do
+					sources[#sources+1] = {name=mem:sub(1,-2).."_"..label..d.name,path=base..d.name.."/"}
+				end
 			end
 		end
 	end
