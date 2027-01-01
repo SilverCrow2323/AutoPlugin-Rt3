@@ -143,7 +143,10 @@ static void register_emulated_save_id(const char *kind, const char *id) {
   n = snprintf(dir, sizeof dir, "ux0:data/AUTOPLUGRT/umao-saves/%s", kind);
   if (n <= 0 || (size_t)n >= sizeof dir || io_mkdirs(dir)) return;
   n = snprintf(p, sizeof p, "%s/%s.txt", dir, id);
-  if (n > 0 && (size_t)n < sizeof p) io_save(p, id, strlen(id));
+  if (n > 0 && (size_t)n < sizeof p && io_stat(p, 0) != 1) io_save(p, id, strlen(id));
+}
+void bubble_register_emulated_save_id(const char *kind, const char *id) {
+  register_emulated_save_id(kind, id);
 }
 
 int bubble_unmarked(const Item *it) { /* on ux0 there is a folder without our mark, and a part of the game is missing in it */
