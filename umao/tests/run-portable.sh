@@ -24,7 +24,7 @@ echo "[UMAO] Building kernel-hook tests against the Vita API mocks"
 tail -n 1 "$TMP/kernel.log"
 
 echo "[UMAO] Building and running the standalone app's host-side integration tests"
-printf 'SCE\\0UMAO-test-plugin' > "$TMP/umabridge.skprx"
+cp ../AUTOPLUGIN2/resources/plugins/umabridge.skprx "$TMP/umabridge.skprx"
 python3 tools/fake.py "$TMP/app-root" "$TMP/umabridge.skprx"
 "$CC" -std=gnu11 -O1 -g -DTEST -fsanitize=address,undefined -fno-omit-frame-pointer \
   -Isrc -Ihost src/core.c src/bubble.c src/setup.c src/font.c src/ui.c src/img.c \
