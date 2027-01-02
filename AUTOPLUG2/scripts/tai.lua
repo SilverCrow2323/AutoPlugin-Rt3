@@ -15,9 +15,12 @@
 function files.write(path, data, mode)
 	local fp = io.open(path, mode or "w+")
 	if fp == nil then return false end
-	fp:write(data)
-	fp:flush()
-	fp:close()
+	local ok = pcall(function()
+		assert(fp:write(data))
+		assert(fp:flush())
+		assert(fp:close())
+	end)
+	if not ok then pcall(function() fp:close() end); return false end
 	return true
 end
 
@@ -148,6 +151,29 @@ local function read_lines(path)
 	return lines
 end
 
+-- A two-rename replacement cannot be one atomic operation on every Vita filesystem.
+-- Keep the old file under a recovery name until the new file is verified, and repair
+-- an interrupted swap before tai.load() parses the config on the next app launch.
+local function recover_swap(path)
+	local swap = path..".swap.bak"
+	if not files.exists(swap) then return true end
+	local current = files.exists(path) and read_lines(path) or nil
+	if current and #current > 0 and not tai.broken(current) then
+		files.delete(swap)
+		return true
+	end
+	local saved = read_lines(swap)
+	if not saved or #saved == 0 or tai.broken(saved) then return false end
+	local name = path:match("([^/]+)$") or path
+	if files.exists(path) then
+		files.rename(path, name..".broken")
+		if files.exists(path) then return false end
+	end
+	files.rename(swap, name)
+	local restored = files.exists(path) and read_lines(path) or nil
+	return restored != nil and #restored > 0 and not tai.broken(restored)
+end
+
 -- Rebuilds tai.gameid from tai.raw. The only edit it makes is the spelling of the three
 -- special section names, which taiHEN compares case-sensitively.
 function tai.parse()
@@ -173,6 +199,10 @@ end
 
 function tai.load(path, mix_path)
 	tai.path = path or __TAI_PATH_UR0
+	if not recover_swap(tai.path) then
+		os.message(LANGUAGE["CONFIG_RECOVERY_FAILED"] or "config.txt recovery failed; use the backup before editing plugins.")
+		return false
+	end
 	local lines = is_file(tai.path) and read_lines(tai.path) or nil
 	if lines and #lines > 0 then
 		tai.raw = lines
@@ -349,7 +379,6 @@ function tai.sync(path)
 		os.message(LANGUAGE["REPAIR_CONFIG_TXT"])
 	end
 
-	-- never write a file that taiHEN cannot read to the end
 	local bad = tai.broken(tai.raw)
 	if bad then
 		while bad do
@@ -360,28 +389,39 @@ function tai.sync(path)
 	end
 
 	local target = path or tai.path
+	if not recover_swap(target) then return false end
 	local content = table.concat(tai.raw, "\n").."\n"
 	local previous = files.exists(target) and files.read(target) or nil
 	if previous == content then return true end
+	if files.exists(target) and previous == nil then return false end
 
+	-- Backups must be complete before the live file is touched.
 	if previous and previous != "" then
-		if not files.exists(target..".original") then files.write(target..".original", previous) end
-		files.write(target..".bak", previous)
+		if not files.exists(target..".original") and not files.write(target..".original", previous) then return false end
+		if not files.write(target..".bak", previous) then return false end
 	end
 
-	-- Prove the storage takes the whole file before touching the real one.
 	local tmp = target..".tmp"
-	files.write(tmp, content)
-	local ok = files.read(tmp) == content
-	files.delete(tmp)
-	if not ok then return false end
-	files.write(target, content)
+	if not files.write(tmp, content) or files.read(tmp) != content then return false end
+	local name = target:match("([^/]+)$") or target
+	local swap = target..".swap.bak"
+
+	-- Keep the previous config under a recovery name until the replacement is read back.
+	if files.exists(target) then
+		pcall(function() files.rename(target, name..".swap.bak") end)
+		if files.exists(target) or files.read(swap) != previous then return false end
+	end
+	pcall(function() files.rename(tmp, name) end)
 	if files.read(target) == content then
-		-- the time machine: a full memory or a bad name must never stop a change that has already been written
-		if history_add and target == tai.path then pcall(history_add,previous,content) end
+		files.delete(swap)
+		if history_add and target == tai.path then pcall(history_add, previous, content) end
 		return true
 	end
-	if previous then files.write(target, previous) end
+
+	-- A failed second rename leaves the old config recoverable. Preserve a partial
+	-- replacement for diagnosis, then put the previous file back if possible.
+	if files.exists(target) then pcall(function() files.rename(target, name..".failed") end) end
+	if files.exists(swap) then pcall(function() files.rename(swap, name) end) end
 	return false
 end
 

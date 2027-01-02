@@ -4,7 +4,7 @@
 <a href="https://github.com/SilverCrow2323/AutoPlugin-Rt3/releases"><img src="https://img.shields.io/github/v/release/SilverCrow2323/AutoPlugin-Rt3?include_prereleases&style=for-the-badge&label=scarica&labelColor=0b1222&color=12e0b4" alt="Scarica"></a>
 <img src="https://img.shields.io/badge/HENkaku-Ens%C5%8D-8c7bff?style=for-the-badge&labelColor=0b1222" alt="HENkaku o Ensō">
 <img src="https://img.shields.io/badge/lingue-11-3da9ff?style=for-the-badge&labelColor=0b1222" alt="11 lingue">
-<img src="https://img.shields.io/badge/licenza-CC%20BY--SA%204.0-ff35c8?style=for-the-badge&labelColor=0b1222" alt="Licenza">
+<a href="docs/LICENSING.md"><img src="https://img.shields.io/badge/licenza-mista%20%26%20in%20verifica-ffb23c?style=for-the-badge&labelColor=0b1222" alt="Stato licenze"></a>
 </p>
 
 <h3 align="center">Il toolkit per modificare, potenziare, provare e capire la PS Vita</h3>
@@ -23,7 +23,7 @@ Questo non è un elenco di funzioni: è un manuale. Sette sezioni, una per la ho
 <p align="center"><img src="docs/images/intro.gif" alt="L'animazione di avvio" width="480"></p>
 
 > [!WARNING]
-> Provato su **PS Vita 1000 (OLED), firmware 3.65 Ensō**, con SD2Vita. Altri modelli e firmware non sono confermati. Prima di iniziare copia sul PC `ur0:tai/config.txt`, e `boot_config.txt` se c'è.
+> La base hardware documentata è una **PS Vita 1000 (OLED), firmware 3.65 Ensō**, con SD2Vita. Il progetto include controlli automatici host e build VitaSDK, ma queste ultime modifiche **non sono ancora state riverificate su una console fisica**. Altri modelli e firmware non sono confermati. Prima di iniziare copia sul PC `ur0:tai/config.txt`, e `boot_config.txt` se c'è.
 
 > [!NOTE]
 > Il manuale segue la versione **3.7.0**.
@@ -287,15 +287,16 @@ Tutto quello che c'è su `ux0:`, `uma0:` e le altre memorie, bolle o no.
 
 | Puoi | |
 | --- | --- |
-| **Salvataggi** | copiarli e rimetterli |
+| **Salvataggi** | creare backup e ripristinarli |
 | **Aggiornamenti e mod** | spegnerli senza cancellarli |
-| **Spostare** | da una memoria all'altra, anche più titoli insieme |
+| **Copiare** | tenere una seconda copia su un'altra memoria |
+| **Spostare** | trasferire un titolo su un'altra memoria, anche più titoli insieme |
 | **VPK** | farne uno da un homebrew, con i suoi dati |
 
 <br clear="right">
 
 > [!IMPORTANT]
-> I salvataggi copiati in `ux0:data/AUTOPLUGRT/saves` funzionano sulla stessa Vita.
+> I salvataggi copiati in `ux0:data/AUTOPLUGRT/saves` funzionano sulla stessa Vita. UMAO! crea automaticamente backup dei salvataggi Vita, PSP e PS1 quando AutoPlugin Rt:3 viene riaperto dopo una sessione di gioco, solo se sono cambiati. I dati PSP/PS1 di Adrenaline sono raccolti insieme sotto `saves/ADRENALINE/`; il ripristino in-app di questi backup non è ancora disponibile. Le bolle-collegamento UMAO! restano su `ux0:` e sono escluse intenzionalmente dalle normali operazioni di copia e spostamento.
 
 ---
 
@@ -500,6 +501,6 @@ flowchart TD
 
 App originale di **TheHeroGAC**, **gdljjrod** e **DevDavisNunez** (ONElua Team). Rintromped by **sirpips [SPDW Factory Lab]**. Ogni plugin appartiene al suo autore. Una volta al giorno il progetto guarda AutoPlugin2 e ne riprende i plugin nuovi.
 
-Licenza [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/), come l'originale. Plugin e app mantengono le loro. App e plugin si usano a proprio rischio.
+Licenze: consulta [la verifica di provenienza e licenza](docs/LICENSING.md). Il repository contiene componenti con licenze distinte; non viene dichiarata una licenza generale per il materiale AutoPlugin2 ereditato finché la sua provenienza non sarà chiarita. Plugin e applicazioni di terze parti mantengono i propri termini.
 
 <p align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/logo/spdw-factory-autoplugin-dark.png"><img src="docs/logo/spdw-factory-autoplugin-light.png" alt="SPDW Factory" width="260"></picture></p>

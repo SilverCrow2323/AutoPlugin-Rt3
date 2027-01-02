@@ -1,25 +1,54 @@
 name: Publish UMAO!
 
 on:
-  push:
-    branches:
-      - master
-    paths:
-      - umao/UMAO.vpk
-  workflow_dispatch:
+  workflow_run:
+    workflows: ["UMAO! tests"]
+    types: [completed]
+    branches: [master]
 
 permissions:
+  actions: read
   contents: write
 
 jobs:
   release:
+    if: ${{ github.event.workflow_run.conclusion == 'success' }}
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - name: Publish
-        run: |
-          v=$(grep -o 'APP_VER=[0-9.]*' umao/build.sh | cut -d= -f2); v="$((10#${v%.*})).$((10#${v#*.}))"; tag="umao-v$v"
-          if gh release view "$tag" > /dev/null 2>&1; then echo "$tag is already there"; exit 0; fi
-          gh release create "$tag" umao/UMAO.vpk --title "UMAO! $v" --notes-file umao/RELEASE.md --target "$GITHUB_SHA" --latest=false
+      - name: Check out the exact tested source
+        uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+        with:
+          ref: ${{ github.event.workflow_run.head_sha }}
+
+      - name: Download the tested VPK
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          RUN_ID: ${{ github.event.workflow_run.id }}
+        run: |
+          gh run download "$RUN_ID" --name umao-vita-build --dir "$RUNNER_TEMP/umao"
+          VPK=$(find "$RUNNER_TEMP/umao" -type f -name UMAO.vpk -print -quit)
+          test -n "$VPK"
+          echo "VPK=$VPK" >> "$GITHUB_ENV"
+
+      - name: Verify the source snapshot matches this build
+        id: verify
+        run: |
+          if cmp "$RUNNER_TEMP/umao/umabridge.skprx" AUTOPLUG2/resources/plugins/umabridge.skprx \
+            && cmp "$RUNNER_TEMP/umao/umao.suprx" AUTOPLUG2/resources/umao.suprx; then
+            echo "ready=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "Generated resources are not yet synced to this commit; the follow-up CI run will publish."
+            echo "ready=false" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Publish
+        if: steps.verify.outputs.ready == 'true'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          HEAD_SHA: ${{ github.event.workflow_run.head_sha }}
+        run: |
+          v=$(grep -o 'APP_VER=[0-9.]*' umao/build.sh | cut -d= -f2)
+          v="$((10#${v%.*})).$((10#${v#*.}))"
+          tag="umao-v$v"
+          if gh release view "$tag" > /dev/null 2>&1; then echo "$tag is already there"; exit 0; fi
+          gh release create "$tag" "$VPK" --title "UMAO! $v" --notes-file umao/RELEASE.md --target "$HEAD_SHA" --latest=false

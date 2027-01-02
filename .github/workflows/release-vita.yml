@@ -9,9 +9,6 @@ on:
 permissions:
   contents: write
 
-env:
-  VERSION: 3.7.0
-
 concurrency:
   group: vita-vpk-release
   cancel-in-progress: false
@@ -22,12 +19,19 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout release commit
-        uses: actions/checkout@v4
+        uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
 
       - name: Set up Python
-        uses: actions/setup-python@v5
+        uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6
         with:
-          python-version: '3.12'
+          python-version: '3.12.16'
+
+      - name: Read authoritative application version
+        shell: bash
+        run: |
+          VERSION=$(awk -F '"' '/^APP_RELEASE = / { print $2; exit }' AUTOPLUG2/git/shared.lua)
+          test -n "$VERSION"
+          echo "VERSION=$VERSION" >> "$GITHUB_ENV"
 
       - name: Test the app and the catalogue
         run: |
@@ -51,7 +55,7 @@ jobs:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
       - name: Publish GitHub release
-        uses: softprops/action-gh-release@v2
+        uses: softprops/action-gh-release@3bb12739c298aeb8a4eeaf626c5b8d85266b0e65 # v2
         with:
           tag_name: v${{ env.VERSION }}
           name: AutoPlugin Rt:3 v${{ env.VERSION }}
@@ -70,7 +74,7 @@ jobs:
     needs: build-and-release
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
       - name: Build and publish
         run: |
           python3 scripts/release/build_plugins.py out > list.json

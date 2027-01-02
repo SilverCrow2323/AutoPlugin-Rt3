@@ -102,19 +102,19 @@ int vita_stub_size(const Item *it, int full, int64_t *size) {
 static int prepare(const char *from, const char *to, int full) {
   char a[400], b[400]; int r = OK;
   if (full) r = copy_tree(from, to);
-  else for (int i = 0; i < 3 && !r; i++) { snprintf(a, sizeof a, "%s/%s", from, parts[i]); snprintf(b, sizeof b, "%s/%s", to, parts[i]); if (io_stat(a, 0)) r = copy_tree(a, b); }
+  else for (int i = 0; i < 3 && !r; i++) { int na = snprintf(a, sizeof a, "%s/%s", from, parts[i]), nb = snprintf(b, sizeof b, "%s/%s", to, parts[i]); if (na < 0 || (size_t)na >= sizeof a || nb < 0 || (size_t)nb >= sizeof b) { r = E_WRITE; break; } if (io_stat(a, 0)) r = copy_tree(a, b); }
   if (!r) r = head_bin(to);
   return r;
 }
 /* an encrypted game without work.bin: the licence that is in its place on the card is the same file */
 static int own_licence(const char *dir, const char *id) {
-  char p[400], d[80], from[400]; int64_t z; Ent e; snprintf(p, sizeof p, "%s/sce_pfs", dir); if (io_stat(p, 0) != 2) return OK;
-  snprintf(p, sizeof p, "%s/sce_sys/package/work.bin", dir); if (io_stat(p, 0)) return OK;
+  char p[512], d[80], from[400]; int64_t z; Ent e; int n = snprintf(p, sizeof p, "%s/sce_pfs", dir); if (n < 0 || (size_t)n >= sizeof p) return E_WRITE; if (io_stat(p, 0) != 2) return OK;
+  n = snprintf(p, sizeof p, "%s/sce_sys/package/work.bin", dir); if (n < 0 || (size_t)n >= sizeof p) return E_WRITE; if (io_stat(p, 0)) return OK;
   for (int i = 0; i < 2; i++) {
-    snprintf(d, sizeof d, "%s:license/app/%s", i ? "ux0" : "uma0", id); int h = io_opendir(d), found = 0; if (h < 0) continue;
-    while (!found && io_readdir(h, &e)) if (!e.dir && strlen(e.name) > 4 && !strcmp(e.name + strlen(e.name) - 4, ".rif")) { snprintf(from, sizeof from, "%s/%s", d, e.name); found = io_stat(from, &z) == 1 && z == 512; }
+    n = snprintf(d, sizeof d, "%s:license/app/%s", i ? "ux0" : "uma0", id); if (n < 0 || (size_t)n >= sizeof d) continue; int h = io_opendir(d), found = 0; if (h < 0) continue;
+    while (!found && io_readdir(h, &e)) if (!e.dir && strlen(e.name) > 4 && !strcmp(e.name + strlen(e.name) - 4, ".rif")) { n = snprintf(from, sizeof from, "%s/%s", d, e.name); if (n < 0 || (size_t)n >= sizeof from) continue; found = io_stat(from, &z) == 1 && z == 512; }
     io_closedir(h);
-    if (found) { char up[400]; snprintf(up, sizeof up, "%s/sce_sys/package", dir); return io_mkdirs(up) ? E_WRITE : copy_file(from, p); }
+    if (found) { char up[512]; n = snprintf(up, sizeof up, "%s/sce_sys/package", dir); if (n < 0 || (size_t)n >= sizeof up) return E_WRITE; return io_mkdirs(up) ? E_WRITE : copy_file(from, p); }
   }
   return OK;
 }
@@ -128,13 +128,33 @@ static int promote(const char *dir, const char *slot) {
   return r;
 }
 static int mark(const char *dir) { char p[128]; static const char t[] = "UMAO!: this folder is only the bubble, the game is on uma0\n"; snprintf(p, sizeof p, "%s/" MARKER, dir); return io_save(p, t, sizeof t - 1); }
+static void register_save_id(const char *id) {
+  char p[128]; int n;
+  if (io_mkdirs("ux0:data/AUTOPLUGRT/umao-saves")) return;
+  n = snprintf(p, sizeof p, "ux0:data/AUTOPLUGRT/umao-saves/%s.txt", id);
+  if (n > 0 && (size_t)n < sizeof p) io_save(p, id, strlen(id));
+}
+static void register_emulated_save_id(const char *kind, const char *id) {
+  char dir[128], p[160]; int n;
+  if (!kind || !id || !id[0] || (strcmp(kind, "psp") && strcmp(kind, "ps1"))) return;
+  for (const char *s = id; *s; s++)
+    if (!((*s >= 'A' && *s <= 'Z') || (*s >= 'a' && *s <= 'z') || (*s >= '0' && *s <= '9') || *s == '_' || *s == '-')) return;
+  if (io_mkdirs("ux0:data/AUTOPLUGRT/umao-saves")) return;
+  n = snprintf(dir, sizeof dir, "ux0:data/AUTOPLUGRT/umao-saves/%s", kind);
+  if (n <= 0 || (size_t)n >= sizeof dir || io_mkdirs(dir)) return;
+  n = snprintf(p, sizeof p, "%s/%s.txt", dir, id);
+  if (n > 0 && (size_t)n < sizeof p && io_stat(p, 0) != 1) io_save(p, id, strlen(id));
+}
+void bubble_register_emulated_save_id(const char *kind, const char *id) {
+  register_emulated_save_id(kind, id);
+}
 
 int bubble_unmarked(const Item *it) { /* on ux0 there is a folder without our mark, and a part of the game is missing in it */
   Ent e; char p[600]; int h = io_opendir(it->path), miss = 0; if (h < 0) return 0;
   while (!miss && io_readdir(h, &e)) { if (e.name[0] == '.' || !strcmp(e.name, MARKER)) continue; snprintf(p, sizeof p, "ux0:app/%s/%s", it->id, e.name); miss = !io_stat(p, 0); }
   io_closedir(h); return miss;
 }
-int bubble_mark(Item *it) { char p[64]; snprintf(p, sizeof p, "ux0:app/%s", it->id); int r = mark(p); item_refresh(it); return r; }
+int bubble_mark(Item *it) { char p[64]; snprintf(p, sizeof p, "ux0:app/%s", it->id); int r = mark(p); if (!r) register_save_id(it->id); item_refresh(it); return r; }
 
 int vita_bubble(Item *it, int full, Progress f) {
   char home[64], a[400], from[80], to[80], more[4][64] = {{0}}; int r; bubble_notes = last_code = 0;
@@ -156,6 +176,7 @@ int vita_bubble(Item *it, int full, Progress f) {
   if ((last_code = promote(a, "ux0:temp/app")) < 0) { r = E_SYSTEM; goto end; }
   if (io_stat(home, 0) != 2) { r = E_SYSTEM; goto end; }
   if (!full && mark(home)) { r = E_WRITE; goto end; } /* only now: while the system works on it, it must be a folder like any other */
+  register_save_id(it->id); /* full copies and link bubbles both own saves under the same title ID */
   if (has_patch(it->id, from, to)) {
     char id[24]; snprintf(id, sizeof id, "patch-%s", it->id); bubble_notes = 1;
     if (!work_dir(a, 200, id) && !prepare(from, a, full) && promote(a, "ux0:temp/patch") >= 0 && io_stat(to, 0) == 2 && (full || !mark(to))) bubble_notes = 0;
@@ -257,7 +278,11 @@ int psp_bubble(Item *it) {
   snprintf(q, sizeof q, "%s/sce_sys/param.sfo", a); if (bad || io_save(q, s, n)) r = E_WRITE;
   free(s); if (r || (r = head_bin(a))) goto end;
   if ((last_code = promote(a, "ux0:temp/app")) < 0) r = E_SYSTEM;
-  else { snprintf(p, sizeof p, "ux0:app/%s", id); if (io_stat(p, 0) != 2) r = E_SYSTEM; }
+  else {
+    snprintf(p, sizeof p, "ux0:app/%s", id);
+    if (io_stat(p, 0) != 2) r = E_SYSTEM;
+    else register_emulated_save_id(it->type == T_PS1 ? "ps1" : "psp", it->id);
+  }
 end:
   free(block); block = 0; plat_busy(0); item_refresh(it); return r;
 }

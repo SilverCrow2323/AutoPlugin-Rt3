@@ -59,6 +59,9 @@ static int made, turn;
 static List lists[LISTS];
 static SceUID (*io_open)(SceVfsOpenArgs *); static SceSSize (*io_pread)(SceVfsPreadArgs *); static int (*io_close)(SceVfsCloseArgs *); /* all three or none */
 static Said said;
+static int said_guard;
+static void said_enter(void) { while (__sync_lock_test_and_set(&said_guard, 1)) {} }
+static void said_leave(void) { __sync_lock_release(&said_guard); }
 
 /* ---- on uma0. The system lends 8 KB of stack to who reads, and PFS has used some: these take their own */
 typedef struct { int what, fd, size, res; const char *path; void *p; SceOff at; } Job;
@@ -77,13 +80,13 @@ static int job(int what, const char *path, int fd, void *p, int size, SceOff at)
 }
 static void wrong(const Node *n, int code) { /* only remembered: the log is written elsewhere */
   int k = n->len > (int)sizeof(said.name) - 1 ? n->len - (int)sizeof(said.name) + 1 : 0;
-  said.errors++; said.last = code; memcpy(said.name, n->path + k, n->len - k + 1);
+  said_enter(); said.errors++; said.last = code; memcpy(said.name, n->path + k, n->len - k + 1); said_leave();
 }
 static void opened(const Node *n) { /* the last one that went well is worth knowing too */
   int k = n->len > (int)sizeof(said.name) - 1 ? n->len - (int)sizeof(said.name) + 1 : 0;
-  said.opens++; if (!said.errors) memcpy(said.name, n->path + k, n->len - k + 1);
+  said_enter(); said.opens++; if (!said.errors) memcpy(said.name, n->path + k, n->len - k + 1); said_leave();
 }
-void drive_said(Said *s) { *s = said; memset(&said, 0, sizeof(said)); }
+void drive_said(Said *s) { if (!s) return; said_enter(); *s = said; memset(&said, 0, sizeof(said)); said_leave(); }
 
 /* ---- the lists */
 #define SEED 14695981039346656037ULL
@@ -238,7 +241,7 @@ static int read_at(SceVfsVnode *v, SceVfsFile *f, void *buf, SceSize size, SceOf
     if ((fd = job(J_OPEN, n->path, 0, NULL, 0, 0)) < 0) { wrong(n, fd); return fd; }
     r = job(J_READ, NULL, fd, buf, size, at); job(J_CLOSE, NULL, fd, NULL, 0, 0);
   }
-  if (r < 0) wrong(n, r); else { said.reads++; said.kb += (unsigned)(r + 1023) >> 10; }
+  if (r < 0) wrong(n, r); else { said_enter(); said.reads++; said.kb += (unsigned)(r + 1023) >> 10; said_leave(); }
   return r;
 }
 static SceSSize f_read(SceVopReadArgs *a) { int r = read_at(a->vp, a->file, a->buf, a->nbyte, a->file->position); if (r > 0) a->file->position += r; return r; }
@@ -289,13 +292,14 @@ static SceVfsMountData data = {.assign_name = DRIVE_NAME, .fs_name = FS_NAME, .b
 int drive_direct(const char *file) {
   static char a[64], b[64]; uintptr_t o = 0, p = 0, c = 0; int fd, n, m;
   if (io_open) return 1;
+  io_pread = NULL; io_close = NULL; /* a failed probe must leave the trio entirely disabled */
   if (module_get_export_func(KERNEL_PID, "SceIofilemgr", LIB_IO, NID_OPEN, &o) < 0 || module_get_export_func(KERNEL_PID, "SceIofilemgr", LIB_IO, NID_PREAD, &p) < 0 || module_get_export_func(KERNEL_PID, "SceIofilemgr", LIB_IO, NID_CLOSE, &c) < 0 || !o || !p || !c) return 0;
   if ((fd = job(J_OPEN, file, 0, NULL, 0, 0)) < 0) return 0;
   n = job(J_READ, NULL, fd, a, sizeof(a), 16); job(J_CLOSE, NULL, fd, NULL, 0, 0);
   io_pread = (void *)p; io_close = (void *)c; io_open = (void *)o;
-  if ((fd = job(J_OPEN, file, 0, NULL, 0, 0)) < 0) { io_open = NULL; return 0; }
+  if ((fd = job(J_OPEN, file, 0, NULL, 0, 0)) < 0) { io_open = NULL; io_pread = NULL; io_close = NULL; return 0; }
   m = job(J_READ, NULL, fd, b, sizeof(b), 16); job(J_CLOSE, NULL, fd, NULL, 0, 0);
-  if (n <= 0 || n != m || memcmp(a, b, n)) { io_open = NULL; return 0; }
+  if (n <= 0 || n != m || memcmp(a, b, n)) { io_open = NULL; io_pread = NULL; io_close = NULL; return 0; }
   return 1;
 }
 

@@ -1,6 +1,6 @@
 import tempfile
 """Whole app on a fake Vita: every plugin of the catalogue is installed and removed."""
-import os,re,subprocess,sys,unittest,zipfile
+import json,os,re,subprocess,sys,unittest,zipfile
 from vita_ui import App,SRC
 import taihen_real as real
 ROOT=os.path.join(os.path.dirname(os.path.abspath(__file__)),'..')
@@ -605,6 +605,32 @@ class Manager(Base):
         v=self.vita(); self.assertFalse(v.g.am_can_vpk(self.item(v,'PCSB00245'))); self.assertFalse(v.g.am_can_vpk(self.item(v,'RTAP00001'))); a=self.item(v,'VITASHELL'); self.assertTrue(v.g.am_can_vpk(a))
         ok,p=v.g.am_make_vpk(a,'uma0:'); self.assertTrue(ok,p); self.assertEqual(set(zipfile.ZipFile(v.path(p)).namelist()),{'eboot.bin','sce_sys/param.sfo'})
         v.lua.execute('files.makezip=function(z,l) PY.makezip(z,{"ux0:app"}) end' if 0 else 'FREE=10'); self.assertFalse(v.g.am_make_vpk(a,'uma0:')[0])
+    def test_copy_between_ux0_and_uma0_is_verified_and_keeps_source(self):
+        v=self.vita(); a=self.item(v,'VITASHELL')
+        source=v.path('ux0:app/VITASHELL/eboot.bin')
+        original=open(source,'rb').read()
+        self.assertTrue(v.g.am_copy(a,'uma0:'))
+        target_path='uma0:app/VITASHELL'
+        target=v.path('uma0:app/VITASHELL/eboot.bin')
+        self.assertTrue(os.path.isfile(target))
+        self.assertEqual(open(target,'rb').read(),original)
+        self.assertEqual(open(source,'rb').read(),original)
+        self.assertFalse(v.g.am_copy(a,'uma0:'))
+    def test_umao_link_bubble_cannot_be_copied_or_moved(self):
+        v=self.vita(); a=self.item(v,'VITASHELL')
+        v.write('ux0:app/VITASHELL/umadiver.txt','UMAO!')
+        self.assertFalse(v.g.am_copy(a,'uma0:'))
+        self.assertFalse(v.g.am_move(a,'uma0:',True))
+        self.assertTrue(os.path.isfile(v.path('ux0:app/VITASHELL/eboot.bin')))
+        self.assertFalse(os.path.exists(v.path('uma0:app/VITASHELL')))
+    def test_move_both_directions(self):
+        v=self.vita(); a=self.item(v,'VITASHELL')
+        self.assertTrue(v.g.am_move(a,'uma0:'))
+        self.assertTrue(os.path.isfile(v.path('uma0:app/VITASHELL/eboot.bin')))
+        self.assertFalse(os.path.exists(v.path('ux0:app/VITASHELL')))
+        self.assertTrue(v.g.am_move(a,'ux0:'))
+        self.assertTrue(os.path.isfile(v.path('ux0:app/VITASHELL/eboot.bin')))
+        self.assertFalse(os.path.exists(v.path('uma0:app/VITASHELL')))
     def test_move_and_uninstall(self):
         v=self.vita(); a=self.item(v,'VITASHELL'); self.assertTrue(v.g.am_move(a,'uma0:')); self.assertTrue(os.path.isfile(v.path('uma0:app/VITASHELL/eboot.bin'))); self.assertFalse(os.path.exists(v.path('ux0:app/VITASHELL')))
         self.assertTrue(v.g.am_uninstall(a,v.g.am_list())); self.assertFalse(os.path.exists(v.path('uma0:app/VITASHELL'))); self.assertFalse(os.path.exists(v.path('ux0:data/VitaShell'))); self.assertTrue(os.path.exists(v.path('ux0:data/OldGame')))
@@ -649,12 +675,17 @@ class Look(Base):
         b=io.BytesIO(); z=zipfile.ZipFile(b,'w'); z.writestr('eboot.bin',os.urandom(3000)); z.close(); good=b.getvalue(); page=b'<html>'+b'x'*3000
         def put(v,p,t): v.write(p,''); open(v.path(p),'wb').write(t)
         v=self.app(); put(v,'ux0:data/a.vpk',good); self.assertTrue(v.g.vpk_whole('ux0:data/a.vpk'))
-        for bad in (page,good[:2000],b''): put(v,'ux0:data/b.vpk',bad); self.assertFalse(v.g.vpk_whole('ux0:data/b.vpk'))
+        broken=good.replace(b'PK\x01\x02',b'XX\x01\x02',1)
+        for bad in (page,good[:2000],broken,b''): put(v,'ux0:data/b.vpk',bad); self.assertFalse(v.g.vpk_whole('ux0:data/b.vpk'))
         self.assertFalse(v.g.vpk_whole('ux0:data/none.vpk')); self.assertIsNone(v.g.plugin_companion(self.rec(v,'COMBOPEEL')))
         for body,n in ((good,1),(page,0)):
             v=self.app(); put(v,'ux0:data/body.bin',body)
             v.lua.execute('http_file=function(u,d) URL=u local a=io.open("ux0:data/body.bin","rb") local t=a:read("*a") a:close() local o=io.open(d,"wb") o:write(t) o:close() return true end')
             v.msgs.clear(); v.g.plugin_install_app(self.rec(v,'VITAPAD')); self.assertEqual(len(v.g.INSTALLED),n,v.msgs); self.assertEqual(len(v.msgs),1-n); self.assertEqual(v.g.URL,'https://github.com/carlelieser/vitapad/releases/latest/download/vitapad.vpk')
+    def test_http_download_rejects_content_length_mismatch(self):
+        v=self.app()
+        v.lua.execute('http.download=function(u,d) local f=io.open(d,"wb"); f:write("SCE\\\\0"..string.rep("x",8)); f:close(); return {headers={status_code=200,content_length=99}} end')
+        self.assertFalse(v.g.http_file("https://example.invalid/plugin.suprx","ux0:data/plugin.suprx"))
     def test_crash_record(self):
         W='ux0:data/AUTOPLUGRT/where.txt'; v=self.app(); g=v.g; v.msgs.clear(); many=lambda:list(g.crash_files().values())
         g.rt_trail('Plugins'); g.rt_trail('installing X.vpk'); self.assertIn('installing X.vpk',v.read(W)); had=len(many())
@@ -721,7 +752,61 @@ class Look(Base):
         v.msgs.clear(); v.write(W,'plugin INSTALLP_DESC_KUBRIDGE\n'); g.deploy_start(); self.assertEqual(len(v.msgs),1); v.msgs.clear(); v.lua.execute('wlan.isconnected=function() return false end'); n=len(v.http); v.write(W,'app VITASHELL\n'); v.lua.execute('local e=game.exists game.exists=function(i) return i~="VITASHELL" and e(i) end'); g.deploy_start(); self.assertEqual(len(v.msgs),1); self.assertEqual(len(v.http),n)
     def test_toolkit(self):
         S='ux0:user/00/savedata/PCSB00245/'; v=self.app(BASE); g=v.g; v.write(S+'data.bin','x'*300); v.write('ux0:data/AUTOPLUGRT/saves/PCSE09999/20260101-101010/PCSE09999/a.bin','y')
-        v.play('saves_menu()',['','accept','cancel','cancel']); d=v.path('ux0:data/AUTOPLUGRT/saves/PCSB00245'); self.assertTrue(os.path.isdir(d)); k=os.listdir(d); self.assertEqual(len(k),1); self.assertTrue(os.path.exists(f'{d}/{k[0]}/PCSB00245/data.bin'))
+        v.play('saves_menu()',['','down','accept','accept','cancel','cancel']); d=v.path('ux0:data/AUTOPLUGRT/saves/PCSB00245'); self.assertTrue(os.path.isdir(d)); k=os.listdir(d); self.assertEqual(len(k),1); self.assertTrue(os.path.exists(f'{d}/{k[0]}/PCSB00245/data.bin'))
+    def test_umao_save_backup_is_automatic_and_incremental(self):
+        v=self.app(BASE)
+        src='ux0:user/00/savedata/PCSB00245/'
+        v.write(src+'data.bin','first save')
+        v.write('ux0:app/PCSB00245/umadiver.txt','UMAO!')
+        v.write('ux0:data/AUTOPLUGRT/saves/.pending/PCSB00245/interrupted/PCSB00245/data.bin','partial')
+        made,failed=v.g.saves_auto_backup()
+        self.assertEqual((made,failed),(1,0))
+        self.assertFalse(os.path.exists(v.path('ux0:data/AUTOPLUGRT/saves/.pending/PCSB00245/interrupted')))
+        root=v.path('ux0:data/AUTOPLUGRT/saves/PCSB00245')
+        snapshots=sorted(os.listdir(root))
+        self.assertEqual(len(snapshots),1)
+        backup=os.path.join(root,snapshots[0],'PCSB00245','data.bin')
+        self.assertEqual(open(backup).read(),'first save')
+        made,failed=v.g.saves_auto_backup()
+        self.assertEqual((made,failed),(0,0))
+        v.write(src+'data.bin','second save')
+        made,failed=v.g.saves_auto_backup()
+        self.assertEqual((made,failed),(1,0))
+        self.assertEqual(len(os.listdir(root)),2)
+    def test_umao_full_install_registry_is_backed_up(self):
+        v=self.app(BASE)
+        src='ux0:user/00/savedata/CUSTOM01/'
+        v.write(src+'data.bin','full install save')
+        v.write('ux0:data/AUTOPLUGRT/umao-saves/PCSB00245.txt','PCSB00245')
+        v.write('ux0:app/PCSB00245/sce_sys/param.sfo','sfo')
+        v.lua.execute('game.info=function(p) if p=="ux0:app/PCSB00245" then return {INSTALL_DIR_SAVEDATA="CUSTOM01"} end return nil end')
+        made,failed=v.g.saves_auto_backup()
+        self.assertEqual((made,failed),(1,0))
+        root=v.path('ux0:data/AUTOPLUGRT/saves/CUSTOM01')
+        snapshots=os.listdir(root)
+        self.assertEqual(len(snapshots),1)
+        self.assertEqual(open(os.path.join(root,snapshots[0],'CUSTOM01','data.bin')).read(),'full install save')
+    def test_umao_adrenaline_psp_and_ps1_saves_are_backed_up(self):
+        v=self.app(BASE)
+        v.write('ux0:data/AUTOPLUGRT/umao-saves/psp/ULUS10567.txt','ULUS10567')
+        v.write('ux0:data/AUTOPLUGRT/umao-saves/ps1/SLUS01040.txt','SLUS01040')
+        v.write('uma0:pspemu/PSP/SAVEDATA/ULUS10567DATA00/DATA.BIN','psp save')
+        v.write('ux0:pspemu/PSP/SAVEDATA/SLUS01040/SCEVMC0.VMP','ps1 memory card')
+        v.write('uma0:PSP/SAVEDATA/OTHERGAME/DATA.BIN','root memory stick')
+        made,failed=v.g.saves_auto_backup()
+        self.assertEqual((made,failed),(1,0))
+        root=v.path('ux0:data/AUTOPLUGRT/saves/ADRENALINE')
+        stamp=os.listdir(root)[0]
+        snapshot=os.path.join(root,stamp,'ADRENALINE')
+        self.assertEqual(open(os.path.join(snapshot,'uma0_pspemu_SAVEDATA','ULUS10567DATA00','DATA.BIN')).read(),'psp save')
+        self.assertEqual(open(os.path.join(snapshot,'ux0_pspemu_SAVEDATA','SLUS01040','SCEVMC0.VMP')).read(),'ps1 memory card')
+        self.assertEqual(open(os.path.join(snapshot,'uma0_root_SAVEDATA','OTHERGAME','DATA.BIN')).read(),'root memory stick')
+        made,failed=v.g.saves_auto_backup()
+        self.assertEqual((made,failed),(0,0))
+        v.write('uma0:PSP/SAVEDATA/OTHERGAME/DATA.BIN','changed')
+        made,failed=v.g.saves_auto_backup()
+        self.assertEqual((made,failed),(1,0))
+        self.assertEqual(len(os.listdir(root)),2)
         v.write('ur0:data/rtlivearea/log.txt','one\ntwo\n'); v.play('logs_menu()',['','accept','cancel','cancel'])
         r=v.lua.eval('memory_test("ux0:",function() end)'); self.assertEqual(r.bad,0); self.assertGreater(r.write,0); self.assertFalse(v.lua.eval('files.exists("ux0:data/AUTOPLUGRT/speed.tmp")'))
         for f in ('console_menu()','speed_menu()','apps_menu()','psp_home()','config_menu()'): v.play(f,['','down','down','cancel'])
@@ -1150,7 +1235,10 @@ class Updates(Base):
     def ready(self,sha=None,**k):
         import hashlib
         v=self.app(); v.run('scripts/update.lua'); d=self.package(v,**k); n='AutoPluginRt3-v9.0.2-full.vpk'; u='https://github.com/x/releases/download/v9.0.2/'+n
-        v.answers={self.API:self.releases(('v9.0.3-beta.1',[(n.replace('9.0.2','9.0.3-beta.1'),9,u+'x')]),('v9.0.2',[(n,len(d),u),(n+'.files.txt',9,u+'.files.txt',sha or hashlib.sha256(self.list).hexdigest()),(n+'.sha256',9,u+'.sha256')]),('v3.0.0-beta.9',[])),u:d}
+        # A release candidate may follow prereleases. This fixture's beta is deliberately
+        # incomplete, so offer it only to stable builds; RC update tests use the valid stable package.
+        beta = () if "-" in v.g.APP_RELEASE else (('v9.0.3-beta.1',[(n.replace('9.0.2','9.0.3-beta.1'),9,u+'x')]),)
+        v.answers={self.API:self.releases(*(beta + (('v9.0.2',[(n,len(d),u),(n+'.files.txt',9,u+'.files.txt',sha or hashlib.sha256(self.list).hexdigest()),(n+'.sha256',9,u+'.sha256')]),('v3.0.0-beta.9',[])))),u:d}
         for f in ('script.lua','eboot.bin','git/shared.lua','plugins/files.lua'): v.write('ux0:app/RTAP00001/'+f,'old')
         v.write('ux0:app/RTAP00001/resources/plugins/engram.suprx','old'); v.lua.execute('RESTART=0 os.restart=function() RESTART=RESTART+1 error("RESTART",0) end'); return v
     def go(self,v,call):
@@ -1161,7 +1249,7 @@ class Updates(Base):
         v=self.app(); v.run('git/release.lua'); n=v.g.release_newer
         for a,b in (('v3.0.0-beta.10','3.0.0-beta.9'),('3.0.0','v3.0.0-beta.10'),('v1.10','1.9.9'),('v2','v1.9'),('v3.0.2-beta.1','3.0.0')): self.assertTrue(n(a,b),a); self.assertFalse(n(b,a),a)
         self.assertFalse(n('v1.0','1.0.0'))
-        yml=open(ROOT+'/.github/workflows/release-vita.yml').read(); self.assertEqual(re.search(r'VERSION: (\S+)',yml)[1],v.g.APP_RELEASE)
+        shared=open(ROOT+'/AUTOPLUG2/git/shared.lua').read(); release=re.search(r'^APP_RELEASE = "([^"]+)"',shared,re.M); yml=open(ROOT+'/.github/workflows/release-vita.yml').read(); self.assertIsNotNone(release); self.assertEqual(release[1],v.g.APP_RELEASE); self.assertIn('APP_RELEASE',yml); self.assertIn('VERSION=$VERSION',yml)
     def test_the_app_replaces_itself(self):
         v=self.ready(); self.go(v,'update_self_now()'); app='ux0:app/RTAP00001/'; self.assertEqual(v.g.RESTART,1,v.msgs)
         self.assertIn('"9.0.2"',v.read(app+'git/shared.lua')); self.assertEqual(os.path.getsize(v.path(app+'eboot.bin')),os.path.getsize(ROOT+'/AUTOPLUG2/eboot.bin')); self.assertFalse(v.exists_(app+'resources/plugins/engram.suprx') if hasattr(v,'exists_') else os.path.exists(v.path(app+'resources/plugins/engram.suprx')))
@@ -1276,11 +1364,16 @@ class Updates(Base):
             v.run('scripts/update.lua'); self.go(v,'update_poll()'); self.assertEqual(v.g.RESTART,int(on))
     def test_apps(self):
         v=self.app(); v.run('scripts/update.lua'); a=next(x for x in v.g.apps.values() if x.id=='XYZZ00002'); url='https://github.com/xyzz/vita-moonlight/releases/download/%s/moonlight.vpk'
-        def out(t): v.answers={'https://api.github.com/repos/xyzz/vita-moonlight/releases/latest':self.releases((t,[('moonlight.vpk',1204,url%t)])).strip(b'[]'),url%t:b'PK\3\4'+b'x'*1196+b'PK\5\6',self.API:self.releases(('v3.0.0-beta.9',[]))}
+        def out(t):
+            import io,zipfile
+            b=io.BytesIO()
+            with zipfile.ZipFile(b,'w',zipfile.ZIP_STORED) as z: z.writestr('eboot.bin',bytes(range(256))*8); z.writestr('sce_sys/param.sfo',b'fake SFO')
+            payload=b.getvalue()
+            v.answers={'https://api.github.com/repos/xyzz/vita-moonlight/releases/latest':self.releases((t,[('moonlight.vpk',len(payload),url%t)])).strip(b'[]'),url%t:payload,self.API:self.releases(('v3.0.0-beta.9',[]))}
         v.lua.execute('GAMES_={{id="XYZZ00002",title="Moonlight"},{id="PSPEMUCFW",title="Adrenaline"},{id="VITASHELL",title="VitaShell"}} wlan={isconnected=function() return true end}'); out('v1'); v.http=[]
         v.answer=0; l,u=v.g.apps_newer(False); self.assertEqual(([],['XYZZ00002']),(list(l.values()),[x.id for x in u.values()])); v.g.update_apps_now(); self.assertEqual(v.g.INI['APPTAG/xyzz_vita_moonlight'],'no')
         v.answer=1; v.g.app_follow(a,'v1'); v.g.release_ask(a.repo,'releases/latest','xyzz_vita_moonlight.json'); self.assertEqual(len(list(v.g.apps_newer(False)[0].values())),0)
-        out('v2'); v.g.release_ask(a.repo,'releases/latest','xyzz_vita_moonlight.json'); v.write('ux0:data/AUTOPLUGRT/updates/self.txt','1'); v.write('ux0:data/AUTOPLUGRT/updates/apps.txt','1'); self.go(v,'update_poll()'); self.assertEqual((v.g.INI['APPTAG/xyzz_vita_moonlight'],len(list(v.g.INSTALLED.values()))),('v2',1)); self.assertIn('Moonlight v2',v.msgs[-1])
+        out('v2'); v.g.release_ask(a.repo,'releases/latest','xyzz_vita_moonlight.json'); v.lua.execute('game.info=function(p) if p=="ux0:data/AUTOPLUGRT/updates/app-title-check" then return {TITLE_ID="WRONGID"} end return nil end; game.install=function(p) INSTALLED[#INSTALLED+1]=p; table.insert(GAMES_,{id="XYZZ00002",title="Moonlight"}) end'); l,_=v.g.apps_newer(False); v.g.apps_update(l); self.assertEqual(len(list(v.g.INSTALLED.values())),0); v.lua.execute('game.info=function(p) if p=="ux0:data/AUTOPLUGRT/updates/app-title-check" then return {TITLE_ID="XYZZ00002"} end return nil end'); v.write('ux0:data/AUTOPLUGRT/updates/self.txt','1'); v.write('ux0:data/AUTOPLUGRT/updates/apps.txt','1'); self.go(v,'update_poll()'); self.assertEqual((v.g.INI['APPTAG/xyzz_vita_moonlight'],len(list(v.g.INSTALLED.values()))),('v2',1)); self.assertIn('Moonlight v2',v.msgs[-1])
         for x in v.g.apps.values():
             if v.g.app_can_follow(x): self.assertIsNotNone(v.g.app_file(x,v.lua.table_from(dict(files=v.lua.table_from([v.lua.table_from(dict(name=x.url.rsplit('/',1)[1],size=1,url=x.url))])))),x.name)
 class Report(Base):
@@ -1467,6 +1560,33 @@ class OneLook(Base):
         v=self.app(); v.play('updates_page()',['cancel']); self.assertTrue(any('api.github.com' in u for u in v.http)); self.assertTrue(any(u.endswith('feed/catalog.json') for u in v.http)); v.net=False; v.play('updates_page()',['','cancel'])
         v=self.app(); self.assertTrue(self.add(v,'DSMOTION')); r=self.rec(v,'DSMOTION'); r.version='9999'; f=v.g.updates_look(); self.assertIn(r.KEY,[x.KEY for x in f.mine.values()])
         v.lua.execute('home_ready=true'); v.play('quick_panel()',['down','down','right','right','accept','','cancel','cancel'])
+
+
+class SharedPluginPaths(unittest.TestCase):
+    def test_cross_record_shared_paths_are_explicit(self):
+        v=App(BASE,games=GAMES); self.addCleanup(v.close)
+        records=list(v.g.plugins.values())
+        by_key={r.KEY:r for r in records}
+        paths={}
+        for record in records:
+            for field in ("path","path2","path3"):
+                value=getattr(record,field,None)
+                if value:
+                    paths.setdefault(value.lower(),set()).add(record.KEY)
+        actual={path:sorted(keys) for path,keys in sorted(paths.items()) if len(keys)>1}
+        with open(os.path.join(ROOT,"scripts","release","shared_plugin_paths.json"),encoding="utf-8") as f:
+            expected=json.load(f)
+        self.assertEqual(actual,expected)
+
+        quick_menu=expected["quickmenureborn.suprx"]
+        for key in quick_menu:
+            if key != "INSTALLP_DESC_QUICKMENUREBORN":
+                self.assertTrue(by_key[key].config,key)
+
+        self.assertEqual(by_key["INSTALLP_DESC_VITABRIGHT"].not_in,"vitabrightex/")
+        self.assertEqual(by_key["INSTALLP_DESC_VITABRIGHTEX"].dir,"vitabrightex/")
+        self.assertEqual(by_key["INSTALLP_DESC_VITACOMPA"].not_in,"vitacompanion-nosleep/")
+        self.assertEqual(by_key["INSTALLP_DESC_VITACOMPANOSLEEP"].dir,"vitacompanion-nosleep/")
 
 
 if __name__=='__main__': unittest.main()

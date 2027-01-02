@@ -199,7 +199,7 @@ static void draw_card(void) {
   const Item *it = &items[view[sel]]; unsigned c; const char *s; int i = it->kind == K_DIR ? look_of(it) : -1; float y = GY + 118;
   icon(it, CX + 14, GY + 6, 104); wrap_most = Z(22) > 26 ? 2 : 3; wrap(CX + 130, GY, 22, WHITE, it->title, CW - 142, 1); wrap_most = 0;
   text(CX + 130, GY + 108, 19, TYPE_COLOR[it->type], type_name(it->type)); if (it->kind == K_DIR && tw(19, it->id) + tw(19, type_name(it->type)) < CW - 160) text(CX + CW - 14 - tw(19, it->id), GY + 108, 19, SOFT, it->id);
-  human(it->size, b, 40); if (it->ver[0] || it->size >= 0) { char v[80]; snprintf(v, sizeof v, "%s%s%s", it->ver, it->ver[0] && it->size >= 0 ? "  " : "", it->size >= 0 ? b : ""); y = data(y, L("Versione", "Version"), WHITE, v); }
+  human(it->size, b, 40); if (it->ver[0] || it->size >= 0) { char v[80]; snprintf(v, sizeof v, "%.*s%s%.40s", 34, it->ver, it->ver[0] && it->size >= 0 ? "  " : "", it->size >= 0 ? b : ""); y = data(y, L("Versione", "Version"), WHITE, v); }
   s = it->bubble == B_LINK ? L("collegata a uma0", "linked to uma0") : it->bubble == B_REAL ? L("tutto su ux0", "all on ux0") : L("non c'è", "none"); c = it->bubble == B_LINK ? GREEN : it->bubble == B_REAL ? CYAN : SOFT;
   if (i >= 0 && it->bubble == B_LINK && looks[i].v == V_BUBBLE) s = L("diversa", "not like it"), c = AMBER;
   y = data(y, L("Bolla", "Bubble"), c, s);

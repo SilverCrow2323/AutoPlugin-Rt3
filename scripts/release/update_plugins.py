@@ -151,15 +151,24 @@ def apps_new(text, get=get):
         except Exception as e:
             print(repo[1], type(e).__name__, e)
             continue
+        if new.pre or new.tag == m[2] or numbers(new.tag) <= numbers(m[2]):
+            continue
         name = new.same_as(m[3])
-        if not name:  # it has another name now: there is no doubt when it is the only package for the Vita
+        if not name:  # a renamed asset is accepted only when it is the only VPK
             packs = [n for n in new.files if n.lower().endswith(".vpk")]
             name = packs[0] if len(packs) == 1 else None
-            ours, theirs = re.search(r'\bid = "([^"]+)"', row), title_id(new.get(new.files[name])) if name else None
-            if ours and theirs and theirs != ours[1]:
-                print(repo[1], name, "is another app:", theirs)
-                continue
-        if new.pre or not name or new.tag == m[2] or numbers(new.tag) <= numbers(m[2]):
+        if not name:
+            continue
+        ours = re.search(r'\bid = "([^"]+)"', row)
+        try:
+            theirs = title_id(new.get(new.files[name]))
+        except Exception as error:
+            print(repo[1], name, "could not be inspected:", type(error).__name__, error)
+            continue
+        # A same-named asset can still be a different app. Never auto-update it
+        # unless both IDs are present and the package's param.sfo agrees.
+        if not ours or not theirs or theirs != ours[1]:
+            print(repo[1], name, "Title ID mismatch or unreadable:", theirs, "expected", ours[1] if ours else "missing")
             continue
         other = row.replace(f"/releases/download/{m[2]}/{m[3]}", f"/releases/download/{new.tag}/{name}")
         other = other.replace(f'latest = "{m[3]}"', f'latest = "{name}"')

@@ -1,0 +1,162 @@
+name: UMAO! tests
+
+on:
+  push:
+    branches: [master]
+    paths:
+      - "umao/**"
+      - "AUTOPLUG2/scripts/extras/uma0.lua"
+      - "AUTOPLUG2/resources/umao.suprx"
+      - "AUTOPLUG2/resources/plugins/umabridge.skprx"
+      - "AUTOPLUG2/plugins/plugins.lua"
+      - ".github/workflows/release-umao.yml"
+      - "tests/test_uma0.py"
+      - ".github/workflows/umao-ci.yml"
+  pull_request:
+    branches: [master]
+    paths:
+      - "umao/**"
+      - "AUTOPLUG2/scripts/extras/uma0.lua"
+      - "AUTOPLUG2/resources/umao.suprx"
+      - "AUTOPLUG2/resources/plugins/umabridge.skprx"
+      - "AUTOPLUG2/plugins/plugins.lua"
+      - ".github/workflows/release-umao.yml"
+      - "tests/test_uma0.py"
+      - ".github/workflows/umao-ci.yml"
+  workflow_dispatch:
+
+concurrency:
+  group: umao-ci-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  portable:
+    name: Portable plugin and app tests
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out source
+        uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+
+      - name: Set up Python
+        uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6
+        with:
+          python-version: "3.12.16"
+
+      - name: Install host-test dependencies
+        run: python -m pip install pillow==13.0.0 lupa==2.9
+
+      - name: Run low-level UMAO tests
+        run: bash umao/tests/run-portable.sh
+
+      - name: Test AutoPlugin Rt:3 UMA0! Toolset integration
+        working-directory: tests
+        run: python -W ignore -m unittest -v test_uma0
+
+  vita-build:
+    name: VitaSDK build and virtual-drive stress test
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out source
+        uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+
+      - name: Build UMAO!, the AutoPlugin engine and stress-test the virtual drive
+        run: |
+          docker run --rm \
+            -v "$GITHUB_WORKSPACE:/workspace" \
+            -w /workspace/umao \
+            vitasdk/vitasdk:2026.08-20260815 \
+            sh -lc '
+              set -e
+              apt-get update && apt-get install -y git build-essential
+              vdpm install taihen
+              git clone --no-checkout https://github.com/xerpi/libvita2d.git /tmp/libvita2d
+              git -C /tmp/libvita2d fetch --depth 1 origin 7b59ed181ebe54191d7ae786f9f2e78fb7a3ddaa
+              git -C /tmp/libvita2d checkout --detach 7b59ed181ebe54191d7ae786f9f2e78fb7a3ddaa
+              git clone --no-checkout https://github.com/vitasdk/vita-headers.git /tmp/vita-headers
+              git -C /tmp/vita-headers fetch --depth 1 origin 727e7aaf4ae9521e731fbdae89710dc454d0b2b8
+              git -C /tmp/vita-headers checkout --detach 727e7aaf4ae9521e731fbdae89710dc454d0b2b8
+              SYNC_RESOURCES=0 VITA2D=/tmp/libvita2d VITA_HEADERS=/tmp/vita-headers/include sh build.sh
+              SYNC_RESOURCES=0 sh engine/build.sh
+
+              mkdir -p /tmp/umao-disk/app/PCSB01075/Media /tmp/umao-disk/app/PCSB01075/sce_sys /tmp/umao-disk/patch/PCSB01075
+              printf "SCE\\0fixture-eboot-more-than-64-bytes-0123456789-abcdefghijklmnopqrstuvwxyz" > /tmp/umao-disk/app/PCSB01075/eboot.bin
+              printf "fixture-sfo-more-than-16-bytes" > /tmp/umao-disk/app/PCSB01075/sce_sys/param.sfo
+              dd if=/dev/zero of=/tmp/umao-disk/app/PCSB01075/Media/日本.dat bs=777777 count=1 status=none
+              printf "patch" > /tmp/umao-disk/patch/PCSB01075/eboot.bin
+              COUNT=$(find /tmp/umao-disk/app/PCSB01075 -mindepth 1 | wc -l)
+              gcc -std=gnu11 -O2 -pthread -D__VITA_KERNEL__ \
+                -Itests/drive -Iplugin -idirafter /tmp/vita-headers/include -idirafter "$VITASDK/arm-vita-eabi/include" \
+                -include tests/drive/iofilemgr_mock.h \
+                tests/drive/t.c plugin/names.c -o out/test_drive
+              out/test_drive /tmp/umao-disk "$COUNT"
+            '
+
+      - name: Upload Vita build outputs
+        if: always()
+        uses: actions/upload-artifact@330a01c490aca151604b8cf639adc76d48f6c5d4 # v5
+        with:
+          name: umao-vita-build
+          path: |
+            umao/out/UMAO.vpk
+            umao/out/umabridge.skprx
+            umao/out/umao.suprx
+          if-no-files-found: warn
+          retention-days: 7
+
+      - name: Verify generated VPK and embedded bridge
+        run: |
+          test -s umao/out/UMAO.vpk
+          test -s umao/out/umabridge.skprx
+          test -s umao/out/umao.suprx
+          unzip -p umao/out/UMAO.vpk umabridge.skprx > "$RUNNER_TEMP/bridge-from-vpk.skprx"
+          cmp "$RUNNER_TEMP/bridge-from-vpk.skprx" umao/out/umabridge.skprx
+          unzip -l umao/out/UMAO.vpk | grep -F "licenses/libvita2d.txt"
+
+      - name: Compare generated binaries with tracked AutoPlugin resources
+        continue-on-error: true
+        run: |
+          cmp umao/out/umabridge.skprx AUTOPLUG2/resources/plugins/umabridge.skprx
+          cmp umao/out/umao.suprx AUTOPLUG2/resources/umao.suprx
+
+  sync-resources:
+    name: Sync generated binaries into the tested branch
+    needs: [portable, vita-build]
+    if: ${{ success() && github.event_name != 'pull_request' }}
+    permissions:
+      contents: write
+      actions: write
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out the tested branch
+        uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+        with:
+          ref: ${{ github.event.pull_request.head.ref || github.ref_name }}
+
+      - name: Download this run's exact Vita binaries
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: gh run download "$GITHUB_RUN_ID" --name umao-vita-build --dir "$RUNNER_TEMP/umao"
+
+      - name: Commit changed generated resources and re-run CI
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          BRANCH: ${{ github.event.pull_request.head.ref || github.ref_name }}
+        run: |
+          test -s "$RUNNER_TEMP/umao/umabridge.skprx"
+          test -s "$RUNNER_TEMP/umao/umao.suprx"
+          cp "$RUNNER_TEMP/umao/umabridge.skprx" AUTOPLUG2/resources/plugins/umabridge.skprx
+          cp "$RUNNER_TEMP/umao/umao.suprx" AUTOPLUG2/resources/umao.suprx
+          if git diff --quiet -- AUTOPLUG2/resources/plugins/umabridge.skprx AUTOPLUG2/resources/umao.suprx; then
+            echo "Generated resources already match the source build."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add AUTOPLUG2/resources/plugins/umabridge.skprx AUTOPLUG2/resources/umao.suprx
+          git commit -m "build(umao): sync generated Vita resources [skip ci]"
+          git push origin "HEAD:$BRANCH"
+          gh workflow run ci.yml --ref "$BRANCH"
+          gh workflow run umao-ci.yml --ref "$BRANCH"

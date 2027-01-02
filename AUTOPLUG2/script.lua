@@ -177,6 +177,10 @@ dofile("scripts/extras/appmanager.lua")
 dofile("scripts/extras/uma0.lua")
 dofile("scripts/extras/care.lua")
 dofile("scripts/extras/toolkit.lua")
+-- Save data created by UMAO! bubbles is backed up on the next AutoPlugin Rt:3 start.
+-- A failed backup must never prevent the rest of the app from opening.
+local save_ok, save_made, save_failed = pcall(saves_auto_backup)
+if not save_ok then rt_log("save backup: "..tostring(save_made)) end
 dofile("scripts/extras/notes.lua")
 dofile("scripts/extras/newsfiles.lua")
 dofile("scripts/extras/catalognews.lua")

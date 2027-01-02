@@ -20,12 +20,17 @@
 /* ---- memory of its own: the one of ONElua is not touched */
 static SceClibMspace space;
 void *malloc(size_t n) { return space ? sceClibMspaceMalloc(space, n ? n : 1) : 0; }
-void *calloc(size_t a, size_t b) { void *p = malloc(a * b); if (p) memset(p, 0, a * b); return p; }
+void *calloc(size_t a, size_t b) { if (a && b > (size_t)-1 / a) return 0; size_t n = a * b; void *p = malloc(n); if (p) memset(p, 0, n); return p; }
 void *realloc(void *p, size_t n) { return p ? sceClibMspaceRealloc(space, p, n) : malloc(n); }
 void free(void *p) { if (p) sceClibMspaceFree(space, p); }
 static int memory(void) {
   static const struct { unsigned type, size; } T[] = {{SCE_KERNEL_MEMBLOCK_TYPE_USER_RW, 12 << 20}, {SCE_KERNEL_MEMBLOCK_TYPE_USER_MAIN_PHYCONT_NC_RW, 12 << 20}, {SCE_KERNEL_MEMBLOCK_TYPE_USER_RW, 8 << 20}, {SCE_KERNEL_MEMBLOCK_TYPE_USER_CDRAM_RW, 12 << 20}};
-  for (unsigned i = 0; i < sizeof T / sizeof *T; i++) { void *p; SceUID b = sceKernelAllocMemBlock("umao", T[i].type, T[i].size, 0); if (b >= 0 && sceKernelGetMemBlockBase(b, &p) >= 0 && (space = sceClibMspaceCreate(p, T[i].size))) return 1; }
+  for (unsigned i = 0; i < sizeof T / sizeof *T; i++) {
+    void *p; SceUID b = sceKernelAllocMemBlock("umao", T[i].type, T[i].size, 0);
+    if (b < 0) continue;
+    if (sceKernelGetMemBlockBase(b, &p) >= 0 && (space = sceClibMspaceCreate(p, T[i].size))) return 1;
+    sceKernelFreeMemBlock(b); /* do not exhaust the remaining memory while trying the next pool */
+  }
   return 0;
 }
 

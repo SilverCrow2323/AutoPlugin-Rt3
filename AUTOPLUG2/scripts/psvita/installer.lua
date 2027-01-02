@@ -201,7 +201,11 @@ end
 function http_file(url, dest)
 	files.delete(dest)
 	local res = http.download(url, dest)
-	if res and res.headers and res.headers.status_code == 200 and file_ok(dest) then return true end
+	if res and res.headers and res.headers.status_code == 200 then
+		local expected = tonumber(res.headers.content_length or res.headers["content-length"] or res.headers["Content-Length"])
+		local actual = file_size(dest)
+		if (not expected or expected == actual) and file_ok(dest) then return true end
+	end
 	files.delete(dest)
 	return false
 end
@@ -213,10 +217,47 @@ function vpk_whole(path)
 	if not fp then return false end
 	local head = fp:read(4)
 	local size = fp:seek("end") or 0
-	fp:seek("set",math.max(0,size-66000))
+	local start = math.max(0,size-66000)
+	fp:seek("set",start)
 	local tail = fp:read("*a") or ""
+	local eocd, pos = nil, 1
+	while true do
+		local found = tail:find("PK\5\6",pos,true)
+		if not found then break end
+		eocd, pos = found, found + 1
+	end
+	local function u16(s,i)
+		local a,b = s:byte(i,i+1)
+		if not b then return nil end
+		return a + b*256
+	end
+	local function u32(s,i)
+		local a,b,c,d = s:byte(i,i+3)
+		if not d then return nil end
+		return a + b*256 + c*65536 + d*16777216
+	end
+	if not eocd or #tail < eocd + 21 then fp:close(); return false end
+	local disk, first_disk = u16(tail,eocd+4), u16(tail,eocd+6)
+	local disk_entries, entries = u16(tail,eocd+8), u16(tail,eocd+10)
+	local cd_size, cd_offset = u32(tail,eocd+12), u32(tail,eocd+16)
+	local comment = u16(tail,eocd+20)
+	local eocd_abs = start + eocd - 1
+	local valid = head == "PK\3\4" and size > 1000
+		and disk == 0 and first_disk == 0 and entries and entries > 0
+		and disk_entries == entries and cd_size and cd_size > 0
+		and cd_offset and cd_offset + cd_size <= eocd_abs
+		and comment and eocd + 21 + comment == #tail
+	local cd_sig
+	if valid then
+		if cd_offset >= start and cd_offset + 4 <= start + #tail then
+			cd_sig = tail:sub(cd_offset - start + 1, cd_offset - start + 4)
+		else
+			fp:seek("set",cd_offset)
+			cd_sig = fp:read(4)
+		end
+	end
 	fp:close()
-	return head == "PK\3\4" and size > 1000 and tail:find("PK\5\6",1,true) != nil
+	return valid and cd_sig == "PK\1\2"
 end
 
 -- Archives keep their own folder, so two plugins can ship a file with the same name

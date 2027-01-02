@@ -4,6 +4,7 @@
 #include <stdlib.h>
 #include <string.h>
 #include "core.h"
+#include "bubble.h"
 #include "plat.h"
 #include "stb_image.h"
 
@@ -33,7 +34,7 @@ static int same_file(const char *path, const void *p, int n) {
 }
 int io_save(const char *path, const void *p, int n) { return !write_all(path, p, n, IO_NEW) && same_file(path, p, n) ? 0 : -1; }
 int io_mkdirs(const char *path) {
-  char b[400]; snprintf(b, sizeof b, "%s", path); char *c = strchr(b, ':'); if (!c) return -1;
+  char b[400]; size_t n = 0; while (n < sizeof b && path[n]) n++; if (n == sizeof b) return -1; memcpy(b, path, n + 1); char *c = strchr(b, ':'); if (!c) return -1;
   for (c++; *c; c++) if (*c == '/' && c[-1] != ':') { *c = 0; io_mkdir(b); *c = '/'; }
   io_mkdir(b); return io_stat(b, 0) == 2 ? 0 : -1;
 }
@@ -213,7 +214,14 @@ void item_refresh(Item *it) {
   if (it->kind == K_DIR) {
     snprintf(p, sizeof p, "ux0:app/%s", it->id); if (io_stat(p, 0) != 2) return;
     snprintf(p, sizeof p, "ux0:app/%s/" MARKER, it->id); it->bubble = io_stat(p, 0) == 1 ? B_LINK : B_REAL; strcpy(it->bubble_id, it->id);
-  } else { read_bubbles(); for (int i = 0; i < nbub; i++) if (same_path(bub[i].path, it->path)) { it->bubble = B_LINK; strcpy(it->bubble_id, bub[i].id); } }
+  } else {
+    read_bubbles();
+    for (int i = 0; i < nbub; i++) if (same_path(bub[i].path, it->path)) {
+      it->bubble = B_LINK; strcpy(it->bubble_id, bub[i].id);
+      if (it->type == T_PS1) bubble_register_emulated_save_id("ps1", it->id);
+      else if (it->type == T_PSP) bubble_register_emulated_save_id("psp", it->id);
+    }
+  }
 }
 void scan_begin(void) {
   nitems = ntodo = scan_done = 0; read_bubbles();

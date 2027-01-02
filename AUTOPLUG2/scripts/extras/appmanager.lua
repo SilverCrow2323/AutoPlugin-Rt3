@@ -24,6 +24,11 @@ function am_size(path)
 	return sizes[path]
 end
 local function am_forget(path) sizes[path] = nil end
+local function am_forget_tree(path)
+	for cached in pairs(sizes) do
+		if cached == path or cached:sub(1,#path+1) == path.."/" then sizes[cached] = nil end
+	end
+end
 
 function am_text(bytes) return tostring(files.sizeformat(bytes or 0)) end
 
@@ -79,13 +84,68 @@ local function remove_path(path)
 	end)
 end
 
--- Copies a folder into another one and checks that everything arrived
+-- A size-only check can accept a damaged copy. Compare every path and every byte
+-- before reporting success; this is used by memory copies and save/VPK data recovery.
+local function same_file_bytes(src,dst)
+	if am_size(src) != am_size(dst) then return false end
+	local a,b = io.open(src,"rb"),io.open(dst,"rb")
+	if not a or not b then if a then a:close() end if b then b:close() end return false end
+	local same = true
+	while true do
+		local x,y = a:read(65536),b:read(65536)
+		if x != y then same = false break end
+		if not x then break end
+	end
+	a:close(); b:close()
+	return same
+end
+local function same_tree(src,dst)
+	src = src:gsub("/+$",""); dst = dst:gsub("/+$","")
+	if not files.exists(src) or not files.exists(dst) then return false end
+	local src_dir,dst_dir = files.exists(src.."/"),files.exists(dst.."/")
+	if src_dir != dst_dir then return false end
+	-- A loose PSP image is a file, not a directory; verify it as a file.
+	if not src_dir then return same_file_bytes(src,dst) end
+	local sd,dd = files.listdirs(src) or {},files.listdirs(dst) or {}
+	local sf,df = files.listfiles(src) or {},files.listfiles(dst) or {}
+	if #sd != #dd or #sf != #df then return false end
+	local by_dir,by_file = {},{}
+	for i=1,#dd do by_dir[dd[i].name] = true end
+	for i=1,#df do by_file[df[i].name] = true end
+	for i=1,#sd do
+		local name = sd[i].name
+		if not by_dir[name] or not same_tree(src.."/"..name,dst.."/"..name) then return false end
+	end
+	for i=1,#sf do if not by_file[sf[i].name] or not same_file_bytes(src.."/"..sf[i].name,dst.."/"..sf[i].name) then return false end end
+	return true
+end
+-- Copy a complete tree explicitly. Vita's files.copy return value is not
+-- consistent across file types, so the final byte-for-byte tree check is authoritative.
+local function copy_tree(src,dst)
+	src = src:gsub("/+$",""); dst = dst:gsub("/+$","")
+	if not files.exists(src) then return false end
+	if not files.exists(dst) then files.mkdir(dst) end
+	if files.exists(src.."/") then
+		for _,d in ipairs(files.listdirs(src) or {}) do
+			if not copy_tree(src.."/"..d.name,dst.."/"..d.name) then return false end
+		end
+		for _,f in ipairs(files.listfiles(src) or {}) do files.copy(src.."/"..f.name,dst) end
+	else
+		local parent = dst:match("^(.*)/[^/]+$")
+		if parent then files.mkdir(parent) end
+		files.copy(src,dst)
+	end
+	return same_tree(src,dst)
+end
 local function copy_checked(src, dir)
+	src = src:gsub("/+$","")
 	files.mkdir(dir)
 	local dst = dir..files.nopath(src)
-	files.copy(src, dir)
-	am_forget(dst)
-	return files.exists(dst) and am_size(dst) == am_size(src)
+	am_forget_tree(dst)
+	local ok = copy_tree(src,dst) and same_tree(src,dst)
+	if not ok and files.exists(dst) then files.delete(dst) end
+	am_forget_tree(dst)
+	return ok
 end
 
 function ui.choose(title, options)
@@ -462,14 +522,47 @@ local function move_const(from, to)
 	return _G["__GAME_MOVE_"..from:gsub(":",""):upper().."2"..to:gsub(":",""):upper()]
 end
 
+-- An UMAO! link bubble is a small ux0 stub that must stay on ux0.
+-- Moving or copying that stub would not move the real title on uma0.
+local function umao_link(a)
+	return a and a.id and files.exists("ux0:app/"..a.id.."/umadiver.txt")
+end
+
+function am_copy(a,to,quiet)
+	if not a or not to or not to:match("^[%w]+:$") or a.mem == to or umao_link(a) then return false end
+	if a.self or a.kind == "psp" then return false end
+	local target = to.."app/"..a.id
+	if files.exists(target) then
+		if not quiet then os.message(T("RT_AM_BOTH",target)) end
+		return false
+	end
+	if (free_space(to) or 0) < am_size(a.path) + 16*1024*1024 then
+		if not quiet then os.message(T("RT_AM_NO_SPACE",to)) end
+		return false
+	end
+	local ok = busy(T("RT_AM_COPY"),function () return copy_checked(a.path,to.."app/") end)
+	am_forget(target)
+	if not ok or not files.exists(target) or not same_tree(a.path,target) then
+		if not quiet then os.message(T("RT_AM_FAILED")) end
+		return false
+	end
+	return true,target
+end
+
 function am_move(a, to, quiet)
+	if umao_link(a) then if not quiet then os.message(T("RT_AM_MOVE_NO",a.mem,to)) end return false end
 	local how = move_const(a.mem, to)
 	if how == nil then if not quiet then os.message(T("RT_AM_MOVE_NO",a.mem,to)) end return false end
 	local total = am_size(a.path)
 	local result = busy(T("RT_AM_MOVE"), function () return game.move(a.id, how, total) end)
 	if result == 1 then
-		am_forget(a.path)
-		a.path, a.mem = to.."app/"..a.id, to
+		local target = to.."app/"..a.id
+		if not files.exists(target) or files.exists(a.path) then
+			if not quiet then os.message(T("RT_AM_FAILED")) end
+			return false
+		end
+		am_forget(a.path); am_forget(target)
+		a.path, a.mem = target, to
 		return true
 	end
 	if not quiet then os.message(result == -4 and T("RT_AM_NO_SPACE",to) or T("RT_AM_FAILED")) end
@@ -482,7 +575,7 @@ function am_move_many(list, to)
 	for i=1, #list do
 		local a = list[i]
 		if a.mem != to then
-			if a.self or a.loose or a.kind == "psp" or plugin_inside(a) or move_const(a.mem,to) == nil then stay[#stay+1] = a.title
+			if a.self or a.loose or a.kind == "psp" or umao_link(a) or plugin_inside(a) or move_const(a.mem,to) == nil then stay[#stay+1] = a.title
 			else go[#go+1] = a need += am_size(a.path) end
 		end
 	end
@@ -619,13 +712,13 @@ local function title_page(a, installed)
 				os.message(ok and T("RT_AM_SAVED_IN",dir) or T("RT_AM_FAILED"))
 			end)
 		end
-		if not a.self and a.kind != "psp" then
+		if not a.self and a.kind != "psp" and not umao_link(a) then
 			add(T("RT_AM_COPY"), T("RT_AM_COPY_DESC"), nil, function ()
 				local mem = pick_memory(a, T("RT_AM_COPY"), a.mem)
 				if not mem then return end
 				local target = mem.."app/"..files.nopath(a.path)
 				if files.exists(target) then os.message(T("RT_AM_BOTH",target)) return end
-				local ok = busy(T("RT_AM_COPY"), function () return copy_checked(a.path, mem.."app/") end)
+				local ok = am_copy(a,mem,true)
 				os.message(ok and T("RT_AM_SAVED_IN",target) or T("RT_AM_FAILED"))
 			end)
 			if not a.loose then add(T("RT_AM_MOVE"), T("RT_AM_MOVE_DESC"), a.mem, function ()
@@ -894,7 +987,7 @@ function saves_menu()
 	table.sort(list, function (a,b) return a.title:lower()..a.id < b.title:lower()..b.id end)
 	-- copies of games that are not here any more
 	local old, gone = files.exists(DATA.."saves/") and files.listdirs(DATA.."saves/") or {}, {}
-	for i=1, #old do if not have[old[i].name] then gone[#gone+1] = { id = old[i].name, title = old[i].name, gone = true, path = "", kind = "game" } end end
+	for i=1, #old do if old[i].name != ".pending" and not have[old[i].name] then gone[#gone+1] = { id = old[i].name, title = old[i].name, gone = true, path = "", kind = "game" } end end
 	local function row(a)
 		local kept = save_backups(a)
 		return { text = a.title, value = #kept > 0 and day_of(kept[1].name):sub(1,10) or T("RT_TK_NEVER"), tint = #kept == 0 and ui.amber or nil, desc = T("RT_TK_SAVES_ROW",#kept), funct = function () save_page(a) end }

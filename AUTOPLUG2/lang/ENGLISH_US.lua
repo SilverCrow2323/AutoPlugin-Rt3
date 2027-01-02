@@ -2186,3 +2186,4 @@ ENGLISH_US["RT_U0_E_SYSTEM"] = "The console refused the bubble. The files on uma
 ENGLISH_US["RT_U0_E_GAME"] = "The game has no eboot.bin, or its path is too long."
 ENGLISH_US["INSTALLP_DESC_UMAO"] = "The plugin of UMAO!: games, homebrew, PSP and PS1 on uma0 start without swapping memories. From AutoPlugin Rt:3 3.7.0 everything is done in Games, UMA0! Toolset, without any VPK."
 ENGLISH_US["RT_UMAO_NOTE"] = "Managed in full from AutoPlugin Rt:3, Games, UMA0! Toolset. The UMAO! app is no longer needed: it does the same things, for those who want them on their own."
+ENGLISH_US["CONFIG_RECOVERY_FAILED"] = "Automatic config recovery failed. Keep the backup and restore it before changing plugins."
