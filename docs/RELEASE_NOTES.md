@@ -1,6 +1,6 @@
 <p align="center"><img src="https://raw.githubusercontent.com/SilverCrow2323/AutoPlugin-Rt3/master/docs/logo/autoplugin-rt.png" alt="AutoPlugin Rt:3" width="620"></p>
 
-Made and tested on a PS Vita 1000 (OLED), firmware 3.65 Ensō, with SD2Vita. **Still in development**: what is new in this version has only passed the tests in a simulator, and has yet to be tried on the console. Copy `ur0:tai/config.txt` to a PC first.
+Release candidate for AutoPlugin Rt:3 3.7.0. The current changes have passed the automated application tests, VitaSDK build and virtual-drive stress test. **Not yet validated on physical PS Vita hardware**: treat this as a test release, not a stable release. Before installing, copy `ur0:tai/config.txt` to a PC first.
 
 | File | |
 | --- | --- |
@@ -9,7 +9,7 @@ Made and tested on a PS Vita 1000 (OLED), firmware 3.65 Ensō, with SD2Vita. **S
 
 Same app, same Title ID `RTAP00001`: one replaces the other. [User guide](https://github.com/SilverCrow2323/AutoPlugin-Rt3/blob/master/docs/GUIDE.md) · [Guida in italiano](https://github.com/SilverCrow2323/AutoPlugin-Rt3/blob/master/docs/GUIDA.it.md)
 
-## New in 3.7.0
+## New in 3.7.0-rc1
 
 - UMA0! Toolset, new, the first line of Games: everything UMAO! does, without its VPK. At the top, what it is for, who can use it, and which memory uma0 is, drawn with its size: a Sony memory card, a microSD in an SD2Vita, a USB drive.
 - It lists the Vita games, homebrew, PSP and PS1 that are on uma0, with their icons. Cross starts one, and makes its bubble first if there is none. Triangle has the rest: a whole copy on ux0, a check of the copy, of the bubble and of the licence, the bubble written again, the plugins for that game.
