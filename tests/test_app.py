@@ -1235,7 +1235,10 @@ class Updates(Base):
     def ready(self,sha=None,**k):
         import hashlib
         v=self.app(); v.run('scripts/update.lua'); d=self.package(v,**k); n='AutoPluginRt3-v9.0.2-full.vpk'; u='https://github.com/x/releases/download/v9.0.2/'+n
-        v.answers={self.API:self.releases(('v9.0.3-beta.1',[(n.replace('9.0.2','9.0.3-beta.1'),9,u+'x')]),('v9.0.2',[(n,len(d),u),(n+'.files.txt',9,u+'.files.txt',sha or hashlib.sha256(self.list).hexdigest()),(n+'.sha256',9,u+'.sha256')]),('v3.0.0-beta.9',[])),u:d}
+        # A release candidate may follow prereleases. This fixture's beta is deliberately
+        # incomplete, so offer it only to stable builds; RC update tests use the valid stable package.
+        beta = () if "-" in v.g.APP_RELEASE else (('v9.0.3-beta.1',[(n.replace('9.0.2','9.0.3-beta.1'),9,u+'x')]),)
+        v.answers={self.API:self.releases(*(beta + (('v9.0.2',[(n,len(d),u),(n+'.files.txt',9,u+'.files.txt',sha or hashlib.sha256(self.list).hexdigest()),(n+'.sha256',9,u+'.sha256')]),('v3.0.0-beta.9',[])))),u:d}
         for f in ('script.lua','eboot.bin','git/shared.lua','plugins/files.lua'): v.write('ux0:app/RTAP00001/'+f,'old')
         v.write('ux0:app/RTAP00001/resources/plugins/engram.suprx','old'); v.lua.execute('RESTART=0 os.restart=function() RESTART=RESTART+1 error("RESTART",0) end'); return v
     def go(self,v,call):
